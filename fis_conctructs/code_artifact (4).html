@@ -1,0 +1,2914 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Проекции — Механика</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-deep: #090917;
+            --bg-panel: #111827;
+            --text-main: #f8f8f2;
+            --text-muted: #9ca3af;
+            --cyan-glow: #8be9fd;
+            --accent: #22d3ee;
+            --accent-dim: #0e7490;
+            --purple-arc: #bd93f9;
+            --pink-arc: #ff79c6;
+            --gold-accent: #f59e0b;
+            --red-line: #ef4444;
+            --border: #1f2937;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg-deep);
+            background-image:
+                radial-gradient(circle at 50% 34%, rgba(30, 32, 72, 0.48) 0%, rgba(9, 9, 23, 1) 74%);
+            color: var(--text-main);
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .mono {
+            font-family: 'JetBrains Mono', monospace;
+            font-variant-numeric: tabular-nums;
+        }
+
+        ::-webkit-scrollbar { height: 4px; width: 4px; }
+        ::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.03); }
+        ::-webkit-scrollbar-thumb { background: rgba(139, 233, 253, 0.25); border-radius: 9999px; }
+
+        .glass-panel {
+            background: rgba(17, 24, 39, 0.84);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+        }
+
+        /* Верхние кнопки выбора без постоянных рамок в покое */
+        .top-ghost-btn {
+            background: transparent;
+            border: 1px solid transparent;
+            border-radius: 8px;
+            transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+        }
+
+        .top-ghost-btn:hover:not(:disabled) {
+            background: rgba(139, 233, 253, 0.08);
+            border-color: rgba(139, 233, 253, 0.24);
+        }
+
+        .top-ghost-btn.open,
+        .top-ghost-btn.active {
+            background: rgba(139, 233, 253, 0.12);
+            border-color: rgba(139, 233, 253, 0.36);
+        }
+
+        /* Выпадающие меню в шапке */
+        .header-dropdown {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .header-menu {
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 0;
+            min-width: 196px;
+            padding: 4px;
+            background: rgba(15, 23, 42, 0.96);
+            border: 1px solid #334155;
+            border-radius: 10px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(12px);
+            z-index: 40;
+            display: none;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .header-dropdown.open .header-menu {
+            display: flex;
+        }
+
+        .header-menu button {
+            background: transparent;
+            border: none;
+            color: #94a3b8;
+            font-size: 0.78rem;
+            text-align: left;
+            padding: 7px 11px;
+            border-radius: 7px;
+            cursor: pointer;
+            transition: background 0.12s, color 0.12s;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .header-menu button:hover {
+            background: rgba(34, 211, 238, 0.1);
+            color: #e2e8f0;
+        }
+
+        .header-menu button.active {
+            color: #8be9fd;
+            background: rgba(34, 211, 238, 0.14);
+            font-weight: 600;
+        }
+
+        /* Показатели / зависимости в правом верхнем углу без рамки в покое */
+        .law-chip {
+            cursor: pointer;
+            padding: 4px 10px;
+            border-radius: 8px;
+            border: 1px solid transparent;
+            background: transparent;
+            transition: background 0.15s, border-color 0.15s, transform 0.12s;
+            display: inline-flex;
+            align-items: baseline;
+            gap: 5px;
+            font-size: 0.78rem;
+            white-space: nowrap;
+        }
+
+        .law-chip:hover {
+            background: rgba(34, 211, 238, 0.08);
+            border-color: rgba(139, 233, 253, 0.24);
+        }
+
+        .law-chip.active {
+            background: rgba(239, 68, 68, 0.13);
+            border-color: rgba(239, 68, 68, 0.48);
+            box-shadow: 0 0 12px rgba(239, 68, 68, 0.14);
+        }
+
+        /* Frosted-Glass SVG Chart Panel поверх нижней части сцены */
+        .chart-panel {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 152px;
+            z-index: 6;
+            background: rgba(6, 10, 18, 0.36);
+            backdrop-filter: blur(14px) saturate(1.15);
+            -webkit-backdrop-filter: blur(14px) saturate(1.15);
+            border-top: 1px solid rgba(148, 163, 184, 0.13);
+            pointer-events: none;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.28s ease, transform 0.28s ease, height 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+            display: flex;
+            flex-direction: column;
+            padding: 0;
+        }
+
+        .chart-panel.open {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .chart-panel svg.chart-svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+            overflow: visible;
+        }
+
+        .chart-dim { fill: url(#dimGrad); }
+
+        .chart-label {
+            font-size: 0.72rem;
+            fill: #94a3b8;
+            letter-spacing: 0.02em;
+        }
+
+        .chart-area {
+            fill: url(#chartGrad);
+            opacity: 0.55;
+        }
+
+        .chart-line-glow {
+            fill: none;
+            stroke: #ef4444;
+            stroke-width: 6;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            opacity: 0.35;
+            filter: blur(3px);
+        }
+
+        .chart-line {
+            fill: none;
+            stroke: #ef4444;
+            stroke-width: 2.3;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .chart-dot {
+            fill: #fca5a5;
+            stroke: #7f1d1d;
+            stroke-width: 2;
+            filter: drop-shadow(0 0 6px rgba(239, 68, 68, 0.85));
+        }
+
+        .chart-y-label {
+            fill: #94a3b8;
+            font-size: 10px;
+            font-family: 'JetBrains Mono', monospace;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .chart-now {
+            fill: var(--cyan-glow);
+            font-size: 13px;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+            font-variant-numeric: tabular-nums;
+            paint-order: stroke;
+            stroke: rgba(9, 9, 23, 0.88);
+            stroke-width: 3.5px;
+        }
+
+        .chart-zero {
+            stroke: #475569;
+            stroke-width: 1;
+            opacity: 0.85;
+        }
+
+        .chart-grid-line {
+            stroke: #334155;
+            stroke-width: 1;
+            opacity: 0.75;
+            stroke-dasharray: 3 4;
+        }
+
+        .chart-grid-line.milestone {
+            stroke: #94a3b8;
+            opacity: 0.35;
+            stroke-dasharray: 2 4;
+        }
+
+        /* Плавающий индикатор времени над графиком */
+        .time-float {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            bottom: 158px;
+            top: auto;
+            z-index: 8;
+            display: flex;
+            justify-content: center;
+            align-items: baseline;
+            gap: 8px;
+            pointer-events: auto;
+            cursor: pointer;
+            text-shadow: 0 1px 12px rgba(0, 0, 0, 0.85), 0 0 24px rgba(0, 0, 0, 0.5);
+            padding: 4px 14px;
+            border-radius: 10px;
+            transition: top 0.28s ease, bottom 0.28s ease, background 0.2s ease;
+            user-select: none;
+        }
+
+        .time-float.pos-top {
+            top: 8px;
+            bottom: auto !important;
+        }
+
+        .time-float:hover {
+            background: rgba(15, 23, 42, 0.45);
+        }
+
+        .time-main {
+            font-size: 1.45rem;
+            font-weight: 700;
+            color: #e2e8f0;
+            letter-spacing: -0.02em;
+        }
+
+        .time-sub {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: #64748b;
+        }
+
+        /* Нижняя панель таймлайна */
+        .controls {
+            background: var(--bg-panel);
+            border-top: 1px solid var(--border);
+            padding: 10px 20px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            z-index: 20;
+            flex-shrink: 0;
+        }
+
+        .timeline-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .play-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(135deg, #06b6d4, #3b82f6);
+            color: white;
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.15s, box-shadow 0.15s;
+            box-shadow: 0 4px 14px rgba(6, 182, 212, 0.35);
+            flex-shrink: 0;
+        }
+
+        .play-btn:hover {
+            transform: scale(1.06);
+            box-shadow: 0 6px 20px rgba(6, 182, 212, 0.5);
+        }
+
+        .play-btn:active { transform: scale(0.96); }
+
+        .slider-col {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .slider-wrap {
+            position: relative;
+            height: 22px;
+            display: flex;
+            align-items: center;
+        }
+
+        input[type="range"]#timelineSlider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 5px;
+            border-radius: 3px;
+            background: #1e293b;
+            outline: none;
+            cursor: pointer;
+        }
+
+        input[type="range"]#timelineSlider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--accent);
+            cursor: pointer;
+            box-shadow: 0 0 0 4px rgba(34, 211, 238, 0.25);
+            transition: box-shadow 0.15s;
+        }
+
+        input[type="range"]#timelineSlider::-webkit-slider-thumb:hover {
+            box-shadow: 0 0 0 6px rgba(34, 211, 238, 0.35);
+        }
+
+        .ticks {
+            position: relative;
+            height: 14px;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+            user-select: none;
+        }
+
+        .ticks span {
+            position: absolute;
+            top: 0;
+            transform: translateX(-50%);
+            white-space: nowrap;
+        }
+
+        .ticks span:first-child { transform: translateX(0); }
+        .ticks span:last-child { transform: translateX(-100%); }
+
+        .speed-btns {
+            display: flex;
+            gap: 5px;
+            flex-shrink: 0;
+        }
+
+        .speed-btns button {
+            background: #1e293b;
+            border: 1px solid #334155;
+            color: var(--text-muted);
+            padding: 5px 8px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-family: 'JetBrains Mono', monospace;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .speed-btns button.active {
+            background: var(--accent-dim);
+            border-color: var(--accent);
+            color: white;
+        }
+
+        @media (max-width: 640px) {
+            .controls { padding: 8px 12px 10px; }
+            .time-main { font-size: 1.2rem; }
+            .time-sub { font-size: 0.9rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Единая верхняя панель без рамок в покое -->
+    <header class="w-full px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.06] bg-[#0b1020]/75 backdrop-blur-md z-20 shrink-0">
+        <!-- Левая часть: логотип / категория / феномен / 3D-модель -->
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 min-w-0">
+            <div class="flex items-center gap-2 mr-0.5">
+                <svg width="22" height="22" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0 drop-shadow-[0_0_8px_rgba(139,233,253,0.35)]">
+                    <polygon points="20,10 30,10 30,17 24,18" fill="#ffd43b"/>
+                    <polygon points="20,10 24,18 16,32 9,32" fill="#68c5f8"/>
+                    <polygon points="9,32 16,32 24,46 20,54" fill="#e573d3"/>
+                    <polygon points="20,54 24,46 30,47 30,54" fill="#68c5f8"/>
+                    <polygon points="34,10 45,10 41,18 34,17" fill="#68c5f8"/>
+                    <polygon points="45,10 54,26 46,26 41,18" fill="#e573d3"/>
+                    <polygon points="54,26 46,26 39,32 48,32" fill="#ffd43b"/>
+                    <polygon points="39,32 48,32 54,38 46,38" fill="#68c5f8"/>
+                    <polygon points="46,38 54,38 45,54 41,46" fill="#ffd43b"/>
+                    <polygon points="41,46 45,54 34,54 34,47" fill="#e573d3"/>
+                </svg>
+                <span class="text-sm font-semibold tracking-tight text-slate-100">Проекции</span>
+            </div>
+
+            <span class="text-slate-600 font-medium">/</span>
+
+            <!-- Выпадающий выбор категории -->
+            <div class="header-dropdown" id="categoryDropdown">
+                <button
+                    type="button"
+                    id="categoryDropdownBtn"
+                    title="Выбрать категорию механики"
+                    class="top-ghost-btn px-2.5 py-1 text-xs sm:text-sm font-medium text-[#8be9fd] hover:text-[#a5f3fc] cursor-pointer inline-flex items-center gap-1.5"
+                >
+                    <span id="currentCategoryLabel">Поступательное</span>
+                    <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                        <path d="M3 4.5 L6 7.5 L9 4.5"/>
+                    </svg>
+                </button>
+                <div class="header-menu" id="categoryMenu" role="menu"></div>
+            </div>
+
+            <span class="text-slate-600 font-medium">/</span>
+
+            <!-- Выпадающий выбор характера феномена -->
+            <div class="header-dropdown" id="phenomenonDropdown">
+                <button
+                    type="button"
+                    id="phenomenonDropdownBtn"
+                    title="Выбрать характер феномена"
+                    class="top-ghost-btn px-2.5 py-1 text-xs sm:text-sm font-medium text-[#ff79c6] hover:text-[#f9a8d4] cursor-pointer inline-flex items-center gap-1.5"
+                >
+                    <span id="currentPhenomenonLabel">Прямая ось</span>
+                    <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                        <path d="M3 4.5 L6 7.5 L9 4.5"/>
+                    </svg>
+                </button>
+                <div class="header-menu" id="phenomenonMenu" role="menu"></div>
+            </div>
+
+            <span class="text-slate-600 font-medium">/</span>
+
+            <!-- Выпадающий выбор базовой 3D-модели -->
+            <div class="header-dropdown" id="shapeDropdown">
+                <button
+                    type="button"
+                    id="shapeDropdownBtn"
+                    title="Выбрать базовую 3D-модель"
+                    class="top-ghost-btn px-2.5 py-1 text-xs sm:text-sm font-medium text-slate-200 hover:text-white cursor-pointer inline-flex items-center gap-1.5"
+                >
+                    <span id="currentShapeLabel">Брусок</span>
+                    <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                        <path d="M3 4.5 L6 7.5 L9 4.5"/>
+                    </svg>
+                </button>
+                <div class="header-menu" id="shapeMenu" role="menu"></div>
+            </div>
+        </div>
+
+        <!-- Правая часть: живые показатели-зависимости от времени -->
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <div id="lawsReadouts" class="flex flex-wrap items-center gap-1.5"></div>
+        </div>
+    </header>
+
+    <!-- Интерактивная 3D/2D область + ортогональный переключатель слева сверху + плавающее время + SVG-график -->
+    <main id="canvasWrapper" class="relative flex-1 min-h-0 w-full flex items-center justify-center overflow-hidden">
+        <canvas id="sceneCanvas" class="block w-full h-full cursor-grab active:cursor-grabbing"></canvas>
+
+        <!-- Переключатель ортогональности (3D / XY / XZ / YZ) в левом верхнем углу сцены -->
+        <div id="viewModeSelector" class="absolute top-3 left-3 sm:left-5 flex items-center gap-1 glass-panel p-1 rounded-xl z-10"></div>
+
+        <!-- Всплывающее уведомление -->
+        <div
+            id="toastBanner"
+            style="opacity: 0;"
+            class="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full bg-[#161636]/95 border border-[#8be9fd]/35 text-[#8be9fd] text-xs sm:text-sm shadow-lg transition-opacity duration-300 whitespace-nowrap z-20"
+        ></div>
+
+        <!-- Плавающий индикатор времени над графиком -->
+        <div class="time-float" id="timeFloat" title="Клик — переместить индикатор времени вверх/вниз">
+            <span class="time-main mono" id="timeMainText">0.00 с</span>
+            <span class="time-sub mono">/ 5.00 с</span>
+        </div>
+
+        <!-- Матовый SVG-график, накладывающийся поверх нижней части сцены -->
+        <div class="chart-panel open" id="chartPanel">
+            <svg class="chart-svg" id="chartSvg">
+                <defs>
+                    <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#ef4444" stop-opacity="0.52"/>
+                        <stop offset="100%" stop-color="#ef4444" stop-opacity="0"/>
+                    </linearGradient>
+                    <linearGradient id="dimGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#060a12" stop-opacity="0.16"/>
+                        <stop offset="35%" stop-color="#060a12" stop-opacity="0.54"/>
+                        <stop offset="100%" stop-color="#060a12" stop-opacity="0.74"/>
+                    </linearGradient>
+                </defs>
+                <g id="chartRoot"></g>
+            </svg>
+        </div>
+    </main>
+
+    <!-- Нижняя панель таймлайна -->
+    <div class="controls" id="controls">
+        <div class="timeline-row">
+            <button type="button" class="play-btn" id="playBtn" title="Пуск / Пауза (Пробел)">▶</button>
+            <div class="slider-col">
+                <div class="slider-wrap">
+                    <input type="range" id="timelineSlider" min="0" max="200" value="0" step="1" />
+                </div>
+                <div class="ticks" id="ticks"></div>
+            </div>
+            <div class="speed-btns">
+                <button type="button" data-speed="0.125">⅛×</button>
+                <button type="button" data-speed="1" class="active">1×</button>
+                <button type="button" data-speed="4">4×</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * Платформа «Проекции — Механика»
+         * Каждая категория задаёт характер феномена и набор законов/зависимостей от времени t.
+         * Обозначения векторов на сцене используют символы физических величин (v, a, vₜ, ω, ε, p₁, p₂, F, M).
+         * Контуры и заливки 3D-тел приглушены и затемнены для акцента на векторах и характерных точках.
+         */
+
+        // ==========================================
+        // 1. КОНФИГУРАЦИЯ КАТЕГОРИЙ, ФЕНОМЕНОВ И ЗАКОНОВ
+        // ==========================================
+
+        const MAX_INDEX = 200;
+        const TOTAL_SECONDS = 5.0;
+
+        const CATEGORIES = [
+            {
+                id: 'translational',
+                label: 'Поступательное',
+                phenomena: [
+                    { id: 'straight', label: 'Прямая ось' },
+                    { id: 'circle', label: 'По окружности' }
+                ],
+                laws: [
+                    {
+                        id: 's_t',
+                        symbol: 's',
+                        unit: 'м',
+                        color: '#22d3ee',
+                        chartTitle: 'путь s(t): равномерное (пунктир) и равноускоренное',
+                        evalAt: (u, t) => {
+                            return 0.5 * 1.6 * t * t;
+                        }
+                    },
+                    {
+                        id: 'v_t',
+                        symbol: 'v',
+                        unit: 'м/с',
+                        color: '#ff79c6',
+                        chartTitle: 'модуль скорости v(t) при равноускоренном движении',
+                        evalAt: (u, t) => {
+                            return 0.5 + 1.5 * t;
+                        }
+                    }
+                ]
+            },
+            {
+                id: 'rotational',
+                label: 'Вращательное',
+                phenomena: [
+                    { id: 'x', label: 'Ось X' },
+                    { id: 'y', label: 'Ось Y' },
+                    { id: 'z', label: 'Ось Z' }
+                ],
+                laws: [
+                    {
+                        id: 'phi_t',
+                        symbol: 'φ',
+                        unit: '°',
+                        color: '#ff79c6',
+                        chartTitle: 'зависимость угла поворота φ(t) от времени',
+                        evalAt: (u) => {
+                            const easedU = u * u * (3 - 2 * u) * 0.35 + u * 0.65;
+                            return easedU * 720.0;
+                        }
+                    },
+                    {
+                        id: 'omega_t',
+                        symbol: 'ω',
+                        unit: '°/с',
+                        color: '#ffd43b',
+                        chartTitle: 'зависимость угловой скорости ω(t) от времени',
+                        evalAt: (u) => {
+                            const ramp = Math.min(1, u / 0.35);
+                            const smoothRamp = ramp * ramp * (3 - 2 * ramp);
+                            return 20.0 + smoothRamp * 68.0;
+                        }
+                    }
+                ]
+            },
+            {
+                id: 'impulse',
+                label: 'Импульсное взаимодействие',
+                phenomena: [
+                    { id: 'elastic', label: 'Упругий удар' },
+                    { id: 'inelastic', label: 'Неупругое сцепление' },
+                    { id: 'transfer', label: 'Передача покоящемуся' }
+                ],
+                laws: [
+                    {
+                        id: 'p1_t',
+                        symbol: 'p₁',
+                        unit: 'Н·с',
+                        color: '#8be9fd',
+                        chartTitle: 'импульс первого тела p₁(t) до и после удара (t = 2.00 с)',
+                        evalAt: (u, t, phen) => {
+                            const hitU = 0.4;
+                            const after = u >= hitU ? 1 : 0;
+                            if (phen === 'elastic') return after ? 6.0 : 8.5;
+                            if (phen === 'inelastic') return after ? 4.5 : 9.0;
+                            return after ? 0.5 : 9.0;
+                        }
+                    },
+                    {
+                        id: 'p2_t',
+                        symbol: 'p₂',
+                        unit: 'Н·с',
+                        color: '#ff79c6',
+                        chartTitle: 'импульс второго тела p₂(t) до и после удара (t = 2.00 с)',
+                        evalAt: (u, t, phen) => {
+                            const hitU = 0.4;
+                            const after = u >= hitU ? 1 : 0;
+                            if (phen === 'elastic') return after ? 8.5 : 6.0;
+                            if (phen === 'inelastic') return after ? 4.5 : 0.0;
+                            return after ? 8.5 : 0.0;
+                        }
+                    }
+                ]
+            },
+            {
+                id: 'inertia',
+                label: 'Моменты инерции и силы',
+                phenomena: [
+                    { id: 'compare', label: 'Сравнение: центр vs край' },
+                    { id: 'single', label: 'Тело + рычаг' }
+                ],
+                laws: [
+                    {
+                        id: 'phi_iner_t',
+                        symbol: 'φ',
+                        unit: '°',
+                        color: '#f59e0b',
+                        chartTitle: 'нарастание угла поворота φ(t) под действием силы',
+                        evalAt: (u, t, phen) => {
+                            const factor = phen === 'compare' ? 1.0 : 1.25;
+                            return Math.pow(u, 1.65) * 810.0 * factor;
+                        }
+                    },
+                    {
+                        id: 'omega_iner_t',
+                        symbol: 'ω',
+                        unit: '°/с',
+                        color: '#ef4444',
+                        chartTitle: 'нарастание угловой скорости ω(t) от времени',
+                        evalAt: (u, t, phen) => {
+                            const factor = phen === 'compare' ? 1.0 : 1.25;
+                            return Math.pow(u, 0.65) * 135.0 * factor;
+                        }
+                    }
+                ]
+            }
+        ];
+
+        const SHAPES = [
+            { id: 'box', label: 'Брусок' },
+            { id: 'sphere', label: 'Сфера' },
+            { id: 'cylinder', label: 'Цилиндр' },
+            { id: 'ring', label: 'Кольцо' },
+            { id: 'cone', label: 'Конус' },
+            { id: 'dumbbell', label: 'Гантель' }
+        ];
+
+        const VIEW_MODES = [
+            { id: '3d', label: '3D', title: '3D Изометрия', yaw: -0.62, pitch: 0.44, persp: 1 },
+            { id: 'xy', label: 'XY', title: 'Плоскость XY (Спереди)', yaw: 0, pitch: 0, persp: 0 },
+            { id: 'xz', label: 'XZ', title: 'Плоскость XZ (Сверху)', yaw: 0, pitch: Math.PI / 2 - 0.0001, persp: 0 },
+            { id: 'yz', label: 'YZ', title: 'Плоскость YZ (Сбоку)', yaw: -Math.PI / 2, pitch: 0, persp: 0 }
+        ];
+
+        const state = {
+            category: 'translational',
+            phenomenonByCategory: {
+                translational: 'straight',
+                rotational: 'y',
+                impulse: 'elastic',
+                inertia: 'compare'
+            },
+            activeLawByCategory: {
+                translational: 's_t',
+                rotational: 'phi_t',
+                impulse: 'p1_t',
+                inertia: 'phi_iner_t'
+            },
+            shape: 'box',
+            viewMode: '3d',
+            camYaw: -0.62,
+            camPitch: 0.44,
+            camPersp: 1.0,
+            targetYaw: -0.62,
+            targetPitch: 0.44,
+            targetPersp: 1.0,
+            drag: null,
+            currentIndex: 0,
+            playing: true,
+            speed: 1,
+            simTime: 0,
+            chartOpen: true,
+            yMode: 'grow',
+            series: [],
+            chartMeta: {
+                label: 'зависимость пути s(t) от времени [s, м]',
+                stroke: '#22d3ee',
+                unit: 'м'
+            }
+        };
+
+        // ==========================================
+        // 2. БЕЗОПАСНАЯ ПРИВЯЗКА DOM И ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
+        // ==========================================
+
+        function getCurrentCategoryObj() {
+            return CATEGORIES.find(c => c.id === state.category) || CATEGORIES[0];
+        }
+
+        function getCurrentPhenomenonId() {
+            const cat = getCurrentCategoryObj();
+            const cur = state.phenomenonByCategory[cat.id];
+            return cat.phenomena.some(p => p.id === cur) ? cur : cat.phenomena[0].id;
+        }
+
+        function getCurrentPhenomenonObj() {
+            const cat = getCurrentCategoryObj();
+            const pid = getCurrentPhenomenonId();
+            return cat.phenomena.find(p => p.id === pid) || cat.phenomena[0];
+        }
+
+        function getActiveLawObj() {
+            const cat = getCurrentCategoryObj();
+            const lid = state.activeLawByCategory[cat.id];
+            return cat.laws.find(l => l.id === lid) || cat.laws[0];
+        }
+
+        const canvas = document.getElementById('sceneCanvas');
+        const ctx = canvas && canvas.getContext ? canvas.getContext('2d') : null;
+        const canvasWrapper = document.getElementById('canvasWrapper');
+        const viewModeSelector = document.getElementById('viewModeSelector');
+        const lawsReadouts = document.getElementById('lawsReadouts');
+
+        const categoryDropdown = document.getElementById('categoryDropdown');
+        const categoryDropdownBtn = document.getElementById('categoryDropdownBtn');
+        const categoryMenu = document.getElementById('categoryMenu');
+        const currentCategoryLabel = document.getElementById('currentCategoryLabel');
+
+        const phenomenonDropdown = document.getElementById('phenomenonDropdown');
+        const phenomenonDropdownBtn = document.getElementById('phenomenonDropdownBtn');
+        const phenomenonMenu = document.getElementById('phenomenonMenu');
+        const currentPhenomenonLabel = document.getElementById('currentPhenomenonLabel');
+
+        const shapeDropdown = document.getElementById('shapeDropdown');
+        const shapeDropdownBtn = document.getElementById('shapeDropdownBtn');
+        const shapeMenu = document.getElementById('shapeMenu');
+        const currentShapeLabel = document.getElementById('currentShapeLabel');
+
+        const toastBanner = document.getElementById('toastBanner');
+        const chartPanel = document.getElementById('chartPanel');
+        const chartSvgEl = document.getElementById('chartSvg');
+        const chartRoot = typeof d3 !== 'undefined' ? d3.select('#chartRoot') : null;
+        const timeFloat = document.getElementById('timeFloat');
+        const timeMainText = document.getElementById('timeMainText');
+
+        const playBtn = document.getElementById('playBtn');
+        const timelineSlider = document.getElementById('timelineSlider');
+        const ticksHost = document.getElementById('ticks');
+        const controlsBar = document.getElementById('controls');
+
+        let toastTimeout = null;
+        function showToast(text) {
+            if (!toastBanner) return;
+            toastBanner.textContent = text;
+            toastBanner.style.opacity = '1';
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toastBanner.style.opacity = '0';
+            }, 1900);
+        }
+
+        // ==========================================
+        // 3. ПОСТРОЕНИЕ РЯДОВ ЗАВИСИМОСТЕЙ ОТ ВРЕМЕНИ
+        // ==========================================
+
+        function rebuildSeries() {
+            const law = getActiveLawObj();
+            const phenId = getCurrentPhenomenonId();
+            const rows = [];
+
+            for (let i = 0; i <= MAX_INDEX; i++) {
+                const u = i / MAX_INDEX;
+                const t = u * TOTAL_SECONDS;
+                let rawVal = 0;
+                try {
+                    rawVal = Number(law.evalAt(u, t, phenId));
+                    if (!Number.isFinite(rawVal)) rawVal = 0;
+                } catch (_) {
+                    rawVal = 0;
+                }
+                rows.push({
+                    i,
+                    u,
+                    t,
+                    value: Math.round(rawVal * 10) / 10
+                });
+            }
+
+            state.series = rows;
+            state.chartMeta = {
+                label: `${law.chartTitle} [${law.symbol}, ${law.unit}]`,
+                stroke: law.color,
+                unit: law.unit
+            };
+
+            const grad = document.querySelector('#chartGrad');
+            if (grad) {
+                grad.querySelectorAll('stop').forEach(s => s.setAttribute('stop-color', state.chartMeta.stroke));
+            }
+        }
+
+        function updateLawsReadouts() {
+            if (!lawsReadouts) return;
+            const cat = getCurrentCategoryObj();
+            const phenId = getCurrentPhenomenonId();
+            const activeLaw = getActiveLawObj();
+            const u = state.currentIndex / MAX_INDEX;
+            const t = u * TOTAL_SECONDS;
+
+            lawsReadouts.innerHTML = '';
+            cat.laws.forEach(law => {
+                let val = 0;
+                try {
+                    val = Number(law.evalAt(u, t, phenId));
+                    if (!Number.isFinite(val)) val = 0;
+                } catch (_) {
+                    val = 0;
+                }
+
+                const isActive = law.id === activeLaw.id && state.chartOpen;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `law-chip mono ${isActive ? 'active' : ''}`;
+                btn.title = isActive
+                    ? `Скрыть график ${law.symbol}(t) · Удерживайте для смены режима оси Y (${state.yMode === 'grow' ? 'рост' : 'масштаб'})`
+                    : `Показать график зависимости ${law.symbol}(t) от времени`;
+                btn.innerHTML = `
+                    <span style="color:${law.color};font-weight:700;">${law.symbol}</span>
+                    <span class="text-slate-500">=</span>
+                    <span class="text-slate-100 font-semibold">${val.toFixed(1)}</span>
+                    <span class="text-slate-400 text-[11px]">${law.unit}</span>
+                `;
+
+                let holdTimer = null;
+                let held = false;
+
+                btn.addEventListener('pointerdown', (e) => {
+                    if (e.button !== undefined && e.button !== 0) return;
+                    held = false;
+                    clearTimeout(holdTimer);
+                    holdTimer = setTimeout(() => {
+                        held = true;
+                        state.activeLawByCategory[state.category] = law.id;
+                        state.yMode = state.yMode === 'grow' ? 'scale' : 'grow';
+                        rebuildSeries();
+                        if (!state.chartOpen) setChartOpen(true);
+                        else safeDrawChart();
+                        updateLawsReadouts();
+                        showToast(`Ось Y для ${law.symbol}(t): ${state.yMode === 'grow' ? 'Рост' : 'Фиксированный масштаб'}`);
+                    }, 460);
+                });
+
+                const cancelHold = () => clearTimeout(holdTimer);
+                btn.addEventListener('pointerup', cancelHold);
+                btn.addEventListener('pointerleave', cancelHold);
+                btn.addEventListener('pointercancel', cancelHold);
+
+                btn.addEventListener('click', (e) => {
+                    if (held) {
+                        e.preventDefault();
+                        held = false;
+                        return;
+                    }
+                    const alreadySelected = law.id === activeLaw.id;
+                    state.activeLawByCategory[state.category] = law.id;
+                    rebuildSeries();
+
+                    if (alreadySelected) {
+                        setChartOpen(!state.chartOpen);
+                    } else if (!state.chartOpen) {
+                        setChartOpen(true);
+                    } else {
+                        safeDrawChart();
+                    }
+                    setTimelineIndex(state.currentIndex, false);
+                });
+
+                lawsReadouts.appendChild(btn);
+            });
+        }
+
+        // ==========================================
+        // 4. УСТОЙЧИВЫЙ ГРАФИЧЕСКИЙ ДВИЖОК D3
+        // ==========================================
+
+        let chartX = null, chartY = null, chartInnerH = 0, chartInnerW = 0;
+        let lastYDomain = null;
+
+        function tickStepFor(val) {
+            const v = Math.max(val, 1);
+            if (v <= 10) return 2;
+            if (v <= 25) return 5;
+            if (v <= 60) return 10;
+            if (v <= 120) return 25;
+            if (v <= 300) return 50;
+            return 100;
+        }
+
+        function buildChartTicks(upTo, step) {
+            const out = [];
+            for (let t = step; t <= upTo + 1e-9; t += step) {
+                out.push(Math.round(t * 100) / 100);
+            }
+            return out;
+        }
+
+        function yDomainAndTicks(curVal, globalMax) {
+            if (state.yMode === 'grow') {
+                const step = tickStepFor(curVal);
+                const domainMax = Math.max(step * 2, Math.ceil((Math.max(curVal, 1) * 1.14) / step) * step);
+                return { domainMax, ticks: buildChartTicks(domainMax, step) };
+            }
+            const domainMax = Math.max(globalMax * 1.05, tickStepFor(globalMax));
+            const step = tickStepFor(globalMax);
+            return { domainMax, ticks: buildChartTicks(domainMax, step) };
+        }
+
+        function carriageHeight(curVal, globalMax) {
+            const minH = 84, maxH = 166;
+            if (state.yMode !== 'scale') return 148;
+            const t = globalMax > 0 ? Math.min(1, Math.max(0.15, curVal / globalMax)) : 0.15;
+            return minH + (maxH - minH) * t;
+        }
+
+        function sliderTrackBox() {
+            const wrap = document.querySelector('.slider-wrap');
+            const wr = wrap ? wrap.getBoundingClientRect() : null;
+            const pr = chartPanel ? chartPanel.getBoundingClientRect() : null;
+            const fallbackW = (canvasWrapper && canvasWrapper.clientWidth) || window.innerWidth || 800;
+            return {
+                left: wr && pr ? (wr.left - pr.left) : 56,
+                width: wr && wr.width > 120 ? wr.width : Math.max(120, fallbackW - 140),
+                svgW: pr && pr.width > 0 ? pr.width : ((chartPanel && chartPanel.clientWidth) || fallbackW),
+                svgH: pr && pr.height > 0 ? pr.height : ((chartPanel && chartPanel.clientHeight) || 148)
+            };
+        }
+
+        function renderYGrid(gridG, ticks, innerW) {
+            const lines = gridG.selectAll('line.chart-grid-line').data(ticks, d => d);
+            lines.exit().remove();
+            lines.enter().append('line').attr('class', 'chart-grid-line milestone')
+                .attr('x1', 0).attr('x2', innerW)
+                .merge(lines)
+                .attr('y1', d => chartY(d)).attr('y2', d => chartY(d));
+
+            const labs = gridG.selectAll('text.chart-y-label').data(ticks, d => d);
+            labs.exit().remove();
+            labs.enter().append('text').attr('class', 'chart-y-label')
+                .attr('x', -8).attr('text-anchor', 'end').attr('dy', '0.35em')
+                .merge(labs).attr('y', d => chartY(d)).text(d => d);
+        }
+
+        function drawChart() {
+            if (typeof d3 === 'undefined' || !chartRoot || chartRoot.empty() || !state.series.length) return;
+            const globalMax = d3.max(state.series, d => d.value) || 1;
+            const safeIdx = Math.max(0, Math.min(state.currentIndex, state.series.length - 1));
+            const curRow = state.series[safeIdx];
+            const curVal = curRow ? curRow.value : 0;
+
+            if (chartPanel) {
+                chartPanel.style.height = carriageHeight(curVal, globalMax) + 'px';
+            }
+            const box = sliderTrackBox();
+            const topPad = 24, bottomPad = 14;
+            const left = Math.max(36, box.left), innerW = Math.max(60, box.width);
+            const innerH = Math.max(40, box.svgH - topPad - bottomPad);
+            chartInnerH = innerH;
+            chartInnerW = innerW;
+
+            const { domainMax, ticks } = yDomainAndTicks(curVal, globalMax);
+            lastYDomain = domainMax;
+
+            chartX = d3.scaleLinear().domain([0, MAX_INDEX]).range([0, innerW]);
+            chartY = d3.scaleLinear().domain([0, domainMax]).range([innerH, 0]);
+
+            chartRoot.selectAll('*').remove();
+            chartRoot.append('rect').attr('class', 'chart-dim').attr('fill', 'url(#dimGrad)')
+                .attr('x', 0).attr('y', 0).attr('width', box.svgW).attr('height', box.svgH);
+
+            const gChart = chartRoot.append('g').attr('id', 'chartPlot')
+                .attr('transform', `translate(${left},${topPad})`);
+
+            gChart.append('text').attr('class', 'chart-label').attr('x', 0).attr('y', -9)
+                .text(state.chartMeta.label);
+
+            gChart.append('line').attr('class', 'chart-zero')
+                .attr('x1', 0).attr('x2', innerW).attr('y1', innerH).attr('y2', innerH);
+
+            const gridG = gChart.append('g').attr('id', 'chartGrid');
+            renderYGrid(gridG, ticks, innerW);
+
+            const clip = gChart.append('clipPath').attr('id', 'chartClip');
+            clip.append('rect').attr('id', 'chartClipRect').attr('x', 0).attr('y', -10)
+                .attr('height', innerH + 20).attr('width', 0);
+
+            const clipped = gChart.append('g').attr('id', 'chartSeries').attr('clip-path', 'url(#chartClip)');
+            const stroke = state.chartMeta.stroke;
+            const curveMode = state.category === 'impulse' ? d3.curveStepAfter : d3.curveMonotoneX;
+
+            const area = d3.area()
+                .x(d => chartX(d.i))
+                .y0(innerH)
+                .y1(d => chartY(d.value))
+                .curve(curveMode);
+
+            const lineGen = d3.line()
+                .x(d => chartX(d.i))
+                .y(d => chartY(d.value))
+                .curve(curveMode);
+
+            clipped.append('path').datum(state.series).attr('class', 'chart-area').attr('id', 'chartArea').attr('d', area);
+            clipped.append('path').datum(state.series).attr('class', 'chart-line-glow').attr('id', 'chartLineGlow')
+                .attr('d', lineGen).style('stroke', stroke);
+            clipped.append('path').datum(state.series).attr('class', 'chart-line').attr('id', 'chartLine')
+                .attr('d', lineGen).style('stroke', stroke);
+
+            gChart.append('circle').attr('class', 'chart-dot').attr('id', 'chartDot').attr('r', 5)
+                .style('fill', stroke).style('stroke', '#090917')
+                .attr('cx', 0).attr('cy', chartY(state.series[0].value));
+
+            gChart.append('text').attr('class', 'chart-now').attr('id', 'chartNow')
+                .attr('text-anchor', 'middle').attr('dy', '-0.85em')
+                .style('fill', stroke)
+                .attr('x', 0).attr('y', chartY(state.series[0].value)).text(state.series[0].value.toFixed(1));
+
+            updateChartCursor(safeIdx, false);
+            placeTimeOverChart();
+        }
+
+        function safeDrawChart() {
+            try {
+                drawChart();
+            } catch (_) {
+                // Не прерываем работу приложения при временном отсутствии размеров SVG
+            }
+        }
+
+        function refreshYScale(index, animate) {
+            if (typeof d3 === 'undefined' || !chartX || !chartY || !state.series.length) return 0;
+            const globalMax = d3.max(state.series, d => d.value) || 1;
+            const safeIdx = Math.max(0, Math.min(index, state.series.length - 1));
+            const curRow = state.series[safeIdx];
+            const curVal = curRow ? curRow.value : 0;
+            const { domainMax, ticks } = yDomainAndTicks(curVal, globalMax);
+            const domainChanged = lastYDomain !== domainMax;
+            lastYDomain = domainMax;
+
+            if (chartPanel) {
+                chartPanel.style.height = carriageHeight(curVal, globalMax) + 'px';
+            }
+            const box = sliderTrackBox();
+            const topPad = 24, bottomPad = 14;
+            const innerH = Math.max(40, box.svgH - topPad - bottomPad);
+            const innerW = Math.max(60, box.width);
+            chartInnerH = innerH;
+            chartInnerW = innerW;
+
+            chartX.range([0, innerW]);
+            chartY.domain([0, domainMax]).range([innerH, 0]);
+
+            d3.select('#chartPlot').attr('transform', `translate(${Math.max(36, box.left)},${topPad})`);
+            d3.select('#chartClipRect').attr('height', innerH + 20);
+            d3.select('.chart-zero').attr('y1', innerH).attr('y2', innerH).attr('x2', innerW);
+
+            const dur = animate && (domainChanged || state.yMode === 'scale') ? 220 : 0;
+            const gridG = d3.select('#chartGrid');
+            if (!gridG.empty()) renderYGrid(gridG, ticks, innerW);
+
+            const t = dur ? d3.transition().duration(dur).ease(d3.easeCubicOut) : null;
+            const apply = (sel, d) => { if (!sel.empty()) t ? sel.transition(t).attr('d', d) : sel.attr('d', d); };
+
+            const curveMode = state.category === 'impulse' ? d3.curveStepAfter : d3.curveMonotoneX;
+            const area = d3.area().x(d => chartX(d.i)).y0(innerH).y1(d => chartY(d.value)).curve(curveMode);
+            const lineGen = d3.line().x(d => chartX(d.i)).y(d => chartY(d.value)).curve(curveMode);
+
+            apply(d3.select('#chartArea'), area(state.series));
+            apply(d3.select('#chartLineGlow'), lineGen(state.series));
+            apply(d3.select('#chartLine'), lineGen(state.series));
+
+            placeTimeOverChart();
+            return dur;
+        }
+
+        function updateChartCursor(index, animate = false) {
+            if (!state.chartOpen || typeof d3 === 'undefined' || !chartX || !chartY || !state.series.length) return;
+            try {
+                const i = Math.max(0, Math.min(index, state.series.length - 1));
+                const pt = state.series[i];
+                const scaleDur = refreshYScale(i, animate);
+                const x = chartX(i);
+                const y = chartY(pt.value);
+                const dur = animate ? Math.max(140, scaleDur) : 0;
+                const ease = d3.easeCubicOut;
+
+                const clipRect = d3.select('#chartClipRect');
+                const dot = d3.select('#chartDot');
+                const nowLabel = d3.select('#chartNow');
+
+                const anchor = x < 38 ? 'start' : (x > chartInnerW - 38 ? 'end' : 'middle');
+                if (!nowLabel.empty()) {
+                    nowLabel.attr('text-anchor', anchor).text(pt.value.toFixed(1));
+                }
+
+                if (dur > 0) {
+                    if (!clipRect.empty()) clipRect.interrupt().transition().duration(dur).ease(ease).attr('width', Math.max(0, x + 1));
+                    if (!dot.empty()) dot.interrupt().transition().duration(dur).ease(ease).attr('cx', x).attr('cy', y);
+                    if (!nowLabel.empty()) nowLabel.interrupt().transition().duration(dur).ease(ease).attr('x', x).attr('y', y);
+                } else {
+                    if (!clipRect.empty()) clipRect.interrupt().attr('width', Math.max(0, x + 1));
+                    if (!dot.empty()) dot.interrupt().attr('cx', x).attr('cy', y);
+                    if (!nowLabel.empty()) nowLabel.interrupt().attr('x', x).attr('y', y);
+                }
+            } catch (_) {
+                // Игнорируем сбой курсора графика до полной готовности SVG
+            }
+        }
+
+        function placeTimeOverChart() {
+            if (!timeFloat || timeFloat.classList.contains('pos-top')) return;
+            const h = state.chartOpen && chartPanel ? (parseFloat(chartPanel.style.height) || 148) : 0;
+            timeFloat.style.bottom = (h + 8) + 'px';
+        }
+
+        function setChartOpen(open) {
+            state.chartOpen = open;
+            if (chartPanel) {
+                chartPanel.classList.toggle('open', open);
+            }
+            updateLawsReadouts();
+            if (open) {
+                requestAnimationFrame(() => {
+                    safeDrawChart();
+                    placeTimeOverChart();
+                });
+            } else if (timeFloat && !timeFloat.classList.contains('pos-top')) {
+                timeFloat.style.bottom = '12px';
+            }
+        }
+
+        // ==========================================
+        // 5. УПРАВЛЕНИЕ ТАЙМЛАЙНОМ И ШАПКОЙ
+        // ==========================================
+
+        function buildTimelineTicks() {
+            if (!ticksHost) return;
+            ticksHost.innerHTML = '';
+            const steps = [0, 1, 2, 3, 4, 5];
+            steps.forEach(sec => {
+                const idx = Math.round((sec / TOTAL_SECONDS) * MAX_INDEX);
+                const span = document.createElement('span');
+                span.textContent = `${sec}с`;
+                span.style.left = ((idx / MAX_INDEX) * 100) + '%';
+                ticksHost.appendChild(span);
+            });
+        }
+
+        function setTimelineIndex(rawIdx, animateChart = false) {
+            const clamped = Math.max(0, Math.min(MAX_INDEX, Math.round(rawIdx)));
+            state.currentIndex = clamped;
+            if (timelineSlider) timelineSlider.value = clamped;
+
+            const seconds = (clamped / MAX_INDEX) * TOTAL_SECONDS;
+            if (timeMainText) timeMainText.textContent = `${seconds.toFixed(2)} с`;
+
+            updateLawsReadouts();
+            updateChartCursor(clamped, animateChart);
+        }
+
+        function renderCategoryMenu() {
+            if (!currentCategoryLabel || !categoryMenu) return;
+            const curCat = getCurrentCategoryObj();
+            currentCategoryLabel.textContent = curCat.label;
+            categoryMenu.innerHTML = '';
+            CATEGORIES.forEach(cat => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                const active = cat.id === state.category;
+                btn.className = active ? 'active' : '';
+                btn.innerHTML = `<span>${cat.label}</span>${active ? '<span class="text-[#8be9fd]">●</span>' : ''}`;
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    state.category = cat.id;
+                    closeAllDropdowns(null);
+                    syncHeaderAndScene();
+                });
+                categoryMenu.appendChild(btn);
+            });
+        }
+
+        function renderPhenomenonMenu() {
+            if (!currentPhenomenonLabel || !phenomenonMenu) return;
+            const cat = getCurrentCategoryObj();
+            const curPhen = getCurrentPhenomenonObj();
+            currentPhenomenonLabel.textContent = curPhen.label;
+            phenomenonMenu.innerHTML = '';
+            cat.phenomena.forEach(ph => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                const active = ph.id === curPhen.id;
+                btn.className = active ? 'active' : '';
+                btn.innerHTML = `<span>${ph.label}</span>${active ? '<span class="text-[#ff79c6]">●</span>' : ''}`;
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    state.phenomenonByCategory[state.category] = ph.id;
+                    closeAllDropdowns(null);
+                    syncHeaderAndScene();
+                });
+                phenomenonMenu.appendChild(btn);
+            });
+        }
+
+        function renderShapeMenu() {
+            if (!currentShapeLabel || !shapeMenu) return;
+            const curShapeObj = SHAPES.find(s => s.id === state.shape) || SHAPES[0];
+            currentShapeLabel.textContent = curShapeObj.label;
+            shapeMenu.innerHTML = '';
+            SHAPES.forEach(sh => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                const active = sh.id === state.shape;
+                btn.className = active ? 'active' : '';
+                btn.innerHTML = `<span>${sh.label}</span>${active ? '<span class="text-[#8be9fd]">●</span>' : ''}`;
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    state.shape = sh.id;
+                    currentShapeLabel.textContent = sh.label;
+                    closeAllDropdowns(null);
+                    renderShapeMenu();
+                });
+                shapeMenu.appendChild(btn);
+            });
+        }
+
+        function updateShapeDropdownAvailability() {
+            if (!shapeDropdownBtn) return;
+            const isCompare = state.category === 'inertia' && getCurrentPhenomenonId() === 'compare';
+            shapeDropdownBtn.disabled = isCompare;
+            shapeDropdownBtn.style.opacity = isCompare ? '0.45' : '1';
+            shapeDropdownBtn.style.cursor = isCompare ? 'not-allowed' : 'pointer';
+        }
+
+        function syncHeaderAndScene() {
+            renderCategoryMenu();
+            renderPhenomenonMenu();
+            updateShapeDropdownAvailability();
+            rebuildSeries();
+            updateLawsReadouts();
+            if (state.chartOpen) safeDrawChart();
+            setTimelineIndex(state.currentIndex, false);
+        }
+
+        function renderViewModes() {
+            if (!viewModeSelector) return;
+            viewModeSelector.innerHTML = '';
+            VIEW_MODES.forEach(vm => {
+                const active = state.viewMode === vm.id;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = vm.label;
+                btn.title = vm.title;
+                btn.className = `px-2 py-1 rounded-lg text-xs mono font-semibold transition cursor-pointer ${
+                    active
+                        ? 'bg-[#ff79c6]/20 text-[#ff79c6] border border-[#ff79c6]/45 shadow-[0_0_10px_rgba(255,121,198,0.22)]'
+                        : 'text-slate-400 hover:text-slate-200 border border-transparent'
+                }`;
+                btn.addEventListener('click', () => setViewMode(vm.id));
+                viewModeSelector.appendChild(btn);
+            });
+        }
+
+        function setViewMode(modeId) {
+            const vm = VIEW_MODES.find(m => m.id === modeId);
+            if (!vm) return;
+            state.viewMode = modeId;
+            state.targetYaw = vm.yaw;
+            state.targetPitch = vm.pitch;
+            state.targetPersp = vm.persp;
+            renderViewModes();
+        }
+
+        // ==========================================
+        // 6. 3D-МАТЕМАТИКА И ГЕНЕРАТОР МОДЕЛЕЙ
+        // ==========================================
+
+        function rotatePoint3D(p, rx, ry, rz) {
+            let { x, y, z } = p;
+            if (rx !== 0) {
+                const c = Math.cos(rx), s = Math.sin(rx);
+                const ny = y * c - z * s;
+                const nz = y * s + z * c;
+                y = ny; z = nz;
+            }
+            if (ry !== 0) {
+                const c = Math.cos(ry), s = Math.sin(ry);
+                const nx = x * c + z * s;
+                const nz = -x * s + z * c;
+                x = nx; z = nz;
+            }
+            if (rz !== 0) {
+                const c = Math.cos(rz), s = Math.sin(rz);
+                const nx = x * c - y * s;
+                const ny = x * s + y * c;
+                x = nx; y = ny;
+            }
+            return { x, y, z };
+        }
+
+        function projectWorldToScreen(worldPt, cx, cy, baseScale) {
+            const cyaw = Math.cos(state.camYaw);
+            const syaw = Math.sin(state.camYaw);
+            const x1 = worldPt.x * cyaw + worldPt.z * syaw;
+            const z1 = -worldPt.x * syaw + worldPt.z * cyaw;
+            const y1 = worldPt.y;
+
+            const cp = Math.cos(state.camPitch);
+            const sp = Math.sin(state.camPitch);
+            const y2 = y1 * cp - z1 * sp;
+            const z2 = y1 * sp + z1 * cp;
+            const x2 = x1;
+
+            const fov = 560;
+            const denom = Math.max(180, fov - z2 * 0.65);
+            const perspFactor = 1 + state.camPersp * ((fov / denom) - 1);
+
+            return {
+                x: cx + x2 * baseScale * perspFactor,
+                y: cy - y2 * baseScale * perspFactor,
+                depth: z2,
+                scale: perspFactor
+            };
+        }
+
+        function createShapeMesh(shapeType, size = 1.0) {
+            const vertices = [];
+            const edges = [];
+            const faces = [];
+
+            if (shapeType === 'box') {
+                const w = 50 * size, h = 36 * size, d = 40 * size;
+                vertices.push(
+                    { x: -w, y: -h, z: -d }, { x: w, y: -h, z: -d },
+                    { x: w, y: h, z: -d },   { x: -w, y: h, z: -d },
+                    { x: -w, y: -h, z: d },  { x: w, y: -h, z: d },
+                    { x: w, y: h, z: d },    { x: -w, y: h, z: d }
+                );
+                edges.push(
+                    [0,1],[1,2],[2,3],[3,0],
+                    [4,5],[5,6],[6,7],[7,4],
+                    [0,4],[1,5],[2,6],[3,7]
+                );
+                faces.push([0,1,2,3], [4,5,6,7], [0,1,5,4], [2,3,7,6], [1,2,6,5], [0,3,7,4]);
+            } else if (shapeType === 'sphere') {
+                const r = 44 * size, rings = 8, segs = 16;
+                for (let i = 0; i <= rings; i++) {
+                    const theta = (i / rings) * Math.PI;
+                    const y = Math.cos(theta) * r;
+                    const sinT = Math.sin(theta);
+                    for (let j = 0; j < segs; j++) {
+                        const phi = (j / segs) * Math.PI * 2;
+                        vertices.push({ x: Math.cos(phi) * sinT * r, y, z: Math.sin(phi) * sinT * r });
+                    }
+                }
+                for (let i = 0; i < rings; i++) {
+                    for (let j = 0; j < segs; j++) {
+                        const nextJ = (j + 1) % segs;
+                        const a = i * segs + j, b = i * segs + nextJ;
+                        const c = (i + 1) * segs + nextJ, d = (i + 1) * segs + j;
+                        if (i > 0 && i < rings) edges.push([a, b]);
+                        if (j % 2 === 0) edges.push([a, d]);
+                        faces.push([a, b, c, d]);
+                    }
+                }
+            } else if (shapeType === 'cylinder') {
+                const r = 40 * size, h = 42 * size, segs = 20;
+                for (let j = 0; j < segs; j++) {
+                    const a = (j / segs) * Math.PI * 2;
+                    vertices.push({ x: Math.cos(a) * r, y: h, z: Math.sin(a) * r });
+                }
+                for (let j = 0; j < segs; j++) {
+                    const a = (j / segs) * Math.PI * 2;
+                    vertices.push({ x: Math.cos(a) * r, y: -h, z: Math.sin(a) * r });
+                }
+                const topFace = [], botFace = [];
+                for (let j = 0; j < segs; j++) {
+                    const next = (j + 1) % segs;
+                    edges.push([j, next], [segs + j, segs + next]);
+                    if (j % 2 === 0) edges.push([j, segs + j]);
+                    faces.push([j, next, segs + next, segs + j]);
+                    topFace.push(j);
+                    botFace.push(segs + j);
+                }
+                faces.push(topFace, botFace);
+            } else if (shapeType === 'ring') {
+                const rOut = 46 * size, rIn = 26 * size, h = 22 * size, segs = 20;
+                for (let ringIdx = 0; ringIdx < 4; ringIdx++) {
+                    const rad = (ringIdx % 2 === 0) ? rOut : rIn;
+                    const yy = (ringIdx < 2) ? h : -h;
+                    for (let j = 0; j < segs; j++) {
+                        const a = (j / segs) * Math.PI * 2;
+                        vertices.push({ x: Math.cos(a) * rad, y: yy, z: Math.sin(a) * rad });
+                    }
+                }
+                for (let j = 0; j < segs; j++) {
+                    const next = (j + 1) % segs;
+                    edges.push([j, next], [segs + j, segs + next], [2 * segs + j, 2 * segs + next], [3 * segs + j, 3 * segs + next]);
+                    if (j % 2 === 0) {
+                        edges.push([j, 2 * segs + j], [segs + j, 3 * segs + j], [j, segs + j]);
+                    }
+                    faces.push([j, next, 2 * segs + next, 2 * segs + j], [j, next, segs + next, segs + j]);
+                }
+            } else if (shapeType === 'cone') {
+                const r = 42 * size, h = 48 * size, segs = 20;
+                vertices.push({ x: 0, y: h, z: 0 });
+                const baseFace = [];
+                for (let j = 0; j < segs; j++) {
+                    const a = (j / segs) * Math.PI * 2;
+                    vertices.push({ x: Math.cos(a) * r, y: -h, z: Math.sin(a) * r });
+                    baseFace.push(j + 1);
+                }
+                for (let j = 0; j < segs; j++) {
+                    const cur = j + 1, next = ((j + 1) % segs) + 1;
+                    edges.push([cur, next]);
+                    if (j % 2 === 0) edges.push([0, cur]);
+                    faces.push([0, cur, next]);
+                }
+                faces.push(baseFace);
+            } else if (shapeType === 'dumbbell') {
+                const span = 54 * size, rodR = 7 * size, diskR = 28 * size, diskThick = 13 * size, segs = 14;
+                const addCylX = (xStart, xEnd, rad) => {
+                    const baseIdx = vertices.length;
+                    for (let j = 0; j < segs; j++) {
+                        const a = (j / segs) * Math.PI * 2;
+                        vertices.push({ x: xStart, y: Math.cos(a) * rad, z: Math.sin(a) * rad });
+                    }
+                    for (let j = 0; j < segs; j++) {
+                        const a = (j / segs) * Math.PI * 2;
+                        vertices.push({ x: xEnd, y: Math.cos(a) * rad, z: Math.sin(a) * rad });
+                    }
+                    const cap1 = [], cap2 = [];
+                    for (let j = 0; j < segs; j++) {
+                        const next = (j + 1) % segs;
+                        edges.push([baseIdx + j, baseIdx + next], [baseIdx + segs + j, baseIdx + segs + next]);
+                        if (j % 2 === 0) edges.push([baseIdx + j, baseIdx + segs + j]);
+                        faces.push([baseIdx + j, baseIdx + next, baseIdx + segs + next, baseIdx + segs + j]);
+                        cap1.push(baseIdx + j);
+                        cap2.push(baseIdx + segs + j);
+                    }
+                    faces.push(cap1, cap2);
+                };
+                addCylX(-span + diskThick, span - diskThick, rodR);
+                addCylX(-span, -span + diskThick, diskR);
+                addCylX(span - diskThick, span, diskR);
+            }
+
+            return { vertices, edges, faces };
+        }
+
+        function hexToRgba(hex, alpha) {
+            const clean = (hex || '#8be9fd').replace('#', '');
+            const num = parseInt(clean, 16);
+            if (!Number.isFinite(num)) return `rgba(139, 233, 253, ${alpha})`;
+            return `rgba(${(num >> 16) & 255}, ${(num >> 8) & 255}, ${num & 255}, ${alpha})`;
+        }
+
+        function draw3DBody(options) {
+            if (!ctx) return;
+            const {
+                shapeType,
+                pos = { x: 0, y: 0, z: 0 },
+                rot = { x: 0, y: 0, z: 0 },
+                scale = 1.0,
+                cx,
+                cy,
+                baseScale,
+                accentColor = '#64748b',
+                fillAlpha = 0.035,
+                showLocalAxes = false,
+                showCenterOfMass = true,
+                rimMarkerAngle = null,
+                rotAxisOverride = null
+            } = options;
+
+            const mesh = createShapeMesh(shapeType, scale);
+            const projectedVerts = mesh.vertices.map(v => {
+                const rv = rotatePoint3D(v, rot.x, rot.y, rot.z);
+                return projectWorldToScreen({ x: rv.x + pos.x, y: rv.y + pos.y, z: rv.z + pos.z }, cx, cy, baseScale);
+            });
+
+            const sortedFaces = mesh.faces.map(faceIndices => {
+                let avgDepth = 0;
+                for (let idx of faceIndices) avgDepth += projectedVerts[idx].depth;
+                return { faceIndices, avgDepth: avgDepth / faceIndices.length };
+            }).sort((a, b) => a.avgDepth - b.avgDepth);
+
+            // Приглушённая тёмная заливка и тонкий тусклый контур без свечения, чтобы фокус оставался на векторах и точках
+            ctx.save();
+            for (const f of sortedFaces) {
+                if (f.faceIndices.length < 3) continue;
+                ctx.beginPath();
+                ctx.moveTo(projectedVerts[f.faceIndices[0]].x, projectedVerts[f.faceIndices[0]].y);
+                for (let k = 1; k < f.faceIndices.length; k++) {
+                    ctx.lineTo(projectedVerts[f.faceIndices[k]].x, projectedVerts[f.faceIndices[k]].y);
+                }
+                ctx.closePath();
+                const shade = Math.max(0.015, Math.min(0.065, fillAlpha + (f.avgDepth / 900) * 0.02));
+                ctx.fillStyle = hexToRgba(accentColor, shade);
+                ctx.fill();
+            }
+
+            ctx.strokeStyle = hexToRgba(accentColor, 0.34);
+            ctx.lineWidth = 1.05;
+            ctx.shadowBlur = 0;
+            ctx.beginPath();
+            for (const [i1, i2] of mesh.edges) {
+                ctx.moveTo(projectedVerts[i1].x, projectedVerts[i1].y);
+                ctx.lineTo(projectedVerts[i2].x, projectedVerts[i2].y);
+            }
+            ctx.stroke();
+            ctx.restore();
+
+            if (showLocalAxes) {
+                const axisLen = 54 * scale;
+                const axesDef = [
+                    { dir: { x: axisLen, y: 0, z: 0 }, color: '#ff3b4e', label: 'x' },
+                    { dir: { x: 0, y: axisLen, z: 0 }, color: '#8be9fd', label: 'y' },
+                    { dir: { x: 0, y: 0, z: axisLen }, color: '#ffd43b', label: 'z' }
+                ];
+                const centerScr = projectWorldToScreen(pos, cx, cy, baseScale);
+
+                for (const ax of axesDef) {
+                    const rDir = rotatePoint3D(ax.dir, rot.x, rot.y, rot.z);
+                    const endScr = projectWorldToScreen({ x: pos.x + rDir.x, y: pos.y + rDir.y, z: pos.z + rDir.z }, cx, cy, baseScale);
+                    if (Math.hypot(endScr.x - centerScr.x, endScr.y - centerScr.y) < 8) continue;
+
+                    ctx.save();
+                    ctx.setLineDash([3, 3]);
+                    ctx.strokeStyle = hexToRgba(ax.color, 0.38);
+                    ctx.lineWidth = 1.0;
+                    ctx.beginPath();
+                    ctx.moveTo(centerScr.x, centerScr.y);
+                    ctx.lineTo(endScr.x, endScr.y);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    ctx.fillStyle = hexToRgba(ax.color, 0.65);
+                    ctx.font = '600 10px "JetBrains Mono", monospace';
+                    ctx.fillText(ax.label, endScr.x + 4, endScr.y + 3);
+                    ctx.restore();
+                }
+            }
+
+            if (showCenterOfMass) {
+                const cmScr = projectWorldToScreen(pos, cx, cy, baseScale);
+                const pulse = 1 + 0.2 * Math.sin(state.simTime * 4);
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(cmScr.x, cmScr.y, 7.5 * pulse, 0, Math.PI * 2);
+                ctx.fillStyle = hexToRgba('#ffd43b', 0.24);
+                ctx.fill();
+
+                ctx.beginPath();
+                ctx.arc(cmScr.x, cmScr.y, 3.8, 0, Math.PI * 2);
+                ctx.fillStyle = '#fde047';
+                ctx.shadowColor = '#ffd43b';
+                ctx.shadowBlur = 12;
+                ctx.fill();
+                ctx.restore();
+            }
+
+            if (rimMarkerAngle !== null) {
+                const rad = 43 * scale;
+                const axMode = rotAxisOverride || getCurrentPhenomenonId();
+                let localRim = { x: Math.cos(rimMarkerAngle) * rad, y: 0, z: -Math.sin(rimMarkerAngle) * rad };
+                if (axMode === 'x') {
+                    localRim = { x: 0, y: Math.cos(rimMarkerAngle) * rad, z: -Math.sin(rimMarkerAngle) * rad };
+                } else if (axMode === 'z') {
+                    localRim = { x: Math.cos(rimMarkerAngle) * rad, y: -Math.sin(rimMarkerAngle) * rad, z: 0 };
+                }
+                const rimScr = projectWorldToScreen({ x: pos.x + localRim.x, y: pos.y + localRim.y, z: pos.z + localRim.z }, cx, cy, baseScale);
+                const cmScr = projectWorldToScreen(pos, cx, cy, baseScale);
+
+                ctx.save();
+                ctx.strokeStyle = hexToRgba('#ff79c6', 0.65);
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.moveTo(cmScr.x, cmScr.y);
+                ctx.lineTo(rimScr.x, rimScr.y);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.arc(rimScr.x, rimScr.y, 5.5, 0, Math.PI * 2);
+                ctx.fillStyle = '#ff79c6';
+                ctx.shadowColor = '#ff79c6';
+                ctx.shadowBlur = 14;
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        function draw3DArrow(fromWorld, toWorld, color, cx, cy, baseScale, label = '', labelOffset = { x: 8, y: -6 }) {
+            if (!ctx) return;
+            const worldLen = Math.hypot(
+                toWorld.x - fromWorld.x,
+                toWorld.y - fromWorld.y,
+                toWorld.z - fromWorld.z
+            );
+            if (worldLen < 1) return;
+
+            const p1 = projectWorldToScreen(fromWorld, cx, cy, baseScale);
+            const p2 = projectWorldToScreen(toWorld, cx, cy, baseScale);
+            const dx = p2.x - p1.x;
+            const dy = p2.y - p1.y;
+            const len = Math.hypot(dx, dy);
+            const dz = p2.depth - p1.depth;
+
+            // Если вектор направлен вдоль луча зрения (проекция на экран мала), рисуем ⊙ (на нас) или ⊗ (от нас)
+            if (len < 10 && Math.abs(dz) > worldLen * 0.45) {
+                drawPerpendicularSymbol(p1.x, p1.y, dz >= 0, color, label, labelOffset, 1.0);
+                return;
+            }
+            if (len < 5) return;
+
+            const angle = Math.atan2(dy, dx);
+            const headLen = Math.min(13, Math.max(7, len * 0.34));
+
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = 2.5;
+            ctx.shadowColor = hexToRgba(color, 0.65);
+            ctx.shadowBlur = 10;
+
+            ctx.beginPath();
+            ctx.moveTo(p1.x, p1.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(p2.x, p2.y);
+            ctx.lineTo(p2.x - headLen * Math.cos(angle - 0.42), p2.y - headLen * Math.sin(angle - 0.42));
+            ctx.lineTo(p2.x - headLen * Math.cos(angle + 0.42), p2.y - headLen * Math.sin(angle + 0.42));
+            ctx.closePath();
+            ctx.fill();
+
+            if (label) {
+                ctx.shadowBlur = 0;
+                ctx.font = '700 13px "JetBrains Mono", monospace';
+                ctx.fillStyle = color;
+                ctx.fillText(label, p2.x + labelOffset.x, p2.y + labelOffset.y);
+            }
+            ctx.restore();
+        }
+
+        /**
+         * Рисует стандартное обозначение перпендикулярного вектора/оси:
+         * ⊙ (точка в кружке) — направлен на наблюдателя (dz >= 0),
+         * ⊗ (крестик в кружке) — направлен от наблюдателя (dz < 0).
+         */
+        function drawPerpendicularSymbol(x, y, isTowardViewer, color, label = '', labelOffset = { x: 11, y: -7 }, alpha = 1.0) {
+            if (!ctx) return;
+            const r = 7.5;
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = 1.8;
+            ctx.shadowColor = hexToRgba(color, 0.55);
+            ctx.shadowBlur = 8;
+
+            // Тёмная подложка кружка для чёткости поверх сетки и контуров
+            ctx.beginPath();
+            ctx.arc(x, y, r, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(9, 9, 23, 0.88)';
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = color;
+            if (isTowardViewer) {
+                // Точка в центре (на нас)
+                ctx.beginPath();
+                ctx.arc(x, y, 2.3, 0, Math.PI * 2);
+                ctx.fill();
+            } else {
+                // Крестик внутри кружка (от нас)
+                const d = r * 0.62;
+                ctx.beginPath();
+                ctx.moveTo(x - d, y - d);
+                ctx.lineTo(x + d, y + d);
+                ctx.moveTo(x + d, y - d);
+                ctx.lineTo(x - d, y + d);
+                ctx.stroke();
+            }
+
+            if (label) {
+                ctx.shadowBlur = 0;
+                ctx.font = '700 12px "JetBrains Mono", monospace';
+                ctx.fillText(label, x + labelOffset.x, y + labelOffset.y);
+            }
+            ctx.restore();
+        }
+
+        /**
+         * Рисует 3D-дугу со стрелкой вокруг заданной оси вращения для наглядного показа направления вращения.
+         */
+        function draw3DRotationArc(centerWorld, axisId, radius, sweepAngle, color, cx, cy, baseScale) {
+            if (!ctx) return;
+            const steps = 28;
+            const startAngle = -sweepAngle * 0.5;
+            const pts = [];
+
+            for (let i = 0; i <= steps; i++) {
+                const a = startAngle + (i / steps) * sweepAngle;
+                const local = axisId === 'x' ? { x: 0, y: Math.cos(a) * radius, z: -Math.sin(a) * radius }
+                            : axisId === 'z' ? { x: Math.cos(a) * radius, y: -Math.sin(a) * radius, z: 0 }
+                            : { x: Math.cos(a) * radius, y: 0, z: -Math.sin(a) * radius };
+                pts.push(projectWorldToScreen({
+                    x: centerWorld.x + local.x,
+                    y: centerWorld.y + local.y,
+                    z: centerWorld.z + local.z
+                }, cx, cy, baseScale));
+            }
+
+            if (pts.length < 2) return;
+
+            ctx.save();
+            ctx.strokeStyle = hexToRgba(color, 0.72);
+            ctx.fillStyle = color;
+            ctx.lineWidth = 1.8;
+            ctx.shadowColor = hexToRgba(color, 0.45);
+            ctx.shadowBlur = 8;
+
+            ctx.beginPath();
+            ctx.moveTo(pts[0].x, pts[0].y);
+            for (let i = 1; i < pts.length; i++) {
+                ctx.lineTo(pts[i].x, pts[i].y);
+            }
+            ctx.stroke();
+
+            const pPrev = pts[pts.length - 2];
+            const pLast = pts[pts.length - 1];
+            const dx = pLast.x - pPrev.x;
+            const dy = pLast.y - pPrev.y;
+            if (Math.hypot(dx, dy) > 0.5) {
+                const ang = Math.atan2(dy, dx);
+                const headLen = 8;
+                ctx.beginPath();
+                ctx.moveTo(pLast.x, pLast.y);
+                ctx.lineTo(pLast.x - headLen * Math.cos(ang - 0.42), pLast.y - headLen * Math.sin(ang - 0.42));
+                ctx.lineTo(pLast.x - headLen * Math.cos(ang + 0.42), pLast.y - headLen * Math.sin(ang + 0.42));
+                ctx.closePath();
+                ctx.fill();
+            }
+            ctx.restore();
+        }
+
+        function drawReferenceGrid(cx, cy, baseScale) {
+            if (!ctx) return;
+            const gridSpan = 200;
+            const step = 40;
+            ctx.save();
+            ctx.lineWidth = 1;
+
+            const isVerticalXY = state.viewMode === 'xy';
+            const isVerticalYZ = state.viewMode === 'yz';
+
+            for (let v = -gridSpan; v <= gridSpan; v += step) {
+                const isMain = v === 0;
+                ctx.strokeStyle = isMain ? 'rgba(139, 233, 253, 0.22)' : 'rgba(255, 255, 255, 0.04)';
+
+                let a1, a2, b1, b2;
+                if (isVerticalXY) {
+                    a1 = { x: v, y: -gridSpan, z: 0 }; a2 = { x: v, y: gridSpan, z: 0 };
+                    b1 = { x: -gridSpan, y: v, z: 0 }; b2 = { x: gridSpan, y: v, z: 0 };
+                } else if (isVerticalYZ) {
+                    a1 = { x: 0, y: -gridSpan, z: v }; a2 = { x: 0, y: gridSpan, z: v };
+                    b1 = { x: 0, y: v, z: -gridSpan }; b2 = { x: 0, y: v, z: gridSpan };
+                } else {
+                    a1 = { x: v, y: -52, z: -gridSpan }; a2 = { x: v, y: -52, z: gridSpan };
+                    b1 = { x: -gridSpan, y: -52, z: v }; b2 = { x: gridSpan, y: -52, z: v };
+                }
+
+                const pa1 = projectWorldToScreen(a1, cx, cy, baseScale);
+                const pa2 = projectWorldToScreen(a2, cx, cy, baseScale);
+                const pb1 = projectWorldToScreen(b1, cx, cy, baseScale);
+                const pb2 = projectWorldToScreen(b2, cx, cy, baseScale);
+
+                ctx.beginPath();
+                ctx.moveTo(pa1.x, pa1.y); ctx.lineTo(pa2.x, pa2.y);
+                ctx.moveTo(pb1.x, pb1.y); ctx.lineTo(pb2.x, pb2.y);
+                ctx.stroke();
+            }
+
+            // При переходе в ортогональный вид удлиняем мировые оси до краёв сцены со стрелками
+            const orthoFactor = Math.max(0, Math.min(1, 1 - state.camPersp));
+            if (orthoFactor > 0.02) {
+                const width = (canvasWrapper && canvasWrapper.clientWidth) || window.innerWidth || 800;
+                const height = (canvasWrapper && canvasWrapper.clientHeight) || 420;
+                const maxSpanWorld = Math.max(240, (Math.max(width, height) * 0.56) / Math.max(0.45, baseScale));
+                const extSpan = 140 + (maxSpanWorld - 140) * orthoFactor;
+
+                const worldAxes = [
+                    { start: { x: -extSpan, y: 0, z: 0 }, end: { x: extSpan, y: 0, z: 0 }, dir: { x: 40, y: 0, z: 0 }, color: '#ff3b4e', label: 'X' },
+                    { start: { x: 0, y: -extSpan, z: 0 }, end: { x: 0, y: extSpan, z: 0 }, dir: { x: 0, y: 40, z: 0 }, color: '#8be9fd', label: 'Y' },
+                    { start: { x: 0, y: 0, z: -extSpan }, end: { x: 0, y: 0, z: extSpan }, dir: { x: 0, y: 0, z: 40 }, color: '#ffd43b', label: 'Z' }
+                ];
+
+                const originScr = projectWorldToScreen({ x: 0, y: 0, z: 0 }, cx, cy, baseScale);
+
+                for (const ax of worldAxes) {
+                    const pStart = projectWorldToScreen(ax.start, cx, cy, baseScale);
+                    const pEnd = projectWorldToScreen(ax.end, cx, cy, baseScale);
+                    const dx = pEnd.x - pStart.x;
+                    const dy = pEnd.y - pStart.y;
+                    const dirScr = projectWorldToScreen(ax.dir, cx, cy, baseScale);
+                    const dzAxis = dirScr.depth - originScr.depth;
+
+                    // Если ось направлена перпендикулярно плоскости проекции, показываем ⊙ или ⊗ в центре координат
+                    if (Math.hypot(dx, dy) < 16) {
+                        drawPerpendicularSymbol(
+                            originScr.x,
+                            originScr.y,
+                            dzAxis >= 0,
+                            ax.color,
+                            ax.label,
+                            { x: 11, y: -8 },
+                            0.35 + 0.65 * orthoFactor
+                        );
+                        continue;
+                    }
+
+                    const angle = Math.atan2(dy, dx);
+                    const headLen = 9 + 6 * orthoFactor;
+                    const alpha = 0.25 + 0.72 * orthoFactor;
+
+                    ctx.save();
+                    ctx.globalAlpha = alpha;
+                    ctx.strokeStyle = ax.color;
+                    ctx.fillStyle = ax.color;
+                    ctx.lineWidth = 1.4 + 1.1 * orthoFactor;
+                    ctx.shadowColor = hexToRgba(ax.color, 0.45 * orthoFactor);
+                    ctx.shadowBlur = 8 * orthoFactor;
+
+                    ctx.beginPath();
+                    ctx.moveTo(pStart.x, pStart.y);
+                    ctx.lineTo(pEnd.x, pEnd.y);
+                    ctx.stroke();
+
+                    ctx.beginPath();
+                    ctx.moveTo(pEnd.x, pEnd.y);
+                    ctx.lineTo(pEnd.x - headLen * Math.cos(angle - 0.38), pEnd.y - headLen * Math.sin(angle - 0.38));
+                    ctx.lineTo(pEnd.x - headLen * Math.cos(angle + 0.38), pEnd.y - headLen * Math.sin(angle + 0.38));
+                    ctx.closePath();
+                    ctx.fill();
+
+                    ctx.shadowBlur = 0;
+                    ctx.font = '700 11px "JetBrains Mono", monospace';
+                    ctx.fillText(ax.label, pEnd.x + Math.cos(angle) * 10 - 3, pEnd.y + Math.sin(angle) * 10 + 4);
+                    ctx.restore();
+                }
+            }
+
+            // Опорный триэдр осей X, Y, Z
+            const origin = { x: -185, y: -52, z: 155 };
+            const oScr = projectWorldToScreen(origin, cx, cy, baseScale);
+            const gAxes = [
+                { p: { x: origin.x + 34, y: origin.y, z: origin.z }, c: '#ff3b4e', t: 'X' },
+                { p: { x: origin.x, y: origin.y + 34, z: origin.z }, c: '#8be9fd', t: 'Y' },
+                { p: { x: origin.x, y: origin.y, z: origin.z - 34 }, c: '#ffd43b', t: 'Z' }
+            ];
+            for (const ga of gAxes) {
+                const eScr = projectWorldToScreen(ga.p, cx, cy, baseScale);
+                const dzMini = eScr.depth - oScr.depth;
+                if (Math.hypot(eScr.x - oScr.x, eScr.y - oScr.y) < 8) {
+                    drawPerpendicularSymbol(oScr.x, oScr.y, dzMini >= 0, ga.c, ga.t, { x: 10, y: -6 }, 0.85);
+                    continue;
+                }
+                ctx.strokeStyle = ga.c;
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.moveTo(oScr.x, oScr.y);
+                ctx.lineTo(eScr.x, eScr.y);
+                ctx.stroke();
+                ctx.fillStyle = ga.c;
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.fillText(ga.t, eScr.x + 4, eScr.y + 3);
+            }
+            ctx.restore();
+        }
+
+        // ==========================================
+        // 7. 4 КИНЕМАТИЧЕСКИЕ СЦЕНЫ
+        // ==========================================
+
+        function renderTranslationalScene(cx, cy, baseScale, u) {
+            if (!ctx) return;
+            const phenId = getCurrentPhenomenonId();
+
+            if (phenId === 'straight') {
+                // Разделение сцены на две дорожки: верхняя — равномерное (v = const), нижняя — равноускоренное (a = const)
+                const tracks = [
+                    {
+                        z: -52,
+                        progress: u,
+                        speedNorm: 0.55,
+                        accelNorm: 0,
+                        accent: '#8be9fd',
+                        vColor: '#8be9fd'
+                    },
+                    {
+                        z: 52,
+                        progress: u * u,
+                        speedNorm: 0.14 + u * 0.96,
+                        accelNorm: 0.72,
+                        accent: '#ff79c6',
+                        vColor: '#ff79c6'
+                    }
+                ];
+
+                // Разделительная осевая линия между двумя режимами
+                const divStart = projectWorldToScreen({ x: -175, y: -36, z: 0 }, cx, cy, baseScale);
+                const divEnd = projectWorldToScreen({ x: 175, y: -36, z: 0 }, cx, cy, baseScale);
+                ctx.save();
+                ctx.setLineDash([3, 6]);
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+                ctx.lineWidth = 1.1;
+                ctx.beginPath();
+                ctx.moveTo(divStart.x, divStart.y);
+                ctx.lineTo(divEnd.x, divEnd.y);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.restore();
+
+                const xStart = -150;
+                const xSpan = 300;
+
+                for (const tr of tracks) {
+                    const p0 = projectWorldToScreen({ x: xStart, y: 0, z: tr.z }, cx, cy, baseScale);
+                    const p1 = projectWorldToScreen({ x: xStart + xSpan, y: 0, z: tr.z }, cx, cy, baseScale);
+                    const curX = xStart + tr.progress * xSpan;
+                    const curPos = { x: curX, y: 0, z: tr.z };
+                    const curScr = projectWorldToScreen(curPos, cx, cy, baseScale);
+
+                    // Базовая направляющая
+                    ctx.save();
+                    ctx.setLineDash([4, 4]);
+                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+                    ctx.lineWidth = 1.3;
+                    ctx.beginPath();
+                    ctx.moveTo(p0.x, p0.y);
+                    ctx.lineTo(p1.x, p1.y);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    // Пройденный участок
+                    ctx.strokeStyle = hexToRgba(tr.accent, 0.65);
+                    ctx.lineWidth = 2.4;
+                    ctx.beginPath();
+                    ctx.moveTo(p0.x, p0.y);
+                    ctx.lineTo(curScr.x, curScr.y);
+                    ctx.stroke();
+
+                    // Отметки равных интервалов времени Δt для сравнения равномерного и равноускоренного хода
+                    [0, 0.25, 0.5, 0.75, 1.0].forEach(tau => {
+                        const markProg = tr.accelNorm > 0 ? tau * tau : tau;
+                        const mp = projectWorldToScreen({ x: xStart + markProg * xSpan, y: 0, z: tr.z }, cx, cy, baseScale);
+                        const passed = u >= tau;
+                        ctx.beginPath();
+                        ctx.arc(mp.x, mp.y, passed ? 3.6 : 2.6, 0, Math.PI * 2);
+                        ctx.fillStyle = passed ? tr.accent : 'rgba(255, 255, 255, 0.22)';
+                        ctx.fill();
+                    });
+                    ctx.restore();
+
+                    // Вектор скорости v
+                    const vLen = 30 + tr.speedNorm * 58;
+                    draw3DArrow(
+                        curPos,
+                        { x: curPos.x + vLen, y: 0, z: tr.z },
+                        tr.vColor,
+                        cx,
+                        cy,
+                        baseScale,
+                        'v',
+                        { x: 7, y: -6 }
+                    );
+
+                    // Вектор постоянного ускорения a (только для равноускоренного тела)
+                    if (tr.accelNorm > 0) {
+                        const aLen = 46;
+                        draw3DArrow(
+                            { x: curPos.x, y: 20, z: tr.z },
+                            { x: curPos.x + aLen, y: 20, z: tr.z },
+                            '#f59e0b',
+                            cx,
+                            cy,
+                            baseScale,
+                            'a',
+                            { x: 7, y: -5 }
+                        );
+                    }
+
+                    draw3DBody({
+                        shapeType: state.shape,
+                        pos: curPos,
+                        rot: { x: 0, y: 0, z: 0 },
+                        scale: 0.72,
+                        cx,
+                        cy,
+                        baseScale,
+                        accentColor: '#64748b',
+                        fillAlpha: 0.035,
+                        showLocalAxes: false,
+                        showCenterOfMass: true
+                    });
+                }
+            } else {
+                // Частный случай криволинейного движения — движение по окружности:
+                // левая половина сцены: равномерное (v = const, ω = const), правая: равноускоренное (aₜ = const, ε = const)
+                const circles = [
+                    {
+                        center: { x: -104, y: 0, z: 0 },
+                        radius: 62,
+                        angle: u * Math.PI * 2.5,
+                        speedFactor: 0.62,
+                        tangAccel: 0,
+                        accent: '#8be9fd'
+                    },
+                    {
+                        center: { x: 104, y: 0, z: 0 },
+                        radius: 62,
+                        angle: u * u * Math.PI * 3.2,
+                        speedFactor: 0.22 + u * 0.95,
+                        tangAccel: 36,
+                        accent: '#ff79c6'
+                    }
+                ];
+
+                // Вертикальный разделитель между двумя половинами сцены
+                const sepTop = projectWorldToScreen({ x: 0, y: 0, z: -95 }, cx, cy, baseScale);
+                const sepBot = projectWorldToScreen({ x: 0, y: 0, z: 95 }, cx, cy, baseScale);
+                ctx.save();
+                ctx.setLineDash([3, 6]);
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+                ctx.lineWidth = 1.1;
+                ctx.beginPath();
+                ctx.moveTo(sepTop.x, sepTop.y);
+                ctx.lineTo(sepBot.x, sepBot.y);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.restore();
+
+                const ringSteps = 56;
+                for (const c of circles) {
+                    const cScr = projectWorldToScreen(c.center, cx, cy, baseScale);
+
+                    // Контур окружности в плоскости XZ
+                    ctx.save();
+                    ctx.setLineDash([4, 4]);
+                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+                    ctx.lineWidth = 1.2;
+                    ctx.beginPath();
+                    for (let i = 0; i <= ringSteps; i++) {
+                        const a = (i / ringSteps) * Math.PI * 2;
+                        const pt = projectWorldToScreen({
+                            x: c.center.x + Math.cos(a) * c.radius,
+                            y: 0,
+                            z: c.center.z - Math.sin(a) * c.radius
+                        }, cx, cy, baseScale);
+                        if (i === 0) ctx.moveTo(pt.x, pt.y);
+                        else ctx.lineTo(pt.x, pt.y);
+                    }
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    // Пройденная дуга
+                    const trailSpan = Math.min(c.angle, Math.PI * 2);
+                    const trailSteps = Math.max(2, Math.floor((trailSpan / (Math.PI * 2)) * ringSteps));
+                    ctx.strokeStyle = hexToRgba(c.accent, 0.65);
+                    ctx.lineWidth = 2.3;
+                    ctx.beginPath();
+                    for (let i = 0; i <= trailSteps; i++) {
+                        const a = c.angle - trailSpan + (i / trailSteps) * trailSpan;
+                        const pt = projectWorldToScreen({
+                            x: c.center.x + Math.cos(a) * c.radius,
+                            y: 0,
+                            z: c.center.z - Math.sin(a) * c.radius
+                        }, cx, cy, baseScale);
+                        if (i === 0) ctx.moveTo(pt.x, pt.y);
+                        else ctx.lineTo(pt.x, pt.y);
+                    }
+                    ctx.stroke();
+
+                    // Центр окружности O
+                    ctx.beginPath();
+                    ctx.arc(cScr.x, cScr.y, 3.2, 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(148, 163, 184, 0.7)';
+                    ctx.fill();
+                    ctx.restore();
+
+                    const curPos = {
+                        x: c.center.x + Math.cos(c.angle) * c.radius,
+                        y: 0,
+                        z: c.center.z - Math.sin(c.angle) * c.radius
+                    };
+
+                    // Радиус-вектор от центра к телу
+                    const curScr = projectWorldToScreen(curPos, cx, cy, baseScale);
+                    ctx.save();
+                    ctx.setLineDash([2, 4]);
+                    ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+                    ctx.lineWidth = 1.0;
+                    ctx.beginPath();
+                    ctx.moveTo(cScr.x, cScr.y);
+                    ctx.lineTo(curScr.x, curScr.y);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                    ctx.restore();
+
+                    // Единичные векторы касательной tDir и нормали к центру nDir
+                    const tDir = { x: -Math.sin(c.angle), y: 0, z: -Math.cos(c.angle) };
+                    const nDir = { x: -Math.cos(c.angle), y: 0, z: Math.sin(c.angle) };
+
+                    // Вектор линейной скорости v (по касательной)
+                    const vLen = 28 + c.speedFactor * 44;
+                    draw3DArrow(
+                        curPos,
+                        { x: curPos.x + tDir.x * vLen, y: 0, z: curPos.z + tDir.z * vLen },
+                        c.accent,
+                        cx,
+                        cy,
+                        baseScale,
+                        'v',
+                        { x: 7, y: -6 }
+                    );
+
+                    // Центростремительное (нормальное) ускорение aₙ ~ v² / R
+                    const anLen = 20 + Math.pow(c.speedFactor, 2) * 34;
+                    draw3DArrow(
+                        curPos,
+                        { x: curPos.x + nDir.x * anLen, y: 0, z: curPos.z + nDir.z * anLen },
+                        '#ffd43b',
+                        cx,
+                        cy,
+                        baseScale,
+                        c.tangAccel > 0 ? 'aₙ' : 'a',
+                        { x: 6, y: 12 }
+                    );
+
+                    // Касательное ускорение aₜ (только для равноускоренного движения по окружности)
+                    if (c.tangAccel > 0) {
+                        draw3DArrow(
+                            { x: curPos.x, y: 14, z: curPos.z },
+                            { x: curPos.x + tDir.x * c.tangAccel, y: 14, z: curPos.z + tDir.z * c.tangAccel },
+                            '#f59e0b',
+                            cx,
+                            cy,
+                            baseScale,
+                            'aₜ',
+                            { x: 7, y: -5 }
+                        );
+                    }
+
+                    // Вектор угловой скорости ω в центре окружности (перпендикулярно плоскости вращения)
+                    const omegaLen = 26 + c.speedFactor * 28;
+                    draw3DArrow(
+                        c.center,
+                        { x: c.center.x, y: omegaLen, z: c.center.z },
+                        '#bd93f9',
+                        cx,
+                        cy,
+                        baseScale,
+                        'ω',
+                        { x: 8, y: -4 }
+                    );
+
+                    draw3DBody({
+                        shapeType: state.shape,
+                        pos: curPos,
+                        rot: { x: 0, y: c.angle, z: 0 },
+                        scale: 0.62,
+                        cx,
+                        cy,
+                        baseScale,
+                        accentColor: '#64748b',
+                        fillAlpha: 0.035,
+                        showLocalAxes: false,
+                        showCenterOfMass: true
+                    });
+                }
+            }
+        }
+
+        function renderRotationalScene(cx, cy, baseScale, u) {
+            if (!ctx) return;
+            const axisId = getCurrentPhenomenonId();
+            const easedU = u * u * (3 - 2 * u) * 0.35 + u * 0.65;
+            const totalAngle = easedU * Math.PI * 4;
+
+            const rot = { x: 0, y: 0, z: 0 };
+            if (axisId === 'x') rot.x = totalAngle;
+            if (axisId === 'y') rot.y = totalAngle;
+            if (axisId === 'z') rot.z = totalAngle;
+
+            const axisColors = { x: '#ff3b4e', y: '#8be9fd', z: '#ffd43b' };
+            const axisColor = axisColors[axisId] || '#8be9fd';
+            const span = 135;
+            const pNeg = axisId === 'x' ? { x: -span, y: 0, z: 0 }
+                       : axisId === 'y' ? { x: 0, y: -span, z: 0 }
+                       : { x: 0, y: 0, z: -span };
+            const pPos = axisId === 'x' ? { x: span, y: 0, z: 0 }
+                       : axisId === 'y' ? { x: 0, y: span, z: 0 }
+                       : { x: 0, y: 0, z: span };
+
+            const scrNeg = projectWorldToScreen(pNeg, cx, cy, baseScale);
+            const scrPos = projectWorldToScreen(pPos, cx, cy, baseScale);
+
+            ctx.save();
+            ctx.strokeStyle = hexToRgba(axisColor, 0.55);
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(scrNeg.x, scrNeg.y);
+            ctx.lineTo(scrPos.x, scrPos.y);
+            ctx.stroke();
+
+            const orbitR = 68;
+            const ringSteps = 48;
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            for (let i = 0; i <= ringSteps; i++) {
+                const a = (i / ringSteps) * Math.PI * 2;
+                const pt = axisId === 'x' ? { x: 0, y: Math.cos(a) * orbitR, z: -Math.sin(a) * orbitR }
+                         : axisId === 'y' ? { x: Math.cos(a) * orbitR, y: 0, z: -Math.sin(a) * orbitR }
+                         : { x: Math.cos(a) * orbitR, y: -Math.sin(a) * orbitR, z: 0 };
+                const s = projectWorldToScreen(pt, cx, cy, baseScale);
+                if (i === 0) ctx.moveTo(s.x, s.y);
+                else ctx.lineTo(s.x, s.y);
+            }
+            ctx.stroke();
+
+            const sweep = totalAngle % (Math.PI * 2);
+            const sweepSteps = Math.max(2, Math.floor((sweep / (Math.PI * 2)) * ringSteps));
+            ctx.strokeStyle = hexToRgba('#ff79c6', 0.72);
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            for (let i = 0; i <= sweepSteps; i++) {
+                const a = (i / sweepSteps) * sweep;
+                const pt = axisId === 'x' ? { x: 0, y: Math.cos(a) * orbitR, z: -Math.sin(a) * orbitR }
+                         : axisId === 'y' ? { x: Math.cos(a) * orbitR, y: 0, z: -Math.sin(a) * orbitR }
+                         : { x: Math.cos(a) * orbitR, y: -Math.sin(a) * orbitR, z: 0 };
+                const s = projectWorldToScreen(pt, cx, cy, baseScale);
+                if (i === 0) ctx.moveTo(s.x, s.y);
+                else ctx.lineTo(s.x, s.y);
+            }
+            ctx.stroke();
+            ctx.restore();
+
+            // Вектор угловой скорости ω вдоль оси вращения
+            const omegaLen = 78 + 26 * Math.min(1, u / 0.35);
+            const omegaEnd = axisId === 'x' ? { x: omegaLen, y: 0, z: 0 }
+                           : axisId === 'y' ? { x: 0, y: omegaLen, z: 0 }
+                           : { x: 0, y: 0, z: omegaLen };
+            draw3DArrow({ x: 0, y: 0, z: 0 }, omegaEnd, '#bd93f9', cx, cy, baseScale, 'ω', { x: 8, y: -6 });
+            draw3DRotationArc(
+                axisId === 'x' ? { x: 44, y: 0, z: 0 } : axisId === 'y' ? { x: 0, y: 44, z: 0 } : { x: 0, y: 0, z: 44 },
+                axisId,
+                22,
+                Math.PI * 1.45,
+                '#bd93f9',
+                cx,
+                cy,
+                baseScale
+            );
+
+            // Вектор углового ускорения ε на участке разгона
+            if (u < 0.38) {
+                const epsFade = Math.max(0.25, 1 - u / 0.38);
+                const epsBase = axisId === 'x' ? { x: 14, y: 0, z: 0 }
+                              : axisId === 'y' ? { x: 0, y: 14, z: 0 }
+                              : { x: 0, y: 0, z: 14 };
+                const epsEnd = axisId === 'x' ? { x: 14 + 46 * epsFade, y: 0, z: 0 }
+                             : axisId === 'y' ? { x: 0, y: 14 + 46 * epsFade, z: 0 }
+                             : { x: 0, y: 0, z: 14 + 46 * epsFade };
+                draw3DArrow(epsBase, epsEnd, '#f59e0b', cx, cy, baseScale, 'ε', { x: -16, y: -6 });
+            }
+
+            // Касательная скорость vₜ на ободе тела
+            const rimPos = axisId === 'x' ? { x: 0, y: Math.cos(totalAngle) * 48, z: -Math.sin(totalAngle) * 48 }
+                         : axisId === 'y' ? { x: Math.cos(totalAngle) * 48, y: 0, z: -Math.sin(totalAngle) * 48 }
+                         : { x: Math.cos(totalAngle) * 48, y: -Math.sin(totalAngle) * 48, z: 0 };
+            const tangDir = axisId === 'x' ? { x: 0, y: -Math.sin(totalAngle), z: -Math.cos(totalAngle) }
+                          : axisId === 'y' ? { x: -Math.sin(totalAngle), y: 0, z: -Math.cos(totalAngle) }
+                          : { x: -Math.sin(totalAngle), y: -Math.cos(totalAngle), z: 0 };
+            const vLen = 54;
+            draw3DArrow(
+                rimPos,
+                { x: rimPos.x + tangDir.x * vLen, y: rimPos.y + tangDir.y * vLen, z: rimPos.z + tangDir.z * vLen },
+                '#ffd43b',
+                cx,
+                cy,
+                baseScale,
+                'vₜ',
+                { x: 7, y: -6 }
+            );
+
+            draw3DBody({
+                shapeType: 'sphere',
+                pos: { x: 0, y: 0, z: 0 },
+                rot,
+                scale: 1.08,
+                cx,
+                cy,
+                baseScale,
+                accentColor: '#64748b',
+                fillAlpha: 0.035,
+                showLocalAxes: false,
+                rimMarkerAngle: totalAngle,
+                rotAxisOverride: axisId
+            });
+
+            const markerR = 50;
+            let markerLocal;
+            if (axisId === 'x') markerLocal = { x: 0, y: Math.cos(totalAngle) * markerR, z: -Math.sin(totalAngle) * markerR };
+            else if (axisId === 'y') markerLocal = { x: Math.cos(totalAngle) * markerR, y: 0, z: -Math.sin(totalAngle) * markerR };
+            else markerLocal = { x: Math.cos(totalAngle) * markerR, y: -Math.sin(totalAngle) * markerR, z: 0 };
+            const markerWorld = rotatePoint3D(markerLocal, rot.x, rot.y, rot.z);
+            const markerScr = projectWorldToScreen(markerWorld, cx, cy, baseScale);
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(markerScr.x, markerScr.y, 4.6, 0, Math.PI * 2);
+            ctx.fillStyle = '#fde047';
+            ctx.shadowColor = '#ffd43b';
+            ctx.shadowBlur = 14;
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function renderImpulseScene(cx, cy, baseScale, u) {
+            if (!ctx) return;
+            const scenarioId = getCurrentPhenomenonId();
+            const hitU = 0.4; // 2.00 с из 5.00 с (2 с до удара и 3 с после)
+            const halfDist = 36;
+            let xA = 0, xB = 0;
+            let vecA = 0, vecB = 0;
+
+            if (scenarioId === 'elastic') {
+                if (u < hitU) {
+                    const k = u / hitU;
+                    xA = -175 + k * (175 - halfDist);
+                    xB = 175 - k * (175 - halfDist);
+                    vecA = 62; vecB = -62;
+                } else {
+                    const k = (u - hitU) / (1 - hitU);
+                    xA = -halfDist - k * (195 - halfDist);
+                    xB = halfDist + k * (195 - halfDist);
+                    vecA = -62; vecB = 62;
+                }
+            } else if (scenarioId === 'inelastic') {
+                if (u < hitU) {
+                    const k = u / hitU;
+                    xA = -185 + k * (185 - halfDist * 2);
+                    xB = 0;
+                    vecA = 76; vecB = 0;
+                } else {
+                    const k = (u - hitU) / (1 - hitU);
+                    const shift = k * 145;
+                    xA = -halfDist * 2 + shift;
+                    xB = shift;
+                    vecA = 40; vecB = 40;
+                }
+            } else {
+                if (u < hitU) {
+                    const k = u / hitU;
+                    xA = -185 + k * (185 - halfDist * 2);
+                    xB = 0;
+                    vecA = 76; vecB = 0;
+                } else {
+                    const k = (u - hitU) / (1 - hitU);
+                    xA = -halfDist * 2;
+                    xB = k * 190;
+                    vecA = 0; vecB = 76;
+                }
+            }
+
+            const lineStart = projectWorldToScreen({ x: -205, y: 0, z: 0 }, cx, cy, baseScale);
+            const lineEnd = projectWorldToScreen({ x: 205, y: 0, z: 0 }, cx, cy, baseScale);
+            ctx.save();
+            ctx.setLineDash([4, 4]);
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+            ctx.lineWidth = 1.3;
+            ctx.beginPath();
+            ctx.moveTo(lineStart.x, lineStart.y);
+            ctx.lineTo(lineEnd.x, lineEnd.y);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.restore();
+
+            // Быстрый резкий хлопок при соударении
+            const distToHit = Math.abs(u - hitU);
+            const flashWindow = 0.032;
+            if (distToHit < flashWindow) {
+                const flash = Math.pow(1 - distToHit / flashWindow, 1.5);
+                const contactWorld = { x: (xA + xB) / 2, y: 0, z: 0 };
+                const hitScr = projectWorldToScreen(contactWorld, cx, cy, baseScale);
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(hitScr.x, hitScr.y, (1 - flash) * 48 + 8, 0, Math.PI * 2);
+                ctx.strokeStyle = hexToRgba('#ffd43b', flash);
+                ctx.lineWidth = 3.4 * flash;
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.arc(hitScr.x, hitScr.y, 15 * flash, 0, Math.PI * 2);
+                ctx.fillStyle = hexToRgba('#ff3b4e', flash * 0.8);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            if (Math.abs(vecA) > 1) {
+                draw3DArrow({ x: xA, y: 40, z: 0 }, { x: xA + vecA, y: 40, z: 0 }, '#8be9fd', cx, cy, baseScale, 'p₁', { x: 6, y: -6 });
+            }
+            if (Math.abs(vecB) > 1) {
+                draw3DArrow({ x: xB, y: 40, z: 0 }, { x: xB + vecB, y: 40, z: 0 }, '#ff79c6', cx, cy, baseScale, 'p₂', { x: 6, y: -6 });
+            }
+
+            draw3DBody({
+                shapeType: 'sphere',
+                pos: { x: xA, y: 0, z: 0 },
+                rot: { x: 0, y: 0, z: 0 },
+                scale: 0.85,
+                cx,
+                cy,
+                baseScale,
+                accentColor: '#64748b',
+                fillAlpha: 0.035,
+                showLocalAxes: false
+            });
+
+            draw3DBody({
+                shapeType: 'sphere',
+                pos: { x: xB, y: 0, z: 0 },
+                rot: { x: 0, y: 0, z: 0 },
+                scale: 0.85,
+                cx,
+                cy,
+                baseScale,
+                accentColor: '#64748b',
+                fillAlpha: 0.035,
+                showLocalAxes: false
+            });
+        }
+
+        function renderInertiaScene(cx, cy, baseScale, u) {
+            if (!ctx) return;
+            const modeId = getCurrentPhenomenonId();
+            const angleA = Math.pow(u, 1.65) * Math.PI * 4.5;
+            const angleB = Math.pow(u, 1.65) * Math.PI * 1.9;
+
+            const drawStand = (posX, shapeType, angle, accentColor, omegaScale) => {
+                const pos = { x: posX, y: 0, z: 0 };
+                const rot = { x: 0, y: angle, z: 0 };
+
+                const axTop = projectWorldToScreen({ x: posX, y: 85, z: 0 }, cx, cy, baseScale);
+                const axBot = projectWorldToScreen({ x: posX, y: -85, z: 0 }, cx, cy, baseScale);
+                ctx.save();
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+                ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                ctx.moveTo(axTop.x, axTop.y);
+                ctx.lineTo(axBot.x, axBot.y);
+                ctx.stroke();
+                ctx.restore();
+
+                const edgeR = { cylinder: 35, ring: 40, box: 44, sphere: 39, cone: 37, dumbbell: 25 };
+                const leverR = (edgeR[shapeType] || 39);
+                const leverTip = {
+                    x: posX + Math.cos(angle) * leverR,
+                    y: 0,
+                    z: -Math.sin(angle) * leverR
+                };
+
+                // Вектор плеча r от оси к точке приложения силы
+                const cmScr = projectWorldToScreen(pos, cx, cy, baseScale);
+                const tipScr = projectWorldToScreen(leverTip, cx, cy, baseScale);
+                ctx.save();
+                ctx.strokeStyle = hexToRgba('#f59e0b', 0.72);
+                ctx.lineWidth = 1.8;
+                ctx.beginPath();
+                ctx.moveTo(cmScr.x, cmScr.y);
+                ctx.lineTo(tipScr.x, tipScr.y);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(tipScr.x, tipScr.y, 4.4, 0, Math.PI * 2);
+                ctx.fillStyle = '#ff3b4e';
+                ctx.shadowColor = '#ff3b4e';
+                ctx.shadowBlur = 12;
+                ctx.fill();
+                ctx.restore();
+
+                // Касательная сила F
+                const forceLen = 42;
+                const forceEnd = {
+                    x: leverTip.x - Math.sin(angle) * forceLen,
+                    y: 0,
+                    z: leverTip.z - Math.cos(angle) * forceLen
+                };
+                draw3DArrow(leverTip, forceEnd, '#ff3b4e', cx, cy, baseScale, 'F', { x: 7, y: -5 });
+
+                // Вектор момента силы M = r × F вдоль оси вращения
+                const momentLen = 58;
+                draw3DArrow(
+                    { x: posX, y: 0, z: 0 },
+                    { x: posX, y: momentLen, z: 0 },
+                    '#f59e0b',
+                    cx,
+                    cy,
+                    baseScale,
+                    'M',
+                    { x: 8, y: -4 }
+                );
+
+                // Вектор угловой скорости ω (растёт со временем в зависимости от момента инерции)
+                const omegaLen = 22 + Math.pow(u, 0.65) * 56 * omegaScale;
+                draw3DArrow(
+                    { x: posX, y: 0, z: 0 },
+                    { x: posX, y: omegaLen, z: 0 },
+                    '#bd93f9',
+                    cx,
+                    cy,
+                    baseScale,
+                    'ω',
+                    { x: -16, y: -4 }
+                );
+                draw3DRotationArc({ x: posX, y: 36, z: 0 }, 'y', 20, Math.PI * 1.4, '#bd93f9', cx, cy, baseScale);
+
+                draw3DBody({
+                    shapeType,
+                    pos,
+                    rot,
+                    scale: 0.9,
+                    cx,
+                    cy,
+                    baseScale,
+                    accentColor,
+                    fillAlpha: 0.035,
+                    showLocalAxes: false
+                });
+            };
+
+            if (modeId === 'compare') {
+                drawStand(-102, 'cylinder', angleA, '#64748b', 1.15);
+                drawStand(102, 'ring', angleB, '#64748b', 0.58);
+            } else {
+                drawStand(0, state.shape, angleA, '#64748b', 1.15);
+            }
+        }
+
+        // ==========================================
+        // 8. БЕЗОПАСНЫЕ СОБЫТИЯ И ЦИКЛ АНИМАЦИИ
+        // ==========================================
+
+        function resizeCanvas() {
+            if (!canvas || !ctx || !canvasWrapper) return;
+            const dpr = window.devicePixelRatio || 1;
+            const w = Math.max(1, canvasWrapper.clientWidth || window.innerWidth || 800);
+            const h = Math.max(1, canvasWrapper.clientHeight || 420);
+            canvas.width = Math.round(w * dpr);
+            canvas.height = Math.round(h * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            if (state.chartOpen) safeDrawChart();
+        }
+
+        function closeAllDropdowns(exceptEl = null) {
+            [categoryDropdown, phenomenonDropdown, shapeDropdown].forEach(dd => {
+                if (!dd) return;
+                if (dd !== exceptEl) {
+                    dd.classList.remove('open');
+                    const btn = dd.querySelector('button');
+                    if (btn) btn.classList.remove('open');
+                }
+            });
+        }
+
+        function bindEvents() {
+            if (canvas) {
+                canvas.addEventListener('pointerdown', (e) => {
+                    if (e.button !== 0 && e.pointerType === 'mouse') return;
+                    state.drag = {
+                        id: e.pointerId,
+                        startX: e.clientX,
+                        startY: e.clientY,
+                        baseYaw: state.targetYaw,
+                        basePitch: state.targetPitch
+                    };
+                    if (canvas.setPointerCapture) {
+                        try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+                    }
+                });
+
+                canvas.addEventListener('pointermove', (e) => {
+                    if (!state.drag || state.drag.id !== e.pointerId) return;
+                    const dx = e.clientX - state.drag.startX;
+                    const dy = e.clientY - state.drag.startY;
+
+                    if (state.viewMode !== '3d' && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) {
+                        state.viewMode = '3d';
+                        state.targetPersp = 1.0;
+                        renderViewModes();
+                    }
+
+                    state.targetYaw = state.drag.baseYaw + dx * 0.008;
+                    state.targetPitch = Math.max(-1.45, Math.min(1.45, state.drag.basePitch + dy * 0.008));
+                });
+
+                canvas.addEventListener('pointerup', (e) => {
+                    if (state.drag && state.drag.id === e.pointerId) state.drag = null;
+                });
+            }
+
+            if (categoryDropdownBtn && categoryDropdown) {
+                categoryDropdownBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const willOpen = !categoryDropdown.classList.contains('open');
+                    closeAllDropdowns(categoryDropdown);
+                    categoryDropdown.classList.toggle('open', willOpen);
+                    categoryDropdownBtn.classList.toggle('open', willOpen);
+                });
+            }
+
+            if (phenomenonDropdownBtn && phenomenonDropdown) {
+                phenomenonDropdownBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const willOpen = !phenomenonDropdown.classList.contains('open');
+                    closeAllDropdowns(phenomenonDropdown);
+                    phenomenonDropdown.classList.toggle('open', willOpen);
+                    phenomenonDropdownBtn.classList.toggle('open', willOpen);
+                });
+            }
+
+            if (shapeDropdownBtn && shapeDropdown) {
+                shapeDropdownBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    if (shapeDropdownBtn.disabled) return;
+                    const willOpen = !shapeDropdown.classList.contains('open');
+                    closeAllDropdowns(shapeDropdown);
+                    shapeDropdown.classList.toggle('open', willOpen);
+                    shapeDropdownBtn.classList.toggle('open', willOpen);
+                });
+            }
+
+            document.addEventListener('click', (e) => {
+                if (!e.target || !e.target.closest || !e.target.closest('.header-dropdown')) {
+                    closeAllDropdowns(null);
+                }
+            });
+
+            if (timeFloat) {
+                timeFloat.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    timeFloat.classList.toggle('pos-top');
+                    if (timeFloat.classList.contains('pos-top')) {
+                        timeFloat.style.bottom = '';
+                    } else {
+                        placeTimeOverChart();
+                    }
+                });
+            }
+
+            function togglePlay() {
+                state.playing = !state.playing;
+                if (playBtn) playBtn.textContent = state.playing ? '❚❚' : '▶';
+                if (state.playing && state.currentIndex >= MAX_INDEX) {
+                    setTimelineIndex(0, false);
+                }
+            }
+
+            if (playBtn) playBtn.addEventListener('click', togglePlay);
+
+            if (timelineSlider) {
+                timelineSlider.addEventListener('input', () => {
+                    if (state.playing) {
+                        state.playing = false;
+                        if (playBtn) playBtn.textContent = '▶';
+                    }
+                    setTimelineIndex(+timelineSlider.value, false);
+                });
+            }
+
+            if (controlsBar) {
+                controlsBar.addEventListener('wheel', (e) => {
+                    e.preventDefault();
+                    if (state.playing) {
+                        state.playing = false;
+                        if (playBtn) playBtn.textContent = '▶';
+                    }
+                    const delta = e.deltaY > 0 ? 2 : -2;
+                    setTimelineIndex(state.currentIndex + delta, false);
+                }, { passive: false });
+            }
+
+            document.querySelectorAll('.speed-btns button').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.speed-btns button').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    state.speed = parseFloat(btn.dataset.speed) || 1;
+                });
+            });
+
+            window.addEventListener('keydown', (e) => {
+                if (e.code === 'Space') {
+                    e.preventDefault();
+                    togglePlay();
+                } else if (e.key === 'ArrowRight') {
+                    if (state.playing) togglePlay();
+                    setTimelineIndex(state.currentIndex + 2, false);
+                } else if (e.key === 'ArrowLeft') {
+                    if (state.playing) togglePlay();
+                    setTimelineIndex(state.currentIndex - 2, false);
+                }
+            });
+
+            window.addEventListener('resize', resizeCanvas);
+        }
+
+        let lastTime = performance.now();
+        let timelineAccumulator = 0;
+
+        function animate(now) {
+            try {
+                const currentNow = typeof now === 'number' && Number.isFinite(now) ? now : performance.now();
+                const dt = Math.max(0, Math.min(0.05, (currentNow - lastTime) / 1000));
+                lastTime = currentNow;
+
+                state.simTime += dt;
+
+                if (state.playing) {
+                    timelineAccumulator += dt * 40 * state.speed;
+                    if (timelineAccumulator >= 1) {
+                        const stepInc = Math.floor(timelineAccumulator);
+                        timelineAccumulator -= stepInc;
+                        const nextIdx = state.currentIndex + stepInc;
+                        if (nextIdx > MAX_INDEX) {
+                            setTimelineIndex(0, false);
+                        } else {
+                            setTimelineIndex(nextIdx, false);
+                        }
+                    }
+                }
+
+                const lerp = Math.min(1, dt * 8.5);
+                state.camYaw += (state.targetYaw - state.camYaw) * lerp;
+                state.camPitch += (state.targetPitch - state.camPitch) * lerp;
+                state.camPersp += (state.targetPersp - state.camPersp) * lerp;
+
+                const width = (canvasWrapper && canvasWrapper.clientWidth) || window.innerWidth || 800;
+                const height = (canvasWrapper && canvasWrapper.clientHeight) || 420;
+
+                if (ctx) {
+                    ctx.clearRect(0, 0, width, height);
+
+                    // Сцена закреплена по геометрии контейнера независимо от высоты графика
+                    const cx = width / 2;
+                    const cy = height * 0.5;
+                    const baseScale = Math.max(0.56, Math.min(1.18, Math.min(width / 540, height / 360)));
+
+                    drawReferenceGrid(cx, cy, baseScale);
+
+                    const u = state.currentIndex / MAX_INDEX;
+                    if (state.category === 'translational') {
+                        renderTranslationalScene(cx, cy, baseScale, u);
+                    } else if (state.category === 'rotational') {
+                        renderRotationalScene(cx, cy, baseScale, u);
+                    } else if (state.category === 'impulse') {
+                        renderImpulseScene(cx, cy, baseScale, u);
+                    } else if (state.category === 'inertia') {
+                        renderInertiaScene(cx, cy, baseScale, u);
+                    }
+                }
+            } catch (_) {
+                // Защита цикла отрисовки от единичных ошибок кадров
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        function initApp() {
+            bindEvents();
+            renderCategoryMenu();
+            renderPhenomenonMenu();
+            renderShapeMenu();
+            renderViewModes();
+            updateShapeDropdownAvailability();
+            rebuildSeries();
+            buildTimelineTicks();
+            resizeCanvas();
+
+            if (playBtn) playBtn.textContent = state.playing ? '❚❚' : '▶';
+            setTimelineIndex(0, false);
+            safeDrawChart();
+            placeTimeOverChart();
+
+            lastTime = performance.now();
+            requestAnimationFrame(animate);
+        }
+
+        if (document.readyState === 'complete' || document.readyState === 'interactive') {
+            setTimeout(initApp, 0);
+        } else {
+            window.addEventListener('DOMContentLoaded', initApp, { once: true });
+        }
+    </script>
+</body>
+</html>
