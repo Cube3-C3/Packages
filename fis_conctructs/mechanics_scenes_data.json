@@ -1,0 +1,328 @@
+{
+  "meta": {
+    "package": "fis_conctructs",
+    "branch": "dev",
+    "total_seconds": 5.0,
+    "max_index": 200,
+    "includes_ballistics": false
+  },
+  "shapes": [
+    {
+      "id": "box",
+      "label": "Брусок"
+    },
+    {
+      "id": "sphere",
+      "label": "Сфера"
+    },
+    {
+      "id": "cylinder",
+      "label": "Цилиндр"
+    },
+    {
+      "id": "ring",
+      "label": "Кольцо"
+    },
+    {
+      "id": "cone",
+      "label": "Конус"
+    },
+    {
+      "id": "dumbbell",
+      "label": "Гантель"
+    }
+  ],
+  "categories": [
+    {
+      "id": "translational",
+      "label": "Поступательное",
+      "scene_type": "translational",
+      "phenomena": [
+        {
+          "id": "straight",
+          "label": "Прямая ось"
+        },
+        {
+          "id": "circle",
+          "label": "По окружности"
+        }
+      ],
+      "laws": [
+        {
+          "id": "s_t",
+          "symbol": "s",
+          "unit": "м",
+          "color": "#22d3ee",
+          "curve_mode": "monotone",
+          "chart_title": "путь s(t): равномерное (пунктир) и равноускоренное",
+          "formula_expr": "0.5 * 1.6 * t^2"
+        },
+        {
+          "id": "v_t",
+          "symbol": "v",
+          "unit": "м/с",
+          "color": "#ff79c6",
+          "curve_mode": "monotone",
+          "chart_title": "модуль скорости v(t) при равноускоренном движении",
+          "formula_expr": "0.5 + 1.5 * t"
+        }
+      ],
+      "tracks": [
+        {
+          "id": "uniform_linear",
+          "phenomenon": "straight",
+          "z": -52,
+          "progress_expr": "u",
+          "speed_norm_expr": "0.55",
+          "accel_norm": 0,
+          "accent": "#8be9fd",
+          "v_color": "#8be9fd"
+        },
+        {
+          "id": "accelerated_linear",
+          "phenomenon": "straight",
+          "z": 52,
+          "progress_expr": "u^2",
+          "speed_norm_expr": "0.14 + u * 0.96",
+          "accel_norm": 0.72,
+          "accent": "#ff79c6",
+          "v_color": "#ff79c6"
+        }
+      ],
+      "circles": [
+        {
+          "id": "uniform_circle",
+          "phenomenon": "circle",
+          "center": {
+            "x": -104,
+            "y": 0,
+            "z": 0
+          },
+          "radius": 62,
+          "angle_expr": "u * 2.5 * pi",
+          "speed_factor_expr": "0.62",
+          "tang_accel": 0,
+          "accent": "#8be9fd"
+        },
+        {
+          "id": "accelerated_circle",
+          "phenomenon": "circle",
+          "center": {
+            "x": 104,
+            "y": 0,
+            "z": 0
+          },
+          "radius": 62,
+          "angle_expr": "u^2 * 3.2 * pi",
+          "speed_factor_expr": "0.22 + u * 0.95",
+          "tang_accel": 36,
+          "accent": "#ff79c6"
+        }
+      ]
+    },
+    {
+      "id": "rotational",
+      "label": "Вращательное",
+      "scene_type": "rotational",
+      "phenomena": [
+        {
+          "id": "x",
+          "label": "Ось X",
+          "color": "#ff3b4e"
+        },
+        {
+          "id": "y",
+          "label": "Ось Y",
+          "color": "#8be9fd"
+        },
+        {
+          "id": "z",
+          "label": "Ось Z",
+          "color": "#ffd43b"
+        }
+      ],
+      "laws": [
+        {
+          "id": "phi_t",
+          "symbol": "φ",
+          "unit": "°",
+          "color": "#ff79c6",
+          "curve_mode": "monotone",
+          "chart_title": "зависимость угла поворота φ(t) от времени",
+          "formula_expr": "(u^2 * (3 - 2 * u) * 0.35 + u * 0.65) * 720"
+        },
+        {
+          "id": "omega_t",
+          "symbol": "ω",
+          "unit": "°/с",
+          "color": "#ffd43b",
+          "curve_mode": "monotone",
+          "chart_title": "зависимость угловой скорости ω(t) от времени",
+          "formula_expr": "20 + smoothstep(min(1, u / 0.35)) * 68"
+        }
+      ],
+      "scene_params": {
+        "total_turns_angle": "4 * pi",
+        "orbit_radius": 68,
+        "axis_span": 135,
+        "tangential_v_len": 54,
+        "body_shape": "sphere",
+        "body_scale": 1.08
+      }
+    },
+    {
+      "id": "impulse",
+      "label": "Импульсное взаимодействие",
+      "scene_type": "impulse",
+      "phenomena": [
+        {
+          "id": "elastic",
+          "label": "Упругий удар"
+        },
+        {
+          "id": "inelastic",
+          "label": "Неупругое сцепление"
+        },
+        {
+          "id": "transfer",
+          "label": "Передача покоящемуся"
+        }
+      ],
+      "laws": [
+        {
+          "id": "p1_t",
+          "symbol": "p₁",
+          "unit": "Н·с",
+          "color": "#8be9fd",
+          "curve_mode": "step_after",
+          "chart_title": "импульс первого тела p₁(t) до и после удара (t = 2.00 с)",
+          "values_by_phenomenon": {
+            "elastic": {
+              "before": 8.5,
+              "after": 6.0
+            },
+            "inelastic": {
+              "before": 9.0,
+              "after": 4.5
+            },
+            "transfer": {
+              "before": 9.0,
+              "after": 0.5
+            }
+          }
+        },
+        {
+          "id": "p2_t",
+          "symbol": "p₂",
+          "unit": "Н·с",
+          "color": "#ff79c6",
+          "curve_mode": "step_after",
+          "chart_title": "импульс второго тела p₂(t) до и после удара (t = 2.00 с)",
+          "values_by_phenomenon": {
+            "elastic": {
+              "before": 6.0,
+              "after": 8.5
+            },
+            "inelastic": {
+              "before": 0.0,
+              "after": 4.5
+            },
+            "transfer": {
+              "before": 0.0,
+              "after": 8.5
+            }
+          }
+        }
+      ],
+      "scene_params": {
+        "hit_u": 0.4,
+        "hit_time_sec": 2.0,
+        "half_dist": 36,
+        "flash_window": 0.032,
+        "body_shape": "sphere",
+        "body_scale": 0.85
+      }
+    },
+    {
+      "id": "inertia",
+      "label": "Моменты инерции и силы",
+      "scene_type": "inertia",
+      "phenomena": [
+        {
+          "id": "compare",
+          "label": "Сравнение: центр vs край"
+        },
+        {
+          "id": "single",
+          "label": "Тело + рычаг"
+        }
+      ],
+      "laws": [
+        {
+          "id": "phi_iner_t",
+          "symbol": "φ",
+          "unit": "°",
+          "color": "#f59e0b",
+          "curve_mode": "monotone",
+          "chart_title": "нарастание угла поворота φ(t) под действием силы",
+          "formula_expr": "u^1.65 * 810 * factor",
+          "factor_by_phenomenon": {
+            "compare": 1.0,
+            "single": 1.25
+          }
+        },
+        {
+          "id": "omega_iner_t",
+          "symbol": "ω",
+          "unit": "°/с",
+          "color": "#ef4444",
+          "curve_mode": "monotone",
+          "chart_title": "нарастание угловой скорости ω(t) от времени",
+          "formula_expr": "u^0.65 * 135 * factor",
+          "factor_by_phenomenon": {
+            "compare": 1.0,
+            "single": 1.25
+          }
+        }
+      ],
+      "edge_radii": {
+        "cylinder": 35,
+        "ring": 40,
+        "box": 44,
+        "sphere": 39,
+        "cone": 37,
+        "dumbbell": 25
+      },
+      "stands": {
+        "compare": [
+          {
+            "id": "near_axis",
+            "pos_x": -102,
+            "shape": "cylinder",
+            "angle_expr": "u^1.65 * 4.5 * pi",
+            "accent_color": "#64748b",
+            "omega_scale": 1.15
+          },
+          {
+            "id": "rim_mass",
+            "pos_x": 102,
+            "shape": "ring",
+            "angle_expr": "u^1.65 * 1.9 * pi",
+            "accent_color": "#64748b",
+            "omega_scale": 0.58
+          }
+        ],
+        "single": [
+          {
+            "id": "selected_body",
+            "pos_x": 0,
+            "shape": "$selected_shape",
+            "angle_expr": "u^1.65 * 4.5 * pi",
+            "accent_color": "#64748b",
+            "omega_scale": 1.15
+          }
+        ]
+      }
+    }
+  ]
+}
