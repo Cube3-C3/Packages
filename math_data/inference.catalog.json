@@ -1,8 +1,8 @@
 {
-  "schema_version": "1.1.0",
+  "schema_version": "1.2.0",
   "id": "math_inference_catalog",
-  "description": "Декларативный строковый каталог логических переходов над отношениями и коллекциями. Экспериментальная база для будущего исполнителя Matchin; не свидетельствует о реализации правил.",
-  "rule_count": 27,
+  "description": "Декларативный каталог логических переходов Matchin. Семейство numeric_membership подключено к проверке ОДЗ.",
+  "rule_count": 61,
   "expression_semantics": {
     "metavariables": "x, y, a, b, c, d, l, r, m, n и t — шаблонные операнды, а не конкретные именованные переменные.",
     "log_notation": "log(a; b): a — основание (a > 0, a ≠ 1), b — аргумент (b > 0).",
@@ -41,7 +41,10 @@
       }
     },
     "conditions": "null — нет дополнительных условий; строка — единая коллекция, истинность которой необходимо доказать в текущем контексте. Неизвестность не считается доказательством. Исходная ОДЗ и размерностная корректность проверяются отдельно.",
-    "definedness": "Определённость всех выражений и подставленных параметров проверяется исполнителем системно, без явного предиката в правилах. Преобразование не должно молча сужать исходную ОДЗ. Выводы понимаются в области действительных скаляров и при совместимых размерностях. Внутри альтернатив условия ветки проверяются до зависимых выражений; локальная ОДЗ ветки не становится глобальным ограничением. Неопределённость вычисления не отождествляется с ложью."
+    "definedness": "Определённость всех выражений и подставленных параметров проверяется исполнителем системно, без явного предиката в правилах. Преобразование не должно молча сужать исходную ОДЗ. Выводы понимаются в области действительных скаляров и при совместимых размерностях. Внутри альтернатив условия ветки проверяются до зависимых выражений; локальная ОДЗ ветки не становится глобальным ограничением. Неопределённость вычисления не отождествляется с ложью.",
+    "execution_profiles": {
+      "numeric_membership": "Целенаправленный вывод следствий по установленным предпосылкам и условиям. Остальные семейства компилируются."
+    }
   },
   "rules": [
     {
@@ -301,6 +304,312 @@
       "conditions": "a > 0 ∧ a ≠ 1 ∧ x > 0 ∧ y > 0",
       "output": "x = y",
       "connection": "equivalence"
+    },
+    {
+      "rule_id": "NUM001",
+      "family": "numeric_membership",
+      "mode": "inference",
+      "input": "x ∈ N",
+      "conditions": null,
+      "output": "x ∈ Z",
+      "connection": "implication"
+    },
+    {
+      "rule_id": "NUM002",
+      "family": "numeric_membership",
+      "mode": "inference",
+      "input": "x ∈ Z",
+      "conditions": null,
+      "output": "x ∈ Q",
+      "connection": "implication"
+    },
+    {
+      "rule_id": "NUM003",
+      "family": "numeric_membership",
+      "mode": "inference",
+      "input": "x ∈ Q",
+      "conditions": null,
+      "output": "x ∈ R",
+      "connection": "implication"
+    },
+    {
+      "rule_id": "NUM004",
+      "family": "numeric_membership",
+      "mode": "inference",
+      "input": "x ∈ N",
+      "conditions": null,
+      "output": "x ≥ 1",
+      "connection": "implication"
+    },
+    {
+      "rule_id": "NUM005",
+      "family": "numeric_membership",
+      "mode": "inference",
+      "input": "x ∈ N",
+      "conditions": null,
+      "output": "x > 0",
+      "connection": "implication"
+    },
+    {
+      "rule_id": "NUM010",
+      "family": "numeric_membership",
+      "mode": "inference",
+      "input": "x ∈ N ∧ y ∈ N",
+      "conditions": null,
+      "output": "x + y ∈ N",
+      "connection": "implication"
+    },
+    {
+      "rule_id": "NUM011",
+      "family": "numeric_membership",
+      "mode": "inference",
+      "input": "x ∈ N ∧ y ∈ N",
+      "conditions": null,
+      "output": "x * y ∈ N",
+      "connection": "implication"
+    },
+    {
+      "rule_id": "NUM020",
+      "family": "numeric_membership",
+      "mode": "inference",
+      "input": "x ∈ Z ∧ y ∈ Z",
+      "conditions": null,
+      "output": "x + y ∈ Z",
+      "connection": "implication"
+    },
+    {
+      "rule_id": "NUM021",
+      "family": "numeric_membership",
+      "mode": "inference",
+      "input": "x ∈ Z ∧ y ∈ Z",
+      "conditions": null,
+      "output": "x − y ∈ Z",
+      "connection": "implication"
+    },
+    {
+      "rule_id": "NUM022",
+      "family": "numeric_membership",
+      "mode": "inference",
+      "input": "x ∈ Z ∧ y ∈ Z",
+      "conditions": null,
+      "output": "x * y ∈ Z",
+      "connection": "implication"
+    },
+    {
+      "rule_id": "NUM024",
+      "family": "numeric_membership",
+      "mode": "inference",
+      "input": "x ∈ Z",
+      "conditions": null,
+      "output": "−x ∈ Z",
+      "connection": "implication"
+    },
+    {
+      "rule_id": "NUM025",
+      "family": "numeric_membership",
+      "mode": "inference",
+      "input": "x ∈ Z",
+      "conditions": null,
+      "output": "|x| ∈ Z",
+      "connection": "implication"
+    },
+    {
+      "rule_id": "NUM030",
+      "family": "numeric_membership",
+      "mode": "inference",
+      "input": "x ∈ Q ∧ y ∈ Q",
+      "conditions": null,
+      "output": "x + y ∈ Q",
+      "connection": "implication"
+    },
+    {
+      "rule_id": "NUM031",
+      "family": "numeric_membership",
+      "mode": "inference",
+      "input": "x ∈ Q ∧ y ∈ Q",
+      "conditions": null,
+      "output": "x − y ∈ Q",
+      "connection": "implication"
+    },
+    {
+      "rule_id": "NUM032",
+      "family": "numeric_membership",
+      "mode": "inference",
+      "input": "x ∈ Q ∧ y ∈ Q",
+      "conditions": null,
+      "output": "x * y ∈ Q",
+      "connection": "implication"
+    },
+    {
+      "rule_id": "NUM033",
+      "family": "numeric_membership",
+      "mode": "inference",
+      "input": "x ∈ Q ∧ y ∈ Q",
+      "conditions": "y ≠ 0",
+      "output": "x / y ∈ Q",
+      "connection": "implication"
+    },
+    {
+      "rule_id": "NUM034",
+      "family": "numeric_membership",
+      "mode": "inference",
+      "input": "x ∈ Q",
+      "conditions": null,
+      "output": "−x ∈ Q",
+      "connection": "implication"
+    },
+    {
+      "rule_id": "NUM035",
+      "family": "numeric_membership",
+      "mode": "inference",
+      "input": "x ∈ Q",
+      "conditions": null,
+      "output": "|x| ∈ Q",
+      "connection": "implication"
+    },
+    {
+      "rule_id": "NUM040",
+      "family": "numeric_membership",
+      "mode": "inference",
+      "input": "x ∈ R ∧ y ∈ R",
+      "conditions": null,
+      "output": "x + y ∈ R",
+      "connection": "implication"
+    },
+    {
+      "rule_id": "NUM041",
+      "family": "numeric_membership",
+      "mode": "inference",
+      "input": "x ∈ R ∧ y ∈ R",
+      "conditions": null,
+      "output": "x − y ∈ R",
+      "connection": "implication"
+    },
+    {
+      "rule_id": "NUM042",
+      "family": "numeric_membership",
+      "mode": "inference",
+      "input": "x ∈ R ∧ y ∈ R",
+      "conditions": null,
+      "output": "x * y ∈ R",
+      "connection": "implication"
+    },
+    {
+      "rule_id": "NUM043",
+      "family": "numeric_membership",
+      "mode": "inference",
+      "input": "x ∈ R ∧ y ∈ R",
+      "conditions": "y ≠ 0",
+      "output": "x / y ∈ R",
+      "connection": "implication"
+    },
+    {
+      "rule_id": "NUM044",
+      "family": "numeric_membership",
+      "mode": "inference",
+      "input": "x ∈ R",
+      "conditions": null,
+      "output": "−x ∈ R",
+      "connection": "implication"
+    },
+    {
+      "rule_id": "NUM045",
+      "family": "numeric_membership",
+      "mode": "inference",
+      "input": "x ∈ R",
+      "conditions": null,
+      "output": "|x| ∈ R",
+      "connection": "implication"
+    },
+    {
+      "rule_id": "NUM050",
+      "family": "numeric_membership",
+      "mode": "inference",
+      "input": "x ∈ N ∧ n ∈ N",
+      "conditions": null,
+      "output": "x ^ n ∈ N",
+      "connection": "implication"
+    },
+    {
+      "rule_id": "NUM051",
+      "family": "numeric_membership",
+      "mode": "inference",
+      "input": "x ∈ Z ∧ n ∈ N",
+      "conditions": null,
+      "output": "x ^ n ∈ Z",
+      "connection": "implication"
+    },
+    {
+      "rule_id": "NUM052",
+      "family": "numeric_membership",
+      "mode": "inference",
+      "input": "x ∈ Q ∧ n ∈ N",
+      "conditions": null,
+      "output": "x ^ n ∈ Q",
+      "connection": "implication"
+    },
+    {
+      "rule_id": "NUM053",
+      "family": "numeric_membership",
+      "mode": "inference",
+      "input": "x ∈ Q ∧ n ∈ Z",
+      "conditions": "x ≠ 0",
+      "output": "x ^ n ∈ Q",
+      "connection": "implication"
+    },
+    {
+      "rule_id": "NUM054",
+      "family": "numeric_membership",
+      "mode": "inference",
+      "input": "x ∈ R ∧ n ∈ N",
+      "conditions": null,
+      "output": "x ^ n ∈ R",
+      "connection": "implication"
+    },
+    {
+      "rule_id": "NUM055",
+      "family": "numeric_membership",
+      "mode": "inference",
+      "input": "x ∈ R ∧ n ∈ Z",
+      "conditions": "x ≠ 0",
+      "output": "x ^ n ∈ R",
+      "connection": "implication"
+    },
+    {
+      "rule_id": "NUM056",
+      "family": "numeric_membership",
+      "mode": "inference",
+      "input": "x ≠ 0 ∧ n ∈ Z",
+      "conditions": null,
+      "output": "x ^ n ≠ 0",
+      "connection": "implication"
+    },
+    {
+      "rule_id": "NUM057",
+      "family": "numeric_membership",
+      "mode": "inference",
+      "input": "x ∈ R",
+      "conditions": "x ≠ 0",
+      "output": "x ^ 0 ∈ N",
+      "connection": "implication"
+    },
+    {
+      "rule_id": "NUM058",
+      "family": "numeric_membership",
+      "mode": "inference",
+      "input": "x ∈ N ∧ n ∈ Z",
+      "conditions": "n ≥ 0",
+      "output": "x ^ n ∈ N",
+      "connection": "implication"
+    },
+    {
+      "rule_id": "NUM059",
+      "family": "numeric_membership",
+      "mode": "inference",
+      "input": "x ∈ Z ∧ n ∈ Z",
+      "conditions": "n ≥ 0 ∧ x ≠ 0",
+      "output": "x ^ n ∈ Z",
+      "connection": "implication"
     }
   ]
 }
