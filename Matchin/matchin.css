@@ -131,14 +131,10 @@
 
 .context-legacy-field{display:block;width:100%;margin-top:8px;padding:7px;border:1px solid #5f7d7e75;border-radius:6px;color:var(--ink);background:transparent;text-align:left;cursor:pointer}
 
-.task-controls{position:fixed;z-index:1;top:10px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 20px);padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);text-align:center}
-.task-actions,.task-objective{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 10px}
-.task-controls [hidden],.task-status:empty{display:none}
-.task-actions :is(select,button){min-width:0;max-width:100%;padding:5px 8px;border:1px solid var(--line);border-radius:5px;background:#1d2320;color:var(--ink);font:inherit}
-.task-actions button:not(:disabled){cursor:pointer}
-.task-actions :is(select,button):focus-visible{outline:2px solid var(--caret);outline-offset:2px}
-.task-objective{margin-top:5px;color:var(--muted)}
-.task-goal{color:var(--ink);font-size:21px}
-.task-status{display:block;color:var(--accent)}
-.task-active #workspace>.field:not([data-task]),.task-active #workspace-hint,.task-active .component-panel:not([data-task]),.task-active .deletion-tray{display:none}
-.field[data-task]>.grip{visibility:hidden}
+.task-archive:empty{display:none}
+.task-separator{height:1px;margin:6px 10%;background:#a9b69f55}
+.task-goal{position:sticky;bottom:0;padding:4px 6px;border-top:1px solid #a9b69f25;background:#1d2320;color:#aab8a6;text-align:center}
+.task-goal:empty{display:none}
+.task-goal::before{content:"Цель";margin-right:8px;font:12px var(--ui)}
+.field.task-solved{border-color:#7ed490;box-shadow:0 0 0 2px #7ed49055}
+.task-solved .formula math,.task-solved .formula [data-motion-id],.task-solved .history-panel>.history-rows>.history-row:last-child .history-formula{color:#9fe9a9}

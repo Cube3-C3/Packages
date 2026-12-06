@@ -2,7 +2,8 @@
   const {tasks, equivalence} = Matchin;
   const cases = [];
   const catalog = tasks.catalog;
-  const status = () => document.querySelector('#task-status').textContent;
+  const status = () => Matchin.fields.find(field => field.task)?.taskNotice || tasks.lastError;
+  const exit = () => Matchin.fields.filter(field => field.task).forEach(field => field.destroy());
   const assert = (condition, message) => { if (!condition) throw Error(message); };
   const same = (left, right, message) => assert(JSON.stringify(left) === JSON.stringify(right), message);
   const numberSequence = (...values) => () => {
@@ -24,7 +25,7 @@
     } catch (error) {
       cases.push({id, status: 'FAIL', error: error.message});
     } finally {
-      tasks.exit();
+      exit();
     }
   }
   function read(text) {
@@ -125,7 +126,7 @@
       same(field.transformationHistory.entries.map(row => row.snapshot.text), ['x/2'], 'Неудачная выборка в истории');
       assert(field.task.substitutions.a === 2, 'Первая недопустимая выборка сохранилась');
     });
-    tasks.exit();
+    exit();
     withTemplate({structure: 'x+?'}, () => {
       assert(!tasks.start({id: 'TEST'}, () => 0) && status().startsWith('TEST'), 'Диагностика блочного импорта');
       assert(Matchin.fields.length === freeFields, 'Осталась каретка отклонённого импорта');
@@ -227,7 +228,7 @@
     const dimensions = write(field, '2*x+2м');
     assert(dimensions.factors.some(factor => factor.id === 'dimensionalClasses' && factor.status === 'different') &&
       !dimensions.accepted && !field.confirmTransformation() && !field.taskCompleted, 'Размерностное несоответствие принято');
-    tasks.exit();
+    exit();
     field = start('EX009');
     field.autoODZControl.checked = false;
     field.autoODZControl.dispatchEvent(new Event('change'));
@@ -253,7 +254,7 @@
     const proof = accept(field, 'x^4', true);
     assert(proof.preservedSemanticDomain.conditions.some(condition => condition.relation === '≠'), 'Утрачена исходная ОДЗ');
     same(JSON.stringify(session.initialDomain), initial, 'Исходная ОДЗ изменена после сокращения');
-    const next = start('EX010', () => .999);
+    const next = tasks.start({id: 'EX010'}, () => .999, field);
     same(next.transformationHistory.entries.map(entry => entry.snapshot.text), ['z^10/z^4'], 'История следующего экземпляра');
     assert(next.transformationHistory.initialDomain !== session.initialDomain && !next.taskCompleted, 'Унаследована исходная область');
   });
@@ -352,7 +353,7 @@
             direct, final: verdict(proof), goal_verdict: field.taskCompleted ? 'completed' : 'unconfirmed'
           };
         } finally {
-          tasks.exit();
+          exit();
         }
       })
     }));

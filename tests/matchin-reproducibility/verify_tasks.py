@@ -6,6 +6,7 @@ from collections import Counter
 from functools import partial
 from http.server import ThreadingHTTPServer
 import json
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -37,32 +38,72 @@ def enter(page, value):
 def ui_lifecycle(page):
     expect(page.locator("#workspace > .field:visible")).to_have_count(1)
     enter(page, "1+1")
-    page.evaluate("Math.random = () => .75")
-    page.select_option("#task-template", "EQ001")
-    page.click("#task-start")
-    expect(page.locator("#workspace > .field:visible")).to_have_count(1)
-    expect(page.locator("#task-goal math")).to_have_attribute("aria-label", "y = ?")
-    expect(page.locator("[data-task=EQ001] .history-formula")).to_have_attribute("title", "8*y+16=46")
-    page.mouse.dblclick(5, 245)
-    expect(page.locator("#workspace > .field:visible")).to_have_count(1)
+    expect(page.get_by_role("button", name="Старт истории")).to_be_enabled()
+    enter(page, "")
+    field = page.locator("#workspace > .field:visible")
+    original = field.get_attribute("data-field")
+    page.evaluate("""() => {
+        let first = true;
+        Math.random = () => {
+            if (first) { first = false; return 0; }
+            return .75;
+        };
+    }""")
+    page.get_by_role("button", name="Начать случайное задание").click()
+    expect(field).to_have_attribute("data-field", original)
+    expect(field.locator(".task-goal math")).to_have_attribute("aria-label", "y = ?")
+    expect(field.locator(".history-formula")).to_have_attribute("title", "8*y+16=46")
 
-    enter(page, "y=3,75")
-    expect(page.locator("#task-status")).to_have_text("Выполнено")
-    expect(page.get_by_role("button", name="Следующий экземпляр")).to_be_visible()
-    expect(page.locator(EDITOR)).not_to_be_editable()
-    expect(page.locator("[data-task=EQ001] .history-formula").last).to_have_attribute("title", "y=3,75")
-    previous = page.locator(".field[data-task]").get_attribute("data-field")
+    page.clock.install()
     page.evaluate("Math.random = () => .999")
-    page.click("#task-start")
-    expect(page.locator("#task-goal math")).to_have_attribute("aria-label", "z = ?")
-    expect(page.locator("#task-status")).to_have_text("В работе")
-    expect(page.locator("[data-task=EQ001] .history-formula")).to_have_attribute("title", "9*z+20=60")
-    expect(page.locator(f".field[data-field='{previous}']")).to_have_count(0)
-    expect(page.locator("#workspace > .field:visible")).to_have_count(1)
-    page.click("#task-exit")
-    expect(page.locator(EDITOR)).to_have_value("1+1")
+    enter(page, "y=3,75")
+    expect(field).to_have_class(re.compile(r"\btask-solved\b"))
+    expect(page.locator(EDITOR)).not_to_be_editable()
+    expect(field.locator(".history-formula").last).to_have_attribute("title", "y=3,75")
+    page.clock.fast_forward(350)
+    expect(field.locator(".task-separator")).to_have_count(0)
+    page.clock.fast_forward(150)
+    expect(field.locator(".task-separator")).to_have_count(1)
+    expect(field).to_have_attribute("data-field", original)
+    expect(field).to_have_attribute("data-task", "EX022")
+    expect(field.locator(".task-archive .history-formula").last).to_have_attribute("title", "y=3,75")
+    expect(field.locator(".history-panel > .history-rows .history-formula")).to_have_attribute("title", "log(9;9)")
+    expect(page.locator(EDITOR)).to_be_editable()
     page.mouse.dblclick(5, 245)
     expect(page.locator("#workspace > .field:visible")).to_have_count(2)
+
+
+def drop_carriage(page):
+    grip = page.locator(".field[data-task] > .grip").bounding_box()
+    page.mouse.move(grip["x"] + grip["width"] / 2, grip["y"] + grip["height"] / 2)
+    page.mouse.down()
+    page.mouse.move(page.viewport_size["width"] / 2, 45)
+    page.clock.fast_forward(250)
+    target = page.locator(".deletion-target").bounding_box()
+    page.mouse.move(target["x"] + target["width"] / 2, target["y"] + target["height"] / 2)
+    page.mouse.up()
+
+
+def deletion_lifecycle(page):
+    page.evaluate("""() => {
+        let first = true;
+        Math.random = () => first ? (first = false, 0) : .75;
+    }""")
+    page.get_by_role("button", name="Начать случайное задание").click()
+    page.clock.install()
+    page.evaluate("Math.random = () => .999")
+    enter(page, "y=3,75")
+    drop_carriage(page)
+    page.clock.fast_forward(700)
+    expect(page.locator(".field[data-task]")).to_have_count(0)
+    page.locator(".deletion-undo").click()
+    page.clock.fast_forward(500)
+    expect(page.locator(".field[data-task=EX022] .task-separator")).to_have_count(1)
+    enter(page, "log(10;9)/log(10;9)")
+    drop_carriage(page)
+    page.clock.fast_forward(6000)
+    expect(page.locator(".field[data-task]")).to_have_count(0)
+    expect(page.locator(".deletion-undo")).to_be_hidden()
 
 
 def mobile_layout(browser, url):
@@ -71,17 +112,14 @@ def mobile_layout(browser, url):
     try:
         page.goto(url)
         ready(page)
-        page.select_option("#task-template", "EX022")
-        page.click("#task-start")
+        page.evaluate("Math.random = () => .999")
+        page.get_by_role("button", name="Начать случайное задание").click()
         field = page.locator(".field[data-task]")
         box = field.bounding_box()
-        header = page.locator(".task-controls").bounding_box()
         history = field.locator(".history-panel").bounding_box()
-        assert abs(box["x"] + box["width"] / 2 - 195) < 3, "Каретка смещена от центра"
-        assert history["y"] >= header["y"] + header["height"], "История перекрывает цель"
-        expect(page.locator("#task-goal math mfrac")).to_be_visible()
-        page.touchscreen.tap(4, 225)
-        page.touchscreen.tap(4, 225)
+        assert 0 <= box["x"] and box["x"] + box["width"] <= 390, "Каретка выходит за экран"
+        assert history["y"] >= 0, "История выходит за экран"
+        expect(page.locator(".task-goal math mfrac")).to_be_visible()
         expect(page.locator("#workspace > .field:visible")).to_have_count(1)
     finally:
         page.close()
@@ -122,7 +160,7 @@ def packed_browser(browser, build):
                 return {"id": "PACK-FILE", "status": "BLOCKED", "error": "ERR_BLOCKED_BY_ADMINISTRATOR"}
             raise
         ready(file_page)
-        expect(file_page.locator("#task-start")).to_be_enabled()
+        expect(file_page.get_by_role("button", name="Начать случайное задание")).to_be_enabled()
         return {"id": "PACK-FILE", "status": "PASS"}
     finally:
         offline.close()
@@ -155,6 +193,9 @@ def run(chromium, build):
             ready(page)
             cases = results["cases"]
             check(cases, "MODULAR-UI", lambda: ui_lifecycle(page))
+            page.reload()
+            ready(page)
+            check(cases, "FLOW-DELETION", lambda: deletion_lifecycle(page))
             check(cases, "MOBILE-UI", lambda: mobile_layout(browser, url))
             file_result = check(cases, "PACK-OFFLINE-UI", lambda: packed_browser(browser, build))
             cases.append(file_result or {"id": "PACK-FILE", "status": "NOT RUN"})
