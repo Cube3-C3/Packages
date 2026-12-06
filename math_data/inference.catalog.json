@@ -1,0 +1,306 @@
+{
+  "schema_version": "1.0.0",
+  "id": "math_inference_catalog",
+  "description": "Декларативный строковый каталог логических переходов над отношениями и коллекциями. Экспериментальная база для будущего исполнителя Matchin; не свидетельствует о реализации правил.",
+  "rule_count": 27,
+  "expression_semantics": {
+    "metavariables": "x, y, a, b, c, d, l, r, m, n и t — шаблонные операнды, а не конкретные именованные переменные.",
+    "log_notation": "log(a; b): a — основание (a > 0, a ≠ 1), b — аргумент (b > 0).",
+    "input": "Одна коллекция — предпосылка, установленная в текущем контексте.",
+    "output": "Одна коллекция — результат перехода, сохраняющий явное устройство ∧/∨ и группировку.",
+    "connection": "implication — вход влечёт выход; equivalence — взаимное следование в одном контексте и при выполненных условиях. Направление фактического применения определяет исполнитель.",
+    "parameters": "Явно объявленные внешние операнды, которые связываются до применения правила. Не генерируются произвольно."
+  },
+  "collection_semantics": {
+    "syntax": "Одна строка — дерево логической коллекции. Атомы: отношения =, ≠, <, >, ≤, ≥; принадлежность x ∈ R/Z/Q/N (N — положительные целые); предикат «t определено». Группировка круглыми скобками.",
+    "logical_operators": {
+      "¬": {
+        "priority": 50,
+        "arity": 1
+      },
+      "∧": {
+        "priority": 40,
+        "arity": "variadic"
+      },
+      "⊕": {
+        "priority": 30,
+        "arity": 2
+      },
+      "∨": {
+        "priority": 20,
+        "arity": "variadic"
+      },
+      "⇒": {
+        "priority": 10,
+        "arity": 2,
+        "associativity": "right"
+      },
+      "⇔": {
+        "priority": 5,
+        "arity": 2
+      }
+    },
+    "conditions": "null — нет дополнительных условий; строка — единая коллекция, истинность которой необходимо доказать в текущем контексте. Неизвестность не считается доказательством. Исходная ОДЗ и размерностная корректность проверяются отдельно.",
+    "definedness": "Выводы понимаются в области действительных скаляров и при совместимых размерностях. Внутри альтернатив условия ветки проверяются до зависимых выражений; локальная ОДЗ ветки не становится глобальным ограничением. Неопределённость вычисления не отождествляется с ложью."
+  },
+  "rules": [
+    {
+      "rule_id": "EQ001",
+      "family": "equality",
+      "mode": "inference",
+      "input": "a = b",
+      "conditions": null,
+      "output": "b = a",
+      "connection": "equivalence"
+    },
+    {
+      "rule_id": "EQ002",
+      "family": "equality",
+      "mode": "inference",
+      "input": "a = b ∧ b = c",
+      "conditions": null,
+      "output": "a = c",
+      "connection": "implication"
+    },
+    {
+      "rule_id": "EQ003",
+      "family": "equality",
+      "mode": "inference",
+      "input": "a = b ∧ b > c",
+      "conditions": null,
+      "output": "a > c",
+      "connection": "implication"
+    },
+    {
+      "rule_id": "EQ004",
+      "family": "equality",
+      "mode": "inference",
+      "input": "a = b ∧ b < c",
+      "conditions": null,
+      "output": "a < c",
+      "connection": "implication"
+    },
+    {
+      "rule_id": "EQ005",
+      "family": "equality",
+      "mode": "inference",
+      "input": "a = b",
+      "conditions": "t определено",
+      "output": "a + t = b + t",
+      "connection": "equivalence",
+      "parameters": [
+        "t"
+      ]
+    },
+    {
+      "rule_id": "EQ006",
+      "family": "equality",
+      "mode": "inference",
+      "input": "a = b",
+      "conditions": "t определено ∧ t ≠ 0",
+      "output": "a * t = b * t",
+      "connection": "equivalence",
+      "parameters": [
+        "t"
+      ]
+    },
+    {
+      "rule_id": "ORD001",
+      "family": "order",
+      "mode": "inference",
+      "input": "a > b ∧ b > c",
+      "conditions": null,
+      "output": "a > c",
+      "connection": "implication"
+    },
+    {
+      "rule_id": "ORD002",
+      "family": "order",
+      "mode": "inference",
+      "input": "a ≥ b ∧ b ≥ c",
+      "conditions": null,
+      "output": "a ≥ c",
+      "connection": "implication"
+    },
+    {
+      "rule_id": "ORD003",
+      "family": "order",
+      "mode": "inference",
+      "input": "a > b ∧ b ≥ c",
+      "conditions": null,
+      "output": "a > c",
+      "connection": "implication"
+    },
+    {
+      "rule_id": "ORD004",
+      "family": "order",
+      "mode": "inference",
+      "input": "a ≥ b ∧ b > c",
+      "conditions": null,
+      "output": "a > c",
+      "connection": "implication"
+    },
+    {
+      "rule_id": "ORD005",
+      "family": "order",
+      "mode": "inference",
+      "input": "a < b",
+      "conditions": null,
+      "output": "b > a",
+      "connection": "equivalence"
+    },
+    {
+      "rule_id": "ORD006",
+      "family": "order",
+      "mode": "inference",
+      "input": "a ≤ b",
+      "conditions": null,
+      "output": "b ≥ a",
+      "connection": "equivalence"
+    },
+    {
+      "rule_id": "ORD007",
+      "family": "order",
+      "mode": "inference",
+      "input": "a ≥ b",
+      "conditions": null,
+      "output": "a > b ∨ a = b",
+      "connection": "equivalence"
+    },
+    {
+      "rule_id": "ORD008",
+      "family": "order",
+      "mode": "inference",
+      "input": "a ≠ b",
+      "conditions": null,
+      "output": "a > b ∨ a < b",
+      "connection": "equivalence"
+    },
+    {
+      "rule_id": "ORD009",
+      "family": "order",
+      "mode": "inference",
+      "input": "a > b",
+      "conditions": "t определено",
+      "output": "a + t > b + t",
+      "connection": "equivalence",
+      "parameters": [
+        "t"
+      ]
+    },
+    {
+      "rule_id": "ORD010",
+      "family": "order",
+      "mode": "inference",
+      "input": "a > b",
+      "conditions": "t > 0",
+      "output": "a * t > b * t",
+      "connection": "equivalence",
+      "parameters": [
+        "t"
+      ]
+    },
+    {
+      "rule_id": "ORD011",
+      "family": "order",
+      "mode": "inference",
+      "input": "a > b",
+      "conditions": "t < 0",
+      "output": "a * t < b * t",
+      "connection": "equivalence",
+      "parameters": [
+        "t"
+      ]
+    },
+    {
+      "rule_id": "NEG001",
+      "family": "logic",
+      "mode": "inference",
+      "input": "¬(a = b)",
+      "conditions": null,
+      "output": "a ≠ b",
+      "connection": "equivalence"
+    },
+    {
+      "rule_id": "NEG002",
+      "family": "logic",
+      "mode": "inference",
+      "input": "¬(a > b)",
+      "conditions": null,
+      "output": "a ≤ b",
+      "connection": "equivalence"
+    },
+    {
+      "rule_id": "NEG003",
+      "family": "logic",
+      "mode": "inference",
+      "input": "¬(a ≥ b)",
+      "conditions": null,
+      "output": "a < b",
+      "connection": "equivalence"
+    },
+    {
+      "rule_id": "POW001",
+      "family": "powers",
+      "mode": "inference",
+      "input": "x ^ 2 = a",
+      "conditions": null,
+      "output": "a ≥ 0",
+      "connection": "implication"
+    },
+    {
+      "rule_id": "POW002",
+      "family": "powers",
+      "mode": "inference",
+      "input": "x ^ 2 = a",
+      "conditions": "a ≥ 0",
+      "output": "x = sqrt(a) ∨ x = −sqrt(a)",
+      "connection": "equivalence"
+    },
+    {
+      "rule_id": "ABS001",
+      "family": "absolute",
+      "mode": "inference",
+      "input": "|x| = a",
+      "conditions": null,
+      "output": "a ≥ 0",
+      "connection": "implication"
+    },
+    {
+      "rule_id": "ABS002",
+      "family": "absolute",
+      "mode": "inference",
+      "input": "|x| = a",
+      "conditions": "a ≥ 0",
+      "output": "x = a ∨ x = −a",
+      "connection": "equivalence"
+    },
+    {
+      "rule_id": "LOG001",
+      "family": "logarithms",
+      "mode": "inference",
+      "input": "log(a; x) = y",
+      "conditions": "a > 0 ∧ a ≠ 1 ∧ x > 0",
+      "output": "a ^ y = x",
+      "connection": "equivalence"
+    },
+    {
+      "rule_id": "LOG002",
+      "family": "logarithms",
+      "mode": "inference",
+      "input": "log(a; x) > log(a; y)",
+      "conditions": "a > 0 ∧ a ≠ 1 ∧ x > 0 ∧ y > 0",
+      "output": "(a > 1 ∧ x > y) ∨ (0 < a ∧ a < 1 ∧ x < y)",
+      "connection": "equivalence"
+    },
+    {
+      "rule_id": "LOG003",
+      "family": "logarithms",
+      "mode": "inference",
+      "input": "log(a; x) = log(a; y)",
+      "conditions": "a > 0 ∧ a ≠ 1 ∧ x > 0 ∧ y > 0",
+      "output": "x = y",
+      "connection": "equivalence"
+    }
+  ]
+}

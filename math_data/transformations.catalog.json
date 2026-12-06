@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0.0",
+  "schema_version": "2.0.0",
   "id": "math_transformation_catalog",
   "description": "Читаемый строковый каталог правил преобразования. Параллельное представление AST-реестра; не содержит исполняемых шаблонов и не заменяет transformations.json.",
   "source": {
@@ -12,7 +12,8 @@
     "expression": "Для тождеств — строковая запись равенства; для преобразований отношений — направленная запись перехода.",
     "rewrite": "Направление применения lhs → rhs; mode=normalize используется автоматической нормализацией, mode=manual_only требует отдельного подтверждённого шага.",
     "metavariables": "x, y, a, b, c, d, l, r, m, n и t — шаблонные операнды, а не конкретные именованные переменные.",
-    "log_notation": "log(a; b): a — основание (a > 0, a ≠ 1), b — аргумент (b > 0)."
+    "log_notation": "log(a; b): a — основание (a > 0, a ≠ 1), b — аргумент (b > 0).",
+    "conditions": "null или одна строка логической коллекции. Все прежние массивы условий интерпретируются как конъюнкции."
   },
   "operator_laws": {
     "scope": "default_number_domain R: scalar real arithmetic only",
@@ -43,7 +44,8 @@
       "expression": "x + 0 = x",
       "rewrite": "x + 0 → x",
       "lhs": "x + 0",
-      "rhs": "x"
+      "rhs": "x",
+      "conditions": null
     },
     {
       "rule_id": "A003",
@@ -52,7 +54,8 @@
       "expression": "x − 0 = x",
       "rewrite": "x − 0 → x",
       "lhs": "x − 0",
-      "rhs": "x"
+      "rhs": "x",
+      "conditions": null
     },
     {
       "rule_id": "A004",
@@ -61,7 +64,8 @@
       "expression": "x − x = 0",
       "rewrite": "x − x → 0",
       "lhs": "x − x",
-      "rhs": "0"
+      "rhs": "0",
+      "conditions": null
     },
     {
       "rule_id": "A005",
@@ -70,7 +74,8 @@
       "expression": "x + −x = 0",
       "rewrite": "x + −x → 0",
       "lhs": "x + −x",
-      "rhs": "0"
+      "rhs": "0",
+      "conditions": null
     },
     {
       "rule_id": "A006",
@@ -79,7 +84,8 @@
       "expression": "−−x = x",
       "rewrite": "−−x → x",
       "lhs": "−−x",
-      "rhs": "x"
+      "rhs": "x",
+      "conditions": null
     },
     {
       "rule_id": "A007",
@@ -88,7 +94,8 @@
       "expression": "x * 1 = x",
       "rewrite": "x * 1 → x",
       "lhs": "x * 1",
-      "rhs": "x"
+      "rhs": "x",
+      "conditions": null
     },
     {
       "rule_id": "A009",
@@ -97,7 +104,8 @@
       "expression": "x * 0 = 0",
       "rewrite": "x * 0 → 0",
       "lhs": "x * 0",
-      "rhs": "0"
+      "rhs": "0",
+      "conditions": null
     },
     {
       "rule_id": "A011",
@@ -106,7 +114,8 @@
       "expression": "−0 = 0",
       "rewrite": "−0 → 0",
       "lhs": "−0",
-      "rhs": "0"
+      "rhs": "0",
+      "conditions": null
     },
     {
       "rule_id": "A012",
@@ -115,7 +124,8 @@
       "expression": "x − y = x + −y",
       "rewrite": "x − y → x + −y",
       "lhs": "x − y",
-      "rhs": "x + −y"
+      "rhs": "x + −y",
+      "conditions": null
     },
     {
       "rule_id": "A013",
@@ -124,7 +134,8 @@
       "expression": "−x * y = −(x * y)",
       "rewrite": "−x * y → −(x * y)",
       "lhs": "−x * y",
-      "rhs": "−(x * y)"
+      "rhs": "−(x * y)",
+      "conditions": null
     },
     {
       "rule_id": "A015",
@@ -133,7 +144,8 @@
       "expression": "x ^ 1 = x",
       "rewrite": "x ^ 1 → x",
       "lhs": "x ^ 1",
-      "rhs": "x"
+      "rhs": "x",
+      "conditions": null
     },
     {
       "rule_id": "R001",
@@ -142,7 +154,8 @@
       "expression": "x / 1 = x",
       "rewrite": "x / 1 → x",
       "lhs": "x / 1",
-      "rhs": "x"
+      "rhs": "x",
+      "conditions": null
     },
     {
       "rule_id": "R002",
@@ -152,9 +165,7 @@
       "rewrite": "0 / x → 0",
       "lhs": "0 / x",
       "rhs": "0",
-      "conditions": [
-        "x ≠ 0"
-      ]
+      "conditions": "x ≠ 0"
     },
     {
       "rule_id": "R003",
@@ -164,9 +175,7 @@
       "rewrite": "x / x → 1",
       "lhs": "x / x",
       "rhs": "1",
-      "conditions": [
-        "x ≠ 0"
-      ]
+      "conditions": "x ≠ 0"
     },
     {
       "rule_id": "R004",
@@ -176,10 +185,7 @@
       "rewrite": "a * b / (a * c) → b / c",
       "lhs": "a * b / (a * c)",
       "rhs": "b / c",
-      "conditions": [
-        "a ≠ 0",
-        "c ≠ 0"
-      ]
+      "conditions": "a ≠ 0 ∧ c ≠ 0"
     },
     {
       "rule_id": "R005",
@@ -189,9 +195,7 @@
       "rewrite": "a / c + b / c → (a + b) / c",
       "lhs": "a / c + b / c",
       "rhs": "(a + b) / c",
-      "conditions": [
-        "c ≠ 0"
-      ]
+      "conditions": "c ≠ 0"
     },
     {
       "rule_id": "R006",
@@ -201,9 +205,7 @@
       "rewrite": "a / c − b / c → (a − b) / c",
       "lhs": "a / c − b / c",
       "rhs": "(a − b) / c",
-      "conditions": [
-        "c ≠ 0"
-      ]
+      "conditions": "c ≠ 0"
     },
     {
       "rule_id": "R007",
@@ -213,10 +215,7 @@
       "rewrite": "a / b + c / d → (a * d + c * b) / (b * d)",
       "lhs": "a / b + c / d",
       "rhs": "(a * d + c * b) / (b * d)",
-      "conditions": [
-        "b ≠ 0",
-        "d ≠ 0"
-      ]
+      "conditions": "b ≠ 0 ∧ d ≠ 0"
     },
     {
       "rule_id": "R008",
@@ -226,10 +225,7 @@
       "rewrite": "a / b * (c / d) → a * c / (b * d)",
       "lhs": "a / b * (c / d)",
       "rhs": "a * c / (b * d)",
-      "conditions": [
-        "b ≠ 0",
-        "d ≠ 0"
-      ]
+      "conditions": "b ≠ 0 ∧ d ≠ 0"
     },
     {
       "rule_id": "R009",
@@ -239,11 +235,7 @@
       "rewrite": "a / b / (c / d) → a * d / (b * c)",
       "lhs": "a / b / (c / d)",
       "rhs": "a * d / (b * c)",
-      "conditions": [
-        "b ≠ 0",
-        "c ≠ 0",
-        "d ≠ 0"
-      ]
+      "conditions": "b ≠ 0 ∧ c ≠ 0 ∧ d ≠ 0"
     },
     {
       "rule_id": "P001",
@@ -253,9 +245,7 @@
       "rewrite": "x ^ 0 → 1",
       "lhs": "x ^ 0",
       "rhs": "1",
-      "conditions": [
-        "x ≠ 0"
-      ]
+      "conditions": "x ≠ 0"
     },
     {
       "rule_id": "P002",
@@ -265,10 +255,7 @@
       "rewrite": "x ^ −n → 1 / x ^ n",
       "lhs": "x ^ −n",
       "rhs": "1 / x ^ n",
-      "conditions": [
-        "n ∈ N",
-        "x ≠ 0"
-      ]
+      "conditions": "n ∈ N ∧ x ≠ 0"
     },
     {
       "rule_id": "P003",
@@ -278,11 +265,7 @@
       "rewrite": "x ^ m * x ^ n → x ^ (m + n)",
       "lhs": "x ^ m * x ^ n",
       "rhs": "x ^ (m + n)",
-      "conditions": [
-        "x ≠ 0",
-        "m ∈ Z",
-        "n ∈ Z"
-      ]
+      "conditions": "x ≠ 0 ∧ m ∈ Z ∧ n ∈ Z"
     },
     {
       "rule_id": "P004",
@@ -292,11 +275,7 @@
       "rewrite": "x ^ m / x ^ n → x ^ (m − n)",
       "lhs": "x ^ m / x ^ n",
       "rhs": "x ^ (m − n)",
-      "conditions": [
-        "x ≠ 0",
-        "m ∈ Z",
-        "n ∈ Z"
-      ]
+      "conditions": "x ≠ 0 ∧ m ∈ Z ∧ n ∈ Z"
     },
     {
       "rule_id": "P005",
@@ -306,11 +285,7 @@
       "rewrite": "(x ^ m) ^ n → x ^ (m * n)",
       "lhs": "(x ^ m) ^ n",
       "rhs": "x ^ (m * n)",
-      "conditions": [
-        "x ≠ 0",
-        "m ∈ Z",
-        "n ∈ Z"
-      ]
+      "conditions": "x ≠ 0 ∧ m ∈ Z ∧ n ∈ Z"
     },
     {
       "rule_id": "P006",
@@ -320,9 +295,7 @@
       "rewrite": "(x * y) ^ n → x ^ n * y ^ n",
       "lhs": "(x * y) ^ n",
       "rhs": "x ^ n * y ^ n",
-      "conditions": [
-        "n ∈ N"
-      ]
+      "conditions": "n ∈ N"
     },
     {
       "rule_id": "P007",
@@ -332,10 +305,7 @@
       "rewrite": "(x / y) ^ n → x ^ n / y ^ n",
       "lhs": "(x / y) ^ n",
       "rhs": "x ^ n / y ^ n",
-      "conditions": [
-        "n ∈ N",
-        "y ≠ 0"
-      ]
+      "conditions": "n ∈ N ∧ y ≠ 0"
     },
     {
       "rule_id": "P008",
@@ -344,7 +314,8 @@
       "expression": "(-x)^2 = x^2",
       "rewrite": "(-x) ^ 2 → x ^ 2",
       "lhs": "(-x) ^ 2",
-      "rhs": "x ^ 2"
+      "rhs": "x ^ 2",
+      "conditions": null
     },
     {
       "rule_id": "P009",
@@ -353,7 +324,8 @@
       "expression": "(x + y) ^ 2 = x ^ 2 + 2 * x * y + y ^ 2",
       "rewrite": "(x + y) ^ 2 → x ^ 2 + 2 * x * y + y ^ 2",
       "lhs": "(x + y) ^ 2",
-      "rhs": "x ^ 2 + 2 * x * y + y ^ 2"
+      "rhs": "x ^ 2 + 2 * x * y + y ^ 2",
+      "conditions": null
     },
     {
       "rule_id": "P010",
@@ -362,7 +334,8 @@
       "expression": "(x − y) ^ 2 = x ^ 2 − 2 * x * y + y ^ 2",
       "rewrite": "(x − y) ^ 2 → x ^ 2 − 2 * x * y + y ^ 2",
       "lhs": "(x − y) ^ 2",
-      "rhs": "x ^ 2 − 2 * x * y + y ^ 2"
+      "rhs": "x ^ 2 − 2 * x * y + y ^ 2",
+      "conditions": null
     },
     {
       "rule_id": "S001",
@@ -372,9 +345,7 @@
       "rewrite": "sqrt(x ^ 2) → |x|",
       "lhs": "sqrt(x ^ 2)",
       "rhs": "|x|",
-      "conditions": [
-        "x ∈ R"
-      ]
+      "conditions": "x ∈ R"
     },
     {
       "rule_id": "S002",
@@ -384,9 +355,7 @@
       "rewrite": "sqrt(x) ^ 2 → x",
       "lhs": "sqrt(x) ^ 2",
       "rhs": "x",
-      "conditions": [
-        "x ≥ 0"
-      ]
+      "conditions": "x ≥ 0"
     },
     {
       "rule_id": "S003",
@@ -396,10 +365,7 @@
       "rewrite": "sqrt(a * b) → sqrt(a) * sqrt(b)",
       "lhs": "sqrt(a * b)",
       "rhs": "sqrt(a) * sqrt(b)",
-      "conditions": [
-        "a ≥ 0",
-        "b ≥ 0"
-      ]
+      "conditions": "a ≥ 0 ∧ b ≥ 0"
     },
     {
       "rule_id": "S004",
@@ -409,10 +375,7 @@
       "rewrite": "sqrt(a / b) → sqrt(a) / sqrt(b)",
       "lhs": "sqrt(a / b)",
       "rhs": "sqrt(a) / sqrt(b)",
-      "conditions": [
-        "a ≥ 0",
-        "b > 0"
-      ]
+      "conditions": "a ≥ 0 ∧ b > 0"
     },
     {
       "rule_id": "S005",
@@ -421,7 +384,8 @@
       "expression": "|−x| = |x|",
       "rewrite": "|−x| → |x|",
       "lhs": "|−x|",
-      "rhs": "|x|"
+      "rhs": "|x|",
+      "conditions": null
     },
     {
       "rule_id": "S006",
@@ -430,7 +394,8 @@
       "expression": "||x|| = |x|",
       "rewrite": "||x|| → |x|",
       "lhs": "||x||",
-      "rhs": "|x|"
+      "rhs": "|x|",
+      "conditions": null
     },
     {
       "rule_id": "S007",
@@ -440,9 +405,7 @@
       "rewrite": "|x| ^ 2 → x ^ 2",
       "lhs": "|x| ^ 2",
       "rhs": "x ^ 2",
-      "conditions": [
-        "x ∈ R"
-      ]
+      "conditions": "x ∈ R"
     },
     {
       "rule_id": "S008",
@@ -452,10 +415,7 @@
       "rewrite": "|a * b| → |a| * |b|",
       "lhs": "|a * b|",
       "rhs": "|a| * |b|",
-      "conditions": [
-        "a ∈ R",
-        "b ∈ R"
-      ]
+      "conditions": "a ∈ R ∧ b ∈ R"
     },
     {
       "rule_id": "T001",
@@ -465,9 +425,7 @@
       "rewrite": "sin(−x) → −sin(x)",
       "lhs": "sin(−x)",
       "rhs": "−sin(x)",
-      "conditions": [
-        "x ∈ R"
-      ]
+      "conditions": "x ∈ R"
     },
     {
       "rule_id": "T002",
@@ -477,9 +435,7 @@
       "rewrite": "cos(−x) → cos(x)",
       "lhs": "cos(−x)",
       "rhs": "cos(x)",
-      "conditions": [
-        "x ∈ R"
-      ]
+      "conditions": "x ∈ R"
     },
     {
       "rule_id": "T003",
@@ -489,9 +445,7 @@
       "rewrite": "tan(x) → sin(x) / cos(x)",
       "lhs": "tan(x)",
       "rhs": "sin(x) / cos(x)",
-      "conditions": [
-        "cos(x) ≠ 0"
-      ]
+      "conditions": "cos(x) ≠ 0"
     },
     {
       "rule_id": "T004",
@@ -501,9 +455,7 @@
       "rewrite": "cot(x) → cos(x) / sin(x)",
       "lhs": "cot(x)",
       "rhs": "cos(x) / sin(x)",
-      "conditions": [
-        "sin(x) ≠ 0"
-      ]
+      "conditions": "sin(x) ≠ 0"
     },
     {
       "rule_id": "T005",
@@ -513,9 +465,7 @@
       "rewrite": "sin(x) ^ 2 + cos(x) ^ 2 → 1",
       "lhs": "sin(x) ^ 2 + cos(x) ^ 2",
       "rhs": "1",
-      "conditions": [
-        "x ∈ R"
-      ]
+      "conditions": "x ∈ R"
     },
     {
       "rule_id": "L001",
@@ -525,10 +475,7 @@
       "rewrite": "ln(a * b) → ln(a) + ln(b)",
       "lhs": "ln(a * b)",
       "rhs": "ln(a) + ln(b)",
-      "conditions": [
-        "a > 0",
-        "b > 0"
-      ]
+      "conditions": "a > 0 ∧ b > 0"
     },
     {
       "rule_id": "L002",
@@ -538,10 +485,7 @@
       "rewrite": "ln(a / b) → ln(a) − ln(b)",
       "lhs": "ln(a / b)",
       "rhs": "ln(a) − ln(b)",
-      "conditions": [
-        "a > 0",
-        "b > 0"
-      ]
+      "conditions": "a > 0 ∧ b > 0"
     },
     {
       "rule_id": "L003",
@@ -551,9 +495,7 @@
       "rewrite": "ln(exp(x)) → x",
       "lhs": "ln(exp(x))",
       "rhs": "x",
-      "conditions": [
-        "x ∈ R"
-      ]
+      "conditions": "x ∈ R"
     },
     {
       "rule_id": "L004",
@@ -563,9 +505,7 @@
       "rewrite": "exp(ln(x)) → x",
       "lhs": "exp(ln(x))",
       "rhs": "x",
-      "conditions": [
-        "x > 0"
-      ]
+      "conditions": "x > 0"
     },
     {
       "rule_id": "L005",
@@ -574,7 +514,8 @@
       "expression": "ln(1) = 0",
       "rewrite": "ln(1) → 0",
       "lhs": "ln(1)",
-      "rhs": "0"
+      "rhs": "0",
+      "conditions": null
     },
     {
       "rule_id": "L006",
@@ -584,11 +525,7 @@
       "rewrite": "log(b; x) → ln(x) / ln(b)",
       "lhs": "log(b; x)",
       "rhs": "ln(x) / ln(b)",
-      "conditions": [
-        "b > 0",
-        "b ≠ 1",
-        "x > 0"
-      ]
+      "conditions": "b > 0 ∧ b ≠ 1 ∧ x > 0"
     },
     {
       "rule_id": "L007",
@@ -598,10 +535,7 @@
       "rewrite": "exp(a + b) → exp(a) * exp(b)",
       "lhs": "exp(a + b)",
       "rhs": "exp(a) * exp(b)",
-      "conditions": [
-        "a ∈ R",
-        "b ∈ R"
-      ]
+      "conditions": "a ∈ R ∧ b ∈ R"
     },
     {
       "rule_id": "E001",
@@ -611,7 +545,8 @@
       "rewrite": "l = r → r = l",
       "lhs": "l = r",
       "rhs": "r = l",
-      "relation": "solution_set_equivalence"
+      "relation": "solution_set_equivalence",
+      "conditions": null
     },
     {
       "rule_id": "E002",
@@ -621,9 +556,7 @@
       "rewrite": "l = r → l + t = r + t",
       "lhs": "l = r",
       "rhs": "l + t = r + t",
-      "conditions": [
-        "t определено"
-      ],
+      "conditions": "t определено",
       "parameters": [
         "t"
       ],
@@ -637,10 +570,7 @@
       "rewrite": "l = r → l * t = r * t",
       "lhs": "l = r",
       "rhs": "l * t = r * t",
-      "conditions": [
-        "t определено",
-        "t ≠ 0"
-      ],
+      "conditions": "t определено ∧ t ≠ 0",
       "parameters": [
         "t"
       ],
@@ -654,10 +584,7 @@
       "rewrite": "l = r → l / t = r / t",
       "lhs": "l = r",
       "rhs": "l / t = r / t",
-      "conditions": [
-        "t определено",
-        "t ≠ 0"
-      ],
+      "conditions": "t определено ∧ t ≠ 0",
       "parameters": [
         "t"
       ],
@@ -671,7 +598,8 @@
       "rewrite": "x + a = b → x = b − a",
       "lhs": "x + a = b",
       "rhs": "x = b − a",
-      "relation": "solution_set_equivalence"
+      "relation": "solution_set_equivalence",
+      "conditions": null
     },
     {
       "rule_id": "E006",
@@ -681,9 +609,7 @@
       "rewrite": "a / b = c → a = b * c",
       "lhs": "a / b = c",
       "rhs": "a = b * c",
-      "conditions": [
-        "b ≠ 0"
-      ],
+      "conditions": "b ≠ 0",
       "relation": "solution_set_equivalence"
     },
     {
@@ -694,9 +620,7 @@
       "rewrite": "l < r → l + t < r + t",
       "lhs": "l < r",
       "rhs": "l + t < r + t",
-      "conditions": [
-        "t определено"
-      ],
+      "conditions": "t определено",
       "parameters": [
         "t"
       ],
@@ -710,9 +634,7 @@
       "rewrite": "l < r → l * t < r * t",
       "lhs": "l < r",
       "rhs": "l * t < r * t",
-      "conditions": [
-        "t > 0"
-      ],
+      "conditions": "t > 0",
       "parameters": [
         "t"
       ],
@@ -726,9 +648,7 @@
       "rewrite": "l < r → l * t > r * t",
       "lhs": "l < r",
       "rhs": "l * t > r * t",
-      "conditions": [
-        "t < 0"
-      ],
+      "conditions": "t < 0",
       "parameters": [
         "t"
       ],
@@ -742,9 +662,7 @@
       "rewrite": "l ≤ r → l + t ≤ r + t",
       "lhs": "l ≤ r",
       "rhs": "l + t ≤ r + t",
-      "conditions": [
-        "t определено"
-      ],
+      "conditions": "t определено",
       "parameters": [
         "t"
       ],
@@ -758,9 +676,7 @@
       "rewrite": "l ≤ r → l * t ≤ r * t",
       "lhs": "l ≤ r",
       "rhs": "l * t ≤ r * t",
-      "conditions": [
-        "t > 0"
-      ],
+      "conditions": "t > 0",
       "parameters": [
         "t"
       ],
@@ -774,9 +690,7 @@
       "rewrite": "l ≤ r → l * t ≥ r * t",
       "lhs": "l ≤ r",
       "rhs": "l * t ≥ r * t",
-      "conditions": [
-        "t < 0"
-      ],
+      "conditions": "t < 0",
       "parameters": [
         "t"
       ],
@@ -790,9 +704,7 @@
       "rewrite": "l > r → l + t > r + t",
       "lhs": "l > r",
       "rhs": "l + t > r + t",
-      "conditions": [
-        "t определено"
-      ],
+      "conditions": "t определено",
       "parameters": [
         "t"
       ],
@@ -806,9 +718,7 @@
       "rewrite": "l > r → l * t > r * t",
       "lhs": "l > r",
       "rhs": "l * t > r * t",
-      "conditions": [
-        "t > 0"
-      ],
+      "conditions": "t > 0",
       "parameters": [
         "t"
       ],
@@ -822,9 +732,7 @@
       "rewrite": "l > r → l * t < r * t",
       "lhs": "l > r",
       "rhs": "l * t < r * t",
-      "conditions": [
-        "t < 0"
-      ],
+      "conditions": "t < 0",
       "parameters": [
         "t"
       ],
@@ -838,9 +746,7 @@
       "rewrite": "l ≥ r → l + t ≥ r + t",
       "lhs": "l ≥ r",
       "rhs": "l + t ≥ r + t",
-      "conditions": [
-        "t определено"
-      ],
+      "conditions": "t определено",
       "parameters": [
         "t"
       ],
@@ -854,9 +760,7 @@
       "rewrite": "l ≥ r → l * t ≥ r * t",
       "lhs": "l ≥ r",
       "rhs": "l * t ≥ r * t",
-      "conditions": [
-        "t > 0"
-      ],
+      "conditions": "t > 0",
       "parameters": [
         "t"
       ],
@@ -870,9 +774,7 @@
       "rewrite": "l ≥ r → l * t ≤ r * t",
       "lhs": "l ≥ r",
       "rhs": "l * t ≤ r * t",
-      "conditions": [
-        "t < 0"
-      ],
+      "conditions": "t < 0",
       "parameters": [
         "t"
       ],
@@ -886,10 +788,7 @@
       "rewrite": "log(a; 1) → 0",
       "lhs": "log(a; 1)",
       "rhs": "0",
-      "conditions": [
-        "a > 0",
-        "a ≠ 1"
-      ]
+      "conditions": "a > 0 ∧ a ≠ 1"
     },
     {
       "rule_id": "L009",
@@ -899,10 +798,7 @@
       "rewrite": "log(a; a) → 1",
       "lhs": "log(a; a)",
       "rhs": "1",
-      "conditions": [
-        "a > 0",
-        "a ≠ 1"
-      ]
+      "conditions": "a > 0 ∧ a ≠ 1"
     },
     {
       "rule_id": "L010",
@@ -912,12 +808,7 @@
       "rewrite": "log(a; b * c) → log(a; b) + log(a; c)",
       "lhs": "log(a; b * c)",
       "rhs": "log(a; b) + log(a; c)",
-      "conditions": [
-        "a > 0",
-        "a ≠ 1",
-        "b > 0",
-        "c > 0"
-      ]
+      "conditions": "a > 0 ∧ a ≠ 1 ∧ b > 0 ∧ c > 0"
     },
     {
       "rule_id": "L011",
@@ -927,12 +818,7 @@
       "rewrite": "log(a; b / c) → log(a; b) − log(a; c)",
       "lhs": "log(a; b / c)",
       "rhs": "log(a; b) − log(a; c)",
-      "conditions": [
-        "a > 0",
-        "a ≠ 1",
-        "b > 0",
-        "c > 0"
-      ]
+      "conditions": "a > 0 ∧ a ≠ 1 ∧ b > 0 ∧ c > 0"
     },
     {
       "rule_id": "L012",
@@ -942,12 +828,7 @@
       "rewrite": "log(a; b ^ x) → x * log(a; b)",
       "lhs": "log(a; b ^ x)",
       "rhs": "x * log(a; b)",
-      "conditions": [
-        "a > 0",
-        "a ≠ 1",
-        "b > 0",
-        "x ∈ R"
-      ]
+      "conditions": "a > 0 ∧ a ≠ 1 ∧ b > 0 ∧ x ∈ R"
     },
     {
       "rule_id": "L013",
@@ -957,11 +838,7 @@
       "rewrite": "log(a; sqrt(b)) → (1 / 2) * log(a; b)",
       "lhs": "log(a; sqrt(b))",
       "rhs": "(1 / 2) * log(a; b)",
-      "conditions": [
-        "a > 0",
-        "a ≠ 1",
-        "b > 0"
-      ]
+      "conditions": "a > 0 ∧ a ≠ 1 ∧ b > 0"
     },
     {
       "rule_id": "L014",
@@ -971,11 +848,7 @@
       "rewrite": "log(a; a ^ x) → x",
       "lhs": "log(a; a ^ x)",
       "rhs": "x",
-      "conditions": [
-        "a > 0",
-        "a ≠ 1",
-        "x ∈ R"
-      ]
+      "conditions": "a > 0 ∧ a ≠ 1 ∧ x ∈ R"
     },
     {
       "rule_id": "L015",
@@ -985,11 +858,7 @@
       "rewrite": "a ^ log(a; b) → b",
       "lhs": "a ^ log(a; b)",
       "rhs": "b",
-      "conditions": [
-        "a > 0",
-        "a ≠ 1",
-        "b > 0"
-      ]
+      "conditions": "a > 0 ∧ a ≠ 1 ∧ b > 0"
     },
     {
       "rule_id": "L016",
@@ -999,12 +868,7 @@
       "rewrite": "log(a; b) ⇢ 1 / log(b; a)",
       "lhs": "log(a; b)",
       "rhs": "1 / log(b; a)",
-      "conditions": [
-        "a > 0",
-        "a ≠ 1",
-        "b > 0",
-        "b ≠ 1"
-      ]
+      "conditions": "a > 0 ∧ a ≠ 1 ∧ b > 0 ∧ b ≠ 1"
     },
     {
       "rule_id": "L017",
@@ -1014,13 +878,7 @@
       "rewrite": "log(a; b) ⇢ log(c; b) / log(c; a)",
       "lhs": "log(a; b)",
       "rhs": "log(c; b) / log(c; a)",
-      "conditions": [
-        "a > 0",
-        "a ≠ 1",
-        "b > 0",
-        "c > 0",
-        "c ≠ 1"
-      ]
+      "conditions": "a > 0 ∧ a ≠ 1 ∧ b > 0 ∧ c > 0 ∧ c ≠ 1"
     },
     {
       "rule_id": "L018",
@@ -1030,11 +888,39 @@
       "rewrite": "log(a; 1 / b) → −log(a; b)",
       "lhs": "log(a; 1 / b)",
       "rhs": "−log(a; b)",
-      "conditions": [
-        "a > 0",
-        "a ≠ 1",
-        "b > 0"
-      ]
+      "conditions": "a > 0 ∧ a ≠ 1 ∧ b > 0"
     }
-  ]
+  ],
+  "collection_semantics": {
+    "syntax": "Одна строка — дерево логической коллекции. Атомы: отношения =, ≠, <, >, ≤, ≥; принадлежность x ∈ R/Z/Q/N (N — положительные целые); предикат «t определено». Группировка круглыми скобками.",
+    "logical_operators": {
+      "¬": {
+        "priority": 50,
+        "arity": 1
+      },
+      "∧": {
+        "priority": 40,
+        "arity": "variadic"
+      },
+      "⊕": {
+        "priority": 30,
+        "arity": 2
+      },
+      "∨": {
+        "priority": 20,
+        "arity": "variadic"
+      },
+      "⇒": {
+        "priority": 10,
+        "arity": 2,
+        "associativity": "right"
+      },
+      "⇔": {
+        "priority": 5,
+        "arity": 2
+      }
+    },
+    "conditions": "null — нет дополнительных условий; строка — единая коллекция, истинность которой необходимо доказать в текущем контексте. Неизвестность не считается доказательством. Исходная ОДЗ и размерностная корректность проверяются отдельно.",
+    "definedness": "Выводы понимаются в области действительных скаляров и при совместимых размерностях. Внутри альтернатив условия ветки проверяются до зависимых выражений; локальная ОДЗ ветки не становится глобальным ограничением. Неопределённость вычисления не отождествляется с ложью."
+  }
 }
