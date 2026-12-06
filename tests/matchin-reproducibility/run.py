@@ -133,12 +133,18 @@ def browser_run(build, catalogs, revision, executable, selected, limits,
             "limits": case_limits, "catalogue": metadata["catalogue"],
             "strategies": metadata["strategies"], "inference": metadata["inference"],
         }
-        if suite == "inference" and metadata["inference"]["status"] == "COMPILED_NO_EXECUTOR":
-            header["cases"] = [
-                {"id": rule_id, "status": "BLOCKED", "reason": "COMPILED_NO_EXECUTOR"}
-                for rule_id in rule_ids
-            ]
-            return header
+        if suite == "inference":
+            profile = metadata["inference"]["status"]
+            if profile == "COMPILED_NO_EXECUTOR":
+                header["cases"] = [
+                    {"id": rule_id, "status": "BLOCKED", "reason": profile} for rule_id in rule_ids
+                ]
+                return header
+            if profile == "NUMERIC_MEMBERSHIP_ODZ":
+                header["cases"] = page.evaluate(
+                    "ids => ids.map(id => MatchinContour.checkNumericInference(id))", rule_ids
+                )
+                return header
 
         stock = None
         if suite == "transformations":
@@ -169,8 +175,11 @@ def browser_run(build, catalogs, revision, executable, selected, limits,
                     raise AssertionError(f"{rule_id}: instrumentation changed the stock comparison")
                 case["control"]["stock_parity"] = "PASS"
             cases.append(case)
-            mode_names = MODES if suite == "transformations" else ("directed",)
-            print(" ".join([rule_id, *(f"{mode}={case[mode]['status']}" for mode in mode_names)]), file=sys.stderr)
+            outcomes = ({mode: case[mode]["status"] for mode in MODES} if suite == "transformations"
+                        else {f"{profile}:{direction}": result["status"]
+                              for profile in ("direct", "ablated")
+                              for direction, result in case[profile].items()})
+            print(" ".join([rule_id, *(f"{mode}={outcome}" for mode, outcome in outcomes.items())]), file=sys.stderr)
         if errors:
             raise RuntimeError(f"Browser errors: {errors}")
         return {**header, "cases": cases}
@@ -263,6 +272,7 @@ def write_results(report, out, modes):
         "proof_profile": certified, "dependency_steps": len(edges),
         "controls": {
             "structural_positive": sum(case["control"]["direct_matches_target"] for case in cases),
+            "executed_own_rule": sum(case["id"] in (case["control"]["only_rule"] or {}).get("proof", {}).get("rule_ids", []) for case in cases),
             "established_source": sum(case["control"]["source_established"] for case in cases),
             "endpoint_domain": sum(case["endpoint"]["domain"]["ok"] for case in cases),
             "endpoint_dimension": sum(case["endpoint"]["dimension"]["ok"] for case in cases),
@@ -280,6 +290,73 @@ def write_results(report, out, modes):
     }
     (out / "summary.json").write_text(json_text(summary))
     print(json_text(summary), end="")
+
+
+def write_inference_results(report, out):
+    cases = report["cases"]
+    counters = {profile: Counter() for profile in ("direct", "ablated")}
+    errors = []
+
+    def used_rules(value):
+        if isinstance(value, dict):
+            if isinstance(value.get("rule"), str):
+                yield value["rule"]
+            yield from value.get("rule_ids", [])
+            for item in value.values():
+                yield from used_rules(item)
+        elif isinstance(value, list):
+            for item in value:
+                yield from used_rules(item)
+
+    def witness_rules(result):
+        steps = {step["id"]: step for step in result["trace"]}
+        pending = list(result.get("proofs", []))
+        visited = set()
+        while pending:
+            step_id = pending.pop()
+            if step_id in visited:
+                continue
+            visited.add(step_id)
+            step = steps[step_id]
+            yield from used_rules(step)
+            pending.extend(step.get("premises", []))
+
+    edges = []
+    directions = {direction: Counter() for direction in ("forward", "backward")}
+    for case in cases:
+        target = case["id"]
+        assert target not in case["ablated_rule_ids"]
+        assert len(case["ablated_rule_ids"]) == report["inference"]["rule_count"] - 1
+        for direction, result in case["direct"].items():
+            rules = set(used_rules(result))
+            if result["status"] != "established" or target not in rules:
+                errors.append(f"{target}:{direction}: {result.get('reason', result['status'])}")
+                counters["direct"]["FAIL"] += 1
+            else:
+                counters["direct"]["PASS"] += 1
+        for direction, result in case["ablated"].items():
+            rules = set(used_rules(result))
+            assert target not in rules, (target, direction, "excluded rule leaked")
+            outcome = result["status"] if result["status"] != "unconfirmed" else result.get("reason", "unconfirmed")
+            counters["ablated"][outcome] += 1
+            directions[direction][outcome] += 1
+            if outcome == "established":
+                edges.extend({"target": target, "direction": direction, "uses": rule}
+                             for rule in sorted(set(witness_rules(result))))
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "inference-results.json").write_text(json_text(report))
+    (out / "dependencies.json").write_text(json_text({"edges":edges}))
+    summary = {
+        "rules": len(cases), **counters, "ablated_directions": directions,
+        "rules_fully_reproduced": sum(all(result["status"] == "established" for result in case["ablated"].values())
+                                    for case in cases),
+        "errors": errors, "wall_seconds": report["wall_seconds"],
+    }
+    (out / "summary.json").write_text(json_text(summary))
+    print(json_text(summary),end="")
+    if errors:
+        raise SystemExit(1)
+
 
 
 def main():
@@ -309,10 +386,16 @@ def main():
     report = browser_run(args.build, args.catalogs, args.revision, args.chromium, args.rule, limits,
                          args.suite, args.build_sha256, args.adapter, instrumenter)
     report["wall_seconds"] = round(time.monotonic() - started, 3)
-    if args.suite == "inference" and report["inference"]["status"] == "COMPILED_NO_EXECUTOR":
+    if args.suite == "inference" and report["inference"]["status"] in {"COMPILED_NO_EXECUTOR", "NUMERIC_MEMBERSHIP_ODZ"}:
         args.out.mkdir(parents=True, exist_ok=True)
         (args.out / "inference-results.json").write_text(json_text(report))
-        print(json_text({"compiled": report["inference"]["rule_count"], "blocked": len(report["cases"])}), end="")
+        statuses = Counter(row["status"] for row in report["cases"])
+        print(json_text({"compiled": report["inference"]["rule_count"], "statuses": statuses}), end="")
+        if statuses["FAIL"]:
+            raise SystemExit(1)
+        return
+    if args.suite == "inference" and report["inference"]["status"] == "BIDIRECTIONAL_LOGIC":
+        write_inference_results(report,args.out)
         return
     catalogue = report["catalogue"] if args.suite == "transformations" else report["inference"]
     modes = MODES if args.suite == "transformations" else ("directed",)

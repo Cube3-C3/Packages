@@ -119,6 +119,11 @@ globalThis.MatchinContour = (() => {
     const fullResult = sourceEstablished
       ? rt.compare(reference, candidate, chooseTarget(reference), {...context, mathCatalogue: full})
       : null;
+    const onlyRule = sourceEstablished ? rt.compare(reference,candidate,chooseTarget(reference),{
+      ...context,mathCatalogue:{...full,
+        automatic:full.automatic.filter(item=>item.id===rule.id),
+        manual:full.manual.filter(item=>item.id===rule.id)}
+    }) : null;
 
     function run(mode) {
       const strict = mode !== 'native';
@@ -233,12 +238,68 @@ globalThis.MatchinContour = (() => {
       },
       control: {
         direct_matches_target: directMatchesTarget, source_established: sourceEstablished,
-        guard_checks: conditions, full_registry: fullResult, match_budget: matchBudget
+        guard_checks: conditions, full_registry: fullResult, only_rule:onlyRule, match_budget: matchBudget,
+        ...(rt.explain && {inference:guards.map(guard => rt.explain(guard,context))})
       },
       stock_input: {reference, candidate, initialDomain: domain},
       domain: domainView(domain), hypothesis_domain: domainView(hypotheses),
       source_check: sourceCheck, endpoint, directed, common, native, elapsed_ms: performance.now() - started
     };
+  }
+
+  function checkNumericInference(id) {
+    const full = F.store.catalogue.math;
+    const index = full.inference.numericMembership;
+    const entry = Object.values(index).flat().find(rule => rule.id === id);
+    if (!entry) return {id,status:'BLOCKED',reason:'FAMILY_NOT_CONNECTED'};
+    const bindings = new Map();
+    function collect(node) {
+      if (typeof node === 'string' && node.startsWith('$')) bindings.set(node,atom(node));
+      if (Array.isArray(node)) node.slice(1).forEach(collect);
+    }
+    collect(entry.conclusion);
+    const conclusion = substitute(entry.conclusion,bindings);
+    const flatten = predicate => predicate[0] === 'and' ? predicate.slice(1).flatMap(flatten) : [predicate];
+    const premises = entry.premises.flatMap(flatten).map(p => substitute(p,bindings));
+    const conditions = premises.map(predicate => ({
+      expression:rt.fromAST(predicate[1]),bound:rt.fromAST(['int','0']),relation:'predicate',
+      source:'catalogue-hypothesis',registryConstraint:{predicate}
+    }));
+    const mathCatalogue = {...full,inference:{...full.inference,numericMembership:{[entry.conclusion[0]]:[entry]}}};
+    const proof = rt.explain(conclusion,{registry,mathCatalogue,domain:{...emptyDomain(),conditions}});
+    return {id,premises,conclusion,proof,status:proof.result === 'established' &&
+      proof.trace.some(step => step.rule === id) ? 'PASS' : 'FAIL'};
+  }
+
+  function checkInference(id,limits) {
+    const full=F.store.catalogue.math;
+    const rule=full.inference.byId[id];
+    const env=new Map();
+    function collect(node) {
+      if(typeof node==='string'&&node.startsWith('$'))env.set(node,atom(node));
+      if(Array.isArray(node))node.slice(1).forEach(collect);
+    }
+    [rule.lhs,rule.rhs,...rule.guards].forEach(collect);
+    const input=rt.fromAST(substitute(rule.lhs,env)),output=rt.fromAST(substitute(rule.rhs,env));
+    const parameters=Object.fromEntries(rule.parameters.map(name=>[name,env.get(name)]));
+    const assumptions=rule.guards.map(guard=>substitute(guard,env));
+    const dimensionless=[...env.values()];
+    const options={registry,logicLimits:limits,parameters,assumptions,dimensionless,counterexamples:false};
+    const logic=Matchin.equivalence.logic;
+    const direct={forward:logic.apply(input,output,id,{...options,mathCatalogue:full})};
+    if(rule.connection==='equivalence')
+      direct.backward=logic.apply(input,output,id,{...options,mathCatalogue:full,reverse:true});
+    const rules=full.inference.rules.filter(item=>item.id!==id);
+    const numericMembership=Object.fromEntries(Object.entries(full.inference.numericMembership).map(([op,items])=>
+      [op,items.filter(item=>item.id!==id)]));
+    const ablatedCatalogue={...full,inference:{...full.inference,rules,numericMembership,
+      byId:Object.fromEntries(rules.map(item=>[item.id,item]))}};
+    const ablatedOptions={...options,mathCatalogue:ablatedCatalogue};
+    const ablated=rule.connection==='equivalence'
+      ? (({forward,backward})=>({forward,backward}))(logic.compare(input,output,ablatedOptions))
+      : {forward:logic.entails(input,output,ablatedOptions)};
+    return {id,family:rule.family,connection:rule.connection,parameters,assumptions,dimensionless,
+      ablated_rule_ids:rules.map(item=>item.id),direct,ablated};
   }
 
   function load() {
@@ -248,7 +309,10 @@ globalThis.MatchinContour = (() => {
       strategies: full.transformations.normalization_strategies,
       transformation_ids: full.compiledRuleIds,
       inference: {
-        status: 'COMPILED_NO_EXECUTOR', id: full.inference.id, schema_version: full.inference.schema_version,
+        status: Matchin.equivalence.logic?.entails ? 'BIDIRECTIONAL_LOGIC'
+          : Object.keys(full.inference.numericMembership||{}).length
+            ? 'NUMERIC_MEMBERSHIP_ODZ' : 'COMPILED_NO_EXECUTOR',
+        id: full.inference.id, schema_version: full.inference.schema_version,
         rule_count: full.inference.rule_count, rules: full.inference.rules
       }
     };
@@ -256,6 +320,8 @@ globalThis.MatchinContour = (() => {
 
   return {
     load,
+    checkNumericInference,
+    checkInference,
     check(id, limits) {
       const full = F.store.catalogue.math;
       const rule = full.transformations.rules.find(row => row.id === id);

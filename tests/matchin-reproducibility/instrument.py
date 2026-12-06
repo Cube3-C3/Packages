@@ -7,7 +7,8 @@ def instrument(html: str, adapter: str) -> str:
         return text.replace(old, new)
 
     start = html.index("    function compare(reference,candidate,target,options={})")
-    end = html.index("    const proveCondition=", start)
+    end = min(index for anchor in ("    const proveCondition=", "    function proveCondition(")
+              if (index := html.find(anchor, start)) != -1)
     code = html[start:end]
     code = replace(code, "      const cat=catalogue(options)", """
       const trace=options.__contour;
@@ -56,8 +57,14 @@ def instrument(html: str, adapter: str) -> str:
           const via=trace?{previous:state,rule:rule.id,path,matched:piece.node,replacement,guards,binding}:null;
           result=add(next,state.side,[...state.path,rule.id],[...state.guards,...guards],state.depth+1,via);if(result)return result;""")
     html = html[:start] + code + html[end:]
-    html = replace(html, "return {toAST,fromAST,requirements,constant,prove,proveCondition,compare};",
-                   "return {toAST,fromAST,requirements,constant,prove,proveCondition,compare,"
-                   "contour: {primitiveConditions, substitute, matches, canonical}};")
+    exports = (
+        "return {toAST,fromAST,requirements,constant,prove,proveCondition,compare};",
+        "return {toAST,fromAST,requirements,constant,prove,proveCondition,compare,membershipConditions,explain};",
+        "return {toAST,fromAST,requirements,constant,prove,proveCondition,compare,membershipConditions,explain,logic};",
+    )
+    exports = [line for line in exports if line in html]
+    if len(exports) != 1:
+        raise ValueError("Unexpected Matchin runtime exports")
+    html = replace(html, exports[0], exports[0][:-2] + ",contour: {primitiveConditions, substitute, matches, canonical}};")
     return replace(html, "globalThis.__MatchinMathRuntime=mathRuntime;",
                    "globalThis.__MatchinMathRuntime=mathRuntime;\n" + adapter)

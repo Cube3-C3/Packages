@@ -14,9 +14,11 @@ def main():
     assets = (
         (b'<link rel="stylesheet" href="./matchin.css">', "matchin.css", b"style"),
         (b'<script src="./numeric-inference.js"></script>', "numeric-inference.js", b"script"),
+        (b'<script src="./logic-inference.js"></script>', "logic-inference.js", b"script"),
         (b'<script src="./matchin.js"></script>', "matchin.js", b"script"),
     )
-    if any(args.output.resolve() == source / name for name in ("index.html", "matchin.css", "numeric-inference.js", "matchin.js", "pack.py")):
+    output = args.output.resolve()
+    if output.parent == source and output.name in {"index.html", "pack.py", *(name for _, name, _ in assets)}:
         parser.error("Choose an output path separate from the source files.")
     for reference, filename, tag in assets:
         if html.count(reference) != 1:
