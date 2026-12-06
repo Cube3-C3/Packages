@@ -1,0 +1,62 @@
+{
+  "cases": 79,
+  "catalog_modes": {
+    "normalize": 59,
+    "manual_only": 20
+  },
+  "statuses": {
+    "directed": {
+      "NO_PATH": 67,
+      "PROVED": 6,
+      "UNVERIFIED": 6
+    },
+    "common": {
+      "NO_PATH": 65,
+      "PROVED": 8,
+      "UNVERIFIED": 6
+    },
+    "native": {
+      "PROVED": 40,
+      "NO_PATH": 33,
+      "UNVERIFIED": 6
+    }
+  },
+  "proof_profile": {
+    "directed": 6,
+    "common_only": 2,
+    "native_only": 32
+  },
+  "dependency_steps": 59,
+  "controls": {
+    "structural_positive": 79,
+    "established_source": 79,
+    "endpoint_domain": 79,
+    "endpoint_dimension": 73,
+    "accepted_full_registry": 79,
+    "stock_parity": 79
+  },
+  "work": {
+    "directed": {
+      "match_calls": 20829,
+      "matcher_work": 27771,
+      "expanded_states": 115,
+      "registered_states": 201,
+      "elapsed_ms": 138.8
+    },
+    "common": {
+      "match_calls": 29234,
+      "matcher_work": 37670,
+      "expanded_states": 196,
+      "registered_states": 214,
+      "elapsed_ms": 180.7
+    },
+    "native": {
+      "match_calls": 19119,
+      "matcher_work": 23019,
+      "expanded_states": 99,
+      "registered_states": 186,
+      "elapsed_ms": 202.9
+    }
+  },
+  "wall_seconds": 21.665
+}

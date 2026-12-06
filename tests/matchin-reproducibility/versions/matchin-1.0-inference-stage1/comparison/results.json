@@ -1,0 +1,893 @@
+{
+  "baseline_fixture": {
+    "name": "Mathin_1.0.html",
+    "sha256": "601c97668392ace85d9fa80944c00dc53753fd7805b4f026686b7e9a1e724396",
+    "chromium": "156.0.8078.79"
+  },
+  "candidate_fixture": {
+    "name": "Mathin-inference.html",
+    "sha256": "f570f29c61ccf443c9243661bd957b3d6d7e612eca7bfe99f5a4ce0037833b3c",
+    "chromium": "156.0.8078.79"
+  },
+  "limits": {
+    "max_states": 512,
+    "max_transitions": 2048,
+    "max_depth": 40
+  },
+  "status_changes": {
+    "P002": {
+      "baseline": {
+        "directed": "UNVERIFIED",
+        "common": "UNVERIFIED",
+        "native": "UNVERIFIED"
+      },
+      "stage_one": {
+        "directed": "NO_PATH",
+        "common": "NO_PATH",
+        "native": "NO_PATH"
+      }
+    },
+    "P003": {
+      "baseline": {
+        "directed": "UNVERIFIED",
+        "common": "UNVERIFIED",
+        "native": "UNVERIFIED"
+      },
+      "stage_one": {
+        "directed": "NO_PATH",
+        "common": "NO_PATH",
+        "native": "NO_PATH"
+      }
+    },
+    "P004": {
+      "baseline": {
+        "directed": "UNVERIFIED",
+        "common": "UNVERIFIED",
+        "native": "UNVERIFIED"
+      },
+      "stage_one": {
+        "directed": "NO_PATH",
+        "common": "NO_PATH",
+        "native": "NO_PATH"
+      }
+    },
+    "P005": {
+      "baseline": {
+        "directed": "UNVERIFIED",
+        "common": "UNVERIFIED",
+        "native": "UNVERIFIED"
+      },
+      "stage_one": {
+        "directed": "NO_PATH",
+        "common": "NO_PATH",
+        "native": "NO_PATH"
+      }
+    }
+  },
+  "power_rules": {
+    "P002": {
+      "guard_checks": [
+        {
+          "predicate": [
+            "and",
+            [
+              "positive_integer",
+              [
+                "atom",
+                "[\"var\",\"n\",[]]"
+              ]
+            ],
+            [
+              "neq",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ],
+              [
+                "int",
+                "0"
+              ]
+            ]
+          ],
+          "result": true
+        }
+      ],
+      "source_domain": {
+        "impossible": false,
+        "pending": false,
+        "unsupported": [],
+        "projection": {
+          "method": "component-sign-consistency",
+          "rounds": 0,
+          "converged": true
+        },
+        "components": [
+          {
+            "id": "[\"var\",\"x\",[]]",
+            "label": "x",
+            "symbol": "x",
+            "domain": "ℝ ∖ {0}",
+            "dependentExclusions": [],
+            "residual": [],
+            "text": "x ∈ ℝ ∖ {0}",
+            "intervals": [
+              {
+                "lo": null,
+                "hi": {
+                  "n": "0",
+                  "d": "1"
+                },
+                "lc": false,
+                "hc": false
+              },
+              {
+                "lo": {
+                  "n": "0",
+                  "d": "1"
+                },
+                "hi": null,
+                "lc": false,
+                "hc": false
+              }
+            ]
+          },
+          {
+            "id": "[\"var\",\"n\",[]]",
+            "label": "n",
+            "symbol": "n",
+            "integer": true,
+            "domain": "ℤ ∩ [1; +∞)",
+            "dependentExclusions": [],
+            "residual": [
+              "n ∈ ℤ"
+            ],
+            "text": "n ∈ { n ∈ ℤ ∩ [1; +∞) | n ∈ ℤ }",
+            "intervals": [
+              {
+                "lo": {
+                  "n": "1",
+                  "d": "1"
+                },
+                "hi": null,
+                "lc": true,
+                "hc": false
+              }
+            ]
+          }
+        ],
+        "conditions": [
+          {
+            "canonical": "[\"integer\",[\"var\",\"n\",[]]]",
+            "relation": "integer",
+            "source": "catalogue-hypothesis",
+            "disposition": "residual",
+            "text": "n ∈ ℤ"
+          },
+          {
+            "canonical": "[\"relation\",\"≥\",[\"add\",[\"var\",\"n\",[]],[\"num\",\"-1\",\"1\"]],[\"num\",\"0\",\"1\"]]",
+            "relation": "≥",
+            "source": "catalogue-hypothesis",
+            "disposition": "solved",
+            "text": "n ≥ 1"
+          },
+          {
+            "canonical": "[\"relation\",\"≠\",[\"var\",\"x\",[]],[\"num\",\"0\",\"1\"]]",
+            "relation": "≠",
+            "source": "catalogue-hypothesis",
+            "disposition": "solved",
+            "text": "x ≠ 0"
+          }
+        ]
+      },
+      "endpoint_domain": "included",
+      "endpoint_dimensions": "match",
+      "ablated": {
+        "directed": "NO_PATH",
+        "common": "NO_PATH",
+        "native": "NO_PATH"
+      }
+    },
+    "P003": {
+      "guard_checks": [
+        {
+          "predicate": [
+            "and",
+            [
+              "and",
+              [
+                "neq",
+                [
+                  "atom",
+                  "[\"var\",\"x\",[]]"
+                ],
+                [
+                  "int",
+                  "0"
+                ]
+              ],
+              [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"m\",[]]"
+                ]
+              ]
+            ],
+            [
+              "integer",
+              [
+                "atom",
+                "[\"var\",\"n\",[]]"
+              ]
+            ]
+          ],
+          "result": true
+        }
+      ],
+      "source_domain": {
+        "impossible": false,
+        "pending": false,
+        "unsupported": [],
+        "projection": {
+          "method": "component-sign-consistency",
+          "rounds": 0,
+          "converged": true
+        },
+        "components": [
+          {
+            "id": "[\"var\",\"x\",[]]",
+            "label": "x",
+            "symbol": "x",
+            "domain": "ℝ ∖ {0}",
+            "dependentExclusions": [],
+            "residual": [],
+            "text": "x ∈ ℝ ∖ {0}",
+            "intervals": [
+              {
+                "lo": null,
+                "hi": {
+                  "n": "0",
+                  "d": "1"
+                },
+                "lc": false,
+                "hc": false
+              },
+              {
+                "lo": {
+                  "n": "0",
+                  "d": "1"
+                },
+                "hi": null,
+                "lc": false,
+                "hc": false
+              }
+            ]
+          },
+          {
+            "id": "[\"var\",\"m\",[]]",
+            "label": "m",
+            "symbol": "m",
+            "integer": true,
+            "domain": "ℤ",
+            "dependentExclusions": [],
+            "residual": [
+              "m ∈ ℤ"
+            ],
+            "text": "m ∈ { m ∈ ℤ | m ∈ ℤ }",
+            "intervals": [
+              {
+                "lo": null,
+                "hi": null,
+                "lc": false,
+                "hc": false
+              }
+            ]
+          },
+          {
+            "id": "[\"var\",\"n\",[]]",
+            "label": "n",
+            "symbol": "n",
+            "integer": true,
+            "domain": "ℤ",
+            "dependentExclusions": [],
+            "residual": [
+              "n ∈ ℤ"
+            ],
+            "text": "n ∈ { n ∈ ℤ | n ∈ ℤ }",
+            "intervals": [
+              {
+                "lo": null,
+                "hi": null,
+                "lc": false,
+                "hc": false
+              }
+            ]
+          }
+        ],
+        "conditions": [
+          {
+            "canonical": "[\"relation\",\"≠\",[\"var\",\"x\",[]],[\"num\",\"0\",\"1\"]]",
+            "relation": "≠",
+            "source": "catalogue-hypothesis",
+            "disposition": "solved",
+            "text": "x ≠ 0"
+          },
+          {
+            "canonical": "[\"integer\",[\"var\",\"m\",[]]]",
+            "relation": "integer",
+            "source": "catalogue-hypothesis",
+            "disposition": "residual",
+            "text": "m ∈ ℤ"
+          },
+          {
+            "canonical": "[\"integer\",[\"var\",\"n\",[]]]",
+            "relation": "integer",
+            "source": "catalogue-hypothesis",
+            "disposition": "residual",
+            "text": "n ∈ ℤ"
+          }
+        ]
+      },
+      "endpoint_domain": "included",
+      "endpoint_dimensions": "match",
+      "ablated": {
+        "directed": "NO_PATH",
+        "common": "NO_PATH",
+        "native": "NO_PATH"
+      }
+    },
+    "P004": {
+      "guard_checks": [
+        {
+          "predicate": [
+            "and",
+            [
+              "and",
+              [
+                "neq",
+                [
+                  "atom",
+                  "[\"var\",\"x\",[]]"
+                ],
+                [
+                  "int",
+                  "0"
+                ]
+              ],
+              [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"m\",[]]"
+                ]
+              ]
+            ],
+            [
+              "integer",
+              [
+                "atom",
+                "[\"var\",\"n\",[]]"
+              ]
+            ]
+          ],
+          "result": true
+        }
+      ],
+      "source_domain": {
+        "impossible": false,
+        "pending": false,
+        "unsupported": [],
+        "projection": {
+          "method": "component-sign-consistency",
+          "rounds": 0,
+          "converged": true
+        },
+        "components": [
+          {
+            "id": "[\"var\",\"x\",[]]",
+            "label": "x",
+            "symbol": "x",
+            "domain": "ℝ ∖ {0}",
+            "dependentExclusions": [],
+            "residual": [
+              "(x^n) ≠ 0"
+            ],
+            "text": "x ∈ { x ∈ ℝ ∖ {0} | (x^n) ≠ 0 }",
+            "intervals": [
+              {
+                "lo": null,
+                "hi": {
+                  "n": "0",
+                  "d": "1"
+                },
+                "lc": false,
+                "hc": false
+              },
+              {
+                "lo": {
+                  "n": "0",
+                  "d": "1"
+                },
+                "hi": null,
+                "lc": false,
+                "hc": false
+              }
+            ]
+          },
+          {
+            "id": "[\"var\",\"m\",[]]",
+            "label": "m",
+            "symbol": "m",
+            "integer": true,
+            "domain": "ℤ",
+            "dependentExclusions": [],
+            "residual": [
+              "m ∈ ℤ"
+            ],
+            "text": "m ∈ { m ∈ ℤ | m ∈ ℤ }",
+            "intervals": [
+              {
+                "lo": null,
+                "hi": null,
+                "lc": false,
+                "hc": false
+              }
+            ]
+          },
+          {
+            "id": "[\"var\",\"n\",[]]",
+            "label": "n",
+            "symbol": "n",
+            "integer": true,
+            "domain": "ℤ",
+            "dependentExclusions": [],
+            "residual": [
+              "n ∈ ℤ",
+              "(x^n) ≠ 0"
+            ],
+            "text": "n ∈ { n ∈ ℤ | n ∈ ℤ ∧ (x^n) ≠ 0 }",
+            "intervals": [
+              {
+                "lo": null,
+                "hi": null,
+                "lc": false,
+                "hc": false
+              }
+            ]
+          }
+        ],
+        "conditions": [
+          {
+            "canonical": "[\"relation\",\"≠\",[\"var\",\"x\",[]],[\"num\",\"0\",\"1\"]]",
+            "relation": "≠",
+            "source": "catalogue-hypothesis",
+            "disposition": "solved",
+            "text": "x ≠ 0"
+          },
+          {
+            "canonical": "[\"integer\",[\"var\",\"m\",[]]]",
+            "relation": "integer",
+            "source": "catalogue-hypothesis",
+            "disposition": "residual",
+            "text": "m ∈ ℤ"
+          },
+          {
+            "canonical": "[\"integer\",[\"var\",\"n\",[]]]",
+            "relation": "integer",
+            "source": "catalogue-hypothesis",
+            "disposition": "residual",
+            "text": "n ∈ ℤ"
+          },
+          {
+            "canonical": "[\"relation\",\"≠\",[\"pow\",[\"var\",\"x\",[]],[\"var\",\"n\",[]]],[\"num\",\"0\",\"1\"]]",
+            "relation": "≠",
+            "source": "denominator",
+            "disposition": "residual",
+            "text": "(x^n) ≠ 0"
+          }
+        ]
+      },
+      "endpoint_domain": "included",
+      "endpoint_dimensions": "match",
+      "ablated": {
+        "directed": "NO_PATH",
+        "common": "NO_PATH",
+        "native": "NO_PATH"
+      }
+    },
+    "P005": {
+      "guard_checks": [
+        {
+          "predicate": [
+            "and",
+            [
+              "and",
+              [
+                "neq",
+                [
+                  "atom",
+                  "[\"var\",\"x\",[]]"
+                ],
+                [
+                  "int",
+                  "0"
+                ]
+              ],
+              [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"m\",[]]"
+                ]
+              ]
+            ],
+            [
+              "integer",
+              [
+                "atom",
+                "[\"var\",\"n\",[]]"
+              ]
+            ]
+          ],
+          "result": true
+        }
+      ],
+      "source_domain": {
+        "impossible": false,
+        "pending": false,
+        "unsupported": [],
+        "projection": {
+          "method": "component-sign-consistency",
+          "rounds": 0,
+          "converged": true
+        },
+        "components": [
+          {
+            "id": "[\"var\",\"x\",[]]",
+            "label": "x",
+            "symbol": "x",
+            "domain": "ℝ ∖ {0}",
+            "dependentExclusions": [],
+            "residual": [],
+            "text": "x ∈ ℝ ∖ {0}",
+            "intervals": [
+              {
+                "lo": null,
+                "hi": {
+                  "n": "0",
+                  "d": "1"
+                },
+                "lc": false,
+                "hc": false
+              },
+              {
+                "lo": {
+                  "n": "0",
+                  "d": "1"
+                },
+                "hi": null,
+                "lc": false,
+                "hc": false
+              }
+            ]
+          },
+          {
+            "id": "[\"var\",\"m\",[]]",
+            "label": "m",
+            "symbol": "m",
+            "integer": true,
+            "domain": "ℤ",
+            "dependentExclusions": [],
+            "residual": [
+              "m ∈ ℤ"
+            ],
+            "text": "m ∈ { m ∈ ℤ | m ∈ ℤ }",
+            "intervals": [
+              {
+                "lo": null,
+                "hi": null,
+                "lc": false,
+                "hc": false
+              }
+            ]
+          },
+          {
+            "id": "[\"var\",\"n\",[]]",
+            "label": "n",
+            "symbol": "n",
+            "integer": true,
+            "domain": "ℤ",
+            "dependentExclusions": [],
+            "residual": [
+              "n ∈ ℤ"
+            ],
+            "text": "n ∈ { n ∈ ℤ | n ∈ ℤ }",
+            "intervals": [
+              {
+                "lo": null,
+                "hi": null,
+                "lc": false,
+                "hc": false
+              }
+            ]
+          }
+        ],
+        "conditions": [
+          {
+            "canonical": "[\"relation\",\"≠\",[\"var\",\"x\",[]],[\"num\",\"0\",\"1\"]]",
+            "relation": "≠",
+            "source": "catalogue-hypothesis",
+            "disposition": "solved",
+            "text": "x ≠ 0"
+          },
+          {
+            "canonical": "[\"integer\",[\"var\",\"m\",[]]]",
+            "relation": "integer",
+            "source": "catalogue-hypothesis",
+            "disposition": "residual",
+            "text": "m ∈ ℤ"
+          },
+          {
+            "canonical": "[\"integer\",[\"var\",\"n\",[]]]",
+            "relation": "integer",
+            "source": "catalogue-hypothesis",
+            "disposition": "residual",
+            "text": "n ∈ ℤ"
+          }
+        ]
+      },
+      "endpoint_domain": "included",
+      "endpoint_dimensions": "match",
+      "ablated": {
+        "directed": "NO_PATH",
+        "common": "NO_PATH",
+        "native": "NO_PATH"
+      }
+    },
+    "P006": {
+      "guard_checks": [
+        {
+          "predicate": [
+            "positive_integer",
+            [
+              "atom",
+              "[\"var\",\"n\",[]]"
+            ]
+          ],
+          "result": true
+        }
+      ],
+      "source_domain": {
+        "impossible": false,
+        "pending": false,
+        "unsupported": [],
+        "projection": {
+          "method": "component-sign-consistency",
+          "rounds": 0,
+          "converged": true
+        },
+        "components": [
+          {
+            "id": "[\"var\",\"x\",[]]",
+            "label": "x",
+            "symbol": "x",
+            "domain": "ℝ",
+            "dependentExclusions": [],
+            "residual": [],
+            "text": "x ∈ ℝ",
+            "intervals": [
+              {
+                "lo": null,
+                "hi": null,
+                "lc": false,
+                "hc": false
+              }
+            ]
+          },
+          {
+            "id": "[\"var\",\"y\",[]]",
+            "label": "y",
+            "symbol": "y",
+            "domain": "ℝ",
+            "dependentExclusions": [],
+            "residual": [],
+            "text": "y ∈ ℝ",
+            "intervals": [
+              {
+                "lo": null,
+                "hi": null,
+                "lc": false,
+                "hc": false
+              }
+            ]
+          },
+          {
+            "id": "[\"var\",\"n\",[]]",
+            "label": "n",
+            "symbol": "n",
+            "integer": true,
+            "domain": "ℤ ∩ [1; +∞)",
+            "dependentExclusions": [],
+            "residual": [
+              "n ∈ ℤ"
+            ],
+            "text": "n ∈ { n ∈ ℤ ∩ [1; +∞) | n ∈ ℤ }",
+            "intervals": [
+              {
+                "lo": {
+                  "n": "1",
+                  "d": "1"
+                },
+                "hi": null,
+                "lc": true,
+                "hc": false
+              }
+            ]
+          }
+        ],
+        "conditions": [
+          {
+            "canonical": "[\"integer\",[\"var\",\"n\",[]]]",
+            "relation": "integer",
+            "source": "catalogue-hypothesis",
+            "disposition": "residual",
+            "text": "n ∈ ℤ"
+          },
+          {
+            "canonical": "[\"relation\",\"≥\",[\"add\",[\"var\",\"n\",[]],[\"num\",\"-1\",\"1\"]],[\"num\",\"0\",\"1\"]]",
+            "relation": "≥",
+            "source": "catalogue-hypothesis",
+            "disposition": "solved",
+            "text": "n ≥ 1"
+          }
+        ]
+      },
+      "endpoint_domain": "included",
+      "endpoint_dimensions": "different",
+      "ablated": {
+        "directed": "UNVERIFIED",
+        "common": "UNVERIFIED",
+        "native": "UNVERIFIED"
+      }
+    },
+    "P007": {
+      "guard_checks": [
+        {
+          "predicate": [
+            "and",
+            [
+              "positive_integer",
+              [
+                "atom",
+                "[\"var\",\"n\",[]]"
+              ]
+            ],
+            [
+              "neq",
+              [
+                "atom",
+                "[\"var\",\"y\",[]]"
+              ],
+              [
+                "int",
+                "0"
+              ]
+            ]
+          ],
+          "result": true
+        }
+      ],
+      "source_domain": {
+        "impossible": false,
+        "pending": false,
+        "unsupported": [],
+        "projection": {
+          "method": "component-sign-consistency",
+          "rounds": 0,
+          "converged": true
+        },
+        "components": [
+          {
+            "id": "[\"var\",\"x\",[]]",
+            "label": "x",
+            "symbol": "x",
+            "domain": "ℝ",
+            "dependentExclusions": [],
+            "residual": [],
+            "text": "x ∈ ℝ",
+            "intervals": [
+              {
+                "lo": null,
+                "hi": null,
+                "lc": false,
+                "hc": false
+              }
+            ]
+          },
+          {
+            "id": "[\"var\",\"y\",[]]",
+            "label": "y",
+            "symbol": "y",
+            "domain": "ℝ ∖ {0}",
+            "dependentExclusions": [],
+            "residual": [],
+            "text": "y ∈ ℝ ∖ {0}",
+            "intervals": [
+              {
+                "lo": null,
+                "hi": {
+                  "n": "0",
+                  "d": "1"
+                },
+                "lc": false,
+                "hc": false
+              },
+              {
+                "lo": {
+                  "n": "0",
+                  "d": "1"
+                },
+                "hi": null,
+                "lc": false,
+                "hc": false
+              }
+            ]
+          },
+          {
+            "id": "[\"var\",\"n\",[]]",
+            "label": "n",
+            "symbol": "n",
+            "integer": true,
+            "domain": "ℤ ∩ [1; +∞)",
+            "dependentExclusions": [],
+            "residual": [
+              "n ∈ ℤ"
+            ],
+            "text": "n ∈ { n ∈ ℤ ∩ [1; +∞) | n ∈ ℤ }",
+            "intervals": [
+              {
+                "lo": {
+                  "n": "1",
+                  "d": "1"
+                },
+                "hi": null,
+                "lc": true,
+                "hc": false
+              }
+            ]
+          }
+        ],
+        "conditions": [
+          {
+            "canonical": "[\"integer\",[\"var\",\"n\",[]]]",
+            "relation": "integer",
+            "source": "catalogue-hypothesis",
+            "disposition": "residual",
+            "text": "n ∈ ℤ"
+          },
+          {
+            "canonical": "[\"relation\",\"≥\",[\"add\",[\"var\",\"n\",[]],[\"num\",\"-1\",\"1\"]],[\"num\",\"0\",\"1\"]]",
+            "relation": "≥",
+            "source": "catalogue-hypothesis",
+            "disposition": "solved",
+            "text": "n ≥ 1"
+          },
+          {
+            "canonical": "[\"relation\",\"≠\",[\"var\",\"y\",[]],[\"num\",\"0\",\"1\"]]",
+            "relation": "≠",
+            "source": "catalogue-hypothesis",
+            "disposition": "solved",
+            "text": "y ≠ 0"
+          }
+        ]
+      },
+      "endpoint_domain": "included",
+      "endpoint_dimensions": "different",
+      "ablated": {
+        "directed": "UNVERIFIED",
+        "common": "UNVERIFIED",
+        "native": "UNVERIFIED"
+      }
+    }
+  }
+}

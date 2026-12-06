@@ -1,0 +1,5987 @@
+{
+  "source": {
+    "repository": "Cube3-C3/Packages",
+    "ref": "dev",
+    "revision": "bab4bdb2f7c45554a227a99ff75ca99c058d8666",
+    "fileRevisions": {
+      "physi_quant": "3ec619dcf63c30048a7d2f81bed311fe7ab9a5f7",
+      "usages": "3ec619dcf63c30048a7d2f81bed311fe7ab9a5f7",
+      "units": "3ec619dcf63c30048a7d2f81bed311fe7ab9a5f7",
+      "domains": "3ec619dcf63c30048a7d2f81bed311fe7ab9a5f7",
+      "quantity_constraints": "3ec619dcf63c30048a7d2f81bed311fe7ab9a5f7",
+      "physi_coefficients": "3ec619dcf63c30048a7d2f81bed311fe7ab9a5f7",
+      "physi_formulas": "3ec619dcf63c30048a7d2f81bed311fe7ab9a5f7",
+      "AST": "3ec619dcf63c30048a7d2f81bed311fe7ab9a5f7",
+      "constraints": "3ec619dcf63c30048a7d2f81bed311fe7ab9a5f7",
+      "transformations_catalog": "bab4bdb2f7c45554a227a99ff75ca99c058d8666",
+      "inference_catalog": "75ccb9574427a9e01b9c56b2f175c59ba83ce895"
+    },
+    "files": {
+      "physi_quant": "Fis_data/physi_quant.json",
+      "usages": "Fis_data/usages.json",
+      "units": "Fis_data/units.json",
+      "domains": "Fis_data/domains.json",
+      "quantity_constraints": "Fis_data/quantity_constraints.json",
+      "physi_coefficients": "Fis_data/physi_coefficients.json",
+      "physi_formulas": "Fis_data/physi_formulas.json",
+      "AST": "Fis_data/AST.json",
+      "constraints": "math_data/constraints.json",
+      "transformations_catalog": "math_data/transformations.catalog.json",
+      "inference_catalog": "math_data/inference.catalog.json"
+    }
+  },
+  "logic_version": "1.2.0",
+  "cases": [
+    {
+      "id": "SET-NAT-TO-REAL",
+      "status": "PASS",
+      "evidence": {
+        "given": "n∈ℕ",
+        "domain": {
+          "components": [
+            {
+              "id": "[\"var\",\"n\",[]]",
+              "label": "n",
+              "symbol": "n",
+              "integer": true,
+              "domain": "ℤ ∩ [1; +∞)",
+              "dependentExclusions": [],
+              "residual": [
+                "n ∈ ℤ"
+              ],
+              "text": "n ∈ { n ∈ ℤ ∩ [1; +∞) | n ∈ ℤ }",
+              "intervals": [
+                {
+                  "lo": {
+                    "n": "1",
+                    "d": "1"
+                  },
+                  "hi": null,
+                  "lc": true,
+                  "hc": false
+                }
+              ]
+            }
+          ],
+          "conditions": [
+            {
+              "expression": {
+                "kind": "variable",
+                "children": [
+                  {
+                    "kind": "variable_base",
+                    "value": "n",
+                    "children": []
+                  }
+                ]
+              },
+              "bound": {
+                "kind": "number",
+                "children": [
+                  {
+                    "kind": "integer",
+                    "value": "0",
+                    "children": []
+                  }
+                ]
+              },
+              "relation": "integer",
+              "source": "set-membership",
+              "quantityConstraint": null,
+              "registryConstraint": {
+                "relation_id": "tree:relation:s2068",
+                "predicate": [
+                  "positive_integer",
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              },
+              "boundError": null,
+              "variables": [
+                "[\"var\",\"n\",[]]"
+              ],
+              "text": "n ∈ ℤ",
+              "disposition": "residual",
+              "canonical": "[\"integer\",[\"var\",\"n\",[]]]"
+            },
+            {
+              "expression": {
+                "kind": "variable",
+                "children": [
+                  {
+                    "kind": "variable_base",
+                    "value": "n",
+                    "children": []
+                  }
+                ]
+              },
+              "bound": {
+                "kind": "number",
+                "children": [
+                  {
+                    "kind": "integer",
+                    "value": "1",
+                    "children": []
+                  }
+                ]
+              },
+              "relation": "≥",
+              "source": "set-membership",
+              "quantityConstraint": null,
+              "registryConstraint": {
+                "relation_id": "tree:relation:s2068",
+                "predicate": [
+                  "positive_integer",
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              },
+              "boundError": null,
+              "variables": [
+                "[\"var\",\"n\",[]]"
+              ],
+              "text": "n ≥ 1",
+              "disposition": "solved",
+              "canonical": "[\"relation\",\"≥\",[\"add\",[\"var\",\"n\",[]],[\"num\",\"-1\",\"1\"]],[\"num\",\"0\",\"1\"]]"
+            }
+          ],
+          "globals": [],
+          "impossible": false,
+          "pending": false,
+          "unsupported": [],
+          "complete": true,
+          "projection": {
+            "method": "component-sign-consistency",
+            "rounds": 0,
+            "converged": true
+          }
+        },
+        "proof": {
+          "predicate": [
+            "real",
+            [
+              "atom",
+              "[\"var\",\"n\",[]]"
+            ]
+          ],
+          "result": "established",
+          "trace": [
+            {
+              "goal": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ]
+              ],
+              "result": "established",
+              "source": "set-membership",
+              "fact": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ]
+              ]
+            },
+            {
+              "goal": [
+                "rational",
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ]
+              ],
+              "result": "established",
+              "rule": "NUM002",
+              "premises": [
+                [
+                  "integer",
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              ]
+            },
+            {
+              "goal": [
+                "real",
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ]
+              ],
+              "result": "established",
+              "rule": "NUM003",
+              "premises": [
+                [
+                  "rational",
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "SET-INTEGER-SUM",
+      "status": "PASS",
+      "evidence": {
+        "given": "m∈ℤ∧n∈ℕ",
+        "domain": {
+          "components": [
+            {
+              "id": "[\"var\",\"m\",[]]",
+              "label": "m",
+              "symbol": "m",
+              "integer": true,
+              "domain": "ℤ",
+              "dependentExclusions": [],
+              "residual": [
+                "m ∈ ℤ"
+              ],
+              "text": "m ∈ { m ∈ ℤ | m ∈ ℤ }",
+              "intervals": [
+                {
+                  "lo": null,
+                  "hi": null,
+                  "lc": false,
+                  "hc": false
+                }
+              ]
+            },
+            {
+              "id": "[\"var\",\"n\",[]]",
+              "label": "n",
+              "symbol": "n",
+              "integer": true,
+              "domain": "ℤ ∩ [1; +∞)",
+              "dependentExclusions": [],
+              "residual": [
+                "n ∈ ℤ"
+              ],
+              "text": "n ∈ { n ∈ ℤ ∩ [1; +∞) | n ∈ ℤ }",
+              "intervals": [
+                {
+                  "lo": {
+                    "n": "1",
+                    "d": "1"
+                  },
+                  "hi": null,
+                  "lc": true,
+                  "hc": false
+                }
+              ]
+            }
+          ],
+          "conditions": [
+            {
+              "expression": {
+                "kind": "variable",
+                "children": [
+                  {
+                    "kind": "variable_base",
+                    "value": "m",
+                    "children": []
+                  }
+                ]
+              },
+              "bound": {
+                "kind": "number",
+                "children": [
+                  {
+                    "kind": "integer",
+                    "value": "0",
+                    "children": []
+                  }
+                ]
+              },
+              "relation": "integer",
+              "source": "set-membership",
+              "quantityConstraint": null,
+              "registryConstraint": {
+                "relation_id": "tree:relation:s2072",
+                "predicate": [
+                  "integer",
+                  [
+                    "atom",
+                    "[\"var\",\"m\",[]]"
+                  ]
+                ]
+              },
+              "boundError": null,
+              "variables": [
+                "[\"var\",\"m\",[]]"
+              ],
+              "text": "m ∈ ℤ",
+              "disposition": "residual",
+              "canonical": "[\"integer\",[\"var\",\"m\",[]]]"
+            },
+            {
+              "expression": {
+                "kind": "variable",
+                "children": [
+                  {
+                    "kind": "variable_base",
+                    "value": "n",
+                    "children": []
+                  }
+                ]
+              },
+              "bound": {
+                "kind": "number",
+                "children": [
+                  {
+                    "kind": "integer",
+                    "value": "0",
+                    "children": []
+                  }
+                ]
+              },
+              "relation": "integer",
+              "source": "set-membership",
+              "quantityConstraint": null,
+              "registryConstraint": {
+                "relation_id": "tree:relation:rel:s2074",
+                "predicate": [
+                  "positive_integer",
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              },
+              "boundError": null,
+              "variables": [
+                "[\"var\",\"n\",[]]"
+              ],
+              "text": "n ∈ ℤ",
+              "disposition": "residual",
+              "canonical": "[\"integer\",[\"var\",\"n\",[]]]"
+            },
+            {
+              "expression": {
+                "kind": "variable",
+                "children": [
+                  {
+                    "kind": "variable_base",
+                    "value": "n",
+                    "children": []
+                  }
+                ]
+              },
+              "bound": {
+                "kind": "number",
+                "children": [
+                  {
+                    "kind": "integer",
+                    "value": "1",
+                    "children": []
+                  }
+                ]
+              },
+              "relation": "≥",
+              "source": "set-membership",
+              "quantityConstraint": null,
+              "registryConstraint": {
+                "relation_id": "tree:relation:rel:s2074",
+                "predicate": [
+                  "positive_integer",
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              },
+              "boundError": null,
+              "variables": [
+                "[\"var\",\"n\",[]]"
+              ],
+              "text": "n ≥ 1",
+              "disposition": "solved",
+              "canonical": "[\"relation\",\"≥\",[\"add\",[\"var\",\"n\",[]],[\"num\",\"-1\",\"1\"]],[\"num\",\"0\",\"1\"]]"
+            }
+          ],
+          "globals": [],
+          "impossible": false,
+          "pending": false,
+          "unsupported": [],
+          "complete": true,
+          "projection": {
+            "method": "component-sign-consistency",
+            "rounds": 0,
+            "converged": true
+          }
+        },
+        "proof": {
+          "predicate": [
+            "integer",
+            [
+              "add",
+              [
+                "atom",
+                "[\"var\",\"m\",[]]"
+              ],
+              [
+                "atom",
+                "[\"var\",\"n\",[]]"
+              ]
+            ]
+          ],
+          "result": "established",
+          "trace": [
+            {
+              "goal": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"m\",[]]"
+                ]
+              ],
+              "result": "established",
+              "source": "set-membership",
+              "fact": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"m\",[]]"
+                ]
+              ]
+            },
+            {
+              "goal": [
+                "positive_integer",
+                [
+                  "atom",
+                  "[\"var\",\"m\",[]]"
+                ]
+              ],
+              "result": "unconfirmed",
+              "source": "integer-lower-bound"
+            },
+            {
+              "goal": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ]
+              ],
+              "result": "established",
+              "source": "set-membership",
+              "fact": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ]
+              ]
+            },
+            {
+              "goal": [
+                "ge",
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ],
+                [
+                  "int",
+                  "1"
+                ]
+              ],
+              "result": "established",
+              "source": "set-membership",
+              "fact": [
+                "ge",
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ],
+                [
+                  "int",
+                  "1"
+                ]
+              ]
+            },
+            {
+              "goal": [
+                "positive_integer",
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ]
+              ],
+              "result": "established",
+              "source": "integer-lower-bound"
+            },
+            {
+              "goal": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ]
+              ],
+              "result": "established",
+              "source": "set-membership",
+              "fact": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ]
+              ]
+            },
+            {
+              "goal": [
+                "ge",
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ],
+                [
+                  "int",
+                  "1"
+                ]
+              ],
+              "result": "established",
+              "source": "set-membership",
+              "fact": [
+                "ge",
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ],
+                [
+                  "int",
+                  "1"
+                ]
+              ]
+            },
+            {
+              "goal": [
+                "positive_integer",
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ]
+              ],
+              "result": "established",
+              "source": "integer-lower-bound"
+            },
+            {
+              "goal": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"m\",[]]"
+                ]
+              ],
+              "result": "established",
+              "source": "set-membership",
+              "fact": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"m\",[]]"
+                ]
+              ]
+            },
+            {
+              "goal": [
+                "positive_integer",
+                [
+                  "atom",
+                  "[\"var\",\"m\",[]]"
+                ]
+              ],
+              "result": "unconfirmed",
+              "source": "integer-lower-bound"
+            },
+            {
+              "goal": [
+                "positive_integer",
+                [
+                  "add",
+                  [
+                    "atom",
+                    "[\"var\",\"m\",[]]"
+                  ],
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              ],
+              "result": "unconfirmed",
+              "source": "integer-lower-bound"
+            },
+            {
+              "goal": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"m\",[]]"
+                ]
+              ],
+              "result": "established",
+              "source": "set-membership",
+              "fact": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"m\",[]]"
+                ]
+              ]
+            },
+            {
+              "goal": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ]
+              ],
+              "result": "established",
+              "source": "set-membership",
+              "fact": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ]
+              ]
+            },
+            {
+              "goal": [
+                "integer",
+                [
+                  "add",
+                  [
+                    "atom",
+                    "[\"var\",\"m\",[]]"
+                  ],
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              ],
+              "result": "established",
+              "rule": "NUM020",
+              "premises": [
+                [
+                  "and",
+                  [
+                    "integer",
+                    [
+                      "atom",
+                      "[\"var\",\"m\",[]]"
+                    ]
+                  ],
+                  [
+                    "integer",
+                    [
+                      "atom",
+                      "[\"var\",\"n\",[]]"
+                    ]
+                  ]
+                ]
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "SET-INTEGER-DIFFERENCE",
+      "status": "PASS",
+      "evidence": {
+        "given": "m∈ℤ∧n∈ℤ",
+        "domain": {
+          "components": [
+            {
+              "id": "[\"var\",\"m\",[]]",
+              "label": "m",
+              "symbol": "m",
+              "integer": true,
+              "domain": "ℤ",
+              "dependentExclusions": [],
+              "residual": [
+                "m ∈ ℤ"
+              ],
+              "text": "m ∈ { m ∈ ℤ | m ∈ ℤ }",
+              "intervals": [
+                {
+                  "lo": null,
+                  "hi": null,
+                  "lc": false,
+                  "hc": false
+                }
+              ]
+            },
+            {
+              "id": "[\"var\",\"n\",[]]",
+              "label": "n",
+              "symbol": "n",
+              "integer": true,
+              "domain": "ℤ",
+              "dependentExclusions": [],
+              "residual": [
+                "n ∈ ℤ"
+              ],
+              "text": "n ∈ { n ∈ ℤ | n ∈ ℤ }",
+              "intervals": [
+                {
+                  "lo": null,
+                  "hi": null,
+                  "lc": false,
+                  "hc": false
+                }
+              ]
+            }
+          ],
+          "conditions": [
+            {
+              "expression": {
+                "kind": "variable",
+                "children": [
+                  {
+                    "kind": "variable_base",
+                    "value": "m",
+                    "children": []
+                  }
+                ]
+              },
+              "bound": {
+                "kind": "number",
+                "children": [
+                  {
+                    "kind": "integer",
+                    "value": "0",
+                    "children": []
+                  }
+                ]
+              },
+              "relation": "integer",
+              "source": "set-membership",
+              "quantityConstraint": null,
+              "registryConstraint": {
+                "relation_id": "tree:relation:s2082",
+                "predicate": [
+                  "integer",
+                  [
+                    "atom",
+                    "[\"var\",\"m\",[]]"
+                  ]
+                ]
+              },
+              "boundError": null,
+              "variables": [
+                "[\"var\",\"m\",[]]"
+              ],
+              "text": "m ∈ ℤ",
+              "disposition": "residual",
+              "canonical": "[\"integer\",[\"var\",\"m\",[]]]"
+            },
+            {
+              "expression": {
+                "kind": "variable",
+                "children": [
+                  {
+                    "kind": "variable_base",
+                    "value": "n",
+                    "children": []
+                  }
+                ]
+              },
+              "bound": {
+                "kind": "number",
+                "children": [
+                  {
+                    "kind": "integer",
+                    "value": "0",
+                    "children": []
+                  }
+                ]
+              },
+              "relation": "integer",
+              "source": "set-membership",
+              "quantityConstraint": null,
+              "registryConstraint": {
+                "relation_id": "tree:relation:rel:s2084",
+                "predicate": [
+                  "integer",
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              },
+              "boundError": null,
+              "variables": [
+                "[\"var\",\"n\",[]]"
+              ],
+              "text": "n ∈ ℤ",
+              "disposition": "residual",
+              "canonical": "[\"integer\",[\"var\",\"n\",[]]]"
+            }
+          ],
+          "globals": [],
+          "impossible": false,
+          "pending": false,
+          "unsupported": [],
+          "complete": true,
+          "projection": {
+            "method": "component-sign-consistency",
+            "rounds": 0,
+            "converged": true
+          }
+        },
+        "proof": {
+          "predicate": [
+            "integer",
+            [
+              "sub",
+              [
+                "atom",
+                "[\"var\",\"m\",[]]"
+              ],
+              [
+                "atom",
+                "[\"var\",\"n\",[]]"
+              ]
+            ]
+          ],
+          "result": "established",
+          "trace": [
+            {
+              "goal": [
+                "positive_integer",
+                [
+                  "sub",
+                  [
+                    "atom",
+                    "[\"var\",\"m\",[]]"
+                  ],
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              ],
+              "result": "unconfirmed",
+              "source": "integer-lower-bound"
+            },
+            {
+              "goal": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"m\",[]]"
+                ]
+              ],
+              "result": "established",
+              "source": "set-membership",
+              "fact": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"m\",[]]"
+                ]
+              ]
+            },
+            {
+              "goal": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ]
+              ],
+              "result": "established",
+              "source": "set-membership",
+              "fact": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ]
+              ]
+            },
+            {
+              "goal": [
+                "integer",
+                [
+                  "sub",
+                  [
+                    "atom",
+                    "[\"var\",\"m\",[]]"
+                  ],
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              ],
+              "result": "established",
+              "rule": "NUM021",
+              "premises": [
+                [
+                  "and",
+                  [
+                    "integer",
+                    [
+                      "atom",
+                      "[\"var\",\"m\",[]]"
+                    ]
+                  ],
+                  [
+                    "integer",
+                    [
+                      "atom",
+                      "[\"var\",\"n\",[]]"
+                    ]
+                  ]
+                ]
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "SET-INTEGER-PRODUCT",
+      "status": "PASS",
+      "evidence": {
+        "given": "m∈ℤ∧n∈ℤ",
+        "domain": {
+          "components": [
+            {
+              "id": "[\"var\",\"m\",[]]",
+              "label": "m",
+              "symbol": "m",
+              "integer": true,
+              "domain": "ℤ",
+              "dependentExclusions": [],
+              "residual": [
+                "m ∈ ℤ"
+              ],
+              "text": "m ∈ { m ∈ ℤ | m ∈ ℤ }",
+              "intervals": [
+                {
+                  "lo": null,
+                  "hi": null,
+                  "lc": false,
+                  "hc": false
+                }
+              ]
+            },
+            {
+              "id": "[\"var\",\"n\",[]]",
+              "label": "n",
+              "symbol": "n",
+              "integer": true,
+              "domain": "ℤ",
+              "dependentExclusions": [],
+              "residual": [
+                "n ∈ ℤ"
+              ],
+              "text": "n ∈ { n ∈ ℤ | n ∈ ℤ }",
+              "intervals": [
+                {
+                  "lo": null,
+                  "hi": null,
+                  "lc": false,
+                  "hc": false
+                }
+              ]
+            }
+          ],
+          "conditions": [
+            {
+              "expression": {
+                "kind": "variable",
+                "children": [
+                  {
+                    "kind": "variable_base",
+                    "value": "m",
+                    "children": []
+                  }
+                ]
+              },
+              "bound": {
+                "kind": "number",
+                "children": [
+                  {
+                    "kind": "integer",
+                    "value": "0",
+                    "children": []
+                  }
+                ]
+              },
+              "relation": "integer",
+              "source": "set-membership",
+              "quantityConstraint": null,
+              "registryConstraint": {
+                "relation_id": "tree:relation:s2092",
+                "predicate": [
+                  "integer",
+                  [
+                    "atom",
+                    "[\"var\",\"m\",[]]"
+                  ]
+                ]
+              },
+              "boundError": null,
+              "variables": [
+                "[\"var\",\"m\",[]]"
+              ],
+              "text": "m ∈ ℤ",
+              "disposition": "residual",
+              "canonical": "[\"integer\",[\"var\",\"m\",[]]]"
+            },
+            {
+              "expression": {
+                "kind": "variable",
+                "children": [
+                  {
+                    "kind": "variable_base",
+                    "value": "n",
+                    "children": []
+                  }
+                ]
+              },
+              "bound": {
+                "kind": "number",
+                "children": [
+                  {
+                    "kind": "integer",
+                    "value": "0",
+                    "children": []
+                  }
+                ]
+              },
+              "relation": "integer",
+              "source": "set-membership",
+              "quantityConstraint": null,
+              "registryConstraint": {
+                "relation_id": "tree:relation:rel:s2094",
+                "predicate": [
+                  "integer",
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              },
+              "boundError": null,
+              "variables": [
+                "[\"var\",\"n\",[]]"
+              ],
+              "text": "n ∈ ℤ",
+              "disposition": "residual",
+              "canonical": "[\"integer\",[\"var\",\"n\",[]]]"
+            }
+          ],
+          "globals": [],
+          "impossible": false,
+          "pending": false,
+          "unsupported": [],
+          "complete": true,
+          "projection": {
+            "method": "component-sign-consistency",
+            "rounds": 0,
+            "converged": true
+          }
+        },
+        "proof": {
+          "predicate": [
+            "integer",
+            [
+              "mul",
+              [
+                "atom",
+                "[\"var\",\"m\",[]]"
+              ],
+              [
+                "atom",
+                "[\"var\",\"n\",[]]"
+              ]
+            ]
+          ],
+          "result": "established",
+          "trace": [
+            {
+              "goal": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"m\",[]]"
+                ]
+              ],
+              "result": "established",
+              "source": "set-membership",
+              "fact": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"m\",[]]"
+                ]
+              ]
+            },
+            {
+              "goal": [
+                "positive_integer",
+                [
+                  "atom",
+                  "[\"var\",\"m\",[]]"
+                ]
+              ],
+              "result": "unconfirmed",
+              "source": "integer-lower-bound"
+            },
+            {
+              "goal": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ]
+              ],
+              "result": "established",
+              "source": "set-membership",
+              "fact": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ]
+              ]
+            },
+            {
+              "goal": [
+                "positive_integer",
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ]
+              ],
+              "result": "unconfirmed",
+              "source": "integer-lower-bound"
+            },
+            {
+              "goal": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ]
+              ],
+              "result": "established",
+              "source": "set-membership",
+              "fact": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ]
+              ]
+            },
+            {
+              "goal": [
+                "positive_integer",
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ]
+              ],
+              "result": "unconfirmed",
+              "source": "integer-lower-bound"
+            },
+            {
+              "goal": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"m\",[]]"
+                ]
+              ],
+              "result": "established",
+              "source": "set-membership",
+              "fact": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"m\",[]]"
+                ]
+              ]
+            },
+            {
+              "goal": [
+                "positive_integer",
+                [
+                  "atom",
+                  "[\"var\",\"m\",[]]"
+                ]
+              ],
+              "result": "unconfirmed",
+              "source": "integer-lower-bound"
+            },
+            {
+              "goal": [
+                "positive_integer",
+                [
+                  "mul",
+                  [
+                    "atom",
+                    "[\"var\",\"m\",[]]"
+                  ],
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              ],
+              "result": "unconfirmed",
+              "source": "integer-lower-bound"
+            },
+            {
+              "goal": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"m\",[]]"
+                ]
+              ],
+              "result": "established",
+              "source": "set-membership",
+              "fact": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"m\",[]]"
+                ]
+              ]
+            },
+            {
+              "goal": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ]
+              ],
+              "result": "established",
+              "source": "set-membership",
+              "fact": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ]
+              ]
+            },
+            {
+              "goal": [
+                "integer",
+                [
+                  "mul",
+                  [
+                    "atom",
+                    "[\"var\",\"m\",[]]"
+                  ],
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              ],
+              "result": "established",
+              "rule": "NUM022",
+              "premises": [
+                [
+                  "and",
+                  [
+                    "integer",
+                    [
+                      "atom",
+                      "[\"var\",\"m\",[]]"
+                    ]
+                  ],
+                  [
+                    "integer",
+                    [
+                      "atom",
+                      "[\"var\",\"n\",[]]"
+                    ]
+                  ]
+                ]
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "SET-INTEGER-NEGATION",
+      "status": "PASS",
+      "evidence": {
+        "given": "n∈ℤ",
+        "domain": {
+          "components": [
+            {
+              "id": "[\"var\",\"n\",[]]",
+              "label": "n",
+              "symbol": "n",
+              "integer": true,
+              "domain": "ℤ",
+              "dependentExclusions": [],
+              "residual": [
+                "n ∈ ℤ"
+              ],
+              "text": "n ∈ { n ∈ ℤ | n ∈ ℤ }",
+              "intervals": [
+                {
+                  "lo": null,
+                  "hi": null,
+                  "lc": false,
+                  "hc": false
+                }
+              ]
+            }
+          ],
+          "conditions": [
+            {
+              "expression": {
+                "kind": "variable",
+                "children": [
+                  {
+                    "kind": "variable_base",
+                    "value": "n",
+                    "children": []
+                  }
+                ]
+              },
+              "bound": {
+                "kind": "number",
+                "children": [
+                  {
+                    "kind": "integer",
+                    "value": "0",
+                    "children": []
+                  }
+                ]
+              },
+              "relation": "integer",
+              "source": "set-membership",
+              "quantityConstraint": null,
+              "registryConstraint": {
+                "relation_id": "tree:relation:s2102",
+                "predicate": [
+                  "integer",
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              },
+              "boundError": null,
+              "variables": [
+                "[\"var\",\"n\",[]]"
+              ],
+              "text": "n ∈ ℤ",
+              "disposition": "residual",
+              "canonical": "[\"integer\",[\"var\",\"n\",[]]]"
+            }
+          ],
+          "globals": [],
+          "impossible": false,
+          "pending": false,
+          "unsupported": [],
+          "complete": true,
+          "projection": {
+            "method": "component-sign-consistency",
+            "rounds": 0,
+            "converged": true
+          }
+        },
+        "proof": {
+          "predicate": [
+            "integer",
+            [
+              "neg",
+              [
+                "atom",
+                "[\"var\",\"n\",[]]"
+              ]
+            ]
+          ],
+          "result": "established",
+          "trace": [
+            {
+              "goal": [
+                "positive_integer",
+                [
+                  "neg",
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              ],
+              "result": "unconfirmed",
+              "source": "integer-lower-bound"
+            },
+            {
+              "goal": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ]
+              ],
+              "result": "established",
+              "source": "set-membership",
+              "fact": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ]
+              ]
+            },
+            {
+              "goal": [
+                "integer",
+                [
+                  "neg",
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              ],
+              "result": "established",
+              "rule": "NUM024",
+              "premises": [
+                [
+                  "integer",
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "SET-INTEGER-ABS",
+      "status": "PASS",
+      "evidence": {
+        "given": "n∈ℤ",
+        "domain": {
+          "components": [
+            {
+              "id": "[\"var\",\"n\",[]]",
+              "label": "n",
+              "symbol": "n",
+              "integer": true,
+              "domain": "ℤ",
+              "dependentExclusions": [],
+              "residual": [
+                "n ∈ ℤ"
+              ],
+              "text": "n ∈ { n ∈ ℤ | n ∈ ℤ }",
+              "intervals": [
+                {
+                  "lo": null,
+                  "hi": null,
+                  "lc": false,
+                  "hc": false
+                }
+              ]
+            }
+          ],
+          "conditions": [
+            {
+              "expression": {
+                "kind": "variable",
+                "children": [
+                  {
+                    "kind": "variable_base",
+                    "value": "n",
+                    "children": []
+                  }
+                ]
+              },
+              "bound": {
+                "kind": "number",
+                "children": [
+                  {
+                    "kind": "integer",
+                    "value": "0",
+                    "children": []
+                  }
+                ]
+              },
+              "relation": "integer",
+              "source": "set-membership",
+              "quantityConstraint": null,
+              "registryConstraint": {
+                "relation_id": "tree:relation:s2107",
+                "predicate": [
+                  "integer",
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              },
+              "boundError": null,
+              "variables": [
+                "[\"var\",\"n\",[]]"
+              ],
+              "text": "n ∈ ℤ",
+              "disposition": "residual",
+              "canonical": "[\"integer\",[\"var\",\"n\",[]]]"
+            }
+          ],
+          "globals": [],
+          "impossible": false,
+          "pending": false,
+          "unsupported": [],
+          "complete": true,
+          "projection": {
+            "method": "component-sign-consistency",
+            "rounds": 0,
+            "converged": true
+          }
+        },
+        "proof": {
+          "predicate": [
+            "integer",
+            [
+              "abs",
+              [
+                "atom",
+                "[\"var\",\"n\",[]]"
+              ]
+            ]
+          ],
+          "result": "established",
+          "trace": [
+            {
+              "goal": [
+                "positive_integer",
+                [
+                  "abs",
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              ],
+              "result": "unconfirmed",
+              "source": "integer-lower-bound"
+            },
+            {
+              "goal": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ]
+              ],
+              "result": "established",
+              "source": "set-membership",
+              "fact": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ]
+              ]
+            },
+            {
+              "goal": [
+                "integer",
+                [
+                  "abs",
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              ],
+              "result": "established",
+              "rule": "NUM025",
+              "premises": [
+                [
+                  "integer",
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "SET-NAT-FROM-BOUND",
+      "status": "PASS",
+      "evidence": {
+        "given": "n∈ℕ",
+        "domain": {
+          "components": [
+            {
+              "id": "[\"var\",\"n\",[]]",
+              "label": "n",
+              "symbol": "n",
+              "integer": true,
+              "domain": "ℤ ∩ [1; +∞)",
+              "dependentExclusions": [],
+              "residual": [
+                "n ∈ ℤ"
+              ],
+              "text": "n ∈ { n ∈ ℤ ∩ [1; +∞) | n ∈ ℤ }",
+              "intervals": [
+                {
+                  "lo": {
+                    "n": "1",
+                    "d": "1"
+                  },
+                  "hi": null,
+                  "lc": true,
+                  "hc": false
+                }
+              ]
+            }
+          ],
+          "conditions": [
+            {
+              "expression": {
+                "kind": "variable",
+                "children": [
+                  {
+                    "kind": "variable_base",
+                    "value": "n",
+                    "children": []
+                  }
+                ]
+              },
+              "bound": {
+                "kind": "number",
+                "children": [
+                  {
+                    "kind": "integer",
+                    "value": "0",
+                    "children": []
+                  }
+                ]
+              },
+              "relation": "integer",
+              "source": "set-membership",
+              "quantityConstraint": null,
+              "registryConstraint": {
+                "relation_id": "tree:relation:s2113",
+                "predicate": [
+                  "positive_integer",
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              },
+              "boundError": null,
+              "variables": [
+                "[\"var\",\"n\",[]]"
+              ],
+              "text": "n ∈ ℤ",
+              "disposition": "residual",
+              "canonical": "[\"integer\",[\"var\",\"n\",[]]]"
+            },
+            {
+              "expression": {
+                "kind": "variable",
+                "children": [
+                  {
+                    "kind": "variable_base",
+                    "value": "n",
+                    "children": []
+                  }
+                ]
+              },
+              "bound": {
+                "kind": "number",
+                "children": [
+                  {
+                    "kind": "integer",
+                    "value": "1",
+                    "children": []
+                  }
+                ]
+              },
+              "relation": "≥",
+              "source": "set-membership",
+              "quantityConstraint": null,
+              "registryConstraint": {
+                "relation_id": "tree:relation:s2113",
+                "predicate": [
+                  "positive_integer",
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              },
+              "boundError": null,
+              "variables": [
+                "[\"var\",\"n\",[]]"
+              ],
+              "text": "n ≥ 1",
+              "disposition": "solved",
+              "canonical": "[\"relation\",\"≥\",[\"add\",[\"var\",\"n\",[]],[\"num\",\"-1\",\"1\"]],[\"num\",\"0\",\"1\"]]"
+            }
+          ],
+          "globals": [],
+          "impossible": false,
+          "pending": false,
+          "unsupported": [],
+          "complete": true,
+          "projection": {
+            "method": "component-sign-consistency",
+            "rounds": 0,
+            "converged": true
+          }
+        },
+        "proof": {
+          "predicate": [
+            "positive_integer",
+            [
+              "atom",
+              "[\"var\",\"n\",[]]"
+            ]
+          ],
+          "result": "established",
+          "trace": [
+            {
+              "goal": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ]
+              ],
+              "result": "established",
+              "source": "set-membership",
+              "fact": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ]
+              ]
+            },
+            {
+              "goal": [
+                "ge",
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ],
+                [
+                  "int",
+                  "1"
+                ]
+              ],
+              "result": "established",
+              "source": "set-membership",
+              "fact": [
+                "ge",
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ],
+                [
+                  "int",
+                  "1"
+                ]
+              ]
+            },
+            {
+              "goal": [
+                "positive_integer",
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ]
+              ],
+              "result": "established",
+              "source": "integer-lower-bound"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "SET-RATIONAL-DIVISION",
+      "status": "PASS",
+      "evidence": {
+        "given": "m∈ℚ∧n∈ℕ",
+        "domain": {
+          "components": [
+            {
+              "id": "[\"var\",\"m\",[]]",
+              "label": "m",
+              "symbol": "m",
+              "domain": "ℝ",
+              "dependentExclusions": [],
+              "residual": [
+                "m ∈ ℚ"
+              ],
+              "text": "m ∈ { m ∈ ℝ | m ∈ ℚ }",
+              "intervals": [
+                {
+                  "lo": null,
+                  "hi": null,
+                  "lc": false,
+                  "hc": false
+                }
+              ]
+            },
+            {
+              "id": "[\"var\",\"n\",[]]",
+              "label": "n",
+              "symbol": "n",
+              "integer": true,
+              "domain": "ℤ ∩ [1; +∞)",
+              "dependentExclusions": [],
+              "residual": [
+                "n ∈ ℤ"
+              ],
+              "text": "n ∈ { n ∈ ℤ ∩ [1; +∞) | n ∈ ℤ }",
+              "intervals": [
+                {
+                  "lo": {
+                    "n": "1",
+                    "d": "1"
+                  },
+                  "hi": null,
+                  "lc": true,
+                  "hc": false
+                }
+              ]
+            }
+          ],
+          "conditions": [
+            {
+              "expression": {
+                "kind": "variable",
+                "children": [
+                  {
+                    "kind": "variable_base",
+                    "value": "m",
+                    "children": []
+                  }
+                ]
+              },
+              "bound": {
+                "kind": "number",
+                "children": [
+                  {
+                    "kind": "integer",
+                    "value": "0",
+                    "children": []
+                  }
+                ]
+              },
+              "relation": "rational",
+              "source": "set-membership",
+              "quantityConstraint": null,
+              "registryConstraint": {
+                "relation_id": "tree:relation:s2117",
+                "predicate": [
+                  "rational",
+                  [
+                    "atom",
+                    "[\"var\",\"m\",[]]"
+                  ]
+                ]
+              },
+              "boundError": null,
+              "variables": [
+                "[\"var\",\"m\",[]]"
+              ],
+              "text": "m ∈ ℚ",
+              "disposition": "residual",
+              "canonical": "[\"rational\",[\"var\",\"m\",[]]]"
+            },
+            {
+              "expression": {
+                "kind": "variable",
+                "children": [
+                  {
+                    "kind": "variable_base",
+                    "value": "n",
+                    "children": []
+                  }
+                ]
+              },
+              "bound": {
+                "kind": "number",
+                "children": [
+                  {
+                    "kind": "integer",
+                    "value": "0",
+                    "children": []
+                  }
+                ]
+              },
+              "relation": "integer",
+              "source": "set-membership",
+              "quantityConstraint": null,
+              "registryConstraint": {
+                "relation_id": "tree:relation:rel:s2119",
+                "predicate": [
+                  "positive_integer",
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              },
+              "boundError": null,
+              "variables": [
+                "[\"var\",\"n\",[]]"
+              ],
+              "text": "n ∈ ℤ",
+              "disposition": "residual",
+              "canonical": "[\"integer\",[\"var\",\"n\",[]]]"
+            },
+            {
+              "expression": {
+                "kind": "variable",
+                "children": [
+                  {
+                    "kind": "variable_base",
+                    "value": "n",
+                    "children": []
+                  }
+                ]
+              },
+              "bound": {
+                "kind": "number",
+                "children": [
+                  {
+                    "kind": "integer",
+                    "value": "1",
+                    "children": []
+                  }
+                ]
+              },
+              "relation": "≥",
+              "source": "set-membership",
+              "quantityConstraint": null,
+              "registryConstraint": {
+                "relation_id": "tree:relation:rel:s2119",
+                "predicate": [
+                  "positive_integer",
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              },
+              "boundError": null,
+              "variables": [
+                "[\"var\",\"n\",[]]"
+              ],
+              "text": "n ≥ 1",
+              "disposition": "solved",
+              "canonical": "[\"relation\",\"≥\",[\"add\",[\"var\",\"n\",[]],[\"num\",\"-1\",\"1\"]],[\"num\",\"0\",\"1\"]]"
+            }
+          ],
+          "globals": [],
+          "impossible": false,
+          "pending": false,
+          "unsupported": [],
+          "complete": true,
+          "projection": {
+            "method": "component-sign-consistency",
+            "rounds": 0,
+            "converged": true
+          }
+        },
+        "proof": {
+          "predicate": [
+            "rational",
+            [
+              "div",
+              [
+                "atom",
+                "[\"var\",\"m\",[]]"
+              ],
+              [
+                "atom",
+                "[\"var\",\"n\",[]]"
+              ]
+            ]
+          ],
+          "result": "established",
+          "trace": [
+            {
+              "goal": [
+                "positive_integer",
+                [
+                  "div",
+                  [
+                    "atom",
+                    "[\"var\",\"m\",[]]"
+                  ],
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              ],
+              "result": "unconfirmed",
+              "source": "integer-lower-bound"
+            },
+            {
+              "goal": [
+                "integer",
+                [
+                  "div",
+                  [
+                    "atom",
+                    "[\"var\",\"m\",[]]"
+                  ],
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              ],
+              "result": "unconfirmed",
+              "source": "membership"
+            },
+            {
+              "goal": [
+                "rational",
+                [
+                  "atom",
+                  "[\"var\",\"m\",[]]"
+                ]
+              ],
+              "result": "established",
+              "source": "set-membership",
+              "fact": [
+                "rational",
+                [
+                  "atom",
+                  "[\"var\",\"m\",[]]"
+                ]
+              ]
+            },
+            {
+              "goal": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ]
+              ],
+              "result": "established",
+              "source": "set-membership",
+              "fact": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ]
+              ]
+            },
+            {
+              "goal": [
+                "rational",
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ]
+              ],
+              "result": "established",
+              "rule": "NUM002",
+              "premises": [
+                [
+                  "integer",
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              ]
+            },
+            {
+              "goal": [
+                "rational",
+                [
+                  "div",
+                  [
+                    "atom",
+                    "[\"var\",\"m\",[]]"
+                  ],
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              ],
+              "result": "established",
+              "rule": "NUM033",
+              "premises": [
+                [
+                  "and",
+                  [
+                    "rational",
+                    [
+                      "atom",
+                      "[\"var\",\"m\",[]]"
+                    ]
+                  ],
+                  [
+                    "rational",
+                    [
+                      "atom",
+                      "[\"var\",\"n\",[]]"
+                    ]
+                  ]
+                ],
+                [
+                  "neq",
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ],
+                  [
+                    "int",
+                    "0"
+                  ]
+                ]
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "SET-RATIONAL-DIVISION-GUARD",
+      "status": "PASS",
+      "evidence": {
+        "given": "m∈ℚ∧n∈ℚ",
+        "domain": {
+          "components": [
+            {
+              "id": "[\"var\",\"m\",[]]",
+              "label": "m",
+              "symbol": "m",
+              "domain": "ℝ",
+              "dependentExclusions": [],
+              "residual": [
+                "m ∈ ℚ"
+              ],
+              "text": "m ∈ { m ∈ ℝ | m ∈ ℚ }",
+              "intervals": [
+                {
+                  "lo": null,
+                  "hi": null,
+                  "lc": false,
+                  "hc": false
+                }
+              ]
+            },
+            {
+              "id": "[\"var\",\"n\",[]]",
+              "label": "n",
+              "symbol": "n",
+              "domain": "ℝ",
+              "dependentExclusions": [],
+              "residual": [
+                "n ∈ ℚ"
+              ],
+              "text": "n ∈ { n ∈ ℝ | n ∈ ℚ }",
+              "intervals": [
+                {
+                  "lo": null,
+                  "hi": null,
+                  "lc": false,
+                  "hc": false
+                }
+              ]
+            }
+          ],
+          "conditions": [
+            {
+              "expression": {
+                "kind": "variable",
+                "children": [
+                  {
+                    "kind": "variable_base",
+                    "value": "m",
+                    "children": []
+                  }
+                ]
+              },
+              "bound": {
+                "kind": "number",
+                "children": [
+                  {
+                    "kind": "integer",
+                    "value": "0",
+                    "children": []
+                  }
+                ]
+              },
+              "relation": "rational",
+              "source": "set-membership",
+              "quantityConstraint": null,
+              "registryConstraint": {
+                "relation_id": "tree:relation:s2127",
+                "predicate": [
+                  "rational",
+                  [
+                    "atom",
+                    "[\"var\",\"m\",[]]"
+                  ]
+                ]
+              },
+              "boundError": null,
+              "variables": [
+                "[\"var\",\"m\",[]]"
+              ],
+              "text": "m ∈ ℚ",
+              "disposition": "residual",
+              "canonical": "[\"rational\",[\"var\",\"m\",[]]]"
+            },
+            {
+              "expression": {
+                "kind": "variable",
+                "children": [
+                  {
+                    "kind": "variable_base",
+                    "value": "n",
+                    "children": []
+                  }
+                ]
+              },
+              "bound": {
+                "kind": "number",
+                "children": [
+                  {
+                    "kind": "integer",
+                    "value": "0",
+                    "children": []
+                  }
+                ]
+              },
+              "relation": "rational",
+              "source": "set-membership",
+              "quantityConstraint": null,
+              "registryConstraint": {
+                "relation_id": "tree:relation:rel:s2129",
+                "predicate": [
+                  "rational",
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              },
+              "boundError": null,
+              "variables": [
+                "[\"var\",\"n\",[]]"
+              ],
+              "text": "n ∈ ℚ",
+              "disposition": "residual",
+              "canonical": "[\"rational\",[\"var\",\"n\",[]]]"
+            }
+          ],
+          "globals": [],
+          "impossible": false,
+          "pending": false,
+          "unsupported": [],
+          "complete": true,
+          "projection": {
+            "method": "component-sign-consistency",
+            "rounds": 0,
+            "converged": true
+          }
+        },
+        "proof": {
+          "predicate": [
+            "rational",
+            [
+              "div",
+              [
+                "atom",
+                "[\"var\",\"m\",[]]"
+              ],
+              [
+                "atom",
+                "[\"var\",\"n\",[]]"
+              ]
+            ]
+          ],
+          "result": "unconfirmed",
+          "trace": [
+            {
+              "goal": [
+                "positive_integer",
+                [
+                  "div",
+                  [
+                    "atom",
+                    "[\"var\",\"m\",[]]"
+                  ],
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              ],
+              "result": "unconfirmed",
+              "source": "integer-lower-bound"
+            },
+            {
+              "goal": [
+                "integer",
+                [
+                  "div",
+                  [
+                    "atom",
+                    "[\"var\",\"m\",[]]"
+                  ],
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              ],
+              "result": "unconfirmed",
+              "source": "membership"
+            },
+            {
+              "goal": [
+                "rational",
+                [
+                  "atom",
+                  "[\"var\",\"m\",[]]"
+                ]
+              ],
+              "result": "established",
+              "source": "set-membership",
+              "fact": [
+                "rational",
+                [
+                  "atom",
+                  "[\"var\",\"m\",[]]"
+                ]
+              ]
+            },
+            {
+              "goal": [
+                "rational",
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ]
+              ],
+              "result": "established",
+              "source": "set-membership",
+              "fact": [
+                "rational",
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ]
+              ]
+            },
+            {
+              "goal": [
+                "rational",
+                [
+                  "div",
+                  [
+                    "atom",
+                    "[\"var\",\"m\",[]]"
+                  ],
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              ],
+              "result": "unconfirmed",
+              "source": "membership"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "SET-RATIONAL-NEGATIVE-POWER",
+      "status": "PASS",
+      "evidence": {
+        "given": "m∈ℕ∧n∈ℤ",
+        "domain": {
+          "components": [
+            {
+              "id": "[\"var\",\"m\",[]]",
+              "label": "m",
+              "symbol": "m",
+              "integer": true,
+              "domain": "ℤ ∩ [1; +∞)",
+              "dependentExclusions": [],
+              "residual": [
+                "m ∈ ℤ"
+              ],
+              "text": "m ∈ { m ∈ ℤ ∩ [1; +∞) | m ∈ ℤ }",
+              "intervals": [
+                {
+                  "lo": {
+                    "n": "1",
+                    "d": "1"
+                  },
+                  "hi": null,
+                  "lc": true,
+                  "hc": false
+                }
+              ]
+            },
+            {
+              "id": "[\"var\",\"n\",[]]",
+              "label": "n",
+              "symbol": "n",
+              "integer": true,
+              "domain": "ℤ",
+              "dependentExclusions": [],
+              "residual": [
+                "n ∈ ℤ"
+              ],
+              "text": "n ∈ { n ∈ ℤ | n ∈ ℤ }",
+              "intervals": [
+                {
+                  "lo": null,
+                  "hi": null,
+                  "lc": false,
+                  "hc": false
+                }
+              ]
+            }
+          ],
+          "conditions": [
+            {
+              "expression": {
+                "kind": "variable",
+                "children": [
+                  {
+                    "kind": "variable_base",
+                    "value": "m",
+                    "children": []
+                  }
+                ]
+              },
+              "bound": {
+                "kind": "number",
+                "children": [
+                  {
+                    "kind": "integer",
+                    "value": "0",
+                    "children": []
+                  }
+                ]
+              },
+              "relation": "integer",
+              "source": "set-membership",
+              "quantityConstraint": null,
+              "registryConstraint": {
+                "relation_id": "tree:relation:s2137",
+                "predicate": [
+                  "positive_integer",
+                  [
+                    "atom",
+                    "[\"var\",\"m\",[]]"
+                  ]
+                ]
+              },
+              "boundError": null,
+              "variables": [
+                "[\"var\",\"m\",[]]"
+              ],
+              "text": "m ∈ ℤ",
+              "disposition": "residual",
+              "canonical": "[\"integer\",[\"var\",\"m\",[]]]"
+            },
+            {
+              "expression": {
+                "kind": "variable",
+                "children": [
+                  {
+                    "kind": "variable_base",
+                    "value": "m",
+                    "children": []
+                  }
+                ]
+              },
+              "bound": {
+                "kind": "number",
+                "children": [
+                  {
+                    "kind": "integer",
+                    "value": "1",
+                    "children": []
+                  }
+                ]
+              },
+              "relation": "≥",
+              "source": "set-membership",
+              "quantityConstraint": null,
+              "registryConstraint": {
+                "relation_id": "tree:relation:s2137",
+                "predicate": [
+                  "positive_integer",
+                  [
+                    "atom",
+                    "[\"var\",\"m\",[]]"
+                  ]
+                ]
+              },
+              "boundError": null,
+              "variables": [
+                "[\"var\",\"m\",[]]"
+              ],
+              "text": "m ≥ 1",
+              "disposition": "solved",
+              "canonical": "[\"relation\",\"≥\",[\"add\",[\"var\",\"m\",[]],[\"num\",\"-1\",\"1\"]],[\"num\",\"0\",\"1\"]]"
+            },
+            {
+              "expression": {
+                "kind": "variable",
+                "children": [
+                  {
+                    "kind": "variable_base",
+                    "value": "n",
+                    "children": []
+                  }
+                ]
+              },
+              "bound": {
+                "kind": "number",
+                "children": [
+                  {
+                    "kind": "integer",
+                    "value": "0",
+                    "children": []
+                  }
+                ]
+              },
+              "relation": "integer",
+              "source": "set-membership",
+              "quantityConstraint": null,
+              "registryConstraint": {
+                "relation_id": "tree:relation:rel:s2139",
+                "predicate": [
+                  "integer",
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              },
+              "boundError": null,
+              "variables": [
+                "[\"var\",\"n\",[]]"
+              ],
+              "text": "n ∈ ℤ",
+              "disposition": "residual",
+              "canonical": "[\"integer\",[\"var\",\"n\",[]]]"
+            }
+          ],
+          "globals": [],
+          "impossible": false,
+          "pending": false,
+          "unsupported": [],
+          "complete": true,
+          "projection": {
+            "method": "component-sign-consistency",
+            "rounds": 0,
+            "converged": true
+          }
+        },
+        "proof": {
+          "predicate": [
+            "rational",
+            [
+              "pow",
+              [
+                "atom",
+                "[\"var\",\"m\",[]]"
+              ],
+              [
+                "neg",
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ]
+              ]
+            ]
+          ],
+          "result": "established",
+          "trace": [
+            {
+              "goal": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"m\",[]]"
+                ]
+              ],
+              "result": "established",
+              "source": "set-membership",
+              "fact": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"m\",[]]"
+                ]
+              ]
+            },
+            {
+              "goal": [
+                "ge",
+                [
+                  "atom",
+                  "[\"var\",\"m\",[]]"
+                ],
+                [
+                  "int",
+                  "1"
+                ]
+              ],
+              "result": "established",
+              "source": "set-membership",
+              "fact": [
+                "ge",
+                [
+                  "atom",
+                  "[\"var\",\"m\",[]]"
+                ],
+                [
+                  "int",
+                  "1"
+                ]
+              ]
+            },
+            {
+              "goal": [
+                "positive_integer",
+                [
+                  "atom",
+                  "[\"var\",\"m\",[]]"
+                ]
+              ],
+              "result": "established",
+              "source": "integer-lower-bound"
+            },
+            {
+              "goal": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ]
+              ],
+              "result": "established",
+              "source": "set-membership",
+              "fact": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ]
+              ]
+            },
+            {
+              "goal": [
+                "integer",
+                [
+                  "neg",
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              ],
+              "result": "established",
+              "rule": "NUM024",
+              "premises": [
+                [
+                  "integer",
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              ]
+            },
+            {
+              "goal": [
+                "positive_integer",
+                [
+                  "neg",
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              ],
+              "result": "unconfirmed",
+              "source": "integer-lower-bound"
+            },
+            {
+              "goal": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"m\",[]]"
+                ]
+              ],
+              "result": "established",
+              "source": "set-membership",
+              "fact": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"m\",[]]"
+                ]
+              ]
+            },
+            {
+              "goal": [
+                "ge",
+                [
+                  "atom",
+                  "[\"var\",\"m\",[]]"
+                ],
+                [
+                  "int",
+                  "1"
+                ]
+              ],
+              "result": "established",
+              "source": "set-membership",
+              "fact": [
+                "ge",
+                [
+                  "atom",
+                  "[\"var\",\"m\",[]]"
+                ],
+                [
+                  "int",
+                  "1"
+                ]
+              ]
+            },
+            {
+              "goal": [
+                "positive_integer",
+                [
+                  "atom",
+                  "[\"var\",\"m\",[]]"
+                ]
+              ],
+              "result": "established",
+              "source": "integer-lower-bound"
+            },
+            {
+              "goal": [
+                "positive_integer",
+                [
+                  "neg",
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              ],
+              "result": "unconfirmed",
+              "source": "integer-lower-bound"
+            },
+            {
+              "goal": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ]
+              ],
+              "result": "established",
+              "source": "set-membership",
+              "fact": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ]
+              ]
+            },
+            {
+              "goal": [
+                "integer",
+                [
+                  "neg",
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              ],
+              "result": "established",
+              "rule": "NUM024",
+              "premises": [
+                [
+                  "integer",
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              ]
+            },
+            {
+              "goal": [
+                "positive_integer",
+                [
+                  "pow",
+                  [
+                    "atom",
+                    "[\"var\",\"m\",[]]"
+                  ],
+                  [
+                    "neg",
+                    [
+                      "atom",
+                      "[\"var\",\"n\",[]]"
+                    ]
+                  ]
+                ]
+              ],
+              "result": "unconfirmed",
+              "source": "integer-lower-bound"
+            },
+            {
+              "goal": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"m\",[]]"
+                ]
+              ],
+              "result": "established",
+              "source": "set-membership",
+              "fact": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"m\",[]]"
+                ]
+              ]
+            },
+            {
+              "goal": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ]
+              ],
+              "result": "established",
+              "source": "set-membership",
+              "fact": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ]
+              ]
+            },
+            {
+              "goal": [
+                "integer",
+                [
+                  "neg",
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              ],
+              "result": "established",
+              "rule": "NUM024",
+              "premises": [
+                [
+                  "integer",
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              ]
+            },
+            {
+              "goal": [
+                "positive_integer",
+                [
+                  "neg",
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              ],
+              "result": "unconfirmed",
+              "source": "integer-lower-bound"
+            },
+            {
+              "goal": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"m\",[]]"
+                ]
+              ],
+              "result": "established",
+              "source": "set-membership",
+              "fact": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"m\",[]]"
+                ]
+              ]
+            },
+            {
+              "goal": [
+                "positive_integer",
+                [
+                  "neg",
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              ],
+              "result": "unconfirmed",
+              "source": "integer-lower-bound"
+            },
+            {
+              "goal": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ]
+              ],
+              "result": "established",
+              "source": "set-membership",
+              "fact": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ]
+              ]
+            },
+            {
+              "goal": [
+                "integer",
+                [
+                  "neg",
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              ],
+              "result": "established",
+              "rule": "NUM024",
+              "premises": [
+                [
+                  "integer",
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              ]
+            },
+            {
+              "goal": [
+                "integer",
+                [
+                  "pow",
+                  [
+                    "atom",
+                    "[\"var\",\"m\",[]]"
+                  ],
+                  [
+                    "neg",
+                    [
+                      "atom",
+                      "[\"var\",\"n\",[]]"
+                    ]
+                  ]
+                ]
+              ],
+              "result": "unconfirmed",
+              "source": "membership"
+            },
+            {
+              "goal": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"m\",[]]"
+                ]
+              ],
+              "result": "established",
+              "source": "set-membership",
+              "fact": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"m\",[]]"
+                ]
+              ]
+            },
+            {
+              "goal": [
+                "rational",
+                [
+                  "atom",
+                  "[\"var\",\"m\",[]]"
+                ]
+              ],
+              "result": "established",
+              "rule": "NUM002",
+              "premises": [
+                [
+                  "integer",
+                  [
+                    "atom",
+                    "[\"var\",\"m\",[]]"
+                  ]
+                ]
+              ]
+            },
+            {
+              "goal": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ]
+              ],
+              "result": "established",
+              "source": "set-membership",
+              "fact": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ]
+              ]
+            },
+            {
+              "goal": [
+                "integer",
+                [
+                  "neg",
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              ],
+              "result": "established",
+              "rule": "NUM024",
+              "premises": [
+                [
+                  "integer",
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              ]
+            },
+            {
+              "goal": [
+                "positive_integer",
+                [
+                  "neg",
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              ],
+              "result": "unconfirmed",
+              "source": "integer-lower-bound"
+            },
+            {
+              "goal": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"m\",[]]"
+                ]
+              ],
+              "result": "established",
+              "source": "set-membership",
+              "fact": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"m\",[]]"
+                ]
+              ]
+            },
+            {
+              "goal": [
+                "rational",
+                [
+                  "atom",
+                  "[\"var\",\"m\",[]]"
+                ]
+              ],
+              "result": "established",
+              "rule": "NUM002",
+              "premises": [
+                [
+                  "integer",
+                  [
+                    "atom",
+                    "[\"var\",\"m\",[]]"
+                  ]
+                ]
+              ]
+            },
+            {
+              "goal": [
+                "positive_integer",
+                [
+                  "neg",
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              ],
+              "result": "unconfirmed",
+              "source": "integer-lower-bound"
+            },
+            {
+              "goal": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ]
+              ],
+              "result": "established",
+              "source": "set-membership",
+              "fact": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ]
+              ]
+            },
+            {
+              "goal": [
+                "integer",
+                [
+                  "neg",
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              ],
+              "result": "established",
+              "rule": "NUM024",
+              "premises": [
+                [
+                  "integer",
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              ]
+            },
+            {
+              "goal": [
+                "rational",
+                [
+                  "pow",
+                  [
+                    "atom",
+                    "[\"var\",\"m\",[]]"
+                  ],
+                  [
+                    "neg",
+                    [
+                      "atom",
+                      "[\"var\",\"n\",[]]"
+                    ]
+                  ]
+                ]
+              ],
+              "result": "established",
+              "rule": "NUM053",
+              "premises": [
+                [
+                  "and",
+                  [
+                    "rational",
+                    [
+                      "atom",
+                      "[\"var\",\"m\",[]]"
+                    ]
+                  ],
+                  [
+                    "integer",
+                    [
+                      "neg",
+                      [
+                        "atom",
+                        "[\"var\",\"n\",[]]"
+                      ]
+                    ]
+                  ]
+                ],
+                [
+                  "neq",
+                  [
+                    "atom",
+                    "[\"var\",\"m\",[]]"
+                  ],
+                  [
+                    "int",
+                    "0"
+                  ]
+                ]
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "SET-ZERO-POWER",
+      "status": "PASS",
+      "evidence": {
+        "given": "m∈ℕ",
+        "domain": {
+          "components": [
+            {
+              "id": "[\"var\",\"m\",[]]",
+              "label": "m",
+              "symbol": "m",
+              "integer": true,
+              "domain": "ℤ ∩ [1; +∞)",
+              "dependentExclusions": [],
+              "residual": [
+                "m ∈ ℤ"
+              ],
+              "text": "m ∈ { m ∈ ℤ ∩ [1; +∞) | m ∈ ℤ }",
+              "intervals": [
+                {
+                  "lo": {
+                    "n": "1",
+                    "d": "1"
+                  },
+                  "hi": null,
+                  "lc": true,
+                  "hc": false
+                }
+              ]
+            }
+          ],
+          "conditions": [
+            {
+              "expression": {
+                "kind": "variable",
+                "children": [
+                  {
+                    "kind": "variable_base",
+                    "value": "m",
+                    "children": []
+                  }
+                ]
+              },
+              "bound": {
+                "kind": "number",
+                "children": [
+                  {
+                    "kind": "integer",
+                    "value": "0",
+                    "children": []
+                  }
+                ]
+              },
+              "relation": "integer",
+              "source": "set-membership",
+              "quantityConstraint": null,
+              "registryConstraint": {
+                "relation_id": "tree:relation:s2148",
+                "predicate": [
+                  "positive_integer",
+                  [
+                    "atom",
+                    "[\"var\",\"m\",[]]"
+                  ]
+                ]
+              },
+              "boundError": null,
+              "variables": [
+                "[\"var\",\"m\",[]]"
+              ],
+              "text": "m ∈ ℤ",
+              "disposition": "residual",
+              "canonical": "[\"integer\",[\"var\",\"m\",[]]]"
+            },
+            {
+              "expression": {
+                "kind": "variable",
+                "children": [
+                  {
+                    "kind": "variable_base",
+                    "value": "m",
+                    "children": []
+                  }
+                ]
+              },
+              "bound": {
+                "kind": "number",
+                "children": [
+                  {
+                    "kind": "integer",
+                    "value": "1",
+                    "children": []
+                  }
+                ]
+              },
+              "relation": "≥",
+              "source": "set-membership",
+              "quantityConstraint": null,
+              "registryConstraint": {
+                "relation_id": "tree:relation:s2148",
+                "predicate": [
+                  "positive_integer",
+                  [
+                    "atom",
+                    "[\"var\",\"m\",[]]"
+                  ]
+                ]
+              },
+              "boundError": null,
+              "variables": [
+                "[\"var\",\"m\",[]]"
+              ],
+              "text": "m ≥ 1",
+              "disposition": "solved",
+              "canonical": "[\"relation\",\"≥\",[\"add\",[\"var\",\"m\",[]],[\"num\",\"-1\",\"1\"]],[\"num\",\"0\",\"1\"]]"
+            }
+          ],
+          "globals": [],
+          "impossible": false,
+          "pending": false,
+          "unsupported": [],
+          "complete": true,
+          "projection": {
+            "method": "component-sign-consistency",
+            "rounds": 0,
+            "converged": true
+          }
+        },
+        "proof": {
+          "predicate": [
+            "positive_integer",
+            [
+              "pow",
+              [
+                "atom",
+                "[\"var\",\"m\",[]]"
+              ],
+              [
+                "int",
+                "0"
+              ]
+            ]
+          ],
+          "result": "established",
+          "trace": [
+            {
+              "goal": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"m\",[]]"
+                ]
+              ],
+              "result": "established",
+              "source": "set-membership",
+              "fact": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"m\",[]]"
+                ]
+              ]
+            },
+            {
+              "goal": [
+                "ge",
+                [
+                  "atom",
+                  "[\"var\",\"m\",[]]"
+                ],
+                [
+                  "int",
+                  "1"
+                ]
+              ],
+              "result": "established",
+              "source": "set-membership",
+              "fact": [
+                "ge",
+                [
+                  "atom",
+                  "[\"var\",\"m\",[]]"
+                ],
+                [
+                  "int",
+                  "1"
+                ]
+              ]
+            },
+            {
+              "goal": [
+                "positive_integer",
+                [
+                  "atom",
+                  "[\"var\",\"m\",[]]"
+                ]
+              ],
+              "result": "established",
+              "source": "integer-lower-bound"
+            },
+            {
+              "goal": [
+                "positive_integer",
+                [
+                  "int",
+                  "0"
+                ]
+              ],
+              "result": "refuted",
+              "source": "exact-scalar"
+            },
+            {
+              "goal": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"m\",[]]"
+                ]
+              ],
+              "result": "established",
+              "source": "set-membership",
+              "fact": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"m\",[]]"
+                ]
+              ]
+            },
+            {
+              "goal": [
+                "rational",
+                [
+                  "atom",
+                  "[\"var\",\"m\",[]]"
+                ]
+              ],
+              "result": "established",
+              "rule": "NUM002",
+              "premises": [
+                [
+                  "integer",
+                  [
+                    "atom",
+                    "[\"var\",\"m\",[]]"
+                  ]
+                ]
+              ]
+            },
+            {
+              "goal": [
+                "real",
+                [
+                  "atom",
+                  "[\"var\",\"m\",[]]"
+                ]
+              ],
+              "result": "established",
+              "rule": "NUM003",
+              "premises": [
+                [
+                  "rational",
+                  [
+                    "atom",
+                    "[\"var\",\"m\",[]]"
+                  ]
+                ]
+              ]
+            },
+            {
+              "goal": [
+                "positive_integer",
+                [
+                  "pow",
+                  [
+                    "atom",
+                    "[\"var\",\"m\",[]]"
+                  ],
+                  [
+                    "int",
+                    "0"
+                  ]
+                ]
+              ],
+              "result": "established",
+              "rule": "NUM057",
+              "premises": [
+                [
+                  "real",
+                  [
+                    "atom",
+                    "[\"var\",\"m\",[]]"
+                  ]
+                ],
+                [
+                  "neq",
+                  [
+                    "atom",
+                    "[\"var\",\"m\",[]]"
+                  ],
+                  [
+                    "int",
+                    "0"
+                  ]
+                ]
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "SET-RATIONAL-DOES-NOT-IMPLY-INTEGER",
+      "status": "PASS",
+      "evidence": {
+        "given": "n∈ℚ",
+        "domain": {
+          "components": [
+            {
+              "id": "[\"var\",\"n\",[]]",
+              "label": "n",
+              "symbol": "n",
+              "domain": "ℝ",
+              "dependentExclusions": [],
+              "residual": [
+                "n ∈ ℚ"
+              ],
+              "text": "n ∈ { n ∈ ℝ | n ∈ ℚ }",
+              "intervals": [
+                {
+                  "lo": null,
+                  "hi": null,
+                  "lc": false,
+                  "hc": false
+                }
+              ]
+            }
+          ],
+          "conditions": [
+            {
+              "expression": {
+                "kind": "variable",
+                "children": [
+                  {
+                    "kind": "variable_base",
+                    "value": "n",
+                    "children": []
+                  }
+                ]
+              },
+              "bound": {
+                "kind": "number",
+                "children": [
+                  {
+                    "kind": "integer",
+                    "value": "0",
+                    "children": []
+                  }
+                ]
+              },
+              "relation": "rational",
+              "source": "set-membership",
+              "quantityConstraint": null,
+              "registryConstraint": {
+                "relation_id": "tree:relation:s2154",
+                "predicate": [
+                  "rational",
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              },
+              "boundError": null,
+              "variables": [
+                "[\"var\",\"n\",[]]"
+              ],
+              "text": "n ∈ ℚ",
+              "disposition": "residual",
+              "canonical": "[\"rational\",[\"var\",\"n\",[]]]"
+            }
+          ],
+          "globals": [],
+          "impossible": false,
+          "pending": false,
+          "unsupported": [],
+          "complete": true,
+          "projection": {
+            "method": "component-sign-consistency",
+            "rounds": 0,
+            "converged": true
+          }
+        },
+        "proof": {
+          "predicate": [
+            "integer",
+            [
+              "atom",
+              "[\"var\",\"n\",[]]"
+            ]
+          ],
+          "result": "unconfirmed",
+          "trace": [
+            {
+              "goal": [
+                "positive_integer",
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ]
+              ],
+              "result": "unconfirmed",
+              "source": "integer-lower-bound"
+            },
+            {
+              "goal": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ]
+              ],
+              "result": "unconfirmed",
+              "source": "membership"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "SET-DISJUNCTION-DOES-NOT-ESTABLISH-BRANCH",
+      "status": "PASS",
+      "evidence": {
+        "given": "n∈ℤ∨m∈ℕ",
+        "domain": {
+          "components": [
+            {
+              "id": "[\"var\",\"n\",[]]",
+              "label": "n",
+              "symbol": "n",
+              "domain": "ℝ",
+              "dependentExclusions": [],
+              "residual": [],
+              "text": "n ∈ ℝ",
+              "intervals": [
+                {
+                  "lo": null,
+                  "hi": null,
+                  "lc": false,
+                  "hc": false
+                }
+              ]
+            },
+            {
+              "id": "[\"var\",\"m\",[]]",
+              "label": "m",
+              "symbol": "m",
+              "domain": "ℝ",
+              "dependentExclusions": [],
+              "residual": [],
+              "text": "m ∈ ℝ",
+              "intervals": [
+                {
+                  "lo": null,
+                  "hi": null,
+                  "lc": false,
+                  "hc": false
+                }
+              ]
+            }
+          ],
+          "conditions": [],
+          "globals": [],
+          "impossible": false,
+          "pending": false,
+          "unsupported": [],
+          "complete": true,
+          "projection": {
+            "method": "component-sign-consistency",
+            "rounds": 0,
+            "converged": true
+          }
+        },
+        "proof": {
+          "predicate": [
+            "integer",
+            [
+              "atom",
+              "[\"var\",\"n\",[]]"
+            ]
+          ],
+          "result": "unconfirmed",
+          "trace": [
+            {
+              "goal": [
+                "positive_integer",
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ]
+              ],
+              "result": "unconfirmed",
+              "source": "integer-lower-bound"
+            },
+            {
+              "goal": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ]
+              ],
+              "result": "unconfirmed",
+              "source": "membership"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "SET-NEGATIVE-SEMANTIC-ASSERTION",
+      "status": "PASS",
+      "evidence": {
+        "domain": {
+          "components": [
+            {
+              "id": "[\"var\",\"n\",[]]",
+              "label": "n",
+              "symbol": "n",
+              "domain": "ℝ",
+              "dependentExclusions": [],
+              "residual": [
+                "n ∉ ℤ"
+              ],
+              "text": "n ∈ { n ∈ ℝ | n ∉ ℤ }",
+              "intervals": [
+                {
+                  "lo": null,
+                  "hi": null,
+                  "lc": false,
+                  "hc": false
+                }
+              ]
+            }
+          ],
+          "conditions": [
+            {
+              "expression": {
+                "kind": "variable",
+                "id": "tree:variable:s2165",
+                "blockId": "variable:s2165",
+                "children": [
+                  {
+                    "kind": "variable_base",
+                    "id": "tree:variable_base:s2165",
+                    "blockId": "variable_base:s2165",
+                    "value": "n",
+                    "children": []
+                  }
+                ]
+              },
+              "bound": {
+                "kind": "number",
+                "children": [
+                  {
+                    "kind": "integer",
+                    "value": "0",
+                    "children": []
+                  }
+                ]
+              },
+              "relation": "predicate",
+              "source": "set-membership",
+              "quantityConstraint": null,
+              "registryConstraint": {
+                "relation_id": "tree:relation:s2166",
+                "predicate": [
+                  "not",
+                  [
+                    "integer",
+                    [
+                      "atom",
+                      "[\"var\",\"n\",[]]"
+                    ]
+                  ]
+                ]
+              },
+              "boundError": null,
+              "variables": [
+                "[\"var\",\"n\",[]]"
+              ],
+              "text": "n ∉ ℤ",
+              "disposition": "residual",
+              "canonical": "[\"obligation\",[\"not\",[\"integer\",[\"atom\",\"[\\\"var\\\",\\\"n\\\",[]]\"]]]]"
+            }
+          ],
+          "globals": [],
+          "impossible": false,
+          "pending": false,
+          "unsupported": [],
+          "complete": true,
+          "projection": {
+            "method": "component-sign-consistency",
+            "rounds": 0,
+            "converged": true
+          }
+        },
+        "proof": {
+          "predicate": [
+            "integer",
+            [
+              "atom",
+              "[\"var\",\"n\",[]]"
+            ]
+          ],
+          "result": "refuted",
+          "trace": [
+            {
+              "goal": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ]
+              ],
+              "result": "refuted",
+              "source": "set-membership",
+              "fact": [
+                "not",
+                [
+                  "integer",
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "SET-EXACT-NON-INTEGER",
+      "status": "PASS",
+      "evidence": {
+        "given": "n∈ℚ",
+        "domain": {
+          "components": [
+            {
+              "id": "[\"var\",\"n\",[]]",
+              "label": "n",
+              "symbol": "n",
+              "domain": "ℝ",
+              "dependentExclusions": [],
+              "residual": [
+                "n ∈ ℚ"
+              ],
+              "text": "n ∈ { n ∈ ℝ | n ∈ ℚ }",
+              "intervals": [
+                {
+                  "lo": null,
+                  "hi": null,
+                  "lc": false,
+                  "hc": false
+                }
+              ]
+            }
+          ],
+          "conditions": [
+            {
+              "expression": {
+                "kind": "variable",
+                "children": [
+                  {
+                    "kind": "variable_base",
+                    "value": "n",
+                    "children": []
+                  }
+                ]
+              },
+              "bound": {
+                "kind": "number",
+                "children": [
+                  {
+                    "kind": "integer",
+                    "value": "0",
+                    "children": []
+                  }
+                ]
+              },
+              "relation": "rational",
+              "source": "set-membership",
+              "quantityConstraint": null,
+              "registryConstraint": {
+                "relation_id": "tree:relation:s2170",
+                "predicate": [
+                  "rational",
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              },
+              "boundError": null,
+              "variables": [
+                "[\"var\",\"n\",[]]"
+              ],
+              "text": "n ∈ ℚ",
+              "disposition": "residual",
+              "canonical": "[\"rational\",[\"var\",\"n\",[]]]"
+            }
+          ],
+          "globals": [],
+          "impossible": false,
+          "pending": false,
+          "unsupported": [],
+          "complete": true,
+          "projection": {
+            "method": "component-sign-consistency",
+            "rounds": 0,
+            "converged": true
+          }
+        },
+        "proof": {
+          "predicate": [
+            "integer",
+            [
+              "div",
+              [
+                "int",
+                "1"
+              ],
+              [
+                "int",
+                "2"
+              ]
+            ]
+          ],
+          "result": "refuted",
+          "trace": [
+            {
+              "goal": [
+                "integer",
+                [
+                  "div",
+                  [
+                    "int",
+                    "1"
+                  ],
+                  [
+                    "int",
+                    "2"
+                  ]
+                ]
+              ],
+              "result": "refuted",
+              "source": "exact-scalar"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "SET-UNDEFINED-IS-UNKNOWN",
+      "status": "PASS",
+      "evidence": {
+        "given": "n∈ℚ",
+        "domain": {
+          "components": [
+            {
+              "id": "[\"var\",\"n\",[]]",
+              "label": "n",
+              "symbol": "n",
+              "domain": "ℝ",
+              "dependentExclusions": [],
+              "residual": [
+                "n ∈ ℚ"
+              ],
+              "text": "n ∈ { n ∈ ℝ | n ∈ ℚ }",
+              "intervals": [
+                {
+                  "lo": null,
+                  "hi": null,
+                  "lc": false,
+                  "hc": false
+                }
+              ]
+            }
+          ],
+          "conditions": [
+            {
+              "expression": {
+                "kind": "variable",
+                "children": [
+                  {
+                    "kind": "variable_base",
+                    "value": "n",
+                    "children": []
+                  }
+                ]
+              },
+              "bound": {
+                "kind": "number",
+                "children": [
+                  {
+                    "kind": "integer",
+                    "value": "0",
+                    "children": []
+                  }
+                ]
+              },
+              "relation": "rational",
+              "source": "set-membership",
+              "quantityConstraint": null,
+              "registryConstraint": {
+                "relation_id": "tree:relation:s2176",
+                "predicate": [
+                  "rational",
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              },
+              "boundError": null,
+              "variables": [
+                "[\"var\",\"n\",[]]"
+              ],
+              "text": "n ∈ ℚ",
+              "disposition": "residual",
+              "canonical": "[\"rational\",[\"var\",\"n\",[]]]"
+            }
+          ],
+          "globals": [],
+          "impossible": false,
+          "pending": false,
+          "unsupported": [],
+          "complete": true,
+          "projection": {
+            "method": "component-sign-consistency",
+            "rounds": 0,
+            "converged": true
+          }
+        },
+        "proof": {
+          "predicate": [
+            "rational",
+            [
+              "div",
+              [
+                "int",
+                "1"
+              ],
+              [
+                "int",
+                "0"
+              ]
+            ]
+          ],
+          "result": "unconfirmed",
+          "trace": [
+            {
+              "goal": [
+                "positive_integer",
+                [
+                  "div",
+                  [
+                    "int",
+                    "1"
+                  ],
+                  [
+                    "int",
+                    "0"
+                  ]
+                ]
+              ],
+              "result": "unconfirmed",
+              "source": "integer-lower-bound"
+            },
+            {
+              "goal": [
+                "integer",
+                [
+                  "div",
+                  [
+                    "int",
+                    "1"
+                  ],
+                  [
+                    "int",
+                    "0"
+                  ]
+                ]
+              ],
+              "result": "unconfirmed",
+              "source": "membership"
+            },
+            {
+              "goal": [
+                "rational",
+                [
+                  "int",
+                  "1"
+                ]
+              ],
+              "result": "established",
+              "source": "exact-scalar"
+            },
+            {
+              "goal": [
+                "rational",
+                [
+                  "int",
+                  "0"
+                ]
+              ],
+              "result": "established",
+              "source": "exact-scalar"
+            },
+            {
+              "goal": [
+                "rational",
+                [
+                  "div",
+                  [
+                    "int",
+                    "1"
+                  ],
+                  [
+                    "int",
+                    "0"
+                  ]
+                ]
+              ],
+              "result": "unconfirmed",
+              "source": "membership"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "SET-CONTRADICTORY-MEMBERSHIP",
+      "status": "PASS",
+      "evidence": {
+        "components": [
+          {
+            "id": "[\"var\",\"n\",[]]",
+            "label": "n",
+            "symbol": "n",
+            "integer": true,
+            "domain": "∅",
+            "dependentExclusions": [],
+            "residual": [
+              "n ∈ ℤ",
+              "n ∉ ℤ"
+            ],
+            "text": "n ∈ ∅",
+            "intervals": [
+              {
+                "lo": {
+                  "n": "1",
+                  "d": "1"
+                },
+                "hi": null,
+                "lc": true,
+                "hc": false
+              }
+            ]
+          }
+        ],
+        "conditions": [
+          {
+            "expression": {
+              "kind": "variable",
+              "children": [
+                {
+                  "kind": "variable_base",
+                  "value": "n",
+                  "children": []
+                }
+              ]
+            },
+            "bound": {
+              "kind": "number",
+              "children": [
+                {
+                  "kind": "integer",
+                  "value": "0",
+                  "children": []
+                }
+              ]
+            },
+            "relation": "integer",
+            "source": "set-membership",
+            "quantityConstraint": null,
+            "registryConstraint": {
+              "relation_id": "tree:relation:s2182",
+              "predicate": [
+                "positive_integer",
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ]
+              ]
+            },
+            "boundError": null,
+            "variables": [
+              "[\"var\",\"n\",[]]"
+            ],
+            "text": "n ∈ ℤ",
+            "disposition": "residual",
+            "canonical": "[\"integer\",[\"var\",\"n\",[]]]"
+          },
+          {
+            "expression": {
+              "kind": "variable",
+              "children": [
+                {
+                  "kind": "variable_base",
+                  "value": "n",
+                  "children": []
+                }
+              ]
+            },
+            "bound": {
+              "kind": "number",
+              "children": [
+                {
+                  "kind": "integer",
+                  "value": "1",
+                  "children": []
+                }
+              ]
+            },
+            "relation": "≥",
+            "source": "set-membership",
+            "quantityConstraint": null,
+            "registryConstraint": {
+              "relation_id": "tree:relation:s2182",
+              "predicate": [
+                "positive_integer",
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ]
+              ]
+            },
+            "boundError": null,
+            "variables": [
+              "[\"var\",\"n\",[]]"
+            ],
+            "text": "n ≥ 1",
+            "disposition": "solved",
+            "canonical": "[\"relation\",\"≥\",[\"add\",[\"var\",\"n\",[]],[\"num\",\"-1\",\"1\"]],[\"num\",\"0\",\"1\"]]"
+          },
+          {
+            "expression": {
+              "kind": "variable",
+              "id": "tree:variable:s2184",
+              "blockId": "variable:s2184",
+              "children": [
+                {
+                  "kind": "variable_base",
+                  "id": "tree:variable_base:s2184",
+                  "blockId": "variable_base:s2184",
+                  "value": "n",
+                  "children": []
+                }
+              ]
+            },
+            "bound": {
+              "kind": "number",
+              "children": [
+                {
+                  "kind": "integer",
+                  "value": "0",
+                  "children": []
+                }
+              ]
+            },
+            "relation": "predicate",
+            "source": "set-membership",
+            "quantityConstraint": null,
+            "registryConstraint": {
+              "relation_id": "tree:relation:s2185",
+              "predicate": [
+                "not",
+                [
+                  "integer",
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              ]
+            },
+            "boundError": null,
+            "variables": [
+              "[\"var\",\"n\",[]]"
+            ],
+            "text": "n ∉ ℤ",
+            "disposition": "residual",
+            "canonical": "[\"obligation\",[\"not\",[\"integer\",[\"atom\",\"[\\\"var\\\",\\\"n\\\",[]]\"]]]]"
+          }
+        ],
+        "globals": [],
+        "impossible": true,
+        "pending": false,
+        "unsupported": [],
+        "complete": true,
+        "projection": {
+          "method": "component-sign-consistency",
+          "rounds": 0,
+          "converged": true
+        }
+      }
+    },
+    {
+      "id": "POWER-NEGATIVE-BASE",
+      "status": "PASS",
+      "evidence": {
+        "components": [
+          {
+            "id": "[\"var\",\"n\",[]]",
+            "label": "n",
+            "symbol": "n",
+            "integer": true,
+            "domain": "ℤ",
+            "dependentExclusions": [],
+            "residual": [
+              "n ∈ ℤ"
+            ],
+            "text": "n ∈ { n ∈ ℤ | n ∈ ℤ }",
+            "intervals": [
+              {
+                "lo": null,
+                "hi": null,
+                "lc": false,
+                "hc": false
+              }
+            ]
+          }
+        ],
+        "conditions": [
+          {
+            "expression": {
+              "kind": "variable",
+              "children": [
+                {
+                  "kind": "variable_base",
+                  "value": "n",
+                  "children": []
+                }
+              ]
+            },
+            "bound": {
+              "kind": "number",
+              "children": [
+                {
+                  "kind": "integer",
+                  "value": "0",
+                  "children": []
+                }
+              ]
+            },
+            "relation": "integer",
+            "source": "set-membership",
+            "quantityConstraint": null,
+            "registryConstraint": {
+              "relation_id": "tree:relation:s2188",
+              "predicate": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ]
+              ]
+            },
+            "boundError": null,
+            "variables": [
+              "[\"var\",\"n\",[]]"
+            ],
+            "text": "n ∈ ℤ",
+            "disposition": "residual",
+            "canonical": "[\"integer\",[\"var\",\"n\",[]]]"
+          }
+        ],
+        "globals": [],
+        "impossible": false,
+        "pending": false,
+        "unsupported": [],
+        "complete": true,
+        "projection": {
+          "method": "component-sign-consistency",
+          "rounds": 0,
+          "converged": true
+        }
+      }
+    },
+    {
+      "id": "POWER-ZERO-POSITIVE",
+      "status": "PASS",
+      "evidence": {
+        "components": [
+          {
+            "id": "[\"var\",\"n\",[]]",
+            "label": "n",
+            "symbol": "n",
+            "integer": true,
+            "domain": "ℤ ∩ [1; +∞)",
+            "dependentExclusions": [],
+            "residual": [
+              "n ∈ ℤ"
+            ],
+            "text": "n ∈ { n ∈ ℤ ∩ [1; +∞) | n ∈ ℤ }",
+            "intervals": [
+              {
+                "lo": {
+                  "n": "1",
+                  "d": "1"
+                },
+                "hi": null,
+                "lc": true,
+                "hc": false
+              }
+            ]
+          }
+        ],
+        "conditions": [
+          {
+            "expression": {
+              "kind": "variable",
+              "children": [
+                {
+                  "kind": "variable_base",
+                  "value": "n",
+                  "children": []
+                }
+              ]
+            },
+            "bound": {
+              "kind": "number",
+              "children": [
+                {
+                  "kind": "integer",
+                  "value": "0",
+                  "children": []
+                }
+              ]
+            },
+            "relation": "integer",
+            "source": "set-membership",
+            "quantityConstraint": null,
+            "registryConstraint": {
+              "relation_id": "tree:relation:s2197",
+              "predicate": [
+                "positive_integer",
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ]
+              ]
+            },
+            "boundError": null,
+            "variables": [
+              "[\"var\",\"n\",[]]"
+            ],
+            "text": "n ∈ ℤ",
+            "disposition": "residual",
+            "canonical": "[\"integer\",[\"var\",\"n\",[]]]"
+          },
+          {
+            "expression": {
+              "kind": "variable",
+              "children": [
+                {
+                  "kind": "variable_base",
+                  "value": "n",
+                  "children": []
+                }
+              ]
+            },
+            "bound": {
+              "kind": "number",
+              "children": [
+                {
+                  "kind": "integer",
+                  "value": "1",
+                  "children": []
+                }
+              ]
+            },
+            "relation": "≥",
+            "source": "set-membership",
+            "quantityConstraint": null,
+            "registryConstraint": {
+              "relation_id": "tree:relation:s2197",
+              "predicate": [
+                "positive_integer",
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ]
+              ]
+            },
+            "boundError": null,
+            "variables": [
+              "[\"var\",\"n\",[]]"
+            ],
+            "text": "n ≥ 1",
+            "disposition": "solved",
+            "canonical": "[\"relation\",\"≥\",[\"add\",[\"var\",\"n\",[]],[\"num\",\"-1\",\"1\"]],[\"num\",\"0\",\"1\"]]"
+          },
+          {
+            "expression": {
+              "kind": "variable",
+              "children": [
+                {
+                  "kind": "variable_base",
+                  "value": "n",
+                  "children": []
+                }
+              ]
+            },
+            "bound": {
+              "kind": "number",
+              "children": [
+                {
+                  "kind": "integer",
+                  "value": "0",
+                  "children": []
+                }
+              ]
+            },
+            "relation": ">",
+            "source": "math_data:zero-base-power",
+            "quantityConstraint": null,
+            "registryConstraint": null,
+            "boundError": null,
+            "variables": [
+              "[\"var\",\"n\",[]]"
+            ],
+            "text": "n > 0",
+            "disposition": "solved",
+            "canonical": "[\"relation\",\">\",[\"var\",\"n\",[]],[\"num\",\"0\",\"1\"]]"
+          }
+        ],
+        "globals": [],
+        "impossible": false,
+        "pending": false,
+        "unsupported": [],
+        "complete": true,
+        "projection": {
+          "method": "component-sign-consistency",
+          "rounds": 0,
+          "converged": true
+        }
+      }
+    },
+    {
+      "id": "POWER-ZERO-NEGATIVE",
+      "status": "PASS",
+      "evidence": {
+        "components": [
+          {
+            "id": "[\"var\",\"n\",[]]",
+            "label": "n",
+            "symbol": "n",
+            "integer": true,
+            "domain": "∅",
+            "dependentExclusions": [],
+            "residual": [
+              "n ∈ ℤ"
+            ],
+            "text": "n ∈ ∅",
+            "intervals": []
+          }
+        ],
+        "conditions": [
+          {
+            "expression": {
+              "kind": "variable",
+              "children": [
+                {
+                  "kind": "variable_base",
+                  "value": "n",
+                  "children": []
+                }
+              ]
+            },
+            "bound": {
+              "kind": "number",
+              "children": [
+                {
+                  "kind": "integer",
+                  "value": "0",
+                  "children": []
+                }
+              ]
+            },
+            "relation": "integer",
+            "source": "set-membership",
+            "quantityConstraint": null,
+            "registryConstraint": {
+              "relation_id": "tree:relation:s2203",
+              "predicate": [
+                "positive_integer",
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ]
+              ]
+            },
+            "boundError": null,
+            "variables": [
+              "[\"var\",\"n\",[]]"
+            ],
+            "text": "n ∈ ℤ",
+            "disposition": "residual",
+            "canonical": "[\"integer\",[\"var\",\"n\",[]]]"
+          },
+          {
+            "expression": {
+              "kind": "variable",
+              "children": [
+                {
+                  "kind": "variable_base",
+                  "value": "n",
+                  "children": []
+                }
+              ]
+            },
+            "bound": {
+              "kind": "number",
+              "children": [
+                {
+                  "kind": "integer",
+                  "value": "1",
+                  "children": []
+                }
+              ]
+            },
+            "relation": "≥",
+            "source": "set-membership",
+            "quantityConstraint": null,
+            "registryConstraint": {
+              "relation_id": "tree:relation:s2203",
+              "predicate": [
+                "positive_integer",
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ]
+              ]
+            },
+            "boundError": null,
+            "variables": [
+              "[\"var\",\"n\",[]]"
+            ],
+            "text": "n ≥ 1",
+            "disposition": "solved",
+            "canonical": "[\"relation\",\"≥\",[\"add\",[\"var\",\"n\",[]],[\"num\",\"-1\",\"1\"]],[\"num\",\"0\",\"1\"]]"
+          },
+          {
+            "expression": {
+              "kind": "unod",
+              "operator": "−",
+              "position": "prefix",
+              "children": [
+                {
+                  "kind": "variable",
+                  "children": [
+                    {
+                      "kind": "variable_base",
+                      "value": "n",
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            },
+            "bound": {
+              "kind": "number",
+              "children": [
+                {
+                  "kind": "integer",
+                  "value": "0",
+                  "children": []
+                }
+              ]
+            },
+            "relation": ">",
+            "source": "math_data:zero-base-power",
+            "quantityConstraint": null,
+            "registryConstraint": null,
+            "boundError": null,
+            "variables": [
+              "[\"var\",\"n\",[]]"
+            ],
+            "text": "−(n) > 0",
+            "disposition": "solved",
+            "canonical": "[\"relation\",\"<\",[\"var\",\"n\",[]],[\"num\",\"0\",\"1\"]]"
+          }
+        ],
+        "globals": [],
+        "impossible": true,
+        "pending": false,
+        "unsupported": [],
+        "complete": true,
+        "projection": {
+          "method": "component-sign-consistency",
+          "rounds": 0,
+          "converged": false
+        }
+      }
+    },
+    {
+      "id": "POWER-ZERO-ZERO",
+      "status": "PASS",
+      "evidence": {
+        "components": [
+          {
+            "id": "[\"var\",\"n\",[]]",
+            "label": "n",
+            "symbol": "n",
+            "integer": true,
+            "domain": "∅",
+            "dependentExclusions": [],
+            "residual": [
+              "n ∈ ℤ"
+            ],
+            "text": "n ∈ ∅",
+            "intervals": [
+              {
+                "lo": null,
+                "hi": null,
+                "lc": false,
+                "hc": false
+              }
+            ]
+          }
+        ],
+        "conditions": [
+          {
+            "expression": {
+              "kind": "variable",
+              "children": [
+                {
+                  "kind": "variable_base",
+                  "value": "n",
+                  "children": []
+                }
+              ]
+            },
+            "bound": {
+              "kind": "number",
+              "children": [
+                {
+                  "kind": "integer",
+                  "value": "0",
+                  "children": []
+                }
+              ]
+            },
+            "relation": "integer",
+            "source": "set-membership",
+            "quantityConstraint": null,
+            "registryConstraint": {
+              "relation_id": "tree:relation:s2210",
+              "predicate": [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ]
+              ]
+            },
+            "boundError": null,
+            "variables": [
+              "[\"var\",\"n\",[]]"
+            ],
+            "text": "n ∈ ℤ",
+            "disposition": "residual",
+            "canonical": "[\"integer\",[\"var\",\"n\",[]]]"
+          },
+          {
+            "expression": {
+              "kind": "number",
+              "children": [
+                {
+                  "kind": "integer",
+                  "value": "0",
+                  "children": []
+                }
+              ]
+            },
+            "bound": {
+              "kind": "number",
+              "children": [
+                {
+                  "kind": "integer",
+                  "value": "0",
+                  "children": []
+                }
+              ]
+            },
+            "relation": "≠",
+            "source": "math_data:integer_power_zero",
+            "quantityConstraint": null,
+            "registryConstraint": {
+              "rule_id": "integer_power_zero",
+              "predicate": [
+                "nonzero",
+                [
+                  "int",
+                  "0"
+                ]
+              ],
+              "source_revision": "3ec619dcf63c30048a7d2f81bed311fe7ab9a5f7"
+            },
+            "boundError": null,
+            "variables": [],
+            "text": "0 ≠ 0",
+            "disposition": "constant-false",
+            "canonical": "[\"predicate\",\"≠\",{\"kind\":\"number\",\"children\":[{\"kind\":\"integer\",\"value\":\"0\",\"children\":[]}]},{\"kind\":\"number\",\"children\":[{\"kind\":\"integer\",\"value\":\"0\",\"children\":[]}]}]"
+          }
+        ],
+        "globals": [],
+        "impossible": true,
+        "pending": false,
+        "unsupported": [],
+        "complete": true,
+        "projection": {
+          "method": "component-sign-consistency",
+          "rounds": 0,
+          "converged": false
+        }
+      }
+    },
+    {
+      "id": "POWER-SYMBOLIC-INTEGER-PRESERVES-BRANCHES",
+      "status": "PASS",
+      "evidence": {
+        "domain": {
+          "components": [
+            {
+              "id": "[\"var\",\"x\",[]]",
+              "label": "x",
+              "symbol": "x",
+              "domain": "ℝ",
+              "dependentExclusions": [],
+              "residual": [
+                "(x^n) определено"
+              ],
+              "text": "x ∈ { x ∈ ℝ | (x^n) определено }",
+              "intervals": [
+                {
+                  "lo": null,
+                  "hi": null,
+                  "lc": false,
+                  "hc": false
+                }
+              ]
+            },
+            {
+              "id": "[\"var\",\"n\",[]]",
+              "label": "n",
+              "symbol": "n",
+              "integer": true,
+              "domain": "ℤ",
+              "dependentExclusions": [],
+              "residual": [
+                "n ∈ ℤ",
+                "(x^n) определено"
+              ],
+              "text": "n ∈ { n ∈ ℤ | n ∈ ℤ ∧ (x^n) определено }",
+              "intervals": [
+                {
+                  "lo": null,
+                  "hi": null,
+                  "lc": false,
+                  "hc": false
+                }
+              ]
+            }
+          ],
+          "conditions": [
+            {
+              "expression": {
+                "kind": "variable",
+                "children": [
+                  {
+                    "kind": "variable_base",
+                    "value": "n",
+                    "children": []
+                  }
+                ]
+              },
+              "bound": {
+                "kind": "number",
+                "children": [
+                  {
+                    "kind": "integer",
+                    "value": "0",
+                    "children": []
+                  }
+                ]
+              },
+              "relation": "integer",
+              "source": "set-membership",
+              "quantityConstraint": null,
+              "registryConstraint": {
+                "relation_id": "tree:relation:s2216",
+                "predicate": [
+                  "integer",
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              },
+              "boundError": null,
+              "variables": [
+                "[\"var\",\"n\",[]]"
+              ],
+              "text": "n ∈ ℤ",
+              "disposition": "residual",
+              "canonical": "[\"integer\",[\"var\",\"n\",[]]]"
+            },
+            {
+              "expression": {
+                "kind": "binod",
+                "operator": "^",
+                "children": [
+                  {
+                    "kind": "variable",
+                    "children": [
+                      {
+                        "kind": "variable_base",
+                        "value": "x",
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "variable",
+                    "children": [
+                      {
+                        "kind": "variable_base",
+                        "value": "n",
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              },
+              "bound": {
+                "kind": "number",
+                "children": [
+                  {
+                    "kind": "integer",
+                    "value": "0",
+                    "children": []
+                  }
+                ]
+              },
+              "relation": "predicate",
+              "source": "math_data:symbolic-integer-power",
+              "quantityConstraint": null,
+              "registryConstraint": {
+                "predicate": [
+                  "or",
+                  [
+                    "nonzero",
+                    [
+                      "atom",
+                      "[\"var\",\"x\",[]]"
+                    ]
+                  ],
+                  [
+                    "positive",
+                    [
+                      "atom",
+                      "[\"var\",\"n\",[]]"
+                    ]
+                  ]
+                ]
+              },
+              "boundError": null,
+              "variables": [
+                "[\"var\",\"x\",[]]",
+                "[\"var\",\"n\",[]]"
+              ],
+              "text": "(x^n) определено",
+              "disposition": "residual",
+              "canonical": "[\"obligation\",[\"or\",[\"nonzero\",[\"atom\",\"[\\\"var\\\",\\\"x\\\",[]]\"]],[\"positive\",[\"atom\",\"[\\\"var\\\",\\\"n\\\",[]]\"]]]]"
+            }
+          ],
+          "globals": [],
+          "impossible": false,
+          "pending": false,
+          "unsupported": [],
+          "complete": true,
+          "projection": {
+            "method": "component-sign-consistency",
+            "rounds": 0,
+            "converged": true
+          }
+        },
+        "inclusion": {
+          "id": "solutionRanges",
+          "implemented": true,
+          "ok": false,
+          "status": "unknown",
+          "preparedReference": {
+            "components": [
+              {
+                "id": "[\"var\",\"n\",[]]",
+                "label": "n",
+                "intervals": [
+                  {
+                    "lo": null,
+                    "hi": null,
+                    "lc": false,
+                    "hc": false
+                  }
+                ]
+              },
+              {
+                "id": "[\"var\",\"x\",[]]",
+                "label": "x",
+                "intervals": [
+                  {
+                    "lo": null,
+                    "hi": null,
+                    "lc": false,
+                    "hc": false
+                  }
+                ]
+              }
+            ],
+            "predicates": [
+              "[\"integer\",[\"var\",\"n\",[]]]"
+            ],
+            "conditionCount": 1,
+            "conditions": [
+              {
+                "source": "set-membership",
+                "relation": "integer",
+                "disposition": "residual",
+                "canonical": "[\"integer\",[\"var\",\"n\",[]]]"
+              }
+            ],
+            "impossible": false,
+            "pending": false,
+            "unsupported": []
+          },
+          "preparedCandidate": {
+            "components": [
+              {
+                "id": "[\"var\",\"n\",[]]",
+                "label": "n",
+                "intervals": [
+                  {
+                    "lo": null,
+                    "hi": null,
+                    "lc": false,
+                    "hc": false
+                  }
+                ]
+              },
+              {
+                "id": "[\"var\",\"x\",[]]",
+                "label": "x",
+                "intervals": [
+                  {
+                    "lo": null,
+                    "hi": null,
+                    "lc": false,
+                    "hc": false
+                  }
+                ]
+              }
+            ],
+            "predicates": [
+              "[\"integer\",[\"var\",\"n\",[]]]",
+              "[\"obligation\",[\"or\",[\"nonzero\",[\"atom\",\"[\\\"var\\\",\\\"x\\\",[]]\"]],[\"positive\",[\"atom\",\"[\\\"var\\\",\\\"n\\\",[]]\"]]]]"
+            ],
+            "conditionCount": 2,
+            "conditions": [
+              {
+                "source": "set-membership",
+                "relation": "integer",
+                "disposition": "residual",
+                "canonical": "[\"integer\",[\"var\",\"n\",[]]]"
+              },
+              {
+                "source": "math_data:symbolic-integer-power",
+                "relation": "predicate",
+                "disposition": "residual",
+                "canonical": "[\"obligation\",[\"or\",[\"nonzero\",[\"atom\",\"[\\\"var\\\",\\\"x\\\",[]]\"]],[\"positive\",[\"atom\",\"[\\\"var\\\",\\\"n\\\",[]]\"]]]]"
+              }
+            ],
+            "impossible": false,
+            "pending": false,
+            "unsupported": []
+          },
+          "registryVersion": "dochin-01.2026-10-25 / enclosure-system / profile-8 / component-domains-2 / measurements-addon-1.5 / implicit-adjacency-1 / explicit-argument-list-1",
+          "inclusion": {
+            "direction": "reference-subset-candidate",
+            "intervalsProved": true,
+            "unprovedPredicates": [
+              "[\"obligation\",[\"or\",[\"nonzero\",[\"atom\",\"[\\\"var\\\",\\\"x\\\",[]]\"]],[\"positive\",[\"atom\",\"[\\\"var\\\",\\\"n\\\",[]]\"]]]]"
+            ]
+          },
+          "reason": "Включение исходной области в текущую не доказано"
+        }
+      }
+    },
+    {
+      "id": "POWER-UNKNOWN-EXPONENT-DOES-NOT-FORCE-POSITIVE-BASE",
+      "status": "PASS",
+      "evidence": {
+        "components": [
+          {
+            "id": "[\"var\",\"x\",[]]",
+            "label": "x",
+            "symbol": "x",
+            "domain": "ℝ",
+            "dependentExclusions": [],
+            "residual": [
+              "(x^n) определено"
+            ],
+            "text": "x ∈ { x ∈ ℝ | (x^n) определено }",
+            "intervals": [
+              {
+                "lo": null,
+                "hi": null,
+                "lc": false,
+                "hc": false
+              }
+            ]
+          },
+          {
+            "id": "[\"var\",\"n\",[]]",
+            "label": "n",
+            "symbol": "n",
+            "domain": "ℝ",
+            "dependentExclusions": [],
+            "residual": [
+              "(x^n) определено"
+            ],
+            "text": "n ∈ { n ∈ ℝ | (x^n) определено }",
+            "intervals": [
+              {
+                "lo": null,
+                "hi": null,
+                "lc": false,
+                "hc": false
+              }
+            ]
+          }
+        ],
+        "conditions": [
+          {
+            "expression": {
+              "kind": "binod",
+              "operator": "^",
+              "children": [
+                {
+                  "kind": "variable",
+                  "children": [
+                    {
+                      "kind": "variable_base",
+                      "value": "x",
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "kind": "variable",
+                  "children": [
+                    {
+                      "kind": "variable_base",
+                      "value": "n",
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            },
+            "bound": {
+              "kind": "number",
+              "children": [
+                {
+                  "kind": "integer",
+                  "value": "0",
+                  "children": []
+                }
+              ]
+            },
+            "relation": "predicate",
+            "source": "math_data:symbolic-real-power",
+            "quantityConstraint": null,
+            "registryConstraint": {
+              "predicate": [
+                "or",
+                [
+                  "positive",
+                  [
+                    "atom",
+                    "[\"var\",\"x\",[]]"
+                  ]
+                ],
+                [
+                  "and",
+                  [
+                    "eq",
+                    [
+                      "atom",
+                      "[\"var\",\"x\",[]]"
+                    ],
+                    [
+                      "int",
+                      "0"
+                    ]
+                  ],
+                  [
+                    "positive",
+                    [
+                      "atom",
+                      "[\"var\",\"n\",[]]"
+                    ]
+                  ]
+                ],
+                [
+                  "and",
+                  [
+                    "negative",
+                    [
+                      "atom",
+                      "[\"var\",\"x\",[]]"
+                    ]
+                  ],
+                  [
+                    "or",
+                    [
+                      "integer",
+                      [
+                        "atom",
+                        "[\"var\",\"n\",[]]"
+                      ]
+                    ],
+                    [
+                      "and",
+                      [
+                        "reduced_rational_exponent",
+                        [
+                          "atom",
+                          "[\"var\",\"n\",[]]"
+                        ]
+                      ],
+                      [
+                        "odd_denominator",
+                        [
+                          "atom",
+                          "[\"var\",\"n\",[]]"
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            },
+            "boundError": null,
+            "variables": [
+              "[\"var\",\"x\",[]]",
+              "[\"var\",\"n\",[]]"
+            ],
+            "text": "(x^n) определено",
+            "disposition": "residual",
+            "canonical": "[\"obligation\",[\"or\",[\"positive\",[\"atom\",\"[\\\"var\\\",\\\"x\\\",[]]\"]],[\"and\",[\"eq\",[\"atom\",\"[\\\"var\\\",\\\"x\\\",[]]\"],[\"int\",\"0\"]],[\"positive\",[\"atom\",\"[\\\"var\\\",\\\"n\\\",[]]\"]]],[\"and\",[\"negative\",[\"atom\",\"[\\\"var\\\",\\\"x\\\",[]]\"]],[\"or\",[\"integer\",[\"atom\",\"[\\\"var\\\",\\\"n\\\",[]]\"]],[\"and\",[\"reduced_rational_exponent\",[\"atom\",\"[\\\"var\\\",\\\"n\\\",[]]\"]],[\"odd_denominator\",[\"atom\",\"[\\\"var\\\",\\\"n\\\",[]]\"]]]]]]]"
+          }
+        ],
+        "globals": [],
+        "impossible": false,
+        "pending": false,
+        "unsupported": [],
+        "complete": true,
+        "projection": {
+          "method": "component-sign-consistency",
+          "rounds": 0,
+          "converged": true
+        }
+      }
+    },
+    {
+      "id": "POWER-ALTERNATIVE-KEEPS-LOCAL-REQUIREMENTS",
+      "status": "PASS",
+      "evidence": {
+        "components": [
+          {
+            "id": "[\"var\",\"n\",[]]",
+            "label": "n",
+            "symbol": "n",
+            "domain": "ℝ",
+            "dependentExclusions": [],
+            "residual": [],
+            "text": "n ∈ ℝ",
+            "intervals": [
+              {
+                "lo": null,
+                "hi": null,
+                "lc": false,
+                "hc": false
+              }
+            ]
+          }
+        ],
+        "conditions": [],
+        "globals": [],
+        "impossible": false,
+        "pending": false,
+        "unsupported": [
+          "ОДЗ условной ветви требует отдельной проверки"
+        ],
+        "complete": false,
+        "projection": {
+          "method": "component-sign-consistency",
+          "rounds": 0,
+          "converged": true
+        }
+      }
+    },
+    {
+      "id": "ODZ-HISTORY-REJECTS-NEW-MEMBERSHIP",
+      "status": "PASS",
+      "evidence": {
+        "id": "solutionRanges",
+        "implemented": true,
+        "ok": false,
+        "status": "unknown",
+        "preparedReference": {
+          "components": [
+            {
+              "id": "[\"var\",\"n\",[]]",
+              "label": "n",
+              "intervals": [
+                {
+                  "lo": null,
+                  "hi": null,
+                  "lc": false,
+                  "hc": false
+                }
+              ]
+            }
+          ],
+          "predicates": [
+            "[\"rational\",[\"var\",\"n\",[]]]"
+          ],
+          "conditionCount": 1,
+          "conditions": [
+            {
+              "source": "set-membership",
+              "relation": "rational",
+              "disposition": "residual",
+              "canonical": "[\"rational\",[\"var\",\"n\",[]]]"
+            }
+          ],
+          "impossible": false,
+          "pending": false,
+          "unsupported": []
+        },
+        "preparedCandidate": {
+          "components": [
+            {
+              "id": "[\"var\",\"n\",[]]",
+              "label": "n",
+              "intervals": [
+                {
+                  "lo": null,
+                  "hi": null,
+                  "lc": false,
+                  "hc": false
+                }
+              ]
+            }
+          ],
+          "predicates": [
+            "[\"integer\",[\"var\",\"n\",[]]]"
+          ],
+          "conditionCount": 1,
+          "conditions": [
+            {
+              "source": "set-membership",
+              "relation": "integer",
+              "disposition": "residual",
+              "canonical": "[\"integer\",[\"var\",\"n\",[]]]"
+            }
+          ],
+          "impossible": false,
+          "pending": false,
+          "unsupported": []
+        },
+        "registryVersion": "dochin-01.2026-10-25 / enclosure-system / profile-8 / component-domains-2 / measurements-addon-1.5 / implicit-adjacency-1 / explicit-argument-list-1",
+        "inclusion": {
+          "direction": "reference-subset-candidate",
+          "intervalsProved": true,
+          "unprovedPredicates": [
+            "[\"integer\",[\"var\",\"n\",[]]]"
+          ]
+        },
+        "reason": "Включение исходной области в текущую не доказано"
+      }
+    },
+    {
+      "id": "ODZ-AUTO-DOES-NOT-USE-CANDIDATE-MEMBERSHIP",
+      "status": "PASS",
+      "evidence": {
+        "original": {
+          "components": [
+            {
+              "id": "[\"var\",\"n\",[]]",
+              "label": "n",
+              "symbol": "n",
+              "domain": "ℝ",
+              "dependentExclusions": [],
+              "residual": [
+                "n ∈ ℚ"
+              ],
+              "text": "n ∈ { n ∈ ℝ | n ∈ ℚ }",
+              "intervals": [
+                {
+                  "lo": null,
+                  "hi": null,
+                  "lc": false,
+                  "hc": false
+                }
+              ],
+              "quantityConstraints": []
+            }
+          ],
+          "conditions": [
+            {
+              "expression": {
+                "kind": "variable",
+                "children": [
+                  {
+                    "kind": "variable_base",
+                    "value": "n",
+                    "children": []
+                  }
+                ]
+              },
+              "bound": {
+                "kind": "number",
+                "children": [
+                  {
+                    "kind": "integer",
+                    "value": "0",
+                    "children": []
+                  }
+                ]
+              },
+              "relation": "rational",
+              "source": "set-membership",
+              "quantityConstraint": null,
+              "registryConstraint": {
+                "relation_id": "tree:relation:s2252",
+                "predicate": [
+                  "rational",
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              },
+              "boundError": null,
+              "variables": [
+                "[\"var\",\"n\",[]]"
+              ],
+              "text": "n ∈ ℚ",
+              "disposition": "residual",
+              "canonical": "[\"rational\",[\"var\",\"n\",[]]]"
+            }
+          ],
+          "globals": [],
+          "impossible": false,
+          "pending": false,
+          "unsupported": [],
+          "complete": true,
+          "projection": {
+            "method": "component-sign-consistency",
+            "rounds": 0,
+            "converged": true
+          },
+          "quantityConstraints": []
+        },
+        "requirements": {
+          "components": [],
+          "conditions": [],
+          "unsupported": [],
+          "pending": false,
+          "impossible": false,
+          "occurrenceCount": 0
+        },
+        "accumulated": {
+          "components": [
+            {
+              "id": "[\"var\",\"n\",[]]",
+              "label": "n",
+              "symbol": "n",
+              "domain": "ℝ",
+              "dependentExclusions": [],
+              "residual": [
+                "n ∈ ℚ"
+              ],
+              "text": "n ∈ { n ∈ ℝ | n ∈ ℚ }",
+              "intervals": [
+                {
+                  "lo": null,
+                  "hi": null,
+                  "lc": false,
+                  "hc": false
+                }
+              ],
+              "quantityConstraints": []
+            }
+          ],
+          "conditions": [
+            {
+              "expression": {
+                "kind": "variable",
+                "children": [
+                  {
+                    "kind": "variable_base",
+                    "value": "n",
+                    "children": []
+                  }
+                ]
+              },
+              "bound": {
+                "kind": "number",
+                "children": [
+                  {
+                    "kind": "integer",
+                    "value": "0",
+                    "children": []
+                  }
+                ]
+              },
+              "relation": "rational",
+              "source": "set-membership",
+              "quantityConstraint": null,
+              "registryConstraint": {
+                "relation_id": "tree:relation:s2252",
+                "predicate": [
+                  "rational",
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              },
+              "boundError": null,
+              "variables": [
+                "[\"var\",\"n\",[]]"
+              ],
+              "text": "n ∈ ℚ",
+              "disposition": "residual",
+              "canonical": "[\"rational\",[\"var\",\"n\",[]]]"
+            }
+          ],
+          "globals": [],
+          "impossible": false,
+          "pending": false,
+          "unsupported": [],
+          "complete": true,
+          "projection": {
+            "method": "component-sign-consistency",
+            "rounds": 0,
+            "converged": true
+          },
+          "quantityConstraints": []
+        },
+        "current": {
+          "components": [
+            {
+              "id": "[\"var\",\"n\",[]]",
+              "label": "n",
+              "symbol": "n",
+              "integer": true,
+              "domain": "ℤ",
+              "dependentExclusions": [],
+              "residual": [
+                "n ∈ ℤ"
+              ],
+              "text": "n ∈ { n ∈ ℤ | n ∈ ℤ }",
+              "intervals": [
+                {
+                  "lo": null,
+                  "hi": null,
+                  "lc": false,
+                  "hc": false
+                }
+              ],
+              "quantityConstraints": []
+            }
+          ],
+          "conditions": [
+            {
+              "expression": {
+                "kind": "variable",
+                "children": [
+                  {
+                    "kind": "variable_base",
+                    "value": "n",
+                    "children": []
+                  }
+                ]
+              },
+              "bound": {
+                "kind": "number",
+                "children": [
+                  {
+                    "kind": "integer",
+                    "value": "0",
+                    "children": []
+                  }
+                ]
+              },
+              "relation": "integer",
+              "source": "set-membership",
+              "quantityConstraint": null,
+              "registryConstraint": {
+                "relation_id": "tree:relation:s2255",
+                "predicate": [
+                  "integer",
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              },
+              "boundError": null,
+              "variables": [
+                "[\"var\",\"n\",[]]"
+              ],
+              "text": "n ∈ ℤ",
+              "disposition": "residual",
+              "canonical": "[\"integer\",[\"var\",\"n\",[]]]"
+            }
+          ],
+          "globals": [],
+          "impossible": false,
+          "pending": false,
+          "unsupported": [],
+          "complete": true,
+          "projection": {
+            "method": "component-sign-consistency",
+            "rounds": 0,
+            "converged": true
+          },
+          "quantityConstraints": []
+        },
+        "ranges": {
+          "id": "solutionRanges",
+          "implemented": true,
+          "ok": false,
+          "status": "unknown",
+          "preparedReference": {
+            "components": [
+              {
+                "id": "[\"var\",\"n\",[]]",
+                "label": "n",
+                "intervals": [
+                  {
+                    "lo": null,
+                    "hi": null,
+                    "lc": false,
+                    "hc": false
+                  }
+                ]
+              }
+            ],
+            "predicates": [
+              "[\"rational\",[\"var\",\"n\",[]]]"
+            ],
+            "conditionCount": 1,
+            "conditions": [
+              {
+                "source": "set-membership",
+                "relation": "rational",
+                "disposition": "residual",
+                "canonical": "[\"rational\",[\"var\",\"n\",[]]]"
+              }
+            ],
+            "impossible": false,
+            "pending": false,
+            "unsupported": []
+          },
+          "preparedCandidate": {
+            "components": [
+              {
+                "id": "[\"var\",\"n\",[]]",
+                "label": "n",
+                "intervals": [
+                  {
+                    "lo": null,
+                    "hi": null,
+                    "lc": false,
+                    "hc": false
+                  }
+                ]
+              }
+            ],
+            "predicates": [
+              "[\"integer\",[\"var\",\"n\",[]]]"
+            ],
+            "conditionCount": 1,
+            "conditions": [
+              {
+                "source": "set-membership",
+                "relation": "integer",
+                "disposition": "residual",
+                "canonical": "[\"integer\",[\"var\",\"n\",[]]]"
+              }
+            ],
+            "impossible": false,
+            "pending": false,
+            "unsupported": []
+          },
+          "registryVersion": "dochin-01.2026-10-25 / enclosure-system / profile-8 / component-domains-2 / measurements-addon-1.5 / implicit-adjacency-1 / explicit-argument-list-1",
+          "inclusion": {
+            "direction": "reference-subset-candidate",
+            "intervalsProved": true,
+            "unprovedPredicates": [
+              "[\"integer\",[\"var\",\"n\",[]]]"
+            ]
+          },
+          "reason": "Включение исходной области в текущую не доказано"
+        },
+        "effective": {
+          "components": [
+            {
+              "id": "[\"var\",\"n\",[]]",
+              "label": "n",
+              "symbol": "n",
+              "integer": true,
+              "domain": "ℤ",
+              "dependentExclusions": [],
+              "residual": [
+                "n ∈ ℚ",
+                "n ∈ ℤ"
+              ],
+              "text": "n ∈ { n ∈ ℤ | n ∈ ℚ ∧ n ∈ ℤ }",
+              "intervals": [
+                {
+                  "lo": null,
+                  "hi": null,
+                  "lc": false,
+                  "hc": false
+                }
+              ],
+              "quantityConstraints": []
+            }
+          ],
+          "conditions": [
+            {
+              "expression": {
+                "kind": "variable",
+                "children": [
+                  {
+                    "kind": "variable_base",
+                    "value": "n",
+                    "children": []
+                  }
+                ]
+              },
+              "bound": {
+                "kind": "number",
+                "children": [
+                  {
+                    "kind": "integer",
+                    "value": "0",
+                    "children": []
+                  }
+                ]
+              },
+              "relation": "rational",
+              "source": "set-membership",
+              "quantityConstraint": null,
+              "registryConstraint": {
+                "relation_id": "tree:relation:s2252",
+                "predicate": [
+                  "rational",
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              },
+              "boundError": null,
+              "variables": [
+                "[\"var\",\"n\",[]]"
+              ],
+              "text": "n ∈ ℚ",
+              "disposition": "residual",
+              "canonical": "[\"rational\",[\"var\",\"n\",[]]]"
+            },
+            {
+              "expression": {
+                "kind": "variable",
+                "children": [
+                  {
+                    "kind": "variable_base",
+                    "value": "n",
+                    "children": []
+                  }
+                ]
+              },
+              "bound": {
+                "kind": "number",
+                "children": [
+                  {
+                    "kind": "integer",
+                    "value": "0",
+                    "children": []
+                  }
+                ]
+              },
+              "relation": "integer",
+              "source": "set-membership",
+              "quantityConstraint": null,
+              "registryConstraint": {
+                "relation_id": "tree:relation:s2255",
+                "predicate": [
+                  "integer",
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              },
+              "boundError": null,
+              "variables": [
+                "[\"var\",\"n\",[]]"
+              ],
+              "text": "n ∈ ℤ",
+              "disposition": "residual",
+              "canonical": "[\"integer\",[\"var\",\"n\",[]]]"
+            }
+          ],
+          "globals": [],
+          "impossible": false,
+          "pending": false,
+          "unsupported": [],
+          "complete": true,
+          "projection": {
+            "method": "component-sign-consistency",
+            "rounds": 0,
+            "converged": true
+          },
+          "quantityConstraints": []
+        },
+        "history": {
+          "mode": "auto-component-domains",
+          "autoODZ": true,
+          "conditional": false,
+          "narrowedThisStep": false,
+          "addedConditions": [],
+          "candidateAssumptionsCommitted": false
+        }
+      }
+    }
+  ],
+  "chromium": "156.0.8078.79"
+}
