@@ -1,0 +1,1458 @@
+{
+  "schema_version": 1,
+  "suite": "inference",
+  "fixture": {
+    "name": "Mathin_1.0.html",
+    "sha256": "601c97668392ace85d9fa80944c00dc53753fd7805b4f026686b7e9a1e724396",
+    "chromium": "156.0.8078.79"
+  },
+  "source": {
+    "repo": "Cube3-C3/Packages",
+    "branch": "dev",
+    "revision": "bab4bdb2f7c45554a227a99ff75ca99c058d8666",
+    "constraints_revision": "3ec619dcf63c30048a7d2f81bed311fe7ab9a5f7",
+    "sha256": {
+      "transformations.catalog.json": "0a12c8e3bc57102032b6fcc07beca5516f77403844d5dab61a6ef8bbbd4a0706",
+      "inference.catalog.json": "a1add17f6303d16ab1bbac0618e162164d4b9e8de7428f9b5c66d842fb2dd2f9",
+      "constraints.json": "f1f8fcb44b4afa18b59db79171879b3fccccab0b2a1d719ba9d929e0475f0e9f"
+    }
+  },
+  "limits": {
+    "max_states": 512,
+    "max_transitions": 2048,
+    "max_depth": 40
+  },
+  "catalogue": {
+    "id": "math_transformation_catalog",
+    "schema_version": "3.1.0",
+    "rule_count": 79
+  },
+  "strategies": [
+    {
+      "id": "N001",
+      "family": "structure",
+      "handler": "flatten_associative"
+    },
+    {
+      "id": "N002",
+      "family": "structure",
+      "handler": "sort_commutative"
+    },
+    {
+      "id": "N003",
+      "family": "arithmetic",
+      "handler": "exact_rational"
+    },
+    {
+      "id": "N004",
+      "family": "polynomial",
+      "handler": "distribute_products"
+    },
+    {
+      "id": "N005",
+      "family": "polynomial",
+      "handler": "collect_like_terms"
+    },
+    {
+      "id": "N006",
+      "family": "rational",
+      "handler": "normalize_rational"
+    },
+    {
+      "id": "N007",
+      "family": "rational",
+      "handler": "cancel_common_factor"
+    },
+    {
+      "id": "N008",
+      "family": "powers",
+      "handler": "normalize_integer_powers"
+    },
+    {
+      "id": "N009",
+      "family": "relations",
+      "handler": "normalize_relation"
+    }
+  ],
+  "inference": {
+    "status": "COMPILED_NO_EXECUTOR",
+    "id": "math_inference_catalog",
+    "schema_version": "1.1.0",
+    "rule_count": 27,
+    "rules": [
+      {
+        "id": "EQ001",
+        "family": "equality",
+        "mode": "inference",
+        "connection": "equivalence",
+        "kind": "statement",
+        "lhs": [
+          "eq",
+          "$a",
+          "$b"
+        ],
+        "rhs": [
+          "eq",
+          "$b",
+          "$a"
+        ],
+        "guards": [],
+        "condition": null,
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "a = b",
+        "catalog_output": "b = a",
+        "catalog_conditions": null
+      },
+      {
+        "id": "EQ002",
+        "family": "equality",
+        "mode": "inference",
+        "connection": "implication",
+        "kind": "statement",
+        "lhs": [
+          "logic:∧",
+          [
+            "eq",
+            "$a",
+            "$b"
+          ],
+          [
+            "eq",
+            "$b",
+            "$c"
+          ]
+        ],
+        "rhs": [
+          "eq",
+          "$a",
+          "$c"
+        ],
+        "guards": [],
+        "condition": null,
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "a = b ∧ b = c",
+        "catalog_output": "a = c",
+        "catalog_conditions": null
+      },
+      {
+        "id": "EQ003",
+        "family": "equality",
+        "mode": "inference",
+        "connection": "implication",
+        "kind": "statement",
+        "lhs": [
+          "logic:∧",
+          [
+            "eq",
+            "$a",
+            "$b"
+          ],
+          [
+            "gt",
+            "$b",
+            "$c"
+          ]
+        ],
+        "rhs": [
+          "gt",
+          "$a",
+          "$c"
+        ],
+        "guards": [],
+        "condition": null,
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "a = b ∧ b > c",
+        "catalog_output": "a > c",
+        "catalog_conditions": null
+      },
+      {
+        "id": "EQ004",
+        "family": "equality",
+        "mode": "inference",
+        "connection": "implication",
+        "kind": "statement",
+        "lhs": [
+          "logic:∧",
+          [
+            "eq",
+            "$a",
+            "$b"
+          ],
+          [
+            "lt",
+            "$b",
+            "$c"
+          ]
+        ],
+        "rhs": [
+          "lt",
+          "$a",
+          "$c"
+        ],
+        "guards": [],
+        "condition": null,
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "a = b ∧ b < c",
+        "catalog_output": "a < c",
+        "catalog_conditions": null
+      },
+      {
+        "id": "EQ005",
+        "family": "equality",
+        "mode": "inference",
+        "connection": "equivalence",
+        "kind": "statement",
+        "lhs": [
+          "eq",
+          "$a",
+          "$b"
+        ],
+        "rhs": [
+          "eq",
+          [
+            "add",
+            "$a",
+            "$t"
+          ],
+          [
+            "add",
+            "$b",
+            "$t"
+          ]
+        ],
+        "guards": [],
+        "condition": null,
+        "parameters": [
+          "$t"
+        ],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "a = b",
+        "catalog_output": "a + t = b + t",
+        "catalog_conditions": null
+      },
+      {
+        "id": "EQ006",
+        "family": "equality",
+        "mode": "inference",
+        "connection": "equivalence",
+        "kind": "statement",
+        "lhs": [
+          "eq",
+          "$a",
+          "$b"
+        ],
+        "rhs": [
+          "eq",
+          [
+            "mul",
+            "$a",
+            "$t"
+          ],
+          [
+            "mul",
+            "$b",
+            "$t"
+          ]
+        ],
+        "guards": [
+          [
+            "neq",
+            "$t",
+            [
+              "int",
+              "0"
+            ]
+          ]
+        ],
+        "condition": [
+          "neq",
+          "$t",
+          [
+            "int",
+            "0"
+          ]
+        ],
+        "parameters": [
+          "$t"
+        ],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "a = b",
+        "catalog_output": "a * t = b * t",
+        "catalog_conditions": "t ≠ 0"
+      },
+      {
+        "id": "ORD001",
+        "family": "order",
+        "mode": "inference",
+        "connection": "implication",
+        "kind": "statement",
+        "lhs": [
+          "logic:∧",
+          [
+            "gt",
+            "$a",
+            "$b"
+          ],
+          [
+            "gt",
+            "$b",
+            "$c"
+          ]
+        ],
+        "rhs": [
+          "gt",
+          "$a",
+          "$c"
+        ],
+        "guards": [],
+        "condition": null,
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "a > b ∧ b > c",
+        "catalog_output": "a > c",
+        "catalog_conditions": null
+      },
+      {
+        "id": "ORD002",
+        "family": "order",
+        "mode": "inference",
+        "connection": "implication",
+        "kind": "statement",
+        "lhs": [
+          "logic:∧",
+          [
+            "ge",
+            "$a",
+            "$b"
+          ],
+          [
+            "ge",
+            "$b",
+            "$c"
+          ]
+        ],
+        "rhs": [
+          "ge",
+          "$a",
+          "$c"
+        ],
+        "guards": [],
+        "condition": null,
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "a ≥ b ∧ b ≥ c",
+        "catalog_output": "a ≥ c",
+        "catalog_conditions": null
+      },
+      {
+        "id": "ORD003",
+        "family": "order",
+        "mode": "inference",
+        "connection": "implication",
+        "kind": "statement",
+        "lhs": [
+          "logic:∧",
+          [
+            "gt",
+            "$a",
+            "$b"
+          ],
+          [
+            "ge",
+            "$b",
+            "$c"
+          ]
+        ],
+        "rhs": [
+          "gt",
+          "$a",
+          "$c"
+        ],
+        "guards": [],
+        "condition": null,
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "a > b ∧ b ≥ c",
+        "catalog_output": "a > c",
+        "catalog_conditions": null
+      },
+      {
+        "id": "ORD004",
+        "family": "order",
+        "mode": "inference",
+        "connection": "implication",
+        "kind": "statement",
+        "lhs": [
+          "logic:∧",
+          [
+            "ge",
+            "$a",
+            "$b"
+          ],
+          [
+            "gt",
+            "$b",
+            "$c"
+          ]
+        ],
+        "rhs": [
+          "gt",
+          "$a",
+          "$c"
+        ],
+        "guards": [],
+        "condition": null,
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "a ≥ b ∧ b > c",
+        "catalog_output": "a > c",
+        "catalog_conditions": null
+      },
+      {
+        "id": "ORD005",
+        "family": "order",
+        "mode": "inference",
+        "connection": "equivalence",
+        "kind": "statement",
+        "lhs": [
+          "lt",
+          "$a",
+          "$b"
+        ],
+        "rhs": [
+          "gt",
+          "$b",
+          "$a"
+        ],
+        "guards": [],
+        "condition": null,
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "a < b",
+        "catalog_output": "b > a",
+        "catalog_conditions": null
+      },
+      {
+        "id": "ORD006",
+        "family": "order",
+        "mode": "inference",
+        "connection": "equivalence",
+        "kind": "statement",
+        "lhs": [
+          "le",
+          "$a",
+          "$b"
+        ],
+        "rhs": [
+          "ge",
+          "$b",
+          "$a"
+        ],
+        "guards": [],
+        "condition": null,
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "a ≤ b",
+        "catalog_output": "b ≥ a",
+        "catalog_conditions": null
+      },
+      {
+        "id": "ORD007",
+        "family": "order",
+        "mode": "inference",
+        "connection": "equivalence",
+        "kind": "statement",
+        "lhs": [
+          "ge",
+          "$a",
+          "$b"
+        ],
+        "rhs": [
+          "logic:∨",
+          [
+            "gt",
+            "$a",
+            "$b"
+          ],
+          [
+            "eq",
+            "$a",
+            "$b"
+          ]
+        ],
+        "guards": [],
+        "condition": null,
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "a ≥ b",
+        "catalog_output": "a > b ∨ a = b",
+        "catalog_conditions": null
+      },
+      {
+        "id": "ORD008",
+        "family": "order",
+        "mode": "inference",
+        "connection": "equivalence",
+        "kind": "statement",
+        "lhs": [
+          "neq",
+          "$a",
+          "$b"
+        ],
+        "rhs": [
+          "logic:∨",
+          [
+            "gt",
+            "$a",
+            "$b"
+          ],
+          [
+            "lt",
+            "$a",
+            "$b"
+          ]
+        ],
+        "guards": [],
+        "condition": null,
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "a ≠ b",
+        "catalog_output": "a > b ∨ a < b",
+        "catalog_conditions": null
+      },
+      {
+        "id": "ORD009",
+        "family": "order",
+        "mode": "inference",
+        "connection": "equivalence",
+        "kind": "statement",
+        "lhs": [
+          "gt",
+          "$a",
+          "$b"
+        ],
+        "rhs": [
+          "gt",
+          [
+            "add",
+            "$a",
+            "$t"
+          ],
+          [
+            "add",
+            "$b",
+            "$t"
+          ]
+        ],
+        "guards": [],
+        "condition": null,
+        "parameters": [
+          "$t"
+        ],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "a > b",
+        "catalog_output": "a + t > b + t",
+        "catalog_conditions": null
+      },
+      {
+        "id": "ORD010",
+        "family": "order",
+        "mode": "inference",
+        "connection": "equivalence",
+        "kind": "statement",
+        "lhs": [
+          "gt",
+          "$a",
+          "$b"
+        ],
+        "rhs": [
+          "gt",
+          [
+            "mul",
+            "$a",
+            "$t"
+          ],
+          [
+            "mul",
+            "$b",
+            "$t"
+          ]
+        ],
+        "guards": [
+          [
+            "gt",
+            "$t",
+            [
+              "int",
+              "0"
+            ]
+          ]
+        ],
+        "condition": [
+          "gt",
+          "$t",
+          [
+            "int",
+            "0"
+          ]
+        ],
+        "parameters": [
+          "$t"
+        ],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "a > b",
+        "catalog_output": "a * t > b * t",
+        "catalog_conditions": "t > 0"
+      },
+      {
+        "id": "ORD011",
+        "family": "order",
+        "mode": "inference",
+        "connection": "equivalence",
+        "kind": "statement",
+        "lhs": [
+          "gt",
+          "$a",
+          "$b"
+        ],
+        "rhs": [
+          "lt",
+          [
+            "mul",
+            "$a",
+            "$t"
+          ],
+          [
+            "mul",
+            "$b",
+            "$t"
+          ]
+        ],
+        "guards": [
+          [
+            "lt",
+            "$t",
+            [
+              "int",
+              "0"
+            ]
+          ]
+        ],
+        "condition": [
+          "lt",
+          "$t",
+          [
+            "int",
+            "0"
+          ]
+        ],
+        "parameters": [
+          "$t"
+        ],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "a > b",
+        "catalog_output": "a * t < b * t",
+        "catalog_conditions": "t < 0"
+      },
+      {
+        "id": "NEG001",
+        "family": "logic",
+        "mode": "inference",
+        "connection": "equivalence",
+        "kind": "statement",
+        "lhs": [
+          "logic:¬",
+          [
+            "eq",
+            "$a",
+            "$b"
+          ]
+        ],
+        "rhs": [
+          "neq",
+          "$a",
+          "$b"
+        ],
+        "guards": [],
+        "condition": null,
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "¬(a = b)",
+        "catalog_output": "a ≠ b",
+        "catalog_conditions": null
+      },
+      {
+        "id": "NEG002",
+        "family": "logic",
+        "mode": "inference",
+        "connection": "equivalence",
+        "kind": "statement",
+        "lhs": [
+          "logic:¬",
+          [
+            "gt",
+            "$a",
+            "$b"
+          ]
+        ],
+        "rhs": [
+          "le",
+          "$a",
+          "$b"
+        ],
+        "guards": [],
+        "condition": null,
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "¬(a > b)",
+        "catalog_output": "a ≤ b",
+        "catalog_conditions": null
+      },
+      {
+        "id": "NEG003",
+        "family": "logic",
+        "mode": "inference",
+        "connection": "equivalence",
+        "kind": "statement",
+        "lhs": [
+          "logic:¬",
+          [
+            "ge",
+            "$a",
+            "$b"
+          ]
+        ],
+        "rhs": [
+          "lt",
+          "$a",
+          "$b"
+        ],
+        "guards": [],
+        "condition": null,
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "¬(a ≥ b)",
+        "catalog_output": "a < b",
+        "catalog_conditions": null
+      },
+      {
+        "id": "POW001",
+        "family": "powers",
+        "mode": "inference",
+        "connection": "implication",
+        "kind": "statement",
+        "lhs": [
+          "eq",
+          [
+            "pow",
+            "$x",
+            [
+              "int",
+              "2"
+            ]
+          ],
+          "$a"
+        ],
+        "rhs": [
+          "ge",
+          "$a",
+          [
+            "int",
+            "0"
+          ]
+        ],
+        "guards": [],
+        "condition": null,
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "x ^ 2 = a",
+        "catalog_output": "a ≥ 0",
+        "catalog_conditions": null
+      },
+      {
+        "id": "POW002",
+        "family": "powers",
+        "mode": "inference",
+        "connection": "equivalence",
+        "kind": "statement",
+        "lhs": [
+          "eq",
+          [
+            "pow",
+            "$x",
+            [
+              "int",
+              "2"
+            ]
+          ],
+          "$a"
+        ],
+        "rhs": [
+          "logic:∨",
+          [
+            "eq",
+            "$x",
+            [
+              "sqrt",
+              "$a"
+            ]
+          ],
+          [
+            "eq",
+            "$x",
+            [
+              "neg",
+              [
+                "sqrt",
+                "$a"
+              ]
+            ]
+          ]
+        ],
+        "guards": [
+          [
+            "ge",
+            "$a",
+            [
+              "int",
+              "0"
+            ]
+          ]
+        ],
+        "condition": [
+          "ge",
+          "$a",
+          [
+            "int",
+            "0"
+          ]
+        ],
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "x ^ 2 = a",
+        "catalog_output": "x = sqrt(a) ∨ x = −sqrt(a)",
+        "catalog_conditions": "a ≥ 0"
+      },
+      {
+        "id": "ABS001",
+        "family": "absolute",
+        "mode": "inference",
+        "connection": "implication",
+        "kind": "statement",
+        "lhs": [
+          "eq",
+          [
+            "abs",
+            "$x"
+          ],
+          "$a"
+        ],
+        "rhs": [
+          "ge",
+          "$a",
+          [
+            "int",
+            "0"
+          ]
+        ],
+        "guards": [],
+        "condition": null,
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "|x| = a",
+        "catalog_output": "a ≥ 0",
+        "catalog_conditions": null
+      },
+      {
+        "id": "ABS002",
+        "family": "absolute",
+        "mode": "inference",
+        "connection": "equivalence",
+        "kind": "statement",
+        "lhs": [
+          "eq",
+          [
+            "abs",
+            "$x"
+          ],
+          "$a"
+        ],
+        "rhs": [
+          "logic:∨",
+          [
+            "eq",
+            "$x",
+            "$a"
+          ],
+          [
+            "eq",
+            "$x",
+            [
+              "neg",
+              "$a"
+            ]
+          ]
+        ],
+        "guards": [
+          [
+            "ge",
+            "$a",
+            [
+              "int",
+              "0"
+            ]
+          ]
+        ],
+        "condition": [
+          "ge",
+          "$a",
+          [
+            "int",
+            "0"
+          ]
+        ],
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "|x| = a",
+        "catalog_output": "x = a ∨ x = −a",
+        "catalog_conditions": "a ≥ 0"
+      },
+      {
+        "id": "LOG001",
+        "family": "logarithms",
+        "mode": "inference",
+        "connection": "equivalence",
+        "kind": "statement",
+        "lhs": [
+          "eq",
+          [
+            "log",
+            "$a",
+            "$x"
+          ],
+          "$y"
+        ],
+        "rhs": [
+          "eq",
+          [
+            "pow",
+            "$a",
+            "$y"
+          ],
+          "$x"
+        ],
+        "guards": [
+          [
+            "and",
+            [
+              "and",
+              [
+                "gt",
+                "$a",
+                [
+                  "int",
+                  "0"
+                ]
+              ],
+              [
+                "neq",
+                "$a",
+                [
+                  "int",
+                  "1"
+                ]
+              ]
+            ],
+            [
+              "gt",
+              "$x",
+              [
+                "int",
+                "0"
+              ]
+            ]
+          ]
+        ],
+        "condition": [
+          "logic:∧",
+          [
+            "logic:∧",
+            [
+              "gt",
+              "$a",
+              [
+                "int",
+                "0"
+              ]
+            ],
+            [
+              "neq",
+              "$a",
+              [
+                "int",
+                "1"
+              ]
+            ]
+          ],
+          [
+            "gt",
+            "$x",
+            [
+              "int",
+              "0"
+            ]
+          ]
+        ],
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "log(a; x) = y",
+        "catalog_output": "a ^ y = x",
+        "catalog_conditions": "a > 0 ∧ a ≠ 1 ∧ x > 0"
+      },
+      {
+        "id": "LOG002",
+        "family": "logarithms",
+        "mode": "inference",
+        "connection": "equivalence",
+        "kind": "statement",
+        "lhs": [
+          "gt",
+          [
+            "log",
+            "$a",
+            "$x"
+          ],
+          [
+            "log",
+            "$a",
+            "$y"
+          ]
+        ],
+        "rhs": [
+          "logic:∨",
+          [
+            "logic:group",
+            [
+              "logic:∧",
+              [
+                "gt",
+                "$a",
+                [
+                  "int",
+                  "1"
+                ]
+              ],
+              [
+                "gt",
+                "$x",
+                "$y"
+              ]
+            ]
+          ],
+          [
+            "logic:group",
+            [
+              "logic:∧",
+              [
+                "logic:∧",
+                [
+                  "lt",
+                  [
+                    "int",
+                    "0"
+                  ],
+                  "$a"
+                ],
+                [
+                  "lt",
+                  "$a",
+                  [
+                    "int",
+                    "1"
+                  ]
+                ]
+              ],
+              [
+                "lt",
+                "$x",
+                "$y"
+              ]
+            ]
+          ]
+        ],
+        "guards": [
+          [
+            "and",
+            [
+              "and",
+              [
+                "and",
+                [
+                  "gt",
+                  "$a",
+                  [
+                    "int",
+                    "0"
+                  ]
+                ],
+                [
+                  "neq",
+                  "$a",
+                  [
+                    "int",
+                    "1"
+                  ]
+                ]
+              ],
+              [
+                "gt",
+                "$x",
+                [
+                  "int",
+                  "0"
+                ]
+              ]
+            ],
+            [
+              "gt",
+              "$y",
+              [
+                "int",
+                "0"
+              ]
+            ]
+          ]
+        ],
+        "condition": [
+          "logic:∧",
+          [
+            "logic:∧",
+            [
+              "logic:∧",
+              [
+                "gt",
+                "$a",
+                [
+                  "int",
+                  "0"
+                ]
+              ],
+              [
+                "neq",
+                "$a",
+                [
+                  "int",
+                  "1"
+                ]
+              ]
+            ],
+            [
+              "gt",
+              "$x",
+              [
+                "int",
+                "0"
+              ]
+            ]
+          ],
+          [
+            "gt",
+            "$y",
+            [
+              "int",
+              "0"
+            ]
+          ]
+        ],
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "log(a; x) > log(a; y)",
+        "catalog_output": "(a > 1 ∧ x > y) ∨ (0 < a ∧ a < 1 ∧ x < y)",
+        "catalog_conditions": "a > 0 ∧ a ≠ 1 ∧ x > 0 ∧ y > 0"
+      },
+      {
+        "id": "LOG003",
+        "family": "logarithms",
+        "mode": "inference",
+        "connection": "equivalence",
+        "kind": "statement",
+        "lhs": [
+          "eq",
+          [
+            "log",
+            "$a",
+            "$x"
+          ],
+          [
+            "log",
+            "$a",
+            "$y"
+          ]
+        ],
+        "rhs": [
+          "eq",
+          "$x",
+          "$y"
+        ],
+        "guards": [
+          [
+            "and",
+            [
+              "and",
+              [
+                "and",
+                [
+                  "gt",
+                  "$a",
+                  [
+                    "int",
+                    "0"
+                  ]
+                ],
+                [
+                  "neq",
+                  "$a",
+                  [
+                    "int",
+                    "1"
+                  ]
+                ]
+              ],
+              [
+                "gt",
+                "$x",
+                [
+                  "int",
+                  "0"
+                ]
+              ]
+            ],
+            [
+              "gt",
+              "$y",
+              [
+                "int",
+                "0"
+              ]
+            ]
+          ]
+        ],
+        "condition": [
+          "logic:∧",
+          [
+            "logic:∧",
+            [
+              "logic:∧",
+              [
+                "gt",
+                "$a",
+                [
+                  "int",
+                  "0"
+                ]
+              ],
+              [
+                "neq",
+                "$a",
+                [
+                  "int",
+                  "1"
+                ]
+              ]
+            ],
+            [
+              "gt",
+              "$x",
+              [
+                "int",
+                "0"
+              ]
+            ]
+          ],
+          [
+            "gt",
+            "$y",
+            [
+              "int",
+              "0"
+            ]
+          ]
+        ],
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "log(a; x) = log(a; y)",
+        "catalog_output": "x = y",
+        "catalog_conditions": "a > 0 ∧ a ≠ 1 ∧ x > 0 ∧ y > 0"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": "EQ001",
+      "status": "BLOCKED",
+      "reason": "COMPILED_NO_EXECUTOR"
+    },
+    {
+      "id": "EQ002",
+      "status": "BLOCKED",
+      "reason": "COMPILED_NO_EXECUTOR"
+    },
+    {
+      "id": "EQ003",
+      "status": "BLOCKED",
+      "reason": "COMPILED_NO_EXECUTOR"
+    },
+    {
+      "id": "EQ004",
+      "status": "BLOCKED",
+      "reason": "COMPILED_NO_EXECUTOR"
+    },
+    {
+      "id": "EQ005",
+      "status": "BLOCKED",
+      "reason": "COMPILED_NO_EXECUTOR"
+    },
+    {
+      "id": "EQ006",
+      "status": "BLOCKED",
+      "reason": "COMPILED_NO_EXECUTOR"
+    },
+    {
+      "id": "ORD001",
+      "status": "BLOCKED",
+      "reason": "COMPILED_NO_EXECUTOR"
+    },
+    {
+      "id": "ORD002",
+      "status": "BLOCKED",
+      "reason": "COMPILED_NO_EXECUTOR"
+    },
+    {
+      "id": "ORD003",
+      "status": "BLOCKED",
+      "reason": "COMPILED_NO_EXECUTOR"
+    },
+    {
+      "id": "ORD004",
+      "status": "BLOCKED",
+      "reason": "COMPILED_NO_EXECUTOR"
+    },
+    {
+      "id": "ORD005",
+      "status": "BLOCKED",
+      "reason": "COMPILED_NO_EXECUTOR"
+    },
+    {
+      "id": "ORD006",
+      "status": "BLOCKED",
+      "reason": "COMPILED_NO_EXECUTOR"
+    },
+    {
+      "id": "ORD007",
+      "status": "BLOCKED",
+      "reason": "COMPILED_NO_EXECUTOR"
+    },
+    {
+      "id": "ORD008",
+      "status": "BLOCKED",
+      "reason": "COMPILED_NO_EXECUTOR"
+    },
+    {
+      "id": "ORD009",
+      "status": "BLOCKED",
+      "reason": "COMPILED_NO_EXECUTOR"
+    },
+    {
+      "id": "ORD010",
+      "status": "BLOCKED",
+      "reason": "COMPILED_NO_EXECUTOR"
+    },
+    {
+      "id": "ORD011",
+      "status": "BLOCKED",
+      "reason": "COMPILED_NO_EXECUTOR"
+    },
+    {
+      "id": "NEG001",
+      "status": "BLOCKED",
+      "reason": "COMPILED_NO_EXECUTOR"
+    },
+    {
+      "id": "NEG002",
+      "status": "BLOCKED",
+      "reason": "COMPILED_NO_EXECUTOR"
+    },
+    {
+      "id": "NEG003",
+      "status": "BLOCKED",
+      "reason": "COMPILED_NO_EXECUTOR"
+    },
+    {
+      "id": "POW001",
+      "status": "BLOCKED",
+      "reason": "COMPILED_NO_EXECUTOR"
+    },
+    {
+      "id": "POW002",
+      "status": "BLOCKED",
+      "reason": "COMPILED_NO_EXECUTOR"
+    },
+    {
+      "id": "ABS001",
+      "status": "BLOCKED",
+      "reason": "COMPILED_NO_EXECUTOR"
+    },
+    {
+      "id": "ABS002",
+      "status": "BLOCKED",
+      "reason": "COMPILED_NO_EXECUTOR"
+    },
+    {
+      "id": "LOG001",
+      "status": "BLOCKED",
+      "reason": "COMPILED_NO_EXECUTOR"
+    },
+    {
+      "id": "LOG002",
+      "status": "BLOCKED",
+      "reason": "COMPILED_NO_EXECUTOR"
+    },
+    {
+      "id": "LOG003",
+      "status": "BLOCKED",
+      "reason": "COMPILED_NO_EXECUTOR"
+    }
+  ],
+  "wall_seconds": 10.974
+}

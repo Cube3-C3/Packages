@@ -1,0 +1,63 @@
+"""Install trace hooks into the browser's in-memory copy of Mathin 1.0."""
+
+def instrument(html: str, adapter: str) -> str:
+    def replace(text, old, new):
+        if text.count(old) != 1:
+            raise ValueError(f"Unexpected Mathin source at anchor: {old[:110]!r}")
+        return text.replace(old, new)
+
+    start = html.index("    function compare(reference,candidate,target,options={})")
+    end = html.index("    const proveCondition=", start)
+    code = html[start:end]
+    code = replace(code, "      const cat=catalogue(options)", """
+      const trace=options.__contour;
+      const normalize=node=>trace?.canonical ? trace.canonical(node) : canonical(node,options);
+      const cat=catalogue(options)""".lstrip("\n"))
+    code = replace(code, "if(budget.limited)proof.limited=true;return found;",
+                   "trace?.match(budget,found.length);if(budget.limited)proof.limited=true;return found;")
+    code = replace(code, "      for(const rule of cat.manual)",
+                   "      for(const rule of (trace?.automaticOnly ? [] : cat.manual))")
+    code = replace(code, "if(guards.every(p=>proveRuleGuard(p)===true))return",
+                   "if(guards.every(p=>proveRuleGuard(p)===true)){trace?.direct('manual',rule.id,directA,directB,directB,guards,binding);return")
+    code = replace(code, "manual:true,rule_ids:[rule.id],guards}};",
+                   "manual:true,rule_ids:[rule.id],guards}};}")
+    code = replace(code, "const fingerprint=n=>{try{",
+                   "const fingerprint=n=>{if(trace?.exact)return key(n);try{")
+    code = replace(code, "const expected=fingerprint(canonical(directB,options));",
+                   "const expectedTree=normalize(directB),expected=fingerprint(expectedTree);")
+    code = replace(code, "        const next=canonical(substitute(rule.rhs,binding),options);\n        if(fingerprint(next)===expected){", """
+        const raw=substitute(rule.rhs,binding),next=normalize(raw);
+        if(fingerprint(next)===expected && (!trace || trace.admit(raw,next,rule.id))){
+          trace?.direct('registered',rule.id,directA,raw,next,guards,binding,expectedTree);
+    """.strip("\n").rstrip())
+    code = replace(code, "const add=(node,side,path=[],guards=[],depth=0)=>{",
+                   "const add=(node,side,path=[],guards=[],depth=0,via=null)=>{")
+    code = replace(code, "const normalized=canonical(node,options),id=fingerprint(normalized);if(seen[side].has(id))return null;",
+                   """const normalized=normalize(node),id=fingerprint(normalized);
+        if(trace && !trace.admit(node,normalized,via?.rule))return null;
+        if(seen[side].has(id))return null;""")
+    code = replace(code, "const record={node:normalized,side,path,guards,depth};",
+                   """const record={node:normalized,side,path,guards,depth};
+        if(trace){record.raw=node;record.via=via;trace.discover(record);}""")
+    code = replace(code, "if(opposite){proof.rule_ids=", "if(opposite){trace?.join(record,opposite);proof.rule_ids=")
+    code = replace(code, "        queue.push(record);return null;",
+                   "        if(!trace?.directed||side===0)queue.push(record);return null;")
+    code = replace(code, "const state=queue[cursor];if(state.depth>=limits.max_depth){proof.limited=true;continue;}",
+                   "const state=queue[cursor];if(state.depth>=limits.max_depth){trace?.cut('depth');proof.limited=true;continue;}trace?.expand(state);")
+    code = replace(code, "if(candidates.length>=128){proof.limited=true;break;}",
+                   "if(candidates.length>=128){trace?.cut('ac_subsets');proof.limited=true;break;}")
+    code = replace(code, "if(subsetBudget.limited)proof.limited=true;",
+                   "if(subsetBudget.limited){trace?.cut('ac_subsets');proof.limited=true;}")
+    code = replace(code, "if(++proof.transitions>limits.max_transitions||proof.states>=limits.max_states){proof.limited=true;",
+                   """if(++proof.transitions>limits.max_transitions||proof.states>=limits.max_states){
+            trace?.cut(proof.transitions>limits.max_transitions?'transitions':'states');proof.limited=true;""")
+    code = replace(code, "const next=rewrite(state.node,path,replacement);result=add(next,state.side,[...state.path,rule.id],[...state.guards,...guards],state.depth+1);if(result)return result;",
+                   """const next=rewrite(state.node,path,replacement);
+          const via=trace?{previous:state,rule:rule.id,path,matched:piece.node,replacement,guards,binding}:null;
+          result=add(next,state.side,[...state.path,rule.id],[...state.guards,...guards],state.depth+1,via);if(result)return result;""")
+    html = html[:start] + code + html[end:]
+    html = replace(html, "return {toAST,fromAST,requirements,constant,prove,proveCondition,compare};",
+                   "return {toAST,fromAST,requirements,constant,prove,proveCondition,compare,"
+                   "contour: {primitiveConditions, substitute, matches, canonical}};")
+    return replace(html, "globalThis.__MatchinMathRuntime=mathRuntime;",
+                   "globalThis.__MatchinMathRuntime=mathRuntime;\n" + adapter)

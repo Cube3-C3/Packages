@@ -1,0 +1,673 @@
+{
+  "schema_version": "3.1.0",
+  "id": "math_transformation_catalog",
+  "description": "Декларативный строковый каталог правил преобразования: единая запись перехода, отдельные условия и режим исполнения. AST строится при загрузке.",
+  "source": {
+    "rules": "math_data/transformations.json",
+    "domain_constraints": "math_data/constraints.json"
+  },
+  "rule_count": 79,
+  "rule_order": "Сохранён порядок правил исходного реестра; несколько эквивалентных порядков операндов не размножают одну запись.",
+  "expression_semantics": {
+    "rewrite": "Одна запись правила с корневым разделителем ⇔ или ⇒. Для двух выражений ⇔ обозначает метаязыковую эквивалентность значений при исходной ОДЗ и условиях; это не булева операция над числами. Для двух отношений/коллекций ⇔ обозначает равносильность утверждений, ⇒ — одностороннее следствие. Смешанные типы сторон запрещены. Компилятор разделяет правило по корневому оператору, затем строит дерево каждой стороны соответствующего типа.",
+    "metavariables": "x, y, a, b, c, d, l, r, m, n и t — шаблонные операнды, а не конкретные именованные переменные.",
+    "log_notation": "log(a; b): a — основание (a > 0, a ≠ 1), b — аргумент (b > 0).",
+    "conditions": "null или одна строка логической коллекции. Все прежние массивы условий интерпретируются как конъюнкции.",
+    "direction": "Порядок сторон задаёт штатное направление применения слева направо. mode=normalize — автоматическая нормализация; mode=manual_only — подтверждённое действие. ⇔ само по себе не разрешает автоматическое обратное раскрытие.",
+    "presentation": "Для эквивалентности двух выражений справочник может отображать корневой ⇔ как привычное =. Для отношений и коллекций сохраняется ⇔ или ⇒. Проекция не меняет исходное правило.",
+    "parameters": "Параметры, если объявлены, связываются до применения. Шаблонные переменные и условия сохраняют прежнюю семантику."
+  },
+  "operator_laws": {
+    "scope": "default_number_domain R: scalar real arithmetic only",
+    "properties": {
+      "add": [
+        "associative",
+        "commutative"
+      ],
+      "mul": [
+        "associative",
+        "commutative"
+      ]
+    },
+    "matching": "Rule patterns are matched modulo the declared associative and commutative laws. One canonical rule covers equivalent operand orderings and associative groupings.",
+    "type_safety": "These laws apply only when operands satisfy the scalar real-number domain. Do not infer commutativity of multiplication for vectors, matrices, or other non-scalar operands."
+  },
+  "pattern_matching": {
+    "mode": "associative_commutative",
+    "meaning": "Сопоставление правил допускает перестановку и перегруппировку операндов для операторов, объявленных коммутативными и сочетательными.",
+    "scope": "Только область действительных скаляров R. Свойства не переносятся автоматически на векторы, матрицы и другие типы.",
+    "canonical_form": "Каждое правило записывается одной канонической строкой. Генерация дублирующих правил и перебор перестановок не требуются."
+  },
+  "rules": [
+    {
+      "rule_id": "A001",
+      "family": "arithmetic",
+      "mode": "normalize",
+      "rewrite": "x + 0 ⇔ x",
+      "conditions": null
+    },
+    {
+      "rule_id": "A003",
+      "family": "arithmetic",
+      "mode": "normalize",
+      "rewrite": "x − 0 ⇔ x",
+      "conditions": null
+    },
+    {
+      "rule_id": "A004",
+      "family": "arithmetic",
+      "mode": "normalize",
+      "rewrite": "x − x ⇔ 0",
+      "conditions": null
+    },
+    {
+      "rule_id": "A005",
+      "family": "arithmetic",
+      "mode": "normalize",
+      "rewrite": "x + −x ⇔ 0",
+      "conditions": null
+    },
+    {
+      "rule_id": "A006",
+      "family": "arithmetic",
+      "mode": "normalize",
+      "rewrite": "−−x ⇔ x",
+      "conditions": null
+    },
+    {
+      "rule_id": "A007",
+      "family": "arithmetic",
+      "mode": "normalize",
+      "rewrite": "x * 1 ⇔ x",
+      "conditions": null
+    },
+    {
+      "rule_id": "A009",
+      "family": "arithmetic",
+      "mode": "normalize",
+      "rewrite": "x * 0 ⇔ 0",
+      "conditions": null
+    },
+    {
+      "rule_id": "A011",
+      "family": "arithmetic",
+      "mode": "normalize",
+      "rewrite": "−0 ⇔ 0",
+      "conditions": null
+    },
+    {
+      "rule_id": "A012",
+      "family": "arithmetic",
+      "mode": "normalize",
+      "rewrite": "x − y ⇔ x + −y",
+      "conditions": null
+    },
+    {
+      "rule_id": "A013",
+      "family": "arithmetic",
+      "mode": "normalize",
+      "rewrite": "−x * y ⇔ −(x * y)",
+      "conditions": null
+    },
+    {
+      "rule_id": "A015",
+      "family": "arithmetic",
+      "mode": "normalize",
+      "rewrite": "x ^ 1 ⇔ x",
+      "conditions": null
+    },
+    {
+      "rule_id": "R001",
+      "family": "rational",
+      "mode": "normalize",
+      "rewrite": "x / 1 ⇔ x",
+      "conditions": null
+    },
+    {
+      "rule_id": "R002",
+      "family": "rational",
+      "mode": "normalize",
+      "rewrite": "0 / x ⇔ 0",
+      "conditions": "x ≠ 0"
+    },
+    {
+      "rule_id": "R003",
+      "family": "rational",
+      "mode": "normalize",
+      "rewrite": "x / x ⇔ 1",
+      "conditions": "x ≠ 0"
+    },
+    {
+      "rule_id": "R004",
+      "family": "rational",
+      "mode": "normalize",
+      "rewrite": "a * b / (a * c) ⇔ b / c",
+      "conditions": "a ≠ 0 ∧ c ≠ 0"
+    },
+    {
+      "rule_id": "R005",
+      "family": "rational",
+      "mode": "normalize",
+      "rewrite": "a / c + b / c ⇔ (a + b) / c",
+      "conditions": "c ≠ 0"
+    },
+    {
+      "rule_id": "R006",
+      "family": "rational",
+      "mode": "normalize",
+      "rewrite": "a / c − b / c ⇔ (a − b) / c",
+      "conditions": "c ≠ 0"
+    },
+    {
+      "rule_id": "R007",
+      "family": "rational",
+      "mode": "normalize",
+      "rewrite": "a / b + c / d ⇔ (a * d + c * b) / (b * d)",
+      "conditions": "b ≠ 0 ∧ d ≠ 0"
+    },
+    {
+      "rule_id": "R008",
+      "family": "rational",
+      "mode": "normalize",
+      "rewrite": "a / b * (c / d) ⇔ a * c / (b * d)",
+      "conditions": "b ≠ 0 ∧ d ≠ 0"
+    },
+    {
+      "rule_id": "R009",
+      "family": "rational",
+      "mode": "normalize",
+      "rewrite": "a / b / (c / d) ⇔ a * d / (b * c)",
+      "conditions": "b ≠ 0 ∧ c ≠ 0 ∧ d ≠ 0"
+    },
+    {
+      "rule_id": "P001",
+      "family": "powers",
+      "mode": "normalize",
+      "rewrite": "x ^ 0 ⇔ 1",
+      "conditions": "x ≠ 0"
+    },
+    {
+      "rule_id": "P002",
+      "family": "powers",
+      "mode": "normalize",
+      "rewrite": "x ^ −n ⇔ 1 / x ^ n",
+      "conditions": "n ∈ N ∧ x ≠ 0"
+    },
+    {
+      "rule_id": "P003",
+      "family": "powers",
+      "mode": "normalize",
+      "rewrite": "x ^ m * x ^ n ⇔ x ^ (m + n)",
+      "conditions": "x ≠ 0 ∧ m ∈ Z ∧ n ∈ Z"
+    },
+    {
+      "rule_id": "P004",
+      "family": "powers",
+      "mode": "normalize",
+      "rewrite": "x ^ m / x ^ n ⇔ x ^ (m − n)",
+      "conditions": "x ≠ 0 ∧ m ∈ Z ∧ n ∈ Z"
+    },
+    {
+      "rule_id": "P005",
+      "family": "powers",
+      "mode": "normalize",
+      "rewrite": "(x ^ m) ^ n ⇔ x ^ (m * n)",
+      "conditions": "x ≠ 0 ∧ m ∈ Z ∧ n ∈ Z"
+    },
+    {
+      "rule_id": "P006",
+      "family": "powers",
+      "mode": "normalize",
+      "rewrite": "(x * y) ^ n ⇔ x ^ n * y ^ n",
+      "conditions": "n ∈ N"
+    },
+    {
+      "rule_id": "P007",
+      "family": "powers",
+      "mode": "normalize",
+      "rewrite": "(x / y) ^ n ⇔ x ^ n / y ^ n",
+      "conditions": "n ∈ N ∧ y ≠ 0"
+    },
+    {
+      "rule_id": "P008",
+      "family": "powers",
+      "mode": "normalize",
+      "rewrite": "(-x) ^ 2 ⇔ x ^ 2",
+      "conditions": null
+    },
+    {
+      "rule_id": "P009",
+      "family": "powers",
+      "mode": "normalize",
+      "rewrite": "(x + y) ^ 2 ⇔ x ^ 2 + 2 * x * y + y ^ 2",
+      "conditions": null
+    },
+    {
+      "rule_id": "P010",
+      "family": "powers",
+      "mode": "normalize",
+      "rewrite": "(x − y) ^ 2 ⇔ x ^ 2 − 2 * x * y + y ^ 2",
+      "conditions": null
+    },
+    {
+      "rule_id": "S001",
+      "family": "roots",
+      "mode": "normalize",
+      "rewrite": "sqrt(x ^ 2) ⇔ |x|",
+      "conditions": "x ∈ R"
+    },
+    {
+      "rule_id": "S002",
+      "family": "roots",
+      "mode": "normalize",
+      "rewrite": "sqrt(x) ^ 2 ⇔ x",
+      "conditions": "x ≥ 0"
+    },
+    {
+      "rule_id": "S003",
+      "family": "roots",
+      "mode": "normalize",
+      "rewrite": "sqrt(a * b) ⇔ sqrt(a) * sqrt(b)",
+      "conditions": "a ≥ 0 ∧ b ≥ 0"
+    },
+    {
+      "rule_id": "S004",
+      "family": "roots",
+      "mode": "normalize",
+      "rewrite": "sqrt(a / b) ⇔ sqrt(a) / sqrt(b)",
+      "conditions": "a ≥ 0 ∧ b > 0"
+    },
+    {
+      "rule_id": "S005",
+      "family": "absolute",
+      "mode": "normalize",
+      "rewrite": "|−x| ⇔ |x|",
+      "conditions": null
+    },
+    {
+      "rule_id": "S006",
+      "family": "absolute",
+      "mode": "normalize",
+      "rewrite": "||x|| ⇔ |x|",
+      "conditions": null
+    },
+    {
+      "rule_id": "S007",
+      "family": "absolute",
+      "mode": "normalize",
+      "rewrite": "|x| ^ 2 ⇔ x ^ 2",
+      "conditions": "x ∈ R"
+    },
+    {
+      "rule_id": "S008",
+      "family": "absolute",
+      "mode": "normalize",
+      "rewrite": "|a * b| ⇔ |a| * |b|",
+      "conditions": "a ∈ R ∧ b ∈ R"
+    },
+    {
+      "rule_id": "T001",
+      "family": "trigonometry",
+      "mode": "normalize",
+      "rewrite": "sin(−x) ⇔ −sin(x)",
+      "conditions": "x ∈ R"
+    },
+    {
+      "rule_id": "T002",
+      "family": "trigonometry",
+      "mode": "normalize",
+      "rewrite": "cos(−x) ⇔ cos(x)",
+      "conditions": "x ∈ R"
+    },
+    {
+      "rule_id": "T003",
+      "family": "trigonometry",
+      "mode": "normalize",
+      "rewrite": "tan(x) ⇔ sin(x) / cos(x)",
+      "conditions": "cos(x) ≠ 0"
+    },
+    {
+      "rule_id": "T004",
+      "family": "trigonometry",
+      "mode": "normalize",
+      "rewrite": "cot(x) ⇔ cos(x) / sin(x)",
+      "conditions": "sin(x) ≠ 0"
+    },
+    {
+      "rule_id": "T005",
+      "family": "trigonometry",
+      "mode": "normalize",
+      "rewrite": "sin(x) ^ 2 + cos(x) ^ 2 ⇔ 1",
+      "conditions": "x ∈ R"
+    },
+    {
+      "rule_id": "L001",
+      "family": "logarithms",
+      "mode": "normalize",
+      "rewrite": "ln(a * b) ⇔ ln(a) + ln(b)",
+      "conditions": "a > 0 ∧ b > 0"
+    },
+    {
+      "rule_id": "L002",
+      "family": "logarithms",
+      "mode": "normalize",
+      "rewrite": "ln(a / b) ⇔ ln(a) − ln(b)",
+      "conditions": "a > 0 ∧ b > 0"
+    },
+    {
+      "rule_id": "L003",
+      "family": "logarithms",
+      "mode": "normalize",
+      "rewrite": "ln(exp(x)) ⇔ x",
+      "conditions": "x ∈ R"
+    },
+    {
+      "rule_id": "L004",
+      "family": "logarithms",
+      "mode": "normalize",
+      "rewrite": "exp(ln(x)) ⇔ x",
+      "conditions": "x > 0"
+    },
+    {
+      "rule_id": "L005",
+      "family": "logarithms",
+      "mode": "normalize",
+      "rewrite": "ln(1) ⇔ 0",
+      "conditions": null
+    },
+    {
+      "rule_id": "L006",
+      "family": "logarithms",
+      "mode": "normalize",
+      "rewrite": "log(b; x) ⇔ ln(x) / ln(b)",
+      "conditions": "b > 0 ∧ b ≠ 1 ∧ x > 0"
+    },
+    {
+      "rule_id": "L007",
+      "family": "logarithms",
+      "mode": "normalize",
+      "rewrite": "exp(a + b) ⇔ exp(a) * exp(b)",
+      "conditions": "a ∈ R ∧ b ∈ R"
+    },
+    {
+      "rule_id": "E001",
+      "family": "equations",
+      "mode": "manual_only",
+      "rewrite": "l = r ⇔ r = l",
+      "conditions": null
+    },
+    {
+      "rule_id": "E002",
+      "family": "equations",
+      "mode": "manual_only",
+      "rewrite": "l = r ⇔ l + t = r + t",
+      "conditions": null,
+      "parameters": [
+        "t"
+      ]
+    },
+    {
+      "rule_id": "E003",
+      "family": "equations",
+      "mode": "manual_only",
+      "rewrite": "l = r ⇔ l * t = r * t",
+      "conditions": "t ≠ 0",
+      "parameters": [
+        "t"
+      ]
+    },
+    {
+      "rule_id": "E004",
+      "family": "equations",
+      "mode": "manual_only",
+      "rewrite": "l = r ⇔ l / t = r / t",
+      "conditions": "t ≠ 0",
+      "parameters": [
+        "t"
+      ]
+    },
+    {
+      "rule_id": "E005",
+      "family": "equations",
+      "mode": "manual_only",
+      "rewrite": "x + a = b ⇔ x = b − a",
+      "conditions": null
+    },
+    {
+      "rule_id": "E006",
+      "family": "equations",
+      "mode": "manual_only",
+      "rewrite": "a / b = c ⇔ a = b * c",
+      "conditions": "b ≠ 0"
+    },
+    {
+      "rule_id": "ILT01",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l < r ⇔ l + t < r + t",
+      "conditions": null,
+      "parameters": [
+        "t"
+      ]
+    },
+    {
+      "rule_id": "ILT02",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l < r ⇔ l * t < r * t",
+      "conditions": "t > 0",
+      "parameters": [
+        "t"
+      ]
+    },
+    {
+      "rule_id": "ILT03",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l < r ⇔ l * t > r * t",
+      "conditions": "t < 0",
+      "parameters": [
+        "t"
+      ]
+    },
+    {
+      "rule_id": "ILE01",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l ≤ r ⇔ l + t ≤ r + t",
+      "conditions": null,
+      "parameters": [
+        "t"
+      ]
+    },
+    {
+      "rule_id": "ILE02",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l ≤ r ⇔ l * t ≤ r * t",
+      "conditions": "t > 0",
+      "parameters": [
+        "t"
+      ]
+    },
+    {
+      "rule_id": "ILE03",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l ≤ r ⇔ l * t ≥ r * t",
+      "conditions": "t < 0",
+      "parameters": [
+        "t"
+      ]
+    },
+    {
+      "rule_id": "IGT01",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l > r ⇔ l + t > r + t",
+      "conditions": null,
+      "parameters": [
+        "t"
+      ]
+    },
+    {
+      "rule_id": "IGT02",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l > r ⇔ l * t > r * t",
+      "conditions": "t > 0",
+      "parameters": [
+        "t"
+      ]
+    },
+    {
+      "rule_id": "IGT03",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l > r ⇔ l * t < r * t",
+      "conditions": "t < 0",
+      "parameters": [
+        "t"
+      ]
+    },
+    {
+      "rule_id": "IGE01",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l ≥ r ⇔ l + t ≥ r + t",
+      "conditions": null,
+      "parameters": [
+        "t"
+      ]
+    },
+    {
+      "rule_id": "IGE02",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l ≥ r ⇔ l * t ≥ r * t",
+      "conditions": "t > 0",
+      "parameters": [
+        "t"
+      ]
+    },
+    {
+      "rule_id": "IGE03",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l ≥ r ⇔ l * t ≤ r * t",
+      "conditions": "t < 0",
+      "parameters": [
+        "t"
+      ]
+    },
+    {
+      "rule_id": "L008",
+      "family": "logarithms",
+      "mode": "normalize",
+      "rewrite": "log(a; 1) ⇔ 0",
+      "conditions": "a > 0 ∧ a ≠ 1"
+    },
+    {
+      "rule_id": "L009",
+      "family": "logarithms",
+      "mode": "normalize",
+      "rewrite": "log(a; a) ⇔ 1",
+      "conditions": "a > 0 ∧ a ≠ 1"
+    },
+    {
+      "rule_id": "L010",
+      "family": "logarithms",
+      "mode": "normalize",
+      "rewrite": "log(a; b * c) ⇔ log(a; b) + log(a; c)",
+      "conditions": "a > 0 ∧ a ≠ 1 ∧ b > 0 ∧ c > 0"
+    },
+    {
+      "rule_id": "L011",
+      "family": "logarithms",
+      "mode": "normalize",
+      "rewrite": "log(a; b / c) ⇔ log(a; b) − log(a; c)",
+      "conditions": "a > 0 ∧ a ≠ 1 ∧ b > 0 ∧ c > 0"
+    },
+    {
+      "rule_id": "L012",
+      "family": "logarithms",
+      "mode": "normalize",
+      "rewrite": "log(a; b ^ x) ⇔ x * log(a; b)",
+      "conditions": "a > 0 ∧ a ≠ 1 ∧ b > 0 ∧ x ∈ R"
+    },
+    {
+      "rule_id": "L013",
+      "family": "logarithms",
+      "mode": "normalize",
+      "rewrite": "log(a; sqrt(b)) ⇔ (1 / 2) * log(a; b)",
+      "conditions": "a > 0 ∧ a ≠ 1 ∧ b > 0"
+    },
+    {
+      "rule_id": "L014",
+      "family": "logarithms",
+      "mode": "normalize",
+      "rewrite": "log(a; a ^ x) ⇔ x",
+      "conditions": "a > 0 ∧ a ≠ 1 ∧ x ∈ R"
+    },
+    {
+      "rule_id": "L015",
+      "family": "logarithms",
+      "mode": "normalize",
+      "rewrite": "a ^ log(a; b) ⇔ b",
+      "conditions": "a > 0 ∧ a ≠ 1 ∧ b > 0"
+    },
+    {
+      "rule_id": "L016",
+      "family": "logarithms",
+      "mode": "manual_only",
+      "rewrite": "log(a; b) ⇔ 1 / log(b; a)",
+      "conditions": "a > 0 ∧ a ≠ 1 ∧ b > 0 ∧ b ≠ 1"
+    },
+    {
+      "rule_id": "L017",
+      "family": "logarithms",
+      "mode": "manual_only",
+      "rewrite": "log(a; b) ⇔ log(c; b) / log(c; a)",
+      "conditions": "a > 0 ∧ a ≠ 1 ∧ b > 0 ∧ c > 0 ∧ c ≠ 1"
+    },
+    {
+      "rule_id": "L018",
+      "family": "logarithms",
+      "mode": "normalize",
+      "rewrite": "log(a; 1 / b) ⇔ −log(a; b)",
+      "conditions": "a > 0 ∧ a ≠ 1 ∧ b > 0"
+    }
+  ],
+  "collection_semantics": {
+    "syntax": "Одна строка — дерево логической коллекции. Атомы: отношения =, ≠, <, >, ≤, ≥; принадлежность x ∈ R/Z/Q/N (N — положительные целые). Группировка круглыми скобками.",
+    "logical_operators": {
+      "¬": {
+        "priority": 50,
+        "arity": 1
+      },
+      "∧": {
+        "priority": 40,
+        "arity": "variadic"
+      },
+      "⊕": {
+        "priority": 30,
+        "arity": 2
+      },
+      "∨": {
+        "priority": 20,
+        "arity": "variadic"
+      },
+      "⇒": {
+        "priority": 10,
+        "arity": 2,
+        "associativity": "right"
+      },
+      "⇔": {
+        "priority": 5,
+        "arity": 2
+      }
+    },
+    "conditions": "null — нет дополнительных условий; строка — единая коллекция, истинность которой необходимо доказать в текущем контексте. Неизвестность не считается доказательством. Исходная ОДЗ и размерностная корректность проверяются отдельно.",
+    "definedness": "Определённость всех выражений и подставленных параметров проверяется исполнителем системно, без явного предиката в правилах. Преобразование не должно молча сужать исходную ОДЗ. Выводы понимаются в области действительных скаляров и при совместимых размерностях. Внутри альтернатив условия ветки проверяются до зависимых выражений; локальная ОДЗ ветки не становится глобальным ограничением. Неопределённость вычисления не отождествляется с ложью."
+  }
+}
