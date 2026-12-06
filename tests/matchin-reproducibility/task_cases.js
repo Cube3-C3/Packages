@@ -1,0 +1,361 @@
+(() => {
+  const {tasks, equivalence} = Matchin;
+  const cases = [];
+  const catalog = tasks.catalog;
+  const status = () => document.querySelector('#task-status').textContent;
+  const assert = (condition, message) => { if (!condition) throw Error(message); };
+  const same = (left, right, message) => assert(JSON.stringify(left) === JSON.stringify(right), message);
+  const numberSequence = (...values) => () => {
+    assert(values.length, 'Генератор запросил лишнее значение');
+    return values.shift();
+  };
+  const seeded = seed => () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 2**32;
+  };
+  const start = (id, random = () => 0) => {
+    const field = tasks.start({id}, random);
+    assert(field, id + ' · ' + status());
+    return field;
+  };
+  function record(id, run) {
+    try {
+      cases.push({id, status: 'PASS', ...run()});
+    } catch (error) {
+      cases.push({id, status: 'FAIL', error: error.message});
+    } finally {
+      tasks.exit();
+    }
+  }
+  function read(text) {
+    const editor = new Mathin.Editor({cache: false});
+    try {
+      const view = editor.dispatch({type: 'INSERT', text, origin: 'PASTE'});
+      assert(view.complete && !view.rejection && !view.pending && view.text === text, 'Редактор отклонил ' + text);
+      return view.expressionTree;
+    } finally {
+      editor.dispose();
+    }
+  }
+  function write(field, text) {
+    field.act({type: 'REPLACE', start: 0, end: field.editor.view().text.length, text, origin: 'PASTE'});
+    return field.transformationHistory.lastResult;
+  }
+  function accept(field, text, completed = false) {
+    const proof = write(field, text);
+    assert(proof.accepted && proof.fullyVerified, 'История не подтвердила ' + text);
+    assert(!!field.taskCompleted === completed, 'Неверный статус цели для ' + text);
+    return proof;
+  }
+  function withTemplate(overrides, test) {
+    const row = {
+      id: 'TEST', name: 'Проверка', category: 'expressions', family: 'arithmetic',
+      structure: 'a', parameters: {a: {integer: [1, 3]}},
+      goal: {structure: '?', slots: {'?': {type: 'exact_number'}}}, ...overrides
+    };
+    catalog.tasks.push(row);
+    try {
+      return test(row);
+    } finally {
+      catalog.tasks.pop();
+    }
+  }
+
+  record('CATALOG-DECLARATIVE', () => {
+    assert(catalog.task_count === 34 && catalog.tasks.length === 34, 'Число шаблонов');
+    for (const row of catalog.tasks) {
+      same(Object.keys(row).sort(), ['category', 'family', 'goal', 'id', 'name', 'parameters', 'related_rules', 'structure'],
+        'Посторонние поля в ' + row.id);
+      assert(Object.keys(row.goal).every(key => ['structure', 'slots', 'requirements'].includes(key)), 'Поля цели');
+      assert(Object.keys(row.goal.slots['?']).every(key => ['type', 'exclude'].includes(key)), 'Поля позиции');
+      assert(Object.values(row.parameters).every(spec =>
+        Object.keys(spec).every(key => ['integer', 'values', 'weights'].includes(key))), 'Поля параметра');
+      read(row.structure.replace(/\s+/gu, ''));
+    }
+    const row = tasks.select(catalog, {category: 'expressions', family: 'rational'}, () => .999);
+    assert(row.id === 'EX003', 'Отбор по категории и семейству');
+    assert(tasks.select(catalog, {id: 'EQ010'}).category === 'equations', 'Отбор по ID');
+    assert(tasks.select(catalog, {category: 'expressions'}, () => .999).id === 'EX022', 'Отбор по категории');
+  });
+
+  record('SUBSTITUTION-ONCE', () => {
+    const samples = [-2, 's', 'y', 'z', 'x+y'];
+    const synthetic = {
+      id: 'TEST', structure: 'log(2; x) + sin(s) + a*x^a + t^2',
+      parameters: Object.fromEntries(['a', 'x', 's', 'log', 't'].map((name, index) => [name, {values: [samples[index]]}])),
+      goal: {structure: 'log(2; ?) + sin(s) + x', slots: {'?': {type: 'expression', exclude: ['x', 's']}}}
+    };
+    let draws = 0;
+    const instance = tasks.generate(synthetic, () => { draws++; return 0; });
+    same(draws, 5, 'Число выборок');
+    same(instance.structure, 'log(2; s) + sin(y) + (-2)*s^(-2) + (x+y)^2', 'Одновременная замена операндов');
+    same(instance.goal.structure, 'log(2; ?) + sin(y) + s', 'Связанная цель');
+    same(instance.goal.exclude, ['s', 'y'], 'Связанный exclude');
+    read(instance.structure.replace(/\s+/gu, ''));
+    assert(tasks.matches(instance.goal, read('log(2;1+z)+sin(y)+s')), 'Допустимая свободная позиция');
+    assert(tasks.matches(instance.goal, read('log(2;sin(x)+1)+sin(y)+s')), 'Проверка целых идентификаторов');
+    assert(!tasks.matches(instance.goal, read('log(2;s+1)+sin(y)+s')), 'Пропущено исключение связанного символа');
+    assert(!tasks.matches(instance.goal, read('log(2;y+1)+sin(y)+s')), 'Пропущено второе исключение');
+    same(synthetic.structure, 'log(2; x) + sin(s) + a*x^a + t^2', 'Изменена справочная формула');
+  });
+
+  record('RANDOM-BOUNDARIES', () => {
+    const row = tasks.select(catalog, {id: 'EQ001'});
+    const min = tasks.generate(row, () => 0).substitutions;
+    const max = tasks.generate(row, () => 1 - Number.EPSILON).substitutions;
+    same(min, {a: 2, b: 1, c: 1, x: 'x'}, 'Нижние границы');
+    same(max, {a: 9, b: 20, c: 60, x: 'z'}, 'Верхние границы');
+    same([.699, .7, .899, .9].map(p => tasks.generate(row, numberSequence(0, 0, 0, p)).substitutions.x),
+      ['x', 'y', 'y', 'z'], 'Границы относительных весов');
+    const powers = tasks.select(catalog, {id: 'EQ006'});
+    same([0, .12, .999].map(p => tasks.generate(powers, numberSequence(p, 0)).substitutions.a), [1, 4, 81],
+      'Равномерный конечный список');
+  });
+
+  record('ADMISSION-AND-RETRY', () => {
+    const freeFields = Matchin.fields.length;
+    withTemplate({}, () => {
+      let draws = 0;
+      const field = tasks.start({id: 'TEST'}, () => { draws++; return 0; });
+      assert(!field && draws === 8 && status().includes('уже удовлетворяет'), 'Предел повтора для готовой цели');
+      assert(Matchin.fields.length === freeFields, 'Осталась каретка неудачного экземпляра');
+    });
+    withTemplate({structure: 'x/a', parameters: {a: {values: [0, 2]}}}, () => {
+      const field = start('TEST', numberSequence(0, .99));
+      same(field.transformationHistory.entries.map(row => row.snapshot.text), ['x/2'], 'Неудачная выборка в истории');
+      assert(field.task.substitutions.a === 2, 'Первая недопустимая выборка сохранилась');
+    });
+    tasks.exit();
+    withTemplate({structure: 'x+?'}, () => {
+      assert(!tasks.start({id: 'TEST'}, () => 0) && status().startsWith('TEST'), 'Диагностика блочного импорта');
+      assert(Matchin.fields.length === freeFields, 'Осталась каретка отклонённого импорта');
+    });
+  });
+
+  record('EQ001-HISTORY-AND-EXACT-NUMBER', () => {
+    const field = start('EQ001', numberSequence(.14, 0, .02, .75));
+    const session = field.transformationHistory;
+    same(field.task.goal.structure, 'y = ?', 'Буква цели');
+    same(session.entries[0].snapshot.text, '3*y+1=2', 'Нулевая строка');
+    assert(Object.isFrozen(session.entries[0].snapshot.expressionTree), 'Изменяемый снимок нулевой строки');
+    field.act({type: 'UNDO'});
+    same(field.editor.view().text, '3*y+1=2', 'Отмена импорта');
+    assert(!write(field, 'y=1').accepted && !field.taskCompleted, 'Принят неверный ответ');
+    assert(!write(field, 'y=1/').accepted && session.entries.length === 1, 'Записан черновик');
+    assert(!write(field, 'y=?').accepted && field.editor.view().rejection, 'Wildcard вошёл в обычный ввод');
+    accept(field, '3*y=1');
+    accept(field, 'y=(2-1)/3');
+    accept(field, 'y=2/6');
+    assert(!tasks.matches(field.task.goal, read('x=1/3')), 'Подменена связанная буква');
+    assert(!tasks.matches(field.task.goal, read('1/3=y')), 'Подменены стороны цели');
+    assert(tasks.matches(field.task.goal, read('y=1/3')), 'Отклонена несократимая дробь');
+    accept(field, 'y=0,(3)', true);
+    same(session.entries[0].snapshot.text, '3*y+1=2', 'Изменена нулевая строка');
+    const count = session.entries.length;
+    write(field, 'y=2');
+    assert(session.entries.length === count && field.editor.view().text === 'y=0,(3)', 'Финальная строка изменилась');
+  });
+
+  record('EQ006-BOTH-BRANCHES', () => {
+    const field = start('EQ006', numberSequence(.15, .75));
+    for (const text of ['y=2', 'y=2∨y=2']) {
+      const proof = write(field, text);
+      assert(!proof.accepted && proof.statementProof.classification === 'backward-only' &&
+        !field.confirmTransformation() && !field.taskCompleted, 'Засчитано одностороннее следствие ' + text);
+    }
+    assert(tasks.matches(field.task.goal, read('y=2∨y=-2')), 'Порядок ветвей');
+    accept(field, 'y=-2∨y=2', true);
+  });
+
+  for (const [id, solution] of [['EX007', '81+z*90+(z^2)*25'], ['EX008', '81+((z^2)*25-z*90)']]) {
+    record(id + '-EXPANDED', () => {
+      const field = start(id, () => .999);
+      assert(!tasks.matches(field.task.goal, field.editor.view().expressionTree), 'Квадрат засчитан как развёрнутый');
+      accept(field, solution, true);
+    });
+  }
+
+  record('EX003-REDUCED', () => {
+    const field = start('EX003');
+    accept(field, '2/4');
+    assert(!tasks.matches(field.task.goal, read('(-1)/(-2)')), 'Нарушена положительность знаменателя');
+    accept(field, '1/2', true);
+  });
+
+  record('EX019-BOUND-BASE', () => {
+    const field = start('EX019', numberSequence(.99, .56, .3));
+    const {goal} = field.task;
+    assert(tasks.matches(goal, read('log(9;24)')), 'Отклонена форма с исходным основанием');
+    for (const text of ['log(3;24)', 'log(4+5;24)', 'log(9;6*4)']) {
+      assert(!tasks.matches(goal, read(text)), 'Допущена другая структура ' + text);
+    }
+    const proof = write(field, 'log(9;24)');
+    assert(!!field.taskCompleted === proof.fullyVerified, 'Цель подменила решение штатной истории');
+    return {goal_verdict: field.taskCompleted ? 'completed' : 'unconfirmed'};
+  });
+
+  record('EX022-BASE-TEN', () => {
+    const field = start('EX022', numberSequence(.15, .42));
+    accept(field, 'log(5;5)/log(5;3)');
+    assert(!tasks.matches(field.task.goal, read('log(10;5)/log(5;3)')), 'Проверено только одно основание');
+    accept(field, 'log(10;5)/log(10;3)', true);
+  });
+
+  record('MANUAL-UNCONFIRMED', () => {
+    const field = start('EX022', numberSequence(.15, .42));
+    const runtime = equivalence.mathRuntime;
+    const original = runtime.compare;
+    // Simulate an unfinished tree proof. The actual history confirmation,
+    // dimensional/domain checks and numerical comparisons still execute.
+    runtime.compare = () => ({id: 'trees', implemented: true, ok: false, status: 'unknown', reason: 'Тестовый предел доказательства'});
+    try {
+      const proof = write(field, 'log(10;5)/log(10;3)');
+      assert(!proof.accepted && equivalence.canConfirmTrees(proof) && !field.historyConfirm.hidden, 'Ручное подтверждение недоступно');
+      field.historyConfirm.click();
+      const manual = field.transformationHistory.entries.at(-1).proof;
+      assert(manual.accepted && manual.method === 'user-confirmed' && !manual.fullyVerified &&
+        !field.taskCompleted && status().includes('требует подтверждения'), 'Доверие засчитано как доказательство');
+    } finally {
+      runtime.compare = original;
+    }
+    accept(field, 'log(10;(5))/log(10;3)');
+    assert(status().includes('требует подтверждения'), 'Следующий шаг скрыл неподтверждённую запись');
+  });
+
+  record('DIMENSION-AND-DOMAIN-BLOCKS', () => {
+    let field = start('EX005');
+    const dimensions = write(field, '2*x+2м');
+    assert(dimensions.factors.some(factor => factor.id === 'dimensionalClasses' && factor.status === 'different') &&
+      !dimensions.accepted && !field.confirmTransformation() && !field.taskCompleted, 'Размерностное несоответствие принято');
+    tasks.exit();
+    field = start('EX009');
+    field.autoODZControl.checked = false;
+    field.autoODZControl.dispatchEvent(new Event('change'));
+    const domain = write(field, 'x^5/x');
+    assert(domain.factors.some(factor => factor.id === 'solutionRanges' && !factor.ok) &&
+      !domain.accepted && !field.confirmTransformation(), 'Сужение ОДЗ принято без АвтоОДЗ');
+    assert(field.transformationHistory.entries.length === 1, 'Отклонённые шаги попали в историю');
+    accept(field, 'x^4', true);
+  });
+
+  record('CONDITIONAL-CHAIN', () => {
+    const field = start('EX009');
+    const first = write(field, 'x^5/x');
+    assert(first.accepted && first.conditional && first.domainHistory.narrowedThisStep, 'Пропущено условие АвтоОДЗ');
+    assert(write(field, 'x^4').accepted && !field.taskCompleted && status().includes('требует подтверждения'),
+      'Условная цепочка объявлена доказанной');
+  });
+
+  record('PRESERVE-SOURCE-DOMAIN', () => {
+    const field = start('EX010');
+    const session = field.transformationHistory;
+    const initial = JSON.stringify(session.initialDomain);
+    const proof = accept(field, 'x^4', true);
+    assert(proof.preservedSemanticDomain.conditions.some(condition => condition.relation === '≠'), 'Утрачена исходная ОДЗ');
+    same(JSON.stringify(session.initialDomain), initial, 'Исходная ОДЗ изменена после сокращения');
+    const next = start('EX010', () => .999);
+    same(next.transformationHistory.entries.map(entry => entry.snapshot.text), ['z^10/z^4'], 'История следующего экземпляра');
+    assert(next.transformationHistory.initialDomain !== session.initialDomain && !next.taskCompleted, 'Унаследована исходная область');
+  });
+
+  record('BOTH-SIDE-OPERATION', () => {
+    const field = start('EQ001');
+    const first = field.transformationHistory.entries[0];
+    assert(field.toggleOperation(), 'Не открылась штатная операция');
+    field.operationSurface.act({type: 'INSERT', position: 0, text: '-1', origin: 'PASTE'});
+    assert(field.applyBothSides(), 'Не применена штатная операция');
+    assert(first.operations.length === 1 && first.operations[0].proof.fullyVerified && !field.taskCompleted,
+      'Штатная операция не попала в историю');
+    same(first.snapshot.text, '2*x+1=1', 'Операция переписала нулевую строку');
+    accept(field, 'x=0', true);
+  });
+
+  function rational(n, d) {
+    let a = Math.abs(n), b = d;
+    while (b) [a, b] = [b, a % b];
+    return d === a ? String(n / a) : n / a + '/' + d / a;
+  }
+
+  // Mathematical references live in the acceptance suite.
+  function solution(id, {a, b, c, d, x, y, m, n}) {
+    switch (id) {
+      case 'EQ001': return [x + '=' + rational(c - b, a)];
+      case 'EQ002': return [x + '=' + rational(d - b, a - c)];
+      case 'EQ003': return [x + '=' + rational(c - a*b, a)];
+      case 'EQ004': return [x + '=' + a*(c - b)];
+      case 'EQ005': return [x + '=' + rational(a, b)];
+      case 'EQ006': return [x + '=' + Math.sqrt(a) + '∨' + x + '=' + (-Math.sqrt(a))];
+      case 'EQ007': return [
+        x + '=' + (Math.sqrt(b) - a) + '∨' + x + '=' + (-Math.sqrt(b) - a),
+        x + '+' + a + '=' + Math.sqrt(b) + '∨' + x + '+' + a + '=' + (-Math.sqrt(b))
+      ];
+      case 'EQ008': return [x + '=' + a + '∨' + x + '=' + (-a)];
+      case 'EQ009': return [x + '=' + (a + b) + '∨' + x + '=' + (a - b), x + '-' + a + '=' + b + '∨' + x + '-' + a + '=' + (-b)];
+      case 'EQ010': return [x + '=' + a**b];
+      case 'EQ011': return [x + '=' + (c - b)];
+      case 'EQ012': return [x + '=' + (b*b - a), 'sqrt(' + x + '+' + a + ')^2=' + b + '^2', x + '+' + a + '=' + b*b];
+      case 'EX001': return [String(a*(b + c) - d)];
+      case 'EX002': return [rational(a*d + c*b, b*d)];
+      case 'EX003': return [b + '/' + c];
+      case 'EX004': return [(a + b) + '*' + x];
+      case 'EX005': return [a + '*' + x + '+' + a*b];
+      case 'EX006': return [a + '*(' + x + '+' + y + ')'];
+      case 'EX007': return [a*a + '*' + x + '^2+' + 2*a*b + '*' + x + '+' + b*b];
+      case 'EX008': return [a*a + '*' + x + '^2-' + 2*a*b + '*' + x + '+' + b*b];
+      case 'EX009': return [x + '^' + (m + n)];
+      case 'EX010': return [x + '^' + (m - n)];
+      case 'EX011': return [x + '^' + m*n];
+      case 'EX012': return ['1/' + x + '^' + n];
+      case 'EX013': return [String(Math.sqrt(a))];
+      case 'EX014': return ['|' + a + '*' + x + '+' + b + '|'];
+      case 'EX015': return [a + '*' + x + '+' + b];
+      case 'EX016': return [String(b - a)];
+      case 'EX017': return ['1'];
+      case 'EX018': return [String(b)];
+      case 'EX019': return ['log(' + a + ';' + b*c + ')', 'log(' + a + ';' + b + '*' + c + ')'];
+      case 'EX020': return ['log(' + a + ';' + rational(b, c) + ')', 'log(' + a + ';' + b + '/' + c + ')'];
+      case 'EX021': return ['log(' + a + ';' + b**n + ')', 'log(' + a + ';' + b + '^' + n + ')'];
+      case 'EX022': return ['log(10;' + b + ')/log(10;' + a + ')'];
+      default: throw Error('Эталон отсутствует для ' + id);
+    }
+  }
+
+  const sources = [() => () => 0, () => () => .75, () => () => .999,
+    () => seeded(42), () => seeded(314159)];
+  const limited = new Set(['EX019', 'EX020', 'EX021']);
+  const verdict = proof => proof.statementProof?.classification ||
+    (proof.fullyVerified ? proof.method : proof.factors.filter(factor => !factor.ok).map(factor => factor.id + '=' + factor.status).join(', '));
+  for (const row of catalog.tasks) {
+    record(row.id, () => ({
+      instances: sources.map((makeRandom, index) => {
+        const instance = tasks.generate(row, makeRandom());
+        const field = start(row.id, makeRandom());
+        try {
+          const first = field.transformationHistory.entries[0];
+          same(first.snapshot.text, instance.structure.replace(/\s+/gu, ''), 'Воспроизводимость импорта');
+          same(field.task.goal.structure, instance.goal.structure, 'Воспроизводимость цели');
+          same(field.task.substitutions, instance.substitutions, 'Воспроизводимость подстановок');
+          assert(first.proof.fullyVerified && field.transformationHistory.entries.length === 1, 'Начальное состояние истории');
+          assert(!tasks.matches(field.task.goal, first.snapshot.expressionTree), 'Цель выполнена на старте');
+          const [target, ...intermediate] = solution(row.id, instance.substitutions);
+          assert(tasks.matches(field.task.goal, read(target)), 'Эталон не удовлетворяет структуре цели: ' + target);
+          let proof = write(field, target);
+          const direct = verdict(proof);
+          if (!field.taskCompleted && intermediate.length) {
+            for (const text of intermediate) write(field, text);
+            proof = write(field, target);
+          }
+          assert(field.taskCompleted || limited.has(row.id), row.id + ' не завершён: ' + first.snapshot.text + ' → ' + target + ' (' + verdict(proof) + ')');
+          assert(!!field.taskCompleted === !!proof.fullyVerified, 'Статус расходится с принятой цепочкой');
+          return {
+            sample: index, source: first.snapshot.text, goal: instance.goal.structure, tested_result: target,
+            direct, final: verdict(proof), goal_verdict: field.taskCompleted ? 'completed' : 'unconfirmed'
+          };
+        } finally {
+          tasks.exit();
+        }
+      })
+    }));
+  }
+  return {cases, templates: catalog.task_count, samples_per_template: sources.length};
+})()

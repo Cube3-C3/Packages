@@ -32,8 +32,14 @@
   const equivalence = createMatchinEquivalence({
     registry, defaultCatalogue, dimensions, domain, algebra, physicalChecks, statementProof, mathRuntime
   });
+  const tasks = createMatchinTasks({
+    Editor: core.fields.FieldsEditor, functions: core.fields.dotchinRegistry.functions,
+    variableSymbol: physics.structural.variableSymbol, catalogue,
+    readNumber: node => syntax.numeric(syntax.toAST(node)),
+    scalarRealSafe: (node, context) => matcher.scalarRealSafe(syntax.toAST(node), context)
+  });
 
   // Compatibility with the standalone builds and the reproducibility contour.
   globalThis.__MatchinMathRuntime=mathRuntime;
-  startMatchinInterface(core, dimensions, equivalence);
+  startMatchinInterface(core, dimensions, equivalence, tasks);
 })();

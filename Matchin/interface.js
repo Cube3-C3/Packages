@@ -1,6 +1,6 @@
 'use strict';
 
-const startMatchinInterface = (core, physicsHistory, equivalence) => {
+const startMatchinInterface = (core, physicsHistory, equivalence, tasks) => {
 const {legacy,nodes,dotchin,fields:fieldsEditor,registry:measurementRegistry,coreRegistry,physics,units,expansion,implicitAdapters,measurements}=core;
 const {Editor}=legacy;
 const {isNode,isToken}=nodes;
@@ -79,6 +79,10 @@ const systemAutopilot=(()=>{
 // snapshots stay available for duplicate checks and undo/redo reconciliation.
 const transformationRecords=(()=>{
   const snapshot=view=>structuredClone({text:view.text,tree:view.tree,expressionTree:view.expressionTree,map:view.map,entries:view.entries,ranges:view.ranges,states:view.states,complete:true,drafts:[]});
+  const freeze=value=>{
+    if(value&&typeof value==='object'){Object.values(value).forEach(freeze);Object.freeze(value);}
+    return value;
+  };
   const entry=(view,proof)=>({key:equivalence.recordKey(view.expressionTree),snapshot:snapshot(view),proof:structuredClone(proof),operations:[],operationCount:0});
   const active=record=>(record.operations||[]).slice(0,record.operationCount??record.operations?.length??0);
   const lastKey=record=>active(record).at(-1)?.key||record.key;
@@ -107,7 +111,7 @@ const transformationRecords=(()=>{
     changed(session);return true;
   };
   const latest=session=>session?.entries?.length?(active(session.entries.at(-1)).at(-1)||session.entries.at(-1)):null;
-  return {entry,active,latest,reconcile,appendOperation,appendManual};
+  return {entry,active,latest,reconcile,appendOperation,appendManual,freeze};
 })();
 
 const workspace=document.querySelector('#workspace'),hint=document.querySelector('#workspace-hint');
@@ -331,7 +335,7 @@ const deletion=(()=>{
 })();
 
 function presentMatchin(field,v){
-  const maps=new Map(v.map.map(t=>[t.id,t])),units=[];
+  const maps=new Map(v.map.map(t=>[t.id,t])),hitUnits=[];
   const root=v.complete?v.tree:field.editor.candidateBuilder.top.root;
   const represented=new Set([...characters(root)].map(t=>t.id)),extras=new Map();
   const ranges=new Map(),depths=new Map();
@@ -347,7 +351,7 @@ function presentMatchin(field,v){
     const ms=mapped(parts);if(!ms.length)return dom;
     const key=kind+':'+ms.map(m=>m.id).join(',');
     dom.setAttribute('data-unit',key);if(ms.some(m=>m.draft))dom.classList.add('is-draft');
-    units.push({key,dom,kind,start:ms[0].start,end:ms.at(-1).end,...details});return dom;
+    hitUnits.push({key,dom,kind,start:ms[0].start,end:ms.at(-1).end,...details});return dom;
   };
   const glyph=(parts,tag='mo',text=null)=>{
     const visible=parts.filter(t=>maps.has(t.id));if(!visible.length)return null;
@@ -365,7 +369,7 @@ function presentMatchin(field,v){
   const hole=(p,owner,position)=>{
     const anchor=v.map.find(m=>p.id?.split(':').includes(m.id));position=anchor?.end??position??v.caret;
     const n=math('mtext');n.textContent='□';n.classList.add('math-hole');
-    const key='hole:'+p.id;n.setAttribute('data-unit',key);units.push({key,dom:n,kind:'hole',start:position,end:position,owner});return n;
+    const key='hole:'+p.id;n.setAttribute('data-unit',key);hitUnits.push({key,dom:n,kind:'hole',start:position,end:position,owner});return n;
   };
   const row=(parts,owner)=>math('mrow',...parts.map((p,i)=>{
     if(isNode(p))return node(p);
@@ -452,7 +456,7 @@ function presentMatchin(field,v){
   const result=math('math');result.setAttribute('display','inline');result.setAttribute('displaystyle','true');result.setAttribute('aria-hidden','true');
   if(!v.text&&!field.showEmptyTree){const placeholder=math('mtext');placeholder.textContent='Введите выражение';placeholder.classList.add('placeholder');result.append(placeholder);}
   else result.append(node(root));
-  return {dom:result,units};
+  return {dom:result,units:hitUnits};
 }
 function presentDotchin(field,v){
   const states=new Map(v.states.symbols.map(s=>[s.id,s.state]));
@@ -740,6 +744,7 @@ const inputContext=(()=>{
     autoLabel.append(autoCheck,autoText);
     const legacy=el('button','context-legacy-field','Новое поле с вводом Matchin v48.4');
     legacy.type='button';
+    legacy.hidden=!!field.task;
     legacy.addEventListener('click',()=>{hide();createField(field.x+28,field.y+70,false,{legacy:true}).focus();});
     panel.append(caption,list,autoLabel,legacy);field.restrictionsPanel.append(panel);
     field.autoODZControl=autoCheck;
@@ -1122,7 +1127,7 @@ function installTransformationHistory(field){
         else lines.push({top:r.top,bottom:r.bottom});
       }
       const last=lines.slice(-3),height=last.length?last.at(-1).bottom-last[0].top:0;
-      const available=Math.max(40,workspaceHeight()-root.offsetHeight-toggleHeight-16);
+      const available=Math.max(40,workspaceHeight()-root.offsetHeight-toggleHeight-16-(field.task?taskControls.bottom:0));
       const frame=Math.max(0,panel.offsetHeight-panel.clientHeight);
       panel.style.maxHeight=Math.min(height+28+frame,available)+'px';
       if(returnToLatest){panel.scrollTop=panel.scrollHeight;panel.scrollLeft=0;returnToLatest=false;}
@@ -1146,8 +1151,8 @@ function installTransformationHistory(field){
     const deleting=!!session?.pendingDeletion;
     const opening=panel.hidden&&show&&!!session&&!session.collapsed&&!deleting;
     const view=editor.view(),structure=view.complete?view.tree:(editor.candidateBuilder||editor.builder).top.root;
-    button.hidden=!show||deleting||!!session&&!historyHasRelation(structure,true);toggle.hidden=!show||!session||deleting;
-    confirm.hidden=!show||!confirmable(session,view);
+    button.hidden=!show||deleting||field.taskCompleted||!!session&&!historyHasRelation(structure,true);toggle.hidden=!show||!session||deleting;
+    confirm.hidden=!show||field.taskCompleted||!confirmable(session,view);
     panel.hidden=!show||!session||!!session.collapsed||deleting;
     root.classList.toggle('history-recording',!!session);root.classList.toggle('history-open',!panel.hidden);if(panel.hidden)root.removeAttribute('data-history-under');
     if(session){const expanded=!session.collapsed;toggle.setAttribute('aria-expanded',String(expanded));toggle.setAttribute('aria-label',expanded?'Свернуть историю':'Раскрыть историю');toggle.title=expanded?'Свернуть историю':'Раскрыть историю';}
@@ -1174,7 +1179,7 @@ function installTransformationHistory(field){
         if(index&&!relation&&!historyHasRelation(session.entries[index-1].snapshot.tree)){
           const equals=el('span','history-equals','=');equals.setAttribute('aria-label','равно');row.append(equals);
         }
-        row.setAttribute('aria-label','Запись '+(index+1));formula.title=entry.snapshot.text;const rendered=presentation(field,entry.snapshot);rendered.dom.removeAttribute('aria-hidden');rendered.dom.setAttribute('aria-label',entry.snapshot.text);formula.append(rendered.dom);row.append(formula);
+        row.setAttribute('aria-label',field.task&&index===0?'Исходная запись':'Запись '+(index+1));formula.title=entry.snapshot.text;const rendered=presentation(field,entry.snapshot);rendered.dom.removeAttribute('aria-hidden');rendered.dom.setAttribute('aria-label',entry.snapshot.text);formula.append(rendered.dom);row.append(formula);
         if(entry.proof?.userConfirmation){
           row.dataset.userConfirmed='true';
           row.title='Эта запись подтверждена пользователем; сохранён новый образец дерева';
@@ -1206,32 +1211,36 @@ function installTransformationHistory(field){
     if(session.collapsed&&panel.contains(document.activeElement))field.input.focus({preventScroll:true});
   };
   field.processTransformation=(event={})=>{
-    const session=field.transformationHistory;if(!session||session.pendingDeletion)return;const v=editor.view();
+    const session=field.transformationHistory;if(!session||session.pendingDeletion||field.taskCompleted)return;const v=editor.view();
     const previousRollback=!!session.lastRollback;
+    const tentative=!!field.task&&(!tasks.complete(v)||field.composing);
     if(['UNDO','REDO'].includes(event.type))transformationRecords.reconcile(session,v.expressionTree);
     if(['UNDO','REDO','CANCEL_PENDING'].includes(event.type))session.suppressRecording=true;
     else if(['INSERT','REPLACE','DELETE','AUTO','CHOOSE','SPATIAL','SYSTEM_OPERATION'].includes(event.type)&&!v.rejection)session.suppressRecording=false;
-    if(event.type!=='CHECK_HISTORY'&&session.lastTree===v.expressionTree&&session.lastText===v.text&&session.lastComplete===v.complete&&!v.rejection)return;
-    session.lastTree=v.expressionTree;session.lastText=v.text;session.lastComplete=v.complete;session.lastRollback=!!v.rollback;
-    if(!v.complete||!v.text||v.rejection){session.lastResult=pending(v.rejection?'Правка отклонена редактором':!v.text?'Введите следующее преобразование':'Ожидание завершения выражения');draw();return;}
+    if(event.type!=='CHECK_HISTORY'&&session.lastTree===v.expressionTree&&session.lastText===v.text&&session.lastComplete===v.complete&&!v.rejection&&!tentative)return;
+    session.lastTree=tentative?null:v.expressionTree;session.lastText=v.text;session.lastComplete=v.complete;session.lastRollback=!!v.rollback;
+    if(!v.complete||!v.text||v.rejection||tentative){session.lastResult=pending(v.rejection?'Правка отклонена редактором':!v.text?'Введите следующее преобразование':'Ожидание завершения выражения');draw();return;}
     const result=evaluateCurrent(session,v);
     const duplicate=event.type!=='SYSTEM_OPERATION'&&equivalence.hasRecord(session.entries,v.expressionTree);
     result.duplicate=duplicate;
     session.lastResult=result;
     const canRecord=!session.suppressRecording&&!['UNDO','REDO','CANCEL_PENDING'].includes(event.type)&&!(event.type==='FOCUS'&&previousRollback);
     if(result.accepted&&canRecord){
+      let appended;
       if(event.type==='SYSTEM_OPERATION'){
-        if(!transformationRecords.appendOperation(session,event.beforeTree,v,event.operationView,event.operation,result)){
+        appended=transformationRecords.appendOperation(session,event.beforeTree,v,event.operationView,event.operation,result);
+        if(!appended){
           result.recording={appended:false,reason:'Операция не связана с последней записью истории'};
         }
-      }else transformationRecords.appendManual(session,v,result);
+      }else appended=transformationRecords.appendManual(session,v,result);
+      if(appended&&field.task)taskControls.record(field,session);
       field.refreshPhysicsUI?.(v);
     }
     draw();
   };
   field.confirmTransformation=()=>{
     const session=field.transformationHistory,v=editor.view();
-    if(!session||session.pendingDeletion||field.removed||field.softDeleted||field.composing||field.operationComposing||!v.complete||!v.text||v.rejection||v.rollback||v.pending||v.drafts.length)return false;
+    if(!session||session.pendingDeletion||field.taskCompleted||field.removed||field.softDeleted||field.composing||field.operationComposing||!v.complete||!v.text||v.rejection||v.rollback||v.pending||v.drafts.length)return false;
     // Recheck the live construction at the click, including semantic choices;
     // the visibility or a previously successful domain check is not authority.
     session.lastResult=evaluateCurrent(session,v);
@@ -1240,6 +1249,7 @@ function installTransformationHistory(field){
     const result=evaluateCurrent(session,v,true);
     if(result.method!=='user-confirmed'||!transformationRecords.appendManual(session,v,result)){session.lastResult=result;draw();return false;}
     result.duplicate=false;session.lastResult=result;session.suppressRecording=false;
+    if(field.task)taskControls.record(field,session);
     field.refreshPhysicsUI?.(v);field.setHistoryVisible(true);field.focus();draw();field.paint();return true;
   };
   field.startTransformationHistory=()=>{
@@ -1249,7 +1259,9 @@ function installTransformationHistory(field){
     physicsHistory.resolve(v.expressionTree,{session:field.physicsSession,registry:editor.registry,complete:true});
     const target=equivalence.chooseTarget(v.expressionTree),initialDomain=structuredClone(equivalence.deriveRestrictions(v.expressionTree,editor.registry)),initialPhysics=physicsHistory.capture(v.expressionTree,{session:field.physicsSession,registry:editor.registry}),semantic=physicsHistory.project(v.expressionTree,initialPhysics.rows),initialSemanticDomain=structuredClone(equivalence.physicalRestrictions(semantic.tree,editor.registry,{quantityRows:initialPhysics.rows})),result=equivalence.evaluate(v.expressionTree,v.expressionTree,target,{registry:editor.registry,initialDomain,physicsSession:field.physicsSession,initialPhysics,initialSemanticDomain,autoODZ:field.autoODZ!==false});
     if(!result.accepted){status.textContent=result.factors.find(f=>!f.ok)?.reason||'Запись не подтверждена';return false;}
-    field.transformationHistory={target,initialDomain,initialPhysics,initialSemanticDomain,collapsed:false,entries:[transformationRecords.entry(v,result)],treeReferenceIndex:0,recordRevision:0,lastResult:result,lastTree:v.expressionTree,lastText:v.text,lastComplete:true,lastRollback:false,suppressRecording:false};
+    const first=transformationRecords.entry(v,result);
+    if(field.task)Object.defineProperty(first,'snapshot',{value:transformationRecords.freeze(first.snapshot),writable:false,configurable:false});
+    field.transformationHistory={target,initialDomain,initialPhysics,initialSemanticDomain,collapsed:false,entries:[first],treeReferenceIndex:0,recordRevision:0,lastResult:result,lastTree:v.expressionTree,lastText:v.text,lastComplete:true,lastRollback:false,suppressRecording:false};
     field.refreshPhysicsUI?.(v);field.setHistoryVisible(true);draw();return true;
   };
   button.addEventListener('pointerdown',e=>e.preventDefault());button.addEventListener('click',()=>{if(field.transformationHistory&&!field.transformationHistory.pendingDeletion){field.toggleOperation();return;}field.focus();field.startTransformationHistory();field.paint();});
@@ -1272,11 +1284,11 @@ function installBothSidesOperation(field,button){
   };
   field.refreshOperationUI=()=>{
     const session=field.transformationHistory;
-    if(!session||session.pendingDeletion||!field.historyVisible||!systemAutopilot.parts(field.editor))field.closeOperation();
+    if(!session||session.pendingDeletion||field.taskCompleted||!field.historyVisible||!systemAutopilot.parts(field.editor))field.closeOperation();
     if(session)button.setAttribute('aria-expanded',String(!panel.hidden));else button.removeAttribute('aria-expanded');
   };
   field.applyBothSides=()=>{
-    if(panel.hidden||field.operationComposing||field.removed||field.softDeleted||!field.transformationHistory||field.transformationHistory.pendingDeletion)return false;
+    if(panel.hidden||field.taskCompleted||field.operationComposing||field.removed||field.softDeleted||!field.transformationHistory||field.transformationHistory.pendingDeletion)return false;
     if(!surface.editor.view().text&&!surface.editor.view().rejection){field.closeOperation();field.focus();return true;}
     const parsed=systemAutopilot.read(surface.editor);if(!parsed.ok){panel.classList.add('operation-error');surface.input.setAttribute('aria-invalid','true');surface.focus();return false;}
     const beforeTree=field.editor.view().expressionTree,operationView=surface.editor.view();
@@ -1286,7 +1298,7 @@ function installBothSidesOperation(field,button){
     field.render();field.processTransformation({type:'SYSTEM_OPERATION',origin:'SYSTEM',beforeTree,operationView,operation:result.operation});field.closeOperation(true);field.focus();return true;
   };
   field.toggleOperation=()=>{
-    if(field.operationComposing||field.removed||field.softDeleted||!field.transformationHistory||field.transformationHistory.pendingDeletion||!systemAutopilot.parts(field.editor))return false;
+    if(field.taskCompleted||field.operationComposing||field.removed||field.softDeleted||!field.transformationHistory||field.transformationHistory.pendingDeletion||!systemAutopilot.parts(field.editor))return false;
     if(!panel.hidden)return field.applyBothSides();
     field.focus();panel.hidden=false;field.root.classList.add('operation-open');button.setAttribute('aria-expanded','true');button.setAttribute('aria-label','Применить к обеим частям уравнения');button.title='Применить к обеим частям уравнения';field.move(field.x,field.y);surface.focus();return true;
   };
@@ -1299,10 +1311,10 @@ function installBothSidesOperation(field,button){
 
 function installComponentRestrictions(field){
   const panel=el('section','component-panel'),title=el('button','component-title');
-  panel.dataset.field=String(field.id);title.type='button';panel.append(title);
+  panel.dataset.field=String(field.id);if(field.task)panel.dataset.task=field.task.id;title.type='button';panel.append(title);
   // Номер — порядковый среди кареток, существующих сейчас на поле, а не счётчик создания.
   field.restrictionKind=field.restrictionKind||'Выражение ';
-  field.relabel=()=>{const at=fields.indexOf(field);if(at<0||field.removed)return;const label=field.restrictionKind+(at+1);if(title.textContent!==label)title.textContent=label;title.setAttribute('aria-label','Раздел предмета: '+label);panel.setAttribute('aria-label',label);};
+  field.relabel=()=>{const at=field.task?0:fields.indexOf(field);if(at<0||field.removed)return;const label=field.restrictionKind+(at+1);if(title.textContent!==label)title.textContent=label;title.setAttribute('aria-label','Раздел предмета: '+label);panel.setAttribute('aria-label',label);};
   field.relabel();if(field.physicsPanel)panel.append(field.physicsPanel);restrictionSections.append(panel);field.restrictionsPanel=panel;field.restrictionTitle=title;
   inputContext.install(field,title);
   field.refreshComponentRestrictions=v=>{
@@ -1324,7 +1336,7 @@ function installComponentRestrictions(field){
 function createField(x,y,permanent=false,options={}){
   const owner=options.owner||null;
   const id=owner?'operation-'+owner.id:++serial,InputEditor=owner||options.legacy?Editor:FieldsEditor,editor=new InputEditor({registry:options.registry}),root=el('section','field'),grip=el('button','grip'),viewport=el('div','math-viewport'),content=el('div','math-content'),formula=el('div','formula'),selection=el('div','selection-layer'),caret=el('div','math-caret'),composition=el('span','composition-preview'),input=el('textarea','input-proxy'),choices=el('div','choices'),state=el('span','state'),description=el('span','sr-only');
-  root.dataset.field=String(id);root.setAttribute('aria-label','Математическое поле '+id);grip.type='button';grip.tabIndex=-1;grip.setAttribute('aria-label','Переместить поле');grip.title='Переместить поле';grip.innerHTML='<svg viewBox="0 0 12 20" aria-hidden="true"><g fill="currentColor"><circle cx="3" cy="4" r="1.2"/><circle cx="9" cy="4" r="1.2"/><circle cx="3" cy="10" r="1.2"/><circle cx="9" cy="10" r="1.2"/><circle cx="3" cy="16" r="1.2"/><circle cx="9" cy="16" r="1.2"/></g></svg>';
+  root.dataset.field=String(id);if(options.task)root.dataset.task=options.task.id;root.setAttribute('aria-label',options.task?'Каретка задания':'Математическое поле '+id);grip.type='button';grip.tabIndex=-1;grip.setAttribute('aria-label','Переместить поле');grip.title='Переместить поле';grip.innerHTML='<svg viewBox="0 0 12 20" aria-hidden="true"><g fill="currentColor"><circle cx="3" cy="4" r="1.2"/><circle cx="9" cy="4" r="1.2"/><circle cx="3" cy="10" r="1.2"/><circle cx="9" cy="10" r="1.2"/><circle cx="3" cy="16" r="1.2"/><circle cx="9" cy="16" r="1.2"/></g></svg>';
   input.id='source-'+id;input.rows=1;input.spellcheck=false;input.setAttribute('autocapitalize','off');input.setAttribute('autocomplete','off');input.setAttribute('autocorrect','off');input.setAttribute('aria-label','Ввод выражения '+id);description.id='expression-'+id;input.setAttribute('aria-describedby',description.id);state.setAttribute('role','status');choices.setAttribute('role','group');choices.setAttribute('aria-label','Допустимые роли символа');
   const alternative=el('div','math-caret alternative');
   caret.setAttribute('aria-hidden','true');alternative.setAttribute('aria-hidden','true');alternative.hidden=true;
@@ -1332,14 +1344,19 @@ function createField(x,y,permanent=false,options={}){
 
   if(owner){root.className='operation-surface';root.append(viewport,description);options.host.append(root);}else{root.append(grip,viewport,state,choices,description);workspace.append(root);}
   let selectionListener=null;
-  const field={id,editor,root,grip,viewport,content,formula,selection,caret,composition,input,choices,state,description,permanent,autoODZ:true,x,y,anchor:0,head:0,pin:null,lastPoint:null,layout:null,units:[],syncing:false,composing:false,compositionBefore:null,removed:false,raf:0,preferredX:null,zones:[],owner,showEmptyTree:!!owner};if(!owner)fields.push(field);
+  const field={id,editor,root,grip,viewport,content,formula,selection,caret,composition,input,choices,state,description,permanent,task:options.task,autoODZ:true,x,y,anchor:0,head:0,pin:null,lastPoint:null,layout:null,units:[],syncing:false,composing:false,compositionBefore:null,removed:false,raf:0,preferredX:null,zones:[],owner,showEmptyTree:!!owner};if(!owner)fields.push(field);
   const range=()=>[Math.min(field.anchor,field.head),Math.max(field.anchor,field.head)];
   const direction=()=>field.head<field.anchor?'backward':field.head>field.anchor?'forward':'none';
   field.move=(left,top)=>{
     field.layout=null;
     if(owner){owner.move(owner.x,owner.y);return;}
+    if(!field.task&&taskControls.active)return;
     const panel=field.historyPanel,visible=panel&&!panel.hidden,operation=field.operationPanel,side=operation&&!operation.hidden?operation.offsetWidth+8:0,bottom=field.historyConfirm&&!field.historyConfirm.hidden?field.historyConfirm.offsetHeight+6:0,height=Math.max(root.offsetHeight+bottom,operation&&!operation.hidden?operation.offsetHeight:0),maxY=Math.max(8,workspaceHeight()-height-8);let minY=8,width=root.offsetWidth+side;
-    field.layoutHistory?.();minY=Math.min(maxY,field.historyTopInset||8);
+    field.layoutHistory?.();minY=Math.min(maxY,(field.task?taskControls.bottom:0)+(field.historyTopInset||8));
+    if(field.task){
+      left=(window.innerWidth-width)/2;
+      top=(workspaceHeight()-height+taskControls.bottom)/2;
+    }
     field.x=clamp(left,8,Math.max(8,window.innerWidth-width-8));field.y=clamp(top,minY,maxY);root.style.left=field.x+'px';root.style.top=field.y+'px';if(visible){panel.style.left='50%';panel.style.transform='translateX(-50%)';}if(field.operationSurface)field.operationSurface.layout=null;
   };
   field.paint=(reveal=false)=>{
@@ -1381,7 +1398,7 @@ function createField(x,y,permanent=false,options={}){
     if(!owner)hint.hidden=fields.some(f=>f.editor.view().text)||fields.length>1;field.refreshTransformationUI?.();field.move(field.x,field.y);field.paint();transitionVisuals(field,before,action);field.schedule(true);
   };
   field.act=event=>{
-    if(field.removed||field.softDeleted)return;
+    if(field.removed||field.softDeleted||field.taskCompleted&&event.type!=='FOCUS')return;
     if(event.text!=null){const text=clean(event.text);if(event.text.length&&!text){field.paint();return;}event={...event,text};}
     const backward=field.head<field.anchor,known=new Set(editor.tokens.map(t=>t.id)),inserting=!!event.text;
     try{
@@ -1516,27 +1533,153 @@ function createField(x,y,permanent=false,options={}){
   });
   choices.addEventListener('pointerdown',e=>{if(e.target.closest('[data-choose]'))e.preventDefault();});
   choices.addEventListener('click',e=>{const b=e.target.closest('[data-choose]');if(!b)return;field.act({type:'CHOOSE',id:b.dataset.choose,law:b.dataset.law,owner:b.dataset.owner});field.focus();});
-  grip.addEventListener('pointerdown',e=>{if(e.button!==0||drag||gesture||field.composing||field.operationComposing||field.softDeleted||field.removed)return;e.preventDefault();field.focus();drag={field,id:e.pointerId,px:e.clientX,py:e.clientY,x:field.x,y:field.y};root.classList.add('dragging');grip.setPointerCapture(e.pointerId);deletion.begin(e);});
+  grip.addEventListener('pointerdown',e=>{if(e.button!==0||field.task||drag||gesture||field.composing||field.operationComposing||field.softDeleted||field.removed)return;e.preventDefault();field.focus();drag={field,id:e.pointerId,px:e.clientX,py:e.clientY,x:field.x,y:field.y};root.classList.add('dragging');grip.setPointerCapture(e.pointerId);deletion.begin(e);});
   grip.addEventListener('pointermove',e=>{if(drag?.field!==field||drag.id!==e.pointerId)return;e.preventDefault();deletion.move(e);});
   grip.addEventListener('pointerup',e=>deletion.end(e));
   grip.addEventListener('pointercancel',e=>deletion.end(e,true));
   grip.addEventListener('lostpointercapture',e=>deletion.end(e,true));
   if(!owner){installPhysics(field);installTransformationHistory(field);installComponentRestrictions(field);}field.render();return field;
 }
+
+const taskControls=(()=>{
+  const panel=document.querySelector('.task-controls'),template=document.querySelector('#task-template');
+  const startButton=document.querySelector('#task-start'),exitButton=document.querySelector('#task-exit');
+  const objective=document.querySelector('#task-objective'),goalDisplay=document.querySelector('#task-goal');
+  const slotDisplay=document.querySelector('#task-slot'),status=document.querySelector('#task-status');
+  const families={
+    equations:'Линейные уравнения', arithmetic:'Арифметика и алгебра', powers:'Степени',
+    rational:'Дроби', absolute:'Модуль', logarithms:'Логарифмы', roots:'Корни', trigonometry:'Тригонометрия'
+  };
+  let catalog=null,current=null;
+
+  function refresh(){
+    const working=current&&!current.taskCompleted;
+    template.disabled=!catalog||!!working;
+    startButton.disabled=!catalog||!physics.store.catalogue;
+    startButton.hidden=!!working;
+    startButton.textContent=current?'Следующий экземпляр':'Начать задание';
+    exitButton.hidden=!current;
+    objective.hidden=!current;
+  }
+  function goalMatches(field,record){
+    return tasks.matches(field.task.goal,record.snapshot.expressionTree,{
+      physicsSession:field.physicsSession,resolvedCandidateRows:record.proof.semanticSnapshot?.rows
+    });
+  }
+  function displayGoal(field){
+    const goal=field.task.goal,formula=presentation(field,goal.view).dom;
+    for(const symbol of formula.querySelectorAll('mi'))if(symbol.textContent===goal.marker)symbol.textContent='?';
+    formula.removeAttribute('aria-hidden');
+    formula.setAttribute('aria-label',goal.structure);
+    goalDisplay.replaceChildren(formula);
+    slotDisplay.textContent=tasks.describe(goal);
+    field.input.setAttribute('aria-describedby',field.description.id+' task-objective task-status');
+  }
+  function start(selection,random=Math.random){
+    if(current&&!current.taskCompleted)return null;
+    let row;
+    try{
+      if(!catalog||!physics.store.catalogue)throw Error('Справочники ещё недоступны');
+      row=tasks.select(catalog,selection,random);
+    }catch(error){status.textContent=error.message;return null;}
+    let error;
+    for(let attempt=0;attempt<8;attempt++){
+      let next;
+      try{
+        next=createField(0,0,true,{task:tasks.generate(row,random)});
+        const view=tasks.importFormula(next.editor,next.task.structure);
+        next.anchor=next.head=view.caret;
+        next.render();
+        if(!next.startTransformationHistory())throw Error(next.state.title);
+        const first=next.transformationHistory.entries[0];
+        if(!first.proof.fullyVerified)throw Error('Исходная запись требует дополнительных условий');
+        if(goalMatches(next,first))throw Error('Исходная запись уже удовлетворяет цели');
+        next.editor.history.length=0;
+        next.editor.future.length=0;
+      }catch(failure){
+        next?.destroy();error=failure;continue;
+      }
+      const previous=current;
+      current=next;
+      document.body.classList.add('task-active');
+      previous?.destroy();
+      template.value=row.id;
+      displayGoal(next);
+      status.textContent='В работе';
+      refresh();
+      syncRestrictionsDock();
+      next.focus();
+      return next;
+    }
+    status.textContent=row.id+' · '+error.message;
+    return null;
+  }
+  function exit(){
+    const previous=current;
+    current=null;
+    document.body.classList.remove('task-active');
+    previous?.destroy();
+    status.textContent='';
+    goalDisplay.replaceChildren();
+    refresh();
+    syncRestrictionsDock();
+    fields[0]?.focus();
+  }
+  function record(field,session){
+    if(field!==current||field.taskCompleted)return;
+    if(!goalMatches(field,transformationRecords.latest(session))){status.textContent='В работе';return;}
+    const verified=entry=>entry.proof.accepted&&entry.proof.fullyVerified&&!entry.proof.domainHistory?.narrowedThisStep;
+    if(!session.entries.every(entry=>verified(entry)&&transformationRecords.active(entry).every(verified))){
+      status.textContent='Форма цели достигнута. Цепочка требует подтверждения.';
+      return;
+    }
+    field.taskCompleted=true;
+    field.input.readOnly=true;
+    status.textContent='Выполнено';
+    refresh();
+  }
+
+  startButton.addEventListener('click',()=>{
+    const option=template.selectedOptions[0];
+    start(option.dataset.category?{category:option.dataset.category,family:option.dataset.family}:{id:option.value});
+  });
+  exitButton.addEventListener('click',exit);
+  physics.store.subscribe(refresh);
+  tasks.load(document.querySelector('#task-catalog')).then(data=>{
+    for(const category of data.categories){
+      const group=el('optgroup');group.label=category.name;
+      const rows=data.tasks.filter(row=>row.category===category.id),all=el('option',null,category.name+' · любой шаблон');
+      all.dataset.category=category.id;group.append(all);
+      for(const family of new Set(rows.map(row=>row.family))){
+        const option=el('option',null,category.name+' · '+(families[family]||family));
+        option.dataset.category=category.id;option.dataset.family=family;group.append(option);
+      }
+      for(const row of rows)group.append(new Option(row.id+' · '+row.name,row.id));
+      template.append(group);
+    }
+    catalog=data;
+    status.textContent='';
+    refresh();
+  }).catch(error=>{status.textContent=error.message;});
+
+  return {start,exit,record,get active(){return !!current;},get catalog(){return catalog;},get bottom(){return panel.getBoundingClientRect().bottom;}};
+})();
+
 const free=e=>!e.composedPath().some(n=>n.classList?.contains('field'));
 workspace.addEventListener('pointerdown',e=>{
   if(!free(e)){lastTap=null;workspace._touchStart=null;return;}if(active){active.input.blur();active.root.classList.remove('active');active.setHistoryVisible?.(false);active.paint();active=null;}
-  if(e.pointerType==='touch')workspace._touchStart={id:e.pointerId,x:e.clientX,y:e.clientY};
+  if(e.pointerType==='touch'&&!taskControls.active)workspace._touchStart={id:e.pointerId,x:e.clientX,y:e.clientY};
 });
 workspace.addEventListener('pointerup',e=>{
-  if(e.pointerType!=='touch'||!free(e))return;const start=workspace._touchStart;workspace._touchStart=null;if(!start||start.id!==e.pointerId||Math.hypot(start.x-e.clientX,start.y-e.clientY)>12){lastTap=null;return;}
+  if(taskControls.active||e.pointerType!=='touch'||!free(e))return;const start=workspace._touchStart;workspace._touchStart=null;if(!start||start.id!==e.pointerId||Math.hypot(start.x-e.clientX,start.y-e.clientY)>12){lastTap=null;return;}
   const now=Date.now();if(lastTap&&now-lastTap.time<360&&Math.hypot(lastTap.x-e.clientX,lastTap.y-e.clientY)<24){e.preventDefault();lastTap=null;touchCreatedUntil=now+700;createField(e.clientX-32,e.clientY-28).focus();}else lastTap={time:now,x:e.clientX,y:e.clientY};
 });
-workspace.addEventListener('dblclick',e=>{if(!free(e)||Date.now()<touchCreatedUntil)return;e.preventDefault();createField(e.clientX-32,e.clientY-28).focus();});
+workspace.addEventListener('dblclick',e=>{if(taskControls.active||!free(e)||Date.now()<touchCreatedUntil)return;e.preventDefault();createField(e.clientX-32,e.clientY-28).focus();});
 window.addEventListener('resize',()=>{for(const f of fields){settleRoots(f.formula);f.layout=null;f.move(f.x,f.y);f.schedule(true);if(f.operationSurface){settleRoots(f.operationSurface.formula);f.operationSurface.layout=null;f.operationSurface.schedule(true);}}});
 document.fonts?.ready.then(()=>fields.forEach(f=>{settleRoots(f.formula);f.layout=null;f.move(f.x,f.y);f.schedule();if(f.operationSurface){settleRoots(f.operationSurface.formula);f.operationSurface.layout=null;f.operationSurface.schedule();}}));
 physics.store.subscribe(()=>{for(const field of fields){if(!field.removed){field.refreshPhysicsUI?.();field.refreshTransformationUI?.();field.move(field.x,field.y);}}});
 globalThis.Matchin={physics,physicsHistory,...legacy,implicitAdapters,registry:measurementRegistry,coreRegistry,units,expansion,extendRegistry:measurements.extendRegistry,fields,createField,equivalence,systemAutopilot,
+  tasks:{start:taskControls.start,exit:taskControls.exit,generate:tasks.generate,select:tasks.select,matches:tasks.matches,get catalog(){return taskControls.catalog;}},
   // Exact live verdict, without re-evaluating or changing the editor state.
   debugProof(fieldId=null){
     const field=fieldId===null?fields.find(f=>!f.removed):fields.find(f=>f.id===fieldId),history=field?.transformationHistory;

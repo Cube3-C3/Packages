@@ -12,6 +12,19 @@
 <main id="workspace" aria-label="Рабочее поле">
   <span id="workspace-hint" class="workspace-hint">Двойное нажатие — новое поле</span>
 </main>
+<section class="task-controls" aria-label="Задания">
+  <div class="task-actions">
+    <select id="task-template" aria-label="Шаблон задания" disabled></select>
+    <button id="task-start" type="button" disabled>Начать задание</button>
+    <button id="task-exit" type="button" hidden>Свободная работа</button>
+  </div>
+  <div id="task-objective" class="task-objective" hidden>
+    <span>Цель</span> <span id="task-goal" class="task-goal"></span>
+    <span id="task-slot"></span>
+  </div>
+  <output id="task-status" class="task-status" aria-live="polite">Загрузка заданий…</output>
+</section>
+<script type="application/json" id="task-catalog" data-src="./tasks.catalog.json"></script>
 <script src="./numeric-inference.js"></script>
 <script src="./logic-inference.js"></script>
 <script src="./algebra.js"></script>
@@ -23,6 +36,7 @@
 <script src="./physical-checks.js"></script>
 <script src="./statement-proof.js"></script>
 <script src="./equivalence.js"></script>
+<script src="./tasks.js"></script>
 <script src="./interface.js"></script>
 <script src="./matchin.js"></script>
 </body>

@@ -11,6 +11,7 @@
 | `dimensions.js`, `physical-checks.js` | Размерностные классы, проверка физических фрагментов, коэффициентов и числовой согласованности |
 | `numeric-inference.js`, `logic-inference.js`, `statement-proof.js` | Числовая принадлежность, поиск по правилам вывода и связывание доказательства с ОДЗ и размерностями |
 | `equivalence.js` | История проверок и итоговый вердикт с трассами |
+| `tasks.js`, `tasks.catalog.json` | Генерация экземпляров и сопоставление структурной цели с принятыми деревьями |
 | `matchin.js` | Набор зависимостей и запуск приложения |
 | `interface.js` | Рабочая область, редактирование и представление результатов |
 | `index.html`, `matchin.css` | Разметка рабочей области и оформление |
@@ -19,6 +20,18 @@
 ```sh
 python Matchin/pack.py Matchin-executors.html
 ```
+
+## Задания
+
+Выберите шаблон или семейство в списке заданий и нажмите «Начать задание». Исходная формула появится в истории каретки. «Следующий экземпляр» доступен после подтверждённого достижения цели и по умолчанию использует тот же шаблон. «Свободная работа» возвращает прежние каретки.
+
+Каталог `tasks.catalog.json` входит в автономный HTML. Для прогона с фиксированными выборками и проверки интерфейса используйте Playwright и Chromium из контура воспроизводимости.
+
+```sh
+python tests/matchin-reproducibility/verify_tasks.py --out work/matchin-tasks.json
+```
+
+[Отчёт прогона заданий](../tests/matchin-reproducibility/TASKS.md)
 
 [Повторный прогон и автономная сборка](../tests/matchin-reproducibility/versions/matchin-1.0-executors-refactor/) · [Контрольный прогон до рефакторинга](../tests/matchin-reproducibility/versions/matchin-1.0-logic-equivalence/)
 

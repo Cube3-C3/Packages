@@ -130,3 +130,15 @@
 .reverse-wave{color:#a9c3d3;font:14px system-ui;z-index:0}
 
 .context-legacy-field{display:block;width:100%;margin-top:8px;padding:7px;border:1px solid #5f7d7e75;border-radius:6px;color:var(--ink);background:transparent;text-align:left;cursor:pointer}
+
+.task-controls{position:fixed;z-index:1;top:10px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 20px);padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);text-align:center}
+.task-actions,.task-objective{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 10px}
+.task-controls [hidden],.task-status:empty{display:none}
+.task-actions :is(select,button){min-width:0;max-width:100%;padding:5px 8px;border:1px solid var(--line);border-radius:5px;background:#1d2320;color:var(--ink);font:inherit}
+.task-actions button:not(:disabled){cursor:pointer}
+.task-actions :is(select,button):focus-visible{outline:2px solid var(--caret);outline-offset:2px}
+.task-objective{margin-top:5px;color:var(--muted)}
+.task-goal{color:var(--ink);font-size:21px}
+.task-status{display:block;color:var(--accent)}
+.task-active #workspace>.field:not([data-task]),.task-active #workspace-hint,.task-active .component-panel:not([data-task]),.task-active .deletion-tray{display:none}
+.field[data-task]>.grip{visibility:hidden}
