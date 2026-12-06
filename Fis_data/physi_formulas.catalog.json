@@ -288,7 +288,7 @@
         "Закон Ома (участок)"
       ],
       "domain": "circuit_theory",
-      "expression": "U = I * R",
+      "expression": "I=U/R",
       "components": [
         {
           "order": 1,
@@ -317,7 +317,7 @@
         "Формула тонкой линзы"
       ],
       "domain": "geometrical_optics",
-      "expression": "1/F = 1/d + 1/f",
+      "expression": "+-(1/F) = +-(1/f) + 1/d",
       "components": [
         {
           "order": 1,
@@ -346,7 +346,7 @@
         "Момент силы"
       ],
       "domain": "statics",
-      "expression": "M = F * l",
+      "expression": "M = F * l*sin(alpha)",
       "components": [
         {
           "order": 1,
@@ -375,7 +375,7 @@
         "Правило рычага"
       ],
       "domain": "statics",
-      "expression": "F * l = F * l",
+      "expression": "F_1 * l_1 = F_2 * l_2",
       "components": [
         {
           "order": 1,
@@ -414,7 +414,7 @@
         "Сила Архимеда"
       ],
       "domain": "fluid_mechanics",
-      "expression": "FA = rho * g * V",
+      "expression": "F_A = rho * g * V",
       "components": [
         {
           "order": 1,
@@ -758,7 +758,7 @@
         "Сила Ампера"
       ],
       "domain": "magnetostatics",
-      "expression": "FA = B * I * l * sin(alpha)",
+      "expression": "F_A = B * I * l * sin(alpha)",
       "components": [
         {
           "order": 1,
@@ -799,7 +799,7 @@
         "Сила Лоренца"
       ],
       "domain": "electromagnetism",
-      "expression": "Fl = q * v * B * sin(alpha)",
+      "expression": "F_l = q * v * B * sin(alpha)",
       "components": [
         {
           "order": 1,
@@ -1024,7 +1024,7 @@
         "Закон преломления Снеллиуса"
       ],
       "domain": "geometrical_optics",
-      "expression": "n_1 * sin(alpha) = n_2 * sin(alpha)",
+      "expression": "n_1 * sin(alpha) = n_2 * sin(beta)",
       "components": [
         {
           "order": 1,
