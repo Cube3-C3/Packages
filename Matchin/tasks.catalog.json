@@ -1,0 +1,1537 @@
+{
+  "schema_version": "0.1.0",
+  "id": "matchin_task_catalog",
+  "description": "Декларативные шаблоны задач и справочные формулы. Только исходная строка, вероятностная подстановка и структурная цель; без эталонного ответа или решения.",
+  "source": {
+    "repository": "Cube3-C3/Packages",
+    "revision": "64a776754dc3ac70ee8afe9410d35d9ed3ea0bd5",
+    "transformations": "math_data/transformations.catalog.json",
+    "inference": "math_data/inference.catalog.json"
+  },
+  "semantics": {
+    "structure": "Обычная формульная строка Matchin, пригодная для прямого отображения в справочнике. Ключи parameters — целые идентификаторы формулы, без префиксов и специальных разделителей.",
+    "parameters": "integer — замкнутый целочисленный диапазон, равномерный; values — конечный список, равномерный без weights; weights — относительные положительные веса в порядке values. Независимые выборки по ключам. Один ключ — одна выборка на экземпляр.",
+    "substitution": "Одновременная замена целых идентификаторов в исходной строке и goal.structure, включая ссылки в exclude; без замены частей имён функций и без повторной обработки вставленных значений. Числа вставляются как операнды; при необходимости заключаются в скобки. Сгенерированная строка проходит штатный блочный ввод.",
+    "goal": "Обычная структурная строка с единственным обозначением незаполненной позиции ?. Каждое вхождение ? независимо, даже при одинаковом типе. Это не вычисляемое значение и не ответ; сопоставление выполняется с фактическим деревом пользователя. Фиксированные операторы, функции, числа и связанные идентификаторы сохраняются; порядок слагаемых/множителей и альтернатив допускается по зарегистрированным коммутативным законам, без предварительной алгебраической нормализации представления. В goal.slots ключ ? задаёт ограничения всех свободных позиций. exclude запрещает присутствие указанных идентификаторов в соответствующей позиции.",
+    "slot_types": {
+      "expression": "Полное допустимое выражение.",
+      "exact_number": "Явное точное числовое значение: целое, точная конечная или периодическая десятичная запись либо несократимая дробь целых. Не арифметическое выражение, требующее вычисления.",
+      "positive_integer": "Положительное целое числовое значение."
+    },
+    "requirements": {
+      "reduced_fraction": "Корень представления — дробь с взаимно простыми целыми числителем и положительным знаменателем."
+    },
+    "admission": "Исходное состояние импортируется через штатный ввод, проходит действующие проверки структуры, ОДЗ и размерностей. Исходная ОДЗ сохраняется в истории. Цель не заменяет проверку эквивалентности истории; одностороннее следствие не засчитывается. Отсутствие доказательства не означает доказанную эквивалентность.",
+    "related_rules": "Справочные ссылки на существующие идентификаторы правил; не обязательный маршрут, не решение и не команда исполнения. Пустой массив допустим для задач штатной алгебры/арифметики."
+  },
+  "categories": [
+    {
+      "id": "equations",
+      "name": "Уравнения"
+    },
+    {
+      "id": "expressions",
+      "name": "Выражения"
+    }
+  ],
+  "task_count": 34,
+  "tasks": [
+    {
+      "id": "EQ001",
+      "name": "Линейное уравнение",
+      "category": "equations",
+      "family": "equations",
+      "structure": "a*x + b = c",
+      "parameters": {
+        "a": {
+          "integer": [
+            2,
+            9
+          ]
+        },
+        "b": {
+          "integer": [
+            1,
+            20
+          ]
+        },
+        "c": {
+          "integer": [
+            1,
+            60
+          ]
+        },
+        "x": {
+          "values": [
+            "x",
+            "y",
+            "z"
+          ],
+          "weights": [
+            7,
+            2,
+            1
+          ]
+        }
+      },
+      "goal": {
+        "structure": "x = ?",
+        "slots": {
+          "?": {
+            "type": "exact_number",
+            "exclude": [
+              "x"
+            ]
+          }
+        }
+      },
+      "related_rules": [
+        "E005",
+        "E004"
+      ]
+    },
+    {
+      "id": "EQ002",
+      "name": "Линейное уравнение с неизвестным в обеих частях",
+      "category": "equations",
+      "family": "equations",
+      "structure": "a*x + b = c*x + d",
+      "parameters": {
+        "a": {
+          "integer": [
+            5,
+            9
+          ]
+        },
+        "b": {
+          "integer": [
+            1,
+            20
+          ]
+        },
+        "c": {
+          "integer": [
+            1,
+            4
+          ]
+        },
+        "d": {
+          "integer": [
+            1,
+            30
+          ]
+        },
+        "x": {
+          "values": [
+            "x",
+            "y",
+            "z"
+          ],
+          "weights": [
+            7,
+            2,
+            1
+          ]
+        }
+      },
+      "goal": {
+        "structure": "x = ?",
+        "slots": {
+          "?": {
+            "type": "exact_number",
+            "exclude": [
+              "x"
+            ]
+          }
+        }
+      },
+      "related_rules": [
+        "E002",
+        "E004"
+      ]
+    },
+    {
+      "id": "EQ003",
+      "name": "Линейное уравнение со скобками",
+      "category": "equations",
+      "family": "equations",
+      "structure": "a*(x + b) = c",
+      "parameters": {
+        "a": {
+          "integer": [
+            2,
+            9
+          ]
+        },
+        "b": {
+          "integer": [
+            1,
+            10
+          ]
+        },
+        "c": {
+          "integer": [
+            1,
+            60
+          ]
+        },
+        "x": {
+          "values": [
+            "x",
+            "y",
+            "z"
+          ],
+          "weights": [
+            7,
+            2,
+            1
+          ]
+        }
+      },
+      "goal": {
+        "structure": "x = ?",
+        "slots": {
+          "?": {
+            "type": "exact_number",
+            "exclude": [
+              "x"
+            ]
+          }
+        }
+      },
+      "related_rules": [
+        "E004",
+        "E005"
+      ]
+    },
+    {
+      "id": "EQ004",
+      "name": "Линейное уравнение с дробью",
+      "category": "equations",
+      "family": "equations",
+      "structure": "x/a + b = c",
+      "parameters": {
+        "a": {
+          "integer": [
+            2,
+            9
+          ]
+        },
+        "b": {
+          "integer": [
+            1,
+            10
+          ]
+        },
+        "c": {
+          "integer": [
+            1,
+            20
+          ]
+        },
+        "x": {
+          "values": [
+            "x",
+            "y",
+            "z"
+          ],
+          "weights": [
+            7,
+            2,
+            1
+          ]
+        }
+      },
+      "goal": {
+        "structure": "x = ?",
+        "slots": {
+          "?": {
+            "type": "exact_number",
+            "exclude": [
+              "x"
+            ]
+          }
+        }
+      },
+      "related_rules": [
+        "E005",
+        "E006"
+      ]
+    },
+    {
+      "id": "EQ005",
+      "name": "Уравнение с неизвестным в знаменателе",
+      "category": "equations",
+      "family": "rational",
+      "structure": "a/x = b",
+      "parameters": {
+        "a": {
+          "integer": [
+            2,
+            36
+          ]
+        },
+        "b": {
+          "integer": [
+            1,
+            9
+          ]
+        },
+        "x": {
+          "values": [
+            "x",
+            "y",
+            "z"
+          ],
+          "weights": [
+            7,
+            2,
+            1
+          ]
+        }
+      },
+      "goal": {
+        "structure": "x = ?",
+        "slots": {
+          "?": {
+            "type": "exact_number",
+            "exclude": [
+              "x"
+            ]
+          }
+        }
+      },
+      "related_rules": [
+        "E006",
+        "E004"
+      ]
+    },
+    {
+      "id": "EQ006",
+      "name": "Неполное квадратное уравнение",
+      "category": "equations",
+      "family": "powers",
+      "structure": "x^2 = a",
+      "parameters": {
+        "a": {
+          "values": [
+            1,
+            4,
+            9,
+            16,
+            25,
+            36,
+            49,
+            64,
+            81
+          ]
+        },
+        "x": {
+          "values": [
+            "x",
+            "y",
+            "z"
+          ],
+          "weights": [
+            7,
+            2,
+            1
+          ]
+        }
+      },
+      "goal": {
+        "structure": "x = ? ∨ x = ?",
+        "slots": {
+          "?": {
+            "type": "exact_number",
+            "exclude": [
+              "x"
+            ]
+          }
+        }
+      },
+      "related_rules": [
+        "POW002"
+      ]
+    },
+    {
+      "id": "EQ007",
+      "name": "Квадратное уравнение со сдвигом",
+      "category": "equations",
+      "family": "powers",
+      "structure": "(x + a)^2 = b",
+      "parameters": {
+        "a": {
+          "integer": [
+            1,
+            10
+          ]
+        },
+        "b": {
+          "values": [
+            1,
+            4,
+            9,
+            16,
+            25,
+            36,
+            49,
+            64,
+            81
+          ]
+        },
+        "x": {
+          "values": [
+            "x",
+            "y",
+            "z"
+          ],
+          "weights": [
+            7,
+            2,
+            1
+          ]
+        }
+      },
+      "goal": {
+        "structure": "x = ? ∨ x = ?",
+        "slots": {
+          "?": {
+            "type": "exact_number",
+            "exclude": [
+              "x"
+            ]
+          }
+        }
+      },
+      "related_rules": [
+        "POW002",
+        "E005"
+      ]
+    },
+    {
+      "id": "EQ008",
+      "name": "Уравнение с модулем",
+      "category": "equations",
+      "family": "absolute",
+      "structure": "|x| = a",
+      "parameters": {
+        "a": {
+          "integer": [
+            1,
+            20
+          ]
+        },
+        "x": {
+          "values": [
+            "x",
+            "y",
+            "z"
+          ],
+          "weights": [
+            7,
+            2,
+            1
+          ]
+        }
+      },
+      "goal": {
+        "structure": "x = ? ∨ x = ?",
+        "slots": {
+          "?": {
+            "type": "exact_number",
+            "exclude": [
+              "x"
+            ]
+          }
+        }
+      },
+      "related_rules": [
+        "ABS002"
+      ]
+    },
+    {
+      "id": "EQ009",
+      "name": "Уравнение с модулем линейного выражения",
+      "category": "equations",
+      "family": "absolute",
+      "structure": "|x - a| = b",
+      "parameters": {
+        "a": {
+          "integer": [
+            1,
+            10
+          ]
+        },
+        "b": {
+          "integer": [
+            1,
+            20
+          ]
+        },
+        "x": {
+          "values": [
+            "x",
+            "y",
+            "z"
+          ],
+          "weights": [
+            7,
+            2,
+            1
+          ]
+        }
+      },
+      "goal": {
+        "structure": "x = ? ∨ x = ?",
+        "slots": {
+          "?": {
+            "type": "exact_number",
+            "exclude": [
+              "x"
+            ]
+          }
+        }
+      },
+      "related_rules": [
+        "ABS002",
+        "E002"
+      ]
+    },
+    {
+      "id": "EQ010",
+      "name": "Логарифмическое уравнение",
+      "category": "equations",
+      "family": "logarithms",
+      "structure": "log(a; x) = b",
+      "parameters": {
+        "a": {
+          "integer": [
+            2,
+            5
+          ]
+        },
+        "b": {
+          "integer": [
+            1,
+            4
+          ]
+        },
+        "x": {
+          "values": [
+            "x",
+            "y",
+            "z"
+          ],
+          "weights": [
+            7,
+            2,
+            1
+          ]
+        }
+      },
+      "goal": {
+        "structure": "x = ?",
+        "slots": {
+          "?": {
+            "type": "exact_number",
+            "exclude": [
+              "x"
+            ]
+          }
+        }
+      },
+      "related_rules": [
+        "LOG001"
+      ]
+    },
+    {
+      "id": "EQ011",
+      "name": "Равенство логарифмов",
+      "category": "equations",
+      "family": "logarithms",
+      "structure": "log(a; x + b) = log(a; c)",
+      "parameters": {
+        "a": {
+          "integer": [
+            2,
+            9
+          ]
+        },
+        "b": {
+          "integer": [
+            1,
+            10
+          ]
+        },
+        "c": {
+          "integer": [
+            1,
+            30
+          ]
+        },
+        "x": {
+          "values": [
+            "x",
+            "y",
+            "z"
+          ],
+          "weights": [
+            7,
+            2,
+            1
+          ]
+        }
+      },
+      "goal": {
+        "structure": "x = ?",
+        "slots": {
+          "?": {
+            "type": "exact_number",
+            "exclude": [
+              "x"
+            ]
+          }
+        }
+      },
+      "related_rules": [
+        "LOG003",
+        "E005"
+      ]
+    },
+    {
+      "id": "EQ012",
+      "name": "Квадратный корень в уравнении",
+      "category": "equations",
+      "family": "roots",
+      "structure": "sqrt(x + a) = b",
+      "parameters": {
+        "a": {
+          "integer": [
+            1,
+            10
+          ]
+        },
+        "b": {
+          "integer": [
+            1,
+            9
+          ]
+        },
+        "x": {
+          "values": [
+            "x",
+            "y",
+            "z"
+          ],
+          "weights": [
+            7,
+            2,
+            1
+          ]
+        }
+      },
+      "goal": {
+        "structure": "x = ?",
+        "slots": {
+          "?": {
+            "type": "exact_number",
+            "exclude": [
+              "x"
+            ]
+          }
+        }
+      },
+      "related_rules": [
+        "S002",
+        "E002"
+      ]
+    },
+    {
+      "id": "EX001",
+      "name": "Вычисление суммы и произведения",
+      "category": "expressions",
+      "family": "arithmetic",
+      "structure": "a*(b + c) - d",
+      "parameters": {
+        "a": {
+          "integer": [
+            2,
+            9
+          ]
+        },
+        "b": {
+          "integer": [
+            1,
+            15
+          ]
+        },
+        "c": {
+          "integer": [
+            1,
+            15
+          ]
+        },
+        "d": {
+          "integer": [
+            1,
+            30
+          ]
+        }
+      },
+      "goal": {
+        "structure": "?",
+        "slots": {
+          "?": {
+            "type": "exact_number"
+          }
+        }
+      },
+      "related_rules": []
+    },
+    {
+      "id": "EX002",
+      "name": "Вычисление дробного выражения",
+      "category": "expressions",
+      "family": "rational",
+      "structure": "a/b + c/d",
+      "parameters": {
+        "a": {
+          "integer": [
+            1,
+            12
+          ]
+        },
+        "b": {
+          "integer": [
+            2,
+            9
+          ]
+        },
+        "c": {
+          "integer": [
+            1,
+            12
+          ]
+        },
+        "d": {
+          "integer": [
+            2,
+            9
+          ]
+        }
+      },
+      "goal": {
+        "structure": "?",
+        "slots": {
+          "?": {
+            "type": "exact_number"
+          }
+        }
+      },
+      "related_rules": [
+        "R007"
+      ]
+    },
+    {
+      "id": "EX003",
+      "name": "Сокращение числовой дроби",
+      "category": "expressions",
+      "family": "rational",
+      "structure": "(a*b)/(a*c)",
+      "parameters": {
+        "a": {
+          "integer": [
+            2,
+            9
+          ]
+        },
+        "b": {
+          "values": [
+            1,
+            3,
+            5,
+            7,
+            9
+          ]
+        },
+        "c": {
+          "values": [
+            2,
+            4,
+            8
+          ]
+        }
+      },
+      "goal": {
+        "structure": "?/?",
+        "slots": {
+          "?": {
+            "type": "positive_integer"
+          }
+        },
+        "requirements": [
+          "reduced_fraction"
+        ]
+      },
+      "related_rules": [
+        "R004"
+      ]
+    },
+    {
+      "id": "EX004",
+      "name": "Приведение подобных слагаемых",
+      "category": "expressions",
+      "family": "arithmetic",
+      "structure": "a*x + b*x",
+      "parameters": {
+        "a": {
+          "integer": [
+            2,
+            9
+          ]
+        },
+        "b": {
+          "integer": [
+            2,
+            9
+          ]
+        },
+        "x": {
+          "values": [
+            "x",
+            "y",
+            "z"
+          ],
+          "weights": [
+            7,
+            2,
+            1
+          ]
+        }
+      },
+      "goal": {
+        "structure": "?*x",
+        "slots": {
+          "?": {
+            "type": "exact_number"
+          }
+        }
+      },
+      "related_rules": []
+    },
+    {
+      "id": "EX005",
+      "name": "Раскрытие скобок",
+      "category": "expressions",
+      "family": "arithmetic",
+      "structure": "a*(x + b)",
+      "parameters": {
+        "a": {
+          "integer": [
+            2,
+            9
+          ]
+        },
+        "b": {
+          "integer": [
+            1,
+            10
+          ]
+        },
+        "x": {
+          "values": [
+            "x",
+            "y",
+            "z"
+          ],
+          "weights": [
+            7,
+            2,
+            1
+          ]
+        }
+      },
+      "goal": {
+        "structure": "?*x + ?",
+        "slots": {
+          "?": {
+            "type": "exact_number"
+          }
+        }
+      },
+      "related_rules": []
+    },
+    {
+      "id": "EX006",
+      "name": "Вынесение общего множителя",
+      "category": "expressions",
+      "family": "arithmetic",
+      "structure": "a*x + a*y",
+      "parameters": {
+        "a": {
+          "integer": [
+            2,
+            9
+          ]
+        },
+        "x": {
+          "values": [
+            "x",
+            "y",
+            "z"
+          ],
+          "weights": [
+            7,
+            2,
+            1
+          ]
+        },
+        "y": {
+          "values": [
+            "u",
+            "v",
+            "w"
+          ],
+          "weights": [
+            7,
+            2,
+            1
+          ]
+        }
+      },
+      "goal": {
+        "structure": "?*(x + y)",
+        "slots": {
+          "?": {
+            "type": "exact_number"
+          }
+        }
+      },
+      "related_rules": []
+    },
+    {
+      "id": "EX007",
+      "name": "Квадрат суммы",
+      "category": "expressions",
+      "family": "powers",
+      "structure": "(a*x + b)^2",
+      "parameters": {
+        "a": {
+          "integer": [
+            2,
+            5
+          ]
+        },
+        "b": {
+          "integer": [
+            1,
+            9
+          ]
+        },
+        "x": {
+          "values": [
+            "x",
+            "y",
+            "z"
+          ],
+          "weights": [
+            7,
+            2,
+            1
+          ]
+        }
+      },
+      "goal": {
+        "structure": "?*x^2 + ?*x + ?",
+        "slots": {
+          "?": {
+            "type": "exact_number"
+          }
+        }
+      },
+      "related_rules": [
+        "P009"
+      ]
+    },
+    {
+      "id": "EX008",
+      "name": "Квадрат разности",
+      "category": "expressions",
+      "family": "powers",
+      "structure": "(a*x - b)^2",
+      "parameters": {
+        "a": {
+          "integer": [
+            2,
+            5
+          ]
+        },
+        "b": {
+          "integer": [
+            1,
+            9
+          ]
+        },
+        "x": {
+          "values": [
+            "x",
+            "y",
+            "z"
+          ],
+          "weights": [
+            7,
+            2,
+            1
+          ]
+        }
+      },
+      "goal": {
+        "structure": "?*x^2 - ?*x + ?",
+        "slots": {
+          "?": {
+            "type": "exact_number"
+          }
+        }
+      },
+      "related_rules": [
+        "P010"
+      ]
+    },
+    {
+      "id": "EX009",
+      "name": "Произведение степеней",
+      "category": "expressions",
+      "family": "powers",
+      "structure": "x^m * x^n",
+      "parameters": {
+        "x": {
+          "values": [
+            "x",
+            "y",
+            "z"
+          ],
+          "weights": [
+            7,
+            2,
+            1
+          ]
+        },
+        "m": {
+          "integer": [
+            2,
+            8
+          ]
+        },
+        "n": {
+          "integer": [
+            2,
+            8
+          ]
+        }
+      },
+      "goal": {
+        "structure": "x^?",
+        "slots": {
+          "?": {
+            "type": "positive_integer"
+          }
+        }
+      },
+      "related_rules": [
+        "P003"
+      ]
+    },
+    {
+      "id": "EX010",
+      "name": "Частное степеней",
+      "category": "expressions",
+      "family": "powers",
+      "structure": "x^m / x^n",
+      "parameters": {
+        "x": {
+          "values": [
+            "x",
+            "y",
+            "z"
+          ],
+          "weights": [
+            7,
+            2,
+            1
+          ]
+        },
+        "m": {
+          "integer": [
+            6,
+            10
+          ]
+        },
+        "n": {
+          "integer": [
+            2,
+            4
+          ]
+        }
+      },
+      "goal": {
+        "structure": "x^?",
+        "slots": {
+          "?": {
+            "type": "positive_integer"
+          }
+        }
+      },
+      "related_rules": [
+        "P004"
+      ]
+    },
+    {
+      "id": "EX011",
+      "name": "Степень степени",
+      "category": "expressions",
+      "family": "powers",
+      "structure": "(x^m)^n",
+      "parameters": {
+        "x": {
+          "values": [
+            "x",
+            "y",
+            "z"
+          ],
+          "weights": [
+            7,
+            2,
+            1
+          ]
+        },
+        "m": {
+          "integer": [
+            2,
+            5
+          ]
+        },
+        "n": {
+          "integer": [
+            2,
+            5
+          ]
+        }
+      },
+      "goal": {
+        "structure": "x^?",
+        "slots": {
+          "?": {
+            "type": "positive_integer"
+          }
+        }
+      },
+      "related_rules": [
+        "P005"
+      ]
+    },
+    {
+      "id": "EX012",
+      "name": "Отрицательная степень",
+      "category": "expressions",
+      "family": "powers",
+      "structure": "x^(-n)",
+      "parameters": {
+        "x": {
+          "values": [
+            "x",
+            "y",
+            "z"
+          ],
+          "weights": [
+            7,
+            2,
+            1
+          ]
+        },
+        "n": {
+          "integer": [
+            2,
+            6
+          ]
+        }
+      },
+      "goal": {
+        "structure": "1/x^?",
+        "slots": {
+          "?": {
+            "type": "positive_integer"
+          }
+        }
+      },
+      "related_rules": [
+        "P002"
+      ]
+    },
+    {
+      "id": "EX013",
+      "name": "Корень из полного квадрата",
+      "category": "expressions",
+      "family": "roots",
+      "structure": "sqrt(a)",
+      "parameters": {
+        "a": {
+          "values": [
+            1,
+            4,
+            9,
+            16,
+            25,
+            36,
+            49,
+            64,
+            81
+          ]
+        }
+      },
+      "goal": {
+        "structure": "?",
+        "slots": {
+          "?": {
+            "type": "exact_number"
+          }
+        }
+      },
+      "related_rules": []
+    },
+    {
+      "id": "EX014",
+      "name": "Корень из квадрата выражения",
+      "category": "expressions",
+      "family": "roots",
+      "structure": "sqrt((a*x + b)^2)",
+      "parameters": {
+        "a": {
+          "integer": [
+            2,
+            9
+          ]
+        },
+        "b": {
+          "integer": [
+            1,
+            10
+          ]
+        },
+        "x": {
+          "values": [
+            "x",
+            "y",
+            "z"
+          ],
+          "weights": [
+            7,
+            2,
+            1
+          ]
+        }
+      },
+      "goal": {
+        "structure": "|?|",
+        "slots": {
+          "?": {
+            "type": "expression"
+          }
+        }
+      },
+      "related_rules": [
+        "S001"
+      ]
+    },
+    {
+      "id": "EX015",
+      "name": "Квадрат квадратного корня",
+      "category": "expressions",
+      "family": "roots",
+      "structure": "sqrt(a*x + b)^2",
+      "parameters": {
+        "a": {
+          "integer": [
+            2,
+            9
+          ]
+        },
+        "b": {
+          "integer": [
+            1,
+            10
+          ]
+        },
+        "x": {
+          "values": [
+            "x",
+            "y",
+            "z"
+          ],
+          "weights": [
+            7,
+            2,
+            1
+          ]
+        }
+      },
+      "goal": {
+        "structure": "?*x + ?",
+        "slots": {
+          "?": {
+            "type": "exact_number"
+          }
+        }
+      },
+      "related_rules": [
+        "S002"
+      ]
+    },
+    {
+      "id": "EX016",
+      "name": "Вычисление модуля",
+      "category": "expressions",
+      "family": "absolute",
+      "structure": "|a - b|",
+      "parameters": {
+        "a": {
+          "integer": [
+            1,
+            12
+          ]
+        },
+        "b": {
+          "integer": [
+            13,
+            25
+          ]
+        }
+      },
+      "goal": {
+        "structure": "?",
+        "slots": {
+          "?": {
+            "type": "exact_number"
+          }
+        }
+      },
+      "related_rules": []
+    },
+    {
+      "id": "EX017",
+      "name": "Основное тригонометрическое тождество",
+      "category": "expressions",
+      "family": "trigonometry",
+      "structure": "sin(a*x)^2 + cos(a*x)^2",
+      "parameters": {
+        "a": {
+          "integer": [
+            2,
+            9
+          ]
+        },
+        "x": {
+          "values": [
+            "x",
+            "y",
+            "z"
+          ],
+          "weights": [
+            7,
+            2,
+            1
+          ]
+        }
+      },
+      "goal": {
+        "structure": "?",
+        "slots": {
+          "?": {
+            "type": "exact_number"
+          }
+        }
+      },
+      "related_rules": [
+        "T005"
+      ]
+    },
+    {
+      "id": "EX018",
+      "name": "Логарифм степени основания",
+      "category": "expressions",
+      "family": "logarithms",
+      "structure": "log(a; a^b)",
+      "parameters": {
+        "a": {
+          "integer": [
+            2,
+            9
+          ]
+        },
+        "b": {
+          "integer": [
+            2,
+            8
+          ]
+        }
+      },
+      "goal": {
+        "structure": "?",
+        "slots": {
+          "?": {
+            "type": "exact_number"
+          }
+        }
+      },
+      "related_rules": [
+        "L014"
+      ]
+    },
+    {
+      "id": "EX019",
+      "name": "Сумма логарифмов одного основания",
+      "category": "expressions",
+      "family": "logarithms",
+      "structure": "log(a; b) + log(a; c)",
+      "parameters": {
+        "a": {
+          "integer": [
+            2,
+            9
+          ]
+        },
+        "b": {
+          "integer": [
+            2,
+            9
+          ]
+        },
+        "c": {
+          "integer": [
+            2,
+            9
+          ]
+        }
+      },
+      "goal": {
+        "structure": "log(a; ?)",
+        "slots": {
+          "?": {
+            "type": "positive_integer"
+          }
+        }
+      },
+      "related_rules": [
+        "L010"
+      ]
+    },
+    {
+      "id": "EX020",
+      "name": "Разность логарифмов одного основания",
+      "category": "expressions",
+      "family": "logarithms",
+      "structure": "log(a; b) - log(a; c)",
+      "parameters": {
+        "a": {
+          "integer": [
+            2,
+            9
+          ]
+        },
+        "b": {
+          "integer": [
+            2,
+            12
+          ]
+        },
+        "c": {
+          "integer": [
+            2,
+            12
+          ]
+        }
+      },
+      "goal": {
+        "structure": "log(a; ?)",
+        "slots": {
+          "?": {
+            "type": "exact_number"
+          }
+        }
+      },
+      "related_rules": [
+        "L011"
+      ]
+    },
+    {
+      "id": "EX021",
+      "name": "Внесение множителя под логарифм",
+      "category": "expressions",
+      "family": "logarithms",
+      "structure": "n*log(a; b)",
+      "parameters": {
+        "a": {
+          "integer": [
+            2,
+            9
+          ]
+        },
+        "b": {
+          "integer": [
+            2,
+            6
+          ]
+        },
+        "n": {
+          "integer": [
+            2,
+            4
+          ]
+        }
+      },
+      "goal": {
+        "structure": "log(a; ?)",
+        "slots": {
+          "?": {
+            "type": "positive_integer"
+          }
+        }
+      },
+      "related_rules": [
+        "L012"
+      ]
+    },
+    {
+      "id": "EX022",
+      "name": "Переход к новому основанию логарифма",
+      "category": "expressions",
+      "family": "logarithms",
+      "structure": "log(a; b)",
+      "parameters": {
+        "a": {
+          "integer": [
+            2,
+            9
+          ]
+        },
+        "b": {
+          "integer": [
+            2,
+            9
+          ]
+        }
+      },
+      "goal": {
+        "structure": "log(10; ?)/log(10; ?)",
+        "slots": {
+          "?": {
+            "type": "positive_integer"
+          }
+        }
+      },
+      "related_rules": [
+        "L017"
+      ]
+    }
+  ]
+}
