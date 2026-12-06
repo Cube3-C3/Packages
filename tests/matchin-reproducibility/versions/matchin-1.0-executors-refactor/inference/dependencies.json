@@ -1,0 +1,94 @@
+{
+  "edges": [
+    {
+      "target": "ORD001",
+      "direction": "forward",
+      "uses": "ORD003"
+    },
+    {
+      "target": "ORD001",
+      "direction": "forward",
+      "uses": "ORD007"
+    },
+    {
+      "target": "ORD002",
+      "direction": "forward",
+      "uses": "ORD003"
+    },
+    {
+      "target": "ORD002",
+      "direction": "forward",
+      "uses": "ORD007"
+    },
+    {
+      "target": "ORD003",
+      "direction": "forward",
+      "uses": "ORD001"
+    },
+    {
+      "target": "ORD003",
+      "direction": "forward",
+      "uses": "ORD007"
+    },
+    {
+      "target": "ORD004",
+      "direction": "forward",
+      "uses": "ORD001"
+    },
+    {
+      "target": "ORD004",
+      "direction": "forward",
+      "uses": "ORD007"
+    },
+    {
+      "target": "LOG003",
+      "direction": "forward",
+      "uses": "EQ001"
+    },
+    {
+      "target": "LOG003",
+      "direction": "forward",
+      "uses": "EQ002"
+    },
+    {
+      "target": "LOG003",
+      "direction": "forward",
+      "uses": "L006"
+    },
+    {
+      "target": "LOG003",
+      "direction": "forward",
+      "uses": "LOG001"
+    },
+    {
+      "target": "NUM021",
+      "direction": "forward",
+      "uses": "NUM020"
+    },
+    {
+      "target": "NUM021",
+      "direction": "forward",
+      "uses": "NUM024"
+    },
+    {
+      "target": "NUM031",
+      "direction": "forward",
+      "uses": "NUM030"
+    },
+    {
+      "target": "NUM031",
+      "direction": "forward",
+      "uses": "NUM034"
+    },
+    {
+      "target": "NUM050",
+      "direction": "forward",
+      "uses": "NUM058"
+    },
+    {
+      "target": "NUM054",
+      "direction": "forward",
+      "uses": "NUM005"
+    }
+  ]
+}

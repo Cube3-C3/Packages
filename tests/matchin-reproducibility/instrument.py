@@ -7,7 +7,7 @@ def instrument(html: str, adapter: str) -> str:
         return text.replace(old, new)
 
     start = html.index("    function compare(reference,candidate,target,options={})")
-    end = min(index for anchor in ("    const proveCondition=", "    function proveCondition(")
+    end = min(index for anchor in ("    const proveCondition=", "    function proveCondition(", "    function statementPredicate(")
               if (index := html.find(anchor, start)) != -1)
     code = html[start:end]
     code = replace(code, "      const cat=catalogue(options)", """
@@ -66,5 +66,14 @@ def instrument(html: str, adapter: str) -> str:
     if len(exports) != 1:
         raise ValueError("Unexpected Matchin runtime exports")
     html = replace(html, exports[0], exports[0][:-2] + ",contour: {primitiveConditions, substitute, matches, canonical}};")
+    if "startMatchinInterface(core, dimensions, equivalence);" in html:
+        # Supply the same observer contract when the executors use separate scopes.
+        adapter = """{
+const module_fis_history = dimensions;
+const module_fis_data = core.physics;
+const module_measurements = {registry};
+const {deriveRestrictions, solutionRangeMatch} = domain;
+const {chooseTarget} = algebra;
+""" + adapter + "\n}\n"
     return replace(html, "globalThis.__MatchinMathRuntime=mathRuntime;",
                    "globalThis.__MatchinMathRuntime=mathRuntime;\n" + adapter)

@@ -2,7 +2,14 @@
 """Build a self-contained HTML copy of Matchin."""
 
 import argparse
+import re
 from pathlib import Path
+
+
+LOCAL_ASSET = re.compile(
+    rb'<link rel="stylesheet" href="\./(?P<style>[\w.-]+\.css)">|'
+    rb'<script src="\./(?P<script>[\w.-]+\.js)"></script>'
+)
 
 
 def main():
@@ -11,23 +18,22 @@ def main():
     args = parser.parse_args()
     source = Path(__file__).resolve().parent
     html = (source / "index.html").read_bytes()
-    assets = (
-        (b'<link rel="stylesheet" href="./matchin.css">', "matchin.css", b"style"),
-        (b'<script src="./numeric-inference.js"></script>', "numeric-inference.js", b"script"),
-        (b'<script src="./logic-inference.js"></script>', "logic-inference.js", b"script"),
-        (b'<script src="./matchin.js"></script>', "matchin.js", b"script"),
-    )
+    names = [match.group(match.lastgroup).decode("ascii") for match in LOCAL_ASSET.finditer(html)]
+    if not names or len(set(names)) != len(names):
+        parser.error("Expected each local stylesheet and script once in index.html.")
     output = args.output.resolve()
-    if output.parent == source and output.name in {"index.html", "pack.py", *(name for _, name, _ in assets)}:
+    if output.parent == source and output.name in {"index.html", "pack.py", *names}:
         parser.error("Choose an output path separate from the source files.")
-    for reference, filename, tag in assets:
-        if html.count(reference) != 1:
-            parser.error(f"Expected one HTML reference to {filename}.")
+
+    def inline(match):
+        filename = match.group(match.lastgroup).decode("ascii")
+        tag = match.lastgroup.encode("ascii")
         content = (source / filename).read_bytes()
         if b"</" + tag in content.lower():
             parser.error(f"{filename} contains a closing HTML tag that cannot be inlined.")
-        html = html.replace(reference, b"<" + tag + b">" + content + b"</" + tag + b">")
-    args.output.write_bytes(html)
+        return b"<" + tag + b">" + content + b"</" + tag + b">"
+
+    args.output.write_bytes(LOCAL_ASSET.sub(inline, html))
 
 
 if __name__ == "__main__":

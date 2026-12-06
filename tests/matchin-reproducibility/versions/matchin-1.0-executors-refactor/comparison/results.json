@@ -1,0 +1,43 @@
+{
+  "status": "PASS",
+  "suites": {
+    "transformations": {
+      "status": "PASS",
+      "baseline_cases": 79,
+      "candidate_cases": 79,
+      "missing": [],
+      "added": [],
+      "changed": [],
+      "same_budgets": true,
+      "same_catalogues": true,
+      "same_dependencies": true
+    },
+    "inference": {
+      "status": "PASS",
+      "baseline_cases": 61,
+      "candidate_cases": 61,
+      "missing": [],
+      "added": [],
+      "changed": [],
+      "same_budgets": true,
+      "same_catalogues": true,
+      "same_dependencies": true
+    },
+    "membership": {
+      "status": "PASS",
+      "baseline_cases": 26,
+      "candidate_cases": 26,
+      "missing": [],
+      "added": [],
+      "changed": []
+    },
+    "equivalence": {
+      "status": "PASS",
+      "baseline_cases": 28,
+      "candidate_cases": 28,
+      "missing": [],
+      "added": [],
+      "changed": []
+    }
+  }
+}
