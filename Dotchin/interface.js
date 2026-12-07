@@ -650,8 +650,9 @@ function verticalPeer(field,current,sign,x){
   return null;
 }
 function activate(field){
-  if(active&&active!==field){active.root.classList.remove('active');active.paint();}
-  active=field;field.root.classList.add('active');field.root.style.zIndex=String(++layer);
+  const previous=active;active=field;
+  if(previous&&previous!==field){previous.root.classList.remove('active');previous.paint();}
+  field.root.classList.add('active');field.root.style.zIndex=String(++layer);
 }
 function createField(x,y,permanent=false){
   const id=++serial,editor=new Editor(),root=el('section','field'),grip=el('button','grip'),viewport=el('div','math-viewport'),content=el('div','math-content'),formula=el('div','formula'),selection=el('div','selection-layer'),caret=el('div','math-caret'),composition=el('span','composition-preview'),input=el('textarea','input-proxy'),choices=el('div','choices'),state=el('span','state'),description=el('span','sr-only');
@@ -661,7 +662,15 @@ function createField(x,y,permanent=false){
   caret.setAttribute('aria-hidden','true');alternative.setAttribute('aria-hidden','true');alternative.hidden=true;
   content.append(selection,formula,caret,alternative,composition,input);viewport.append(content);
 
-  root.append(grip,viewport,state,choices,description);workspace.append(root);
+  // Overlay outside the scrolling MathML viewport: no layout or hit-test changes.
+  const upper=el('div','selection-actions selection-actions-top'),lower=el('div','selection-actions selection-actions-bottom');
+  const buttons={};
+  for(const [kind,label,title,parent] of [['delete','×','Удалить выделенное',upper],['group','( )','Группировать скобками',lower],['module','| |','Группировать модулем',lower]]){
+    const button=el('button','selection-action '+kind,label);button.type='button';button.title=title;button.setAttribute('aria-label',title);button.dataset.selectionAction=kind;
+    parent.append(button);buttons[kind]=button;
+  }
+  upper.hidden=lower.hidden=true;
+  root.append(grip,viewport,state,choices,description,upper,lower);workspace.append(root);
   let selectionListener=null;
   const field={id,editor,root,grip,viewport,content,formula,selection,caret,composition,input,choices,state,description,x,y,anchor:0,head:0,pin:null,lastPoint:null,layout:null,units:[],syncing:false,composing:false,compositionBefore:null,removed:false,raf:0,preferredX:null,zones:[]};
   fields.push(field);
@@ -673,13 +682,61 @@ function createField(x,y,permanent=false){
     field.y=clamp(top,8,Math.max(8,window.innerHeight-root.offsetHeight-8));
     root.style.left=field.x+'px';root.style.top=field.y+'px';
   };
+  const selectionBounds=(start,end)=>{
+    const rs=measure(field).units.filter(u=>u.end>start&&u.start<end).map(u=>u.rect);
+    if(!rs.length)return null;
+    return {left:Math.min(...rs.map(r=>r.left)),right:Math.max(...rs.map(r=>r.right)),top:Math.min(...rs.map(r=>r.top)),bottom:Math.max(...rs.map(r=>r.bottom))};
+  };
+  const paintActions=(v,start,end,base)=>{
+    const show=active===field&&document.activeElement===input&&start!==end&&!field.composing&&gesture?.field!==field&&drag?.field!==field;
+    const bounds=show?selectionBounds(start,end):null;
+    upper.hidden=lower.hidden=!bounds;
+    if(!bounds){field.selectionPreview=null;field.selectionPlan=null;return;}
+    const key=v.revision+':'+start+':'+end+':'+!!v.pending;
+    if(field.selectionPlan?.key!==key){field.selectionPlan={key,plan:editor.selectionOperands(start,end)};field.selectionPreview=null;}
+    const plan=field.selectionPlan.plan;
+    buttons.group.disabled=buttons.module.disabled=!plan;
+    const rr=rect(root),vr=rect(viewport);
+    // Keep both rows on the original selection centre, even on hover.
+    // At the screen edges only, keep the controls reachable.
+    const left=Math.max(vr.left,base.left+bounds.left),right=Math.min(vr.right,base.left+bounds.right);
+    if(right<left||base.top+bounds.bottom<vr.top||base.top+bounds.top>vr.bottom){upper.hidden=lower.hidden=true;return;}
+    const x=(left+right)/2;
+    const half=Math.max(upper.offsetWidth,lower.offsetWidth)/2;
+    const safeX=clamp(x,half+3,window.innerWidth-half-3);
+    const y1=Math.max(vr.top,base.top+bounds.top)-6;
+    const y2=Math.min(vr.bottom,base.top+bounds.bottom)+6;
+    upper.style.left=lower.style.left=(safeX-rr.left-root.clientLeft)+'px';
+    upper.style.top=(Math.max(upper.offsetHeight+2,y1)-rr.top-root.clientTop)+'px';
+    lower.style.top=(Math.min(window.innerHeight-lower.offsetHeight-2,y2)-rr.top-root.clientTop)+'px';
+  };
+  for(const [kind,button] of Object.entries(buttons)){
+    button.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();});
+    button.addEventListener('pointerenter',()=>{field.selectionPreview=kind;field.paint();});
+    button.addEventListener('pointerleave',()=>{field.selectionPreview=null;field.paint();});
+    button.addEventListener('click',e=>{
+      e.stopPropagation();
+      if(button.disabled||active!==field)return;
+      const [start,end]=range();if(start===end)return;
+      field.selectionPreview=null;
+      field.act(kind==='delete'?{type:'DELETE_SELECTION',start,end}:{type:'WRAP_SELECTION',kind,start,end});
+      field.focus();
+    });
+  }
   field.paint=(reveal=false)=>{
     if(field.removed||field.softDeleted)return;
     const v=editor.view(),[start,end]=range(),base=rect(content),p=caretPoint(field,field.head,v);
     if(p.place&&!p.structural)field.pin=pinOf(p.place);
     field.lastPoint={x:p.x-base.left,y:p.y-base.top+p.height/2};
     selection.replaceChildren();
-    if(start!==end)for(const u of measure(field).units)if(u.end>start&&u.start<end){const r=u.rect,mark=el('span','selection-mark');Object.assign(mark.style,{left:r.left+'px',top:r.top+'px',width:Math.max(3,r.width)+'px',height:Math.max(3,r.height)+'px'});selection.append(mark);}
+    paintActions(v,start,end,base);
+    const preview=field.selectionPreview,plan=field.selectionPlan?.plan;
+    const narrowed=(preview==='group'||preview==='module')&&plan;
+    const lo=narrowed?plan.start:start,hi=narrowed?plan.end:end;
+    if(start!==end)for(const u of measure(field).units)if(u.end>lo&&u.start<hi){
+      const r=u.rect,mark=el('span','selection-mark'+(preview==='delete'?' deletion-preview':narrowed?' operand-preview':''));
+      Object.assign(mark.style,{left:r.left+'px',top:r.top+'px',width:Math.max(3,r.width)+'px',height:Math.max(3,r.height)+'px'});selection.append(mark);
+    }
     const height=clamp(p.height,16,84),top=p.y+(p.height-height)/2-base.top;
     caret.hidden=active!==field||start!==end||document.activeElement!==input;
     drawCaret(field,{left:p.x-base.left,top,height},field.animateCaret===true);
@@ -827,7 +884,7 @@ function createField(x,y,permanent=false){
   });
   viewport.addEventListener('pointerdown',e=>{
     if(e.button!==0||field.composing)return;e.preventDefault();const target=hit(field,e.clientX,e.clientY);field.focus();
-    const anchor=e.shiftKey?field.anchor:target.position;field.select(anchor,target.position,target.place);gesture={field,id:e.pointerId,anchor,place:target.place};viewport.setPointerCapture(e.pointerId);
+    const anchor=e.shiftKey?field.anchor:target.position;gesture={field,id:e.pointerId,anchor,place:target.place};field.select(anchor,target.position,target.place);viewport.setPointerCapture(e.pointerId);
   });
   viewport.addEventListener('pointermove',e=>{
     if(gesture?.field!==field||gesture.id!==e.pointerId)return;e.preventDefault();const r=rect(viewport);if(e.clientX<r.left+14)viewport.scrollLeft-=12;else if(e.clientX>r.right-14)viewport.scrollLeft+=12;

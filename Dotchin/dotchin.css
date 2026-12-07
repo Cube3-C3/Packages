@@ -58,3 +58,15 @@
 .formula mfrac.in-flight{opacity:1;color:transparent}
 .visual-proxy,.reverse-wave{position:absolute;pointer-events:none;user-select:none;z-index:2;display:grid;place-items:center;line-height:1;transform-origin:left center}
 .reverse-wave{color:#a9c3d3;font:14px system-ui;z-index:0}
+
+/* Selection actions are overlay controls, not MathML objects. */
+.selection-actions{position:absolute;z-index:8;display:flex;align-items:center;justify-content:center;gap:5px;width:max-content;transform:translateX(-50%);pointer-events:auto}
+.selection-actions[hidden]{display:none}
+.selection-actions-top{transform:translate(-50%,-100%)}
+.selection-action{display:grid;place-items:center;min-width:32px;height:29px;padding:0 8px;border:1px solid #a6b69b65;border-radius:7px;background:#28332c;color:#c7d7b8;font:19px/1 var(--math);white-space:nowrap;cursor:pointer;box-shadow:0 3px 8px #0004}
+.selection-action.delete{min-width:34px;background:#392a2a;border-color:#b66e6b80;color:#e3a09b;font:24px/1 var(--ui)}
+.selection-action:hover:not(:disabled),.selection-action:focus-visible{outline:0;border-color:#c5d6ab;background:#39473a}
+.selection-action.delete:hover{background:#573232;border-color:#dc8b83}
+.selection-action:disabled{opacity:.33;cursor:default}
+.selection-mark.operand-preview{background:#a7c99755;box-shadow:0 0 0 1px #b6d2a47a}
+.selection-mark.deletion-preview{background:#c66c6655;box-shadow:0 0 0 1px #d080797a}

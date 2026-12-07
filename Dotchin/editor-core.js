@@ -2946,6 +2946,79 @@ class Editor {
     const b = this.assemble(this.tokens.slice(0,this.tokenIndex(position))).builder;
     return b.offers().map(({law,owner,ownerKind,proposer,role,accepts})=>({law,owner,ownerKind,proposer,role,accepts}));
   }
+  // Only fully selected operands, at one structural level. No outward snapping.
+  selectionOperands(start,end,p=this.projection()) {
+    if(this.pending||start>=end)return null;
+    const candidates=[], allowed=new Set(['number','variable','quantity','function','unod','binod','expression']);
+    const contained=r=>r?.ids.length&&r.start>=start&&r.end<=end;
+    const add=(a,b,owner,ids)=>{
+      if(a>=b||a<start||b>end)return;
+      const slice=p.map.filter(m=>m.end>a&&m.start<b);
+      if(!slice.length||slice.some(m=>m.draft||m.start<a||m.end>b)||slice[0].start!==a||slice.at(-1).end!==b)return;
+      if(ids&&slice.some(m=>!ids.has(m.id)))return;
+      candidates.push({start:a,end:b,owner});
+    };
+    const visit=n=>{
+      if(!isNode(n))return;
+      const r=p.ranges.get(n.id);
+      if(!r?.ids.length||r.end<=start||r.start>=end)return;
+      if(allowed.has(n.kind)&&(n.kind!=='expression'||n.meta.grouped)&&contained(r)&&this.builder.complete(n)){
+        add(r.start,r.end,n.id,new Set(r.ids));return;
+      }
+      if(n.kind==='binod'&&['+','-','−','*','×','·'].includes(n.meta.operator)){
+        let run=[];
+        const flush=()=>{
+          if(run.length){const a=p.ranges.get(run[0].id),b=p.ranges.get(run.at(-1).id);add(a.start,b.end,n.id,new Set(r.ids));}
+          run=[];
+        };
+        for(const part of n.parts){
+          if(isNode(part)){
+            if(contained(p.ranges.get(part.id))&&this.builder.complete(part))run.push(part);
+            else {flush();visit(part);}
+          }else if(!isToken(part)||part.role!=='operator')flush();
+        }
+        flush();return;
+      }
+      if(['number','variable','quantity','unit_name','compound_unit','function_name','index_list','domain'].includes(n.kind))return;
+      for(const child of children(n))visit(child);
+    };
+    visit(this.tree);
+    const unique=[...new Map(candidates.map(c=>[c.start+':'+c.end,c])).values()];
+    const maximal=unique.filter(c=>!unique.some(d=>d!==c&&d.start<=c.start&&d.end>=c.end));
+    if(maximal.length!==1)return null;
+    const plan=maximal[0];
+    // An implicit product has adjacent operands without an intervening token.
+    // Use its registered implicit-opening law rather than guessing from glyphs.
+    const implicit=[...walk(this.tree)].some(n=>n.kind==='binod'&&n.meta.implicit&&n.parts.some((part,i)=>{
+      const prior=n.parts[i-1];
+      return isNode(part)&&isNode(prior)&&p.ranges.get(part.id)?.start===plan.start&&p.ranges.get(prior.id)?.end===plan.start;
+    }));
+    return {...plan,implicit,revision:this.revision};
+  }
+  wrapSelection(start,end,kind) {
+    if(!['group','module'].includes(kind))return this.view();
+    const p=this.projection(),plan=this.selectionOperands(start,end,p);
+    if(!plan)return this.view();
+    const from=this.tokenIndex(plan.start,p.entries),to=this.tokenIndex(plan.end,p.entries);
+    const body=p.entries.slice(from,to);
+    const open=kind==='group'?'(':'|',close=kind==='group'?')':'|';
+    const frame=pairedFrame(open,close,body,(char,side)=>{
+      const t=this.fresh(char,'USER',plan.owner);
+      t.choice=kind+'.'+(side==='left'?(kind==='group'&&plan.implicit?'implicit-open':'open'):'close');
+      return t;
+    });
+    const first=frame[0],last=frame.at(-1);
+    const expected=[...p.entries.slice(0,from),...frame,...p.entries.slice(to)].map(t=>t.id);
+    const validate=builder=>{
+      const q=this.projection(builder);
+      if(q.entries.length!==expected.length||q.entries.some((t,i)=>t.id!==expected[i]))return false;
+      const wrapped=[...walk(builder.top.root)].find(n=>n.parts.some(t=>t.id===first.id&&t.role==='open')&&n.parts.some(t=>t.id===last.id&&t.role==='close'));
+      return !!wrapped&&builder.complete(wrapped)&&
+        (kind==='group'?wrapped.kind==='expression'&&wrapped.meta.grouped:wrapped.kind==='unod'&&wrapped.meta.position==='circumfix');
+    };
+    // Preserve original selection in Undo; insert a single paired transaction.
+    return this.replace(plan.start,plan.end,frame.map(t=>t.char).join(''),'USER',plan.owner,frame,{caretAnchor:last.id,leave:true,validate});
+  }
   // Same boundary rule serves both dispatch and the presentation. No speculative edits.
   spatialExit(slot, start, end, p = this.projection()) {
     if (!slot || !['numerator','denominator','exponent'].includes(slot.role) || start!==end || start!==slot.end) return null;
@@ -2954,6 +3027,12 @@ class Editor {
   }
   dispatch(event) {
     const {type} = event;
+    if(type==='WRAP_SELECTION')return this.wrapSelection(event.start,event.end,event.kind);
+    if(type==='DELETE_SELECTION'){
+      const {start,end}=event;
+      if(!Number.isInteger(start)||!Number.isInteger(end)||start<0||start>=end||end>this.projection().text.length)return this.view();
+      return this.replace(start,end,'','USER',null,null,{leave:true});
+    }
     if (type === 'SPATIAL') return this.moveSpatial(event.direction, !!event.repeat);
     if (type === 'SET_SIMPLIFIED_ARGUMENTS') { this.simplifiedArguments = !!event.enabled; return this.view(); }
     if (type === 'FOCUS') {
@@ -3078,7 +3157,7 @@ class Editor {
     }
     const rejected = [...results.values()].find(x=>!x.admitted);
     if (rejected) {
-      if (rejected.choices?.length) {
+      if (rejected.choices?.length && !spatialEdit?.validate) {
         // Keep the command atomic until an address is selected.
         this.pending = {id:rejected.token.id,token:rejected.token,start,end,text,origin,cause,choices:rejected.choices,reason:rejected.reason,queue:[],
           incoming};
@@ -3105,6 +3184,9 @@ class Editor {
     const joint = this.jointBoundaryReplay(builder, [start]);
     if (joint?.builder) builder = joint.builder;
     if (joint?.deferred) this.log({type:'RECONSTRUCT', outcome:'WAIT_ADDRESS', reason:joint.deferred});
+    if(spatialEdit?.validate&&!spatialEdit.validate(builder)){
+      this.pending=null;this.lastRejection={char:input[0]||'',reason:'Выделение не образует допустимую оболочку'};return this.view();
+    }
     const last = spatialEdit ? incoming.find(t => t.id === spatialEdit.caretAnchor) : incoming.at(-1);
     if (last && results.get(last.id)) this.log({type:'EDIT',...results.get(last.id).entry});
     const oldAddressed = new Set(old.map.filter(m=>!m.draft).map(m=>m.id));
