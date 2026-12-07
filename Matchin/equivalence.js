@@ -10,7 +10,12 @@ function evaluateStatements(reference,candidate,target,options,choices){
   const H=dimensions,C=domain,registry=options.registry,session=options.physicsSession;
   const previous=options.previousTree||reference,referenceRows=options.previousPhysics?.rows||options.initialPhysics.rows;
   const left=H.project(previous,referenceRows).tree,right=H.project(candidate,choices.rows).tree;
-  const history=options.preservedSemanticDomain||options.initialSemanticDomain||options.initialDomain;
+  const selected=row=>row.selection&&!row.ordinary;
+  const physical=[...referenceRows,...choices.rows].some(selected);
+  const experiment=options.solutionSets===true&&['relation','collection'].includes(unwrap(reference)?.kind)&&
+    !physical&&!options.initialPhysics.rows.some(selected);
+  const preserved=experiment&&options.realignedSource?null:options.preservedSemanticDomain;
+  const history=preserved||options.initialSemanticDomain||options.initialDomain;
   // Historical assertion membership is truth evidence for its own statement.
   // Only intrinsic ODZ and registered declarations are common to both arrows.
   const historyConditions=(history?.conditions||[]).filter(row=>!['set-membership','logical-fact'].includes(row.source));
@@ -19,7 +24,8 @@ function evaluateStatements(reference,candidate,target,options,choices){
     ...row,expression:H.project(row.expression,referenceRows).tree,bound:H.project(row.bound,referenceRows).tree
   }))},declarations);
   const mathOptions={...options,registry,inheritedRestrictions:inherited,comparisonRows:referenceRows,
-    resolvedCandidateRows:choices.rows,autoODZ:false};
+    resolvedCandidateRows:choices.rows,autoODZ:false,solutionSets:experiment};
+  if(experiment)mathOptions.solutionSetSource=previous===reference?left:H.project(reference,options.initialPhysics.rows).tree;
   let engine,proof;
   try{
     engine=statementProofEngine(left,right,mathOptions);
@@ -29,8 +35,8 @@ function evaluateStatements(reference,candidate,target,options,choices){
   }
   const refuted=[proof.forward,proof.backward].some(direction=>direction.status==='refuted');
   const status=proof.equivalent?'match':refuted?'different':'unknown';
-  const trees={id:'trees',implemented:true,ok:proof.equivalent,status,mode:'bidirectional-logic',
-    reason:proof.equivalent?'Доказаны оба направления следования':
+  const trees={id:'trees',implemented:true,ok:proof.equivalent,status,mode:proof.method||'bidirectional-logic',
+    reason:proof.equivalent?(proof.method==='solution-set-normalization'?'Доказано совпадение точных множеств решений':'Доказаны оба направления следования'):
       refuted?'Найден точный контрпример для одного из направлений':'Доказательство обоих направлений не завершено',
     proof};
   const correctDimensions=!!engine?.dimensionStatus.ok;
@@ -43,13 +49,12 @@ function evaluateStatements(reference,candidate,target,options,choices){
     status:proof.equivalent?'match':'unknown',
     reason:proof.equivalent?'Обе области решений совпадают в исходной ОДЗ':'Включение множеств решений не подтверждено в обоих направлениях',
     preparedReference:proof.scope?.domain, preparedCandidate:proof.scope?.domain};
-  const physical=[...referenceRows,...choices.rows].some(row=>row.selection&&!row.ordinary);
   const numeric=proof.equivalent&&physical?numericCheck.compare(H.project(reference,options.initialPhysics.rows).tree,right,{
     ...mathOptions,registeredConditions:engine.ambient,referenceRows:options.initialPhysics.rows,candidateRows:choices.rows
   }):{id:'numericIntegrity',implemented:true,ok:proof.equivalent,status:proof.equivalent?'match':'unknown',
     reason:proof.equivalent?'Значения и условия подтверждены в обоих направлениях':'Двустороннее числовое подтверждение отсутствует'};
   const factors=[trees,ranges,dimension,numeric],accepted=factors.every(factor=>factor.ok),conditional=!!numeric.conditional;
-  const result={accepted,fullyVerified:accepted&&!conditional,conditional,method:'bidirectional-logic',target,factors,
+  const result={accepted,fullyVerified:accepted&&!conditional,conditional,method:proof.method||'bidirectional-logic',target,factors,
     quantityChoices:{phase:'quantity-choice',decisions:choices.decisions,assumptions:choices.assumptions,limited:choices.limited,status:choices.status},
     pipeline:['quantity-choice','dimensional-class','domain','statement-inference','numeric-integrity'],
     statementProof:proof,domainHistory:{mode:'source-domain-preserved',autoODZ:false,conditional,

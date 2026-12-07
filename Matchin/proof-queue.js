@@ -142,6 +142,7 @@ function installMatchinProofWorker(core, dimensions, equivalence) {
       };
     } else if (realign) {
       anchor = captureAnchor(reference, options);
+      options = {...options, realignedSource: true};
     }
     options = {...options, ...anchor};
     const semantic = inspect(reference, candidate, options, complete);

@@ -27,7 +27,7 @@
   });
   const statementProof = createMatchinStatementProof({
     registry, variableSymbol: physics.structural.variableSymbol, catalogue, domain, dimensions,
-    treeMatch: algebra.treeMatch, mathRuntime
+    treeMatch: algebra.treeMatch, mathRuntime, solutionSets: createMatchinSolutionSets(mathRuntime, createAlgebra)
   });
   const equivalence = createMatchinEquivalence({
     registry, defaultCatalogue, dimensions, domain, algebra, physicalChecks, statementProof, mathRuntime
