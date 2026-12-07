@@ -2686,7 +2686,7 @@ class Editor {
     const partial = state.lane === 'upper' ? slot.outerStart > row.leftStart : state.lane === 'lower' && slot.outerEnd < row.fullLowerEnd;
     return {...slot,lane:state.lane,owner:row.owner,anchor:row.id,division:row.id,component:'division',
       available:['upper','center','lower'],roles:{upper:'numerator',center:'outside-division',lower:'denominator'},
-      partial,canUnfold:!!(slot.bounded && state.unfold === slot.open)};
+      partial,canUnfold:!!(slot.bounded && state.unfold === slot.open),componentNode:row.owner,componentEnd:row.fullLowerEnd,operator:row.id};
   }
   setDivision(row, lane, parent = null, unfold = null, closeAfter = null) {
     this.spatial = {division:row.id,lane,parent,unfold,closeAfter};
@@ -2842,7 +2842,8 @@ class Editor {
     const {row, lane} = active, slot = row.lanes[lane];
     const nextDown = lane === 'lower' && this.divisionProfile(p).near('down',row.end) ? 'denominator' : null;
     return {...slot, lane, nextDown, owner:row.owner, anchor:row.anchor, component:row.symbol || row.kind,
-      available:Object.keys(row.lanes), roles:Object.fromEntries(Object.entries(row.lanes).map(([name,value]) => [name,value.role])), level:row.depth};
+      available:Object.keys(row.lanes), roles:Object.fromEntries(Object.entries(row.lanes).map(([name,value]) => [name,value.role])), level:row.depth,
+      componentNode:row.power||row.owner, componentEnd:row.end, nameEnd:row.nameEnd, list:row.list};
   }
   moveSpatial(direction, repeat = false) {
     if (direction !== 'up' && direction !== 'down' || this.pending) return this.view();
@@ -2945,6 +2946,12 @@ class Editor {
     const b = this.assemble(this.tokens.slice(0,this.tokenIndex(position))).builder;
     return b.offers().map(({law,owner,ownerKind,proposer,role,accepts})=>({law,owner,ownerKind,proposer,role,accepts}));
   }
+  // Same boundary rule serves both dispatch and the presentation. No speculative edits.
+  spatialExit(slot, start, end, p = this.projection()) {
+    if (!slot || !['numerator','denominator','exponent'].includes(slot.role) || start!==end || start!==slot.end) return null;
+    const close=p.map.find(t=>t.id===slot.close);
+    return {position:slot.componentEnd,owner:slot.componentNode,role:'outside',relations:'=<>≤≥≠',close:close?.char||null};
+  }
   dispatch(event) {
     const {type} = event;
     if (type === 'SPATIAL') return this.moveSpatial(event.direction, !!event.repeat);
@@ -3002,15 +3009,11 @@ class Editor {
     }
     if (this.spatial && type !== 'DELETE' && event.text) {
       const slot = this.spatialAddress();
-      if(slot && ['numerator','denominator','exponent'].includes(slot.role) && start===end && start===slot.end){
-        const p=this.projection(), close=p.map.find(t=>t.id===slot.close);
-        if((close && event.text===close.char)||/^[=<>≤≥≠]$/u.test(event.text)){
-          const outer=slot.division?this.divisionProfile(p).read(this.spatial).fullLowerEnd:
-            this.spatialProfile(p).read(this.spatial).row.end;
-          this.spatial=null;
-          if(close && event.text===close.char)return this.focus(outer);
-          return this.replace(outer,outer,event.text,origin);
-        }
+      const exit=this.spatialExit(slot,start,end);
+      if(exit && (event.text===exit.close || /^[=<>≤≥≠]$/u.test(event.text))){
+        this.spatial=null;
+        if(event.text===exit.close)return this.focus(exit.position);
+        return this.replace(exit.position,exit.position,event.text,origin);
       }
       if (slot && (['content','outside-division'].includes(slot.role) && start === end && start === this.caret || start >= slot.start && end <= slot.end))
         return this.inputSpatial(event.text, origin, start, end);
@@ -3454,7 +3457,8 @@ class Editor {
     const states={symbols:p.map.map(m=>({id:m.id,state:m.draft||causes.has(m.id)?'draft':'chill',owner:m.owner,role:m.role})),
       blocks:[...walk(this.tree)].map(n=>({id:n.id,kind:n.kind,state:this.builder.complete(n)?'chill':'draft'})),zones};
     const powerRedistributions = Array.from(walk(this.tree), redistributeQuantityPower).filter(Boolean);
-    return {...p,states,powerRedistributions,spatial:this.spatialAddress(p),simplifiedArguments:this.simplifiedArguments,addressOverflow:!!this.addressOverflow,metrics:{...this.metrics},potentialAddresses:zones.filter(z=>z.direction).flatMap(z=>{const id=z.causes[0], t=p.map.find(m=>m.id===id); return this.boundaries.draftPartners(t.char,this.boundaries.partnershipContext(this,t.start,{root:id})).filter(o=>o.side===t.role).map(o=>({id,scope:o.scope,level:o.level,law:o.law,requires:o.requires}));}),confirmed:this.confirmed,tree:this.tree,complete:this.complete,drafts:this.builder.drafts,obligations:zones,
+    const spatial=this.spatialAddress(p);
+    return {...p,states,powerRedistributions,spatial,caretExit:this.pending?null:this.spatialExit(spatial,this.caret,this.selectionEnd,p),simplifiedArguments:this.simplifiedArguments,addressOverflow:!!this.addressOverflow,metrics:{...this.metrics},potentialAddresses:zones.filter(z=>z.direction).flatMap(z=>{const id=z.causes[0], t=p.map.find(m=>m.id===id); return this.boundaries.draftPartners(t.char,this.boundaries.partnershipContext(this,t.start,{root:id})).filter(o=>o.side===t.role).map(o=>({id,scope:o.scope,level:o.level,law:o.law,requires:o.requires}));}),confirmed:this.confirmed,tree:this.tree,complete:this.complete,drafts:this.builder.drafts,obligations:zones,
       rollback:this.patches.findLast(p=>p.removed.length||p.disrupted.length)||null,pending:this.pending,rejection:this.lastRejection,
       caret:this.caret,selectionEnd:this.selectionEnd,address:this.lastAddress,revision:this.revision,
       replay:{revisions:this.builder.replayRevisions||[],cap:this.builder.replayBudgetExhausted||false}};

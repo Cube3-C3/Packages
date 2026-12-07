@@ -330,7 +330,7 @@ if(ms.some(m=>m.draft))dom.classList.add('is-draft');
               const slotRange=v.ranges.get(group.id);
               if(!slotRange?.ids.length || !outerRange?.ids.length)continue;
               const close=group.meta.grouped&&group.parts.findLast(t=>t.role==='close');
-              zones.push({slot,outer,main,end:maps.get(close?.id)?.start??slotRange.end,
+              zones.push({slot,outer,main,owner:n.id,node:group.id,operator:operator[0]?.id,end:maps.get(close?.id)?.start??slotRange.end,
                 outerEnd:outerRange.end,role:op==='^'?'exponent':slot===left?'numerator':'denominator',
                 fraction:op!=='^'});
             }
@@ -479,7 +479,7 @@ function measure(field){
 }
 const centre=p=>p.y+p.height/2;
 const closest=(list,x,y)=>{let best=null,score=Infinity;for(const p of list){const s=Math.hypot(p.x-x,centre(p)-y);if(s<score){best=p;score=s;}}return best;};
-function resolvePlace(field,position=field.head){
+function resolvePlace(field,position=field.head,view=null){
   const L=measure(field),list=L.byPosition.get(position);
   if(!list){let best=null;for(const p of L.places)if(!best||Math.abs(p.position-position)<Math.abs(best.position-position))best=p;return best;}
   if(list.length===1)return list[0];
@@ -490,36 +490,127 @@ function resolvePlace(field,position=field.head){
       if(found.length)return found.sort((a,b)=>Math.min(...a.members.map(m=>m.uend-m.ustart))-Math.min(...b.members.map(m=>m.uend-m.ustart)))[0];}
     if(pin.keys){const found=list.find(p=>p.members.some(m=>pin.keys.has(m.key+'|'+m.edge)));if(found)return found;}
   }
+  // Structural contacts can disambiguate a source offset before geometry is used.
+  if(view && position===view.caret && view.address?.owner){
+    const matches=list.filter(p=>p.members.some(m=>blockAncestors(field,m.el).includes(view.address.owner)));
+    if(matches.length===1)return matches[0];
+  }
   // Иначе — место, ближайшее к тому, где каретка только что была.
   return field.lastPoint?closest(list,field.lastPoint.x,field.lastPoint.y):list.find(p=>p.hole)||list[0];
 }
-function caretPoint(field,position=field.head){
-  const place=resolvePlace(field,position),base=rect(field.content);
+// Structural address -> geometry. The source offset alone cannot distinguish
+// the end of a power/denominator from the central line at the same offset.
+function blockAncestors(field,node){
+  const ids=[];for(let n=node;n&&n!==field.formula;n=n.parentElement){const id=n.getAttribute?.('data-block');if(id)ids.push(id);}return ids;
+}
+function blockDom(field,id){
+  return id?[...field.formula.querySelectorAll('[data-block]')].find(n=>n.getAttribute('data-block')===id):null;
+}
+function tokenUnit(field,id){
+  if(!id)return null;
+  return field.units.find(u=>u.key==='glyph:'+id)||field.units.find(u=>u.key.split(':').at(-1).split(',').includes(id));
+}
+function roleZone(field,s){
+  return field.zones.find(z=>z.role===s.role&&(s.node&&z.node===s.node||s.operator&&z.operator===s.operator||z.owner===s.componentNode));
+}
+function mainLinePoint(field,s){
+  const zone=roleZone(field,s)||field.zones.find(z=>z.operator===s.operator||z.owner===s.componentNode);
+  const component=blockDom(field,s.componentNode)||zone?.outer;
+  const owner=blockDom(field,s.owner);
+  const unit=tokenUnit(field,s.anchor);
+  const anchor=unit?.dom||owner||component;
+  if(!anchor&&!zone)return null;
+  const r=rect(component||zone?.outer||anchor),a=rect(anchor||zone.main);
+  const fs=parseFloat(getComputedStyle(field.formula).fontSize)||34;
+  let axis=a.top+a.height/2,h=Math.max(16,Math.min(a.height,fs*1.1));
+  if(zone?.fraction){
+    const frac=zone.outer;
+    if(frac.firstElementChild&&frac.lastElementChild)axis=(rect(frac.firstElementChild).bottom+rect(frac.lastElementChild).top)/2;
+    h=clamp(fs*.82,16,56);
+  }
+  return {x:r.right+2,y:axis-h/2,height:h,structural:true};
+}
+function spatialPoint(field,view){
+  const s=view.spatial;
+  if(!s||field.head!==view.caret||field.anchor!==field.head)return null;
+  if(s.role==='content'||s.role==='outside-division')return mainLinePoint(field,s);
+  const zone=roleZone(field,s),node=blockDom(field,s.node);
+  const slot=node||zone?.slot;
+  if(slot&&s.present){
+    const base=rect(field.content),places=measure(field).byPosition.get(view.caret)||[];
+    const candidates=places.flatMap(p=>p.members.map(m=>({m,p}))).filter(({m})=>m.el&&(m.el===slot||slot.contains(m.el))&&m.edge==='right');
+    if(candidates.length){
+      // A closer source edge within the same semantic slot is legitimate;
+      // geometry must never select a different owner or lane.
+      const r=rect(slot),targetX=field.preferredX??r.right-base.left;
+      candidates.sort((a,b)=>Math.abs(a.m.x-targetX)-Math.abs(b.m.x-targetX)||b.m.depth-a.m.depth);
+      const {m,p}=candidates[0];
+      return {x:base.left+m.x,y:base.top+m.y,height:m.height,place:p,structural:true};
+    }
+    const r=rect(slot);
+    // Hidden grouping fences have no visual width; use the actual slot edge.
+    return {...point(r.right+1,r),structural:true};
+  }
+  const holes=field.units.filter(u=>u.kind==='hole'&&u.start===view.caret&&
+    (u.owner===s.list||u.owner===s.componentNode||slot&&slot.contains(u.dom)));
+  if(holes.length===1){const r=rect(holes[0].dom);return {...point(r.left,r),structural:true};}
+  if(slot&&!s.present){const r=rect(slot);return {...point(r.left,r),structural:true};}
+  const nameToken=view.map.findLast(t=>t.end<= (s.nameEnd??view.caret));
+  const anchor=tokenUnit(field,nameToken?.id)?.dom||tokenUnit(field,s.anchor)?.dom||blockDom(field,s.owner);
+  if(!anchor)return null;
+  const r=rect(anchor),h=clamp(r.height*.7,14,32);
+  if(s.lane==='upper')return {x:r.right+2,y:r.top-h*.55,height:h,structural:true};
+  if(s.lane==='lower')return {x:r.right+2,y:r.bottom-h*.45,height:h,structural:true};
+  return {...point(r.right+2,r),structural:true};
+}
+function caretPoint(field,position=field.head,view=field.editor.view()){
+  const exact=position===view.caret?spatialPoint(field,view):null;
+  if(exact)return exact;
+  const place=resolvePlace(field,position,view),base=rect(field.content);
   return {x:base.left+place.x,y:base.top+place.y,height:Math.max(14,place.height),place};
 }
 function alternateZonePoint(field,view,primary){
-  const spatial=view.spatial;
-  if(spatial && !['numerator','denominator','exponent'].includes(spatial.role))return null;
-  const candidates=field.zones.filter(zone=>
-    spatial ? zone.role===spatial.role && zone.end===view.caret && spatial.end===view.caret :
-      zone.end===view.caret || zone.outerEnd===view.caret);
-  if(!candidates.length)return null;
-  let best=null, nearest=Infinity;
-  for(const zone of candidates){
-    const inner=rect(zone.slot),outer=rect(zone.outer),main=rect(zone.main);
-    const inside=point(inner.right,inner);
-    const height=clamp(parseFloat(getComputedStyle(field.formula).fontSize)*.82,16,56);
-    const axis=zone.fraction
-      ? (rect(zone.outer.firstElementChild).bottom+rect(zone.outer.lastElementChild).top)/2
-      : main.top+main.height/2;
-    const outside={x:outer.right+3,y:axis-height/2,height};
-    const distance=p=>Math.hypot(p.x-primary.x,p.y+p.height/2-primary.y-primary.height/2);
-    const d=Math.min(distance(inside),distance(outside));
-    if(d>=nearest)continue;
-    nearest=d;
-    best=spatial || distance(inside)<=distance(outside)?outside:inside;
-  }
-  return best&&Math.abs(best.y+best.height/2-primary.y-primary.height/2)>6?best:null;
+  const route=view.caretExit;
+  if(!route||!view.spatial)return null;
+  const outside=mainLinePoint(field,view.spatial);
+  if(!outside||Math.hypot(outside.x-primary.x,outside.y+outside.height/2-primary.y-primary.height/2)<6)return null;
+  return outside;
+}
+// Only an explicit, distinguishable structural contact may select another
+// address at the same source offset; geometry never silently changes it.
+function focusHintForPlace(field,position,place){
+  if(!place)return null;
+  const places=measure(field).byPosition.get(position)||[];
+  if(places.length<2)return null;
+  const owners=p=>new Set(p.members.flatMap(m=>blockAncestors(field,m.el)));
+  const own=owners(place),other=new Set(places.filter(p=>p!==place).flatMap(p=>[...owners(p)]));
+  const address=field.editor.addressAt(position);
+  const contact=address.contacts.find(c=>own.has(c.owner)&&!other.has(c.owner));
+  return contact?{owner:contact.owner}:null;
+}
+// Two edges, not a translating rectangle: the leading edge reaches the next
+// lane first. Any necessary horizontal correction occurs at the end.
+function caretMotionFrames(from,to){
+  const f=(x,t,b,offset)=>({left:x+'px',top:t+'px',height:Math.max(2,b-t)+'px',offset});
+  const a=from.top,b=a+from.height,c=to.top,d=c+to.height;
+  if(Math.abs((a+b)-(c+d))<2)return [f(from.left,a,b,0),f(to.left,c,d,1)];
+  const up=(c+d)<(a+b),top=Math.min(a,c),bottom=Math.max(b,d);
+  return [f(from.left,a,b,0),f(from.left,top,bottom,.43),f(from.left,c,d,.77),f(to.left,c,d,1)];
+}
+function drawCaret(field,target,animate){
+  const c=field.caret,previous=field.caretTarget;
+  const same=previous&&['left','top','height'].every(k=>Math.abs(previous[k]-target[k])<.25);
+  if(same&&!c.hidden)return;
+  const base=rect(field.content),r=rect(c);
+  const from=field.caretFlight&&r.height?{left:r.left-base.left,top:r.top-base.top,height:r.height}:previous;
+  field.caretFlight?.cancel();field.caretFlight=null;c.classList.remove('in-motion');
+  field.caretTarget=target;
+  Object.assign(c.style,{left:target.left+'px',top:target.top+'px',height:target.height+'px'});
+  if(!animate||!from||c.hidden||same||matchMedia('(prefers-reduced-motion: reduce)').matches||!c.animate)return;
+  c.classList.add('in-motion');
+  const flight=c.animate(caretMotionFrames(from,target),{duration:165,easing:'cubic-bezier(.22,.65,.24,1)'});
+  field.caretFlight=flight;
+  flight.onfinish=()=>{if(field.caretFlight===flight){field.caretFlight=null;c.classList.remove('in-motion');}};
 }
 // Клик и перетаскивание: ближайшее место с учётом вертикали. Нет «зон» по юнитам,
 // поэтому тонкая черта дроби, «^», знак корня больше не нужно попадать точно.
@@ -584,20 +675,22 @@ function createField(x,y,permanent=false){
   };
   field.paint=(reveal=false)=>{
     if(field.removed||field.softDeleted)return;
-    const v=editor.view(),[start,end]=range(),base=rect(content),p=caretPoint(field);
-    field.pin=pinOf(p.place);field.lastPoint={x:p.place.x,y:centre(p.place)};
+    const v=editor.view(),[start,end]=range(),base=rect(content),p=caretPoint(field,field.head,v);
+    if(p.place&&!p.structural)field.pin=pinOf(p.place);
+    field.lastPoint={x:p.x-base.left,y:p.y-base.top+p.height/2};
     selection.replaceChildren();
     if(start!==end)for(const u of measure(field).units)if(u.end>start&&u.start<end){const r=u.rect,mark=el('span','selection-mark');Object.assign(mark.style,{left:r.left+'px',top:r.top+'px',width:Math.max(3,r.width)+'px',height:Math.max(3,r.height)+'px'});selection.append(mark);}
-    if(v.spatial?.role==='base' && !v.spatial.present){
-      const name=formula.querySelector('[data-block="'+v.spatial.owner+'"]');
-      if(name){
-        const r=rect(name);p.x=r.right+2;p.y=r.bottom-8;p.height=18;
-      }
-    }
     const height=clamp(p.height,16,84),top=p.y+(p.height-height)/2-base.top;
-    Object.assign(caret.style,{left:p.x-base.left+'px',top:top+'px',height:height+'px'});caret.hidden=active!==field||start!==end||document.activeElement!==input;
+    caret.hidden=active!==field||start!==end||document.activeElement!==input;
+    drawCaret(field,{left:p.x-base.left,top,height},field.animateCaret===true);
+    field.animateCaret=false;
+    caret.dataset.role=v.spatial?.role||v.address?.slot||'text';
+    caret.dataset.owner=v.spatial?.owner||v.address?.owner||'';
+    caret.dataset.position=String(v.caret);
+    caret.dataset.resolution=p.structural?'structural':'text';
     const secondary=caret.hidden||field.composing?null:alternateZonePoint(field,v,p);
     alternative.hidden=!secondary;
+    alternative.dataset.accepts=secondary?v.caretExit.relations+(v.caretExit.close||''):'';
     caret.classList.toggle('at-zone-boundary',!!secondary);
     if(secondary){
       const size=clamp(secondary.height,16,84);
@@ -624,18 +717,20 @@ function createField(x,y,permanent=false){
     if(event.text!=null){const text=clean(event.text);if(event.text.length&&!text){field.paint();return;}event={...event,text};}
     const backward=field.head<field.anchor,known=new Set(editor.tokens.map(t=>t.id)),inserting=!!event.text;
     try{
-      editor.dispatch(event);const v=editor.view();field.anchor=backward?v.selectionEnd:v.caret;field.head=backward?v.caret:v.selectionEnd;field.pin=null;field.preferredX=null;
-      if(event.type==='SPATIAL' && v.spatial?.role==='base' && v.spatial.present)
-        field.pin={position:v.caret,hug:{start:v.spatial.start,end:v.spatial.end}};
+      if(event.type==='SPATIAL')field.preferredX??=field.lastPoint?.x??null;
+      else field.preferredX=null;
+      editor.dispatch(event);const v=editor.view();field.anchor=backward?v.selectionEnd:v.caret;field.head=backward?v.caret:v.selectionEnd;field.pin=null;
+      field.animateCaret=event.type==='SPATIAL';
       if(inserting){const fresh=v.map.filter(m=>!known.has(m.id)).at(-1);if(fresh&&fresh.end===field.head)field.pin={position:fresh.end,hug:{start:fresh.start,end:fresh.end}};}root.classList.remove('fatal');root.removeAttribute('data-error');field.render(event.type);
     }catch(err){console.error(err);root.classList.add('fatal');root.dataset.error='Ошибка обработки правки. Отмените последнее действие.';field.paint();}
   };
   field.select=(anchor,head,place=null,structural=true)=>{
     if(field.removed||field.softDeleted)return;
     const length=editor.view().text.length;anchor=clamp(anchor,0,length);head=clamp(head,0,length);const previous=field.head;
+    const hint=structural&&anchor===head?focusHintForPlace(field,head,place):null;
     field.anchor=anchor;field.head=head;field.pin=place?pinOf(place):null;
-    if(anchor===head&&structural&&(head!==editor.caret||editor.selectionEnd!==head)){
-      editor.dispatch({type:'FOCUS',position:head});const v=editor.view();field.anchor=field.head=v.caret;if(previous!==v.caret||v.revision!==field.renderRevision)field.render();
+    if(anchor===head&&structural&&(head!==editor.caret||editor.selectionEnd!==head||hint)){
+      editor.dispatch({type:'FOCUS',position:head,hint});const v=editor.view();field.anchor=field.head=v.caret;if(previous!==v.caret||v.revision!==field.renderRevision||hint)field.render();
     }else{editor.caret=Math.min(anchor,head);editor.selectionEnd=Math.max(anchor,head);}
     field.paint(true);
   };
