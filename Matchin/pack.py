@@ -8,7 +8,7 @@ from pathlib import Path
 
 LOCAL_ASSET = re.compile(
     rb'<link rel="stylesheet" href="\./(?P<style>[\w.-]+\.css)">|'
-    rb'<script src="\./(?P<script>[\w.-]+\.js)"></script>'
+    rb'<script(?P<proof> data-proof-runtime)? src="\./(?P<script>[\w.-]+\.js)"></script>'
 )
 
 
@@ -31,7 +31,7 @@ def main():
         content = (source / filename).read_bytes()
         if b"</" + tag in content.lower():
             parser.error(f"{filename} contains a closing HTML tag that cannot be inlined.")
-        return b"<" + tag + b">" + content + b"</" + tag + b">"
+        return b"<" + tag + (match["proof"] or b"") + b">" + content + b"</" + tag + b">"
 
     args.output.write_bytes(LOCAL_ASSET.sub(inline, html))
 

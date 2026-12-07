@@ -1,0 +1,233 @@
+(async () => {
+  const cases = [];
+  const traffic = window.proofFixture;
+  const assert = (condition, message) => { if (!condition) throw Error(message); };
+  const same = (left, right, message) => assert(JSON.stringify(left) === JSON.stringify(right), message);
+  const fields = Matchin.fields;
+  const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+  async function until(predicate, description) {
+    const deadline = performance.now() + 7000;
+    while (!predicate()) {
+      if (performance.now() > deadline) throw Error(description);
+      await sleep(10);
+    }
+  }
+  const done = field => until(() => !field.proofPending, 'Ожидание вердикта');
+  const rows = field => field.transformationHistory?.entries.map(entry => entry.snapshot.text);
+  const proofs = () => traffic.requests.filter(({request}) => request.mode !== 'inspect');
+  const edit = (field, text) => field.act({type: 'REPLACE', start: 0, end: field.editor.view().text.length, text, origin: 'USER'});
+  function paste(field, text) {
+    field.select(0, field.editor.view().text.length, null, false);
+    const clipboardData = new DataTransfer();
+    clipboardData.setData('text/plain', text);
+    field.input.dispatchEvent(new ClipboardEvent('paste', {clipboardData, cancelable: true, bubbles: true}));
+  }
+  async function start(source, options) {
+    const field = Matchin.createField(100, 320, false, options);
+    edit(field, source);
+    assert(await field.startTransformationHistory(), 'Не принята исходная запись ' + source + ' · ' + field.state.title);
+    return field;
+  }
+  async function record(id, run) {
+    try {
+      await run();
+      cases.push({id, status:'PASS'});
+    } catch (error) {
+      cases.push({id, status:'FAIL', error:error.message});
+    } finally {
+      traffic.release();
+      traffic.delay = 0;
+      traffic.forceUnknown = false;
+      fields.slice(1).forEach(field => field.destroy());
+    }
+  }
+  const forbidden = () => { throw Error('Доказатель был запущен в потоке ввода'); };
+  Matchin.equivalence.evaluate = forbidden;
+  Matchin.physicsHistory.resolve = forbidden;
+  Matchin.physicsHistory.compare = forbidden;
+  Matchin.equivalence.accumulateDomains = forbidden;
+
+  await record('BATCH-PASTE-AND-FIFO', async () => {
+    const field = await start('2*x+1=5');
+    const before = proofs().length;
+    traffic.hold = true;
+    paste(field, '2*x=4');
+    await until(() => proofs().length === before + 1, 'Вставка не отправлена в worker');
+    paste(field, 'x=2');
+    same(field.editor.view().text, 'x=2', 'Вторая вставка ждала доказательства');
+    same(rows(field), ['2*x+1=5'], 'Принята ещё не проверенная запись');
+    assert(field.proofPending, 'Нет статуса ожидающей проверки');
+    traffic.release();
+    await done(field);
+    const sent = proofs().slice(before).map(job => job.request);
+    const key = Matchin.equivalence.recordKey;
+    same(sent.map(job => key(job.candidate)),
+      field.transformationHistory.entries.slice(1).map(entry => entry.key), 'Отправлены промежуточные деревья вставки');
+    same(key(sent[1].options.previousTree), key(sent[0].candidate), 'Нарушена последовательность опорных деревьев');
+    same(rows(field), ['2*x+1=5','2*x=4','x=2'], 'Порядок записей');
+  });
+
+  await record('EDIT-WHILE-WORKER-BUSY', async () => {
+    const field = await start('2*x+1=5');
+    const before = proofs().length;
+    traffic.delay = 650;
+    edit(field, '2*x=4');
+    await until(() => proofs().length === before + 1 && traffic.started.has(proofs().at(-1).id), 'Worker не начал длительное вычисление');
+    const id = proofs().at(-1).id;
+    edit(field, 'x=2');
+    assert(!traffic.finished.has(id) && field.proofPending && field.editor.view().text === 'x=2' && field.input.value === 'x=2',
+      'Правка не отрисовалась во время вычисления');
+    await done(field);
+    same(rows(field), ['2*x+1=5','2*x=4','x=2'], 'Потеряны шаги во время вычисления');
+  });
+
+  await record('SOURCE-ADMISSION-DURING-INPUT', async () => {
+    const field = Matchin.createField(100,320);
+    traffic.hold = true;
+    edit(field, '2*x+1=5');
+    const admitted = field.startTransformationHistory();
+    paste(field, 'x=2');
+    assert(!field.transformationHistory && field.editor.view().text === 'x=2', 'Начало истории заблокировало ввод или записало непроверенный источник');
+    traffic.release();
+    assert(await admitted, 'Потерян исходный снимок');
+    await done(field);
+    same(rows(field), ['2*x+1=5','x=2'], 'Перепутаны источник и новая правка');
+  });
+
+  await record('COMPOSITION-ONCE-AND-DRAFT', async () => {
+    const field = await start('2*x+1=5');
+    const before = proofs().length;
+    field.select(0, field.editor.view().text.length, null, false);
+    field.input.dispatchEvent(new CompositionEvent('compositionstart'));
+    field.input.dispatchEvent(new CompositionEvent('compositionupdate', {data:'x'}));
+    field.input.dispatchEvent(new CompositionEvent('compositionupdate', {data:'x='}));
+    await sleep(40);
+    same(proofs().length, before, 'Композиция IME запустила промежуточную проверку');
+    field.input.dispatchEvent(new CompositionEvent('compositionend', {data:'x=2'}));
+    // A canceled second composition must not strand the first committed reply.
+    field.input.dispatchEvent(new CompositionEvent('compositionstart'));
+    await done(field);
+    field.input.dispatchEvent(new CompositionEvent('compositionend'));
+    same(proofs().length, before + 1, 'Итог IME проверен более одного раза');
+    same(rows(field), ['2*x+1=5','x=2'], 'Итог IME не записан');
+    paste(field, 'x=2/');
+    await sleep(40);
+    same(proofs().length, before + 1, 'Незавершённое дерево передано доказателю');
+    same(rows(field), ['2*x+1=5','x=2'], 'Черновик записан');
+  });
+
+  await record('UNDO-IGNORES-OLD-PROOF', async () => {
+    const field = await start('2*x+1=5');
+    const before = proofs().length;
+    traffic.hold = true;
+    edit(field, 'x=2');
+    await until(() => proofs().length === before + 1, 'Проверка не была запланирована');
+    field.act({type:'UNDO'});
+    same(field.editor.view().text, '2*x+1=5', 'Отмена ждала подтверждения');
+    traffic.release();
+    await done(field);
+    same(rows(field), ['2*x+1=5'], 'Отменённая строка попала в историю');
+    field.act({type:'REDO'});
+    await done(field);
+    same(rows(field), ['2*x+1=5'], 'Повтор отменённой правки добавил запись');
+  });
+
+  await record('AUTO-ODZ-CANCELS-OLD-POLICY', async () => {
+    const field = await start('x^2');
+    const before = proofs().length;
+    traffic.hold = true;
+    edit(field, 'x^3/x');
+    await until(() => proofs().length === before + 1, 'Проверка не была запланирована');
+    field.autoODZControl.checked = false;
+    field.autoODZControl.dispatchEvent(new Event('change'));
+    traffic.release();
+    await done(field);
+    const proof = field.transformationHistory.lastResult;
+    assert(!proof.accepted && proof.factors.some(f => f.id === 'solutionRanges' && !f.ok), 'Применён вердикт старой политики АвтоОДЗ');
+    same(rows(field), ['x^2'], 'Сужение попало в строгую историю');
+  });
+
+  await record('SOURCE-DOMAIN-AND-REFUTATION', async () => {
+    const expression = await start('x/x');
+    paste(expression, '1');
+    await done(expression);
+    const latest = expression.transformationHistory.entries.at(-1);
+    assert(latest.snapshot.text === '1' && latest.proof.preservedSemanticDomain.conditions.some(c => c.relation === '≠'),
+      'Потеряна исходная ОДЗ');
+    const statement = await start('x^2=4');
+    paste(statement, 'x=2');
+    await done(statement);
+    const verdict = statement.transformationHistory.lastResult;
+    assert(!verdict.accepted && verdict.statementProof.classification === 'backward-only' &&
+      verdict.statementProof.forward.counterexample, 'Потерян контрпример');
+    assert(!await statement.confirmTransformation(), 'Принято ручное подтверждение одностороннего следствия');
+  });
+
+  await record('SYSTEM-OPERATION-ONCE', async () => {
+    const field = await start('2*x+1=5');
+    assert(field.toggleOperation(), 'Мини-каретка операции недоступна');
+    field.operationSurface.act({type:'INSERT', text:'-1', origin:'PASTE'});
+    const before = proofs().length;
+    assert(field.applyBothSides(), 'Не применена операция к обеим частям');
+    assert(field.proofPending && field.editor.view().text === '2*x+1-1=5-1', 'Операция ждала доказательства');
+    await done(field);
+    same(proofs().length, before + 1, 'Промежуточный системный ввод попал в очередь');
+    const operations = field.transformationHistory.entries[0].operations;
+    assert(operations.length === 1 && operations[0].proof.fullyVerified, 'Операция не аннотирована');
+  });
+
+  await record('EXPLICIT-CONTEXT-AND-LEGACY', async () => {
+    const field = await start('x+1', {legacy:true});
+    field.physics.setDomain('kinematics');
+    await done(field);
+    same(field.transformationHistory.initialPhysics.context.domains, ['kinematics'], 'Не обновлён исходный размерностный контекст');
+    const row = field.physics.inspect().occurrences.find(item => item.symbol === 'x');
+    assert(row && row.context.domains.includes('kinematics'), 'Панель получила устаревший контекст');
+    field.physics.choose(row.id, 'ordinary');
+    await done(field);
+    assert(field.physics.inspect().occurrences.some(item => item.symbol === 'x' && item.ordinary), 'Утрачен явный выбор переменной');
+  });
+
+  await record('MANUAL-CONFIRMATION', async () => {
+    const field = await start('log(3;5)');
+    traffic.forceUnknown = true;
+    paste(field, 'log(10;5)/log(10;3)');
+    await done(field);
+    const proof = field.transformationHistory.lastResult;
+    assert(!proof.accepted && Matchin.equivalence.canConfirmTrees(proof), 'Тестовый результат не допускает ручное подтверждение');
+    assert(await field.confirmTransformation(), 'Фоновое ручное подтверждение не записано');
+    const accepted = field.transformationHistory.entries.at(-1).proof;
+    assert(accepted.accepted && accepted.method === 'user-confirmed' && !accepted.fullyVerified, 'Доверие выдано за доказательство');
+  });
+
+  await record('DESTROY-AND-NEXT-FIELD', async () => {
+    const first = await start('2*x+1=5');
+    const second = await start('2*y+1=7');
+    traffic.hold = true;
+    const before = proofs().length;
+    edit(first, 'x=2');
+    await until(() => proofs().length === before + 1, 'Проверка первой каретки не была запланирована');
+    edit(second, 'y=3');
+    first.destroy();
+    traffic.release();
+    await done(second);
+    assert(first.removed && first.transformationHistory === null, 'Закрытая каретка восстановлена ответом');
+    same(rows(second), ['2*y+1=7','y=3'], 'Отмена первой каретки остановила очередь');
+  });
+
+  await record('WORKER-FAILURE-AND-RECOVERY', async () => {
+    const field = await start('2*x+1=5');
+    traffic.hold = true;
+    const before = proofs().length;
+    edit(field, '2*x=4');
+    await until(() => proofs().length === before + 1, 'Проверка не была запланирована');
+    traffic.worker.dispatchEvent(new ErrorEvent('error'));
+    await done(field);
+    assert(field.state.title.includes('Фоновая проверка недоступна') && field.editor.view().text === '2*x=4', 'Потеряна правка при ошибке worker');
+    traffic.release();
+    edit(field, 'x=2');
+    await done(field);
+    same(rows(field), ['2*x+1=5','x=2'], 'Повторное создание worker не восстановило проверку');
+  });
+  return {cases};
+})()

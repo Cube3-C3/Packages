@@ -66,7 +66,7 @@ def instrument(html: str, adapter: str) -> str:
     if len(exports) != 1:
         raise ValueError("Unexpected Matchin runtime exports")
     html = replace(html, exports[0], exports[0][:-2] + ",contour: {primitiveConditions, substitute, matches, canonical}};")
-    if "startMatchinInterface(core, dimensions, equivalence);" in html:
+    if "startMatchinInterface(core, dimensions, equivalence" in html:
         # Supply the same observer contract when the executors use separate scopes.
         adapter = """{
 const module_fis_history = dimensions;
