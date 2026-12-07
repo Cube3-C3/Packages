@@ -537,6 +537,62 @@ function tokenUnit(field,id){
 function roleZone(field,s){
   return field.zones.find(z=>z.role===s.role&&(s.node&&z.node===s.node||s.operator&&z.operator===s.operator||z.owner===s.componentNode));
 }
+// Caret size belongs to the typographic register, not to the hit glyph.
+const CARET_SCRIPTS=new Set(['msup','msub','msubsup','mroot']);
+function caretRegister(node,formula){
+  let level=0;
+  for(let n=node;n&&n!==formula;n=n.parentElement){
+    const p=n.parentElement;
+    if(p&&CARET_SCRIPTS.has(p.localName)&&p.firstElementChild!==n)level++;
+  }
+  return Math.min(level,2);
+}
+function caretRegisterHeight(fs,s1,s2,level){
+  return Math.round(fs*1.18*(level===0?1:level===1?s1:s2)*10)/10;
+}
+// Numerator and denominator are separate rows, not smaller script registers.
+// The base of a power or root belongs to its surrounding line.
+function caretLine(node,formula){
+  let n=node;
+  while(n?.parentElement&&n.parentElement!==formula){
+    const p=n.parentElement;
+    if(p.localName==='mfrac'||CARET_SCRIPTS.has(p.localName)&&p.firstElementChild!==n||
+       p.localName==='mover'&&p.firstElementChild!==n)break;
+    n=p;
+  }
+  return n;
+}
+function caretLineAxis(node){
+  if(!node)return null;
+  const r=rect(node),middle=(r.top+r.bottom)/2,tag=node.localName;
+  if(tag==='mfrac'&&node.firstElementChild&&node.lastElementChild)
+    return (rect(node.firstElementChild).bottom+rect(node.lastElementChild).top)/2;
+  if(CARET_SCRIPTS.has(tag)||tag==='msqrt'||tag==='mover')
+    return node.firstElementChild?caretLineAxis(node.firstElementChild):middle;
+  if(['mi','mn','mtext','mo'].includes(tag)){
+    if(node.classList?.contains('zone-fence')||node.classList?.contains('fence-glyph')||
+       tag==='mo'&&/^[|‖]$/.test(node.textContent))return null;
+    return r.height?middle:null;
+  }
+  // Prefer alphabetic/numeric ink to tall fences or a native operator.
+  const children=[...node.children||[]];
+  const ordinary=children.filter(c=>!['mfrac','mo'].includes(c.localName));
+  for(const c of [...ordinary,...children.filter(c=>!ordinary.includes(c))]){
+    const axis=caretLineAxis(c);if(Number.isFinite(axis))return axis;
+  }
+  return null;
+}
+function standardCaretPoint(field,p){
+  const style=getComputedStyle(field.formula),fs=parseFloat(style.fontSize)||34;
+  const s1=parseFloat(style.getPropertyValue('--s1'))||.72,s2=parseFloat(style.getPropertyValue('--s2'))||.56;
+  const anchor=p.inkAnchor||null;
+  const level=Math.min(2,caretRegister(anchor,field.formula)+(p.virtualScript?1:0));
+  const height=caretRegisterHeight(fs,s1,s2,level);
+  const rawAxis=p.y+p.height/2;
+  let axis=p.virtualScript?rawAxis:caretLineAxis(caretLine(anchor,field.formula));
+  if(!Number.isFinite(axis))axis=rawAxis;
+  return {...p,y:axis-height/2,height,register:level};
+}
 function mainLinePoint(field,s){
   const zone=roleZone(field,s)||field.zones.find(z=>z.operator===s.operator||z.owner===s.componentNode);
   const component=blockDom(field,s.componentNode)||zone?.outer;
@@ -552,7 +608,7 @@ function mainLinePoint(field,s){
     if(frac.firstElementChild&&frac.lastElementChild)axis=(rect(frac.firstElementChild).bottom+rect(frac.lastElementChild).top)/2;
     h=clamp(fs*.82,16,56);
   }
-  return {x:r.right+2,y:axis-h/2,height:h,structural:true};
+  return {x:r.right+2,y:axis-h/2,height:h,structural:true,inkAnchor:component||zone?.outer||anchor};
 }
 function spatialPoint(field,view){
   const s=view.spatial;
@@ -569,34 +625,35 @@ function spatialPoint(field,view){
       const r=rect(slot),targetX=field.preferredX??r.right-base.left;
       candidates.sort((a,b)=>Math.abs(a.m.x-targetX)-Math.abs(b.m.x-targetX)||b.m.depth-a.m.depth);
       const {m,p}=candidates[0];
-      return {x:base.left+m.x,y:base.top+m.y,height:m.height,place:p,structural:true};
+      return {x:base.left+m.x,y:base.top+m.y,height:m.height,place:p,structural:true,inkAnchor:slot};
     }
     const r=rect(slot);
     // Hidden grouping fences have no visual width; use the actual slot edge.
-    return {...point(r.right+1,r),structural:true};
+    return {...point(r.right+1,r),structural:true,inkAnchor:slot};
   }
   const holes=field.units.filter(u=>u.kind==='hole'&&u.start===view.caret&&
     (u.owner===s.list||u.owner===s.componentNode||slot&&slot.contains(u.dom)));
-  if(holes.length===1){const r=rect(holes[0].dom);return {...point(r.left,r),structural:true};}
-  if(slot&&!s.present){const r=rect(slot);return {...point(r.left,r),structural:true};}
+  if(holes.length===1){const r=rect(holes[0].dom);return {...point(r.left,r),structural:true,inkAnchor:holes[0].dom};}
+  if(slot&&!s.present){const r=rect(slot);return {...point(r.left,r),structural:true,inkAnchor:slot};}
   const nameToken=view.map.findLast(t=>t.end<= (s.nameEnd??view.caret));
   const anchor=tokenUnit(field,nameToken?.id)?.dom||tokenUnit(field,s.anchor)?.dom||blockDom(field,s.owner);
   if(!anchor)return null;
   const r=rect(anchor),h=clamp(r.height*.7,14,32);
-  if(s.lane==='upper')return {x:r.right+2,y:r.top-h*.55,height:h,structural:true};
-  if(s.lane==='lower')return {x:r.right+2,y:r.bottom-h*.45,height:h,structural:true};
-  return {...point(r.right+2,r),structural:true};
+  if(s.lane==='upper')return {x:r.right+2,y:r.top-h*.55,height:h,structural:true,inkAnchor:anchor,virtualScript:true};
+  if(s.lane==='lower')return {x:r.right+2,y:r.bottom-h*.45,height:h,structural:true,inkAnchor:anchor,virtualScript:true};
+  return {...point(r.right+2,r),structural:true,inkAnchor:anchor};
 }
 function caretPoint(field,position=field.head,view=field.editor.view()){
   const exact=position===view.caret?spatialPoint(field,view):null;
-  if(exact)return exact;
+  if(exact)return standardCaretPoint(field,exact);
   const place=resolvePlace(field,position,view),base=rect(field.content);
-  return {x:base.left+place.x,y:base.top+place.y,height:Math.max(14,place.height),place};
+  const member=[...place.members].filter(m=>m.el).sort((a,b)=>Math.abs(a.y+a.height/2-centre(place))-Math.abs(b.y+b.height/2-centre(place)))[0];
+  return standardCaretPoint(field,{x:base.left+place.x,y:base.top+place.y,height:Math.max(14,place.height),place,inkAnchor:member?.el});
 }
 function alternateZonePoint(field,view,primary){
   const route=view.caretExit;
   if(!route||!view.spatial)return null;
-  const outside=mainLinePoint(field,view.spatial);
+  const raw=mainLinePoint(field,view.spatial),outside=raw&&standardCaretPoint(field,raw);
   if(!outside||Math.hypot(outside.x-primary.x,outside.y+outside.height/2-primary.y-primary.height/2)<6)return null;
   return outside;
 }
@@ -760,10 +817,11 @@ function createField(x,y,permanent=false){
     const narrowed=(preview==='group'||preview==='module')&&plan;
     const lo=narrowed?plan.start:start,hi=narrowed?plan.end:end;
     paintSymbolSelection(field,active===field?lo:0,active===field?hi:0,preview);
-    const height=clamp(p.height,16,84),top=p.y+(p.height-height)/2-base.top;
+    const height=p.height,top=p.y-base.top;
     caret.hidden=active!==field||start!==end||document.activeElement!==input;
     drawCaret(field,{left:p.x-base.left,top,height},field.animateCaret===true);
     field.animateCaret=false;
+    caret.dataset.register=String(p.register);
     caret.dataset.role=v.spatial?.role||v.address?.slot||'text';
     caret.dataset.owner=v.spatial?.owner||v.address?.owner||'';
     caret.dataset.position=String(v.caret);
@@ -773,7 +831,8 @@ function createField(x,y,permanent=false){
     alternative.dataset.accepts=secondary?v.caretExit.relations+(v.caretExit.close||''):'';
     caret.classList.toggle('at-zone-boundary',!!secondary);
     if(secondary){
-      const size=clamp(secondary.height,16,84);
+      const size=secondary.height;
+      alternative.dataset.register=String(secondary.register);
       Object.assign(alternative.style,{left:secondary.x-base.left+'px',
         top:secondary.y+(secondary.height-size)/2-base.top+'px',height:size+'px'});
     }

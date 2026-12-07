@@ -28,14 +28,14 @@
 .formula mroot>:not(:first-child){math-depth:add(1);position:relative;top:calc(-1*var(--lift,0px))}
 .input-proxy{position:absolute;width:2px;height:24px;min-height:0;padding:0;margin:0;border:0;resize:none;outline:0;opacity:0;pointer-events:none;z-index:-1;font:16px var(--ui);white-space:pre;overflow:hidden;caret-color:transparent}
 .selection-layer{position:absolute;inset:0;pointer-events:none;z-index:0}
-.math-caret{position:absolute;width:2px;border-radius:2px;background:var(--caret);box-shadow:0 0 9px #e7c48330;pointer-events:none;z-index:3;animation:caret-blink 1.1s step-end infinite}
+.math-caret{position:absolute;width:1.5px;border-radius:0;background:var(--caret);box-shadow:none;pointer-events:none;z-index:3;animation:caret-blink 1.1s step-end infinite}
 .math-caret.at-zone-boundary{animation:none;opacity:1}
 .math-caret.alternative{animation:none;opacity:.28;box-shadow:none}
 .math-caret.in-motion{animation:none;opacity:1;visibility:visible}
 @media(prefers-reduced-motion:reduce){
   .math-caret.at-zone-boundary,.math-caret.alternative,.math-caret.in-motion{animation:none}
 }
-.math-caret:before,.math-caret:after{content:"";position:absolute;left:-2px;width:6px;height:2px;border-radius:2px;background:inherit;opacity:.8}.math-caret:before{top:0}.math-caret:after{bottom:0}.math-caret[hidden]{display:none}.composing .math-caret{animation:none}
+.math-caret[hidden]{display:none}.composing .math-caret{animation:none}
 .composition-preview{position:absolute;z-index:4;color:var(--ink);font:28px/1.1 var(--math);border-bottom:1px solid var(--caret);pointer-events:none;white-space:pre}.composition-preview:empty{display:none}
 .state{grid-column:3;grid-row:1;align-self:center;justify-self:center;width:4px;height:4px;border-radius:50%;background:#687b64}.state.complete{background:#a2b28b80}.state.wait{background:#d6b67d;box-shadow:0 0 0 4px #d6b67d08}.state.rejected{background:#d69f8a}
 .choices{grid-column:2 / 4;display:flex;flex-wrap:wrap;gap:6px;padding:4px 10px 6px;max-height:18svh;overflow:auto;scrollbar-width:thin}.choices[hidden]{display:none}.choice{border:1px solid #a58b5a55;background:#302b23;color:#dfc291;border-radius:6px;padding:6px 9px;font:11px/1.4 var(--ui);cursor:pointer}.choice:hover,.choice:focus-visible{border-color:#e2bd75;outline:0}
