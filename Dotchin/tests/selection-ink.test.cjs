@@ -1,0 +1,11 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const ui=fs.readFileSync(path.join(__dirname,'../interface.js'),'utf8');
+const ink=new Function(ui.slice(ui.indexOf('function selectionInk('),ui.indexOf('function settleRoots('))+';return selectionInk')();
+const dom=localName=>({localName});
+const a=dom('mi'),b=dom('mn'),fraction=dom('mfrac'),join=dom('msup'),root=dom('msqrt'),bar=dom('mo'),fence=dom('mo'),body=dom('mrow');
+const unit=(kind,dom,start,end,extra={})=>({kind,dom,start,end,...extra});
+const units=[unit('glyph',a,0,1),unit('fraction',fraction,1,2),unit('glyph',b,2,3),unit('join',join,3,4),unit('prefix',root,4,5),unit('prefix',body,5,6,{inkDom:bar}),unit('glyph',fence,6,7,{zoneSlot:body}),unit('prefix',body,7,8),unit('hole',body,8,8)];
+const cases=[[0,1,[a]],[1,2,[fraction]],[2,3,[b]],[3,4,[]],[4,5,[root]],[5,6,[bar]],[6,7,[]],[7,8,[]],[0,8,[a,fraction,b,root,bar]],[2,2,[]]];
+for(const [a,b,expected] of cases)assert.deepEqual([...ink(units,a,b)],expected);
+console.log('PASS: '+cases.length+' selection ink cases');

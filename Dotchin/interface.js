@@ -289,7 +289,7 @@ if(ms.some(m=>m.draft))dom.classList.add('is-draft');
       case 'periodic':{
         const body=content(tokens('digits'),'mn'),bar=math('mo');bar.textContent='¯';bar.setAttribute('stretchy','true');
         const out=math('mover',body,bar);out.setAttribute('accent','true');
-        syntax(out,tokens('open'),'prefix',{body});syntax(out,tokens('close'),'close',{body,outer:out});return out;
+        syntax(out,tokens('open'),'prefix',{body,inkDom:bar});syntax(out,tokens('close'),'close',{body,outer:out,inkDom:bar});return out;
       }
       case 'variable':{
         if(children.length!==2)return row(parts,n.id);
@@ -395,6 +395,30 @@ if(ms.some(m=>m.draft))dom.classList.add('is-draft');
   if(!v.text){const placeholder=math('mtext');placeholder.textContent='Введите выражение';placeholder.classList.add('placeholder');result.append(placeholder);}
   else result.append(node(root));
   return {dom:result,units,zones};
+}
+// Paint only visible source glyphs and native MathML operators. A native
+// fraction/radical has its own ink; its children retain independent colours.
+// Hidden syntax (power joins, log separators, invisible fences) is not a glyph.
+function selectionInk(units,start,end){
+  const selected=new Set();
+  if(start>=end)return selected;
+  for(const u of units){
+    if(u.start>=end||u.end<=start||u.kind==='hole'||u.zoneSlot)continue;
+    const tag=u.dom?.localName;
+    const ink=u.inkDom||(u.kind==='glyph'&&['mi','mn','mo','mtext'].includes(tag)?u.dom:
+      u.kind==='fraction'&&tag==='mfrac'?u.dom:
+      u.kind==='prefix'&&['msqrt','mroot'].includes(tag)?u.dom:null);
+    if(ink)selected.add(ink);
+  }
+  return selected;
+}
+function paintSymbolSelection(field,start,end,preview){
+  const selected=selectionInk(field.units,start,end),previous=field.selectionStyled||new Set();
+  field.formula.classList.toggle('selection-active',start<end);
+  field.formula.dataset.selectionPreview=preview||'selection';
+  for(const node of previous)if(!selected.has(node))node.classList.remove('selection-symbol');
+  for(const node of selected)node.classList.add('selection-symbol');
+  field.selectionStyled=selected;
 }
 function settleRoots(formula){
   const math=formula.querySelector('math');if(!math)return;
@@ -735,10 +759,7 @@ function createField(x,y,permanent=false){
     const preview=field.selectionPreview,plan=field.selectionPlan?.plan;
     const narrowed=(preview==='group'||preview==='module')&&plan;
     const lo=narrowed?plan.start:start,hi=narrowed?plan.end:end;
-    if(start!==end)for(const u of measure(field).units)if(u.end>lo&&u.start<hi){
-      const r=u.rect,mark=el('span','selection-mark'+(preview==='delete'?' deletion-preview':narrowed?' operand-preview':''));
-      Object.assign(mark.style,{left:r.left+'px',top:r.top+'px',width:Math.max(3,r.width)+'px',height:Math.max(3,r.height)+'px'});selection.append(mark);
-    }
+    paintSymbolSelection(field,active===field?lo:0,active===field?hi:0,preview);
     const height=clamp(p.height,16,84),top=p.y+(p.height-height)/2-base.top;
     caret.hidden=active!==field||start!==end||document.activeElement!==input;
     drawCaret(field,{left:p.x-base.left,top,height},field.animateCaret===true);
