@@ -1,6 +1,6 @@
 'use strict';
 
-const startMatchinInterface = (core, physicsHistory, equivalence) => {
+const startMatchinInterface = (core, physicsHistory, equivalence, proofQueue) => {
 const {legacy,nodes,dotchin,fields:fieldsEditor,registry:measurementRegistry,coreRegistry,physics,units,expansion,implicitAdapters,measurements}=core;
 const {Editor}=legacy;
 const {isNode,isToken}=nodes;
@@ -79,7 +79,7 @@ const systemAutopilot=(()=>{
 // snapshots stay available for duplicate checks and undo/redo reconciliation.
 const transformationRecords=(()=>{
   const snapshot=view=>structuredClone({text:view.text,tree:view.tree,expressionTree:view.expressionTree,map:view.map,entries:view.entries,ranges:view.ranges,states:view.states,complete:true,drafts:[]});
-  const entry=(view,proof)=>({key:equivalence.recordKey(view.expressionTree),snapshot:snapshot(view),proof:structuredClone(proof),operations:[],operationCount:0});
+  const entry=(snapshot,proof)=>({key:equivalence.recordKey(snapshot.expressionTree),snapshot,proof:structuredClone(proof),operations:[],operationCount:0});
   const active=record=>(record.operations||[]).slice(0,record.operationCount??record.operations?.length??0);
   const lastKey=record=>active(record).at(-1)?.key||record.key;
   const changed=session=>{session.recordRevision=(session.recordRevision||0)+1;};
@@ -89,11 +89,11 @@ const transformationRecords=(()=>{
     if(!cursor&&key!==record.key||cursor===record.operationCount)return false;
     record.operationCount=cursor;changed(session);return true;
   };
-  const appendOperation=(session,beforeTree,view,operationView,operation,proof)=>{
+  const appendOperation=(session,beforeTree,snapshot,notation,operation,proof)=>{
     const record=session.entries.at(-1);
     if(!proof.accepted||!record||lastKey(record)!==equivalence.recordKey(beforeTree))return false;
     const operations=active(record);
-    operations.push({key:equivalence.recordKey(view.expressionTree),snapshot:snapshot(view),notation:snapshot(operationView),operation:structuredClone(operation),proof:structuredClone(proof)});
+    operations.push({key:equivalence.recordKey(snapshot.expressionTree),snapshot,notation,operation:structuredClone(operation),proof:structuredClone(proof)});
     record.operations=operations;record.operationCount=operations.length;changed(session);return true;
   };
   const appendManual=(session,view,proof)=>{
@@ -107,7 +107,7 @@ const transformationRecords=(()=>{
     changed(session);return true;
   };
   const latest=session=>session?.entries?.length?(active(session.entries.at(-1)).at(-1)||session.entries.at(-1)):null;
-  return {entry,active,latest,reconcile,appendOperation,appendManual};
+  return {snapshot,entry,active,latest,reconcile,appendOperation,appendManual};
 })();
 
 const workspace=document.querySelector('#workspace'),hint=document.querySelector('#workspace-hint');
@@ -256,12 +256,12 @@ const deletion=(()=>{
   };
   const removeHistory=field=>{
     const session=field.transformationHistory;if(!session||session.pendingDeletion)return false;
-    const tx=transaction(field);tx.history=session;tx.collapsed=session.collapsed;session.pendingDeletion=true;
+    field.invalidateProofs?.();const tx=transaction(field);tx.history=session;tx.collapsed=session.collapsed;session.pendingDeletion=true;
     field.refreshTransformationUI();field.move(field.x,field.y);field.paint();notice.textContent='История удалена. Undo доступно пять секунд.';arm(tx);return true;
   };
   const removeField=field=>{
     const tx=transaction(field);tx.whole=true;
-    finishDrag();field.softDeleted=true;if(field.raf){cancelAnimationFrame(field.raf);field.raf=0;}
+    finishDrag();field.softDeleted=true;field.invalidateProofs?.();if(field.raf){cancelAnimationFrame(field.raf);field.raf=0;}
     if(active===field)active=null;field.root.classList.remove('active');
     field.root.remove();field.restrictionsPanel.remove();const at=fields.indexOf(field);if(at>=0)fields.splice(at,1);
     syncRestrictionsDock();hint.hidden=fields.some(f=>f.editor.view().text)||fields.length>1;
@@ -322,7 +322,7 @@ const deletion=(()=>{
     sweep();const tx=latest();if(!tx){tick();return false;}pending.delete(tx.field);finishDrag();
     const field=tx.field;if(tx.history){tx.history.pendingDeletion=false;tx.history.collapsed=tx.collapsed;}
     if(tx.whole)restoreField(tx);
-    field.focus();field.refreshTransformationUI();field.paint();hint.hidden=fields.some(f=>f.editor.view().text)||fields.length>1;
+    field.focus();field.processTransformation?.({type:'CHECK_HISTORY'});field.refreshTransformationUI();field.paint();hint.hidden=fields.some(f=>f.editor.view().text)||fields.length>1;
     notice.textContent='Удаление отменено.';tx.history=null;tx.field=null;tick();return true;
   };
   undo.addEventListener('pointerdown',e=>e.preventDefault());undo.addEventListener('click',undoLatest);
@@ -331,7 +331,7 @@ const deletion=(()=>{
 })();
 
 function presentMatchin(field,v){
-  const maps=new Map(v.map.map(t=>[t.id,t])),units=[];
+  const maps=new Map(v.map.map(t=>[t.id,t])),hitUnits=[];
   const root=v.complete?v.tree:field.editor.candidateBuilder.top.root;
   const represented=new Set([...characters(root)].map(t=>t.id)),extras=new Map();
   const ranges=new Map(),depths=new Map();
@@ -347,7 +347,7 @@ function presentMatchin(field,v){
     const ms=mapped(parts);if(!ms.length)return dom;
     const key=kind+':'+ms.map(m=>m.id).join(',');
     dom.setAttribute('data-unit',key);if(ms.some(m=>m.draft))dom.classList.add('is-draft');
-    units.push({key,dom,kind,start:ms[0].start,end:ms.at(-1).end,...details});return dom;
+    hitUnits.push({key,dom,kind,start:ms[0].start,end:ms.at(-1).end,...details});return dom;
   };
   const glyph=(parts,tag='mo',text=null)=>{
     const visible=parts.filter(t=>maps.has(t.id));if(!visible.length)return null;
@@ -365,7 +365,7 @@ function presentMatchin(field,v){
   const hole=(p,owner,position)=>{
     const anchor=v.map.find(m=>p.id?.split(':').includes(m.id));position=anchor?.end??position??v.caret;
     const n=math('mtext');n.textContent='□';n.classList.add('math-hole');
-    const key='hole:'+p.id;n.setAttribute('data-unit',key);units.push({key,dom:n,kind:'hole',start:position,end:position,owner});return n;
+    const key='hole:'+p.id;n.setAttribute('data-unit',key);hitUnits.push({key,dom:n,kind:'hole',start:position,end:position,owner});return n;
   };
   const row=(parts,owner)=>math('mrow',...parts.map((p,i)=>{
     if(isNode(p))return node(p);
@@ -452,7 +452,7 @@ function presentMatchin(field,v){
   const result=math('math');result.setAttribute('display','inline');result.setAttribute('displaystyle','true');result.setAttribute('aria-hidden','true');
   if(!v.text&&!field.showEmptyTree){const placeholder=math('mtext');placeholder.textContent='Введите выражение';placeholder.classList.add('placeholder');result.append(placeholder);}
   else result.append(node(root));
-  return {dom:result,units};
+  return {dom:result,units:hitUnits};
 }
 function presentDotchin(field,v){
   const states=new Map(v.states.symbols.map(s=>[s.id,s.state]));
@@ -710,25 +710,10 @@ const inputContext=(()=>{
     status.hidden=!status.textContent;status.title=store.error||'';syncRestrictionsDock();
   };
   const apply=(session,domain='')=>session.setContext({domains:physics.contextDomains(domain)});
-  // After a domain change, history must re-anchor initialPhysics to the same first
-  // expression under the new context; otherwise dimensionalClasses compares the live
-  // interpretation with a stale frozen one even when the math text is unchanged.
-  const realignHistory=(field)=>{
-    const session=field.transformationHistory;
-    if(!session||session.pendingDeletion||!session.entries?.length)return;
-    const first=session.entries[0]?.snapshot?.expressionTree;
-    if(!first)return;
-    const registry=field.editor.registry;
-    const initialPhysics=physicsHistory.capture(first,{session:field.physicsSession,registry});
-    const semantic=physicsHistory.project(first,initialPhysics.rows);
-    const initialSemanticDomain=structuredClone(equivalence.physicalRestrictions(semantic.tree,registry,{quantityRows:initialPhysics.rows}));
-    session.initialPhysics=initialPhysics;
-    session.initialSemanticDomain=initialSemanticDomain;
-    session.recordRevision=(session.recordRevision||0)+1;
-  };
   const setDomain=(field,value,{reset=false}={})=>{
     field.physicsSession.resetSelections({includeExplicit:reset});apply(field.physicsSession,value||'');
-    realignHistory(field);
+    field.invalidateProofs();
+    if(field.transformationHistory)field.transformationHistory.needsRealign=true;
     field.refreshPhysicsUI?.();refreshMeasurementProjection(field,field.editor.view());field.processTransformation?.({type:'CHECK_HISTORY'});field.refreshTransformationUI?.();field.schedule();syncRestrictionsDock();
   };
   const install=(field,title)=>{
@@ -744,7 +729,7 @@ const inputContext=(()=>{
     panel.append(caption,list,autoLabel,legacy);field.restrictionsPanel.append(panel);
     field.autoODZControl=autoCheck;
     autoCheck.addEventListener('change',()=>{
-      field.autoODZ=autoCheck.checked;
+      field.autoODZ=autoCheck.checked;field.invalidateProofs();
       // A switch changes future proof policy, not past accepted snapshots.
       field.processTransformation?.({type:'CHECK_HISTORY'});
       field.refreshComponentRestrictions?.(field.editor.view());
@@ -865,9 +850,11 @@ function installPhysics(field){
   const panel=el('div','physics-panel'),rows=el('div','physics-rows');panel.setAttribute('aria-label','Обозначения '+field.id);panel.append(rows);field.physicsSession=session;field.physicsPanel=panel;field.physicsRows=rows;
   const name=record=>Array.isArray(record.name)?record.name[1]||record.name[0]:record.name||'';
   const read=v=>{
-    const history=field.transformationHistory,reference=history?.entries[0].snapshot.expressionTree||v.expressionTree,options={registry:field.editor.registry,physicsSession:session,session,initialPhysics:history?.initialPhysics,previousPhysics:transformationRecords.latest(history)?.proof.semanticSnapshot,reference,complete:v.complete};
-    const choices=physicsHistory.resolve(v.expressionTree,options),result=physicsHistory.compare(reference,v.expressionTree,{...options,resolvedCandidateRows:choices.rows});
-    return {...result,quantityChoices:{decisions:choices.decisions,assumptions:choices.assumptions,status:choices.status}};
+    const checked=field.proofPresentation;
+    if(checked?.tree===v.expressionTree&&checked.text===v.text)return checked.semantic;
+    const scope=transformationRecords.latest(field.transformationHistory)?.proof.semanticSnapshot;
+    return {occurrences:physicsHistory.inspect(v.expressionTree,{session,scope,registry:field.editor.registry}),
+      criterion:{ok:false,status:'not-run'},quantityChoices:{decisions:[],assumptions:[],status:'pending'}};
   };
   let stamp=null;
   const choose=(nodeId,key)=>{
@@ -875,7 +862,7 @@ function installPhysics(field){
     const v=field.editor.view(),row=session.inspect(v.expressionTree,field.editor.registry.measurements).find(r=>r.id===nodeId);if(!row||row.kind==='existing-unit')return;
     const matches=session.inspect(v.expressionTree,field.editor.registry.measurements).filter(r=>r.kind===row.kind&&r.symbol===row.symbol);
     for(const target of matches)session.select(v.expressionTree,target.id,key,field.editor.registry.measurements);
-    stamp=null;field.refreshPhysicsUI(v);activate(field);field.processTransformation?.({type:'CHECK_HISTORY'});field.refreshTransformationUI?.();field.schedule();
+    field.invalidateProofs();stamp=null;field.refreshPhysicsUI(v);activate(field);field.processTransformation?.({type:'CHECK_HISTORY'});field.refreshTransformationUI?.();field.schedule();
   };
   field.positionPhysicsChoices=()=>{};
   field.refreshPhysicsUI=(v=field.editor.view())=>{
@@ -900,7 +887,7 @@ function installPhysics(field){
       }
       if(focusSymbol)[...rows.querySelectorAll('select')].find(n=>n.dataset.physicsSymbol===focusSymbol)?.focus({preventScroll:true});
     }
-    panel.hidden=!visible.length;panel.dataset.result=!v.complete?'pending':result.criterion.ok?'compatible':'unknown';refreshMeasurementProjection(field,v);syncRestrictionsDock();
+    panel.hidden=!visible.length;panel.dataset.result=!v.complete||result.criterion.status==='not-run'?'pending':result.criterion.ok?'compatible':'unknown';refreshMeasurementProjection(field,v);syncRestrictionsDock();
   };
   panel.addEventListener('pointerdown',event=>{event.stopPropagation();activate(field);});panel.addEventListener('keydown',event=>event.stopPropagation());
   field.physics={choose,setDomain:(domain,options)=>inputContext.setDomain(field,domain,options),inspect(){return read(field.editor.view());}};
@@ -1084,15 +1071,59 @@ function installTransformationHistory(field){
   confirm.type='button';confirm.hidden=true;confirm.setAttribute('aria-label','Подтвердить преобразование и сохранить новый образец дерева');confirm.title='Подтвердить деревья: размерности, ОДЗ и числовые коэффициенты проверены';confirm.innerHTML='<svg viewBox="0 0 12 8" aria-hidden="true"><path d="m2 4 2.5 2.5L10 1" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>';root.append(confirm);
   field.historyStart=button;field.historyPanel=panel;field.historyRows=rows;field.historyToggle=toggle;field.historyConfirm=confirm;field.historyVisible=false;field.transformationHistory=null;
   const pending=reason=>({accepted:false,fullyVerified:false,conditional:false,method:null,target:field.transformationHistory?.target||null,factors:['trees','solutionRanges','dimensionalClasses','numericIntegrity'].map(id=>({id,implemented:true,ok:false,status:'not-run',reason}))});
-  const confirmable=(session,v)=>!!session&&!session.pendingDeletion&&!field.removed&&!field.softDeleted&&!field.composing&&!field.operationComposing
-    &&v.complete&&!!v.text&&!v.rejection&&!v.rollback&&!v.pending&&!v.drafts.length
-    &&session.lastTree===v.expressionTree&&session.lastText===v.text&&session.lastComplete===v.complete&&equivalence.canConfirmTrees(session.lastResult);
-  const evaluateCurrent=(session,v,confirmTreeReference=false)=>{
+  const settled=v=>!!(v.text&&v.complete&&!v.rejection&&!v.pending&&!v.rollback&&!v.drafts.length);
+  let observed=null,decision=null,starting=null;
+  const observe=v=>({tree:v.expressionTree,text:v.text,ready:settled(v),rejection:v.rejection,rollback:!!v.rollback});
+  const sameView=(input,v)=>input&&input.tree===v.expressionTree&&input.text===v.text&&input.ready===settled(v)&&
+    input.rejection===v.rejection&&input.rollback===!!v.rollback;
+  const isCurrent=input=>!field.removed&&!field.softDeleted&&input===observed&&sameView(input,editor.view());
+  const setDecision=(result,inProgress=false)=>{
+    decision=result;
+    field.proofPending=inProgress;
+    if(field.transformationHistory)field.transformationHistory.lastResult=result;
+  };
+  const confirmable=(session,v)=>!!session&&!session.pendingDeletion&&!field.removed&&!field.softDeleted&&!field.composing&&!field.operationComposing&&
+    !field.proofPending&&settled(v)&&sameView(observed,v)&&equivalence.canConfirmTrees(decision);
+  field.invalidateProofs=()=>{
+    proofQueue.cancel(field);
+    starting=observed=null;
+    field.proofPresentation=null;
+    setDecision(null);
+  };
+  const profile=editor.registry===dotchinRegistry?'fields':editor.registry===measurementRegistry?'legacy':{
+    version:editor.registry.version,measurements:editor.registry.measurements,
+    blocks:Object.fromEntries(Object.entries(editor.registry.blocks).map(([kind,block])=>[kind,{domainRules:block.domainRules}]))
+  };
+  const liveHistory=session=>!field.removed&&!field.softDeleted&&field.transformationHistory===session&&!session?.pendingDeletion;
+  const requestProof=(mode,candidate,complete,historyForJob,keep=()=>true)=>proofQueue.request(field,()=>{
+    const session=historyForJob();
+    if(session===undefined||!keep()||!liveHistory(session))return null;
     const previous=transformationRecords.latest(session);
-    // Dimensions retain their original reference and all accumulated domain
-    // assumptions. Scalar algebra compares with the latest accepted snapshot,
-    // including the newly saved user reference, rather than the first record.
-    return equivalence.evaluate(session.entries[0].snapshot.expressionTree,v.expressionTree,session.target,{registry:editor.registry,initialDomain:session.initialDomain,physicsSession:field.physicsSession,initialPhysics:session.initialPhysics,initialSemanticDomain:session.initialSemanticDomain,previousTree:previous.snapshot.expressionTree,previousPhysics:previous.proof.semanticSnapshot,preservedSemanticDomain:previous.proof.preservedSemanticDomain,autoODZ:field.autoODZ!==false,confirmTreeReference});
+    return {
+      mode,profile,candidate,complete,reference:session?.entries[0].snapshot.expressionTree||candidate,
+      selections:field.physicsSession.selectionState(),realign:session?.needsRealign,
+      options:{target:session?.target,initialDomain:session?.initialDomain,initialPhysics:session?.initialPhysics,
+        initialSemanticDomain:session?.initialSemanticDomain,previousTree:previous?.snapshot.expressionTree,
+        previousPhysics:previous?.proof.semanticSnapshot,preservedSemanticDomain:previous?.proof.preservedSemanticDomain,
+        autoODZ:field.autoODZ!==false}
+    };
+  });
+  const applyReply=(reply,session,input)=>{
+    field.physicsSession.restoreSelections(reply.selections);
+    if(session?.needsRealign&&reply.anchor){
+      Object.assign(session,reply.anchor);session.needsRealign=false;
+    }
+    if(isCurrent(input)){
+      field.proofPresentation={tree:input.tree,text:input.text,semantic:reply.semantic};
+      field.componentRestrictions=reply.restrictions;
+      field.initialComponentRestrictions=session?.initialSemanticDomain||session?.initialDomain||null;
+      field.refreshPhysicsUI?.();
+    }
+  };
+  const reportFailure=(input,error)=>{
+    if(!isCurrent(input))return;
+    setDecision(pending(error.message||'Ошибка фоновой проверки'));
+    draw();
   };
   let returnToLatest=false,renderedSession=null,renderedRevision=-1;
   field.layoutHistory=()=>{
@@ -1155,17 +1186,16 @@ function installTransformationHistory(field){
   };
   const draw=()=>{
     const v=editor.view(),session=field.transformationHistory;visibility();field.refreshComponentRestrictions?.(v);
-    const decision=session?.lastResult||(v.complete&&v.text&&!v.rejection?equivalence.evaluate(v.expressionTree,v.expressionTree,equivalence.chooseTarget(v.expressionTree),{registry:editor.registry,physicsSession:field.physicsSession}):null);
     const failed=decision?.factors.find(f=>!f.ok);
     const mode=session?'operation':'start';
     if(button.dataset.mode!==mode){button.dataset.mode=mode;button.innerHTML=mode==='start'?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 10 7-10 7Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6-6 6 6 6m6-12 6 6-6 6M3 12h18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';}
-    const equation=!!systemAutopilot.parts(editor);button.disabled=session?!!session.pendingDeletion||!equation||field.operationComposing:!v.complete||!v.text||!!v.rejection||!!failed;
+    const equation=!!systemAutopilot.parts(editor);button.disabled=session?!!session.pendingDeletion||!equation||field.operationComposing:!settled(v)||field.composing||!!starting||!!failed&&failed.status!=='not-run';
     button.setAttribute('aria-pressed',String(!!session));button.setAttribute('aria-label',session?(field.operationPanel&&!field.operationPanel.hidden?'Применить к обеим частям уравнения':'Операция к обеим частям уравнения'):'Старт истории');
     button.title=session?(equation?'Операция к обеим частям уравнения':'Нужно завершённое уравнение с одним знаком ='):failed?failed.reason:button.disabled?'Завершите выражение, чтобы начать историю':'Старт истории';
     if(session)button.setAttribute('aria-controls','operation-panel-'+field.id);else button.removeAttribute('aria-controls');
     field.refreshOperationUI?.();
-    if(failed&&field.state){field.state.className='state '+(['unknown','not-run'].includes(failed.status)?'wait':'rejected');field.state.title=failed.reason;field.state.setAttribute('aria-label',failed.reason);field.input.setAttribute('aria-invalid','true');}
-    if(!session){if(!failed&&!v.rejection&&field.state){const message=v.complete?'Выражение подтверждено':'Ожидается завершение';field.state.className='state '+(v.complete?'complete':'wait');field.state.title=message;field.state.setAttribute('aria-label',message);field.input.setAttribute('aria-invalid','false');}return;}
+    if(failed&&field.state){field.state.className='state '+(['unknown','not-run'].includes(failed.status)?'wait':'rejected');field.state.title=failed.reason;field.state.setAttribute('aria-label',failed.reason);field.input.setAttribute('aria-invalid',String(!!v.rejection||!field.proofPending&&failed.status!=='not-run'));}
+    if(!session){status.textContent=failed?.reason||'';if(!failed&&!v.rejection&&field.state){const message=v.complete?'Выражение подтверждено':'Ожидается завершение';field.state.className='state '+(v.complete?'complete':'wait');field.state.title=message;field.state.setAttribute('aria-label',message);field.input.setAttribute('aria-invalid','false');}return;}
     if(renderedSession!==session||renderedRevision!==(session.recordRevision||0)||rows.children.length!==session.entries.length){
       renderedSession=session;renderedRevision=session.recordRevision||0;
       rows.replaceChildren();for(const [index,entry] of session.entries.entries()){
@@ -1192,7 +1222,7 @@ function installTransformationHistory(field){
       }
       returnToLatest=true;
     }
-    const result=session.lastResult;
+    const result=decision;
     status.textContent=result?.recording?.reason||(result?.userConfirmation?'Подтверждено пользователем: сохранён новый образец дерева':result?.duplicate?'Эта запись уже зафиксирована':result?.accepted?'Зафиксировано':failed?.reason||'');
     if(field.state&&result?.accepted){field.state.className='state complete';field.state.title=status.textContent;field.state.setAttribute('aria-label',status.textContent);field.input.setAttribute('aria-invalid','false');}
     if(field.historyVisible){field.move(field.x,field.y);field.schedule(true);}
@@ -1206,51 +1236,112 @@ function installTransformationHistory(field){
     if(session.collapsed&&panel.contains(document.activeElement))field.input.focus({preventScroll:true});
   };
   field.processTransformation=(event={})=>{
-    const session=field.transformationHistory;if(!session||session.pendingDeletion)return;const v=editor.view();
-    const previousRollback=!!session.lastRollback;
-    if(['UNDO','REDO'].includes(event.type))transformationRecords.reconcile(session,v.expressionTree);
-    if(['UNDO','REDO','CANCEL_PENDING'].includes(event.type))session.suppressRecording=true;
-    else if(['INSERT','REPLACE','DELETE','AUTO','CHOOSE','SPATIAL','SYSTEM_OPERATION'].includes(event.type)&&!v.rejection)session.suppressRecording=false;
-    if(event.type!=='CHECK_HISTORY'&&session.lastTree===v.expressionTree&&session.lastText===v.text&&session.lastComplete===v.complete&&!v.rejection)return;
-    session.lastTree=v.expressionTree;session.lastText=v.text;session.lastComplete=v.complete;session.lastRollback=!!v.rollback;
-    if(!v.complete||!v.text||v.rejection){session.lastResult=pending(v.rejection?'Правка отклонена редактором':!v.text?'Введите следующее преобразование':'Ожидание завершения выражения');draw();return;}
-    const result=evaluateCurrent(session,v);
-    const duplicate=event.type!=='SYSTEM_OPERATION'&&equivalence.hasRecord(session.entries,v.expressionTree);
-    result.duplicate=duplicate;
-    session.lastResult=result;
-    const canRecord=!session.suppressRecording&&!['UNDO','REDO','CANCEL_PENDING'].includes(event.type)&&!(event.type==='FOCUS'&&previousRollback);
-    if(result.accepted&&canRecord){
-      if(event.type==='SYSTEM_OPERATION'){
-        if(!transformationRecords.appendOperation(session,event.beforeTree,v,event.operationView,event.operation,result)){
-          result.recording={appended:false,reason:'Операция не связана с последней записью истории'};
-        }
-      }else transformationRecords.appendManual(session,v,result);
-      field.refreshPhysicsUI?.(v);
+    if(field.removed||field.softDeleted||field.composing)return;
+    const v=editor.view(),session=field.transformationHistory;
+    if(session?.pendingDeletion)return;
+    const previousRollback=observed?.rollback;
+    const undo=['UNDO','REDO'].includes(event.type);
+    if(undo){
+      field.invalidateProofs();
+      if(session)transformationRecords.reconcile(session,v.expressionTree);
     }
+    const suppression=['UNDO','REDO','CANCEL_PENDING'].includes(event.type);
+    if(session){
+      if(suppression)session.suppressRecording=true;
+      else if(['INSERT','REPLACE','DELETE','AUTO','CHOOSE','SPATIAL','SYSTEM_OPERATION'].includes(event.type)&&!v.rejection)session.suppressRecording=false;
+    }
+    if(event.type!=='CHECK_HISTORY'&&!undo&&sameView(observed,v))return;
+    const input=observed=observe(v),start=starting;
+    const canRecord=input.ready&&!session?.suppressRecording&&!suppression&&!(event.type==='FOCUS'&&previousRollback);
+    const reason=v.rejection?'Правка отклонена редактором':!v.text?'Введите следующее преобразование':'Ожидание завершения выражения';
+    setDecision(pending(input.ready?'Проверка эквивалентности…':reason),input.ready);
+    if(!v.text){
+      field.componentRestrictions=field.initialComponentRestrictions;
+      draw();
+      return;
+    }
+    const snapshot=input.ready&&canRecord&&(session||start)?transformationRecords.snapshot(v):null;
+    const candidate=snapshot?.expressionTree||structuredClone(v.expressionTree);
+    const operation=event.type==='SYSTEM_OPERATION'?{
+      beforeTree:structuredClone(event.beforeTree),view:transformationRecords.snapshot(event.operationView),details:event.operation
+    }:null;
+    const history=()=>start?start.session:session;
+    const keep=()=>!!snapshot||isCurrent(input);
     draw();
+    requestProof(input.ready?'check':'inspect',candidate,input.ready,history,keep).then(reply=>{
+      const currentHistory=history();
+      if(!reply||!liveHistory(currentHistory))return;
+      if(!snapshot&&!isCurrent(input))return;
+      applyReply(reply,currentHistory,input);
+      const result=reply.proof;
+      if(result&&currentHistory){
+        result.duplicate=!operation&&equivalence.hasRecord(currentHistory.entries,candidate);
+        if(result.accepted&&snapshot){
+          if(operation){
+            if(!transformationRecords.appendOperation(currentHistory,operation.beforeTree,snapshot,operation.view,operation.details,result)){
+              result.recording={appended:false,reason:'Операция не связана с последней записью истории'};
+            }
+          }else transformationRecords.appendManual(currentHistory,snapshot,result);
+        }
+      }
+      if(isCurrent(input))setDecision(result||pending(reason));
+      draw();
+    }).catch(error=>reportFailure(input,error));
   };
-  field.confirmTransformation=()=>{
+  field.confirmTransformation=async()=>{
     const session=field.transformationHistory,v=editor.view();
-    if(!session||session.pendingDeletion||field.removed||field.softDeleted||field.composing||field.operationComposing||!v.complete||!v.text||v.rejection||v.rollback||v.pending||v.drafts.length)return false;
-    // Recheck the live construction at the click, including semantic choices;
-    // the visibility or a previously successful domain check is not authority.
-    session.lastResult=evaluateCurrent(session,v);
-    session.lastTree=v.expressionTree;session.lastText=v.text;session.lastComplete=v.complete;session.lastRollback=!!v.rollback;
-    if(!confirmable(session,v)){draw();return false;}
-    const result=evaluateCurrent(session,v,true);
-    if(result.method!=='user-confirmed'||!transformationRecords.appendManual(session,v,result)){session.lastResult=result;draw();return false;}
-    result.duplicate=false;session.lastResult=result;session.suppressRecording=false;
-    field.refreshPhysicsUI?.(v);field.setHistoryVisible(true);field.focus();draw();field.paint();return true;
+    if(!confirmable(session,v))return false;
+    const input=observed,snapshot=transformationRecords.snapshot(v);
+    setDecision(pending('Проверка перед подтверждением…'),true);draw();
+    try{
+      const reply=await requestProof('confirm',snapshot.expressionTree,true,()=>session,()=>isCurrent(input));
+      if(!reply||!liveHistory(session)||!isCurrent(input))return false;
+      const result=reply.proof;
+      const appended=result.method==='user-confirmed'&&transformationRecords.appendManual(session,snapshot,result);
+      if(appended){
+        result.duplicate=false;session.suppressRecording=false;
+      }
+      applyReply(reply,session,input);
+      setDecision(result);draw();
+      return appended;
+    }catch(error){reportFailure(input,error);return false;}
   };
   field.startTransformationHistory=()=>{
-    const v=editor.view();if(!v.complete||!v.text||v.rejection)return false;
-    if(field.transformationHistory?.pendingDeletion)return false;
-    if(field.transformationHistory){field.processTransformation({type:'CHECK_HISTORY'});field.setHistoryVisible(true);return true;}
-    physicsHistory.resolve(v.expressionTree,{session:field.physicsSession,registry:editor.registry,complete:true});
-    const target=equivalence.chooseTarget(v.expressionTree),initialDomain=structuredClone(equivalence.deriveRestrictions(v.expressionTree,editor.registry)),initialPhysics=physicsHistory.capture(v.expressionTree,{session:field.physicsSession,registry:editor.registry}),semantic=physicsHistory.project(v.expressionTree,initialPhysics.rows),initialSemanticDomain=structuredClone(equivalence.physicalRestrictions(semantic.tree,editor.registry,{quantityRows:initialPhysics.rows})),result=equivalence.evaluate(v.expressionTree,v.expressionTree,target,{registry:editor.registry,initialDomain,physicsSession:field.physicsSession,initialPhysics,initialSemanticDomain,autoODZ:field.autoODZ!==false});
-    if(!result.accepted){status.textContent=result.factors.find(f=>!f.ok)?.reason||'Запись не подтверждена';return false;}
-    field.transformationHistory={target,initialDomain,initialPhysics,initialSemanticDomain,collapsed:false,entries:[transformationRecords.entry(v,result)],treeReferenceIndex:0,recordRevision:0,lastResult:result,lastTree:v.expressionTree,lastText:v.text,lastComplete:true,lastRollback:false,suppressRecording:false};
-    field.refreshPhysicsUI?.(v);field.setHistoryVisible(true);draw();return true;
+    if(field.removed||field.softDeleted||field.composing)return Promise.resolve(false);
+    if(starting)return starting.promise;
+    const v=editor.view();
+    if(!settled(v)||field.transformationHistory?.pendingDeletion)return Promise.resolve(false);
+    if(field.transformationHistory){
+      field.processTransformation({type:'CHECK_HISTORY'});field.setHistoryVisible(true);
+      return Promise.resolve(true);
+    }
+    // Subsequent edits may be queued immediately. They will read the first
+    // accepted history snapshot once this admission request has completed.
+    proofQueue.cancel(field);
+    const attempt=starting={session:undefined},input=observed=observe(v),snapshot=transformationRecords.snapshot(v);
+    setDecision(pending('Проверка исходной записи…'),true);field.setHistoryVisible(true);
+    attempt.promise=requestProof('start',snapshot.expressionTree,true,()=>null).then(reply=>{
+      if(!reply||starting!==attempt||!liveHistory(null))return false;
+      const {proof,anchor}=reply;
+      if(!proof.accepted){
+        applyReply(reply,null,input);
+        if(isCurrent(input))setDecision(proof);
+        return false;
+      }
+      const session=attempt.session=field.transformationHistory={
+        ...anchor,collapsed:false,entries:[transformationRecords.entry(snapshot,proof)],treeReferenceIndex:0,
+        recordRevision:0,lastResult:null,suppressRecording:false
+      };
+      applyReply(reply,session,input);
+      if(isCurrent(input))setDecision(proof);
+      return true;
+    }).catch(error=>{reportFailure(input,error);return false;}).finally(()=>{
+      if(starting!==attempt)return;
+      starting=null;
+      if(!attempt.session&&!isCurrent(input))field.processTransformation({type:'CHECK_HISTORY'});
+      else draw();
+    });
+    return attempt.promise;
   };
   button.addEventListener('pointerdown',e=>e.preventDefault());button.addEventListener('click',()=>{if(field.transformationHistory&&!field.transformationHistory.pendingDeletion){field.toggleOperation();return;}field.focus();field.startTransformationHistory();field.paint();});
   toggle.addEventListener('pointerdown',e=>e.preventDefault());toggle.addEventListener('click',()=>field.toggleHistory());
@@ -1308,15 +1399,6 @@ function installComponentRestrictions(field){
   field.refreshComponentRestrictions=v=>{
     const history=field.transformationHistory,latest=history&&!history.pendingDeletion?transformationRecords.latest(history):null,tree=latest?.snapshot.tree||(v.complete?v.tree:(field.editor.candidateBuilder||field.editor.builder).top.root);
     field.restrictionKind=historyHasRelation(tree,true)?'Уравнение ':'Выражение ';field.relabel();
-    const semantic=physicsHistory.compare(history?.entries[0].snapshot.expressionTree||v.expressionTree,v.expressionTree,{registry:field.editor.registry,physicsSession:field.physicsSession,initialPhysics:history?.initialPhysics,previousPhysics:latest?.proof.semanticSnapshot});
-    const first=history?.initialSemanticDomain||history?.initialDomain,previous=latest?.proof.preservedSemanticDomain||first;
-    const original=previous||equivalence.physicalRestrictions(semantic.candidate,field.editor.registry,{quantityRows:semantic.occurrences});
-    const domains=equivalence.accumulateDomains(semantic.reference,semantic.candidate,{registry:field.editor.registry,autoODZ:field.autoODZ!==false,originalDomain:original,firstDomain:first||original,referenceRows:semantic.scope?.rows,quantityRows:semantic.occurrences,physicsSession:field.physicsSession});
-    const result=domains.effective;result.pending=result.pending||!v.complete;field.componentRestrictions=result;field.initialComponentRestrictions=first||null;
-    if(first){const byId=new Map(result.components.map(c=>[c.id,c]));result.components=[...first.components.map(c=>byId.get(c.id)||structuredClone(c)),...result.components.filter(c=>!first.components.some(initial=>initial.id===c.id))];}
-    const shown=new Set([...field.physicsRows?.children||[]].map(item=>item.dataset.physicsSymbol));
-    const stale=[...field.physicsRows?.children||[]].some(item=>item.dataset.historical==='true'&&!result.components.some(c=>(c.symbol||c.label.split(' (')[0])===item.dataset.physicsSymbol));
-    if(stale||result.components.some(c=>!shown.has(c.symbol||c.label.split(' (')[0])))field.refreshPhysicsUI?.(v);
     domainDisplay.refresh();syncRestrictionsDock();
   };
   panel.addEventListener('pointerdown',e=>e.stopPropagation());
@@ -1402,7 +1484,7 @@ function createField(x,y,permanent=false,options={}){
   };
   field.focus=()=>{if(field.removed||field.softDeleted)return;activate(owner||field);input.focus({preventScroll:true});field.paint(true);};
   field.destroy=()=>{
-    if(field.removed)return;field.removed=true;if(field.raf){cancelAnimationFrame(field.raf);field.raf=0;}
+    if(field.removed)return;field.removed=true;field.invalidateProofs?.();if(field.raf){cancelAnimationFrame(field.raf);field.raf=0;}
     if(selectionListener)document.removeEventListener('selectionchange',selectionListener);
     root.remove();field.restrictionsPanel?.remove();const at=fields.indexOf(field);if(at>=0)fields.splice(at,1);
     field.closeOperation?.(true);field.operationSurface?.destroy();field.operationEditor=null;field.operationPanel?.replaceChildren();field.lastSystemOperation=null;field.transformationHistory=null;field.historyRows?.replaceChildren();formula.replaceChildren();choices.replaceChildren();input.value='';composition.textContent='';field.units=[];field.pin=null;field.lastPoint=null;field.layout=null;field.compositionBefore=null;field.composing=false;
@@ -1535,7 +1617,15 @@ workspace.addEventListener('pointerup',e=>{
 workspace.addEventListener('dblclick',e=>{if(!free(e)||Date.now()<touchCreatedUntil)return;e.preventDefault();createField(e.clientX-32,e.clientY-28).focus();});
 window.addEventListener('resize',()=>{for(const f of fields){settleRoots(f.formula);f.layout=null;f.move(f.x,f.y);f.schedule(true);if(f.operationSurface){settleRoots(f.operationSurface.formula);f.operationSurface.layout=null;f.operationSurface.schedule(true);}}});
 document.fonts?.ready.then(()=>fields.forEach(f=>{settleRoots(f.formula);f.layout=null;f.move(f.x,f.y);f.schedule();if(f.operationSurface){settleRoots(f.operationSurface.formula);f.operationSurface.layout=null;f.operationSurface.schedule();}}));
-physics.store.subscribe(()=>{for(const field of fields){if(!field.removed){field.refreshPhysicsUI?.();field.refreshTransformationUI?.();field.move(field.x,field.y);}}});
+let proofCatalogue=physics.store.catalogue;
+physics.store.subscribe(()=>{
+  if(proofCatalogue===physics.store.catalogue)return;
+  proofCatalogue=physics.store.catalogue;
+  for(const field of fields){
+    field.invalidateProofs?.();field.refreshPhysicsUI?.();
+    field.processTransformation?.({type:'CHECK_HISTORY'});field.move(field.x,field.y);
+  }
+});
 globalThis.Matchin={physics,physicsHistory,...legacy,implicitAdapters,registry:measurementRegistry,coreRegistry,units,expansion,extendRegistry:measurements.extendRegistry,fields,createField,equivalence,systemAutopilot,
   // Exact live verdict, without re-evaluating or changing the editor state.
   debugProof(fieldId=null){
@@ -1547,7 +1637,7 @@ globalThis.Matchin={physics,physicsHistory,...legacy,implicitAdapters,registry:m
       candidate:field.editor?.view()?.text||null,registryStatus:physics.store.status,
       registryRevision:physics.store.source?.revision||null,
       autoODZ:field.autoODZ!==false,domainHistory:result?.domainHistory||null,
-      accepted:result?.accepted??null,method:result?.method||null,pipeline:result?.pipeline||[],
+      pending:!!field.proofPending,accepted:field.proofPending?null:result?.accepted??null,method:result?.method||null,pipeline:result?.pipeline||[],
       statementProof:result?.statementProof||null,
       factors:(result?.factors||[]).map(f=>({id:f.id,ok:f.ok,status:f.status,reason:f.reason,
         registryComparison:f.registryComparison?.reason||null,

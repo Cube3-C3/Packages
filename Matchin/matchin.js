@@ -35,5 +35,6 @@
 
   // Compatibility with the standalone builds and the reproducibility contour.
   globalThis.__MatchinMathRuntime=mathRuntime;
-  startMatchinInterface(core, dimensions, equivalence);
+  if (typeof document === 'undefined') installMatchinProofWorker(core, dimensions, equivalence);
+  else startMatchinInterface(core, dimensions, equivalence, createMatchinProofQueue(physics.store));
 })();

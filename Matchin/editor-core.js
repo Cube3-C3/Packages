@@ -5734,7 +5734,7 @@ const module_fis_data = (()=>{
     const measurements=measurementProfile(raw.units,units,source);
     const math=compileMathCatalogue({constraints:raw.constraints,transformations_catalog:raw.transformations_catalog,inference_catalog:raw.inference_catalog},source);
     const coefficientIndex=compileCoefficientIndex(raw);
-    return freeze({source,math,measurements,coefficientIndex,versions:{physi_quant:raw.physi_quant.meta?.version,usages:raw.usages.meta?.version,units:raw.units.meta?.version,domains:raw.domains.meta?.version,quantity_constraints:raw.quantity_constraints.meta?.version,constraints:raw.constraints.meta?.version,transformations_catalog:raw.transformations_catalog.schema_version,inference_catalog:raw.inference_catalog?.schema_version},
+    return freeze({source,math,measurements,coefficientIndex,proofInputs:{source,bundle:raw},versions:{physi_quant:raw.physi_quant.meta?.version,usages:raw.usages.meta?.version,units:raw.units.meta?.version,domains:raw.domains.meta?.version,quantity_constraints:raw.quantity_constraints.meta?.version,constraints:raw.constraints.meta?.version,transformations_catalog:raw.transformations_catalog.schema_version,inference_catalog:raw.inference_catalog?.schema_version},
       quantities:Array.from(byQuantity.values()),usages,units,counts:{quantities:byQuantity.size,usages:usages.length,units:units.length},
       domains:domainRecords.map(d=>d.id),domainRecords,domainScore,lookupSymbol:(symbol,context)=>rank(symbols.get(quantitySymbol(symbol))||[],context),lookupUnit});
   }
@@ -5765,6 +5765,9 @@ const module_fis_data = (()=>{
     const notify=()=>{for(const callback of listeners){try{callback();}catch(e){console.warn('Registry view:',e.message);}}};
     const store={get source(){return currentSource;},get ref(){return ref;},get loadedAt(){return loadedAt;},get catalogue(){return catalogue;},get status(){return status;},get error(){return error;},
       subscribe(callback){listeners.add(callback);return ()=>listeners.delete(callback);},
+      installProofInputs({bundle,source}){
+        catalogue=buildCatalogue(bundle,source);currentSource=source;status='ready';error=null;notify();
+      },
       load(){
         if(pending)return pending;status='loading';error=null;notify();
         pending=(async()=>{
@@ -5855,8 +5858,13 @@ const module_fis_data = (()=>{
   }
   // Descendant matching comes from domains.json, without a second hierarchy.
   const contextDomains=domain=>domain?[domain]:[];
-  function createSession(store=defaultStore){
-    const bindings=new Map(),remembered=new Map();let context={domains:[]},contextRevision=0;
+  function createSession(store=defaultStore,selections=null){
+    let bindings=new Map(),remembered=new Map(),context={domains:[]},contextRevision=0;
+    function restoreSelections(state){
+      bindings=new Map(state.bindings);remembered=new Map(state.remembered);
+      context=state.context;contextRevision=state.contextRevision;
+    }
+    if(selections)restoreSelections(selections);
     const contextKey=()=>JSON.stringify(context);
     function inspect(tree,measurements){
       const catalogue=store.catalogue,out=[];
@@ -5992,6 +6000,8 @@ const module_fis_data = (()=>{
         return inspect(tree,measurements);
       },
       snapshot(){return copy(Array.from(bindings));},
+      selectionState(){return {bindings:[...bindings],remembered:[...remembered],context,contextRevision};},
+      restoreSelections,
       analyze(tree,{complete=true,measurements}={}){
         if(!store.catalogue)return {status:'unavailable',occurrences:[],issues:[],unknowns:[],checks:[]};
         const occurrences=inspect(tree,measurements);if(!complete)return {status:'pending',occurrences,issues:[],unknowns:[],checks:[]};
