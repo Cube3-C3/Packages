@@ -73,13 +73,26 @@ def main():
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(executable_path=args.chromium)
         reports = {"chromium": browser.version, "catalogue": CATALOGUE_REVISION}
+        builds = (("baseline", args.baseline), ("candidate", args.candidate))
         for group, cases in groups.items():
+            samples = {label: [] for label, _ in builds}
+            for round_number in range(4):
+                order = builds if round_number % 2 == 0 else builds[::-1]
+                for label, build in order:
+                    samples[label].append(measure(browser, build, cases))
             reports[group] = {}
-            for label, build in (("baseline", args.baseline), ("candidate", args.candidate)):
-                rows = measure(browser, build, cases)
+            for label, rounds in samples.items():
+                rows = []
+                for series in zip(*rounds):
+                    if len({row["verified"] for row in series}) != 1:
+                        raise ValueError(f"Unstable verdict for {series[0]['id']}")
+                    rows.append({**series[0], "ms": median(row["ms"] for row in series)})
+                round_medians = [median(row["ms"] for row in run) for run in rounds]
                 reports[group][label] = {"verified": sum(row["verified"] for row in rows),
-                                         "median_ms": median(row["ms"] for row in rows), "cases": rows}
-                print(group, label, reports[group][label]["verified"], f"{reports[group][label]['median_ms']:.2f} ms")
+                                         "median_ms": median(row["ms"] for row in rows),
+                                         "round_medians_ms": round_medians, "cases": rows}
+                result = reports[group][label]
+                print(group, label, result["verified"], f"{result['median_ms']:.2f} ms", flush=True)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(reports, ensure_ascii=False, indent=2) + "\n")
 

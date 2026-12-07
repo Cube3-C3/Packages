@@ -32,7 +32,7 @@ python Matchin/pack.py Matchin-executors.html
 python tests/matchin-reproducibility/verify_tasks.py --out work/matchin-tasks.json
 ```
 
-[Отчёт прогона заданий](../tests/matchin-reproducibility/TASKS.md)
+[Совместный прогон 170 заданий](../tests/matchin-reproducibility/CORPUS.md) · [Исходный отчёт образовательного потока](../tests/matchin-reproducibility/TASKS.md)
 
 [Повторный прогон и автономная сборка](../tests/matchin-reproducibility/versions/matchin-1.0-executors-refactor/) · [Контрольный прогон до рефакторинга](../tests/matchin-reproducibility/versions/matchin-1.0-logic-equivalence/)
 
