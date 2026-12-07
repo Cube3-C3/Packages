@@ -27,14 +27,20 @@
   });
   const statementProof = createMatchinStatementProof({
     registry, variableSymbol: physics.structural.variableSymbol, catalogue, domain, dimensions,
-    treeMatch: algebra.treeMatch, mathRuntime
+    treeMatch: algebra.treeMatch, mathRuntime, solutionSets: createMatchinSolutionSets(mathRuntime, createAlgebra)
   });
   const equivalence = createMatchinEquivalence({
     registry, defaultCatalogue, dimensions, domain, algebra, physicalChecks, statementProof, mathRuntime
+  });
+  const createTasks = () => createMatchinTasks({
+    Editor: core.fields.FieldsEditor, functions: core.fields.dotchinRegistry.functions,
+    variableSymbol: physics.structural.variableSymbol, catalogue,
+    readNumber: node => syntax.numeric(syntax.toAST(node)),
+    scalarRealSafe: (node, context) => matcher.scalarRealSafe(syntax.toAST(node), context)
   });
 
   // Compatibility with the standalone builds and the reproducibility contour.
   globalThis.__MatchinMathRuntime=mathRuntime;
   if (typeof document === 'undefined') installMatchinProofWorker(core, dimensions, equivalence);
-  else startMatchinInterface(core, dimensions, equivalence, createMatchinProofQueue(physics.store));
+  else startMatchinInterface(core, dimensions, equivalence, createMatchinProofQueue(physics.store), createTasks());
 })();

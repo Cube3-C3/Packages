@@ -195,6 +195,25 @@ globalThis.MatchinContour = (() => {
           const pair = record.side === 0 ? [record, opposite] : [opposite, record];
           witness = {kind: 'join', left: extract(pair[0]), right: extract(pair[1])};
         },
+        derived(left,right,forms) {
+          function traceSide(input,form) {
+            function replace(tree,path,value) {
+              return path.length ? tree.map((node,index) => index === path[0] ? replace(node,path.slice(1),value) : node) : value;
+            }
+            const states = [{depth:0,rule:null,...stepTree(input,input)}];
+            let tree = input;
+            for (const step of form.steps) {
+              const matched = replace(tree,step.path,step.input);
+              tree = replace(tree,step.path,step.output);
+              states.push({depth:states.length,rule:step.rule,path:step.path,orientation:step.orientation,
+                guards:step.guards,matched,matched_check:checked(matched),...stepTree(tree,tree)});
+            }
+            const last = states.at(-1);
+            Object.assign(last,stepTree(tree,form.tree));
+            return states;
+          }
+          witness = {kind:'endpoint-normalization',left:traceSide(left,forms.left),right:traceSide(right,forms.right)};
+        },
         direct(kind, id, before, raw, next, guardRows, binding, expectedTree = output) {
           witness = {kind, left: [
             {depth: 0, rule: null, ...stepTree(before, before)},
@@ -211,7 +230,7 @@ globalThis.MatchinContour = (() => {
       if (raw.ok !== !!witness) throw Error('Missing witness or unaccepted witness');
       const certified = sourceEstablished && sourceCheck.ok && endpoint.ok &&
         conditions.every(row => row.result === true) &&
-        steps.every(step => step.raw_check.ok && step.canonical_check.ok);
+        steps.every(step => step.raw_check.ok && step.canonical_check.ok && (step.matched_check?.ok ?? true));
       const status = raw.ok ? (certified ? 'PROVED' : 'UNVERIFIED')
         : raw.proof?.limited ? 'BUDGET_EXHAUSTED'
         : !sourceEstablished || !sourceCheck.ok || !endpoint.ok || conditions.some(row => row.result !== true)

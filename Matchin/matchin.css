@@ -130,3 +130,11 @@
 .reverse-wave{color:#a9c3d3;font:14px system-ui;z-index:0}
 
 .context-legacy-field{display:block;width:100%;margin-top:8px;padding:7px;border:1px solid #5f7d7e75;border-radius:6px;color:var(--ink);background:transparent;text-align:left;cursor:pointer}
+
+.task-archive:empty{display:none}
+.task-separator{height:1px;margin:6px 10%;background:#a9b69f55}
+.task-goal{position:sticky;bottom:0;padding:4px 6px;border-top:1px solid #a9b69f25;background:#1d2320;color:#aab8a6;text-align:center}
+.task-goal:empty{display:none}
+.task-goal::before{content:"Цель";margin-right:8px;font:12px var(--ui)}
+.field.task-solved{border-color:#7ed490;box-shadow:0 0 0 2px #7ed49055}
+.task-solved .formula math,.task-solved .formula [data-motion-id],.task-solved .history-panel>.history-rows>.history-row:last-child .history-formula{color:#9fe9a9}

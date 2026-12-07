@@ -22,6 +22,20 @@ def instrument(html: str, adapter: str) -> str:
                    "if(guards.every(p=>proveRuleGuard(p)===true)){trace?.direct('manual',rule.id,directA,directB,directB,guards,binding);return")
     code = replace(code, "manual:true,rule_ids:[rule.id],guards}};",
                    "manual:true,rule_ids:[rule.id],guards}};}")
+    # Keep the abstract graph contours strict while the native contour traces
+    # the same exact endpoint shortcuts that run in the uninstrumented build.
+    directed_log = "const logForms = compareLogarithms(directA,directB,context,fingerprint);"
+    if directed_log in code:
+        code = replace(code, directed_log, directed_log.replace("= compare", "= !trace?.exact && compare"))
+        code = replace(code, "          proof.logarithmicForms = logForms;",
+                       "          trace?.derived(directA,directB,logForms);\n          proof.logarithmicForms = logForms;")
+    reverse_endpoint = "const reverse = compareReverseEndpoint(directA,directB,context,fingerprint);"
+    if reverse_endpoint in code:
+        code = replace(code, reverse_endpoint, reverse_endpoint.replace("= compare", "= !trace?.exact && compare"))
+        code = replace(code, "        proof.endpointRewrite = reverse;", """        trace?.derived(directA,directB,{
+          left:{tree:directA,steps:[]},right:{tree:reverse.output,steps:[{...reverse,path:[]}]}
+        });
+        proof.endpointRewrite = reverse;""")
     code = replace(code, "const fingerprint=n=>{try{",
                    "const fingerprint=n=>{if(trace?.exact)return key(n);try{")
     code = replace(code, "const expected=fingerprint(canonical(directB,options));",

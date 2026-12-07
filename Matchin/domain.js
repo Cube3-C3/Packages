@@ -188,7 +188,13 @@ const createMatchinDomain = ({coreRegistry, registry:measurementRegistry, expans
       if(op==='nonnegative'&&['abs','sqrt'].includes(a[0])&&again(['defined',a])===true)return true;
       if(op==='positive'&&a[0]==='exp'&&again(['real',a[1]])===true)return true;
       if(op==='nonnegative'&&a[0]==='pow'){const n=numeric(a[2]);if(n?.d===1n&&n.n>0n&&n.n%2n===0n&&again(['real',a[1]])===true)return true;}
+      if(op==='positive'&&a[0]==='pow'&&again(['positive',a[1]])===true&&again(['real',a[2]])===true)return true;
       if(op==='positive'&&a[0]==='pow'&&again(['nonnegative',a])===true&&again(['nonzero',a[1]])===true)return true;
+      if(op==='neq'&&a[0]==='pow'){
+        const bound=numeric(b);
+        if(bound&&bound.n===bound.d&&again(['positive',a[1]])===true&&again(['neq',a[1],one])===true&&
+          again(['real',a[2]])===true&&again(['nonzero',a[2]])===true)return true;
+      }
       const conditions=primitiveConditions(p,'math_data:guard',null);if(!conditions)return null;
       const target=deriveGuard(unitTree(),{...context,skipMathData:true,inheritedRestrictions:{...empty(),conditions}});
       if(includes(domain,target,context).ok)return true;
