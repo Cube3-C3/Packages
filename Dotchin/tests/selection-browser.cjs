@@ -1,0 +1,34 @@
+'use strict';
+const assert=require('node:assert/strict');
+const path=require('node:path');
+const {pathToFileURL}=require('node:url');
+const {chromium}=require('playwright');
+(async()=>{
+ const browser=await chromium.launch({headless:true});
+ try {
+  const page=await browser.newPage({viewport:{width:1000,height:720},reducedMotion:'reduce'});
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  const open=async()=>{await page.goto(pathToFileURL(path.resolve(__dirname,'../index.html')).href);await page.waitForFunction(()=>window.Dotchin?.fields.length===1);await page.keyboard.insertText('a+2x-3+b');};
+  const action=k=>page.locator('[data-selection-action="'+k+'"]');
+  const select=async(a,b)=>page.evaluate(([a,b])=>Dotchin.fields[0].select(a,b),[a,b]);
+  const state=()=>page.evaluate(()=>{
+   const f=Dotchin.fields[0],v=f.editor.view(),marks=[...f.selection.children],top=f.root.querySelector('.selection-actions-top'),bottom=f.root.querySelector('.selection-actions-bottom');
+   const r=e=>e.getBoundingClientRect(),center=e=>r(e).left+r(e).width/2;
+   return {text:v.text,anchor:f.anchor,head:f.head,marks:marks.length,preview:f.selectionPreview,plan:f.selectionPlan?.plan,
+    topHidden:top.hidden,bottomHidden:bottom.hidden,x1:center(top),x2:center(bottom),
+    top:r(top).bottom,bottom:r(bottom).top,markTop:Math.min(...marks.map(e=>r(e).top)),markBottom:Math.max(...marks.map(e=>r(e).bottom)),
+    markCenter:(Math.min(...marks.map(e=>r(e).left))+Math.max(...marks.map(e=>r(e).right)))/2};
+  });
+  await open();await select(1,7);let s=await state();
+  assert.ok(!s.topHidden&&!s.bottomHidden);assert.ok(Math.abs(s.x1-s.x2)<1);assert.ok(Math.abs(s.x1-s.markCenter)<1);
+  assert.ok(s.top<s.markTop&&s.bottom>s.markBottom);assert.equal(s.plan.start,2);assert.equal(s.plan.end,6);
+  const original=s.marks;await action('group').hover();s=await state();assert.equal(s.preview,'group');assert.ok(s.marks<original);assert.equal(s.anchor,1);assert.equal(s.head,7);
+  await page.mouse.move(900,650);assert.equal((await state()).marks,original);
+  await action('group').click();s=await state();assert.equal(s.text,'a+(2x-3)+b');assert.ok(s.topHidden&&s.bottomHidden);
+  await page.keyboard.press('Control+z');s=await state();assert.equal(s.text,'a+2x-3+b');assert.equal(s.anchor,1);assert.equal(s.head,7);
+  await action('module').click();assert.equal((await state()).text,'a+|2x-3|+b');
+  await open();await select(1,7);await action('delete').hover();assert.equal((await state()).marks,original);await action('delete').click();assert.equal((await state()).text,'ab');
+  await open();await select(1,2);assert.ok(await action('group').isDisabled());assert.ok(await action('module').isDisabled());assert.ok(await action('delete').isEnabled());
+  assert.deepEqual(errors,[]);console.log('PASS: selection menu placement, hover, undo and exact deletion');
+ }finally{await browser.close();}
+})().catch(err=>{console.error(err);process.exitCode=1;});
