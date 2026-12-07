@@ -1,4 +1,4 @@
-(() => {
+(async () => {
   const {tasks, equivalence} = Matchin;
   const cases = [];
   const catalog = tasks.catalog;
@@ -14,14 +14,14 @@
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
     return seed / 2**32;
   };
-  const start = (id, random = () => 0) => {
-    const field = tasks.start({id}, random);
+  const start = async (id, random = () => 0) => {
+    const field = await tasks.start({id}, random);
     assert(field, id + ' · ' + status());
     return field;
   };
-  function record(id, run) {
+  async function record(id, run) {
     try {
-      cases.push({id, status: 'PASS', ...run()});
+      cases.push({id, status: 'PASS', ...await run()});
     } catch (error) {
       cases.push({id, status: 'FAIL', error: error.message});
     } finally {
@@ -38,17 +38,25 @@
       editor.dispose();
     }
   }
-  function write(field, text) {
+  async function settled(field) {
+    const deadline = performance.now() + 30000;
+    while (field.proofPending) {
+      assert(performance.now() < deadline, 'История не получила результат для ' + field.editor.view().text);
+      await new Promise(resolve => setTimeout(resolve, 10));
+    }
+  }
+  async function write(field, text) {
     field.act({type: 'REPLACE', start: 0, end: field.editor.view().text.length, text, origin: 'PASTE'});
+    await settled(field);
     return field.transformationHistory.lastResult;
   }
-  function accept(field, text, completed = false) {
-    const proof = write(field, text);
+  async function accept(field, text, completed = false) {
+    const proof = await write(field, text);
     assert(proof.accepted && proof.fullyVerified, 'История не подтвердила ' + text);
     assert(!!field.taskCompleted === completed, 'Неверный статус цели для ' + text);
     return proof;
   }
-  function withTemplate(overrides, test) {
+  async function withTemplate(overrides, test) {
     const row = {
       id: 'TEST', name: 'Проверка', category: 'expressions', family: 'arithmetic',
       structure: 'a', parameters: {a: {integer: [1, 3]}},
@@ -56,13 +64,13 @@
     };
     catalog.tasks.push(row);
     try {
-      return test(row);
+      return await test(row);
     } finally {
       catalog.tasks.pop();
     }
   }
 
-  record('CATALOG-DECLARATIVE', () => {
+  await record('CATALOG-DECLARATIVE', async () => {
     assert(catalog.task_count === 34 && catalog.tasks.length === 34, 'Число шаблонов');
     for (const row of catalog.tasks) {
       same(Object.keys(row).sort(), ['category', 'family', 'goal', 'id', 'name', 'parameters', 'related_rules', 'structure'],
@@ -79,7 +87,7 @@
     assert(tasks.select(catalog, {category: 'expressions'}, () => .999).id === 'EX022', 'Отбор по категории');
   });
 
-  record('SUBSTITUTION-ONCE', () => {
+  await record('SUBSTITUTION-ONCE', async () => {
     const samples = [-2, 's', 'y', 'z', 'x+y'];
     const synthetic = {
       id: 'TEST', structure: 'log(2; x) + sin(s) + a*x^a + t^2',
@@ -100,7 +108,7 @@
     same(synthetic.structure, 'log(2; x) + sin(s) + a*x^a + t^2', 'Изменена справочная формула');
   });
 
-  record('RANDOM-BOUNDARIES', () => {
+  await record('RANDOM-BOUNDARIES', async () => {
     const row = tasks.select(catalog, {id: 'EQ001'});
     const min = tasks.generate(row, () => 0).substitutions;
     const max = tasks.generate(row, () => 1 - Number.EPSILON).substitutions;
@@ -113,162 +121,188 @@
       'Равномерный конечный список');
   });
 
-  record('ADMISSION-AND-RETRY', () => {
+  await record('ADMISSION-AND-RETRY', async () => {
     const freeFields = Matchin.fields.length;
-    withTemplate({}, () => {
+    await withTemplate({}, async () => {
       let draws = 0;
-      const field = tasks.start({id: 'TEST'}, () => { draws++; return 0; });
+      const field = await tasks.start({id: 'TEST'}, () => { draws++; return 0; });
       assert(!field && draws === 8 && status().includes('уже удовлетворяет'), 'Предел повтора для готовой цели');
       assert(Matchin.fields.length === freeFields, 'Осталась каретка неудачного экземпляра');
     });
-    withTemplate({structure: 'x/a', parameters: {a: {values: [0, 2]}}}, () => {
-      const field = start('TEST', numberSequence(0, .99));
+    await withTemplate({structure: 'x/a', parameters: {a: {values: [0, 2]}}}, async () => {
+      const field = await start('TEST', numberSequence(0, .99));
       same(field.transformationHistory.entries.map(row => row.snapshot.text), ['x/2'], 'Неудачная выборка в истории');
       assert(field.task.substitutions.a === 2, 'Первая недопустимая выборка сохранилась');
     });
     exit();
-    withTemplate({structure: 'x+?'}, () => {
-      assert(!tasks.start({id: 'TEST'}, () => 0) && status().startsWith('TEST'), 'Диагностика блочного импорта');
+    await withTemplate({structure: 'x+?'}, async () => {
+      assert(!await tasks.start({id: 'TEST'}, () => 0) && status().startsWith('TEST'), 'Диагностика блочного импорта');
       assert(Matchin.fields.length === freeFields, 'Осталась каретка отклонённого импорта');
     });
   });
 
-  record('EQ001-HISTORY-AND-EXACT-NUMBER', () => {
-    const field = start('EQ001', numberSequence(.14, 0, .02, .75));
+  await record('EQ001-HISTORY-AND-EXACT-NUMBER', async () => {
+    const field = await start('EQ001', numberSequence(.14, 0, .02, .75));
     const session = field.transformationHistory;
     same(field.task.goal.structure, 'y = ?', 'Буква цели');
     same(session.entries[0].snapshot.text, '3*y+1=2', 'Нулевая строка');
     assert(Object.isFrozen(session.entries[0].snapshot.expressionTree), 'Изменяемый снимок нулевой строки');
     field.act({type: 'UNDO'});
     same(field.editor.view().text, '3*y+1=2', 'Отмена импорта');
-    assert(!write(field, 'y=1').accepted && !field.taskCompleted, 'Принят неверный ответ');
-    assert(!write(field, 'y=1/').accepted && session.entries.length === 1, 'Записан черновик');
-    assert(!write(field, 'y=?').accepted && field.editor.view().rejection, 'Wildcard вошёл в обычный ввод');
-    accept(field, '3*y=1');
-    accept(field, 'y=(2-1)/3');
-    accept(field, 'y=2/6');
+    assert(!(await write(field, 'y=1')).accepted && !field.taskCompleted, 'Принят неверный ответ');
+    assert(!(await write(field, 'y=1/')).accepted && session.entries.length === 1, 'Записан черновик');
+    assert(!(await write(field, 'y=?')).accepted && field.editor.view().rejection, 'Wildcard вошёл в обычный ввод');
+    await accept(field, '3*y=1');
+    await accept(field, 'y=(2-1)/3');
+    await accept(field, 'y=2/6');
     assert(!tasks.matches(field.task.goal, read('x=1/3')), 'Подменена связанная буква');
     assert(!tasks.matches(field.task.goal, read('1/3=y')), 'Подменены стороны цели');
     assert(tasks.matches(field.task.goal, read('y=1/3')), 'Отклонена несократимая дробь');
-    accept(field, 'y=0,(3)', true);
+    await accept(field, 'y=0,(3)', true);
     same(session.entries[0].snapshot.text, '3*y+1=2', 'Изменена нулевая строка');
     const count = session.entries.length;
-    write(field, 'y=2');
+    await write(field, 'y=2');
     assert(session.entries.length === count && field.editor.view().text === 'y=0,(3)', 'Финальная строка изменилась');
   });
 
-  record('EQ006-BOTH-BRANCHES', () => {
-    const field = start('EQ006', numberSequence(.15, .75));
+  await record('EQ006-BOTH-BRANCHES', async () => {
+    const field = await start('EQ006', numberSequence(.15, .75));
     for (const text of ['y=2', 'y=2∨y=2']) {
-      const proof = write(field, text);
+      const proof = await write(field, text);
       assert(!proof.accepted && proof.statementProof.classification === 'backward-only' &&
-        !field.confirmTransformation() && !field.taskCompleted, 'Засчитано одностороннее следствие ' + text);
+        !await field.confirmTransformation() && !field.taskCompleted, 'Засчитано одностороннее следствие ' + text);
     }
     assert(tasks.matches(field.task.goal, read('y=2∨y=-2')), 'Порядок ветвей');
-    accept(field, 'y=-2∨y=2', true);
+    await accept(field, 'y=-2∨y=2', true);
   });
 
   for (const [id, solution] of [['EX007', '81+z*90+(z^2)*25'], ['EX008', '81+((z^2)*25-z*90)']]) {
-    record(id + '-EXPANDED', () => {
-      const field = start(id, () => .999);
+    await record(id + '-EXPANDED', async () => {
+      const field = await start(id, () => .999);
       assert(!tasks.matches(field.task.goal, field.editor.view().expressionTree), 'Квадрат засчитан как развёрнутый');
-      accept(field, solution, true);
+      await accept(field, solution, true);
     });
   }
 
-  record('EX003-REDUCED', () => {
-    const field = start('EX003');
-    accept(field, '2/4');
+  await record('EX003-REDUCED', async () => {
+    const field = await start('EX003');
+    await accept(field, '2/4');
     assert(!tasks.matches(field.task.goal, read('(-1)/(-2)')), 'Нарушена положительность знаменателя');
-    accept(field, '1/2', true);
+    await accept(field, '1/2', true);
   });
 
-  record('EX019-BOUND-BASE', () => {
-    const field = start('EX019', numberSequence(.99, .56, .3));
+  await record('EX019-BOUND-BASE', async () => {
+    const field = await start('EX019', numberSequence(.99, .56, .3));
     const {goal} = field.task;
     assert(tasks.matches(goal, read('log(9;24)')), 'Отклонена форма с исходным основанием');
     for (const text of ['log(3;24)', 'log(4+5;24)', 'log(9;6*4)']) {
       assert(!tasks.matches(goal, read(text)), 'Допущена другая структура ' + text);
     }
-    const proof = write(field, 'log(9;24)');
+    const proof = await write(field, 'log(9;24)');
     assert(!!field.taskCompleted === proof.fullyVerified, 'Цель подменила решение штатной истории');
     return {goal_verdict: field.taskCompleted ? 'completed' : 'unconfirmed'};
   });
 
-  record('EX022-BASE-TEN', () => {
-    const field = start('EX022', numberSequence(.15, .42));
-    accept(field, 'log(5;5)/log(5;3)');
+  await record('EX022-BASE-TEN', async () => {
+    const field = await start('EX022', numberSequence(.15, .42));
+    await accept(field, 'log(5;5)/log(5;3)');
     assert(!tasks.matches(field.task.goal, read('log(10;5)/log(5;3)')), 'Проверено только одно основание');
-    accept(field, 'log(10;5)/log(10;3)', true);
+    await accept(field, 'log(10;5)/log(10;3)', true);
   });
 
-  record('MANUAL-UNCONFIRMED', () => {
-    const field = start('EX022', numberSequence(.15, .42));
-    const runtime = equivalence.mathRuntime;
-    const original = runtime.compare;
-    // Simulate an unfinished tree proof. The actual history confirmation,
-    // dimensional/domain checks and numerical comparisons still execute.
-    runtime.compare = () => ({id: 'trees', implemented: true, ok: false, status: 'unknown', reason: 'Тестовый предел доказательства'});
+  await record('MANUAL-UNCONFIRMED', async () => {
+    const field = await start('EX022', numberSequence(.15, .42));
+    proofFixture.forceUnknown = true;
     try {
-      const proof = write(field, 'log(10;5)/log(10;3)');
+      const proof = await write(field, 'log(10;5)/log(10;3)');
       assert(!proof.accepted && equivalence.canConfirmTrees(proof) && !field.historyConfirm.hidden, 'Ручное подтверждение недоступно');
-      field.historyConfirm.click();
+      assert(await field.confirmTransformation(), 'История не приняла ручное подтверждение');
       const manual = field.transformationHistory.entries.at(-1).proof;
       assert(manual.accepted && manual.method === 'user-confirmed' && !manual.fullyVerified &&
         !field.taskCompleted && status().includes('требует подтверждения'), 'Доверие засчитано как доказательство');
     } finally {
-      runtime.compare = original;
+      proofFixture.forceUnknown = false;
     }
-    accept(field, 'log(10;(5))/log(10;3)');
+    await accept(field, 'log(10;(5))/log(10;3)');
     assert(status().includes('требует подтверждения'), 'Следующий шаг скрыл неподтверждённую запись');
   });
 
-  record('DIMENSION-AND-DOMAIN-BLOCKS', () => {
-    let field = start('EX005');
-    const dimensions = write(field, '2*x+2м');
+  await record('DIMENSION-AND-DOMAIN-BLOCKS', async () => {
+    let field = await start('EX005');
+    const dimensions = await write(field, '2*x+2м');
     assert(dimensions.factors.some(factor => factor.id === 'dimensionalClasses' && factor.status === 'different') &&
-      !dimensions.accepted && !field.confirmTransformation() && !field.taskCompleted, 'Размерностное несоответствие принято');
+      !dimensions.accepted && !await field.confirmTransformation() && !field.taskCompleted, 'Размерностное несоответствие принято');
     exit();
-    field = start('EX009');
+    field = await start('EX009');
     field.autoODZControl.checked = false;
     field.autoODZControl.dispatchEvent(new Event('change'));
-    const domain = write(field, 'x^5/x');
+    const domain = await write(field, 'x^5/x');
     assert(domain.factors.some(factor => factor.id === 'solutionRanges' && !factor.ok) &&
-      !domain.accepted && !field.confirmTransformation(), 'Сужение ОДЗ принято без АвтоОДЗ');
+      !domain.accepted && !await field.confirmTransformation(), 'Сужение ОДЗ принято без АвтоОДЗ');
     assert(field.transformationHistory.entries.length === 1, 'Отклонённые шаги попали в историю');
-    accept(field, 'x^4', true);
+    await accept(field, 'x^4', true);
   });
 
-  record('CONDITIONAL-CHAIN', () => {
-    const field = start('EX009');
-    const first = write(field, 'x^5/x');
+  await record('CONDITIONAL-CHAIN', async () => {
+    const field = await start('EX009');
+    const first = await write(field, 'x^5/x');
     assert(first.accepted && first.conditional && first.domainHistory.narrowedThisStep, 'Пропущено условие АвтоОДЗ');
-    assert(write(field, 'x^4').accepted && !field.taskCompleted && status().includes('требует подтверждения'),
+    assert((await write(field, 'x^4')).accepted && !field.taskCompleted && status().includes('требует подтверждения'),
       'Условная цепочка объявлена доказанной');
   });
 
-  record('PRESERVE-SOURCE-DOMAIN', () => {
-    const field = start('EX010');
+  await record('PRESERVE-SOURCE-DOMAIN', async () => {
+    const field = await start('EX010');
     const session = field.transformationHistory;
     const initial = JSON.stringify(session.initialDomain);
-    const proof = accept(field, 'x^4', true);
+    const proof = await accept(field, 'x^4', true);
     assert(proof.preservedSemanticDomain.conditions.some(condition => condition.relation === '≠'), 'Утрачена исходная ОДЗ');
     same(JSON.stringify(session.initialDomain), initial, 'Исходная ОДЗ изменена после сокращения');
-    const next = tasks.start({id: 'EX010'}, () => .999, field);
+    const next = await tasks.start({id: 'EX010'}, () => .999, field);
     same(next.transformationHistory.entries.map(entry => entry.snapshot.text), ['z^10/z^4'], 'История следующего экземпляра');
     assert(next.transformationHistory.initialDomain !== session.initialDomain && !next.taskCompleted, 'Унаследована исходная область');
   });
 
-  record('BOTH-SIDE-OPERATION', () => {
-    const field = start('EQ001');
+  await record('EDIT-DURING-TASK-ADMISSION', async () => {
+    const field = Matchin.createField(100,300);
+    try {
+      proofFixture.hold = true;
+      const launched = tasks.start({id:'EQ001'}, () => 0, field);
+      await new Promise(resolve => setTimeout(resolve, 0));
+      field.act({type:'INSERT',text:'1+1',origin:'PASTE'});
+      assert(field.editor.view().text === '1+1' && Matchin.fields.includes(field), 'Проверка задания остановила ввод');
+      proofFixture.release();
+      assert(!await launched && !field.removed && field.editor.view().text === '1+1', 'Допуск задания заменил более новую правку');
+    } finally {
+      proofFixture.release();
+      field.destroy();
+    }
+  });
+
+  await record('LATE-GOAL-DOES-NOT-ADVANCE', async () => {
+    const field = await start('EQ001');
+    proofFixture.hold = true;
+    const goal = write(field, 'x=0');
+    await new Promise(resolve => setTimeout(resolve, 0));
+    const continuation = write(field, '2*x=0');
+    proofFixture.release();
+    await goal;
+    await continuation;
+    assert(!field.taskCompleted && field.editor.view().text === '2*x=0', 'Ответ старой проверки переключил каретку');
+    await accept(field, 'x=0', true);
+  });
+
+  await record('BOTH-SIDE-OPERATION', async () => {
+    const field = await start('EQ001');
     const first = field.transformationHistory.entries[0];
     assert(field.toggleOperation(), 'Не открылась штатная операция');
     field.operationSurface.act({type: 'INSERT', position: 0, text: '-1', origin: 'PASTE'});
     assert(field.applyBothSides(), 'Не применена штатная операция');
+    await settled(field);
     assert(first.operations.length === 1 && first.operations[0].proof.fullyVerified && !field.taskCompleted,
       'Штатная операция не попала в историю');
     same(first.snapshot.text, '2*x+1=1', 'Операция переписала нулевую строку');
-    accept(field, 'x=0', true);
+    await accept(field, 'x=0', true);
   });
 
   function rational(n, d) {
@@ -327,10 +361,11 @@
   const verdict = proof => proof.statementProof?.classification ||
     (proof.fullyVerified ? proof.method : proof.factors.filter(factor => !factor.ok).map(factor => factor.id + '=' + factor.status).join(', '));
   for (const row of catalog.tasks) {
-    record(row.id, () => ({
-      instances: sources.map((makeRandom, index) => {
+    await record(row.id, async () => {
+      const instances=[];
+      for(const [index,makeRandom] of sources.entries()){
         const instance = tasks.generate(row, makeRandom());
-        const field = start(row.id, makeRandom());
+        const field = await start(row.id, makeRandom());
         try {
           const first = field.transformationHistory.entries[0];
           same(first.snapshot.text, instance.structure.replace(/\s+/gu, ''), 'Воспроизводимость импорта');
@@ -340,23 +375,24 @@
           assert(!tasks.matches(field.task.goal, first.snapshot.expressionTree), 'Цель выполнена на старте');
           const [target, ...intermediate] = solution(row.id, instance.substitutions);
           assert(tasks.matches(field.task.goal, read(target)), 'Эталон не удовлетворяет структуре цели: ' + target);
-          let proof = write(field, target);
+          let proof = await write(field, target);
           const direct = verdict(proof);
           if (!field.taskCompleted && intermediate.length) {
-            for (const text of intermediate) write(field, text);
-            proof = write(field, target);
+            for (const text of intermediate) await write(field, text);
+            proof = await write(field, target);
           }
           assert(field.taskCompleted || limited.has(row.id), row.id + ' не завершён: ' + first.snapshot.text + ' → ' + target + ' (' + verdict(proof) + ')');
           assert(!!field.taskCompleted === !!proof.fullyVerified, 'Статус расходится с принятой цепочкой');
-          return {
+          instances.push({
             sample: index, source: first.snapshot.text, goal: instance.goal.structure, tested_result: target,
             direct, final: verdict(proof), goal_verdict: field.taskCompleted ? 'completed' : 'unconfirmed'
-          };
+          });
         } finally {
           exit();
         }
-      })
-    }));
+      }
+      return {instances};
+    });
   }
   return {cases, templates: catalog.task_count, samples_per_template: sources.length};
 })()

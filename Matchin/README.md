@@ -11,6 +11,7 @@
 | `dimensions.js`, `physical-checks.js` | Размерностные классы, проверка физических фрагментов, коэффициентов и числовой согласованности |
 | `numeric-inference.js`, `logic-inference.js`, `statement-proof.js` | Числовая принадлежность, поиск по правилам вывода и связывание доказательства с ОДЗ и размерностями |
 | `equivalence.js` | История проверок и итоговый вердикт с трассами |
+| `proof-queue.js` | Очередь снимков кареток и фоновый запуск проверки в Web Worker |
 | `tasks.js`, `tasks.catalog.json` | Генерация экземпляров и сопоставление структурной цели с принятыми деревьями |
 | `matchin.js` | Набор зависимостей и запуск приложения |
 | `interface.js` | Рабочая область, редактирование и представление результатов |
@@ -34,6 +35,8 @@ python tests/matchin-reproducibility/verify_tasks.py --out work/matchin-tasks.js
 [Отчёт прогона заданий](../tests/matchin-reproducibility/TASKS.md)
 
 [Повторный прогон и автономная сборка](../tests/matchin-reproducibility/versions/matchin-1.0-executors-refactor/) · [Контрольный прогон до рефакторинга](../tests/matchin-reproducibility/versions/matchin-1.0-logic-equivalence/)
+
+[Проверка эквивалентности и очередь ввода](EQUIVALENCE.md)
 
 ## Связи исполнителей
 

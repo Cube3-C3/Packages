@@ -32,7 +32,7 @@
   const equivalence = createMatchinEquivalence({
     registry, defaultCatalogue, dimensions, domain, algebra, physicalChecks, statementProof, mathRuntime
   });
-  const tasks = createMatchinTasks({
+  const createTasks = () => createMatchinTasks({
     Editor: core.fields.FieldsEditor, functions: core.fields.dotchinRegistry.functions,
     variableSymbol: physics.structural.variableSymbol, catalogue,
     readNumber: node => syntax.numeric(syntax.toAST(node)),
@@ -41,5 +41,6 @@
 
   // Compatibility with the standalone builds and the reproducibility contour.
   globalThis.__MatchinMathRuntime=mathRuntime;
-  startMatchinInterface(core, dimensions, equivalence, tasks);
+  if (typeof document === 'undefined') installMatchinProofWorker(core, dimensions, equivalence);
+  else startMatchinInterface(core, dimensions, equivalence, createMatchinProofQueue(physics.store), createTasks());
 })();

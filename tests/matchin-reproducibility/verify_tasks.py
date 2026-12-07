@@ -90,9 +90,11 @@ def deletion_lifecycle(page):
         Math.random = () => first ? (first = false, 0) : .75;
     }""")
     page.get_by_role("button", name="Начать случайное задание").click()
+    expect(page.locator(".field[data-task]")).to_have_count(1)
     page.clock.install()
     page.evaluate("Math.random = () => .999")
     enter(page, "y=3,75")
+    expect(page.locator(".field[data-task]")).to_have_class(re.compile(r"\btask-solved\b"))
     drop_carriage(page)
     page.clock.fast_forward(700)
     expect(page.locator(".field[data-task]")).to_have_count(0)
@@ -100,6 +102,7 @@ def deletion_lifecycle(page):
     page.clock.fast_forward(500)
     expect(page.locator(".field[data-task=EX022] .task-separator")).to_have_count(1)
     enter(page, "log(10;9)/log(10;9)")
+    expect(page.locator(".field[data-task]")).to_have_class(re.compile(r"\btask-solved\b"))
     drop_carriage(page)
     page.clock.fast_forward(6000)
     expect(page.locator(".field[data-task]")).to_have_count(0)
@@ -183,6 +186,7 @@ def run(chromium, build):
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch(executable_path=chromium)
             page = browser.new_page(reduced_motion="reduce")
+            page.add_init_script(path=CASES.with_name("async_proof_fixture.js"))
             failures = []
             page.on("pageerror", lambda error: failures.append(str(error)))
             url = f"http://127.0.0.1:{server.server_port}/Matchin/"
