@@ -19,7 +19,7 @@ from verify_membership import QuietHandler
 
 ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
-CATALOGUE_REVISION = "fff49abf146a34a583fdb3febe87d80d41071807"
+CATALOGUE_REVISION = "e3a58c3da8042a8f6e285d67554adf77e4454c42"
 
 
 def run(browser, url, build=None):

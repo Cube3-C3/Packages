@@ -91,6 +91,121 @@ const createMatchinRuleExecutor = ({catalogue, algebra, syntax, matcher, domain,
       if(Object.hasOwn(relations,node[0])||node[0]==='call')return node;
       try{const a=algebra(options);return fromAlgebra(a.tree(a.expression(fromAST(node))));}catch{return node;}
     }
+    const logContractions = new Set(['L001','L002','L010','L011','L012','L018','L021']);
+    const hasLog = node => Array.isArray(node) && (['ln','log'].includes(node[0]) || node.slice(1).some(hasLog));
+    const establishedGuards = (rule,binding,context) => {
+      const guards = rule.guards.map(guard => substitute(guard,binding));
+      return guards.every(guard => prove(guard,context) === true) ? guards : null;
+    };
+
+    // Preserve authored log structure through the directed pass. Canonical
+    // arithmetic joins the two results afterwards, including exact arguments.
+    function logarithmicForm(input,context,rules) {
+      const steps = [];
+      let visited = 0;
+      const maxSteps = Math.min(24,context.mathCatalogue.limits.max_transitions,context.mathCatalogue.limits.max_depth);
+      function visit(node,path=[]) {
+        if (++visited > 160) throw Error('log-form-budget');
+        if (!Array.isArray(node) || !hasLog(node)) return node;
+        let current = node.map((child,index) => index ? visit(child,[...path,index]) : child);
+        // With a nonzero exact denominator, division is multiplication by a
+        // rational. Keep symbolic quotients in their original representation.
+        if (current[0] === 'div' && ['ln','log'].includes(current[1][0])) {
+          const divisor = numeric(current[2]);
+          if (divisor?.n) {
+            const reciprocal = matchinRationals.q(divisor.d,divisor.n);
+            current = ['mul',['rat',String(reciprocal.n),String(reciprocal.d)],current[1]];
+          }
+        }
+        for (const {rule,reverse,pattern,result} of rules) {
+          if (current[0] !== pattern[0]) continue;
+          const budget = {work:0,limited:false};
+          for (const binding of matches(pattern,current,new Map(),budget,context)) {
+            const guards = establishedGuards(rule,binding,context);
+            if (!guards) continue;
+            const next = substitute(result,binding);
+            if (steps.length >= maxSteps) throw Error('log-form-budget');
+            steps.push({rule:rule.id,orientation:reverse?'reverse':'forward',path,input:current,output:next,guards});
+            // A powered base disappears at each application of L019. Its
+            // quotient can then use the same coefficient route as user input.
+            return rule.id === 'L019' ? visit(next,path) : next;
+          }
+        }
+        return current;
+      }
+      try { return {tree:visit(input),steps}; }
+      catch { return null; }
+    }
+
+    function compareLogarithms(left,right,context,fingerprint) {
+      if ((!hasLog(left) && !hasLog(right)) || !scalarRealSafe(left,context) || !scalarRealSafe(right,context)) return null;
+      const cat = context.mathCatalogue;
+      const automatic = cat.automatic.filter(rule => rule.family === 'logarithms' && rule.connection === 'equivalence');
+      const directed = automatic.filter(rule => logContractions.has(rule.id) || rule.id === 'L019').map(rule => {
+        const reverse = logContractions.has(rule.id);
+        return {rule,reverse,pattern:reverse?rule.rhs:rule.lhs,result:reverse?rule.lhs:rule.rhs};
+      });
+      const tryMatch = (pattern,tree,binding=new Map()) => matches(pattern,tree,binding,{work:0,limited:false},context);
+      const exactPower = automatic.find(rule => rule.id === 'L014');
+      // A supplied exact exponent can witness L014 even when the argument is
+      // already evaluated. Test a single candidate power without factoring.
+      function evaluatePower(from,to) {
+        if (!exactPower || from.tree[0] !== 'log' || !numeric(to.tree)) return null;
+        const [binding] = tryMatch(exactPower.rhs,to.tree).flatMap(binding => tryMatch(exactPower.lhs[1],from.tree[1],binding));
+        if (!binding) return null;
+        const input = substitute(exactPower.lhs,binding);
+        if (fingerprint(input) !== fingerprint(from.tree)) return null;
+        const guards = establishedGuards(exactPower,binding,context);
+        if (!guards) return null;
+        return {tree:to.tree,steps:[...from.steps,{rule:exactPower.id,orientation:'forward',path:[],input,output:to.tree,guards}]};
+      }
+      let a = logarithmicForm(left,context,directed), b = logarithmicForm(right,context,directed);
+      if (a && b) {
+        if (fingerprint(a.tree) !== fingerprint(b.tree)) {
+          a = evaluatePower(a,b) || a;
+          b = evaluatePower(b,a) || b;
+        }
+        if ((a.steps.length || b.steps.length) && fingerprint(a.tree) === fingerprint(b.tree)) return {left:a,right:b};
+      }
+      // These explicit rules still require both endpoints. Try either endpoint
+      // as their authored input, with exact arithmetic for the powered base.
+      for (const rule of cat.manual.filter(rule => rule.family === 'logarithms' && rule.connection === 'equivalence')) {
+        for (const [from,to,side] of [[left,right,'left'],[right,left,'right']]) {
+          for (const first of tryMatch(rule.lhs,from)) {
+            const bindings = rule.id === 'L020' ? [first] : tryMatch(rule.rhs,to,first);
+            for (const binding of bindings) {
+              const result = substitute(rule.rhs,binding);
+              if (rule.id === 'L020' && fingerprint(result) !== fingerprint(to)) continue;
+              const guards = establishedGuards(rule,binding,context);
+              if (!guards) continue;
+              const step = {rule:rule.id,orientation:'forward',path:[],input:from,output:result,guards};
+              const forms = {left:{tree:to,steps:[]},right:{tree:to,steps:[]}};
+              forms[side] = {tree:result,steps:[step]};
+              return forms;
+            }
+          }
+        }
+      }
+      return null;
+    }
+    function compareReverseEndpoint(reference,candidate,context,fingerprint) {
+      const cat = context.mathCatalogue;
+      if (cat.limits.max_states < 2 || cat.limits.max_transitions < 1) return null;
+      const rules = cat.automatic.filter(rule => rule.connection === 'equivalence' && rule.lhs[0] === candidate[0]);
+      if (!rules.length || !scalarRealSafe(reference,context) || !scalarRealSafe(candidate,context)) return null;
+      let expected;
+      for (const rule of rules) {
+        const budget = {work:0,limited:false};
+        for (const binding of matches(rule.lhs,candidate,new Map(),budget,context)) {
+          const output = substitute(rule.rhs,binding);
+          expected ??= fingerprint(reference);
+          if (fingerprint(output) !== expected) continue;
+          const guards = establishedGuards(rule,binding,context);
+          if (guards) return {rule:rule.id,input:candidate,output,guards,side:'candidate'};
+        }
+      }
+      return null;
+    }
     function compare(reference,candidate,target,options={}){
       const cat=catalogue(options),base={id:'trees',implemented:true,ok:false,status:'unknown',mode:'math-registry'};if(!cat)return {...base,reason:'math_data ещё не загружен'};
       const context={...options,domain:options.initialDomain||empty(),mathCatalogue:cat};
@@ -109,6 +224,18 @@ const createMatchinRuleExecutor = ({catalogue, algebra, syntax, matcher, domain,
         const guards=(rule.guards||[]).map(p=>substitute(p,binding));if(guards.every(p=>proveRuleGuard(p)===true))return {...base,ok:true,status:'match',reason:'Явное преобразование подтверждено math_data',proof:{...proof,manual:true,rule_ids:[rule.id],guards}};
       }
       const fingerprint=n=>{try{const a=algebra(options);return key(a.singleTree(a.form(fromAST(n),target)));}catch{return key(n);}};
+      const logForms = compareLogarithms(directA,directB,context,fingerprint);
+      if (logForms) {
+        const steps = [...logForms.left.steps,...logForms.right.steps];
+        if (steps.length <= cat.limits.max_transitions && steps.length+2 <= cat.limits.max_states) {
+          proof.logarithmicForms = logForms;
+          proof.rule_ids = [...new Set(steps.map(step => step.rule))];
+          proof.guards = steps.flatMap(step => step.guards);
+          proof.transitions = steps.length;
+          proof.states = steps.length+2;
+          return {...base,ok:true,status:'match',reason:'Совпали формы после обратимых логарифмических преобразований',proof};
+        }
+      }
       // Evaluate a registered guarded whole-relation rewrite before generic
       // graph exploration. This is the same rule, same canonical fingerprint,
       // and same domain prover as the normal graph; it is not an independent
@@ -126,6 +253,15 @@ const createMatchinRuleExecutor = ({catalogue, algebra, syntax, matcher, domain,
           proof.rule_ids=[rule.id];proof.guards=guards;proof.transitions=1;proof.states=2;
           return {...base,ok:true,status:'match',reason:proof.autoODZ_guards.length?'Зарегистрированное преобразование подтверждено после сужения Авто-ОДЗ':'Зарегистрированное преобразование подтверждено на переданной рабочей ОДЗ',proof};
         }
+      }
+      const reverse = compareReverseEndpoint(directA,directB,context,fingerprint);
+      if (reverse) {
+        proof.rule_ids = [reverse.rule];
+        proof.guards = reverse.guards;
+        proof.endpointRewrite = reverse;
+        proof.states = 2;
+        proof.transitions = 1;
+        return {...base,ok:true,status:'match',reason:'Целевая запись приведена к исходной зарегистрированным равносильным правилом',proof};
       }
       const queue=[],seen=[new Map(),new Map()],limits=cat.limits;
       const add=(node,side,path=[],guards=[],depth=0)=>{

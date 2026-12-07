@@ -357,7 +357,6 @@
 
   const sources = [() => () => 0, () => () => .75, () => () => .999,
     () => seeded(42), () => seeded(314159)];
-  const limited = new Set(['EX019', 'EX020', 'EX021']);
   const verdict = proof => proof.statementProof?.classification ||
     (proof.fullyVerified ? proof.method : proof.factors.filter(factor => !factor.ok).map(factor => factor.id + '=' + factor.status).join(', '));
   for (const row of catalog.tasks) {
@@ -373,25 +372,51 @@
           same(field.task.substitutions, instance.substitutions, 'Воспроизводимость подстановок');
           assert(first.proof.fullyVerified && field.transformationHistory.entries.length === 1, 'Начальное состояние истории');
           assert(!tasks.matches(field.task.goal, first.snapshot.expressionTree), 'Цель выполнена на старте');
-          const [target, ...intermediate] = solution(row.id, instance.substitutions);
-          assert(tasks.matches(field.task.goal, read(target)), 'Эталон не удовлетворяет структуре цели: ' + target);
-          let proof = await write(field, target);
-          const direct = verdict(proof);
-          if (!field.taskCompleted && intermediate.length) {
-            for (const text of intermediate) await write(field, text);
-            proof = await write(field, target);
-          }
-          assert(field.taskCompleted || limited.has(row.id), row.id + ' не завершён: ' + first.snapshot.text + ' → ' + target + ' (' + verdict(proof) + ')');
-          assert(!!field.taskCompleted === !!proof.fullyVerified, 'Статус расходится с принятой цепочкой');
+          const [target] = solution(row.id, instance.substitutions);
+          const targetTree = read(target);
+          assert(tasks.matches(field.task.goal, targetTree), 'Эталон не удовлетворяет структуре цели: ' + target);
+          const proof = await write(field, target);
+          assert(field.taskCompleted && proof.fullyVerified && !proof.userConfirmation,
+            row.id + ' не завершён: ' + first.snapshot.text + ' → ' + target + ' (' + verdict(proof) + ')');
+          const reverse = equivalence.evaluate(targetTree,first.snapshot.expressionTree,undefined,{
+            registry:Mathin.registry,solutionSets:true,autoODZ:false,initialSemanticDomain:first.proof.preservedSemanticDomain
+          });
+          assert(reverse.fullyVerified,`${target} → ${first.snapshot.text} (${verdict(reverse)})`);
           instances.push({
-            sample: index, source: first.snapshot.text, goal: instance.goal.structure, tested_result: target,
-            direct, final: verdict(proof), goal_verdict: field.taskCompleted ? 'completed' : 'unconfirmed'
+            sample:index,source:first.snapshot.text,goal:instance.goal.structure,tested_result:target,
+            direct:verdict(proof),final:verdict(proof),goal_verdict:'completed',
+            rules:proof.factors.find(factor=>factor.id==='trees')?.proof?.rule_ids||[],
+            reverse:verdict(reverse),reverse_verified:reverse.fullyVerified
           });
         } finally {
           exit();
         }
       }
       return {instances};
+    });
+  }
+  for (const [id,chain] of [
+    ['LINEAR',['3*(x+2)-5=16','3*x+6-5=16','3*x+1=16','3*x=15','x=5']],
+    ['QUADRATIC',['(x+5)^2=16','x+5=4∨x+5=-4','x=4-5∨x=-4-5','x=-1∨x=-9']],
+    ['ABSOLUTE',['|x-5|=9','x-5=9∨x-5=-9','x=9+5∨x=-9+5','x=14∨x=-4']],
+    ['RADICAL',['sqrt(x+5)=4','sqrt(x+5)^2=4^2','x+5=4^2','x+5=16','x=11']],
+    ['LOG-EQUATION',['log(2;x+1)=3','2^3=x+1','8=x+1','x=8-1','x=7']],
+    ['FRACTION',['12*(3/4+5/6)-1','12*(9/12+10/12)-1','12*19/12-1','19-1','18']],
+    ['LOG-EXPRESSION',['2*(log(5;2)+log(5;3))-log(5;4)','2*log(5;6)-log(5;4)',
+      'log(5;36)-log(5;4)','log(5;9)']]
+  ]) {
+    await record(`JUMP-${id}`,() => {
+      const trees=chain.map(read);
+      const initialSemanticDomain=equivalence.deriveRestrictions(trees[0],Mathin.registry);
+      const compare=(i,j)=>equivalence.evaluate(trees[i],trees[j],undefined,{
+        registry:Mathin.registry,solutionSets:true,autoODZ:false,initialSemanticDomain
+      });
+      const adjacent=trees.slice(1).map((_,i)=>compare(i,i+1));
+      for (const [i,proof] of adjacent.entries())
+        assert(proof.fullyVerified,`${chain[i]} → ${chain[i+1]} (${verdict(proof)})`);
+      const forward=compare(0,trees.length-1), backward=compare(trees.length-1,0);
+      assert(forward.fullyVerified && backward.fullyVerified,`Пропуск ${chain.length-2} шагов: ${verdict(forward)} / ${verdict(backward)}`);
+      return {chain,forward:verdict(forward),backward:verdict(backward)};
     });
   }
   return {cases, templates: catalog.task_count, samples_per_template: sources.length};

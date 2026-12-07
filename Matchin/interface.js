@@ -1,7 +1,7 @@
 'use strict';
 
 const startMatchinInterface = (core, physicsHistory, equivalence, proofQueue, tasks) => {
-const experimentalSolutionSets=new URLSearchParams(location.search).get('solutionSets')==='1';
+const experimentalSolutionSets=new URLSearchParams(location.search).get('solutionSets');
 const {legacy,nodes,dotchin,fields:fieldsEditor,registry:measurementRegistry,coreRegistry,physics,units,expansion,implicitAdapters,measurements}=core;
 const {Editor}=legacy;
 const {isNode,isToken}=nodes;
@@ -1114,7 +1114,7 @@ function installTransformationHistory(field){
       options:{target:session?.target,initialDomain:session?.initialDomain,initialPhysics:session?.initialPhysics,
         initialSemanticDomain:session?.initialSemanticDomain,previousTree:previous?.snapshot.expressionTree,
         previousPhysics:previous?.proof.semanticSnapshot,preservedSemanticDomain:previous?.proof.preservedSemanticDomain,
-        autoODZ:field.autoODZ!==false,solutionSets:experimentalSolutionSets}
+        autoODZ:field.autoODZ!==false,solutionSets:experimentalSolutionSets==='1'||experimentalSolutionSets!=='0'&&!!field.task}
     };
   });
   const applyReply=(reply,session,input)=>{

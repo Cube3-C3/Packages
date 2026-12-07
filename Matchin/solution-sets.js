@@ -107,10 +107,10 @@ const createMatchinSolutionSets = (runtime, createAlgebra) => {
     function roots(atom, needed, depth) {
       const [,left,right] = atom;
       const [op] = left;
-      const rule = {pow:'POW002',abs:'ABS002',log:'LOG001'}[op];
+      const rule = op === 'log' && right[0] === 'log' ? 'LOG003' : {pow:'POW002',abs:'ABS002',log:'LOG001'}[op];
       const local = context.combine(needed);
       const proven = (guard, domain) => runtime.prove(guard,{...math,domain}) === true;
-      if (rule && (op !== 'pow' || equal(left[2],two)) && number(right) &&
+      if (rule === 'LOG003' || rule && (op !== 'pow' || equal(left[2],two)) && number(right) &&
           (op !== 'log' || number(left[1]))) {
         const step = apply(cat.inference?.byId[rule],atom,proven,local);
         if (step) {
