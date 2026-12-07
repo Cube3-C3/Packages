@@ -2686,7 +2686,7 @@ class Editor {
     const partial = state.lane === 'upper' ? slot.outerStart > row.leftStart : state.lane === 'lower' && slot.outerEnd < row.fullLowerEnd;
     return {...slot,lane:state.lane,owner:row.owner,anchor:row.id,division:row.id,component:'division',
       available:['upper','center','lower'],roles:{upper:'numerator',center:'outside-division',lower:'denominator'},
-      partial,canUnfold:!!(slot.bounded && state.unfold === slot.open)};
+      partial,canUnfold:!!(slot.bounded && state.unfold === slot.open),componentNode:row.owner,componentEnd:row.fullLowerEnd,operator:row.id};
   }
   setDivision(row, lane, parent = null, unfold = null, closeAfter = null) {
     this.spatial = {division:row.id,lane,parent,unfold,closeAfter};
@@ -2842,7 +2842,8 @@ class Editor {
     const {row, lane} = active, slot = row.lanes[lane];
     const nextDown = lane === 'lower' && this.divisionProfile(p).near('down',row.end) ? 'denominator' : null;
     return {...slot, lane, nextDown, owner:row.owner, anchor:row.anchor, component:row.symbol || row.kind,
-      available:Object.keys(row.lanes), roles:Object.fromEntries(Object.entries(row.lanes).map(([name,value]) => [name,value.role])), level:row.depth};
+      available:Object.keys(row.lanes), roles:Object.fromEntries(Object.entries(row.lanes).map(([name,value]) => [name,value.role])), level:row.depth,
+      componentNode:row.power||row.owner, componentEnd:row.end, nameEnd:row.nameEnd, list:row.list};
   }
   moveSpatial(direction, repeat = false) {
     if (direction !== 'up' && direction !== 'down' || this.pending) return this.view();
@@ -2945,8 +2946,104 @@ class Editor {
     const b = this.assemble(this.tokens.slice(0,this.tokenIndex(position))).builder;
     return b.offers().map(({law,owner,ownerKind,proposer,role,accepts})=>({law,owner,ownerKind,proposer,role,accepts}));
   }
+  // Only fully selected operands or statements, at one structural level. No outward snapping.
+  selectionOperands(start,end,p=this.projection()) {
+    if(this.pending||start>=end)return null;
+    const candidates=[], allowed=new Set(['number','variable','quantity','function','unod','binod','expression']);
+    const logicalKinds=new Set(['relation','collection']);
+    const contained=r=>r?.ids.length&&r.start>=start&&r.end<=end;
+    const add=(a,b,owner,ids,level='math')=>{
+      if(a>=b||a<start||b>end)return;
+      const slice=p.map.filter(m=>m.end>a&&m.start<b);
+      if(!slice.length||slice.some(m=>m.draft||m.start<a||m.end>b)||slice[0].start!==a||slice.at(-1).end!==b)return;
+      if(ids&&slice.some(m=>!ids.has(m.id)))return;
+      candidates.push({start:a,end:b,owner,level});
+    };
+    const visit=n=>{
+      if(!isNode(n))return;
+      const r=p.ranges.get(n.id);
+      if(!r?.ids.length||r.end<=start||r.start>=end)return;
+      if(logicalKinds.has(n.kind)&&contained(r)&&this.builder.complete(n)){
+        add(r.start,r.end,n.id,new Set(r.ids),'logic');return;
+      }
+      if(allowed.has(n.kind)&&(n.kind!=='expression'||n.meta.grouped)&&contained(r)&&this.builder.complete(n)){
+        add(r.start,r.end,n.id,new Set(r.ids));return;
+      }
+      const logical=n.kind==='collection';
+      if(logical||n.kind==='binod'&&['+','-','−','*','×','·'].includes(n.meta.operator)){
+        let run=[];
+        const flush=()=>{
+          if(run.length){const a=p.ranges.get(run[0].id),b=p.ranges.get(run.at(-1).id);add(a.start,b.end,n.id,new Set(r.ids),logical?'logic':'math');}
+          run=[];
+        };
+        for(const part of n.parts){
+          if(isNode(part)){
+            if((!logical||logicalKinds.has(part.kind))&&contained(p.ranges.get(part.id))&&this.builder.complete(part))run.push(part);
+            else {flush();visit(part);}
+          }else if(!isToken(part)||part.role!==(logical?'logical':'operator'))flush();
+        }
+        flush();return;
+      }
+      if(['number','variable','quantity','unit_name','compound_unit','function_name','index_list','domain'].includes(n.kind))return;
+      for(const child of children(n))visit(child);
+    };
+    visit(this.tree);
+    // A selected complete statement wins over any internal arithmetic
+    // candidate. A partial logical crossing is not an arithmetic operand.
+    const logical=candidates.filter(c=>c.level==='logic');
+    const crossesLogic=p.map.some(m=>m.end>start&&m.start<end&&['comparison','logical'].includes(m.role));
+    if(!logical.length&&crossesLogic)return null;
+    const pool=logical.length?logical:candidates;
+    const unique=[...new Map(pool.map(c=>[c.start+':'+c.end,c])).values()];
+    const maximal=unique.filter(c=>!unique.some(d=>d!==c&&d.start<=c.start&&d.end>=c.end));
+    if(maximal.length!==1)return null;
+    const plan=maximal[0];
+    // An implicit product has adjacent operands without an intervening token.
+    // Use its registered implicit-opening law rather than guessing from glyphs.
+    const implicit=plan.level==='math'&&[...walk(this.tree)].some(n=>n.kind==='binod'&&n.meta.implicit&&n.parts.some((part,i)=>{
+      const prior=n.parts[i-1];
+      return isNode(part)&&isNode(prior)&&p.ranges.get(part.id)?.start===plan.start&&p.ranges.get(prior.id)?.end===plan.start;
+    }));
+    return {...plan,implicit,revision:this.revision};
+  }
+  wrapSelection(start,end,kind) {
+    if(!['group','module'].includes(kind))return this.view();
+    const p=this.projection(),plan=this.selectionOperands(start,end,p);
+    if(!plan||kind==='module'&&plan.level==='logic')return this.view();
+    const from=this.tokenIndex(plan.start,p.entries),to=this.tokenIndex(plan.end,p.entries);
+    const body=p.entries.slice(from,to);
+    const open=kind==='group'?'(':'|',close=kind==='group'?')':'|';
+    const frame=pairedFrame(open,close,body,(char,side)=>{
+      const t=this.fresh(char,'USER',plan.owner);
+      t.choice=kind+'.'+(side==='left'?(kind==='group'&&plan.implicit?'implicit-open':'open'):'close');
+      return t;
+    });
+    const first=frame[0],last=frame.at(-1);
+    const expected=[...p.entries.slice(0,from),...frame,...p.entries.slice(to)].map(t=>t.id);
+    const validate=builder=>{
+      const q=this.projection(builder);
+      if(q.entries.length!==expected.length||q.entries.some((t,i)=>t.id!==expected[i]))return false;
+      const wrapped=[...walk(builder.top.root)].find(n=>n.parts.some(t=>t.id===first.id&&t.role==='open')&&n.parts.some(t=>t.id===last.id&&t.role==='close'));
+      return !!wrapped&&builder.complete(wrapped)&&
+        (kind==='group'?wrapped.kind===(plan.level==='logic'?'collection':'expression')&&wrapped.meta.grouped:wrapped.kind==='unod'&&wrapped.meta.position==='circumfix');
+    };
+    // Preserve original selection in Undo; insert a single paired transaction.
+    return this.replace(plan.start,plan.end,frame.map(t=>t.char).join(''),'USER',plan.owner,frame,{caretAnchor:last.id,leave:true,validate});
+  }
+  // Same boundary rule serves both dispatch and the presentation. No speculative edits.
+  spatialExit(slot, start, end, p = this.projection()) {
+    if (!slot || !['numerator','denominator','exponent'].includes(slot.role) || start!==end || start!==slot.end) return null;
+    const close=p.map.find(t=>t.id===slot.close);
+    return {position:slot.componentEnd,owner:slot.componentNode,role:'outside',relations:'=<>≤≥≠',close:close?.char||null};
+  }
   dispatch(event) {
     const {type} = event;
+    if(type==='WRAP_SELECTION')return this.wrapSelection(event.start,event.end,event.kind);
+    if(type==='DELETE_SELECTION'){
+      const {start,end}=event;
+      if(!Number.isInteger(start)||!Number.isInteger(end)||start<0||start>=end||end>this.projection().text.length)return this.view();
+      return this.replace(start,end,'','USER',null,null,{leave:true});
+    }
     if (type === 'SPATIAL') return this.moveSpatial(event.direction, !!event.repeat);
     if (type === 'SET_SIMPLIFIED_ARGUMENTS') { this.simplifiedArguments = !!event.enabled; return this.view(); }
     if (type === 'FOCUS') {
@@ -3002,15 +3099,11 @@ class Editor {
     }
     if (this.spatial && type !== 'DELETE' && event.text) {
       const slot = this.spatialAddress();
-      if(slot && ['numerator','denominator','exponent'].includes(slot.role) && start===end && start===slot.end){
-        const p=this.projection(), close=p.map.find(t=>t.id===slot.close);
-        if((close && event.text===close.char)||/^[=<>≤≥≠]$/u.test(event.text)){
-          const outer=slot.division?this.divisionProfile(p).read(this.spatial).fullLowerEnd:
-            this.spatialProfile(p).read(this.spatial).row.end;
-          this.spatial=null;
-          if(close && event.text===close.char)return this.focus(outer);
-          return this.replace(outer,outer,event.text,origin);
-        }
+      const exit=this.spatialExit(slot,start,end);
+      if(exit && (event.text===exit.close || /^[=<>≤≥≠]$/u.test(event.text))){
+        this.spatial=null;
+        if(event.text===exit.close)return this.focus(exit.position);
+        return this.replace(exit.position,exit.position,event.text,origin);
       }
       if (slot && (['content','outside-division'].includes(slot.role) && start === end && start === this.caret || start >= slot.start && end <= slot.end))
         return this.inputSpatial(event.text, origin, start, end);
@@ -3075,7 +3168,7 @@ class Editor {
     }
     const rejected = [...results.values()].find(x=>!x.admitted);
     if (rejected) {
-      if (rejected.choices?.length) {
+      if (rejected.choices?.length && !spatialEdit?.validate) {
         // Keep the command atomic until an address is selected.
         this.pending = {id:rejected.token.id,token:rejected.token,start,end,text,origin,cause,choices:rejected.choices,reason:rejected.reason,queue:[],
           incoming};
@@ -3102,6 +3195,9 @@ class Editor {
     const joint = this.jointBoundaryReplay(builder, [start]);
     if (joint?.builder) builder = joint.builder;
     if (joint?.deferred) this.log({type:'RECONSTRUCT', outcome:'WAIT_ADDRESS', reason:joint.deferred});
+    if(spatialEdit?.validate&&!spatialEdit.validate(builder)){
+      this.pending=null;this.lastRejection={char:input[0]||'',reason:'Выделение не образует допустимую оболочку'};return this.view();
+    }
     const last = spatialEdit ? incoming.find(t => t.id === spatialEdit.caretAnchor) : incoming.at(-1);
     if (last && results.get(last.id)) this.log({type:'EDIT',...results.get(last.id).entry});
     const oldAddressed = new Set(old.map.filter(m=>!m.draft).map(m=>m.id));
@@ -3454,7 +3550,8 @@ class Editor {
     const states={symbols:p.map.map(m=>({id:m.id,state:m.draft||causes.has(m.id)?'draft':'chill',owner:m.owner,role:m.role})),
       blocks:[...walk(this.tree)].map(n=>({id:n.id,kind:n.kind,state:this.builder.complete(n)?'chill':'draft'})),zones};
     const powerRedistributions = Array.from(walk(this.tree), redistributeQuantityPower).filter(Boolean);
-    return {...p,states,powerRedistributions,spatial:this.spatialAddress(p),simplifiedArguments:this.simplifiedArguments,addressOverflow:!!this.addressOverflow,metrics:{...this.metrics},potentialAddresses:zones.filter(z=>z.direction).flatMap(z=>{const id=z.causes[0], t=p.map.find(m=>m.id===id); return this.boundaries.draftPartners(t.char,this.boundaries.partnershipContext(this,t.start,{root:id})).filter(o=>o.side===t.role).map(o=>({id,scope:o.scope,level:o.level,law:o.law,requires:o.requires}));}),confirmed:this.confirmed,tree:this.tree,complete:this.complete,drafts:this.builder.drafts,obligations:zones,
+    const spatial=this.spatialAddress(p);
+    return {...p,states,powerRedistributions,spatial,caretExit:this.pending?null:this.spatialExit(spatial,this.caret,this.selectionEnd,p),simplifiedArguments:this.simplifiedArguments,addressOverflow:!!this.addressOverflow,metrics:{...this.metrics},potentialAddresses:zones.filter(z=>z.direction).flatMap(z=>{const id=z.causes[0], t=p.map.find(m=>m.id===id); return this.boundaries.draftPartners(t.char,this.boundaries.partnershipContext(this,t.start,{root:id})).filter(o=>o.side===t.role).map(o=>({id,scope:o.scope,level:o.level,law:o.law,requires:o.requires}));}),confirmed:this.confirmed,tree:this.tree,complete:this.complete,drafts:this.builder.drafts,obligations:zones,
       rollback:this.patches.findLast(p=>p.removed.length||p.disrupted.length)||null,pending:this.pending,rejection:this.lastRejection,
       caret:this.caret,selectionEnd:this.selectionEnd,address:this.lastAddress,revision:this.revision,
       replay:{revisions:this.builder.replayRevisions||[],cap:this.builder.replayBudgetExhausted||false}};
