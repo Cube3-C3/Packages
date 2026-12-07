@@ -67,6 +67,8 @@
   positive('symbolic-product','log(a;b)+log(a;c)','log(a;b*c)',['L010'],true);
   positive('symbolic-quotient','log(a;b)-log(a;c)','log(a;b/c)',['L011'],true);
   positive('symbolic-power','x*log(a;b)','log(a;b^x)',['L012'],true);
+  positive('symbolic-base-power','log(a;b)/x','log(a^x;b)',[],true);
+  positive('symbolic-base-change','log(a;b)','log(10;b)/log(10;a)',['L017'],true);
   positive('symbolic-ln-power','x*ln(b)','ln(b^x)',['L021'],true);
   positive('skip-two','log(5;2)+log(5;3)+log(5;4)','log(5;24)',['L010']);
   positive('skip-three','2*(log(5;2)+log(5;3))-log(5;4)','log(5;9)',['L010','L011','L012']);
