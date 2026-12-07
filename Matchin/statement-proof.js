@@ -1,6 +1,6 @@
 'use strict';
 
-const createMatchinStatementProof = ({registry:measurementRegistry, variableSymbol, catalogue, domain, dimensions:dimensionExecutor, treeMatch, mathRuntime}) => {
+const createMatchinStatementProof = ({registry:measurementRegistry, variableSymbol, catalogue, domain, dimensions:dimensionExecutor, treeMatch, mathRuntime, solutionSets}) => {
 const {deriveRestrictions,solutionRangeMatch}=domain;
 
 /* Bridge from compiled logical predicates to the existing algebra, domain
@@ -62,9 +62,11 @@ function statementProofEngine(reference,candidate,options={}){
   const dimensions=H.statementDimensions(symbols,settings);
   const prepared=statement=>logic.formula(syntax.predicate(rt.toAST(statement)));
   const input=prepared(reference),output=prepared(candidate);
+  const original=options.solutionSets===true&&options.solutionSetSource&&options.solutionSetSource!==reference
+    ?prepared(options.solutionSetSource):input;
   const explicit=(options.assumptions||[]).flatMap(value=>logic.mandatory(logic.formula(
     Array.isArray(value)?value:prepared(value))));
-  const initialAtoms=options.scope==='independent'?[]:logic.mandatory(input);
+  const initialAtoms=options.scope==='independent'?[]:logic.mandatory(original);
   const declaredDimensions=(options.dimensionless||[]).map(atom=>['real',atom]);
   const fixedTrees=[...declaredDimensions,...explicit,...initialAtoms].map(tree);
   const inherited=options.inheritedRestrictions||empty;
@@ -82,10 +84,11 @@ function statementProofEngine(reference,candidate,options={}){
     }
     return {ok:true,models};
   }
-  const sourceDimensions=branchDimensions(input);
+  const sourceDimensions=branchDimensions(original);
   const sharedDimensions=sourceDimensions.ok&&options.scope!=='independent'?dimensions.common(sourceDimensions.models):[];
   const dimensionAnchor=dimensions.establish(fixedTrees,sharedDimensions);
-  const targetDimensions=sourceDimensions.ok?branchDimensions(output,sharedDimensions):sourceDimensions;
+  const previousDimensions=sourceDimensions.ok&&original!==input?branchDimensions(input,sharedDimensions):sourceDimensions;
+  const targetDimensions=previousDimensions.ok?branchDimensions(output,sharedDimensions):previousDimensions;
   const dimensionStatus=targetDimensions.ok?{ok:true}:{
     ok:false,reason:targetDimensions.reason,issues:targetDimensions.issues
   };
@@ -350,6 +353,18 @@ function statementProofEngine(reference,candidate,options={}){
     ...(dimensionStatus.reason==='dimension-budget'&&{limit:'dimensions'}),input:from,output:to,trace:[],metrics:{}});
 
   return {input,output,scope,ambient,dimensionAnchor,dimensionStatus,limits,
+    solutionSets(store){
+      if(!valid||!dimensionAnchor.ok)return null;
+      return solutionSets(original,input,output,{
+        cat,settings,ambient,scope,
+        requirements:atoms=>required(atoms,ambient),
+        combine:requirements=>workingDomain(ambient,requirements),
+        includes:predicates=>includes(ambient,workingDomain({conditions:predicates.flatMap(rows)})).ok,
+        project:(equation,requirements)=>workingDomain(ambient,requirements,{
+          conditions:syntax.primitiveConditions(equation,'solution-set-equation',null)
+        })
+      },store);
+    },
     direction(reverse,searchOptions){
       const [from,to]=reverse?[output,input]:[input,output];
       return valid?engine.search(from,to,searchOptions):unavailable(from,to);
@@ -358,13 +373,29 @@ function statementProofEngine(reference,candidate,options={}){
 }
 
 function compareStatementDirections(engine,options={}){
+  const forms=options.solutionSets===true?engine.solutionSets(options.solutionSetCache!==false):null;
+  if(forms?.status==='equal'||forms?.status==='different'){
+    const certify=(input,output,source,target,missing=[])=>({status:missing.length?'refuted':'established',
+      reason:missing.length?'finite-solution-set-witness':'finite-solution-set-inclusion',input,output,
+      ...(missing.length&&{counterexample:{assignment:[{variable:JSON.parse(source.form.variable[1]),
+        value:missing[0].d==='1'?['int',missing[0].n]:['rat',missing[0].n,missing[0].d]}]}}),
+      trace:[{kind:'solution-set-inclusion',from:source.form,to:target.form,source:source.steps,target:target.steps,missing}],
+      metrics:{states:0,transitions:0}});
+    const forward=certify(engine.input,engine.output,forms.previous,forms.candidate,forms.lost);
+    const backward=certify(engine.output,engine.input,forms.candidate,forms.previous,forms.added);
+    const equivalent=forms.status==='equal';
+    const classification=equivalent?'equivalent':forward.status==='established'?'forward-only':
+      backward.status==='established'?'backward-only':'not-equivalent';
+    return {classification,equivalent,method:'solution-set-normalization',scope:engine.scope,limits:engine.limits,
+      solutionSets:forms,forward,backward};
+  }
   const forward=engine.direction(false,options),backward=engine.direction(true,options);
   const both=forward.status==='established'&&backward.status==='established';
   const classification=both?'equivalent':
     forward.status==='established'?(backward.status==='refuted'?'forward-only':'forward-established'):
     backward.status==='established'?(forward.status==='refuted'?'backward-only':'backward-established'):
     forward.status==='refuted'||backward.status==='refuted'?'not-equivalent':'unconfirmed';
-  return {classification,equivalent:both,scope:engine.scope,limits:engine.limits,forward,backward};
+  return {classification,equivalent:both,scope:engine.scope,limits:engine.limits,forward,backward,...(forms&&{solutionSets:forms})};
 }
 
 function unavailableStatementProof(error){
