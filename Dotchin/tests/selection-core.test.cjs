@@ -71,9 +71,9 @@ const cases=[
     0,
     3,
     "group",
-    "a=b",
-    null,
-    null
+    "(a=b)",
+    0,
+    3
   ],
   [
     "a+(b+c)",

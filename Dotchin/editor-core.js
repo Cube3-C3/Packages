@@ -2946,36 +2946,41 @@ class Editor {
     const b = this.assemble(this.tokens.slice(0,this.tokenIndex(position))).builder;
     return b.offers().map(({law,owner,ownerKind,proposer,role,accepts})=>({law,owner,ownerKind,proposer,role,accepts}));
   }
-  // Only fully selected operands, at one structural level. No outward snapping.
+  // Only fully selected operands or statements, at one structural level. No outward snapping.
   selectionOperands(start,end,p=this.projection()) {
     if(this.pending||start>=end)return null;
     const candidates=[], allowed=new Set(['number','variable','quantity','function','unod','binod','expression']);
+    const logicalKinds=new Set(['relation','collection']);
     const contained=r=>r?.ids.length&&r.start>=start&&r.end<=end;
-    const add=(a,b,owner,ids)=>{
+    const add=(a,b,owner,ids,level='math')=>{
       if(a>=b||a<start||b>end)return;
       const slice=p.map.filter(m=>m.end>a&&m.start<b);
       if(!slice.length||slice.some(m=>m.draft||m.start<a||m.end>b)||slice[0].start!==a||slice.at(-1).end!==b)return;
       if(ids&&slice.some(m=>!ids.has(m.id)))return;
-      candidates.push({start:a,end:b,owner});
+      candidates.push({start:a,end:b,owner,level});
     };
     const visit=n=>{
       if(!isNode(n))return;
       const r=p.ranges.get(n.id);
       if(!r?.ids.length||r.end<=start||r.start>=end)return;
+      if(logicalKinds.has(n.kind)&&contained(r)&&this.builder.complete(n)){
+        add(r.start,r.end,n.id,new Set(r.ids),'logic');return;
+      }
       if(allowed.has(n.kind)&&(n.kind!=='expression'||n.meta.grouped)&&contained(r)&&this.builder.complete(n)){
         add(r.start,r.end,n.id,new Set(r.ids));return;
       }
-      if(n.kind==='binod'&&['+','-','−','*','×','·'].includes(n.meta.operator)){
+      const logical=n.kind==='collection';
+      if(logical||n.kind==='binod'&&['+','-','−','*','×','·'].includes(n.meta.operator)){
         let run=[];
         const flush=()=>{
-          if(run.length){const a=p.ranges.get(run[0].id),b=p.ranges.get(run.at(-1).id);add(a.start,b.end,n.id,new Set(r.ids));}
+          if(run.length){const a=p.ranges.get(run[0].id),b=p.ranges.get(run.at(-1).id);add(a.start,b.end,n.id,new Set(r.ids),logical?'logic':'math');}
           run=[];
         };
         for(const part of n.parts){
           if(isNode(part)){
-            if(contained(p.ranges.get(part.id))&&this.builder.complete(part))run.push(part);
+            if((!logical||logicalKinds.has(part.kind))&&contained(p.ranges.get(part.id))&&this.builder.complete(part))run.push(part);
             else {flush();visit(part);}
-          }else if(!isToken(part)||part.role!=='operator')flush();
+          }else if(!isToken(part)||part.role!==(logical?'logical':'operator'))flush();
         }
         flush();return;
       }
@@ -2983,13 +2988,19 @@ class Editor {
       for(const child of children(n))visit(child);
     };
     visit(this.tree);
-    const unique=[...new Map(candidates.map(c=>[c.start+':'+c.end,c])).values()];
+    // A selected complete statement wins over any internal arithmetic
+    // candidate. A partial logical crossing is not an arithmetic operand.
+    const logical=candidates.filter(c=>c.level==='logic');
+    const crossesLogic=p.map.some(m=>m.end>start&&m.start<end&&['comparison','logical'].includes(m.role));
+    if(!logical.length&&crossesLogic)return null;
+    const pool=logical.length?logical:candidates;
+    const unique=[...new Map(pool.map(c=>[c.start+':'+c.end,c])).values()];
     const maximal=unique.filter(c=>!unique.some(d=>d!==c&&d.start<=c.start&&d.end>=c.end));
     if(maximal.length!==1)return null;
     const plan=maximal[0];
     // An implicit product has adjacent operands without an intervening token.
     // Use its registered implicit-opening law rather than guessing from glyphs.
-    const implicit=[...walk(this.tree)].some(n=>n.kind==='binod'&&n.meta.implicit&&n.parts.some((part,i)=>{
+    const implicit=plan.level==='math'&&[...walk(this.tree)].some(n=>n.kind==='binod'&&n.meta.implicit&&n.parts.some((part,i)=>{
       const prior=n.parts[i-1];
       return isNode(part)&&isNode(prior)&&p.ranges.get(part.id)?.start===plan.start&&p.ranges.get(prior.id)?.end===plan.start;
     }));
@@ -2998,7 +3009,7 @@ class Editor {
   wrapSelection(start,end,kind) {
     if(!['group','module'].includes(kind))return this.view();
     const p=this.projection(),plan=this.selectionOperands(start,end,p);
-    if(!plan)return this.view();
+    if(!plan||kind==='module'&&plan.level==='logic')return this.view();
     const from=this.tokenIndex(plan.start,p.entries),to=this.tokenIndex(plan.end,p.entries);
     const body=p.entries.slice(from,to);
     const open=kind==='group'?'(':'|',close=kind==='group'?')':'|';
@@ -3014,7 +3025,7 @@ class Editor {
       if(q.entries.length!==expected.length||q.entries.some((t,i)=>t.id!==expected[i]))return false;
       const wrapped=[...walk(builder.top.root)].find(n=>n.parts.some(t=>t.id===first.id&&t.role==='open')&&n.parts.some(t=>t.id===last.id&&t.role==='close'));
       return !!wrapped&&builder.complete(wrapped)&&
-        (kind==='group'?wrapped.kind==='expression'&&wrapped.meta.grouped:wrapped.kind==='unod'&&wrapped.meta.position==='circumfix');
+        (kind==='group'?wrapped.kind===(plan.level==='logic'?'collection':'expression')&&wrapped.meta.grouped:wrapped.kind==='unod'&&wrapped.meta.position==='circumfix');
     };
     // Preserve original selection in Undo; insert a single paired transaction.
     return this.replace(plan.start,plan.end,frame.map(t=>t.char).join(''),'USER',plan.owner,frame,{caretAnchor:last.id,leave:true,validate});

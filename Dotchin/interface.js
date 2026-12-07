@@ -695,7 +695,9 @@ function createField(x,y,permanent=false){
     const key=v.revision+':'+start+':'+end+':'+!!v.pending;
     if(field.selectionPlan?.key!==key){field.selectionPlan={key,plan:editor.selectionOperands(start,end)};field.selectionPreview=null;}
     const plan=field.selectionPlan.plan;
-    buttons.group.disabled=buttons.module.disabled=!plan;
+    buttons.group.disabled=!plan;
+    buttons.module.disabled=!plan||plan.level==='logic';
+    lower.dataset.selectionLevel=plan?.level||'none';
     const rr=rect(root),vr=rect(viewport);
     // Keep both rows on the original selection centre, even on hover.
     // At the screen edges only, keep the controls reachable.
@@ -712,7 +714,7 @@ function createField(x,y,permanent=false){
   };
   for(const [kind,button] of Object.entries(buttons)){
     button.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();});
-    button.addEventListener('pointerenter',()=>{field.selectionPreview=kind;field.paint();});
+    button.addEventListener('pointerenter',()=>{if(button.disabled)return;field.selectionPreview=kind;field.paint();});
     button.addEventListener('pointerleave',()=>{field.selectionPreview=null;field.paint();});
     button.addEventListener('click',e=>{
       e.stopPropagation();
