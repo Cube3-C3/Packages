@@ -101,6 +101,8 @@ const createMatchinDimensions = ({physics:F, registry:measurementRegistry}) => {
             else unsupported.push('Для символа «'+spelling+'» требуется физическая роль из fis_data');
           }
         }
+        // Explicit ordinary variables are dimensionless real scalars; unresolved symbols stay free.
+        if(row?.ordinary)return out(dimension());
         ordinary.add(key);return out(free(key));
       }
       if(n.kind==='dimension_unit'){
@@ -214,7 +216,7 @@ const createMatchinDimensions = ({physics:F, registry:measurementRegistry}) => {
     if(unwrap(reference)?.kind!=='relation'||unwrap(candidate)?.kind!=='relation')return {active:false,constraints:[],symbols:[]};
     const isVariable=row=>row.kind==='variable'||row.kind==='compound'&&row.selection||row.kind==='existing-unit'&&row.ordinary;
     const meaning=row=>row.selection?.key||'ordinary',groups=new Map(),constraints=[],symbols=[];
-    const rowDimension=row=>row.selection?fixed(row.selection.dimension_vector):free('variable:'+JSON.stringify([row.symbol]));
+    const rowDimension=row=>row.kind==='variable'&&row.ordinary?dimension():row.selection?fixed(row.selection.dimension_vector):free('variable:'+JSON.stringify([row.symbol]));
     for(const row of originalRows.filter(isVariable)){
       const symbol=F.canonicalSymbol(row.symbol),group=groups.get(symbol)||[];
       if(!group.some(r=>meaning(r)===meaning(row)))group.push(row);groups.set(symbol,group);
@@ -371,7 +373,7 @@ const createMatchinDimensions = ({physics:F, registry:measurementRegistry}) => {
     const solver=echelon(models.flatMap(m=>normalizeBasis(m,catalogue,registry).constraints)),symbols=new Map();
     for(const row of rows){
       const choice=row.selection,identity=choice&&row.kind!=='existing-unit'?row.symbol+'〔'+(choice.quantity_id?[choice.quantity_id,choice.name_id,choice.role].join('/'):'единица/'+choice.key)+'〕':row.symbol;
-      const dim=choice?fixed(choice.dimension_vector):free('variable:'+JSON.stringify([row.symbol])),reduced=solver.reduce(dim),mathConstant=choice?.quantity_group?.includes('математическая константа');
+      const dim=row.kind==='variable'&&row.ordinary?dimension():choice?fixed(choice.dimension_vector):free('variable:'+JSON.stringify([row.symbol])),reduced=solver.reduce(dim),mathConstant=choice?.quantity_group?.includes('математическая константа');
       symbols.set(identity,{dim,physical:!!choice&&!choice.unit_id&&!mathConstant,protected:!!mathConstant||!choice&&(reduced.terms.size>0||reduced.constant.size===0)});
     }
     const evaluate=n=>{
