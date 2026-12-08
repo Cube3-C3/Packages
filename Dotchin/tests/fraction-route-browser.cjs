@@ -48,5 +48,19 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
  assert.equal(await page.locator('mover').count(),0);
  assert.equal(await page.locator('[data-fence]:not(.zone-fence)').count(),2);
  await open('x_{i,j}');assert.equal((await state()).text,'x_{i,j}');assert.equal(await page.locator('msub [data-fence]:not(.zone-fence)').count(),0);
+ // Registered root: a degree is its optional second argument, not a power.
+ const role=()=>page.evaluate(()=>Dotchin.fields[0].caret.dataset.role);
+ await open('root8');assert.equal((await state()).text,'root(8)');assert.equal(await page.locator('msqrt').count(),1);
+ await page.keyboard.press('ArrowUp');assert.equal(await role(),'degree');assert.equal(await page.locator('[data-default-degree]').count(),1);
+ await page.keyboard.insertText('3');assert.equal((await state()).text,'root(8;3)');assert.equal(await page.locator('mroot').count(),1);
+ await page.keyboard.press('Backspace');assert.equal((await state()).text,'root(8)');assert.equal(await page.locator('[data-default-degree]').count(),1);
+ await page.keyboard.press('ArrowDown');await page.keyboard.insertText(')');assert.equal((await state()).text,'root(8)');
+ await page.keyboard.press('ArrowUp');assert.equal(await role(),'exponent');await page.keyboard.insertText('3');
+ assert.equal((await state()).text,'root(8)^3');assert.equal(await page.locator('msup msqrt').count(),1);
+ for(const expected of ['root(8)^','root(8)']){await page.keyboard.press('Backspace');assert.equal((await state()).text,expected);}
+ await open('root');await page.keyboard.press('ArrowUp');await page.keyboard.insertText('3');assert.equal((await state()).text,'root(;3)');
+ await page.keyboard.press('ArrowDown');await page.keyboard.insertText('8');assert.equal((await state()).text,'root(8;3)');
+ assert.equal(await page.locator('mroot').count(),1);await page.keyboard.insertText(')');await page.keyboard.press('ArrowUp');await page.keyboard.insertText('2');
+ assert.equal((await state()).text,'root(8;3)^2');assert.equal(await page.locator('msup mroot').count(),1);
  await open('1/2/3');await focus('before');assert.deepEqual(errors,[]);console.log('PASS: fraction route browser smoke');
  }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1;});
