@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const C=new Function('structuredClone',fs.readFileSync(path.join(__dirname,'../editor-core.js'),'utf8')+';return dotchinCore')(structuredClone);
-const field=()=>new C.Editor({fractionShells:true,isolatedIndices:true,interactiveChoices:false});
+const field=()=>new C.Editor({fractionShells:true});
 const step=(e,c)=>{const v=e.view();return c==='↑'||c==='↓'?e.dispatch({type:'SPATIAL',direction:c==='↑'?'up':'down'}):c==='⌫'?e.dispatch({type:'DELETE',start:v.map.findLast(m=>m.end<=v.caret)?.start??0,end:v.caret,direction:'backward'}):e.dispatch({type:'INSERT',text:c});};
 function run(seq){const e=field();for(const c of seq){const v=step(e,c);assert.ok(!v.pending,seq);assert.ok(!v.rejection,seq+' '+c+' '+v.rejection?.reason);}return e;}
 let count=0;
@@ -16,7 +16,7 @@ for(const [seq,expected,role] of [
 for(const c of ['+','-','*','/','^','=','_','2','(']){
  const e=run('x_i'),before=e.view(),history=e.history.length;
  const v=step(e,c);assert.equal(v.text,before.text,c);assert.equal(v.caret,before.caret,c);
- assert.equal(v.spatial.role,'indices');assert.ok(v.rejection,c);assert.equal(v.pending,null);
+ assert.equal(v.spatial.role,'indices');assert.ok(v.rejection,c);assert.ok(!Object.hasOwn(v,'pending'));
  assert.deepEqual(v.map.map(m=>m.id),before.map.map(m=>m.id));assert.equal(e.history.length,history);
  assert.equal(step(e,'j').text,'x_[ij]');count++;
 }
@@ -30,9 +30,23 @@ for(const c of ['+','-','*','/','^','=','_','2','(']){
 }
 {
  const e=field(),v=e.dispatch({type:'INSERT',text:'x_ij',origin:'PASTE'});
- assert.equal(v.pending,null);assert.ok(v.rejection);assert.equal(v.text,'');
+ assert.ok(!Object.hasOwn(v,'pending'));assert.ok(v.rejection);assert.equal(v.text,'');
  assert.equal(step(e,'y').text,'y');count++;
 }
 const ui=fs.readFileSync(path.join(__dirname,'../interface.js'),'utf8');
-assert.ok(!ui.includes("data-choose")&&!ui.includes("choices=el(")&&ui.includes('interactiveChoices:false'));count++;
+assert.ok(!ui.includes("data-choose")&&!ui.includes("choices=el(")&&!ui.includes('interactiveChoices')&&!ui.includes('isolatedIndices'));count++;
+// A direct source insertion also obeys the paired-register invariant.
+{
+ const e=field(),v=e.dispatch({type:'INSERT',text:'x_[ij]',origin:'PASTE'});
+ assert.equal(v.text,'x_[ij]');assert.ok(v.complete);
+ const before=v.map.map(m=>m.id),close=v.map.find(m=>m.role==='close');
+ const after=e.dispatch({type:'DELETE_SELECTION',start:close.start,end:close.end});
+ assert.equal(after.text,v.text);assert.ok(after.rejection);
+ assert.deepEqual(after.map.map(m=>m.id),before);count++;
+}
+{
+ const e=new C.Editor();for(const c of 'x_ij')step(e,c);
+ assert.equal(e.view().text,'x_[ij]');assert.equal(e.view().spatial.role,'indices');count++;
+}
+assert.ok(!fs.readFileSync(path.join(__dirname,'../editor-core.js'),'utf8').includes("type === 'CHOOSE'"));count++;
 console.log('PASS: '+count+' isolated index lane / no popup scenarios');

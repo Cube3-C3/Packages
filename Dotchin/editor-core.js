@@ -92,14 +92,6 @@ offers() {
         add('indices.open', list, 'open', '[ или {', c => c === '[' || c === '{', t => { list.meta.open = t.id; list.meta.closeGlyph = R.groups[t.char]; this.append(t, list, 'open'); });
       }
       if (list.meta.open) add('indices.close', list, 'close', list.meta.closeGlyph, c => c === list.meta.closeGlyph, t => { this.append(t, list, 'close'); list.meta.close = t.id; this.stack.pop(); });
-      else if (last.ids.length) {
-        // A boundary may belong either to this list or a competent ancestor.
-        const childDenials = this.denials; this.stack.pop(); const parentOffers = this.offers(); this.stack.push(f); this.denials = [...childDenials, ...this.denials];
-        for (const o of parentOffers) {
-          if (['number.fill', 'name.fill', 'variable.indices', 'variable.call'].includes(o.law)) continue;
-          out.push({ ...o, apply: t => { this.stack.pop(); return o.apply(t); }, ascends: true });
-        }
-      }
       return out;
     }
     if (f.membershipDomain || !f.membershipLeft && membershipList(children(f.exp)[0])) {
@@ -946,7 +938,7 @@ complete(n) {
         const scalar = kids.find(k => k !== unit);
         return kids.length === 2 && !!unit && this.quantityScalar(scalar) && this.complete(unit) && this.complete(scalar);
       }
-      case 'index_list': return n.meta.items.every(x => x.ids.length) && (!n.meta.open || !!n.meta.close);
+      case 'index_list': return n.meta.items.every(x => x.ids.length) && !!n.meta.open && !!n.meta.close;
       case 'argument_list': return n.meta.closed && (!n.meta.function || n.meta.registration === 'registered') && kids.length >= (n.meta.minArity ?? n.meta.arity ?? 1) && kids.length <= (n.meta.maxArity ?? n.meta.arity ?? 5) && (n.meta.arity == null || kids.length === n.meta.arity);
       case 'expression': return kids.length === 1 && !['collection', 'relation'].includes(kids[0].kind) && (!n.meta.grouped || !!n.meta.closed);
       case 'unod': return kids.length === 1 && (n.meta.position !== 'circumfix' || n.meta.closed);
@@ -1169,7 +1161,7 @@ const registry = {
     period:{family:'period',label:'период',domain:'period',kinds:['periodic'],symbols:{'(':')'},frame:'period',closeLaw:'period.close',autoKey:'period',autoRequires:'digits',laws:['number.period','period.close']},
     arguments:{family:'arguments',label:'список аргументов',domain:'list',kinds:['argument_list'],symbols:{'(':')'},frame:'arguments',closeLaw:'arguments.close',autoKey:'arguments',autoRequires:'operand',separators:[',',';'],laws:['variable.call','arguments.close']},
     domain:{family:'domain',label:'ОДЗ',domain:'domain',kinds:['domain'],flag:['enclosed',true],symbols:'domain',frame:'domain',separators:[','],laws:['domain.open','domain.close']},
-    indices:{family:'indices',label:'список индексов',domain:'list',kinds:['index_list'],optional:true,inheritParent:true,contentPresent:n=>n.meta.items.at(-1).ids.length>0,inheritedExclusions:['number.fill','name.fill','variable.indices','variable.call'],symbols:'indices',frame:'indices',closeLaw:'indices.close',separators:[','],laws:['indices.open','indices.close']}
+    indices:{family:'indices',label:'список индексов',domain:'list',kinds:['index_list'],optional:true,symbols:'indices',frame:'indices',closeLaw:'indices.close',separators:[','],laws:['indices.open','indices.close']}
   },
   groups: { '(': ')', '[': ']', '{': '}' },
   // Registered function signatures are executable arity constraints.
@@ -1699,7 +1691,6 @@ class Assembler {
     const canSuspend = f => {
       const open = this.opening(f);
       if (open) return !reserved.has(open);
-      if (f.frameKind === 'indices') return !f.node.meta.open && !!f.node.meta.items.at(-1)?.ids.length;
       return f.frameKind === 'arguments' && f.node.meta.implicit && !f.expecting && this.complete(f.root);
     };
     if (!this.stack.slice(target + 1).every(canSuspend)) return;
@@ -1880,15 +1871,14 @@ class Assembler {
       this.syncArgumentScopes();
       return { admitted: !result?.reject && !this.resourceFailure() };
     }
-    const planFrame = p => p.ascends ? this.stack.at(-2) : frame;
     const leftFrame = frame.waitingClose === t.id;
     if (leftFrame || t.pairedWith || previousRole === 'close' && t.leftStart)
-      plans = plans.filter(p => p.role === 'close' && (leftFrame || !t.pairedWith || this.opening(planFrame(p)) === t.pairedWith));
+      plans = plans.filter(p => p.role === 'close' && (leftFrame || !t.pairedWith || this.opening(frame) === t.pairedWith));
     if (previousRole === 'open' && (reserved.has(t.id) || context.openWaits?.has(t.id))) plans = plans.filter(p => p.role !== 'close');
     let blockedClose = false;
     plans = plans.filter(p => {
       if (p.role !== 'close') return true;
-      const owner = planFrame(p);
+      const owner = frame;
       const reservedClose = owner.waitingClose || reserved.get(this.opening(owner));
       if (!reservedClose || reservedClose === t.id) return true;
       blockedClose = true;
@@ -1942,7 +1932,7 @@ class Assembler {
     }
     if (symmetric && !t.choice && plans.some(p => p.law === 'module.open')) {
       const closures = plans.filter(p => p.role === 'close');
-      if (closures.length === 1 && this.opening(planFrame(closures[0]))) plans = closures;
+      if (closures.length === 1 && this.opening(frame)) plans = closures;
     }
     const entry = { event: { type: 'INSERT', id: t.id, char: t.char, source, origin: t.origin, cause }, address, whiteFilters,
       integration: integration?.id || (separator ? 'arguments.simplified-open' : undefined), comparison: plans.map(p => ({ law: p.law, owner: p.owner, slot: p.role })), reconstruction: source === 'REPLAY', continuation: continuation || undefined };
@@ -1980,11 +1970,11 @@ class Assembler {
       return wait(plans.length ? 'WAIT_ADDRESS' : denial?.outcome || (denial ? 'REJECT_LIMIT' : 'REJECT_UNADDRESSED'), plans.length ? 'Равноправные адреса' : denial?.reason || 'Нет совместимого предложения по этому адресу', choices);
     }
     const plan = plans[0];
-    const level = this.stack.indexOf(planFrame(plan));
+    const level = this.stack.indexOf(frame);
     const pairSide = plan.role === 'close';
-    const pairOpen = pairSide ? this.opening(planFrame(plan)) : null;
-    const boundary = pairSide ? this.boundaryFrame(planFrame(plan)) : null;
-    const leftSide = pairSide && planFrame(plan).waitingClose === t.id;
+    const pairOpen = pairSide ? this.opening(frame) : null;
+    const boundary = pairSide ? this.boundaryFrame(frame) : null;
+    const leftSide = pairSide && frame.waitingClose === t.id;
     // A surviving boundary is reassigned by the current context on replay.
     // The stack and offers still enforce nesting and compatible glyphs.
     delete t.pairedWith;
@@ -2479,21 +2469,20 @@ class DivisionAddresses {
 
 
 class Editor {
-  constructor({registry = defaultRegistry,cache = true,simplifiedArguments = false,fractionShells=false,isolatedIndices=false,interactiveChoices=true} = {}) {
+  constructor({registry = defaultRegistry,cache = true,simplifiedArguments = false,fractionShells=false} = {}) {
     this.fractionShells=!!fractionShells;
-    this.isolatedIndices=!!isolatedIndices;this.interactiveChoices=!!interactiveChoices;
     this.cacheEnabled = cache; this.prefixes = []; this.metrics = {passes:0,events:0,reused:0};
     this.boundaries = new BoundaryAddresses(); this.boundaries.R = registry;
     this.registry = registry; this.caret = this.selectionEnd = this.revision = 0;
     this.history = []; this.future = []; this.journal = []; this.patches = [];
-    this.pending = this.lastRejection = this.focusHint = this.spatial = null;
+    this.lastRejection = this.focusHint = this.spatial = null;
     this.simplifiedArguments = !!simplifiedArguments;
     this.install(new Assembler(registry));
   }
   fresh(char, origin, cause) { return {id: `s${++serial}`, char, origin, cause, createdAt: this.revision + 1}; }
   snapshot() { return clone({confirmed:this.confirmed,tokens:this.tokens, caret:this.caret, selectionEnd:this.selectionEnd, patches:this.patches, spatial:this.spatial, fractionCursor:this.fractionCursor||null}); }
   restore(s) {
-    Object.assign(this, clone(s)); this.pending = this.lastRejection = this.focusHint = null;
+    Object.assign(this, clone(s)); this.lastRejection = this.focusHint = null;
     this.install(this.assemble(this.tokens).builder);
   }
   record(s) { this.history.push(s); if (this.history.length > 120) this.history.shift(); this.future = []; }
@@ -2850,6 +2839,7 @@ class Editor {
   }
   invariant(b) {
     if (b.replayBudgetExhausted) return 'Исчерпан бюджет реконструкции';
+    if(b.drafts.some(d=>d.choices?.length))return 'Неоднозначный адрес: уточните положение каретки';
     const placed = [...characters(b.top.root)], missing = new Set(b.drafts.map(d=>d.token.id));
     const expected = b.tokens.filter(t=>!missing.has(t.id));
     const sourceIds = b.tokens.flatMap(sourceSymbols).map(t => t.id);
@@ -2863,6 +2853,7 @@ class Editor {
       const open = n.parts.find(t => t.role === 'open');
       const close = n.parts.find(t => t.role === 'close');
       if (close?.pairedWith && close.pairedWith !== open?.id) return 'Биграницы пары должны принадлежать одному блоку';
+      if(n.kind==='index_list'&&(!open||!close||close.pairedWith!==open.id))return 'Нижний регистр требует собственной пары границ';
     }
     if (!this.boundaries.pairs(b,false)) return 'Несогласованный граф пар';
     return b.resourceFailure();
@@ -2943,7 +2934,7 @@ class Editor {
       if(slot&&event.position>=slot.start&&event.position<=slot.end)q={key:null,operator:row.id,owner:row.owner,edge:'interior',role:event.role,position:event.position};
     }
     if(!q)return this.view();
-    this.spatial=null;this.pending=null;this.focusHint=null;
+    this.spatial=null;this.focusHint=null;
     this.caret=this.selectionEnd=q.position;this.fractionCursor=q;
     this.lastAddress=this.addressAt(this.caret);
     return this.view();
@@ -3178,7 +3169,7 @@ class Editor {
       componentNode:row.power||row.owner, componentEnd:row.end, nameEnd:row.nameEnd, list:row.list};
   }
   moveSpatial(direction, repeat = false) {
-    if (direction !== 'up' && direction !== 'down' || this.pending) return this.view();
+    if (direction !== 'up' && direction !== 'down') return this.view();
     if (direction === 'down' && !this.spatial?.division) {
       const profile = this.spatialProfile(), active = profile.read(this.spatial) || profile.near(this.caret);
       if (active?.lane === 'upper' && active.row.symbol === 'log' && active.row.lanes.upper.present)
@@ -3218,7 +3209,7 @@ class Editor {
       const close=p.map.find(t=>t.owner===row.list&&t.role==='close');
       if(close){this.spatial=null;return this.focus(close.end);}
     }
-    if(this.isolatedIndices&&slot.role==='indices'){
+    if(slot.role==='indices'){
       const open=p.map.find(t=>t.id===slot.open),close=p.map.find(t=>t.id===slot.close);
       if(start===end&&close&&text===close.char&&start===slot.end)
         return this.setSpatialAddress(this.spatialProfile(p),{...this.spatial,lane:'center'},'up');
@@ -3231,11 +3222,6 @@ class Editor {
       }
     }
     if (slot.role === 'content') {
-      // An existing bare index is delimited on the first adjacent main-line
-      // letter. This retains the user's index and the new central operand.
-      const index = row.lanes.lower;
-      if (start === end && index?.present && !index.bounded && index.end === start && this.registry.alphabets.index([...text][0]) && !row.lanes.upper.operator)
-        return this.editSpatialTokens(p, row, lane, slot, text, origin, {wrapIndex:index,start,end});
       const upper = row.lanes.upper;
       const first = [...text][0];
       if (start === end && upper.present && !upper.bounded && upper.end === start &&
@@ -3249,17 +3235,14 @@ class Editor {
     }
     return this.editSpatialTokens(p, row, lane, slot, text, origin, {start,end});
   }
-  editSpatialTokens(p, row, lane, slot, text, origin, {wrapIndex = null,wrapExponent = null,start=this.caret,end=start} = {}) {
+  editSpatialTokens(p, row, lane, slot, text, origin, {wrapExponent = null,start=this.caret,end=start} = {}) {
     const cause = {anchor:row.anchor, lane, role:slot.role, explicitGroup:slot.role === 'argument' && text.startsWith('(')};
     const token = (char, source = 'AUTO', role = cause.role) => ({...this.fresh(char,source,row.anchor), spatialCause:{...cause,role}});
     const authored = Array.from(text, char => token(char,origin));
     const frame = (open, close, content, role = cause.role) => pairedFrame(open,close,content,c => token(c,'AUTO',role));
     const existing = (start,end) => p.entries.slice(this.tokenIndex(start,p.entries),this.tokenIndex(end,p.entries));
     let input = authored;
-    if (wrapIndex) {
-      start = wrapIndex.start;
-      input = [...frame('[',']',existing(start,end),'indices'),...authored];
-    } else if (wrapExponent) {
+    if (wrapExponent) {
       start = wrapExponent.start;
       input = [...frame('(',')',existing(start,end),'exponent'),...authored];
     } else if (slot.role === 'indices' && !slot.node) {
@@ -3293,7 +3276,7 @@ class Editor {
   }
   // Only fully selected operands or statements, at one structural level. No outward snapping.
   selectionOperands(start,end,p=this.projection()) {
-    if(this.pending||start>=end)return null;
+    if(start>=end)return null;
     const candidates=[], allowed=new Set(['number','variable','quantity','function','unod','binod','expression']);
     const logicalKinds=new Set(['relation','collection']);
     const arithmetic=n=>n?.kind==='binod'&&['+','-','−','*','×','·','/','÷','^'].includes(n.meta.operator)&&
@@ -3368,7 +3351,7 @@ class Editor {
   // A selected authored pair is removable, not its contents. A unique
   // outermost pair is required; disjoint selections are ambiguous.
   unwrapSelectionPlan(start,end,p=this.projection()){
-    if(this.pending||!Number.isInteger(start)||!Number.isInteger(end)||start<0||start>=end||end>p.text.length)return null;
+    if(!Number.isInteger(start)||!Number.isInteger(end)||start<0||start>=end||end>p.text.length)return null;
     const plans=[];
     for(const n of walk(this.tree)){
       if(!(n.meta.grouped&&['expression','collection'].includes(n.kind)||n.kind==='unod'&&n.meta.position==='circumfix')||!this.builder.complete(n))continue;
@@ -3492,42 +3475,16 @@ class Editor {
       const slot = this.spatialAddress();
       if (!slot || ['content','outside-division'].includes(slot.role) || event.exit || event.hint || event.position < slot.start || event.position > slot.end)
         this.spatial = null;
-      if (event.exit || event.position !== this.caret || event.hint) this.pending = null;
       return this.focus(event.position,event.hint,event.exit);
     }
-    if (type === 'CANCEL_PENDING') { this.pending = this.lastRejection = null; return this.view(); }
+    if (type === 'CLEAR_REJECTION') { this.lastRejection = null; return this.view(); }
     if (type === 'UNDO' || type === 'REDO') {
-      if (this.pending && type === 'UNDO') this.pending = null;
-      else {
-        const [from,to] = type === 'UNDO' ? [this.history,this.future] : [this.future,this.history];
-        if (from.length) { to.push(this.snapshot()); this.restore(from.pop()); }
-      }
+      const [from,to] = type === 'UNDO' ? [this.history,this.future] : [this.future,this.history];
+      if (from.length) { to.push(this.snapshot()); this.restore(from.pop()); }
       return this.view();
-    }
-    if (type === 'CHOOSE') {
-      if(!this.interactiveChoices)return this.view();
-      const p = this.pending?.id === event.id ? this.pending : null;
-      const d = this.builder.drafts.find(x=>x.token.id===event.id);
-      const option = (p||d)?.choices?.find(c=>c.law===event.law && (!event.owner || event.owner===c.owner));
-      if (!option) return this.view();
-      const chosen = {...(p||d).token,choice:option.law,choiceOwner:option.owner};
-      if (!p) {
-        this.record(this.snapshot());
-        this.install(this.assemble(this.tokens.map(t=>t.id===chosen.id?chosen:t)).builder);
-        return this.view();
-      }
-      this.pending = null;
-      const v = this.replace(p.start,p.end,p.text,p.origin,p.cause,p.incoming.map(t=>t.id===chosen.id?chosen:t));
-      for (const q of p.queue) this.dispatch({type:'INSERT',...q});
-      return p.queue.length ? this.view() : v;
     }
     if (!['REPLACE','INSERT','AUTO','DELETE'].includes(type)) throw Error(`Unknown EDIT event ${type}`);
     const origin = type==='AUTO'?'AUTO':event.origin||'USER';
-    if (this.pending) {
-      if (type==='DELETE') this.pending = null;
-      else this.pending.queue.push({text:event.text||'',origin,cause:event.cause});
-      return this.view();
-    }
     let start = event.start ?? event.position ?? (type==='DELETE'?Math.max(0,this.caret-1):this.caret);
     let end = event.end ?? event.position ?? (type==='DELETE'?this.caret:this.selectionEnd);
     if(this.fractionShells&&this.caret===this.selectionEnd){
@@ -3561,7 +3518,7 @@ class Editor {
     }
     // An authored underscore explicitly declares an isolated index lane.
     // The pair is structural even though the presentation hides it.
-    if(this.isolatedIndices&&type!=='DELETE'&&event.text==='_'&&start===end&&start===this.caret){
+    if(type!=='DELETE'&&event.text==='_'&&start===end&&start===this.caret){
       const p=this.projection(),profile=this.spatialProfile(p);
       const row=profile.rows.filter(r=>r.kind==='variable'&&r.lanes.lower&&!r.lanes.lower.node&&r.lanes.center.at===start)
         .sort((a,b)=>b.depth-a.depth)[0];
@@ -3653,7 +3610,7 @@ class Editor {
             fence.autoGroup.operator===row.id&&(fence.id===slot.open||fence.id===slot.close)){
             const right=back?[]:p.map.filter(m=>m.start>=row.operator.end&&m.end<=row.fullLowerEnd&&m.autoGroup?.operator!==row.id).map(m=>m.id);
             const v=this.replace(row.operator.start,row.operator.end,'',origin,row.id,null,{leave:true});
-            if(v.rejection||v.pending)return v;
+            if(v.rejection)return v;
             if(!back){
               const next=right.map(id=>v.map.find(m=>m.id===id)).find(Boolean);
               if(next){this.caret=this.selectionEnd=next.start;this.lastAddress=this.addressAt(this.caret);}
@@ -3683,7 +3640,7 @@ class Editor {
     const priorCut = new Set(cut.map(t => t.id));
     const removed = cut.filter(t => !retained.has(t.id));
     if (!removed.length && !text) return this.view();
-    this.pending = this.lastRejection = null;
+    this.lastRejection = null;
     const input = Array.from(text);
     const ids = new Set(), incoming = [];
     if ((template?.flatMap(sourceSymbols).length ?? input.length) + src.flatMap(sourceSymbols).length - cut.flatMap(sourceSymbols).length > this.registry.limits.symbols) {
@@ -3733,16 +3690,9 @@ class Editor {
     }
     const rejected = [...results.values()].find(x=>!x.admitted);
     if (rejected) {
-      if (this.interactiveChoices && rejected.choices?.length && !spatialEdit?.validate) {
-        // Keep the command atomic until an address is selected.
-        this.pending = {id:rejected.token.id,token:rejected.token,start,end,text,origin,cause,choices:rejected.choices,reason:rejected.reason,queue:[],
-          incoming};
-      } else this.lastRejection = {char:rejected.token.char,reason:rejected.reason,entry:rejected.entry};
+      this.lastRejection = {char:rejected.token.char,reason:rejected.reason,entry:rejected.entry};
       this.log({type:'EDIT',...rejected.entry});
       return this.view();
-    }
-    if(!this.interactiveChoices&&builder.drafts.some(d=>d.choices?.length)){
-      this.lastRejection={char:input.at(-1)||'',reason:'Неоднозначный адрес: уточните положение каретки'};return this.view();
     }
     const limit = builder.trace.find(e=>e.outcome==='REJECT_LIMIT' || e.outcome==='REJECT_CONSTRAINT' && /лимит/iu.test(e.reason||''));
     if (limit) {
@@ -3763,11 +3713,10 @@ class Editor {
     const joint = this.jointBoundaryReplay(builder, [start]);
     if (joint?.builder) builder = joint.builder;
     if (joint?.deferred) this.log({type:'RECONSTRUCT', outcome:'WAIT_ADDRESS', reason:joint.deferred});
-    if(!this.interactiveChoices&&builder.drafts.some(d=>d.choices?.length)){
-      this.lastRejection={char:input.at(-1)||'',reason:'Неоднозначная реконструкция: уточните положение каретки'};return this.view();
-    }
+    const reconstructedViolation=this.invariant(builder);
+    if(reconstructedViolation){this.lastRejection={char:input.at(-1)||'',reason:reconstructedViolation};return this.view();}
     if(spatialEdit?.validate&&!spatialEdit.validate(builder)){
-      this.pending=null;this.lastRejection={char:input[0]||'',reason:'Выделение не образует допустимую оболочку'};return this.view();
+      this.lastRejection={char:input[0]||'',reason:'Выделение не образует допустимую оболочку'};return this.view();
     }
     const last = spatialEdit ? incoming.find(t => t.id === spatialEdit.caretAnchor) : incoming.at(-1);
     if (last && results.get(last.id)) this.log({type:'EDIT',...results.get(last.id).entry});
@@ -4138,8 +4087,8 @@ class Editor {
       blocks:[...walk(this.tree)].map(n=>({id:n.id,kind:n.kind,state:this.builder.complete(n)?'chill':'draft'})),zones};
     const powerRedistributions = Array.from(walk(this.tree), redistributeQuantityPower).filter(Boolean);
     const spatial=this.spatialAddress(p);
-    return {...p,states,powerRedistributions,spatial,fractionShells:this.fractionShells,fractionRoute:this.fractionRoute(p),fractionAddress:this.fractionAddress(p),caretExit:this.pending?null:this.spatialExit(spatial,this.caret,this.selectionEnd,p),simplifiedArguments:this.simplifiedArguments,addressOverflow:!!this.addressOverflow,metrics:{...this.metrics},potentialAddresses:zones.filter(z=>z.direction).flatMap(z=>{const id=z.causes[0], t=p.map.find(m=>m.id===id); return this.boundaries.draftPartners(t.char,this.boundaries.partnershipContext(this,t.start,{root:id})).filter(o=>o.side===t.role).map(o=>({id,scope:o.scope,level:o.level,law:o.law,requires:o.requires}));}),confirmed:this.confirmed,tree:this.tree,complete:this.complete,drafts:this.builder.drafts,obligations:zones,
-      rollback:this.patches.findLast(p=>p.removed.length||p.disrupted.length)||null,pending:this.pending,rejection:this.lastRejection,
+    return {...p,states,powerRedistributions,spatial,fractionShells:this.fractionShells,fractionRoute:this.fractionRoute(p),fractionAddress:this.fractionAddress(p),caretExit:this.spatialExit(spatial,this.caret,this.selectionEnd,p),simplifiedArguments:this.simplifiedArguments,addressOverflow:!!this.addressOverflow,metrics:{...this.metrics},potentialAddresses:zones.filter(z=>z.direction).flatMap(z=>{const id=z.causes[0], t=p.map.find(m=>m.id===id); return this.boundaries.draftPartners(t.char,this.boundaries.partnershipContext(this,t.start,{root:id})).filter(o=>o.side===t.role).map(o=>({id,scope:o.scope,level:o.level,law:o.law,requires:o.requires}));}),confirmed:this.confirmed,tree:this.tree,complete:this.complete,drafts:this.builder.drafts,obligations:zones,
+      rollback:this.patches.findLast(p=>p.removed.length||p.disrupted.length)||null,rejection:this.lastRejection,
       caret:this.caret,selectionEnd:this.selectionEnd,address:this.lastAddress,revision:this.revision,
       replay:{revisions:this.builder.replayRevisions||[],cap:this.builder.replayBudgetExhausted||false}};
   }

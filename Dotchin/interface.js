@@ -75,7 +75,7 @@ function transitionVisuals(field,before,action){
   for(const [id,next] of after)if(!before.has(id)&&(next.system||next.rule))
     run(id,{...next,enter:true,w:next.rule?1:next.w},next);
   field.content.querySelector('.reverse-wave')?.remove();
-  if(released.length && ['DELETE','UNDO','CANCEL_PENDING','FOCUS'].includes(action)){
+  if(released.length && ['DELETE','UNDO','CLEAR_REJECTION','FOCUS'].includes(action)){
     const mark=document.createElement('span');mark.className='reverse-wave';mark.textContent='‹  ‹  ‹';mark.setAttribute('aria-hidden','true');
     const left=Math.min(...released.map(p=>p.x)),right=Math.max(...released.map(p=>p.x+p.w));
     Object.assign(mark.style,{left:left+'px',top:Math.min(...released.map(p=>p.y))+'px'});
@@ -992,7 +992,7 @@ function activate(field){
   field.root.classList.add('active');field.root.style.zIndex=String(++layer);
 }
 function createField(x,y,permanent=false){
-  const id=++serial,editor=new Editor({fractionShells:true,isolatedIndices:true,interactiveChoices:false}),root=el('section','field'),grip=el('button','grip'),viewport=el('div','math-viewport'),content=el('div','math-content'),formula=el('div','formula'),selection=el('div','selection-layer'),caret=el('div','math-caret'),composition=el('span','composition-preview'),input=el('textarea','input-proxy'),state=el('span','state'),description=el('span','sr-only');
+  const id=++serial,editor=new Editor({fractionShells:true}),root=el('section','field'),grip=el('button','grip'),viewport=el('div','math-viewport'),content=el('div','math-content'),formula=el('div','formula'),selection=el('div','selection-layer'),caret=el('div','math-caret'),composition=el('span','composition-preview'),input=el('textarea','input-proxy'),state=el('span','state'),description=el('span','sr-only');
   root.dataset.field=String(id);root.setAttribute('aria-label','Математическое поле '+id);grip.type='button';grip.tabIndex=-1;grip.setAttribute('aria-label','Переместить поле');grip.title='Переместить поле';grip.innerHTML='<svg viewBox="0 0 12 20" aria-hidden="true"><g fill="currentColor"><circle cx="3" cy="4" r="1.2"/><circle cx="9" cy="4" r="1.2"/><circle cx="3" cy="10" r="1.2"/><circle cx="9" cy="10" r="1.2"/><circle cx="3" cy="16" r="1.2"/><circle cx="9" cy="16" r="1.2"/></g></svg>';
   input.id='source-'+id;input.rows=1;input.spellcheck=false;input.setAttribute('autocapitalize','off');input.setAttribute('autocomplete','off');input.setAttribute('autocorrect','off');input.setAttribute('aria-label','Ввод выражения '+id);description.id='expression-'+id;input.setAttribute('aria-describedby',description.id);state.setAttribute('role','status');
   const alternative=el('div','math-caret alternative');
@@ -1029,7 +1029,7 @@ function createField(x,y,permanent=false){
     const bounds=show?selectionBounds(start,end):null;
     upper.hidden=lower.hidden=!bounds;
     if(!bounds){field.selectionPreview=null;field.selectionPlan=null;return;}
-    const key=v.revision+':'+start+':'+end+':'+!!v.pending;
+    const key=v.revision+':'+start+':'+end;
     if(field.selectionPlan?.key!==key){field.selectionPlan={key,plan:editor.selectionOperands(start,end),unwrap:editor.unwrapSelectionPlan(start,end)};field.selectionPreview=null;}
     const plan=field.selectionPlan.plan;
     buttons.group.disabled=!plan;
@@ -1108,7 +1108,7 @@ function createField(x,y,permanent=false){
     const before=visualSnapshot(field),enclosuresBefore=enclosureSnapshot(field);
     if(field.removed||field.softDeleted)return;
     field.layout=null;const v=editor.view(),view=presentDotchin(field,v);field.renderRevision=v.revision;formula.replaceChildren(view.dom);field.units=view.units;field.zones=view.zones||[];settleEnclosures(field,enclosuresBefore);root.classList.toggle('empty',!v.text);root.classList.toggle('waiting',!v.complete);description.textContent=v.text||'Пустое выражение';
-    const message=v.rejection?`Правка отклонена: ${v.rejection.reason}`:v.pending?'Ожидается однозначный адрес':v.rollback?'Незавершённая правка':v.complete?'Выражение подтверждено':'Ожидается завершение';state.className='state '+(v.rejection?'rejected':v.complete?'complete':'wait');state.title=message;state.setAttribute('aria-label',message);input.setAttribute('aria-invalid',String(!!v.rejection));
+    const message=v.rejection?`Правка отклонена: ${v.rejection.reason}`:v.rollback?'Незавершённая правка':v.complete?'Выражение подтверждено':'Ожидается завершение';state.className='state '+(v.rejection?'rejected':v.complete?'complete':'wait');state.title=message;state.setAttribute('aria-label',message);input.setAttribute('aria-invalid',String(!!v.rejection));
     hint.hidden=fields.some(f=>f.editor.view().text)||fields.length>1;field.move(field.x,field.y);field.paint();transitionVisuals(field,before,action);field.schedule(true);
   };
   field.act=event=>{
@@ -1121,7 +1121,7 @@ function createField(x,y,permanent=false){
       editor.dispatch(event);let v=editor.view();
       // Finishing a plain fraction leaves the caret on its outside line.
       // An explicitly active spatial slot is never overridden.
-      if(inserting&&!v.spatial&&!v.fractionAddress&&!v.pending&&!v.rejection){
+      if(inserting&&!v.spatial&&!v.fractionAddress&&!v.rejection){
         const edge=v.fractionRoute.points.filter(a=>a.edge==='after'&&a.position===v.caret).at(-1);
         if(edge){editor.dispatch({type:'FRACTION_FOCUS',key:edge.key});v=editor.view();}
       }
@@ -1238,7 +1238,7 @@ function createField(x,y,permanent=false){
       e.preventDefault();field.act({type:'SPATIAL',direction:e.key==='ArrowUp'?'up':'down',repeat:e.repeat});return;
     }
     if(moveKey(e))return;
-    if(e.key==='Escape'){e.preventDefault();if(editor.pending||editor.view().drafts.length)field.act({type:'CANCEL_PENDING'});else input.blur();}
+    if(e.key==='Escape'){e.preventDefault();if(editor.view().rejection||editor.view().drafts.length)field.act({type:'CLEAR_REJECTION'});else input.blur();}
     else if(e.key==='Enter'){e.preventDefault();input.blur();}
   });
   viewport.addEventListener('pointerdown',e=>{
