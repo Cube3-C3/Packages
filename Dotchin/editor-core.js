@@ -3218,6 +3218,20 @@ class Editor {
     const p = this.projection(), active = this.spatialProfile(p).read(this.spatial);
     if (!active) { this.spatial = null; return this.replace(start,end,text,origin); }
     const {row, lane} = active, slot = row.lanes[lane];
+    if(row.kind==='root-external'&&lane==='upper'&&!slot.operator&&p.map.find(m=>m.id===row.anchor)?.char==='√'){
+      // An exterior power must bind to the entire unary radical, not its
+      // last operand. Promote the shorthand in the same authored edit.
+      const body=this.spatialProfile(p).rows.find(r=>r.legacyRadical&&r.owner===row.owner)?.lanes.center;
+      if(body?.present){
+        const name=[...'root'].map(c=>this.fresh(c,'AUTO',row.anchor)),members=this.divisionMembers(p,body.start,body.end);
+        const args=pairedFrame('(',')',members,c=>this.fresh(c,'AUTO',row.anchor));
+        const op=this.fresh('^','AUTO',row.anchor),authored=[...text].map(c=>this.fresh(c,origin,row.anchor));
+        const atom=[...text].every(this.registry.alphabets.digit)||[...text].length===1&&this.registry.alphabets.letter(text);
+        const power=atom?authored:pairedFrame('(',')',authored,c=>this.fresh(c,'AUTO',row.anchor));
+        const tokens=[...name,...args,op,...power],next={key:'root-external:'+name[0].id,lane:'upper',trail:[]};
+        return this.replace(row.start,row.nameEnd,tokens.map(t=>t.char).join(''),origin,row.anchor,tokens,{caretAnchor:authored.at(-1).id,next});
+      }
+    }
     if(row.legacyRadical){
       // A shorthand root is promoted only on authoring an explicit degree.
       // Its radicand identities and the undo snapshot survive.
@@ -3228,6 +3242,10 @@ class Editor {
         const next={key:'function:'+name[0].id,lane:'upper',trail:[],rootBefore:this.spatial.rootBefore};
         const tokens=[...name,...args];
         return this.replace(row.start,row.end,tokens.map(t=>t.char).join(''),origin,row.anchor,tokens,{caretAnchor:authored.at(-1).id,next});
+      }
+      if(text===')'&&start===end&&end===slot.end&&slot.present){
+        const external=this.spatialProfile(p).rows.find(r=>r.kind==='root-external'&&r.owner===row.owner);
+        if(external)return this.setSpatialAddress(this.spatialProfile(p),{key:external.key,lane:'center',trail:[]},'right');
       }
       return this.replace(start,end,text,origin,row.anchor,null,{next:this.spatial});
     }
@@ -3506,7 +3524,7 @@ class Editor {
     if(this.caret!==this.selectionEnd)return null;
     const profile=this.spatialProfile(p),active=profile.read(this.spatial),pos=this.caret;
     if(active?.row.lanes.upper.role==='degree'&&active.lane==='upper'){
-      if(direction==='right')return this.rootDegreeExit(p);
+      if(direction==='right')return this.rootDegreeExit(p)||(pos===active.row.lanes.upper.end?{stay:true}:null);
       if(pos===active.row.lanes.upper.start)return {stay:true};
       return null;
     }
@@ -3522,7 +3540,7 @@ class Editor {
       if(direction==='right'&&end!=null&&a.present&&pos===a.end&&(inside(r)||!this.spatial&&!r.legacyRadical))return outside(r,end);
       if(direction==='left'&&end!=null&&pos===end&&!inside(r))return center(r,a.end);
     }
-    return this.rootDegreeExit(p)&&direction==='right'?this.rootDegreeExit(p):null;
+    return direction==='right'?this.rootDegreeExit(p):null;
   }
   moveRootHorizontal(direction){
     const target=this.rootHorizontal(direction);if(!target||target.stay)return this.view();

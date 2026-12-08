@@ -878,18 +878,19 @@ function spatialPoint(field,view){
   const slot=s.component==='division'?(zone?.slot||node):(node||zone?.slot);
   if(slot&&s.present){
     const base=rect(field.content),places=measure(field).byPosition.get(view.caret)||[];
-    const candidates=places.flatMap(p=>p.members.map(m=>({m,p}))).filter(({m})=>m.el&&(m.el===slot||slot.contains(m.el))&&m.edge==='right');
+    const leftEdge=s.role==='argument'&&['root','sqrt','√'].includes(s.component)&&view.caret===s.start;
+    const candidates=places.flatMap(p=>p.members.map(m=>({m,p}))).filter(({m})=>m.el&&(m.el===slot||slot.contains(m.el))&&m.edge===(leftEdge?'left':'right'));
     if(candidates.length){
       // A closer source edge within the same semantic slot is legitimate;
       // geometry must never select a different owner or lane.
-      const r=rect(slot),targetX=field.preferredX??r.right-base.left;
+      const r=rect(slot),targetX=leftEdge?r.left-base.left:field.preferredX??r.right-base.left;
       candidates.sort((a,b)=>Math.abs(a.m.x-targetX)-Math.abs(b.m.x-targetX)||b.m.depth-a.m.depth);
       const {m,p}=candidates[0];
       return {x:base.left+m.x,y:base.top+m.y,height:m.height,place:p,structural:true,inkAnchor:slot};
     }
     const r=rect(slot);
     // Hidden grouping fences have no visual width; use the actual slot edge.
-    return {...point(r.right+1,r),structural:true,inkAnchor:slot};
+    return {...point(leftEdge?r.left:r.right+1,r),structural:true,inkAnchor:slot};
   }
   const holes=field.units.filter(u=>u.kind==='hole'&&u.start===view.caret&&
     (u.owner===s.list||u.owner===s.componentNode||slot&&slot.contains(u.dom)));

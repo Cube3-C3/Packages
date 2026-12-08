@@ -120,6 +120,8 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
  await page.keyboard.press('Backspace');assert.equal((await state()).text,'root(x)');assert.equal(await page.locator('[data-default-degree]').count(),1);
  await page.keyboard.press('ArrowDown');assert.equal((await state()).position,0);
  await page.keyboard.press('ArrowRight');assert.equal((await state()).position,5);
+ const leftCaret=await page.evaluate(()=>{const f=Dotchin.fields[0],root=f.formula.querySelector('mroot'),body=root.firstElementChild.firstElementChild.firstElementChild;return {caret:f.caret.getBoundingClientRect().left,body:body.getBoundingClientRect().left};});
+ assert.ok(Math.abs(leftCaret.caret-leftCaret.body)<4,JSON.stringify(leftCaret));
  await page.keyboard.press('ArrowLeft');assert.equal((await state()).position,0);
  await open('root(x;3)');await page.keyboard.press('ArrowLeft');assert.equal((await state()).position,6);
  await page.keyboard.press('ArrowRight');assert.equal((await state()).position,9);
@@ -129,5 +131,6 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
  await page.keyboard.press('Home');await page.keyboard.press('ArrowUp');assert.equal(await role(),'degree');await page.keyboard.insertText('3');assert.equal((await state()).text,'sqrt(x;3)');
  await open('√x');assert.equal(await page.locator('[data-default-degree]').count(),1);
  await page.keyboard.press('Home');await page.keyboard.press('ArrowUp');assert.equal(await role(),'degree');await page.keyboard.insertText('3');assert.equal((await state()).text,'root(x;3)');
+ await open('√x');await page.keyboard.press('ArrowUp');await page.keyboard.insertText('2');assert.equal((await state()).text,'root(x)^2');assert.equal(await page.locator('msup mroot').count(),1);
  await open('1/2/3');await focus('before');assert.deepEqual(errors,[]);console.log('PASS: fraction route browser smoke');
  }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1;});
