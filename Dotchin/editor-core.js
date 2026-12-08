@@ -2447,7 +2447,8 @@ class DivisionAddresses {
 
 
 class Editor {
-  constructor({registry = defaultRegistry,cache = true,simplifiedArguments = false} = {}) {
+  constructor({registry = defaultRegistry,cache = true,simplifiedArguments = false,fractionShells=false} = {}) {
+    this.fractionShells=!!fractionShells;
     this.cacheEnabled = cache; this.prefixes = []; this.metrics = {passes:0,events:0,reused:0};
     this.boundaries = new BoundaryAddresses(); this.boundaries.R = registry;
     this.registry = registry; this.caret = this.selectionEnd = this.revision = 0;
@@ -2475,8 +2476,13 @@ class Editor {
   }
   assemble(tokens, incoming = new Set(), settle = false, strict = new Set()) {
     const sources = new Set(tokens.flatMap(t => [t.id, ...sourceSymbols(t).map(s => s.id)]));
+    const families=new Map();
+    if(this.fractionShells)for(const t of tokens)if(t.autoGroup?.mandatory){
+      const id=t.autoGroup.operator;families.set(id,(families.get(id)||0)+1);
+    }
     const retained = tokens.filter(t => {
       const group = t.autoGroup;
+      if(this.fractionShells&&group?.mandatory&&families.get(group.operator)!==6)return false;
       return !group || sources.has(group.kind === 'unary' ? group.trigger : group.operator);
     });
     const live = new Set(retained.map(t => t.id));
@@ -2490,7 +2496,7 @@ class Editor {
     if (refusion.size) primary = this.replay(input.filter(t => !refusion.has(t.autoGroup?.id)),incoming,settle,strict);
     if ([...primary.results.values()].some(step => !step.admitted) || primary.builder.replayBudgetExhausted) return primary;
     const decorated = this.signedOperandGroups(primary.builder);
-    if (!decorated.added.size) return primary;
+    if (!decorated.added.size) return this.fractionShells?this.decorateFractionShells(primary,incoming,settle,strict):primary;
     const reject = (token, reason, entry = null) => {
       if (incoming.size) primary.results.set(token.id,{token,admitted:false,reason,entry});
       return primary;
@@ -2502,7 +2508,48 @@ class Editor {
     const failed = [...replay.results.values()].find(step => !step.admitted);
     if (failed) return reject(failed.token,failed.reason,failed.entry);
     const violation = this.invariant(replay.builder);
-    return violation ? reject(first,violation) : replay;
+    return violation ? reject(first,violation) : this.fractionShells?this.decorateFractionShells(replay,incoming,settle,strict):replay;
+  }
+  decorateFractionShells(primary,incoming,settle,strict){
+    const b=primary.builder,openings=new Map(),closings=new Map(),added=new Set(),promoted=new Set();
+    const existing=new Set(b.tokens.filter(t=>t.autoGroup?.kind==='fraction-shell').map(t=>t.autoGroup.operator));
+    const insert=(index,id,t)=>{const a=index.get(id)||[];a.push(t);index.set(id,a);added.add(t.id);};
+    const pair=(op,kind,first,last)=>{
+      const [l,r]=pairedFrame('(',')',[],(char,side)=>({id:'fraction_'+op.id+'_'+kind+'_'+side,char,origin:'AUTO',cause:op.id}),{kind,operator:op.id,mandatory:true});
+      insert(openings,first.id,l);insert(closings,last.id,r);
+    };
+    const promote=(n,op,kind)=>{
+      const a=n?.parts?.[0],z=n?.parts?.at(-1);
+      if(a?.autoGroup?.kind!==kind||a.autoGroup.operator!==op.id||z?.pairedWith!==a.id)return false;
+      promoted.add(a.id);promoted.add(z.id);return true;
+    };
+    for(const n of walk(b.top.root)){
+      if(n.kind!=='binod')continue;
+      for(let i=1;i<n.parts.length-1;i++){
+        const op=n.parts[i],left=n.parts[0],right=n.parts[i+1];
+        if(!divisionSign(op)||existing.has(op.id)||!isNode(left)||!isNode(right)||
+          n.parts.slice(0,i+2).some(p=>p?.hole||isNode(p)&&!b.complete(p)))continue;
+        // A naked leading sign owns the whole new fraction. An explicitly
+        // grouped signed numerator is already a different operand.
+        const first=signedPrefix(left)&&i===1?left.parts[1]:left;
+        const a=[...characters(first)][0],z=[...characters(right)].at(-1),d=[...characters(right)][0],prev=[...characters(n.parts[i-1])].at(-1);
+        if(!a||!z||!d||!prev)continue;
+        pair(op,'fraction-shell',a,z);
+        if(!(i===1&&promote(left,op,'numerator')))pair(op,'numerator',a,prev);
+        if(!promote(right,op,'denominator'))pair(op,'denominator',d,z);
+      }
+    }
+    if(!added.size)return primary;
+    const positions=new Map(b.tokens.map((t,i)=>[t.id,i])),span=new Map();
+    for(const [id,ts] of openings)for(const t of ts)span.set(t.autoGroup.id,{left:positions.get(id),right:0});
+    for(const [id,ts] of closings)for(const t of ts)span.get(t.autoGroup.id).right=positions.get(id);
+    const rank=t=>t.autoGroup.kind==='fraction-shell'?0:1;
+    const tokens=b.tokens.flatMap(t=>[...(openings.get(t.id)||[]).sort((a,b)=>span.get(b.autoGroup.id).right-span.get(a.autoGroup.id).right||rank(a)-rank(b)),promoted.has(t.id)?{...t,autoGroup:{...t.autoGroup,mandatory:true}}:t,...(closings.get(t.id)||[]).sort((a,b)=>span.get(b.autoGroup.id).left-span.get(a.autoGroup.id).left||rank(b)-rank(a))]);
+    const reject=reason=>{if(incoming.size){const token=tokens.find(t=>added.has(t.id));primary.results.set(token.id,{token,admitted:false,reason});}return primary;};
+    if(tokens.flatMap(sourceSymbols).length>this.registry.limits.symbols)return reject('Лимит числа символов');
+    const trial=this.replay(tokens,new Set([...incoming,...added]),settle,strict);
+    if([...trial.results.values()].some(t=>!t.admitted)||this.invariant(trial.builder))return reject('Не удалось собрать оболочку дроби');
+    return trial;
   }
   unaryRefusionGroups(builder) {
     const release = new Set();
@@ -2685,16 +2732,22 @@ class Editor {
       if(!row.upper.present||!row.lower.present)continue;
       const round=slot=>slot.bounded&&p.map.find(m=>m.id===slot.open)?.char==='('&&p.map.find(m=>m.id===slot.close)?.char===')';
       const u=row.upper,l=row.lower,ur=round(u),lr=round(l);
-      const left=row.leftStart,right=row.fullLowerEnd,us=ur?u.start:u.outerStart,ue=ur?u.end:u.outerEnd,ls=lr?l.start:l.outerStart,le=lr?l.end:l.outerEnd;
+      const shell=p.map.filter(m=>m.autoGroup?.kind==='fraction-shell'&&m.autoGroup.operator===row.id);
+      const left=shell.find(m=>m.autoGroup.side==='left')?.start??row.leftStart,right=shell.find(m=>m.autoGroup.side==='right')?.end??row.fullLowerEnd,us=ur?u.start:u.outerStart,ue=ur?u.end:u.outerEnd,ls=lr?l.start:l.outerStart,le=lr?l.end:l.outerEnd;
+      for(let i=left+1;i<us;i++)hidden.add(i);for(let i=le+1;i<right;i++)hidden.add(i);
       for(const [edge,position,role] of [['before',left,'outside'],['numerator-start',us,'numerator'],['numerator-end',ue,'numerator'],['denominator-start',ls,'denominator'],['denominator-end',le,'denominator'],['after',right,'outside']])
         points.push({key:row.id+':'+edge,operator:row.id,owner:row.owner,edge,position,role,left,right});
       for(let i=ue+1;i<ls;i++)hidden.add(i);
     }
     const ending=q=>['numerator-end','denominator-end','after'].includes(q.edge);
     const order=['before','numerator-start','numerator-end','denominator-start','denominator-end','after'];
-    points.sort((a,b)=>a.position-b.position||(a.operator===b.operator?order.indexOf(a.edge)-order.indexOf(b.edge):
-      ending(a)!==ending(b)?(ending(a)?-1:1):
-      ending(a)?(a.right-a.left)-(b.right-b.left): (b.right-b.left)-(a.right-a.left)));
+    points.sort((a,b)=>{
+      if(a.position!==b.position)return a.position-b.position;
+      if(a.operator===b.operator)return order.indexOf(a.edge)-order.indexOf(b.edge);
+      if(a.left<=b.left&&a.right>=b.right)return ending(a)?1:-1;
+      if(b.left<=a.left&&b.right>=a.right)return ending(b)?-1:1;
+      return ending(a)!==ending(b)?(ending(a)?-1:1):a.left-b.left;
+    });
     return {points,hidden:[...hidden].filter(i=>!points.some(q=>q.position===i))};
   }
   fractionAddress(p=this.projection()){
@@ -2746,11 +2799,21 @@ class Editor {
     }
     if(a.edge==='after'){
       this.fractionCursor=null;
+      if(this.fractionShells&&a.right>row.fullLowerEnd){
+        const first=[...text][0],R=this.registry,separate=R.alphabets.digit(first)||R.alphabets.letter(first)||Object.hasOwn(R.groups,first);
+        return this.replace(a.position,a.position,(separate?'*':'')+text,origin);
+      }
       if(text==='^')return this.externalFractionPower(p,a.position,origin);
       this.spatial={division:row.id,lane:'center'};
       return this.editDivision(text,origin,a.position,a.position);
     }
     const first=[...text][0],R=this.registry;
+    if(this.fractionShells&&a.edge==='before'&&a.left<row.leftStart){
+      const unary=R.blocks.unod.prefix.includes(first);
+      const factor=R.alphabets.digit(first)||R.alphabets.letter(first);
+      this.fractionCursor=null;
+      return this.replace(a.position,a.position,text+(factor&&!unary?'*':''),origin);
+    }
     if(a.edge==='before'&&(R.alphabets.digit(first)||R.alphabets.letter(first))){
       const members=this.divisionMembers(p,row.leftStart,row.fullLowerEnd);
       const frame=pairedFrame('(',')',members,c=>this.fresh(c,'AUTO',row.id),{kind:'fraction-factor',operator:row.id});
@@ -2764,7 +2827,8 @@ class Editor {
   divisionAddress(p = this.projection()) {
     const state = this.spatial, row = this.divisionProfile(p).read(state);
     if (!row) return null;
-    const center = {role:'outside-division',start:row.fullLowerEnd,end:row.fullLowerEnd,at:row.fullLowerEnd,present:true};
+    const outerEnd=p.map.find(m=>m.autoGroup?.kind==='fraction-shell'&&m.autoGroup.operator===row.id&&m.autoGroup.side==='right')?.end??row.fullLowerEnd;
+    const center = {role:'outside-division',start:outerEnd,end:outerEnd,at:outerEnd,present:true};
     const slot = state.lane === 'center' ? center : row[state.lane];
     const partial = state.lane === 'upper' ? slot.outerStart > row.leftStart : state.lane === 'lower' && slot.outerEnd < row.fullLowerEnd;
     return {...slot,lane:state.lane,owner:row.owner,anchor:row.id,division:row.id,component:'division',
@@ -2773,7 +2837,8 @@ class Editor {
   }
   setDivision(row, lane, parent = null, unfold = null, closeAfter = null) {
     this.spatial = {division:row.id,lane,parent,unfold,closeAfter};
-    this.caret = this.selectionEnd = lane === 'center' ? row.fullLowerEnd : row[lane].at;
+    const outerEnd=this.projection().map.find(m=>m.autoGroup?.kind==='fraction-shell'&&m.autoGroup.operator===row.id&&m.autoGroup.side==='right')?.end??row.fullLowerEnd;
+    this.caret = this.selectionEnd = lane === 'center' ? outerEnd : row[lane].at;
     this.focusHint = null;
     this.lastAddress = this.addressAt(this.caret);
     this.log({type:'SPATIAL',lane,anchor:row.id,position:this.caret});
@@ -2801,7 +2866,7 @@ class Editor {
       }
       const outward = direction === (state.lane === 'upper' ? 'up' : 'down');
       if (!outward) {
-        if (slot.bounded && slot.open === state.unfold) return this.unfoldDivision(p,row,slot);
+        if (slot.bounded && slot.open === state.unfold && !p.map.find(m=>m.id===slot.open)?.autoGroup?.mandatory) return this.unfoldDivision(p,row,slot);
         return this.setDivision(row,'center',state.parent);
       }
       const nested = profile.near(direction,slot.at,slot) || (direction === 'up' ? profile.near(direction,slot.start,slot) : null);
@@ -3039,9 +3104,12 @@ class Editor {
     const radical=n=>n?.kind==='unod'&&n.meta.position==='prefix'&&n.parts[0]?.char==='√';
     // Source-ordered arithmetic spine. Only partial transparent branches
     // are opened; complete operands and other block families remain atomic.
+    const ghost=n=>this.fractionShells&&n?.kind==='expression'&&n.meta.grouped&&n.parts[0]?.autoGroup?.mandatory;
+    const signedFraction=n=>signedPrefix(n)&&ghost(n.parts[1])&&n.parts[1].parts[0]?.autoGroup?.kind==='fraction-shell';
     const spine=function*(n){
       for(const part of n.parts){
-        if((arithmetic(part)||radical(part))&&!contained(p.ranges.get(part.id)))yield* spine(part);
+        if(isToken(part)&&part.autoGroup?.mandatory)continue;
+        if((arithmetic(part)||radical(part)||ghost(part)||signedFraction(part))&&!contained(p.ranges.get(part.id)))yield* spine(part);
         else yield part;
       }
     };
@@ -3064,7 +3132,7 @@ class Editor {
         add(r.start,r.end,n.id,new Set(r.ids));return;
       }
       const logical=n.kind==='collection';
-      if(logical||arithmetic(n)||radical(n)){
+      if(logical||arithmetic(n)||radical(n)||ghost(n)||signedFraction(n)){
         let run=[];
         const flush=()=>{
           if(run.length){const a=p.ranges.get(run[0].id),b=p.ranges.get(run.at(-1).id);add(a.start,b.end,n.id,new Set(r.ids),logical?'logic':'math');}
@@ -3104,8 +3172,18 @@ class Editor {
     if(!['group','module'].includes(kind))return this.view();
     const p=this.projection(),plan=this.selectionOperands(start,end,p);
     if(!plan||kind==='module'&&plan.level==='logic')return this.view();
-    const from=this.tokenIndex(plan.start,p.entries),to=this.tokenIndex(plan.end,p.entries);
-    const body=p.entries.slice(from,to);
+    const from=this.tokenIndex(plan.start,p.entries),to=this.tokenIndex(plan.end,p.entries),source=p.entries;
+    const crossing=new Set();
+    if(this.fractionShells){
+      const inside=new Set(source.slice(from,to).map(t=>t.id)),pairs=new Map();
+      for(const t of source)if(t.autoGroup?.mandatory){
+        const key=t.autoGroup.id,rec=pairs.get(key)||{operator:t.autoGroup.operator,count:0};
+        if(inside.has(t.id))rec.count++;pairs.set(key,rec);
+      }
+      for(const q of pairs.values())if(q.count===1)crossing.add(q.operator);
+    }
+    const retain=t=>!t.autoGroup?.mandatory||!crossing.has(t.autoGroup.operator);
+    const body=source.slice(from,to).filter(retain);
     const open=kind==='group'?'(':'|',close=kind==='group'?')':'|';
     const frame=pairedFrame(open,close,body,(char,side)=>{
       const t=this.fresh(char,'USER',plan.owner);
@@ -3113,15 +3191,18 @@ class Editor {
       return t;
     });
     const first=frame[0],last=frame.at(-1);
-    const expected=[...p.entries.slice(0,from),...frame,...p.entries.slice(to)].map(t=>t.id);
+    const combined=[...source.slice(0,from).filter(retain),...frame,...source.slice(to).filter(retain)];
+    const semantic=t=>!this.fractionShells||!t.autoGroup?.mandatory;
+    const expected=combined.filter(semantic).map(t=>t.id);
     const validate=builder=>{
-      const q=this.projection(builder);
-      if(q.entries.length!==expected.length||q.entries.some((t,i)=>t.id!==expected[i]))return false;
+      const q=this.projection(builder),actual=q.entries.filter(semantic);
+      if(actual.length!==expected.length||actual.some((t,i)=>t.id!==expected[i]))return false;
       const wrapped=[...walk(builder.top.root)].find(n=>n.parts.some(t=>t.id===first.id&&t.role==='open')&&n.parts.some(t=>t.id===last.id&&t.role==='close'));
       return !!wrapped&&builder.complete(wrapped)&&
         (kind==='group'?wrapped.kind===(plan.level==='logic'?'collection':'expression')&&wrapped.meta.grouped:wrapped.kind==='unod'&&wrapped.meta.position==='circumfix');
     };
     // Preserve original selection in Undo; insert a single paired transaction.
+    if(crossing.size)return this.replace(0,p.text.length,combined.map(t=>t.char).join(''),'USER',plan.owner,combined,{caretAnchor:last.id,leave:true,validate});
     return this.replace(plan.start,plan.end,frame.map(t=>t.char).join(''),'USER',plan.owner,frame,{caretAnchor:last.id,leave:true,validate});
   }
   // A main-line power acts on the completed fraction. Explicit numerator /
@@ -3346,6 +3427,19 @@ class Editor {
     if (joint?.builder) this.log({type:'RECONSTRUCT', outcome:'JOINT_PAIRS', bindings:joint.bindings});
     if (spatialEdit?.next) this.spatial = spatialEdit.next;
     if (spatialEdit?.leave || this.spatial && !this.spatialAddress()) this.spatial = null;
+    if(this.fractionShells&&!this.spatial&&text&&this.caret===this.selectionEnd){
+      const q=this.projection();let end=this.caret;
+      for(const m of q.map.filter(m=>m.start>=end)){
+        if(m.start!==end||!m.autoGroup?.mandatory||m.autoGroup.side!=='right')break;
+        end=m.end;
+      }
+      if(end!==this.caret){
+        this.caret=this.selectionEnd=end;
+        const after=this.fractionRoute(q).points.find(a=>a.edge==='after'&&a.position===end);
+        if(after)this.fractionCursor=after;
+        this.lastAddress=this.addressAt(end);
+      }
+    }
     return this.view();
   }
   // Present scope is projected from the nearest waiting block. It is not
@@ -3676,7 +3770,7 @@ class Editor {
       blocks:[...walk(this.tree)].map(n=>({id:n.id,kind:n.kind,state:this.builder.complete(n)?'chill':'draft'})),zones};
     const powerRedistributions = Array.from(walk(this.tree), redistributeQuantityPower).filter(Boolean);
     const spatial=this.spatialAddress(p);
-    return {...p,states,powerRedistributions,spatial,fractionRoute:this.fractionRoute(p),fractionAddress:this.fractionAddress(p),caretExit:this.pending?null:this.spatialExit(spatial,this.caret,this.selectionEnd,p),simplifiedArguments:this.simplifiedArguments,addressOverflow:!!this.addressOverflow,metrics:{...this.metrics},potentialAddresses:zones.filter(z=>z.direction).flatMap(z=>{const id=z.causes[0], t=p.map.find(m=>m.id===id); return this.boundaries.draftPartners(t.char,this.boundaries.partnershipContext(this,t.start,{root:id})).filter(o=>o.side===t.role).map(o=>({id,scope:o.scope,level:o.level,law:o.law,requires:o.requires}));}),confirmed:this.confirmed,tree:this.tree,complete:this.complete,drafts:this.builder.drafts,obligations:zones,
+    return {...p,states,powerRedistributions,spatial,fractionShells:this.fractionShells,fractionRoute:this.fractionRoute(p),fractionAddress:this.fractionAddress(p),caretExit:this.pending?null:this.spatialExit(spatial,this.caret,this.selectionEnd,p),simplifiedArguments:this.simplifiedArguments,addressOverflow:!!this.addressOverflow,metrics:{...this.metrics},potentialAddresses:zones.filter(z=>z.direction).flatMap(z=>{const id=z.causes[0], t=p.map.find(m=>m.id===id); return this.boundaries.draftPartners(t.char,this.boundaries.partnershipContext(this,t.start,{root:id})).filter(o=>o.side===t.role).map(o=>({id,scope:o.scope,level:o.level,law:o.law,requires:o.requires}));}),confirmed:this.confirmed,tree:this.tree,complete:this.complete,drafts:this.builder.drafts,obligations:zones,
       rollback:this.patches.findLast(p=>p.removed.length||p.disrupted.length)||null,pending:this.pending,rejection:this.lastRejection,
       caret:this.caret,selectionEnd:this.selectionEnd,address:this.lastAddress,revision:this.revision,
       replay:{revisions:this.builder.replayRevisions||[],cap:this.builder.replayBudgetExhausted||false}};
