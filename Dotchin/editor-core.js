@@ -2479,8 +2479,9 @@ class DivisionAddresses {
 
 
 class Editor {
-  constructor({registry = defaultRegistry,cache = true,simplifiedArguments = false,fractionShells=false} = {}) {
+  constructor({registry = defaultRegistry,cache = true,simplifiedArguments = false,fractionShells=false,isolatedIndices=false,interactiveChoices=true} = {}) {
     this.fractionShells=!!fractionShells;
+    this.isolatedIndices=!!isolatedIndices;this.interactiveChoices=!!interactiveChoices;
     this.cacheEnabled = cache; this.prefixes = []; this.metrics = {passes:0,events:0,reused:0};
     this.boundaries = new BoundaryAddresses(); this.boundaries.R = registry;
     this.registry = registry; this.caret = this.selectionEnd = this.revision = 0;
@@ -3217,6 +3218,18 @@ class Editor {
       const close=p.map.find(t=>t.owner===row.list&&t.role==='close');
       if(close){this.spatial=null;return this.focus(close.end);}
     }
+    if(this.isolatedIndices&&slot.role==='indices'){
+      const open=p.map.find(t=>t.id===slot.open),close=p.map.find(t=>t.id===slot.close);
+      if(start===end&&close&&text===close.char&&start===slot.end)
+        return this.setSpatialAddress(this.spatialProfile(p),{...this.spatial,lane:'center'},'up');
+      if(!slot.present&&open&&close&&start===end&&start===slot.start&&['[','{'].includes(text)){
+        const pair=pairedFrame(text,this.registry.groups[text],[],c=>this.fresh(c,c===text?origin:'AUTO',row.anchor));
+        return this.replace(open.start,close.end,pair.map(t=>t.char).join(''),origin,row.anchor,pair,{caretAnchor:pair[0].id,next:this.spatial});
+      }
+      if(![...text].every(c=>this.registry.alphabets.index(c)||c===',')){
+        this.lastRejection={char:text,reason:'В нижнем регистре допустимы только индексы и разделители'};return this.view();
+      }
+    }
     if (slot.role === 'content') {
       // An existing bare index is delimited on the first adjacent main-line
       // letter. This retains the user's index and the new central operand.
@@ -3492,6 +3505,7 @@ class Editor {
       return this.view();
     }
     if (type === 'CHOOSE') {
+      if(!this.interactiveChoices)return this.view();
       const p = this.pending?.id === event.id ? this.pending : null;
       const d = this.builder.drafts.find(x=>x.token.id===event.id);
       const option = (p||d)?.choices?.find(c=>c.law===event.law && (!event.owner || event.owner===c.owner));
@@ -3544,6 +3558,19 @@ class Editor {
         const entry=result.fractionRoute.points.find(q=>q.operator===op.id&&q.edge==='denominator-start');
         return entry&&!result.rejection?this.focusFraction({key:entry.key}):result;
       }
+    }
+    // An authored underscore explicitly declares an isolated index lane.
+    // The pair is structural even though the presentation hides it.
+    if(this.isolatedIndices&&type!=='DELETE'&&event.text==='_'&&start===end&&start===this.caret){
+      const p=this.projection(),profile=this.spatialProfile(p);
+      const row=profile.rows.filter(r=>r.kind==='variable'&&r.lanes.lower&&!r.lanes.lower.node&&r.lanes.center.at===start)
+        .sort((a,b)=>b.depth-a.depth)[0];
+      if(row&&this.spatialAddress(p)?.role!=='indices'){
+        const marker=this.fresh('_',origin,row.anchor),pair=pairedFrame('[',']',[],c=>this.fresh(c,'AUTO',row.anchor));
+        const next={key:row.key,lane:'lower',trail:[]};
+        return this.replace(start,end,'_[]',origin,row.anchor,[marker,...pair],{caretAnchor:pair[0].id,next});
+      }
+      this.lastRejection={char:'_',reason:'Нижний регистр доступен только у переменной без списка индексов'};return this.view();
     }
     const fraction=this.fractionAddress();
     if(fraction&&type!=='DELETE'&&event.text&&start===end){const result=this.insertAtFraction(fraction,event.text,origin);if(result)return result;}
@@ -3706,13 +3733,16 @@ class Editor {
     }
     const rejected = [...results.values()].find(x=>!x.admitted);
     if (rejected) {
-      if (rejected.choices?.length && !spatialEdit?.validate) {
+      if (this.interactiveChoices && rejected.choices?.length && !spatialEdit?.validate) {
         // Keep the command atomic until an address is selected.
         this.pending = {id:rejected.token.id,token:rejected.token,start,end,text,origin,cause,choices:rejected.choices,reason:rejected.reason,queue:[],
           incoming};
       } else this.lastRejection = {char:rejected.token.char,reason:rejected.reason,entry:rejected.entry};
       this.log({type:'EDIT',...rejected.entry});
       return this.view();
+    }
+    if(!this.interactiveChoices&&builder.drafts.some(d=>d.choices?.length)){
+      this.lastRejection={char:input.at(-1)||'',reason:'Неоднозначный адрес: уточните положение каретки'};return this.view();
     }
     const limit = builder.trace.find(e=>e.outcome==='REJECT_LIMIT' || e.outcome==='REJECT_CONSTRAINT' && /лимит/iu.test(e.reason||''));
     if (limit) {
@@ -3733,6 +3763,9 @@ class Editor {
     const joint = this.jointBoundaryReplay(builder, [start]);
     if (joint?.builder) builder = joint.builder;
     if (joint?.deferred) this.log({type:'RECONSTRUCT', outcome:'WAIT_ADDRESS', reason:joint.deferred});
+    if(!this.interactiveChoices&&builder.drafts.some(d=>d.choices?.length)){
+      this.lastRejection={char:input.at(-1)||'',reason:'Неоднозначная реконструкция: уточните положение каретки'};return this.view();
+    }
     if(spatialEdit?.validate&&!spatialEdit.validate(builder)){
       this.pending=null;this.lastRejection={char:input[0]||'',reason:'Выделение не образует допустимую оболочку'};return this.view();
     }
