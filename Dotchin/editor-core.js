@@ -398,7 +398,7 @@ registerFunction(fn, list, frame = null) {
     const name = children(fn).find(n => n.kind === 'function_name');
     const signature = this.R.functions[fn.meta.symbol];
     const count = children(list).length;
-    if (signature && count !== signature.arity || list.meta.spatial && argumentSlots(list).some(part => part.hole)) return false;
+    if (signature && (count < (signature.minArity ?? signature.arity) || count > signature.arity) || list.meta.spatial && argumentSlots(list).some(part => part.hole)) return false;
     const power = frame?.power;
     if (power?.parts.at(-1) === list) {
       if (!list.meta.closed || !children(list).every(child => this.complete(child))) return false;
@@ -407,6 +407,7 @@ registerFunction(fn, list, frame = null) {
       power.parts[0] = fn;
       power.meta.powerOfFunction = true;
     }
+    if(signature?.defaults) fn.meta.defaultArguments=Object.fromEntries(Object.entries(signature.defaults).filter(([i])=>Number(i)>=count));
     list.meta.registration = 'registered';
     fn.meta.registration = 'registered';
     if (name) name.meta.registration = 'registered';
@@ -716,8 +717,8 @@ startCall(f, variable, t, reading = null) {
     if (!symbol) return { reject: 'Имя функции не может быть пустым' };
     const fname = this.make('function_name', base.parts[0].id, base.parts, { symbol, registration: 'pending' });
     if (!reading) for (const tok of fname.parts) this.token(tok, fname, 'name');
-    const arity = signature?.arity ?? null;
-    const minArity = arity == null ? 1 : arity, maxArity = arity == null ? 5 : arity;
+    const arity = signature?.minArity != null ? null : signature?.arity ?? null;
+    const minArity = signature?.minArity ?? arity ?? 1, maxArity = signature?.arity ?? 5;
     const list = this.make('argument_list', t.id, [], { closed: false, arity, minArity, maxArity, function: symbol, registration: 'pending', ...(t.spatialCause?.role === 'arguments' ? {spatial:true} : {}) }); this.append(t, list, 'open');
     const exp = this.make('expression', `arg:${t.id}`, [hole(t.id)]); list.parts.push(exp);
     const fn = this.make('function', base.parts[0].id, [fname, list], { symbol, arity, minArity, maxArity, generic: !signature, registration: 'pending' });
@@ -1177,7 +1178,7 @@ const registry = {
     sin: { arity: 1 }, cos: { arity: 1 }, tan: { arity: 1 }, cot: { arity: 1 }, sec: { arity: 1 }, csc: { arity: 1 },
     arcsin: { arity: 1 }, arccos: { arity: 1 }, arctan: { arity: 1 }, arccot: { arity: 1 },
     sinh: { arity: 1 }, cosh: { arity: 1 }, tanh: { arity: 1 }, ln: { arity: 1 }, lg: { arity: 1 }, log: { arity: 2, lanes: { lower: 0, center: 1 } }, exp: { arity: 1 },
-    sqrt: { arity: 1 }, abs: { arity: 1 }, sign: { arity: 1 }, floor: { arity: 1 }, ceil: { arity: 1 },
+    root: { arity: 2, minArity: 1, lanes: { center: 0, upper: 1 }, defaults: { 1: 2 } }, sqrt: { arity: 1 }, abs: { arity: 1 }, sign: { arity: 1 }, floor: { arity: 1 }, ceil: { arity: 1 },
     pow: { arity: 2 }
   },
   // Bootstrap aliases. The reference dataset units.json can replace this profile later.
@@ -2272,6 +2273,7 @@ class SpatialAddresses {
     const centerIndex = signature?.lanes?.center ?? Math.max(0, slots.length - 1);
     const result = {upper:this.slot('exponent', nameEnd), center:arg('argument', centerIndex)};
     if (signature?.lanes?.lower != null) result.lower = arg('base', signature.lanes.lower);
+    if (signature?.lanes?.upper != null) result.upper = {...arg('degree',signature.lanes.upper),defaultValue:signature.defaults?.[signature.lanes.upper]};
     return result;
   }
   add(node, name, list, power) {
@@ -2283,7 +2285,13 @@ class SpatialAddresses {
     const symbol = name && nodeText(name), kind = symbol ? 'function' : node.kind;
     const lanes = symbol ? this.functionLanes(symbol, list, nameEnd, this.range(exponent)?.end ?? operator?.end ?? nameEnd)
       : {upper, center:{...this.slot('content', end), present:true}};
-    lanes.upper = upper;
+    // A root degree is an argument, not the exponent of the call.
+    if(signatureOf(this.R,symbol)?.lanes?.upper != null) {
+      const close=this.entry(list?.parts.findLast(t=>t.role==='close'));
+      if(close){
+        this.rows.push({key:`root-external:${head.id}`,anchor:head.id,owner:node.id,kind:'root-external',start:range.start,end, nameEnd:range.end,depth:head.level,power:power?.id,lanes:{upper:operator?upper:this.slot('exponent',range.end),center:{...this.slot('content',end),present:true}}});
+      }
+    }else lanes.upper = upper;
     if (kind === 'variable') {
       const index = children(node).find(child => child.kind === 'index_list');
       const boundary = this.entry(index?.parts[0]);
@@ -2298,6 +2306,12 @@ class SpatialAddresses {
     let rows = this.rows.filter(row => row.start < position && position <= row.end || row.start === position);
     if (within) rows = rows.filter(row => row.start >= within.start && row.end <= within.end);
     const fence = this.view.map.findLast(t => t.end === position);
+    if(!within){
+      const external=rows.filter(r=>r.kind==='root-external'&&(r.nameEnd===position||r.lanes.upper.operator&&r.lanes.upper.start<=position&&position<=r.lanes.upper.end)).sort((a,b)=>b.depth-a.depth)[0];
+      if(external)return {row:external,lane:external.nameEnd===position?'center':'upper'};
+      const root=rows.filter(r=>r.symbol==='root'&&r.list&&r.start<position&&position<r.end).sort((a,b)=>b.depth-a.depth)[0];
+      if(root){const d=root.lanes.upper;return {row:root,lane:d.present&&d.start<=position&&position<=d.end?'upper':'center'};}
+    }
     if (!within) {
       const fn = rows.find(row => row.kind === 'function' && row.list === fence?.owner && fence.role === 'close');
       if (fn) return {row:fn, lane:'center'};
@@ -3180,7 +3194,7 @@ class Editor {
         spatialCause:{anchor:row.anchor, lane:'center', role:'argument'}};
       return this.replace(slot.end,slot.end,';',origin,row.anchor,[separator],{caretAnchor:separator.id,next});
     }
-    if(slot.role==='argument' && row.symbol==='log' && text===')' && start===end && end===slot.end){
+    if(slot.role==='argument' && ['log','root'].includes(row.symbol) && text===')' && start===end && end===slot.end){
       const close=p.map.find(t=>t.owner===row.list&&t.role==='close');
       if(close){this.spatial=null;return this.focus(close.end);}
     }
@@ -3230,7 +3244,7 @@ class Editor {
       }
       if (!slot.operator) input.unshift(token('^'));
     } else if (slot.argIndex != null && !row.list) {
-      const separator = row.lanes.lower ? token(';') : null;
+      const separator = row.lanes.lower || slot.role==='degree' ? token(';') : null;
       const args = separator ? slot.argIndex === 0 ? [...authored, separator] : [separator, ...authored] : authored;
       input = frame('(',')',args,'arguments');
       if (separator) {
@@ -3519,6 +3533,8 @@ class Editor {
       const result=this.externalFractionPower(this.projection(),start,origin);if(result)return result;
     }
     if (!this.spatial && start === end && event.text) {
+      const root=this.spatialProfile().rows.find(r=>r.symbol==='root'&&!r.list&&r.nameEnd===start);
+      if(root&&type!=='DELETE'&&event.text!=='^'&&!/^[=<>≤≥≠]$/u.test(event.text))this.spatial={key:root.key,lane:'center'};
       const startsBase = /^\d$/u.test(event.text) && this.projection().text.slice(0,start).endsWith('log');
       const opensArgument = event.text === '(' || event.text === ';';
       if (startsBase || opensArgument) {
@@ -3541,6 +3557,13 @@ class Editor {
     }
     if (this.spatial && type === 'DELETE' && (start === this.caret || end === this.caret)) {
       const slot = this.spatialAddress();
+      // The optional root degree disappears back to its registered default.
+      if(slot?.role==='degree'&&this.caret===this.selectionEnd&&event.direction!=='forward'&&end===this.caret){
+        const p=this.projection(),active=this.spatialProfile(p).read(this.spatial);
+        const sep=p.map.find(m=>m.owner===active?.row.list&&m.role==='separator');
+        if(sep&&(slot.present&&start===slot.start&&end===slot.end||!slot.present&&start===sep.start&&end===sep.end))
+          return this.replace(sep.start,slot.end,'',origin,sep.id,null,{next:this.spatial});
+      }
       // A completed function's argument list must not be reinterpreted as
       // the exponent when its last exponent token is erased. In that case
       // remove the script atomically; the vacant exponent is not representable
