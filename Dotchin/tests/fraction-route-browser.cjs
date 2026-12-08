@@ -12,6 +12,15 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
  await open('1/2');for(const expected of ['((1)/(2))','((1)/())','1','']){await page.keyboard.press('Backspace');assert.equal((await state()).text,expected);}
  await open('1/2');await focus('before');for(const expected of ['((1)/(2))','(()/(2))','2','']){await page.keyboard.press('Delete');assert.equal((await state()).text,expected);}
  await open('1/2/3');assert.equal((await state()).edge,'after');for(let i=0;i<7;i++)await page.keyboard.press('Backspace');assert.equal((await state()).text,'');
+ // An inner fraction's external address is still inside the parent lane.
+ await open('1/2/3');
+ await page.evaluate(()=>{const f=Dotchin.fields[0],a=f.editor.view().fractionRoute.points.filter(q=>q.edge==='after').sort((a,b)=>(a.right-a.left)-(b.right-b.left))[0];f.act({type:'FRACTION_FOCUS',key:a.key});});
+ await page.keyboard.insertText('+');assert.equal((await state()).text,'((((1)/(2))+)/(3))');assert.equal((await state()).position,12);
+ await page.keyboard.insertText('7');assert.equal((await state()).text,'((((1)/(2))+7)/(3))');
+ await open('1/2/3');
+ await page.evaluate(()=>{const f=Dotchin.fields[0],a=f.editor.view().fractionRoute.points.filter(q=>q.edge==='after').sort((a,b)=>(a.right-a.left)-(b.right-b.left))[0];f.act({type:'FRACTION_FOCUS',key:a.key});});
+ for(const c of '+-7')await page.keyboard.insertText(c);
+ assert.equal((await state()).text,'((((1)/(2))+(-7))/(3))');
  await open('1/2');await focus('numerator-end');await page.keyboard.insertText('3');assert.equal((await state()).text,'((13)/(2))');
  await open('2/3');await focus('before');await page.keyboard.insertText('1');assert.equal((await state()).text,'(1+((2)/(3)))');await page.keyboard.insertText('/');assert.equal((await state()).text,'((((1)/(2)))/(3))');assert.equal((await state()).edge,'denominator-start');
  await open('(2/3)');await page.keyboard.press('Home');await page.keyboard.insertText('1');await page.keyboard.insertText('/');assert.equal((await state()).text,'((1)/((((2)/(3)))))');
