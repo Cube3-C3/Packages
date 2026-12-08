@@ -18,14 +18,14 @@ for(const [t,n,f] of [['1/2',0,1],['1/2^3',2,1],['1/2/3',0,2],['1/2/3^2',2,2],['
 for(const [t,out] of [['2(1/2)','2*(((1)/(2)))'],['x(1/2)','x*(((1)/(2)))'],['(1/2)3','(((1)/(2)))*3'],['(1/2)(3/4)','(((1)/(2)))*(((3)/(4)))'],['1/2x','((1)/(2))*x'],['1/2*3','((1)/(2))*3']]){
  const e=run(t);assert.equal(e.view().text,out,t);assert.ok(e.view().complete);checks++;
 }
-for(const [t,expected] of [['2/3','((1)/(((2)/(3))))'],['1/2/3','((1)/(((((1)/(2)))/(3))))'],['-2/3','-((1)/(((2)/(3))))'],['2/3^2','((1)/(((2)/(3))^2))']]){
+for(const [t,expected] of [['2/3','((((1)/(2)))/(3))'],['1/2/3','((((((1)/(1)))/(2)))/(3))'],['-2/3','-((((1)/(2)))/(3))'],['2/3^2','((1)/(((2)/(3))^2))']]){
  const e=run(t),before=e.view(),oldIds=before.map.filter(m=>m.autoGroup?.mandatory).map(m=>m.id);focus(e,'before');
  const prefix=e.dispatch({type:'INSERT',text:'1'}),star=prefix.entries.find(t=>t.fractionJoin);assert.ok(star);assert.equal(prefix.map.find(m=>m.id===star.id).start,prefix.caret);
  const v=e.dispatch({type:'INSERT',text:'/'});assert.equal(v.text,expected,t);assert.ok(v.complete);assert.equal(v.fractionAddress.edge,'denominator-start');assert.ok(!v.fractionRoute.hidden.includes(v.caret));assert.ok(oldIds.every(id=>v.map.some(m=>m.id===id)));
  const divisionCount=v.map.filter(m=>m.char==='/').length;assert.equal(v.map.filter(m=>m.autoGroup?.mandatory).length,divisionCount*6);
  assert.ok(!v.entries.some(t=>t.id===star.id));assert.equal(e.dispatch({type:'UNDO'}).text,prefix.text);assert.equal(e.dispatch({type:'REDO'}).text,expected);checks++;
 }
-const multi=run('2/3');focus(multi,'before');for(const c of '12/')multi.dispatch({type:'INSERT',text:c});assert.equal(multi.view().text,'((12)/(((2)/(3))))');checks++;
-const paste=run('2/3');focus(paste,'before');const pasted=paste.dispatch({type:'REPLACE',text:'1/',origin:'PASTE'});assert.equal(pasted.text,'((1)/(((2)/(3))))');assert.equal(pasted.fractionAddress.edge,'denominator-start');checks++;
+const multi=run('2/3');focus(multi,'before');for(const c of '12/')multi.dispatch({type:'INSERT',text:c});assert.equal(multi.view().text,'((((12)/(2)))/(3))');checks++;
+const paste=run('2/3');focus(paste,'before');const pasted=paste.dispatch({type:'REPLACE',text:'1/',origin:'PASTE'});assert.equal(pasted.text,'((((1)/(2)))/(3))');assert.equal(pasted.fractionAddress.edge,'denominator-start');checks++;
 const author=run('1*');author.dispatch({type:'INSERT',text:'2'});author.dispatch({type:'FOCUS',position:1});const before=author.view();assert.ok(!before.entries.find(t=>t.char==='*').fractionJoin);checks++;
 console.log('PASS: '+checks+' fraction precedence, product and visibility scenarios');

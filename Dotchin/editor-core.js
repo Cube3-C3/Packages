@@ -2549,7 +2549,50 @@ class Editor {
     if(tokens.flatMap(sourceSymbols).length>this.registry.limits.symbols)return reject('Лимит числа символов');
     const trial=this.replay(tokens,new Set([...incoming,...added]),settle,strict);
     if([...trial.results.values()].some(t=>!t.admitted)||this.invariant(trial.builder))return reject('Не удалось собрать оболочку дроби');
-    return this.explicitFractionProducts(trial,incoming,settle,strict);
+    const reassociated=this.reassociateFractionPrefix(trial,incoming,settle,strict);
+    if([...reassociated.results.values()].some(t=>!t.admitted))return reassociated;
+    return this.explicitFractionProducts(reassociated,incoming,settle,strict);
+  }
+  // An incoming division before an ungrouped fraction continues its
+  // left-associative chain. Rotate only the owned pairs, never authored groups.
+  reassociateFractionPrefix(primary,incoming,settle,strict){
+    let current=primary;
+    const ids=current.builder.tokens.filter(t=>incoming.has(t.id)&&t.fractionPrepend&&divisionSign(t)).map(t=>t.id);
+    const unwrap=(n,kind,id=null)=>n?.kind==='expression'&&n.meta.grouped&&n.parts.length===3&&
+      n.parts[0]?.autoGroup?.mandatory&&n.parts[0].autoGroup.kind===kind&&
+      (!id||n.parts[0].autoGroup.operator===id)&&n.parts[2]?.pairedWith===n.parts[0].id?n.parts[1]:null;
+    const read=n=>{
+      const body=unwrap(n,'fraction-shell'),op=body?.parts?.[1];
+      if(body?.kind!=='binod'||body.parts.length!==3||!divisionSign(op)||n.parts[0].autoGroup.operator!==op.id)return null;
+      const up=body.parts[0],down=body.parts[2],left=unwrap(up,'numerator',op.id),right=unwrap(down,'denominator',op.id);
+      return left&&right?{n,op,up,down,left,right}:null;
+    };
+    const tokens=n=>[...characters(n)],wrap=(n,body)=>[n.parts[0],...body,n.parts.at(-1)];
+    const build=(f,left,right)=>wrap(f.n,[...wrap(f.up,left),f.op,...wrap(f.down,right)]);
+    for(const id of ids){
+      const b=current.builder,source=b.tokens;
+      const node=[...walk(b.top.root)].find(n=>n.parts[0]?.autoGroup?.kind==='fraction-shell'&&n.parts[0].autoGroup.operator===id);
+      const fresh=read(node),old=read(fresh?.right);
+      if(!fresh||!old)continue;
+      // Descend only through the numerator spine of a plain fraction.
+      // A user group, exponent, radical or other operand stops the descent.
+      const prepend=f=>{
+        const nested=read(f.left);
+        const left=nested?prepend(nested):build(fresh,tokens(fresh.left),tokens(f.left));
+        return build(f,left,tokens(f.right));
+      };
+      const replacement=prepend(old),members=tokens(node),first=source.findIndex(t=>t.id===members[0].id);
+      const reject=()=>{current.results.set(id,{token:fresh.op,admitted:false,reason:'Не удалось перестроить цепочку дробей'});return current;};
+      if(first<0||source.slice(first,first+members.length).some((t,i)=>t.id!==members[i].id))return reject();
+      const semantic=ts=>ts.filter(t=>!t.autoGroup?.mandatory).map(t=>t.id).join('|');
+      if(semantic(members)!==semantic(replacement)||replacement.length!==members.length||
+        new Set(replacement.map(t=>t.id)).size!==members.length||
+        members.some(t=>!replacement.some(r=>r.id===t.id)))return reject();
+      const trial=this.replay([...source.slice(0,first),...replacement,...source.slice(first+members.length)],incoming,settle,strict);
+      if([...trial.results.values()].some(t=>!t.admitted)||this.invariant(trial.builder))return reject();
+      current=trial;
+    }
+    return current;
   }
   // An implicit product touching a complete fraction is written explicitly.
   // Keep the automatically inserted sign distinguishable from authored '*'.
@@ -2844,6 +2887,7 @@ class Editor {
       this.fractionCursor=null;
       const authored=[...text].map(c=>this.fresh(c,origin,row.id));
       const last=authored.at(-1),join=factor&&!unary&&!['+','-','−','*','×','·','/','÷','^'].includes(last.char);
+      if(['/','÷'].includes(last.char))last.fractionPrepend=true;
       if(!join){
         const result=this.replace(a.position,a.position,text,origin,row.id,authored,{caretAnchor:last.id,leave:true});
         const entry=result.fractionRoute.points.find(q=>q.operator===last.id&&q.edge==='denominator-start');
@@ -3333,6 +3377,7 @@ class Editor {
       if(token?.fractionJoin&&token.char==='*'){
         this.fractionCursor=null;this.spatial=null;
         const op=this.fresh(event.text,origin,token.cause);
+        if(['/','÷'].includes(op.char))op.fractionPrepend=true;
         const result=this.replace(m.start,m.end,event.text,origin,null,[op],{caretAnchor:op.id,leave:true});
         const entry=result.fractionRoute.points.find(q=>q.operator===op.id&&q.edge==='denominator-start');
         return entry&&!result.rejection?this.focusFraction({key:entry.key}):result;
