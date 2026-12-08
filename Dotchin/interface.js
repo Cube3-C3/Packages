@@ -219,7 +219,8 @@ if(ms.some(m=>m.draft))dom.classList.add('is-draft');
     const n=math('mspace');n.setAttribute('data-fence',text);n.setAttribute('data-fence-role',role);
     n.classList.add('fence-glyph');n.setAttribute('width','0.32em');n.setAttribute('height','0px');n.setAttribute('depth','0px');return n;
   };
-  const radical=(body,degree=null)=>{
+  const defaultDegree=()=>{const n=math('mn');n.textContent='2';n.setAttribute('opacity','0.4');n.setAttribute('data-default-degree','');return n;};
+  const radical=(body,degree=defaultDegree())=>{
     const probe=math('mspace');probe.setAttribute('width','0px');probe.setAttribute('height','0px');probe.setAttribute('depth','0px');probe.setAttribute('data-axis-probe','');
     const pad=math('mpadded',math('mrow',body,probe)),root=math(degree?'mroot':'msqrt',pad,...(degree?[degree]:[]));
     root.classList.add('enclosure-root');
@@ -360,7 +361,7 @@ if(ms.some(m=>m.draft))dom.classList.add('is-draft');
         if(n.parts.length>3&&n.parts.length%2===1&&n.parts.some(divisionToken)&&n.parts.every((p,i)=>i%2===0?isNode(p)||p?.hole:isToken(p)&&p.role==='operator'&&['*','×','·','/','÷'].includes(p.char)))return productChain(n);
         if(children.length===2&&(['/','÷'].includes(op)||op==='^')){
           let left=child(children[0],n.id,extent(children[0])?.[0]);const right=child(children[1],n.id,maps.get(operator[0]?.id)?.end);
-          if(op==='^'&&(fractionNode(children[0])||children[0]?.kind==='function'&&children[0].meta.symbol==='root'||(n.meta.derived||children[0]?.meta.derived)&&['binod','unod','quantity'].includes(children[0]?.kind))){const l=fence('(','open'),r=fence(')','close');left=math('mrow',l,left,r);}
+          if(op==='^'&&(fractionNode(children[0])||children[0]?.kind==='function'&&['root','sqrt'].includes(children[0].meta.symbol)||(n.meta.derived||children[0]?.meta.derived)&&['binod','unod','quantity'].includes(children[0]?.kind))){const l=fence('(','open'),r=fence(')','close');left=math('mrow',l,left,r);}
           const slots=op==='^'?[[children[1],right]]:[[children[0],left],[children[1],right]];
           for(const [group,slot] of slots){
             if(!v.fractionShells||op==='^'||group?.parts?.[0]?.autoGroup?.mandatory)hideRoundGroup(group,slot);
@@ -414,7 +415,8 @@ if(ms.some(m=>m.draft))dom.classList.add('is-draft');
       }
       case 'unod':{
         if(n.meta.position==='prefix'&&tokens('operator')[0]?.char==='√'){
-          const body=child(children[0],n.id,maps.get(tokens('operator')[0].id)?.end),{root:out,wrapper}=radical(body);syntax(out,tokens('operator'),'prefix',{body});return wrapper;
+          const body=child(children[0],n.id,maps.get(tokens('operator')[0].id)?.end),degree=defaultDegree(),{root:out,wrapper}=radical(body,degree);
+          syntax(out,tokens('operator'),'prefix',{body});zones.push({slot:body,outer:out,main:body,owner:n.id,node:children[0]?.id,role:'argument'},{slot:degree,outer:out,main:body,owner:n.id,role:'degree'});return wrapper;
         }
         return row(parts,n.id);
       }
@@ -422,19 +424,14 @@ if(ms.some(m=>m.draft))dom.classList.add('is-draft');
         const name=children.find(p=>p.kind==='function_name'),list=children.find(p=>p.kind==='argument_list');
         const label=name?.parts.filter(isToken).map(t=>t.char).join(''),args=list?.parts.filter(p=>isNode(p)||p?.hole)||[];
         const open=list?.parts.filter(p=>isToken(p)&&p.role==='open')||[],close=list?.parts.filter(p=>isToken(p)&&p.role==='close')||[],sep=list?.parts.filter(p=>isToken(p)&&p.role==='separator')||[];
-        if((label==='sqrt'&&args.length===1)||(label==='root'&&args.length>=1&&args.length<=2)){
+        if(['root','sqrt'].includes(label)&&args.length>=1&&args.length<=2){
           const body=child(args[0],list.id,maps.get(open[0]?.id)?.end);
-          let degree=label==='root'&&args[1]?child(args[1],list.id,maps.get(sep[0]?.id)?.end):null;
-          if(label==='root'&&!degree&&v.spatial?.role==='degree'&&v.spatial.owner===n.id){
-            degree=math('mn');degree.textContent='2';degree.setAttribute('opacity','0.4');degree.setAttribute('data-default-degree','');
-          }
+          const degree=args[1]&&!args[1].hole?child(args[1],list.id,maps.get(sep[0]?.id)?.end):defaultDegree();
           const {root:out,wrapper}=radical(body,degree);
           syntax(out,[...name.parts,...open],'prefix',{body});syntax(out,close,'close',{body,outer:out});
-          if(degree&&sep.length)syntax(degree,sep,'join',{before:body,after:degree});
-          if(label==='root'){
-            zones.push({slot:body,outer:out,main:body,owner:n.id,node:args[0]?.id,role:'argument'});
-            if(degree)zones.push({slot:degree,outer:out,main:body,owner:n.id,node:args[1]?.id,role:'degree'});
-          }
+          if(sep.length)syntax(degree,sep,'degree-separator',{before:body,after:degree});
+          zones.push({slot:body,outer:out,main:body,owner:n.id,node:args[0]?.id,role:'argument'},
+            {slot:degree,outer:out,main:body,owner:n.id,node:args[1]?.id,role:'degree'});
           return wrapper;
         }
         if(label==='log'&&list&&args.length)
@@ -678,6 +675,7 @@ const MERGE_X=28,MERGE_OVERLAP=.3,STICKY=40;
 const depthOf=(field,node)=>{let d=0;for(let n=node?.parentElement;n&&n!==field.formula;n=n.parentElement)if(DEPTH_TAGS.has(n.localName))d++;return d;};
 const pinOf=place=>({position:place.position,keys:new Set(place.members.map(m=>m.key+'|'+m.edge))});
 function unitGeometry(u){
+  if(u.kind==='degree-separator')return null;
   if(u.zoneSlot){
     const inner=rect(u.zoneSlot),outer=rect(u.zoneOuter||u.zoneSlot),open=u.zoneEdge==='open';
     const inside={...point(open?inner.left:inner.right,inner),el:u.zoneSlot};
@@ -1134,7 +1132,7 @@ function createField(x,y,permanent=false){
         if(edge){editor.dispatch({type:'FRACTION_FOCUS',key:edge.key});v=editor.view();}
       }
       field.anchor=backward?v.selectionEnd:v.caret;field.head=backward?v.caret:v.selectionEnd;field.pin=null;
-      field.animateCaret=event.type==='SPATIAL'||event.type==='FRACTION_DELETE'||event.type==='ROOT_DEGREE_EXIT';
+      field.animateCaret=event.type==='SPATIAL'||event.type==='FRACTION_DELETE'||event.type==='ROOT_DEGREE_EXIT'||event.type==='ROOT_HORIZONTAL';
       if(inserting){const fresh=v.map.filter(m=>!known.has(m.id)).at(-1);if(fresh&&fresh.end===field.head)field.pin={position:fresh.end,hug:{start:fresh.start,end:fresh.end}};}root.classList.remove('fatal');root.removeAttribute('data-error');field.render(event.type);
     }catch(err){console.error(err);root.classList.add('fatal');root.dataset.error='Ошибка обработки правки. Отмените последнее действие.';field.paint();}
   };
@@ -1184,7 +1182,7 @@ function createField(x,y,permanent=false){
     const [start,end]=range(),key=e.key,delta=key==='ArrowLeft'?-1:1;let target,place=null;
     if(key==='Home'||key==='End')target=key==='Home'?0:editor.view().text.length;
     else if((key==='ArrowLeft'||key==='ArrowRight')&&start===end&&!e.shiftKey&&!e.metaKey&&!e.ctrlKey&&!e.altKey){
-      if(key==='ArrowRight'&&editor.rootDegreeExit()){e.preventDefault();field.act({type:'ROOT_DEGREE_EXIT'});return true;}
+      if(editor.rootHorizontal(delta<0?'left':'right')){e.preventDefault();field.act({type:'ROOT_HORIZONTAL',direction:delta<0?'left':'right'});return true;}
       // Обход мест, а не только позиций: каждое видимое положение каретки посещается один раз в каждую сторону.
       const seq=measure(field).places,at=seq.indexOf(resolvePlace(field)),next=seq[at+delta];place=next||null;target=next?next.position:field.head;
     }
