@@ -4623,6 +4623,7 @@ const deletion=(()=>{
 
 // A closed authored (a + b/c) is an additive group, not a new
 // arithmetic operation. The sole plus may be folded in its projection.
+function presentDotchin(field,v){
 function authoredMixedJoin(group,complete){
   if(group?.kind!=='expression'||!group.meta.grouped||!group.meta.closed||!complete(group))return null;
   const [open,sum,close]=group.parts;
@@ -4636,7 +4637,6 @@ function authoredMixedJoin(group,complete){
     ? right.parts.filter(isNode)[0]:right;
   return fraction?.kind==='binod'&&['/','÷'].includes(fraction.meta.operator)&&complete(fraction)?join:null;
 }
-function presentDotchin(field,v){
   const states=new Map(v.states.symbols.map(s=>[s.id,s.state]));
   const memberships=new Map();
   function groups(n,path){if(!isNode(n))return;const scope=n.meta.grouped?[...path,n.id]:path;for(const p of n.parts){if(isNode(p))groups(p,n.kind==="binod"&&["/","÷","^"].includes(n.meta.operator)?[...scope,p.id]:scope);else if(p.char)memberships.set(p.id,scope.join("/"));}}
@@ -4645,10 +4645,12 @@ function presentDotchin(field,v){
   const root=v.tree;
   const completed=new Set(v.states.blocks.filter(b=>b.state==='chill').map(b=>b.id));
   const foldedJoins=new Set(),foldedGroups=new Set();
-  for(const n of dotchinCore.walk(root)){
+  const collectMixed=n=>{
     const join=authoredMixedJoin(n,b=>completed.has(b.id));
     if(join){foldedJoins.add(join.id);foldedGroups.add(n.id);}
-  }
+    for(const child of n.parts.filter(isNode))collectMixed(child);
+  };
+  collectMixed(root);
   const represented=new Set([...characters(root)].map(t=>t.id)),extras=new Map();
   const ranges=new Map(),depths=new Map();
   const visit=(n,depth=0)=>{const ms=[...characters(n)].map(t=>maps.get(t.id)).filter(Boolean);ranges.set(n.id,ms.length?[ms[0].start,ms.at(-1).end]:null);depths.set(n.id,depth);for(const p of n.parts)if(isNode(p))visit(p,depth+1);};visit(root);
@@ -4738,7 +4740,7 @@ if(ms.some(m=>m.draft))dom.classList.add('is-draft');
   const divisionToken=t=>isToken(t)&&t.role==='operator'&&['/','÷'].includes(t.char);
   const fractionNode=n=>n?.kind==='binod'&&divisionToken(n.parts.at(-2));
   function hideRoundGroup(group,slot,outer=slot){
-    if(!group?.meta?.grouped||!group.meta.closed||foldedGroups.has(group.id))return;
+    if(!group?.meta?.grouped||!group.meta.closed)return;
     const open=group.parts.find(t=>t.role==='open'),close=group.parts.findLast(t=>t.role==='close');
     if(open?.char!=='('||close?.char!==')')return;
     for(const t of [open,close]){
@@ -4908,7 +4910,7 @@ if(ms.some(m=>m.draft))dom.classList.add('is-draft');
     if(!isNode(n))return;
     const operands=n.parts.filter(isNode);
     const powerBase=parent?.kind==='binod'&&parent.meta.operator==='^'&&parent.parts[0]===n;
-    const mixed=n.parts[0]?.autoGroup?.kind==='mixed-number'&&operands.length===1&&operands[0].parts.some(t=>t.mixedJoin);
+    const mixed=foldedGroups.has(n.id)||n.parts[0]?.autoGroup?.kind==='mixed-number'&&operands.length===1&&operands[0].parts.some(t=>t.mixedJoin);
     if(n.kind==='expression'&&n.meta.grouped&&operands.length===1&&!powerBase&&(mixed||fractionNode(operands[0])&&(!v.fractionShells||n.parts[0]?.autoGroup?.kind==='fraction-shell'))){
       const slot=[...result.querySelectorAll('[data-block]')].find(el=>el.getAttribute('data-block')===operands[0].id);
       if(slot)hideRoundGroup(n,slot,slot);

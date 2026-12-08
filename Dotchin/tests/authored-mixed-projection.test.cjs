@@ -2,7 +2,7 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const C=new Function('structuredClone',fs.readFileSync(path.join(__dirname,'../editor-core.js'),'utf8')+';return dotchinCore')(structuredClone);
 const ui=fs.readFileSync(path.join(__dirname,'../interface.js'),'utf8');
-const fold=new Function('isNode',ui.slice(ui.indexOf('function authoredMixedJoin('),ui.indexOf('function presentDotchin('))+';return authoredMixedJoin')(p=>!!p?.kind);
+const fold=new Function('isNode',ui.slice(ui.indexOf('function authoredMixedJoin('),ui.indexOf('  const states=new Map(',ui.indexOf('function authoredMixedJoin(')))+';return authoredMixedJoin')(p=>!!p?.kind);
 function run(t){const e=new C.Editor({fractionShells:true});for(const ch of t)e.dispatch({type:'INSERT',text:ch});return e;}
 function folded(v){const complete=new Set(v.states.blocks.filter(b=>b.state==='chill').map(b=>b.id));return [...C.walk(v.tree)].map(n=>fold(n,b=>complete.has(b.id))).filter(Boolean);}
 const fixtures=[["(a+b/c)",1],["a+b/c",0],["(1+2/3)",1],["(a+b/c+d)",0],["(a-b/c)",0],["(a+(b/c))",0],["(a+b/c)^2",1],["(a+b/c)(d)",1],["(a+b/c/d)",1],["(a+b/c+d/e)",0],["(a+b)/(c+d)",0],["(a+b/)",0],["(a+b/c",0],["(a+b/c)+(d+e/f)",2],["(a+b/c)+",1],["(a+b÷c)",1]];
