@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const ui=fs.readFileSync(path.join(__dirname,'../interface.js'),'utf8');
-const ink=new Function(ui.slice(ui.indexOf('function selectionInk('),ui.indexOf('function settleRoots('))+';return selectionInk')();
+const ink=new Function(ui.slice(ui.indexOf('function selectionInk('),ui.indexOf('function enclosureMetrics('))+';return selectionInk')();
 const dom=localName=>({localName});
 const a=dom('mi'),b=dom('mn'),fraction=dom('mfrac'),join=dom('msup'),root=dom('msqrt'),bar=dom('mo'),fence=dom('mo'),body=dom('mrow');
 const unit=(kind,dom,start,end,extra={})=>({kind,dom,start,end,...extra});
