@@ -14,7 +14,7 @@
    L0 = --fs — основная строка, числитель и знаменатель дробей (в том числе вложенных) НЕ уменьшаются.
    L1 = .72 — показатель, нижний индекс, основание логарифма, степень корня.
    L2 = .56 — второй уровень и дроби внутри L1 (дробь в показателе и в степени корня выглядит одинаково); ниже L2 не опускаемся.
-   Компактность — за счёт compact-стиля вложенных дробей и скобок по высоте содержимого (symmetric=false в glyph()). */
+   Компактность — за счёт compact-стиля вложенных дробей и обрамлений по структурной оси (settleEnclosures()). */
 .formula{--s1:.72;--s2:.56}
 .formula mfrac>*{math-depth:inherit}
 /* Воздух у черты: растянутые скобки и ножки «b», «d» не касаются черты. */
@@ -23,7 +23,7 @@
 .formula :is(msup,msub,msubsup,mroot)>:not(:first-child){font-size:calc(var(--fs)*var(--s1))}
 .formula :is(msup,msub,msubsup,mroot)>:not(:first-child) :is(msup,msub,mroot)>:not(:first-child),
 .formula :is(msup,msub,msubsup,mroot)>:not(:first-child) mfrac>*{font-size:calc(var(--fs)*var(--s2))}
-/* Степень корня: тот же уровень, что у показателя; высоту подъёма --lift выставляет settleRoots() по факту раскладки. */
+/* Степень корня: тот же уровень, что у показателя; высоту подъёма --lift выставляет settleEnclosures() по факту раскладки. */
 .formula mroot{padding-top:var(--lift,0px)}
 .formula mroot>:not(:first-child){math-depth:add(1);position:relative;top:calc(-1*var(--lift,0px))}
 .input-proxy{position:absolute;width:2px;height:24px;min-height:0;padding:0;margin:0;border:0;resize:none;outline:0;opacity:0;pointer-events:none;z-index:-1;font:16px var(--ui);white-space:pre;overflow:hidden;caret-color:transparent}
@@ -52,7 +52,15 @@
 .formula :where([data-membership]:not([data-membership=""]))[data-motion-id]{color:#c4d9cb}
 .formula [data-state="prepared"]{color:#a8c4da}
 .formula [data-state="waiting"],.formula .math-hole{color:#939997}
-.formula .fence-glyph{margin-inline:-.035em}
+.formula .fence-glyph{margin-inline:0}
+.formula .enclosure-ink{position:absolute;display:block;overflow:visible;pointer-events:none;z-index:2;transition:color .12s ease}
+.formula .enclosure-root{color:transparent!important}
+.formula .enclosure-root>*{color:var(--ink)}
+.formula.selection-active [data-fence]{color:#93a28e}
+.formula.selection-active [data-fence].selection-symbol{color:#c3e6a3}
+.formula.selection-active[data-selection-preview="group"] [data-fence].selection-symbol,
+.formula.selection-active[data-selection-preview="module"] [data-fence].selection-symbol{color:#b6d2a4}
+.formula.selection-active[data-selection-preview="delete"] [data-fence].selection-symbol{color:#eb9690}
 .zone-fence{font-size:0;opacity:0}
 .formula .in-flight{opacity:0}
 .formula mfrac.in-flight{opacity:1;color:transparent}
