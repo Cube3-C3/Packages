@@ -355,7 +355,7 @@ if(ms.some(m=>m.draft))dom.classList.add('is-draft');
           if(op==='^'&&(fractionNode(children[0])||(n.meta.derived||children[0]?.meta.derived)&&['binod','unod','quantity'].includes(children[0]?.kind))){const l=fence('(','open'),r=fence(')','close');left=math('mrow',l,left,r);}
           const slots=op==='^'?[[children[1],right]]:[[children[0],left],[children[1],right]];
           for(const [group,slot] of slots){
-            hideRoundGroup(group,slot);
+            if(!v.fractionShells||op==='^'||group?.parts?.[0]?.autoGroup?.mandatory)hideRoundGroup(group,slot);
           }
           const wrapped=children[0], call=wrapped.kind==='function'?wrapped:
             wrapped.meta.grouped && wrapped.parts.filter(isNode).length===1?wrapped.parts.find(isNode):null;

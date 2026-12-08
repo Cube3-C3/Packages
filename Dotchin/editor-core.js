@@ -2539,7 +2539,7 @@ class Editor {
         if(!promote(right,op,'denominator'))pair(op,'denominator',d,z);
       }
     }
-    if(!added.size)return primary;
+    if(!added.size)return this.explicitFractionProducts(primary,incoming,settle,strict);
     const positions=new Map(b.tokens.map((t,i)=>[t.id,i])),span=new Map();
     for(const [id,ts] of openings)for(const t of ts)span.set(t.autoGroup.id,{left:positions.get(id),right:0});
     for(const [id,ts] of closings)for(const t of ts)span.get(t.autoGroup.id).right=positions.get(id);
@@ -2549,6 +2549,36 @@ class Editor {
     if(tokens.flatMap(sourceSymbols).length>this.registry.limits.symbols)return reject('Лимит числа символов');
     const trial=this.replay(tokens,new Set([...incoming,...added]),settle,strict);
     if([...trial.results.values()].some(t=>!t.admitted)||this.invariant(trial.builder))return reject('Не удалось собрать оболочку дроби');
+    return this.explicitFractionProducts(trial,incoming,settle,strict);
+  }
+  // An implicit product touching a complete fraction is written explicitly.
+  // Keep the automatically inserted sign distinguishable from authored '*'.
+  explicitFractionProducts(primary,incoming,settle,strict){
+    const b=primary.builder,joins=new Map(),added=new Set();
+    const fraction=n=>{
+      if(!isNode(n))return false;
+      if(n.kind==='expression'&&n.meta.grouped){
+        if(n.parts[0]?.autoGroup?.kind==='fraction-shell')return true;
+        const body=n.parts.filter(isNode);return body.length===1&&fraction(body[0]);
+      }
+      return false;
+    };
+    for(const n of walk(b.top.root)){
+      if(n.kind!=='binod'||!n.meta.implicit)continue;
+      for(let i=1;i<n.parts.length;i++){
+        const a=n.parts[i-1],z=n.parts[i];
+        if(!isNode(a)||!isNode(z)||!b.complete(a)||!b.complete(z)||!fraction(a)&&!fraction(z))continue;
+        const l=[...characters(a)].at(-1),r=[...characters(z)][0];if(!l||!r||joins.has(r.id))continue;
+        const token={id:'fraction_join_'+l.id+'_'+r.id,char:'*',origin:'AUTO',cause:r.id,fractionJoin:true};
+        joins.set(r.id,token);added.add(token.id);
+      }
+    }
+    if(!added.size)return primary;
+    const tokens=b.tokens.flatMap(t=>joins.has(t.id)?[joins.get(t.id),t]:[t]);
+    const reject=reason=>{if(incoming.size){const token=joins.values().next().value;primary.results.set(token.id,{token,admitted:false,reason});}return primary;};
+    if(tokens.flatMap(sourceSymbols).length>this.registry.limits.symbols)return reject('Лимит числа символов');
+    const trial=this.replay(tokens,new Set([...incoming,...added]),settle,strict);
+    if([...trial.results.values()].some(t=>!t.admitted)||this.invariant(trial.builder))return reject('Не удалось проявить умножение на дробь');
     return trial;
   }
   unaryRefusionGroups(builder) {
@@ -2812,7 +2842,16 @@ class Editor {
       const unary=R.blocks.unod.prefix.includes(first);
       const factor=R.alphabets.digit(first)||R.alphabets.letter(first);
       this.fractionCursor=null;
-      return this.replace(a.position,a.position,text+(factor&&!unary?'*':''),origin);
+      const authored=[...text].map(c=>this.fresh(c,origin,row.id));
+      const last=authored.at(-1),join=factor&&!unary&&!['+','-','−','*','×','·','/','÷','^'].includes(last.char);
+      if(!join){
+        const result=this.replace(a.position,a.position,text,origin,row.id,authored,{caretAnchor:last.id,leave:true});
+        const entry=result.fractionRoute.points.find(q=>q.operator===last.id&&q.edge==='denominator-start');
+        return entry&&!result.rejection?this.focusFraction({key:entry.key}):result;
+      }
+      const op={...this.fresh('*','AUTO',row.id),fractionJoin:true};
+      const tokens=[...authored,op];
+      return this.replace(a.position,a.position,tokens.map(t=>t.char).join(''),origin,row.id,tokens,{caretAnchor:last.id,leave:true});
     }
     if(a.edge==='before'&&(R.alphabets.digit(first)||R.alphabets.letter(first))){
       const members=this.divisionMembers(p,row.leftStart,row.fullLowerEnd);
@@ -3287,6 +3326,18 @@ class Editor {
     }
     const start = event.start ?? event.position ?? (type==='DELETE'?Math.max(0,this.caret-1):this.caret);
     const end = event.end ?? event.position ?? (type==='DELETE'?this.caret:this.selectionEnd);
+    // A provisional explicit product to the right of a newly typed prefix
+    // can be replaced by an actual operator; normal authored stars cannot.
+    if(this.fractionShells&&type!=='DELETE'&&start===end&&/^[+\-−*×·/÷^]$/u.test(event.text||'')){
+      const p=this.projection(),m=p.map.find(t=>t.start===start),token=p.entries.find(t=>t.id===m?.id);
+      if(token?.fractionJoin&&token.char==='*'){
+        this.fractionCursor=null;this.spatial=null;
+        const op=this.fresh(event.text,origin,token.cause);
+        const result=this.replace(m.start,m.end,event.text,origin,null,[op],{caretAnchor:op.id,leave:true});
+        const entry=result.fractionRoute.points.find(q=>q.operator===op.id&&q.edge==='denominator-start');
+        return entry&&!result.rejection?this.focusFraction({key:entry.key}):result;
+      }
+    }
     const fraction=this.fractionAddress();
     if(fraction&&type!=='DELETE'&&event.text&&start===end){const result=this.insertAtFraction(fraction,event.text,origin);if(result)return result;}
     this.fractionCursor=null;
