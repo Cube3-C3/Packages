@@ -4832,6 +4832,13 @@ function enclosureFor(nodes,em,axisHint=null){
   const bottom=Math.max(axis+em*.45,...extent.map(r=>r.bottom));
   return enclosureMetrics(axis,top,bottom,em,!!a?.stacked);
 }
+// Radicals share the quantized structural register of paired fences.
+// Only their roof has an additional clearance; no glyph-dependent padding.
+function radicalMetrics(body,em,baseline){
+  const m=enclosureFor([body],em,baseline-em*.25),roofGap=em*.10;
+  const top=m.top-roofGap,bottom=m.bottom;
+  return {...m,top,bottom,height:bottom-top,roofGap,above:baseline-top,below:bottom-baseline};
+}
 function fenceSide(n,stack){
   const t=n.getAttribute('data-fence'),role=n.getAttribute('data-fence-role');
   if(role==='open'||role==='close')return role;
@@ -4895,13 +4902,17 @@ function settleEnclosures(field,before=null){
   }
   const emOf=n=>parseFloat(getComputedStyle(n).fontSize)||parseFloat(getComputedStyle(formula).fontSize)||34;
   // Postorder: nested structure is settled before its enclosing pair.
+  const radicals=new Map();
   const visit=n=>{
     for(const child of [...n.children])visit(child);
     if(n.classList.contains('enclosure-root')){
-      const pad=n.firstElementChild,row=pad.firstElementChild,body=row.firstElementChild,em=emOf(n),r=rect(body);
-      const baseline=rect(row.lastElementChild).bottom,m=enclosureFor([body],em,baseline-em*.25);
-      pad.setAttribute('height','+'+Math.max(0,r.top-m.top).toFixed(2)+'px');
-      pad.setAttribute('depth','+'+Math.max(0,m.bottom-r.bottom).toFixed(2)+'px');
+      const pad=n.firstElementChild,row=pad.firstElementChild,body=row.firstElementChild,em=emOf(n);
+      const probe=row.lastElementChild,baseline=rect(probe).bottom,m=radicalMetrics(body,em,baseline);
+      radicals.set(n,{above:m.above,below:m.below,probe});
+      // Absolute ascent/descent, as for the fences, not positive increments
+      // on top of a browser's glyph-dependent native MathML box.
+      pad.setAttribute('height',Math.max(0,m.above).toFixed(2)+'px');
+      pad.setAttribute('depth',Math.max(0,m.below).toFixed(2)+'px');
       if(n.localName==='mroot'){
         const b=rect(pad),i=rect(n.lastElementChild),allowed=b.bottom-(.5*b.height+.1*em);
         const lift=Math.max(0,i.bottom-allowed);if(lift>.5)n.style.setProperty('--lift',lift.toFixed(1)+'px');
@@ -4945,7 +4956,9 @@ function settleEnclosures(field,before=null){
     const r=rect(n);draw(n,'fence',r.left,r.top,r.width,r.height,fencePath(n.getAttribute('data-fence'),r.width,r.height));
   }
   for(const n of root.querySelectorAll('.enclosure-root')){
-    const b=rect(n.firstElementChild),em=emOf(n),w=em*.49,y=b.top-em*.075,h=b.bottom-y+em*.025;
+    const metric=radicals.get(n);if(!metric)continue;
+    const b=rect(n.firstElementChild),em=emOf(n),w=em*.49,baseline=rect(metric.probe).bottom;
+    const y=baseline-metric.above,h=metric.above+metric.below;
     const x=b.left-w,hook='M 1 '+(h*.67)+' L '+(w*.22)+' '+(h*.61)+' L '+(w*.42)+' '+(h-1)+' L '+(w-1)+' 1';
     draw(n,'root-hook',x,y,w,h,hook);
     const bar=b.width+1;draw(n,'root-bar',b.left-1,y,bar,2,'M 0 1 H '+bar);
