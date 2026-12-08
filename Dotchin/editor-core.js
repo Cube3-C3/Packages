@@ -261,7 +261,7 @@ offers() {
       const minArity = fn?.meta.minArity ?? list.meta.minArity ?? (fn?.meta.arity ?? list.meta.arity ?? 1);
       const maxArity = fn?.meta.maxArity ?? list.meta.maxArity ?? (fn?.meta.arity ?? list.meta.arity ?? 5);
       const count = argumentSlots(list).length;
-      if (this.argumentCapacity(list) && (!f.expecting || list.meta.spatial && f.target === f.root.parts[0] && f.target?.hole))
+      if (this.argumentCapacity(list) && (!f.expecting || list.meta.spatial && f.target === f.root.parts[0] && f.target?.hole || list.meta.function==='root'&&f.replayDomainBoundary))
         add('arguments.separator', list, 'separator', R.blocks.argument_list.separator.join(' '), c => R.blocks.argument_list.separator.includes(c), t => this.nextArgument(f, t), { ambiguity: 'аргумент', choice: 'Следующий аргумент' });
       else if (!f.expecting && count >= maxArity) this.denials.push({ match: c => R.blocks.argument_list.separator.includes(c), reason: 'Превышено максимальное число аргументов', owner: list.id });
       const exactArity = fn?.meta.arity != null;
@@ -3194,7 +3194,7 @@ class Editor {
         spatialCause:{anchor:row.anchor, lane:'center', role:'argument'}};
       return this.replace(slot.end,slot.end,';',origin,row.anchor,[separator],{caretAnchor:separator.id,next});
     }
-    if(slot.role==='argument' && ['log','root'].includes(row.symbol) && text===')' && start===end && end===slot.end){
+    if((slot.role==='argument' && ['log','root'].includes(row.symbol)||slot.role==='degree'&&row.symbol==='root') && text===')' && start===end && end===slot.end){
       const close=p.map.find(t=>t.owner===row.list&&t.role==='close');
       if(close){this.spatial=null;return this.focus(close.end);}
     }
@@ -3532,9 +3532,11 @@ class Editor {
     if(type!=='DELETE'&&event.text==='^'&&start===end&&(!this.spatial||this.spatialAddress()?.role==='outside-division')){
       const result=this.externalFractionPower(this.projection(),start,origin);if(result)return result;
     }
-    if (!this.spatial && start === end && event.text) {
+    if(start===end&&event.text&&type!=='DELETE'&&event.text!=='^'&&!/^[=<>≤≥≠]$/u.test(event.text)){
       const root=this.spatialProfile().rows.find(r=>r.symbol==='root'&&!r.list&&r.nameEnd===start);
-      if(root&&type!=='DELETE'&&event.text!=='^'&&!/^[=<>≤≥≠]$/u.test(event.text))this.spatial={key:root.key,lane:'center'};
+      if(root&&(!this.spatial||this.spatial.key!==root.key))this.spatial={key:root.key,lane:'center'};
+    }
+    if (!this.spatial && start === end && event.text) {
       const startsBase = /^\d$/u.test(event.text) && this.projection().text.slice(0,start).endsWith('log');
       const opensArgument = event.text === '(' || event.text === ';';
       if (startsBase || opensArgument) {
