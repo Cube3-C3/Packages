@@ -1,24 +1,23 @@
 {
-  "schema_version": "1.0.0",
+  "schema_version": "1.1.0",
   "id": "physi_formula_catalog",
-  "description": "Каталог целых физических формул: двуязычные названия [en, ru], домен и упорядоченные компоненты. Не содержит AST, structure_ref или граф промежуточных сборок.",
+  "description": "Каталог целых физических формул: двуязычные названия, физический смысл и условия применимости [en, ru], домен и упорядоченные компоненты. representation различает scalar, projection, magnitude, vector. Не содержит AST или исполнительных правил.",
   "source": {
-    "expressions": "Fis_data/physi_formulas.raw.txt",
-    "formula_names": "Fis_data/physi_formulas.json",
     "component_references": [
       "Fis_data/physi_quant.json",
       "Fis_data/usages.json"
     ],
-    "domain_registry": "Fis_data/domains.json"
+    "domain_registry": "Fis_data/domains.json",
+    "verification": "OpenStax University Physics; reference_url per record"
   },
   "formula_count": 36,
-  "component_order": "Слева направо по первому и каждому последующему вхождению символа в expression; порядок массива components является значимым.",
+  "component_order": "Компоненты физических величин и зарегистрированных констант в порядке вхождений в expression; числовые коэффициенты и операторы не перечисляются. Суффикс _ после индекса или __ обозначает вектор; одиночный _ вводит индекс.",
   "formulas": [
     {
       "law_id": "P001",
       "name": [
         "Speed in uniform motion",
-        "Скорость при равномерном движении"
+        "Модуль скорости при равномерном движении"
       ],
       "domain": "kinematics",
       "expression": "v = s / t",
@@ -26,57 +25,95 @@
         {
           "order": 1,
           "symbol": "v",
-          "role": "velocity",
-          "ref_id": "Q005"
+          "role": "speed",
+          "ref_id": "Q005",
+          "representation": "magnitude"
         },
         {
           "order": 2,
           "symbol": "s",
           "role": "path_length",
-          "ref_id": "Q008"
+          "ref_id": "Q008",
+          "representation": "scalar"
         },
         {
           "order": 3,
           "symbol": "t",
-          "role": "time",
-          "ref_id": "Q007"
+          "role": "elapsed_time",
+          "ref_id": "Q007",
+          "representation": "scalar"
         }
-      ]
+      ],
+      "description": [
+        "Distance travelled per elapsed time at constant speed.",
+        "Путь, пройденный за единицу времени при постоянном модуле скорости."
+      ],
+      "conditions": [
+        "Constant speed; elapsed time t > 0. For arbitrary motion this ratio is average speed.",
+        "Модуль скорости постоянен; t > 0 — длительность. При произвольном движении это средняя путевая скорость."
+      ],
+      "reference_url": "https://openstax.org/books/university-physics-volume-1/pages/3-key-equations"
     },
     {
       "law_id": "P002",
       "name": [
-        "Acceleration",
-        "Ускорение"
+        "Average acceleration",
+        "Среднее ускорение"
       ],
       "domain": "kinematics",
-      "expression": "a = delta(v) / t",
+      "expression": "a__ = (v_2_ - v_1_) / (t_2 - t_1)",
       "components": [
         {
           "order": 1,
-          "symbol": "a",
-          "role": "acceleration",
-          "ref_id": "Q006"
+          "symbol": "a__",
+          "role": "average_acceleration",
+          "ref_id": "Q006",
+          "representation": "vector"
         },
         {
           "order": 2,
-          "symbol": "delta(v)",
-          "role": "velocity_change",
-          "ref_id": "Q005"
+          "symbol": "v_2_",
+          "role": "final_velocity",
+          "ref_id": "Q005",
+          "representation": "vector"
         },
         {
           "order": 3,
-          "symbol": "t",
-          "role": "time",
-          "ref_id": "Q007"
+          "symbol": "v_1_",
+          "role": "initial_velocity",
+          "ref_id": "Q005",
+          "representation": "vector"
+        },
+        {
+          "order": 4,
+          "symbol": "t_2",
+          "role": "final_time",
+          "ref_id": "Q007",
+          "representation": "scalar"
+        },
+        {
+          "order": 5,
+          "symbol": "t_1",
+          "role": "initial_time",
+          "ref_id": "Q007",
+          "representation": "scalar"
         }
-      ]
+      ],
+      "description": [
+        "Vector change in velocity divided by elapsed time.",
+        "Изменение вектора скорости за единицу времени."
+      ],
+      "conditions": [
+        "Same reference frame; t₂ > t₁. Equals instantaneous acceleration if acceleration is constant.",
+        "Одна система отсчёта; t₂ > t₁. При постоянном ускорении совпадает с мгновенным ускорением."
+      ],
+      "reference_url": "https://openstax.org/books/university-physics-volume-1/pages/4-key-equations"
     },
     {
       "law_id": "P003",
       "name": [
-        "Position in uniform motion",
-        "Координата при равномерном движении"
+        "Position in uniform rectilinear motion",
+        "Координата при равномерном прямолинейном движении"
       ],
       "domain": "kinematics",
       "expression": "x = x_0 + v * t",
@@ -85,71 +122,104 @@
           "order": 1,
           "symbol": "x",
           "role": "coordinate",
-          "ref_id": "Q008"
+          "ref_id": "Q008",
+          "representation": "scalar"
         },
         {
           "order": 2,
           "symbol": "x_0",
           "role": "initial_coordinate",
-          "ref_id": "Q008"
+          "ref_id": "Q008",
+          "representation": "scalar"
         },
         {
           "order": 3,
           "symbol": "v",
-          "role": "velocity",
-          "ref_id": "Q005"
+          "role": "velocity_projection",
+          "ref_id": "Q005",
+          "representation": "projection"
         },
         {
           "order": 4,
           "symbol": "t",
-          "role": "time",
-          "ref_id": "Q007"
+          "role": "elapsed_time",
+          "ref_id": "Q007",
+          "representation": "scalar"
         }
-      ]
+      ],
+      "description": [
+        "Position evolves linearly with time.",
+        "Координата линейно изменяется со временем."
+      ],
+      "conditions": [
+        "Constant signed velocity projection on the chosen axis; t measured from initial instant.",
+        "Постоянная знаковая проекция скорости на выбранную ось; t отсчитывается от начального момента."
+      ],
+      "reference_url": "https://openstax.org/books/university-physics-volume-1/pages/3-key-equations"
     },
     {
       "law_id": "P004",
       "name": [
         "Displacement in uniformly accelerated motion",
-        "Путь при равноускоренном движении"
+        "Перемещение при равноускоренном движении"
       ],
       "domain": "kinematics",
-      "expression": "s = v_0 * t + (a * t^2) / 2",
+      "expression": "x - x_0 = v_0 * t + (a * t^2) / 2",
       "components": [
         {
           "order": 1,
-          "symbol": "s",
-          "role": "path_length",
-          "ref_id": "Q008"
+          "symbol": "x",
+          "role": "coordinate",
+          "ref_id": "Q008",
+          "representation": "scalar"
         },
         {
           "order": 2,
-          "symbol": "v_0",
-          "role": "initial_velocity",
-          "ref_id": "Q005",
-          "instance": "linear_term"
+          "symbol": "x_0",
+          "role": "initial_coordinate",
+          "ref_id": "Q008",
+          "representation": "scalar"
         },
         {
           "order": 3,
-          "symbol": "t",
-          "role": "time",
-          "ref_id": "Q007",
-          "instance": "linear_term"
+          "symbol": "v_0",
+          "role": "initial_velocity_projection",
+          "ref_id": "Q005",
+          "representation": "projection"
         },
         {
           "order": 4,
-          "symbol": "a",
-          "role": "acceleration",
-          "ref_id": "Q006"
+          "symbol": "t",
+          "role": "elapsed_time",
+          "ref_id": "Q007",
+          "representation": "scalar",
+          "instance": "linear_term"
         },
         {
           "order": 5,
+          "symbol": "a",
+          "role": "acceleration_projection",
+          "ref_id": "Q006",
+          "representation": "projection"
+        },
+        {
+          "order": 6,
           "symbol": "t",
-          "role": "time",
+          "role": "elapsed_time",
           "ref_id": "Q007",
+          "representation": "scalar",
           "instance": "quadratic_term"
         }
-      ]
+      ],
+      "description": [
+        "Signed displacement along a chosen axis; it is not generally distance travelled.",
+        "Знаковое перемещение вдоль оси, в общем случае не равное пройденному пути."
+      ],
+      "conditions": [
+        "Constant acceleration projection; t measured from initial instant.",
+        "Постоянная проекция ускорения; t отсчитывается от начального момента."
+      ],
+      "reference_url": "https://openstax.org/books/university-physics-volume-1/pages/3-key-equations"
     },
     {
       "law_id": "P005",
@@ -158,54 +228,69 @@
         "Второй закон Ньютона"
       ],
       "domain": "dynamics",
-      "expression": "F = m * a",
+      "expression": "F__ = m * a__",
       "components": [
         {
           "order": 1,
-          "symbol": "F",
-          "role": "force",
-          "ref_id": "Q004"
+          "symbol": "F__",
+          "role": "net_external_force",
+          "ref_id": "Q004",
+          "representation": "vector"
         },
         {
           "order": 2,
           "symbol": "m",
           "role": "mass",
-          "ref_id": "Q003"
+          "ref_id": "Q003",
+          "representation": "scalar"
         },
         {
           "order": 3,
-          "symbol": "a",
+          "symbol": "a__",
           "role": "acceleration",
-          "ref_id": "Q006"
+          "ref_id": "Q006",
+          "representation": "vector"
         }
-      ]
+      ],
+      "description": [
+        "The resultant external force equals mass times acceleration.",
+        "Равнодействующая внешних сил равна произведению массы на ускорение."
+      ],
+      "conditions": [
+        "Inertial frame, classical mechanics, constant mass.",
+        "Инерциальная система отсчёта, классическая механика, постоянная масса."
+      ],
+      "reference_url": "https://openstax.org/books/university-physics-volume-1/pages/5-key-equations"
     },
     {
       "law_id": "P006",
       "name": [
-        "Newton's law of universal gravitation",
-        "Закон всемирного тяготения"
+        "Newton's law of universal gravitation (magnitude)",
+        "Закон всемирного тяготения (модуль силы)"
       ],
       "domain": "dynamics",
-      "expression": "F = G * m_1 * m_2 / r^2",
+      "expression": "F = (G * m_1 * m_2) / r^2",
       "components": [
         {
           "order": 1,
           "symbol": "F",
-          "role": "gravitational_force",
-          "ref_id": "Q004"
+          "role": "gravitational_force_magnitude",
+          "ref_id": "Q004",
+          "representation": "magnitude"
         },
         {
           "order": 2,
           "symbol": "G",
           "role": "gravitational_constant",
-          "ref_id": "C003"
+          "ref_id": "C003",
+          "representation": "scalar"
         },
         {
           "order": 3,
           "symbol": "m_1",
           "role": "mass",
           "ref_id": "Q003",
+          "representation": "scalar",
           "instance": "mass_1"
         },
         {
@@ -213,44 +298,67 @@
           "symbol": "m_2",
           "role": "mass",
           "ref_id": "Q003",
+          "representation": "scalar",
           "instance": "mass_2"
         },
         {
           "order": 5,
           "symbol": "r",
           "role": "intercenter_distance",
-          "ref_id": "Q008"
+          "ref_id": "Q008",
+          "representation": "scalar"
         }
-      ]
+      ],
+      "description": [
+        "Magnitude of the attractive force between two masses.",
+        "Модуль силы взаимного гравитационного притяжения двух тел."
+      ],
+      "conditions": [
+        "Newtonian regime; point masses or non-overlapping spherical mass distributions; r > 0.",
+        "Ньютоновское приближение; материальные точки или неперекрывающиеся сферически-симметричные тела; r > 0."
+      ],
+      "reference_url": "https://openstax.org/books/university-physics-volume-1/pages/13-key-equations"
     },
     {
       "law_id": "P007",
       "name": [
-        "Kinetic energy",
-        "Кинетическая энергия"
+        "Translational kinetic energy",
+        "Кинетическая энергия поступательного движения"
       ],
       "domain": "mechanics",
-      "expression": "E = (m * v^2) / 2",
+      "expression": "E_k = (m * v^2) / 2",
       "components": [
         {
           "order": 1,
-          "symbol": "E",
+          "symbol": "E_k",
           "role": "kinetic_energy",
-          "ref_id": "Q001"
+          "ref_id": "Q001",
+          "representation": "scalar"
         },
         {
           "order": 2,
           "symbol": "m",
           "role": "mass",
-          "ref_id": "Q003"
+          "ref_id": "Q003",
+          "representation": "scalar"
         },
         {
           "order": 3,
           "symbol": "v",
-          "role": "velocity",
-          "ref_id": "Q005"
+          "role": "speed",
+          "ref_id": "Q005",
+          "representation": "magnitude"
         }
-      ]
+      ],
+      "description": [
+        "Energy associated with translational motion.",
+        "Энергия поступательного движения тела."
+      ],
+      "conditions": [
+        "Nonrelativistic motion; v is speed, not a vector.",
+        "Нерелятивистское движение; v — модуль скорости, не вектор."
+      ],
+      "reference_url": "https://openstax.org/books/university-physics-volume-1/pages/7-key-equations"
     },
     {
       "law_id": "P008",
@@ -259,114 +367,169 @@
         "Потенциальная энергия упругой деформации"
       ],
       "domain": "elasticity",
-      "expression": "E = (k * x^2) / 2",
+      "expression": "E_p = (k * x^2) / 2",
       "components": [
         {
           "order": 1,
-          "symbol": "E",
+          "symbol": "E_p",
           "role": "elastic_potential_energy",
-          "ref_id": "Q001"
+          "ref_id": "Q001",
+          "representation": "scalar"
         },
         {
           "order": 2,
           "symbol": "k",
           "role": "spring_constant",
-          "ref_id": "Q013"
+          "ref_id": "Q013",
+          "representation": "scalar"
         },
         {
           "order": 3,
           "symbol": "x",
           "role": "deformation_coordinate",
-          "ref_id": "Q008"
+          "ref_id": "Q008",
+          "representation": "scalar"
         }
-      ]
+      ],
+      "description": [
+        "Energy stored in a linear spring relative to its undeformed state.",
+        "Энергия линейной пружины относительно недеформированного состояния."
+      ],
+      "conditions": [
+        "Hooke regime; constant stiffness k > 0; x is signed deformation.",
+        "Область закона Гука; постоянная жёсткость k > 0; x — знаковая деформация."
+      ],
+      "reference_url": "https://openstax.org/books/university-physics-volume-1/pages/15-key-equations"
     },
     {
       "law_id": "P009",
       "name": [
         "Ohm's law for a circuit section",
-        "Закон Ома (участок)"
+        "Закон Ома для участка цепи"
       ],
       "domain": "circuit_theory",
-      "expression": "I=U/R",
+      "expression": "I = U / R",
       "components": [
         {
           "order": 1,
-          "symbol": "U",
-          "role": "potential_emf",
-          "ref_id": "Q012"
+          "symbol": "I",
+          "role": "electric_current",
+          "ref_id": "Q031",
+          "representation": "scalar"
         },
         {
           "order": 2,
-          "symbol": "I",
-          "role": "electric_current",
-          "ref_id": "Q031"
+          "symbol": "U",
+          "role": "voltage",
+          "ref_id": "Q012",
+          "representation": "scalar"
         },
         {
           "order": 3,
           "symbol": "R",
           "role": "resistance",
-          "ref_id": "Q038"
+          "ref_id": "Q038",
+          "representation": "scalar"
         }
-      ]
+      ],
+      "description": [
+        "Current through a resistive element is proportional to voltage across it.",
+        "Ток через резистивный элемент пропорционален напряжению на нём."
+      ],
+      "conditions": [
+        "Ohmic element; R > 0; consistent voltage and current orientations.",
+        "Омический элемент; R > 0; согласованные направления отсчёта напряжения и тока."
+      ],
+      "reference_url": "https://openstax.org/books/university-physics-volume-2/pages/9-key-equations"
     },
     {
       "law_id": "P010",
       "name": [
-        "Thin lens formula",
+        "Thin lens equation",
         "Формула тонкой линзы"
       ],
       "domain": "geometrical_optics",
-      "expression": "+-(1/F) = +-(1/f) + 1/d",
+      "expression": "1/F = 1/d + 1/f",
       "components": [
         {
           "order": 1,
           "symbol": "F",
           "role": "focal_length",
-          "ref_id": "Q008"
+          "ref_id": "Q008",
+          "representation": "scalar"
         },
         {
           "order": 2,
           "symbol": "d",
           "role": "object_distance",
-          "ref_id": "Q008"
+          "ref_id": "Q008",
+          "representation": "scalar"
         },
         {
           "order": 3,
           "symbol": "f",
           "role": "image_distance",
-          "ref_id": "Q008"
+          "ref_id": "Q008",
+          "representation": "scalar"
         }
-      ]
+      ],
+      "description": [
+        "Relates signed focal, object and image distances.",
+        "Связывает знаковые фокусное расстояние, расстояния до предмета и изображения."
+      ],
+      "conditions": [
+        "Thin lens, paraxial rays; F > 0 converging, F < 0 diverging; d > 0 real object, d < 0 virtual object; f > 0 real image, f < 0 virtual image. All denominators nonzero.",
+        "Тонкая линза, параксиальные лучи; F > 0 для собирающей, F < 0 для рассеивающей; d > 0 для действительного предмета, d < 0 для мнимого; f > 0 для действительного изображения, f < 0 для мнимого. Знаменатели ненулевые."
+      ],
+      "reference_url": "https://openstax.org/books/university-physics-volume-3/pages/2-4-thin-lenses"
     },
     {
       "law_id": "P011",
       "name": [
-        "Torque",
-        "Момент силы"
+        "Magnitude of torque",
+        "Модуль момента силы"
       ],
       "domain": "statics",
-      "expression": "M = F * l*sin(alpha)",
+      "expression": "M = F * l * sin(α)",
       "components": [
         {
           "order": 1,
           "symbol": "M",
-          "role": "torque",
-          "ref_id": "Q026"
+          "role": "torque_magnitude",
+          "ref_id": "Q026",
+          "representation": "magnitude"
         },
         {
           "order": 2,
           "symbol": "F",
-          "role": "force",
-          "ref_id": "Q004"
+          "role": "force_magnitude",
+          "ref_id": "Q004",
+          "representation": "magnitude"
         },
         {
           "order": 3,
           "symbol": "l",
-          "role": "lever_arm",
-          "ref_id": "Q008"
+          "role": "distance_to_application_point",
+          "ref_id": "Q008",
+          "representation": "scalar"
+        },
+        {
+          "order": 4,
+          "symbol": "α",
+          "role": "angle_between_position_and_force",
+          "ref_id": "Q043",
+          "representation": "scalar"
         }
-      ]
+      ],
+      "description": [
+        "Magnitude of the moment about a chosen point; the perpendicular lever arm is l sin α.",
+        "Модуль момента относительно точки; плечо силы равно l sin α."
+      ],
+      "conditions": [
+        "l is distance from pivot to application point; α is angle between position vector and force (0 ≤ α ≤ π).",
+        "l — расстояние от точки отсчёта до точки приложения; α — угол между радиус-вектором и силой (0 ≤ α ≤ π)."
+      ],
+      "reference_url": "https://openstax.org/books/university-physics-volume-1/pages/10-key-equations"
     },
     {
       "law_id": "P012",
@@ -379,132 +542,179 @@
       "components": [
         {
           "order": 1,
-          "symbol": "F",
-          "role": "force",
+          "symbol": "F_1",
+          "role": "force_magnitude",
           "ref_id": "Q004",
-          "instance": "left"
+          "representation": "magnitude"
         },
         {
           "order": 2,
-          "symbol": "l",
-          "role": "lever_arm",
+          "symbol": "l_1",
+          "role": "perpendicular_lever_arm",
           "ref_id": "Q008",
-          "instance": "left"
+          "representation": "scalar"
         },
         {
           "order": 3,
-          "symbol": "F",
-          "role": "force",
+          "symbol": "F_2",
+          "role": "force_magnitude",
           "ref_id": "Q004",
-          "instance": "right"
+          "representation": "magnitude"
         },
         {
           "order": 4,
-          "symbol": "l",
-          "role": "lever_arm",
+          "symbol": "l_2",
+          "role": "perpendicular_lever_arm",
           "ref_id": "Q008",
-          "instance": "right"
+          "representation": "scalar"
         }
-      ]
+      ],
+      "description": [
+        "Oppositely directed moments of two forces balance.",
+        "Два противоположно направленных момента сил уравновешиваются."
+      ],
+      "conditions": [
+        "Rotational equilibrium about the pivot; no other uncompensated torque; l₁,l₂ are perpendicular arms.",
+        "Равновесие относительно опоры; нет иных нескомпенсированных моментов; l₁,l₂ — перпендикулярные плечи."
+      ],
+      "reference_url": "https://openstax.org/books/university-physics-volume-1/pages/12-key-equations"
     },
     {
       "law_id": "P013",
       "name": [
-        "Buoyant force (Archimedes' principle)",
-        "Сила Архимеда"
+        "Buoyant force magnitude (Archimedes' principle)",
+        "Модуль силы Архимеда"
       ],
       "domain": "fluid_mechanics",
-      "expression": "F_A = rho * g * V",
+      "expression": "F_A = ρ * g * V",
       "components": [
         {
           "order": 1,
-          "symbol": "FA",
-          "role": "buoyant_force",
-          "ref_id": "Q004"
+          "symbol": "F_A",
+          "role": "buoyant_force_magnitude",
+          "ref_id": "Q004",
+          "representation": "magnitude"
         },
         {
           "order": 2,
-          "symbol": "rho",
-          "role": "density",
-          "ref_id": "Q025"
+          "symbol": "ρ",
+          "role": "fluid_density",
+          "ref_id": "Q025",
+          "representation": "scalar"
         },
         {
           "order": 3,
           "symbol": "g",
-          "role": "free_fall_acceleration",
-          "ref_id": "Q006"
+          "role": "free_fall_acceleration_magnitude",
+          "ref_id": "Q006",
+          "representation": "magnitude"
         },
         {
           "order": 4,
           "symbol": "V",
-          "role": "volume",
-          "ref_id": "Q028"
+          "role": "displaced_fluid_volume",
+          "ref_id": "Q028",
+          "representation": "scalar"
         }
-      ]
+      ],
+      "description": [
+        "Buoyant force equals the weight of the displaced fluid.",
+        "Сила Архимеда по модулю равна весу вытесненной жидкости или газа."
+      ],
+      "conditions": [
+        "Static fluid of uniform density; uniform gravitational field; V is displaced volume; force directed opposite to gravity.",
+        "Покоящаяся жидкость или газ однородной плотности; однородное поле тяжести; V — вытесненный объём; сила направлена против тяжести."
+      ],
+      "reference_url": "https://openstax.org/books/university-physics-volume-1/pages/14-key-equations"
     },
     {
       "law_id": "P014",
       "name": [
-        "Hooke's law",
-        "Закон Гука"
+        "Hooke's law (force projection)",
+        "Закон Гука (проекция силы)"
       ],
       "domain": "elasticity",
-      "expression": "F_упр = k * delta(l)",
+      "expression": "F_упр = -k * x",
       "components": [
         {
           "order": 1,
           "symbol": "F_упр",
-          "role": "elastic_force",
-          "ref_id": "Q004"
+          "role": "restoring_force_projection",
+          "ref_id": "Q004",
+          "representation": "projection"
         },
         {
           "order": 2,
           "symbol": "k",
           "role": "spring_constant",
-          "ref_id": "Q013"
+          "ref_id": "Q013",
+          "representation": "scalar"
         },
         {
           "order": 3,
-          "symbol": "delta(l)",
-          "role": "length_change",
-          "ref_id": "Q008"
+          "symbol": "x",
+          "role": "signed_deformation",
+          "ref_id": "Q008",
+          "representation": "scalar"
         }
-      ]
+      ],
+      "description": [
+        "Restoring force opposes the signed displacement from the undeformed position.",
+        "Упругая сила направлена против знакового отклонения от недеформированного положения."
+      ],
+      "conditions": [
+        "Linear elastic regime, one-dimensional spring, k > 0; x measured along the chosen axis.",
+        "Линейная упругость, одномерная пружина, k > 0; x отсчитано вдоль выбранной оси."
+      ],
+      "reference_url": "https://openstax.org/books/university-physics-volume-1/pages/15-key-equations"
     },
     {
       "law_id": "P015",
       "name": [
-        "Period of a simple pendulum",
-        "Период математического маятника"
+        "Period of a simple pendulum (small-angle approximation)",
+        "Период математического маятника (малые колебания)"
       ],
       "domain": "oscillations",
-      "expression": "T = 2π * sqrt(l/g)",
+      "expression": "T = 2 * π * sqrt(l/g)",
       "components": [
         {
           "order": 1,
           "symbol": "T",
           "role": "period",
-          "ref_id": "Q007"
+          "ref_id": "Q007",
+          "representation": "scalar"
         },
         {
           "order": 2,
-          "symbol": "2π",
-          "role": "two_pi",
-          "ref_id": "M009"
+          "symbol": "π",
+          "role": "pi",
+          "ref_id": "M001",
+          "representation": "scalar"
         },
         {
           "order": 3,
           "symbol": "l",
           "role": "pendulum_length",
-          "ref_id": "Q008"
+          "ref_id": "Q008",
+          "representation": "scalar"
         },
         {
           "order": 4,
           "symbol": "g",
-          "role": "free_fall_acceleration",
-          "ref_id": "Q006"
+          "role": "free_fall_acceleration_magnitude",
+          "ref_id": "Q006",
+          "representation": "magnitude"
         }
-      ]
+      ],
+      "description": [
+        "Period of small oscillations of an ideal simple pendulum.",
+        "Период малых колебаний идеального математического маятника."
+      ],
+      "conditions": [
+        "Small angular amplitude, negligible damping, massless inextensible suspension, l > 0 and g > 0.",
+        "Малая угловая амплитуда, пренебрежимо малое затухание, невесомый нерастяжимый подвес; l > 0, g > 0."
+      ],
+      "reference_url": "https://openstax.org/books/university-physics-volume-1/pages/15-key-equations"
     },
     {
       "law_id": "P016",
@@ -513,33 +723,46 @@
         "Период пружинного маятника"
       ],
       "domain": "oscillations",
-      "expression": "T = 2π * sqrt(m/k)",
+      "expression": "T = 2 * π * sqrt(m/k)",
       "components": [
         {
           "order": 1,
           "symbol": "T",
           "role": "period",
-          "ref_id": "Q007"
+          "ref_id": "Q007",
+          "representation": "scalar"
         },
         {
           "order": 2,
-          "symbol": "2π",
-          "role": "two_pi",
-          "ref_id": "M009"
+          "symbol": "π",
+          "role": "pi",
+          "ref_id": "M001",
+          "representation": "scalar"
         },
         {
           "order": 3,
           "symbol": "m",
-          "role": "mass",
-          "ref_id": "Q003"
+          "role": "oscillating_mass",
+          "ref_id": "Q003",
+          "representation": "scalar"
         },
         {
           "order": 4,
           "symbol": "k",
           "role": "spring_constant",
-          "ref_id": "Q013"
+          "ref_id": "Q013",
+          "representation": "scalar"
         }
-      ]
+      ],
+      "description": [
+        "Natural period of an ideal linear mass–spring oscillator.",
+        "Собственный период идеального линейного пружинного осциллятора."
+      ],
+      "conditions": [
+        "Negligible damping and spring mass; constant k > 0; m > 0.",
+        "Пренебрежимо малые затухание и масса пружины; постоянная k > 0; m > 0."
+      ],
+      "reference_url": "https://openstax.org/books/university-physics-volume-1/pages/15-key-equations"
     },
     {
       "law_id": "P017",
@@ -548,109 +771,155 @@
         "Гармоническое колебание"
       ],
       "domain": "oscillations",
-      "expression": "x = A * sin(omega*t + phi_0)",
+      "expression": "x = A * sin(ω*t + φ_0)",
       "components": [
         {
           "order": 1,
           "symbol": "x",
-          "role": "coordinate",
-          "ref_id": "Q008"
+          "role": "displacement_from_equilibrium",
+          "ref_id": "Q008",
+          "representation": "scalar"
         },
         {
           "order": 2,
           "symbol": "A",
           "role": "amplitude",
-          "ref_id": "Q008"
+          "ref_id": "Q008",
+          "representation": "scalar"
         },
         {
           "order": 3,
-          "symbol": "omega",
+          "symbol": "ω",
           "role": "angular_frequency",
-          "ref_id": "Q037"
+          "ref_id": "Q045",
+          "representation": "scalar"
         },
         {
           "order": 4,
           "symbol": "t",
-          "role": "time",
-          "ref_id": "Q007"
+          "role": "elapsed_time",
+          "ref_id": "Q007",
+          "representation": "scalar"
         },
         {
           "order": 5,
-          "symbol": "phi_0",
+          "symbol": "φ_0",
           "role": "initial_phase",
-          "ref_id": "Q043"
+          "ref_id": "Q043",
+          "representation": "scalar"
         }
-      ]
+      ],
+      "description": [
+        "Displacement from equilibrium is a sinusoidal function of time.",
+        "Смещение от равновесия синусоидально зависит от времени."
+      ],
+      "conditions": [
+        "Undamped harmonic motion; A ≥ 0, ω > 0; phase in radians, ω = 2πν.",
+        "Незатухающие гармонические колебания; A ≥ 0, ω > 0; фаза в радианах, ω = 2πν."
+      ],
+      "reference_url": "https://openstax.org/books/university-physics-volume-1/pages/15-key-equations"
     },
     {
       "law_id": "P018",
       "name": [
-        "Heat required for temperature change",
-        "Количество теплоты (нагревание)"
+        "Heat for a temperature change",
+        "Количество теплоты при изменении температуры"
       ],
       "domain": "thermodynamics",
-      "expression": "Q = c * m * delta(T)",
+      "expression": "Q = c * m * (T_2 - T_1)",
       "components": [
         {
           "order": 1,
           "symbol": "Q",
           "role": "heat",
-          "ref_id": "Q010"
+          "ref_id": "Q010",
+          "representation": "scalar"
         },
         {
           "order": 2,
           "symbol": "c",
-          "role": "specific_heat",
-          "ref_id": "Q016"
+          "role": "specific_heat_capacity",
+          "ref_id": "Q016",
+          "representation": "scalar"
         },
         {
           "order": 3,
           "symbol": "m",
           "role": "mass",
-          "ref_id": "Q003"
+          "ref_id": "Q003",
+          "representation": "scalar"
         },
         {
           "order": 4,
-          "symbol": "delta(T)",
-          "role": "temperature_change",
-          "ref_id": "Q029"
+          "symbol": "T_2",
+          "role": "final_temperature",
+          "ref_id": "Q029",
+          "representation": "scalar"
+        },
+        {
+          "order": 5,
+          "symbol": "T_1",
+          "role": "initial_temperature",
+          "ref_id": "Q029",
+          "representation": "scalar"
         }
-      ]
+      ],
+      "description": [
+        "Heat supplied to a body during a temperature change, using a constant specific heat capacity.",
+        "Теплота, переданная телу при изменении температуры, при постоянной удельной теплоёмкости."
+      ],
+      "conditions": [
+        "No phase transition; c appropriate to the process (e.g. constant pressure or volume); Q > 0 on heating, Q < 0 on cooling.",
+        "Без фазового перехода; c соответствует процессу (например, при постоянном давлении или объёме); Q > 0 при нагревании, Q < 0 при охлаждении."
+      ],
+      "reference_url": "https://openstax.org/books/university-physics-volume-2/pages/1-key-equations"
     },
     {
       "law_id": "P019",
       "name": [
-        "Heat of fusion",
-        "Количество теплоты (плавление)"
+        "Heat absorbed during melting",
+        "Количество теплоты при плавлении"
       ],
       "domain": "thermodynamics",
-      "expression": "Q = lambda * m",
+      "expression": "Q = λ * m",
       "components": [
         {
           "order": 1,
           "symbol": "Q",
-          "role": "heat",
-          "ref_id": "Q010"
+          "role": "absorbed_heat",
+          "ref_id": "Q010",
+          "representation": "scalar"
         },
         {
           "order": 2,
-          "symbol": "lambda",
-          "role": "latent_heat_fusion",
-          "ref_id": "Q017"
+          "symbol": "λ",
+          "role": "specific_latent_heat_of_fusion",
+          "ref_id": "Q017",
+          "representation": "scalar"
         },
         {
           "order": 3,
           "symbol": "m",
-          "role": "mass",
-          "ref_id": "Q003"
+          "role": "melted_mass",
+          "ref_id": "Q003",
+          "representation": "scalar"
         }
-      ]
+      ],
+      "description": [
+        "Heat required to melt the given mass at the phase transition.",
+        "Теплота, необходимая для плавления данной массы."
+      ],
+      "conditions": [
+        "Equilibrium melting at specified pressure, at melting temperature; λ > 0. Freezing releases the same magnitude.",
+        "Равновесное плавление при заданном давлении и температуре плавления; λ > 0. При кристаллизации выделяется такое же по модулю количество теплоты."
+      ],
+      "reference_url": "https://openstax.org/books/university-physics-volume-2/pages/1-key-equations"
     },
     {
       "law_id": "P020",
       "name": [
-        "Latent heat of vaporization",
-        "Количество теплоты (парообразование)"
+        "Heat absorbed during vaporization",
+        "Количество теплоты при парообразовании"
       ],
       "domain": "thermodynamics",
       "expression": "Q = L * m",
@@ -658,51 +927,75 @@
         {
           "order": 1,
           "symbol": "Q",
-          "role": "heat",
-          "ref_id": "Q010"
+          "role": "absorbed_heat",
+          "ref_id": "Q010",
+          "representation": "scalar"
         },
         {
           "order": 2,
           "symbol": "L",
-          "role": "latent_heat_vaporization",
-          "ref_id": "Q018"
+          "role": "specific_latent_heat_of_vaporization",
+          "ref_id": "Q018",
+          "representation": "scalar"
         },
         {
           "order": 3,
           "symbol": "m",
-          "role": "mass",
-          "ref_id": "Q003"
+          "role": "vaporized_mass",
+          "ref_id": "Q003",
+          "representation": "scalar"
         }
-      ]
+      ],
+      "description": [
+        "Heat needed for the isothermal liquid-to-vapour transition of the specified mass.",
+        "Теплота изотермического перехода данной массы из жидкости в пар."
+      ],
+      "conditions": [
+        "Phase equilibrium at specified temperature and pressure; L > 0. Condensation releases the same magnitude.",
+        "Фазовое равновесие при заданных температуре и давлении; L > 0. При конденсации выделяется такое же по модулю количество теплоты."
+      ],
+      "reference_url": "https://openstax.org/books/university-physics-volume-2/pages/1-key-equations"
     },
     {
       "law_id": "P021",
       "name": [
-        "Pressure of an ideal gas in terms of particle energy",
-        "Давление идеального газа через энергию"
+        "Ideal-gas pressure from mean translational kinetic energy",
+        "Давление идеального газа через среднюю кинетическую энергию"
       ],
       "domain": "statistical_physics",
-      "expression": "p = (2/3) * n * E",
+      "expression": "p = (2/3) * n * E_k",
       "components": [
         {
           "order": 1,
           "symbol": "p",
           "role": "pressure",
-          "ref_id": "Q027"
+          "ref_id": "Q027",
+          "representation": "scalar"
         },
         {
           "order": 2,
           "symbol": "n",
           "role": "number_density",
-          "ref_id": "Q023"
+          "ref_id": "Q023",
+          "representation": "scalar"
         },
         {
           "order": 3,
-          "symbol": "E",
-          "role": "energy",
-          "ref_id": "Q001"
+          "symbol": "E_k",
+          "role": "mean_translational_kinetic_energy",
+          "ref_id": "Q001",
+          "representation": "scalar"
         }
-      ]
+      ],
+      "description": [
+        "Pressure is two thirds of the translational kinetic energy per unit volume.",
+        "Давление равно двум третям объёмной плотности кинетической энергии поступательного движения частиц."
+      ],
+      "conditions": [
+        "Classical ideal gas with isotropic velocity distribution; E_k is mean energy per particle, not total or internal energy.",
+        "Классический идеальный газ с изотропным распределением скоростей; E_k — средняя энергия одной частицы, не полная и не внутренняя энергия газа."
+      ],
+      "reference_url": "https://openstax.org/books/university-physics-volume-2/pages/2-key-equations"
     },
     {
       "law_id": "P022",
@@ -711,133 +1004,176 @@
         "Уравнение Менделеева–Клапейрона"
       ],
       "domain": "thermodynamics",
-      "expression": "p * V = (m / mu) * R * T",
+      "expression": "p * V = (m / μ) * R * T",
       "components": [
         {
           "order": 1,
           "symbol": "p",
           "role": "pressure",
-          "ref_id": "Q027"
+          "ref_id": "Q027",
+          "representation": "scalar"
         },
         {
           "order": 2,
           "symbol": "V",
           "role": "volume",
-          "ref_id": "Q028"
+          "ref_id": "Q028",
+          "representation": "scalar"
         },
         {
           "order": 3,
           "symbol": "m",
-          "role": "mass",
-          "ref_id": "Q003"
+          "role": "gas_mass",
+          "ref_id": "Q003",
+          "representation": "scalar"
         },
         {
           "order": 4,
-          "symbol": "mu",
+          "symbol": "μ",
           "role": "molar_mass",
-          "ref_id": "Q021"
+          "ref_id": "Q021",
+          "representation": "scalar"
         },
         {
           "order": 5,
           "symbol": "R",
-          "role": "molar_gas_constant",
-          "ref_id": "C004"
+          "role": "gas_constant",
+          "ref_id": "C004",
+          "representation": "scalar"
         },
         {
           "order": 6,
           "symbol": "T",
-          "role": "temperature",
-          "ref_id": "Q029"
+          "role": "absolute_temperature",
+          "ref_id": "Q029",
+          "representation": "scalar"
         }
-      ]
+      ],
+      "description": [
+        "Equation of state of an ideal gas expressed via its mass and molar mass.",
+        "Уравнение состояния идеального газа через массу и молярную массу."
+      ],
+      "conditions": [
+        "Ideal-gas approximation; thermodynamic equilibrium; absolute pressure and temperature; μ > 0, V > 0, T > 0.",
+        "Приближение идеального газа; термодинамическое равновесие; абсолютные давление и температура; μ > 0, V > 0, T > 0."
+      ],
+      "reference_url": "https://openstax.org/books/university-physics-volume-2/pages/2-key-equations"
     },
     {
       "law_id": "P023",
       "name": [
-        "Ampère's force",
-        "Сила Ампера"
+        "Magnitude of magnetic force on a current-carrying wire",
+        "Модуль силы Ампера"
       ],
       "domain": "magnetostatics",
-      "expression": "F_A = B * I * l * sin(alpha)",
+      "expression": "F_A = B * I * l * sin(α)",
       "components": [
         {
           "order": 1,
-          "symbol": "FA",
-          "role": "ampere_force",
-          "ref_id": "Q004"
+          "symbol": "F_A",
+          "role": "ampere_force_magnitude",
+          "ref_id": "Q004",
+          "representation": "magnitude"
         },
         {
           "order": 2,
           "symbol": "B",
-          "role": "magnetic_induction",
-          "ref_id": "Q032"
+          "role": "magnetic_induction_magnitude",
+          "ref_id": "Q032",
+          "representation": "magnitude"
         },
         {
           "order": 3,
           "symbol": "I",
-          "role": "electric_current",
-          "ref_id": "Q031"
+          "role": "current_magnitude",
+          "ref_id": "Q031",
+          "representation": "scalar"
         },
         {
           "order": 4,
           "symbol": "l",
           "role": "conductor_length",
-          "ref_id": "Q008"
+          "ref_id": "Q008",
+          "representation": "scalar"
         },
         {
           "order": 5,
-          "symbol": "alpha",
-          "role": "angle",
-          "ref_id": "Q043"
+          "symbol": "α",
+          "role": "angle_between_current_and_field",
+          "ref_id": "Q043",
+          "representation": "scalar"
         }
-      ]
+      ],
+      "description": [
+        "Magnitude of the magnetic force on a straight current-carrying segment.",
+        "Модуль магнитной силы на прямолинейный участок проводника с током."
+      ],
+      "conditions": [
+        "Uniform magnetic field; straight segment; I ≥ 0; α is angle between current direction and B (0 ≤ α ≤ π).",
+        "Однородное магнитное поле; прямой участок; I ≥ 0; α — угол между направлением тока и вектором B (0 ≤ α ≤ π)."
+      ],
+      "reference_url": "https://openstax.org/books/university-physics-volume-2/pages/11-key-equations"
     },
     {
       "law_id": "P024",
       "name": [
-        "Lorentz force",
-        "Сила Лоренца"
+        "Magnitude of the magnetic Lorentz force",
+        "Модуль магнитной составляющей силы Лоренца"
       ],
       "domain": "electromagnetism",
-      "expression": "F_l = q * v * B * sin(alpha)",
+      "expression": "F_l = |q| * v * B * sin(α)",
       "components": [
         {
           "order": 1,
-          "symbol": "Fl",
-          "role": "lorentz_force",
-          "ref_id": "Q004"
+          "symbol": "F_l",
+          "role": "magnetic_lorentz_force_magnitude",
+          "ref_id": "Q004",
+          "representation": "magnitude"
         },
         {
           "order": 2,
           "symbol": "q",
-          "role": "electric_charge",
-          "ref_id": "Q030"
+          "role": "signed_electric_charge",
+          "ref_id": "Q030",
+          "representation": "scalar"
         },
         {
           "order": 3,
           "symbol": "v",
-          "role": "velocity",
-          "ref_id": "Q005"
+          "role": "speed",
+          "ref_id": "Q005",
+          "representation": "magnitude"
         },
         {
           "order": 4,
           "symbol": "B",
-          "role": "magnetic_induction",
-          "ref_id": "Q032"
+          "role": "magnetic_induction_magnitude",
+          "ref_id": "Q032",
+          "representation": "magnitude"
         },
         {
           "order": 5,
-          "symbol": "alpha",
-          "role": "angle",
-          "ref_id": "Q043"
+          "symbol": "α",
+          "role": "angle_between_velocity_and_field",
+          "ref_id": "Q043",
+          "representation": "scalar"
         }
-      ]
+      ],
+      "description": [
+        "Magnitude of the magnetic contribution to the Lorentz force on a moving charge.",
+        "Модуль магнитной составляющей силы Лоренца, действующей на движущийся заряд."
+      ],
+      "conditions": [
+        "α is angle between velocity and magnetic field (0 ≤ α ≤ π); electric force is excluded; sign of q determines force direction, not magnitude.",
+        "α — угол между скоростью и магнитным полем (0 ≤ α ≤ π); электрическая составляющая не учитывается; знак q определяет направление, а не модуль."
+      ],
+      "reference_url": "https://openstax.org/books/university-physics-volume-2/pages/11-key-equations"
     },
     {
       "law_id": "P025",
       "name": [
-        "Electric current",
-        "Сила тока"
+        "Average electric current",
+        "Средняя сила тока"
       ],
       "domain": "electrodynamics",
       "expression": "I = q / t",
@@ -845,121 +1181,184 @@
         {
           "order": 1,
           "symbol": "I",
-          "role": "electric_current",
-          "ref_id": "Q031"
+          "role": "average_electric_current",
+          "ref_id": "Q031",
+          "representation": "scalar"
         },
         {
           "order": 2,
           "symbol": "q",
-          "role": "electric_charge",
-          "ref_id": "Q030"
+          "role": "net_transferred_charge",
+          "ref_id": "Q030",
+          "representation": "scalar"
         },
         {
           "order": 3,
           "symbol": "t",
-          "role": "time",
-          "ref_id": "Q007"
+          "role": "elapsed_time",
+          "ref_id": "Q007",
+          "representation": "scalar"
         }
-      ]
+      ],
+      "description": [
+        "Net signed charge passing through a cross-section per elapsed time.",
+        "Алгебраический заряд, прошедший через сечение за единицу времени."
+      ],
+      "conditions": [
+        "t > 0; fixed orientation of the cross-section. Equals instantaneous current for steady current.",
+        "t > 0; фиксирована ориентация сечения. Для постоянного тока совпадает с мгновенным значением."
+      ],
+      "reference_url": "https://openstax.org/books/university-physics-volume-2/pages/9-key-equations"
     },
     {
       "law_id": "P026",
       "name": [
-        "Magnetic flux",
-        "Магнитный поток"
+        "Magnetic flux through a plane surface",
+        "Магнитный поток через плоскую поверхность"
       ],
       "domain": "magnetostatics",
-      "expression": "Phi = B * S * cos(alpha)",
+      "expression": "Φ = B * S * cos(α)",
       "components": [
         {
           "order": 1,
-          "symbol": "Phi",
+          "symbol": "Φ",
           "role": "magnetic_flux",
-          "ref_id": "Q033"
+          "ref_id": "Q033",
+          "representation": "scalar"
         },
         {
           "order": 2,
           "symbol": "B",
-          "role": "magnetic_induction",
-          "ref_id": "Q032"
+          "role": "magnetic_induction_magnitude",
+          "ref_id": "Q032",
+          "representation": "magnitude"
         },
         {
           "order": 3,
           "symbol": "S",
           "role": "area",
-          "ref_id": "Q042"
+          "ref_id": "Q042",
+          "representation": "scalar"
         },
         {
           "order": 4,
-          "symbol": "alpha",
-          "role": "angle",
-          "ref_id": "Q043"
+          "symbol": "α",
+          "role": "angle_between_field_and_normal",
+          "ref_id": "Q043",
+          "representation": "scalar"
         }
-      ]
+      ],
+      "description": [
+        "Oriented magnetic flux through a plane surface.",
+        "Ориентированный магнитный поток через плоскую поверхность."
+      ],
+      "conditions": [
+        "Uniform magnetic field over the surface; α is angle between B and the chosen surface normal, not the plane.",
+        "Однородное магнитное поле по поверхности; α — угол между B и выбранной нормалью, а не плоскостью."
+      ],
+      "reference_url": "https://openstax.org/books/university-physics-volume-2/pages/13-key-equations"
     },
     {
       "law_id": "P027",
       "name": [
-        "Flux linkage of an inductor",
-        "Поток через индуктивность"
+        "Self-flux linkage of a linear inductor",
+        "Собственное потокосцепление линейной катушки"
       ],
       "domain": "circuit_theory",
-      "expression": "Phi = L * I",
+      "expression": "Ψ = L * I",
       "components": [
         {
           "order": 1,
-          "symbol": "Phi",
-          "role": "magnetic_flux",
-          "ref_id": "Q033"
+          "symbol": "Ψ",
+          "role": "self_flux_linkage",
+          "ref_id": "Q047",
+          "representation": "scalar"
         },
         {
           "order": 2,
           "symbol": "L",
           "role": "inductance",
-          "ref_id": "Q035"
+          "ref_id": "Q035",
+          "representation": "scalar"
         },
         {
           "order": 3,
           "symbol": "I",
           "role": "electric_current",
-          "ref_id": "Q031"
+          "ref_id": "Q031",
+          "representation": "scalar"
         }
-      ]
+      ],
+      "description": [
+        "Self-flux linkage produced by the current in a linear inductor.",
+        "Собственное потокосцепление, создаваемое током линейной катушки."
+      ],
+      "conditions": [
+        "Linear magnetic response, fixed geometry, constant L; excludes external flux; for N identical linked turns Ψ = NΦ.",
+        "Линейный магнитный отклик, фиксированная геометрия, постоянная L; внешний поток не учитывается; для N одинаково сцепленных витков Ψ = NΦ."
+      ],
+      "reference_url": "https://openstax.org/books/university-physics-volume-2/pages/14-key-equations"
     },
     {
       "law_id": "P028",
       "name": [
-        "Faraday's law of electromagnetic induction",
-        "Закон электромагнитной индукции"
+        "Average induced EMF (Faraday's law)",
+        "Средняя ЭДС индукции (закон Фарадея)"
       ],
       "domain": "electrodynamics",
-      "expression": "Epsilon = -delta(Phi)/t",
+      "expression": "ε = -(Ψ_2 - Ψ_1) / (t_2 - t_1)",
       "components": [
         {
           "order": 1,
-          "symbol": "Epsilon",
-          "role": "emf",
-          "ref_id": "Q012"
+          "symbol": "ε",
+          "role": "average_induced_emf",
+          "ref_id": "Q012",
+          "representation": "scalar"
         },
         {
           "order": 2,
-          "symbol": "delta(Phi)",
-          "role": "magnetic_flux_change",
-          "ref_id": "Q033"
+          "symbol": "Ψ_2",
+          "role": "final_flux_linkage",
+          "ref_id": "Q047",
+          "representation": "scalar"
         },
         {
           "order": 3,
-          "symbol": "t",
-          "role": "time",
-          "ref_id": "Q007"
+          "symbol": "Ψ_1",
+          "role": "initial_flux_linkage",
+          "ref_id": "Q047",
+          "representation": "scalar"
+        },
+        {
+          "order": 4,
+          "symbol": "t_2",
+          "role": "final_time",
+          "ref_id": "Q007",
+          "representation": "scalar"
+        },
+        {
+          "order": 5,
+          "symbol": "t_1",
+          "role": "initial_time",
+          "ref_id": "Q007",
+          "representation": "scalar"
         }
-      ]
+      ],
+      "description": [
+        "Mean induced EMF is the negative rate of change of flux linkage over a finite interval.",
+        "Средняя ЭДС индукции равна взятой с минусом скорости изменения потокосцепления за конечный интервал."
+      ],
+      "conditions": [
+        "t₂ > t₁; consistent circuit and flux orientations; for one loop Ψ = Φ. Instantaneous law is ε = −dΨ/dt.",
+        "t₂ > t₁; согласованные ориентации контура и потока; для одного витка Ψ = Φ. Мгновенный закон: ε = −dΨ/dt."
+      ],
+      "reference_url": "https://openstax.org/books/university-physics-volume-2/pages/13-key-equations"
     },
     {
       "law_id": "P029",
       "name": [
-        "Parallel resistor combination",
-        "Параллельное соединение сопротивлений"
+        "Two resistors in parallel",
+        "Параллельное соединение двух сопротивлений"
       ],
       "domain": "circuit_theory",
       "expression": "1/R_0 = 1/R_1 + 1/R_2",
@@ -968,13 +1367,15 @@
           "order": 1,
           "symbol": "R_0",
           "role": "equivalent_resistance",
-          "ref_id": "Q038"
+          "ref_id": "Q038",
+          "representation": "scalar"
         },
         {
           "order": 2,
           "symbol": "R_1",
           "role": "branch_resistance",
           "ref_id": "Q038",
+          "representation": "scalar",
           "instance": "branch_1"
         },
         {
@@ -982,15 +1383,25 @@
           "symbol": "R_2",
           "role": "branch_resistance",
           "ref_id": "Q038",
+          "representation": "scalar",
           "instance": "branch_2"
         }
-      ]
+      ],
+      "description": [
+        "Equivalent conductance is the sum of branch conductances.",
+        "Эквивалентная проводимость равна сумме проводимостей ветвей."
+      ],
+      "conditions": [
+        "Two ideal ohmic resistors connected across the same nodes; R₁,R₂ > 0.",
+        "Два идеальных омических резистора подключены к одним и тем же узлам; R₁,R₂ > 0."
+      ],
+      "reference_url": "https://openstax.org/books/university-physics-volume-2/pages/10-2-resistors-in-series-and-parallel"
     },
     {
       "law_id": "P030",
       "name": [
-        "Series resistor combination",
-        "Последовательное соединение сопротивлений"
+        "Two resistors in series",
+        "Последовательное соединение двух сопротивлений"
       ],
       "domain": "circuit_theory",
       "expression": "R_0 = R_1 + R_2",
@@ -999,13 +1410,15 @@
           "order": 1,
           "symbol": "R_0",
           "role": "equivalent_resistance",
-          "ref_id": "Q038"
+          "ref_id": "Q038",
+          "representation": "scalar"
         },
         {
           "order": 2,
           "symbol": "R_1",
           "role": "series_resistance",
           "ref_id": "Q038",
+          "representation": "scalar",
           "instance": "section_1"
         },
         {
@@ -1013,9 +1426,19 @@
           "symbol": "R_2",
           "role": "series_resistance",
           "ref_id": "Q038",
+          "representation": "scalar",
           "instance": "section_2"
         }
-      ]
+      ],
+      "description": [
+        "Equivalent resistance is the sum of the series resistances.",
+        "Эквивалентное сопротивление равно сумме последовательно соединённых сопротивлений."
+      ],
+      "conditions": [
+        "Two ohmic resistors in one unbranched current path.",
+        "Два омических резистора в одной неразветвлённой ветви."
+      ],
+      "reference_url": "https://openstax.org/books/university-physics-volume-2/pages/10-2-resistors-in-series-and-parallel"
     },
     {
       "law_id": "P031",
@@ -1024,129 +1447,176 @@
         "Закон преломления Снеллиуса"
       ],
       "domain": "geometrical_optics",
-      "expression": "n_1 * sin(alpha) = n_2 * sin(beta)",
+      "expression": "n_1 * sin(α) = n_2 * sin(β)",
       "components": [
         {
           "order": 1,
           "symbol": "n_1",
           "role": "incident_refractive_index",
-          "ref_id": "Q015"
+          "ref_id": "Q015",
+          "representation": "scalar"
         },
         {
           "order": 2,
-          "symbol": "alpha",
+          "symbol": "α",
           "role": "incident_angle",
           "ref_id": "Q043",
-          "instance": "left"
+          "representation": "scalar"
         },
         {
           "order": 3,
           "symbol": "n_2",
           "role": "refracted_refractive_index",
-          "ref_id": "Q015"
+          "ref_id": "Q015",
+          "representation": "scalar"
         },
         {
           "order": 4,
-          "symbol": "alpha",
+          "symbol": "β",
           "role": "refracted_angle",
           "ref_id": "Q043",
-          "instance": "right"
+          "representation": "scalar"
         }
       ],
-      "notes": "В исходной записи alpha стоит с обеих сторон равенства. Проверьте, не должен ли угол справа обозначаться beta."
+      "description": [
+        "Relates incidence and refraction angles at an interface.",
+        "Связывает углы падения и преломления на границе сред."
+      ],
+      "conditions": [
+        "Ordinary isotropic media; angles measured from interface normal; propagating refracted ray exists (no total internal reflection).",
+        "Обычные изотропные среды; углы отсчитываются от нормали к границе; существует распространяющийся преломлённый луч (нет полного внутреннего отражения)."
+      ],
+      "reference_url": "https://openstax.org/books/university-physics-volume-3/pages/1-key-equations"
     },
     {
       "law_id": "P032",
       "name": [
-        "Diffraction grating / single-slit equation",
-        "Дифракционная решётка / щель"
+        "Principal maxima of a diffraction grating",
+        "Главные максимумы дифракционной решётки"
       ],
       "domain": "wave_optics",
-      "expression": "d * sin(alpha) = k * lambda",
+      "expression": "d * sin(α) = k * λ",
       "components": [
         {
           "order": 1,
           "symbol": "d",
           "role": "grating_period",
-          "ref_id": "Q008"
+          "ref_id": "Q008",
+          "representation": "scalar"
         },
         {
           "order": 2,
-          "symbol": "alpha",
+          "symbol": "α",
           "role": "diffraction_angle",
-          "ref_id": "Q043"
+          "ref_id": "Q043",
+          "representation": "scalar"
         },
         {
           "order": 3,
           "symbol": "k",
           "role": "diffraction_order",
-          "ref_id": "Q044"
+          "ref_id": "Q044",
+          "representation": "scalar"
         },
         {
           "order": 4,
-          "symbol": "lambda",
+          "symbol": "λ",
           "role": "wavelength",
-          "ref_id": "Q008"
+          "ref_id": "Q008",
+          "representation": "scalar"
         }
-      ]
+      ],
+      "description": [
+        "Angular positions of principal diffraction maxima of a periodic grating.",
+        "Угловые положения главных максимумов периодической дифракционной решётки."
+      ],
+      "conditions": [
+        "Normal incidence, far-field monochromatic coherent light; d > 0, λ > 0, k integer, |kλ| ≤ d. Not the single-slit maxima formula.",
+        "Нормальное падение, дальняя зона, монохроматический когерентный свет; d > 0, λ > 0, k целое, |kλ| ≤ d. Не формула максимумов одиночной щели."
+      ],
+      "reference_url": "https://openstax.org/books/university-physics-volume-3/pages/4-key-equations"
     },
     {
       "law_id": "P033",
       "name": [
-        "Path difference (integer wavelengths)",
-        "Разность хода (целые)"
+        "Constructive interference (path difference)",
+        "Условие конструктивной интерференции"
       ],
       "domain": "wave_physics",
-      "expression": "delta = k * lambda",
+      "expression": "Δ = k * λ",
       "components": [
         {
           "order": 1,
-          "symbol": "delta",
-          "role": "path_difference",
-          "ref_id": "Q008"
+          "symbol": "Δ",
+          "role": "signed_path_difference",
+          "ref_id": "Q008",
+          "representation": "scalar"
         },
         {
           "order": 2,
           "symbol": "k",
           "role": "interference_order",
-          "ref_id": "Q044"
+          "ref_id": "Q044",
+          "representation": "scalar"
         },
         {
           "order": 3,
-          "symbol": "lambda",
+          "symbol": "λ",
           "role": "wavelength",
-          "ref_id": "Q008"
+          "ref_id": "Q008",
+          "representation": "scalar"
         }
-      ]
+      ],
+      "description": [
+        "Path difference for waves arriving in phase.",
+        "Разность хода, при которой волны приходят в одинаковой фазе."
+      ],
+      "conditions": [
+        "Coherent monochromatic waves in a common medium; zero additional relative phase modulo 2π; k integer, λ > 0.",
+        "Когерентные монохроматические волны в одной среде; нет дополнительного относительного фазового сдвига по модулю 2π; k целое, λ > 0."
+      ],
+      "reference_url": "https://openstax.org/books/university-physics-volume-3/pages/3-key-equations"
     },
     {
       "law_id": "P034",
       "name": [
-        "Path difference (odd half-wavelengths)",
-        "Разность хода (нечётные половины)"
+        "Destructive interference (path difference)",
+        "Условие деструктивной интерференции"
       ],
       "domain": "wave_physics",
-      "expression": "delta = (2*k + 1) * lambda / 2",
+      "expression": "Δ = (2*k + 1) * λ / 2",
       "components": [
         {
           "order": 1,
-          "symbol": "delta",
-          "role": "path_difference",
-          "ref_id": "Q008"
+          "symbol": "Δ",
+          "role": "signed_path_difference",
+          "ref_id": "Q008",
+          "representation": "scalar"
         },
         {
           "order": 2,
           "symbol": "k",
           "role": "interference_order",
-          "ref_id": "Q044"
+          "ref_id": "Q044",
+          "representation": "scalar"
         },
         {
           "order": 3,
-          "symbol": "lambda",
+          "symbol": "λ",
           "role": "wavelength",
-          "ref_id": "Q008"
+          "ref_id": "Q008",
+          "representation": "scalar"
         }
-      ]
+      ],
+      "description": [
+        "Path difference for opposite phases; complete cancellation also requires equal amplitudes.",
+        "Разность хода для противофазы; полное гашение дополнительно требует равных амплитуд."
+      ],
+      "conditions": [
+        "Coherent monochromatic waves in the same medium; zero additional relative phase modulo 2π; k integer, λ > 0.",
+        "Когерентные монохроматические волны в одной среде; нет дополнительного относительного фазового сдвига по модулю 2π; k целое, λ > 0."
+      ],
+      "reference_url": "https://openstax.org/books/university-physics-volume-3/pages/3-key-equations"
     },
     {
       "law_id": "P035",
@@ -1155,27 +1625,39 @@
         "Энергия фотона"
       ],
       "domain": "quantum_mechanics",
-      "expression": "E = h * nu",
+      "expression": "E = h * ν",
       "components": [
         {
           "order": 1,
           "symbol": "E",
           "role": "photon_energy",
-          "ref_id": "Q001"
+          "ref_id": "Q001",
+          "representation": "scalar"
         },
         {
           "order": 2,
           "symbol": "h",
           "role": "planck_constant",
-          "ref_id": "C002"
+          "ref_id": "C002",
+          "representation": "scalar"
         },
         {
           "order": 3,
-          "symbol": "nu",
+          "symbol": "ν",
           "role": "frequency",
-          "ref_id": "Q037"
+          "ref_id": "Q037",
+          "representation": "scalar"
         }
-      ]
+      ],
+      "description": [
+        "Energy of a photon of frequency ν.",
+        "Энергия фотона частоты ν."
+      ],
+      "conditions": [
+        "ν > 0; frequency and energy in the same reference frame.",
+        "ν > 0; частота и энергия относятся к одной системе отсчёта."
+      ],
+      "reference_url": "https://openstax.org/books/university-physics-volume-3/pages/6-key-equations"
     },
     {
       "law_id": "P036",
@@ -1184,33 +1666,46 @@
         "Уравнение фотоэффекта Эйнштейна"
       ],
       "domain": "photoelectric_effect",
-      "expression": "E_k = A_work + h * nu",
+      "expression": "E_k = h * ν - A_вых",
       "components": [
         {
           "order": 1,
           "symbol": "E_k",
-          "role": "electron_kinetic_energy",
-          "ref_id": "Q001"
+          "role": "maximum_photoelectron_kinetic_energy",
+          "ref_id": "Q001",
+          "representation": "scalar"
         },
         {
           "order": 2,
-          "symbol": "A_work",
-          "role": "work_function",
-          "ref_id": "Q009"
+          "symbol": "h",
+          "role": "planck_constant",
+          "ref_id": "C002",
+          "representation": "scalar"
         },
         {
           "order": 3,
-          "symbol": "h",
-          "role": "planck_constant",
-          "ref_id": "C002"
+          "symbol": "ν",
+          "role": "frequency",
+          "ref_id": "Q037",
+          "representation": "scalar"
         },
         {
           "order": 4,
-          "symbol": "nu",
-          "role": "frequency",
-          "ref_id": "Q037"
+          "symbol": "A_вых",
+          "role": "work_function",
+          "ref_id": "Q046",
+          "representation": "scalar"
         }
-      ]
+      ],
+      "description": [
+        "Maximum kinetic energy of an emitted photoelectron equals photon energy minus work function.",
+        "Максимальная кинетическая энергия фотоэлектрона равна энергии фотона за вычетом работы выхода."
+      ],
+      "conditions": [
+        "Single-photon external photoelectric effect; hν ≥ A_вых; A_вых > 0; otherwise emission is energetically forbidden in this model.",
+        "Однофотонный внешний фотоэффект; hν ≥ A_вых; A_вых > 0; иначе эмиссия энергетически запрещена в этой модели."
+      ],
+      "reference_url": "https://openstax.org/books/university-physics-volume-3/pages/6-2-photoelectric-effect"
     }
   ]
 }
