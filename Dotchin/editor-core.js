@@ -3541,6 +3541,20 @@ class Editor {
     }
     if (this.spatial && type === 'DELETE' && (start === this.caret || end === this.caret)) {
       const slot = this.spatialAddress();
+      // A completed function's argument list must not be reinterpreted as
+      // the exponent when its last exponent token is erased. In that case
+      // remove the script atomically; the vacant exponent is not representable
+      // before an existing argument list in the current grammar.
+      if(!this.spatial.division&&slot?.role==='exponent'&&slot.present&&
+         this.caret===this.selectionEnd&&event.direction!=='forward'&&end===this.caret&&
+         start===slot.start&&end===slot.end){
+        const p=this.projection(),active=this.spatialProfile(p).read(this.spatial);
+        const marker=p.map.find(m=>m.id===slot.operator),list=active?.row.list;
+        const argumentOpen=p.map.find(m=>m.owner===list&&m.role==='open');
+        const scriptEnd=slot.endNode??slot.end;
+        if(marker&&list&&argumentOpen?.start===scriptEnd)
+          return this.replace(marker.start,scriptEnd,'',origin,marker.id,null,{leave:true});
+      }
       // Backspace at an empty script removes its own separator and empty
       // enclosure as a single edit, without erasing the base.
       if(!this.spatial.division&&slot&&['exponent','indices'].includes(slot.role)&&!slot.present&&
