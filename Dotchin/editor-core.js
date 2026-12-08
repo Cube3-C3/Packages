@@ -2951,6 +2951,16 @@ class Editor {
     if(this.pending||start>=end)return null;
     const candidates=[], allowed=new Set(['number','variable','quantity','function','unod','binod','expression']);
     const logicalKinds=new Set(['relation','collection']);
+    const arithmetic=n=>n?.kind==='binod'&&['+','-','−','*','×','·','/','÷'].includes(n.meta.operator)&&
+      !n.meta.grouped&&!n.meta.derived&&n.parts.every(t=>isNode(t)||t?.hole||isToken(t)&&t.role==='operator'&&['+','-','−','*','×','·','/','÷'].includes(t.char));
+    // Source-ordered arithmetic spine. Only partial transparent branches
+    // are opened; complete operands and other block families remain atomic.
+    const spine=function*(n){
+      for(const part of n.parts){
+        if(arithmetic(part)&&!contained(p.ranges.get(part.id)))yield* spine(part);
+        else yield part;
+      }
+    };
     const contained=r=>r?.ids.length&&r.start>=start&&r.end<=end;
     const add=(a,b,owner,ids,level='math')=>{
       if(a>=b||a<start||b>end)return;
@@ -2970,13 +2980,13 @@ class Editor {
         add(r.start,r.end,n.id,new Set(r.ids));return;
       }
       const logical=n.kind==='collection';
-      if(logical||n.kind==='binod'&&['+','-','−','*','×','·','/','÷'].includes(n.meta.operator)){
+      if(logical||arithmetic(n)){
         let run=[];
         const flush=()=>{
           if(run.length){const a=p.ranges.get(run[0].id),b=p.ranges.get(run.at(-1).id);add(a.start,b.end,n.id,new Set(r.ids),logical?'logic':'math');}
           run=[];
         };
-        for(const part of n.parts){
+        for(const part of logical?n.parts:spine(n)){
           if(isNode(part)){
             if((!logical||logicalKinds.has(part.kind))&&contained(p.ranges.get(part.id))&&this.builder.complete(part))run.push(part);
             else {flush();visit(part);}
