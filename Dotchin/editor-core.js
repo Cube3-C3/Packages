@@ -3541,6 +3541,21 @@ class Editor {
     }
     if (this.spatial && type === 'DELETE' && (start === this.caret || end === this.caret)) {
       const slot = this.spatialAddress();
+      // Backspace at an empty script removes its own separator and empty
+      // enclosure as a single edit, without erasing the base.
+      if(!this.spatial.division&&slot&&['exponent','indices'].includes(slot.role)&&!slot.present&&
+         this.caret===this.selectionEnd&&event.direction!=='forward'&&end===this.caret&&start<end){
+        const p=this.projection();
+        const marker=p.map.find(m=>slot.role==='exponent'?m.id===slot.operator:
+          m.owner===slot.node&&m.role==='base_separator'&&m.char==='_');
+        const open=p.map.find(m=>m.id===slot.open),close=p.map.find(m=>m.id===slot.close);
+        if(marker&&slot.start===slot.end){
+          const bare=!open&&!close&&start===marker.start&&end===marker.end&&end===slot.start;
+          const emptyPair=open&&close&&marker.end===open.start&&open.end===close.start&&
+            slot.start===open.end&&start===open.start&&end===open.end;
+          if(bare||emptyPair)return this.replace(marker.start,emptyPair?close.end:marker.end,'',origin,marker.id,null,{leave:true});
+        }
+      }
       // A vacant fraction lane has no completed-fraction route. Its owned
       // fences still stand between the caret and the division operator.
       if(this.fractionShells&&this.spatial.division&&slot&&this.caret===this.selectionEnd&&start<end){
