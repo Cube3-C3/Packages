@@ -1,7 +1,6 @@
 'use strict';
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
-const ctx={structuredClone};vm.createContext(ctx);
-vm.runInContext(fs.readFileSync(path.join(__dirname,'../editor-core.js'),'utf8')+'\nthis.core=dotchinCore;',ctx);
+const ctx={core:new Function('structuredClone',fs.readFileSync(path.join(__dirname,'../editor-core.js'),'utf8')+'\nreturn dotchinCore;')(structuredClone)};
 const run=t=>{const e=new ctx.core.Editor();for(const char of t)e.dispatch({type:'INSERT',text:char});return e};
 const focus=(e,edge,operator)=>{const a=e.view().fractionRoute.points.find(q=>q.edge===edge&&(!operator||q.operator===operator));assert.ok(a);e.dispatch({type:'FRACTION_FOCUS',key:a.key});return a;};
 const simple=run('1/2'),order=['before','numerator-start','numerator-end','denominator-start','denominator-end','after'];
