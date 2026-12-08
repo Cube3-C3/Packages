@@ -3647,6 +3647,37 @@ class Editor {
     }
     if (this.spatial && type === 'DELETE' && (start === this.caret || end === this.caret)) {
       const slot = this.spatialAddress();
+      // A vacant fraction lane has no completed-fraction route. Its owned
+      // fences still stand between the caret and the division operator.
+      if(this.fractionShells&&this.spatial.division&&slot&&this.caret===this.selectionEnd&&start<end){
+        const p=this.projection(),back=event.direction!=='forward';
+        const fence=p.map.find(m=>m.start===start&&m.end===end&&m.autoGroup?.mandatory);
+        const row=this.divisionProfile(p).rows.find(r=>r.id===this.spatial.division);
+        if(row&&fence&&(back?end===this.caret:start===this.caret)){
+          const toward=back?slot.role==='denominator':slot.role==='numerator';
+          if(toward&&!slot.present&&slot.start===slot.end&&this.caret>=slot.outerStart&&this.caret<=slot.outerEnd&&
+            fence.autoGroup.operator===row.id&&(fence.id===slot.open||fence.id===slot.close)){
+            const right=back?[]:p.map.filter(m=>m.start>=row.operator.end&&m.end<=row.fullLowerEnd&&m.autoGroup?.operator!==row.id).map(m=>m.id);
+            const v=this.replace(row.operator.start,row.operator.end,'',origin,row.id,null,{leave:true});
+            if(v.rejection||v.pending)return v;
+            if(!back){
+              const next=right.map(id=>v.map.find(m=>m.id===id)).find(Boolean);
+              if(next){this.caret=this.selectionEnd=next.start;this.lastAddress=this.addressAt(this.caret);}
+            }
+            const edge=back?'after':'numerator-start';
+            const q=v.fractionRoute.points.filter(a=>a.position===this.caret&&a.edge===edge).at(-1);
+            if(q)return this.focusFraction({key:q.key});
+            return this.view();
+          }
+          // Enter an enclosed fraction before attempting to erase its
+          // mandatory outer fence. The transition is not a history edit.
+          if(fence.autoGroup.kind==='fraction-shell'&&fence.autoGroup.operator!==row.id&&
+             fence.autoGroup.side===(back?'right':'left')&&start>=slot.start&&end<=slot.end){
+            const q=this.fractionRoute(p).points.find(a=>a.operator===fence.autoGroup.operator&&a.edge===(back?'denominator-end':'numerator-start'));
+            if(q)return this.focusFraction({key:q.key});
+          }
+        }
+      }
       if (slot && !['content','outside-division'].includes(slot.role) && (!slot.present || start < slot.start || end > slot.end)) return this.view();
     }
     return this.replace(start,end,type==='DELETE'?'':event.text||'',origin,event.cause);
