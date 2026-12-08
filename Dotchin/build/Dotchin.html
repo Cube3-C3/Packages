@@ -3795,7 +3795,9 @@ class Editor {
     if(this.fractionShells&&!this.spatial&&text&&this.caret===this.selectionEnd){
       const q=this.projection();let end=this.caret;
       for(const m of q.map.filter(m=>m.start>=end)){
-        if(m.start!==end||!m.autoGroup?.mandatory||m.autoGroup.side!=='right')break;
+        // Only fences created by this edit may be crossed automatically.
+        // Existing parent lanes retain their boundary and the current input address.
+        if(m.start!==end||!m.autoGroup?.mandatory||m.autoGroup.side!=='right'||old.map.some(t=>t.id===m.id))break;
         end=m.end;
       }
       end=this.mixedCaretPosition(end);
