@@ -69,5 +69,14 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
  await page.keyboard.press('ArrowDown');await page.keyboard.insertText('8');assert.equal((await state()).text,'root(8;3)');
  assert.equal(await page.locator('mroot').count(),1);await page.keyboard.insertText(')');await page.keyboard.press('ArrowUp');await page.keyboard.insertText('2');
  assert.equal((await state()).text,'root(8;3)^2');assert.equal(await page.locator('msup mroot').count(),1);
+ // Authored underscore enters the same protected lower track as ArrowDown.
+ await open('x_ij');assert.equal((await state()).text,'x_[ij]');assert.equal(await role(),'indices');
+ assert.equal(await page.locator('.choices,[data-choose]').count(),0);
+ await page.keyboard.insertText('+');assert.equal((await state()).text,'x_[ij]');
+ await page.keyboard.insertText('k');assert.equal((await state()).text,'x_[ijk]');
+ await page.keyboard.press('ArrowUp');await page.keyboard.insertText('a');assert.equal((await state()).text,'x_[ijk]a');
+ await open('x_1,2');assert.equal((await state()).text,'x_[1,2]');assert.equal(await page.locator('.choices,[data-choose]').count(),0);
+ await open('x_i');for(const expected of ['x_[]','x']){await page.keyboard.press('Backspace');assert.equal((await state()).text,expected);}
+ await open('x_i');await page.keyboard.press('ArrowUp');await page.keyboard.press('ArrowUp');await page.keyboard.insertText('2');assert.equal((await state()).text,'x_[i]^2');
  await open('1/2/3');await focus('before');assert.deepEqual(errors,[]);console.log('PASS: fraction route browser smoke');
  }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1;});
