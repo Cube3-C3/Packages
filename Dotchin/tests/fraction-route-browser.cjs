@@ -78,5 +78,21 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
  await open('x_1,2');assert.equal((await state()).text,'x_[1,2]');assert.equal(await page.locator('.choices,[data-choose]').count(),0);
  await open('x_i');for(const expected of ['x_[]','x']){await page.keyboard.press('Backspace');assert.equal((await state()).text,expected);}
  await open('x_i');await page.keyboard.press('ArrowUp');await page.keyboard.press('ArrowUp');await page.keyboard.insertText('2');assert.equal((await state()).text,'x_[i]^2');
+ // Radical geometry follows the same nominal register as fences.
+ const rootHeight=async()=>page.locator('.enclosure-ink[data-enclosure-part="root-hook"]').first().evaluate(n=>n.getBoundingClientRect().height);
+ const heights=[];
+ for(const expression of ['root(1)','root(g)','root(x)','root(8;3)','sqrt(8)','√8']){
+   await open(expression);assert.equal(await page.locator('.enclosure-ink[data-enclosure-part="root-hook"]').count(),1);
+   heights.push(await rootHeight());
+ }
+ assert.ok(Math.max(...heights)-Math.min(...heights)<0.6,'radical height depends on glyph or degree: '+heights);
+ await open('(8)');const fenceHeight=await page.locator('.enclosure-ink[data-enclosure-part="fence"]').first().evaluate(n=>n.getBoundingClientRect().height);
+ await open('root(8)');const font=await page.locator('.enclosure-root').evaluate(n=>parseFloat(getComputedStyle(n).fontSize));
+ assert.ok(Math.abs((await rootHeight())-fenceHeight-font*.10)<0.6,'root roof clearance');
+ const plainHeight=await rootHeight();
+ await open('root(1/2)');assert.ok((await rootHeight())>plainHeight,'fraction must expand radical');
+ await open('root(x^2)');assert.ok((await rootHeight())>plainHeight,'power must expand radical');
+ await open('root(root(8))');const nested=await page.locator('.enclosure-ink[data-enclosure-part="root-hook"]').evaluateAll(ns=>ns.map(n=>n.getBoundingClientRect().height));
+ assert.equal(nested.length,2);assert.ok(Math.max(...nested)>Math.min(...nested),'nested radical must expand');
  await open('1/2/3');await focus('before');assert.deepEqual(errors,[]);console.log('PASS: fraction route browser smoke');
  }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1;});
