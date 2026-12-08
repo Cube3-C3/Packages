@@ -3071,7 +3071,7 @@ class Editor {
         add(r.start,r.end,n.id,new Set(r.ids));return;
       }
       const logical=n.kind==='collection';
-      if(logical||n.kind==='binod'&&['+','-','−','*','×','·'].includes(n.meta.operator)){
+      if(logical||n.kind==='binod'&&['+','-','−','*','×','·','/','÷'].includes(n.meta.operator)){
         let run=[];
         const flush=()=>{
           if(run.length){const a=p.ranges.get(run[0].id),b=p.ranges.get(run.at(-1).id);add(a.start,b.end,n.id,new Set(r.ids),logical?'logic':'math');}
