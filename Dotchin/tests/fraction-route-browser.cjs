@@ -142,5 +142,14 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
  await page.keyboard.insertText('g');assert.equal((await state()).text,'log(2;8)');assert.equal(await page.evaluate(()=>Dotchin.fields[0].editor.view().complete),true);
  await open('sin(x)');await page.evaluate(()=>{const f=Dotchin.fields[0];f.act({type:'FOCUS',position:3});});await page.keyboard.press('ArrowRight');assert.equal((await state()).position,4);
  await page.keyboard.press('Backspace');assert.equal((await state()).text,'si(x)');assert.equal(await page.evaluate(()=>Dotchin.fields[0].editor.view().complete),false);await page.keyboard.insertText('n');assert.equal((await state()).text,'sin(x)');
+ // Shared function tracks: argument power first, containing function next.
+ await open('sin(x)');await page.keyboard.press('ArrowLeft');await page.keyboard.press('ArrowUp');await page.keyboard.insertText('2');assert.equal((await state()).text,'sin(x^2)');
+ await page.keyboard.press('ArrowUp');await page.keyboard.insertText('3');assert.equal((await state()).text,'sin(x^2^3)');
+ await page.keyboard.press('ArrowDown');await page.keyboard.press('ArrowDown');await page.keyboard.press('ArrowDown');assert.equal(await role(),'argument');
+ await open('sin(x)');await page.keyboard.press('ArrowLeft');await page.keyboard.press('ArrowUp');await page.keyboard.press('ArrowUp');await page.keyboard.insertText('2');assert.equal((await state()).text,'sin^2(x)');
+ await page.keyboard.press('ArrowDown');assert.equal((await state()).position,7);assert.equal(await role(),'argument');
+ await open('log(2;8)');await page.keyboard.press('ArrowLeft');await page.keyboard.press('ArrowUp');await page.keyboard.press('ArrowUp');await page.keyboard.insertText('2');assert.equal((await state()).text,'log^2(2;8)');
+ await page.keyboard.press('ArrowDown');assert.equal(await role(),'argument');
+ await open('sin(x)');await page.keyboard.press('ArrowUp');await page.keyboard.insertText('2');await page.keyboard.press('ArrowRight');assert.equal((await state()).position,8);
  await open('1/2/3');await focus('before');assert.deepEqual(errors,[]);console.log('PASS: fraction route browser smoke');
  }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1;});

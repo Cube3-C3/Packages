@@ -2398,7 +2398,8 @@ class SpatialAddresses {
       // means after the group; ordinary horizontal editing can enter it.
       return {role, start:range.start, end:range.end, at:range.end, present:true, node:node.id, argIndex:i};
     };
-    const centerIndex = signature?.lanes?.center ?? Math.max(0, slots.length - 1);
+    const currentArg=slots.findIndex(n=>{const r=this.range(n);return r&&r.start<=this.view.caret&&this.view.caret<=r.end;});
+    const centerIndex = signature?.lanes?.center ?? (currentArg>=0?currentArg:Math.max(0,slots.length-1));
     const result = {upper:this.slot('exponent', nameEnd), center:arg('argument', centerIndex)};
     if (signature?.lanes?.lower != null) result.lower = arg('base', signature.lanes.lower);
     if (signature?.lanes?.upper != null) result.upper = {...arg('degree',signature.lanes.upper),defaultValue:signature.defaults?.[signature.lanes.upper]};
@@ -2444,8 +2445,8 @@ class SpatialAddresses {
       const fn = rows.find(row => row.kind === 'function' && row.list === fence?.owner && fence?.role === 'close');
       if (fn) return {row:fn, lane:'center'};
       const argumentBoundary = rows.filter(row => row.kind === 'function' && row.list &&
-        [row.lanes.center, row.lanes.lower].some(slot => slot?.present && slot.end === position)).sort((a,b) => b.depth - a.depth)[0];
-      if (argumentBoundary) return {row:argumentBoundary, lane:'center'};
+        [row.lanes.center, row.lanes.lower].some(slot => slot?.present && slot.start<=position&&position<=slot.end)).sort((a,b) => b.depth - a.depth)[0];
+      if(argumentBoundary)return {row:argumentBoundary,lane:argumentBoundary.lanes.lower?.present&&argumentBoundary.lanes.lower.start<=position&&position<=argumentBoundary.lanes.lower.end?'lower':'center'};
       const upper = rows.filter(row => row.lanes.upper.operator && row.lanes.upper.present &&
         row.lanes.upper.start <= position && position <= row.lanes.upper.end).sort((a,b) => b.depth - a.depth)[0];
       if (upper) return {row:upper, lane:'upper'};
@@ -2468,23 +2469,29 @@ class SpatialAddresses {
     if (!active) return curr;
     const {row, lane} = active, trail = curr?.trail || [];
     const back = trail.at(-1);
-    // The radicand's nearest component owns the first upward track. Its
-    // vacant exponent is a virtual address; a second Up can climb to the
-    // containing root's degree without creating a source token.
-    if(direction==='up'&&lane==='center'&&row.lanes.upper.role==='degree'&&row.lanes.center.present){
-      const slot=row.lanes.center,position=this.view.caret;
+    // The nearest component owns the first upper track of any argument.
+    // The next Up from a vacant track addresses the containing function.
+    const position=this.view.caret;
+    if(lane==='upper'&&direction==='down'&&back?.functionReturn&&back.key===row.key&&!back.outside){
+      const at=this.view.map.find(m=>m.id===back.anchor)?.end??back.at;
+      return {key:row.key,lane:back.lane,at,trail:trail.slice(0,-1)};
+    }
+    if(direction==='up'&&row.kind==='function'&&(lane==='center'||lane==='lower')&&row.lanes[lane]?.present&&row.lanes[lane].start<=position&&position<=row.lanes[lane].end){
+      const slot=row.lanes[lane];
       const candidates=this.rows.filter(r=>r.key!==row.key&&r.start>=slot.start&&r.end<=slot.end&&
         r.start<position&&position<=r.end&&r.lanes.upper);
       const child=candidates.filter(r=>r.kind==='root-external'&&r.nameEnd===position).sort((a,b)=>b.depth-a.depth)[0]||
         candidates.filter(r=>r.kind!=='root-external').sort((a,b)=>b.depth-a.depth||b.end-a.end)[0];
-      if(child)return {key:child.key,lane:'upper',trail:[...trail,{key:row.key,lane:'center',direction,rootTrack:true}]};
+      const contact={key:row.key,lane,direction,anchor:this.view.map.findLast(m=>m.end<=position)?.id,at:position};
+      if(child)return {key:child.key,lane:'upper',trail:[...trail,{...contact,functionTrack:true}]};
+      return {key:row.key,lane:'upper',trail:[...trail,{...contact,functionReturn:true}]};
     }
-    if(lane==='upper'&&back?.rootTrack){
+    if(lane==='upper'&&back?.functionTrack){
       const parent=this.rows.find(r=>r.key===back.key);
       if(parent&&direction==='up'&&!row.lanes.upper.present&&!row.lanes.upper.operator)
-        return {key:parent.key,lane:'upper',trail:trail.slice(0,-1)};
+        return {key:parent.key,lane:'upper',trail:[...trail.slice(0,-1),{...back,functionTrack:false,functionReturn:true}]};
       if(parent&&direction==='down')
-        return {key:parent.key,lane:'center',trail:trail.slice(0,-1),at:row.lanes.center.at};
+        return {key:parent.key,lane:back.lane,trail:trail.slice(0,-1),at:row.lanes.center.at};
     }
     if (lane === 'center' && back && back.direction !== direction) return {...back, trail:trail.slice(0,-1)};
     const order = ['upper','center','lower'];
@@ -3310,13 +3317,19 @@ class Editor {
     if (direction !== 'up' && direction !== 'down') return this.view();
     const radicalProfile=this.spatialProfile(),radical=radicalProfile.read(this.spatial);
     if(direction==='up'&&!this.spatial&&!this.fractionAddress()){
-      const before=radicalProfile.rows.filter(r=>r.lanes.upper.role==='degree'&&r.start===this.caret).sort((a,b)=>b.depth-a.depth)[0];
-      if(before)return this.setSpatialAddress(radicalProfile,{key:before.key,lane:'upper',trail:[],rootBefore:true},direction);
+      const before=radicalProfile.rows.filter(r=>r.kind==='function'&&(r.list||r.legacyRadical)&&r.start===this.caret).sort((a,b)=>b.depth-a.depth)[0];
+      if(before)return this.setSpatialAddress(radicalProfile,{key:before.key,lane:'upper',trail:[{key:before.key,functionReturn:true,outside:'before'}],rootBefore:true},direction);
+      const after=radicalProfile.rows.filter(r=>r.kind==='function'&&r.list&&r.lanes.upper.role==='exponent'&&this.projection().map.some(m=>m.owner===r.list&&m.role==='close'&&m.end===this.caret)).sort((a,b)=>b.depth-a.depth)[0];
+      if(after)return this.setSpatialAddress(radicalProfile,{key:after.key,lane:'upper',trail:[{key:after.key,functionReturn:true,outside:'after'}]},direction);
     }
-    if(direction==='down'&&radical?.lane==='upper'&&radical.row.lanes.upper.role==='degree'&&this.spatial?.rootBefore){this.spatial=null;this.fractionCursor=null;return this.focus(radical.row.start);}
+    const back=this.spatial?.trail?.at(-1);
+    if(direction==='down'&&radical?.lane==='upper'&&(this.spatial?.rootBefore||back?.functionReturn&&back.outside&&back.key===radical.row.key)){
+      const at=this.spatial?.rootBefore||back?.outside==='before'?radical.row.start:this.projection().map.find(m=>m.owner===radical.row.list&&m.role==='close')?.end;
+      this.spatial=null;this.fractionCursor=null;return this.focus(at??radical.row.end);
+    }
     if (direction === 'down' && !this.spatial?.division) {
       const profile = this.spatialProfile(), active = profile.read(this.spatial) || profile.near(this.caret);
-      if (active?.lane === 'upper' && active.row.symbol === 'log' && active.row.lanes.upper.present)
+      if (active?.lane === 'upper' && active.row.symbol === 'log' && active.row.lanes.upper.present && !back?.functionReturn)
         return this.setSpatialAddress(profile, {key:active.row.key,lane:'lower',trail:[]}, direction);
     }
     const fraction = this.moveDivision(direction, repeat);
@@ -3326,9 +3339,15 @@ class Editor {
     return this.setSpatialAddress(profile,next,direction);
   }
   setSpatialAddress(profile,next,direction) {
+    const {at,...state}=next;
+    // A multi-argument function has a central contact for the argument at
+    // the retained source position, not necessarily its final argument.
+    if(Number.isInteger(at)&&next.lane==='center'){
+      profile=new SpatialAddresses({...this.projection(),tree:this.tree,caret:at},this.registry);
+    }
     const target = profile.read(next);
     if (!target) return this.view();
-    const {at,...state}=next,slot=target.row.lanes[target.lane];
+    const slot=target.row.lanes[target.lane];
     this.spatial = state;
     this.caret = this.selectionEnd = Number.isInteger(at)&&at>=slot.start&&at<=slot.end?at:slot.at;
     this.focusHint = null;
@@ -3621,13 +3640,14 @@ class Editor {
   }
   // A root degree exits to the vacant radicand or the exterior of the
   // completed call. Mandatory trailing fraction fences are transparent.
-  rootDegreeExit(p=this.projection()) {
+  rootDegreeExit(p=this.projection(),includeExponent=false) {
     if(this.caret!==this.selectionEnd)return null;
     const profile=this.spatialProfile(p),active=profile.read(this.spatial),fraction=this.fractionAddress(p);
-    let row=active?.lane==='upper'&&active.row.lanes.upper.role==='degree'?active.row:null;
+    const eligible=r=>r.lanes.upper.role==='degree'||includeExponent&&r.kind==='function'&&r.lanes.upper.role==='exponent';
+    let row=active?.lane==='upper'&&eligible(active.row)?active.row:null;
     const fractionOutside=fraction?.edge==='after'||this.spatial?.division&&this.spatial.lane==='center';
     if(!row&&(!this.spatial&&!fraction||fractionOutside))
-      row=profile.rows.filter(r=>r.lanes.upper.role==='degree'&&r.lanes.upper.present&&r.lanes.upper.start<=this.caret&&this.caret<=r.lanes.upper.end).sort((a,b)=>b.depth-a.depth)[0];
+      row=profile.rows.filter(r=>eligible(r)&&r.lanes.upper.present&&r.lanes.upper.start<=this.caret&&this.caret<=r.lanes.upper.end).sort((a,b)=>b.depth-a.depth)[0];
     if(!row)return null;
     const slot=row.lanes.upper;
     if(this.caret<slot.start||this.caret>slot.end)return null;
@@ -3636,8 +3656,9 @@ class Editor {
        tail.some(m=>!m.autoGroup?.mandatory||m.autoGroup.side!=='right')))return null;
     const degree=slot.node&&[...walk(this.tree)].find(n=>n.id===slot.node);
     if(slot.present&&(!degree||!this.builder.complete(degree)))return null;
-    if(!slot.present&&p.map.some(t=>t.owner===row.list&&t.role==='separator'))return null;
+    if(slot.role==='degree'&&!slot.present&&p.map.some(t=>t.owner===row.list&&t.role==='separator'))return null;
     const center=row.lanes.center,close=p.map.find(t=>t.owner===row.list&&t.role==='close');
+    if(row.lanes.lower?.role==='base'&&!row.lanes.lower.present)return {key:row.key,lane:'lower',position:row.lanes.lower.at};
     if(!center.present)return {key:row.key,lane:'center',position:center.at};
     const radicand=center.node&&[...walk(this.tree)].find(n=>n.id===center.node);
     if((!close&&!row.legacyRadical)||!radicand||!this.builder.complete(radicand))return null;
@@ -3646,8 +3667,8 @@ class Editor {
   rootHorizontal(direction,p=this.projection()){
     if(this.caret!==this.selectionEnd)return null;
     const profile=this.spatialProfile(p),active=profile.read(this.spatial),pos=this.caret;
-    if(active?.row.lanes.upper.role==='degree'&&active.lane==='upper'){
-      if(direction==='right')return this.rootDegreeExit(p)||(pos===active.row.lanes.upper.end?{stay:true}:null);
+    if(active?.row.kind==='function'&&active.lane==='upper'){
+      if(direction==='right')return this.rootDegreeExit(p,true)||(pos===active.row.lanes.upper.end?{stay:true}:null);
       if(pos===active.row.lanes.upper.start)return {stay:true};
       return null;
     }
@@ -3666,7 +3687,7 @@ class Editor {
       if(direction==='right'&&end!=null&&a.present&&pos===a.end&&(inside(r)||!this.spatial&&!r.legacyRadical))return outside(r,end);
       if(direction==='left'&&end!=null&&pos===end&&!inside(r))return center(r,a.end);
     }
-    return direction==='right'?this.rootDegreeExit(p):null;
+    return direction==='right'?this.rootDegreeExit(p,true):null;
   }
   moveRootHorizontal(direction){
     const target=this.rootHorizontal(direction);if(!target||target.stay)return this.view();
