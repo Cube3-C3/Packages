@@ -14,6 +14,10 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
  await open('(2/3)');await page.keyboard.press('Home');await page.keyboard.insertText('1');await page.keyboard.insertText('/');assert.equal((await state()).text,'((1)/((((2)/(3)))))');
  await open('2/3');await focus('before');for(const char of '-12')await page.keyboard.insertText(char);assert.equal((await state()).text,'-(12+((2)/(3)))');assert.equal(await page.locator('[data-mixed-join]').count(),1);
  await open('2/3');await focus('before');for(const char of '1.2')await page.keyboard.insertText(char);assert.equal((await state()).text,'1.2*((2)/(3))');assert.equal(await page.locator('[data-mixed-join]').count(),0);
+ await open('2/3');await focus('before');for(const char of '-12')await page.keyboard.insertText(char);
+ await page.keyboard.press('Home');await page.keyboard.press('ArrowRight');assert.equal((await state()).position,2);
+ await focus('denominator-end');await page.keyboard.press('ArrowRight');assert.equal((await state()).position,15);assert.equal((await state()).edge,'after');
+ await page.keyboard.insertText('+');await page.keyboard.insertText('4');assert.equal((await state()).text,'-(12+((2)/(3)))+4');
  await open('1/2^3');const visible=await page.evaluate(()=>Dotchin.fields[0].formula.querySelectorAll('[data-fence]:not(.zone-fence)').length);assert.equal(visible,2);
  await open('1/2/3');await focus('before');assert.deepEqual(errors,[]);console.log('PASS: fraction route browser smoke');
  }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1;});

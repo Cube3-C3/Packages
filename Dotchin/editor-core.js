@@ -2836,6 +2836,30 @@ class Editor {
   }
   divisionProfile(p = this.projection()) { return new DivisionAddresses(p,this.tree); }
   // Division-owned addresses; invisible middle fences and slash are one bridge.
+  // Mixed-number AUTO pairs are transparent only when their ink is hidden.
+  // A displayed power base or a revealed sum keeps ordinary bracket stops.
+  mixedGhosts(p=this.projection()){
+    const openings=[],closings=[],aliases={};
+    if(!this.fractionShells)return {openings,closings,aliases};
+    const visit=(n,parent=null)=>{
+      if(!isNode(n))return;
+      const body=n.parts.filter(isNode),first=n.parts[0],last=n.parts.at(-1);
+      const powerBase=parent?.kind==='binod'&&parent.meta.operator==='^'&&parent.parts[0]===n;
+      if(n.kind==='expression'&&n.meta.grouped&&first?.autoGroup?.kind==='mixed-number'&&
+        last?.pairedWith===first.id&&body.length===1&&body[0].parts.some(t=>t.mixedJoin)&&!powerBase){
+        const open=p.map.find(m=>m.id===first.id),close=p.map.find(m=>m.id===last.id);
+        if(open&&close){openings.push(open);closings.push(close);aliases[open.start]=open.end;aliases[close.start]=close.end;}
+      }
+      for(const child of body)visit(child,n);
+    };
+    visit(this.tree);
+    return {openings,closings,aliases};
+  }
+  mixedCaretPosition(position,ghosts=this.mixedGhosts()){
+    const seen=new Set();
+    while(Object.hasOwn(ghosts.aliases,position)&&!seen.has(position)){seen.add(position);position=ghosts.aliases[position];}
+    return position;
+  }
   fractionRoute(p=this.projection()){
     const points=[],hidden=new Set();
     for(const row of this.divisionProfile(p).rows){
@@ -2849,6 +2873,10 @@ class Editor {
         points.push({key:row.id+':'+edge,operator:row.id,owner:row.owner,edge,position,role,left,right});
       for(let i=ue+1;i<ls;i++)hidden.add(i);
     }
+    const ghosts=this.mixedGhosts(p);
+    for(const key of Object.keys(ghosts.aliases))hidden.add(Number(key));
+    // The fractional tail and the mixed shell close in the same step.
+    for(const q of points)if(q.edge==='after')q.position=this.mixedCaretPosition(q.position,ghosts);
     const ending=q=>['numerator-end','denominator-end','after'].includes(q.edge);
     const order=['before','numerator-start','numerator-end','denominator-start','denominator-end','after'];
     points.sort((a,b)=>{
@@ -2858,7 +2886,7 @@ class Editor {
       if(b.left<=a.left&&b.right>=a.right)return ending(b)?-1:1;
       return ending(a)!==ending(b)?(ending(a)?-1:1):a.left-b.left;
     });
-    return {points,hidden:[...hidden].filter(i=>!points.some(q=>q.position===i))};
+    return {points,hidden:[...hidden].filter(i=>!points.some(q=>q.position===i)),mixedAliases:ghosts.aliases,mixedOpenings:ghosts.openings.map(m=>m.end),mixedFenceIds:[...ghosts.openings,...ghosts.closings].map(m=>m.id)};
   }
   fractionAddress(p=this.projection()){
     if(!this.fractionCursor||this.caret!==this.selectionEnd)return null;
@@ -3367,6 +3395,7 @@ class Editor {
     if (type === 'SET_SIMPLIFIED_ARGUMENTS') { this.simplifiedArguments = !!event.enabled; return this.view(); }
     if (type === 'FOCUS') {
       this.fractionCursor=null;
+      if(this.fractionShells&&Number.isInteger(event.position))event={...event,position:this.mixedCaretPosition(event.position)};
       const slot = this.spatialAddress();
       if (!slot || ['content','outside-division'].includes(slot.role) || event.exit || event.hint || event.position < slot.start || event.position > slot.end)
         this.spatial = null;
@@ -3405,8 +3434,24 @@ class Editor {
       else this.pending.queue.push({text:event.text||'',origin,cause:event.cause});
       return this.view();
     }
-    const start = event.start ?? event.position ?? (type==='DELETE'?Math.max(0,this.caret-1):this.caret);
-    const end = event.end ?? event.position ?? (type==='DELETE'?this.caret:this.selectionEnd);
+    let start = event.start ?? event.position ?? (type==='DELETE'?Math.max(0,this.caret-1):this.caret);
+    let end = event.end ?? event.position ?? (type==='DELETE'?this.caret:this.selectionEnd);
+    if(this.fractionShells&&this.caret===this.selectionEnd){
+      const p=this.projection(),ghosts=this.mixedGhosts(p);
+      if(type==='DELETE'){
+        const open=ghosts.openings.find(m=>m.start===start&&m.end===end&&this.caret===end);
+        if(open){
+          const previous=p.map.findLast(m=>m.end===open.start);
+          if(!previous||previous.autoGroup?.mandatory||previous.autoGroup?.kind==='mixed-number')return this.view();
+          start=previous.start;end=previous.end;
+        }
+      }else if(start===end){
+        const open=ghosts.openings.find(m=>m.end===start);
+        // A prefix operator at the beginning of a mixed number is external
+        // to its sum, not a sign on its whole part alone.
+        if(open&&/^[+\-−±√]$/u.test(event.text||''))start=end=open.start;
+      }
+    }
     // A provisional explicit product to the right of a newly typed prefix
     // can be replaced by an actual operator; normal authored stars cannot.
     if(this.fractionShells&&type!=='DELETE'&&start===end&&/^[+\-−*×·/÷^]$/u.test(event.text||'')){
@@ -3566,6 +3611,7 @@ class Editor {
         if(m.start!==end||!m.autoGroup?.mandatory||m.autoGroup.side!=='right')break;
         end=m.end;
       }
+      end=this.mixedCaretPosition(end);
       if(end!==this.caret){
         this.caret=this.selectionEnd=end;
         const after=this.fractionRoute(q).points.find(a=>a.edge==='after'&&a.position===end);

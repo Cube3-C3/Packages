@@ -680,10 +680,13 @@ function fractionPlace(field,address,base=rect(field.content)){
 }
 function measure(field){
   if(field.layout)return field.layout;
-  const base=rect(field.content),units=[],all=[];
+  const base=rect(field.content),units=[],all=[],route=field.editor.view().fractionRoute;
+  const mixedFences=new Set(route.mixedFenceIds||[]),aliases=route.mixedAliases||{};
+  const canonical=position=>{const seen=new Set();while(Object.hasOwn(aliases,position)&&!seen.has(position)){seen.add(position);position=aliases[position];}return position;};
   for(const u of field.units){
+    if(mixedFences.has(u.key.split(':').at(-1)))continue;
     const g=unitGeometry(u);if(!g)continue;
-    const stop=(s,edge,position)=>({position,x:s.x-base.left,y:s.y-base.top,height:s.height,key:u.key,edge,kind:u.kind,ustart:u.start,uend:u.end,depth:depthOf(field,s.el),el:s.el});
+    const stop=(s,edge,position)=>({position:canonical(position),x:s.x-base.left,y:s.y-base.top,height:s.height,key:u.key,edge,kind:u.kind,ustart:u.start,uend:u.end,depth:depthOf(field,s.el),el:s.el});
     units.push({key:u.key,kind:u.kind,start:u.start,end:u.end,rect:box(g.rect.left-base.left,g.rect.top-base.top,g.rect.width,g.rect.height)});
     all.push(stop(g.left,'left',u.start));
     if(u.kind!=='hole')all.push(stop(g.right,'right',u.end));
@@ -706,7 +709,13 @@ function measure(field){
     byPosition.set(position,done);
     places.push(...byPosition.get(position));
   }
-  const route=field.editor.view().fractionRoute,hidden=new Set(route.hidden),grouped=new Map();
+  // At the invisible opening use the actual first whole-part glyph,
+  // not a second contact inherited from the preceding sign.
+  for(const pos of route.mixedOpenings||[]){
+    const list=byPosition.get(pos)||[],actual=list.find(p=>p.members.some(m=>m.edge==='left'&&m.ustart===pos));
+    if(actual)byPosition.set(pos,[actual]);
+  }
+  const hidden=new Set(route.hidden),grouped=new Map();
   for(const a of route.points){const place=fractionPlace(field,a,base);if(place)(grouped.get(a.position)||grouped.set(a.position,[]).get(a.position)).push(place);}
   // At division boundaries only the executor's ordered addresses survive.
   // Normal positions elsewhere keep their existing geometric stops.
