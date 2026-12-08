@@ -490,7 +490,7 @@ findFunctionForList(list) {
   },
 registerFunction(fn, list, frame = null) {
     if (!fn || !list) return false;
-    if(list.meta.awaitingName&&!signatureOf(this.R,fn.meta.symbol))return false;
+    if(list.meta.detached||list.meta.awaitingName&&!signatureOf(this.R,fn.meta.symbol))return false;
     const name = children(fn).find(n => n.kind === 'function_name');
     const signature = this.R.functions[fn.meta.symbol];
     const count = children(list).length;
@@ -656,7 +656,15 @@ extractMaximalCandidate(f, t, context = {}, force = false) {
     const remaining = context.remaining || '';
     const nextLetter = context.nextChar || remaining.match(/^[\p{L}\p{M}]/u)?.[0] || '';
     const functionNames = Object.keys(this.R.functions);
-    const retainedName=t?.detachedArguments&&t.detachedNameIds?.length?run.findIndex(x=>t.detachedNameIds.includes(x.token.id)):-1;
+    let retainedName=t?.detachedArguments&&t.detachedNameIds?.length?run.findIndex(x=>t.detachedNameIds.includes(x.token.id)):-1;
+    if(retainedName<0&&t?.detachedArguments&&t.detachedSymbol){
+      const boundary=t.detachedLeft?run.findIndex(x=>x.token.id===t.detachedLeft):-1;
+      const available=run.slice(boundary+1).map(x=>x.token.char).join('');
+      // A vacant name may grow here, but may not absorb the preceding factor.
+      const prefix=functionNames.flatMap(name=>Array.from({length:name.length},(_,i)=>name.slice(0,i+1)))
+        .filter(prefix=>available.endsWith(prefix)).sort((a,b)=>b.length-a.length)[0];
+      if(prefix)retainedName=run.length-prefix.length;
+    }
     const functionMatch = retainedName>=0?run.slice(retainedName).map(x=>x.token.char).join(''):functionNames.filter(name => symbol.endsWith(name)).sort((a,b) => b.length-a.length)[0];
     const functionContinuation = !!nextLetter && functionNames.some(name =>
       name.startsWith(symbol + nextLetter) || functionMatch && name.startsWith(functionMatch + nextLetter));
@@ -833,8 +841,10 @@ startGroup(f, t) {
       const list=this.make('argument_list',t.id,[],{closed:false,minArity:1,maxArity:5,detached:true,spatial:true});
       this.append(t,list,'open');t.enclosureFamily='arguments';
       const exp=this.make('expression',`arg:${t.id}`,[hole(t.id)]);list.parts.push(exp);
-      if(!this.placeOperand(f,list,t.id))return {reject:'Не удалось сохранить список аргументов'};
-      const inner=this.math(exp,f,'arguments',list);inner.host=list;inner.published=exp;this.stack.push(inner);return;
+      const name=this.make('function_name',t.detachedAnchor||t.id,[],{symbol:'',registration:'pending'});
+      const fn=this.make('function',t.detachedAnchor||t.id,[name,list],{symbol:'',registration:'pending',minArity:1,maxArity:5,awaitingName:true});
+      if(!this.placeOperand(f,fn,t.id))return {reject:'Не удалось сохранить ожидающую функцию'};
+      const inner=this.math(exp,f,'arguments',list);inner.host=list;inner.published=exp;inner.fn=fn;this.stack.push(inner);return;
     }
     const g = this.make('expression', `group:${t.id}`, [], { grouped: true, closed: false, opener: t.virtual ? null : t.id, level: 'pending' });
     if (!t.virtual) this.append(t, g, 'open'); const h = hole(t.id); g.parts.push(h);
@@ -2330,7 +2340,7 @@ class SpatialAddresses {
         this.rows.push({key:`radical:${head.id}`,anchor:head.id,owner:node.id,kind:'function',symbol:'√',legacyRadical:true,start:range.start,end:range.end,nameEnd:head.end,depth:head.level,lanes:{upper,center}});
       }else if (node.kind === 'function') {
         const [name, list] = children(node);
-        this.add(node, name, list, ownsPower ? power : null);
+        if(name?.kind==='function_name'&&name.parts.length&&list)this.add(node, name, list, ownsPower ? power : null);
       } else if (node.kind === 'variable' || node.kind === 'number' || node.kind === 'quantity' ||
           node.kind === 'unit_name' || node.kind === 'unod' && node.meta.position === 'circumfix' && node.meta.closed ||
           node.kind === 'expression' && node.meta.grouped && node.meta.closed && !node.meta.waitingContent) {
@@ -2867,7 +2877,7 @@ class Editor {
     const fusedSources = this.registry.integrations.filter(rule => rule.scale === 'symbol' && rule.projection !== 'source');
     const cacheable = this.cacheEnabled && tokens.length >= 16 && tokens.every((t, i) =>
       /^[0-9+*/^-]$/u.test(t.char) && !fusedSources.some(rule => rule.source[0] === t.char && rule.source[1] === tokens[i + 1]?.char));
-    const keys = cacheable ? tokens.map(t => JSON.stringify([t.id,t.char,t.origin,t.cause,t.choice,t.choiceOwner,t.hint,t.owner,t.role,t.placement,t.address,t.detachedArguments,t.detachedNameIds])) : [];
+    const keys = cacheable ? tokens.map(t => JSON.stringify([t.id,t.char,t.origin,t.cause,t.choice,t.choiceOwner,t.hint,t.owner,t.role,t.placement,t.address,t.detachedArguments,t.detachedNameIds,t.detachedSymbol,t.detachedLeft,t.detachedAnchor])) : [];
     if (cacheable) {
       const stamp = registryKey(this.registry);
       if (this.cacheStamp !== stamp) { this.prefixes = []; this.cacheStamp = stamp; }
@@ -3679,7 +3689,7 @@ class Editor {
     const names=[...characters(name)],atomic=row.lanes.upper.role==='degree';
     const keep=atomic?[]:names.slice(0,-1),remove=new Set((atomic?names:names.slice(-1)).map(t=>t.id));
     if(!remove.size)return null;
-    const tokens=this.divisionMembers(p,row.start,close.end).filter(t=>!remove.has(t.id)).map(t=>t.id===open.id?{...t,detachedArguments:true,detachedNameIds:keep.map(n=>n.id),enclosureFamily:'arguments'}:t);
+    const tokens=this.divisionMembers(p,row.start,close.end).filter(t=>!remove.has(t.id)).map(t=>t.id===open.id?{...t,detachedArguments:true,detachedNameIds:keep.map(n=>n.id),detachedSymbol:row.symbol,detachedLeft:p.map.findLast(m=>m.end<=row.start)?.id,detachedAnchor:row.anchor,enclosureFamily:'arguments'}:t);
     return this.replace(row.start,close.end,tokens.map(t=>t.char).join(''),origin,row.anchor,tokens,{caretAnchor:keep.at(-1)?.id||open.id,leave:true,
       validate:b=>[...walk(b.top.root)].some(n=>n.kind==='argument_list'&&(n.meta.detached||n.meta.awaitingName||n.meta.registration==='registered')&&n.parts[0]?.id===open.id)});
   }

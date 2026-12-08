@@ -25,5 +25,15 @@ for(const [input,expected,pos] of [["sin(x)","si(x)",2],["log(2;8)","lo(2;8)",2]
 for(const [expr,from,direction,to] of [["sin(x)",3,"right",4],["sin(x)",4,"left",3],["sin(x)",5,"right",6],["sin(x)",6,"left",5],["log(2;8)",3,"right",6],["log(2;8)",6,"left",3],["log(2;8)",7,"right",8],["log(2;8)",8,"left",7],["pow(2;8)",3,"right",4],["pow(2;8)",4,"left",3]]){
  const e=run(expr);e.dispatch({type:'FOCUS',position:from,exit:true});const v=e.dispatch({type:'ROOT_HORIZONTAL',direction});assert.equal(v.caret,to,expr+' '+direction);count++;
 }
+// The list remains owned by a waiting function, including after erasing
+// a hidden name. Re-entry is character by character, preserving ownership.
+for(const expr of ['root(x;3)','sqrt(x)','2+root(x;3)','rroot(x;3)']){
+ const e=run(expr),row=e.spatialProfile().rows.find(r=>r.kind==='function'&&r.list),a=remove(e,row);
+ const check=v=>{const owner=[...C.walk(v.tree)].find(n=>n.kind==='function'&&n.parts.some(p=>p.id===row.list));assert.ok(owner,expr);assert.ok(!v.complete,expr);};
+ check(a);e.dispatch({type:'FOCUS',position:row.start});
+ for(const ch of row.symbol.slice(0,-1)){check(e.dispatch({type:'INSERT',text:ch}));}
+ const restored=e.dispatch({type:'INSERT',text:row.symbol.at(-1)});
+ assert.equal(restored.text,expr);assert.ok(restored.complete,expr);count++;
+}
 const literal=run('(x;3)').view();assert.ok(![...C.walk(literal.tree)].some(n=>n.kind==='argument_list'&&n.meta.detached));
 console.log('PASS: '+(count+1)+' function navigation, waiting name and reconstruction scenarios');
