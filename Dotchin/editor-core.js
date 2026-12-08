@@ -3205,7 +3205,7 @@ class Editor {
         spatialCause:{anchor:row.anchor, lane:'center', role:'argument'}};
       return this.replace(slot.end,slot.end,';',origin,row.anchor,[separator],{caretAnchor:separator.id,next});
     }
-    if((slot.role==='argument' && ['log','root'].includes(row.symbol)||slot.role==='degree'&&row.symbol==='root') && text===')' && start===end && end===slot.end){
+    if((slot.role==='argument' && ['log','root'].includes(row.symbol)) && text===')' && start===end && end===slot.end){
       const close=p.map.find(t=>t.owner===row.list&&t.role==='close');
       if(close){this.spatial=null;return this.focus(close.end);}
     }
@@ -3444,6 +3444,36 @@ class Editor {
     const power=this.fresh('^',origin,row.id),tokens=[...frame,power];
     return this.replace(row.leftStart,position,tokens.map(t=>t.char).join(''),origin,row.id,tokens,{caretAnchor:power.id,leave:true});
   }
+  // A root degree exits to the vacant radicand or the exterior of the
+  // completed call. Mandatory trailing fraction fences are transparent.
+  rootDegreeExit(p=this.projection()) {
+    if(this.caret!==this.selectionEnd)return null;
+    const profile=this.spatialProfile(p),active=profile.read(this.spatial),fraction=this.fractionAddress(p);
+    let row=active?.lane==='upper'&&active.row.symbol==='root'?active.row:null;
+    const fractionOutside=fraction?.edge==='after'||this.spatial?.division&&this.spatial.lane==='center';
+    if(!row&&(!this.spatial&&!fraction||fractionOutside))
+      row=profile.rows.filter(r=>r.symbol==='root'&&r.lanes.upper.present&&r.lanes.upper.start<=this.caret&&this.caret<=r.lanes.upper.end).sort((a,b)=>b.depth-a.depth)[0];
+    if(!row)return null;
+    const slot=row.lanes.upper;
+    if(this.caret<slot.start||this.caret>slot.end)return null;
+    const tail=p.map.filter(m=>m.start>=this.caret&&m.end<=slot.end);
+    if(this.caret!==slot.end&&(!tail.length||tail[0].start!==this.caret||tail.at(-1).end!==slot.end||
+       tail.some(m=>!m.autoGroup?.mandatory||m.autoGroup.side!=='right')))return null;
+    const degree=slot.node&&[...walk(this.tree)].find(n=>n.id===slot.node);
+    if(slot.present&&(!degree||!this.builder.complete(degree)))return null;
+    if(!slot.present&&p.map.some(t=>t.owner===row.list&&t.role==='separator'))return null;
+    const center=row.lanes.center,close=p.map.find(t=>t.owner===row.list&&t.role==='close');
+    if(!center.present)return {key:row.key,lane:'center',position:center.at};
+    const radicand=center.node&&[...walk(this.tree)].find(n=>n.id===center.node);
+    if(!close||!radicand||!this.builder.complete(radicand))return null;
+    return {position:close.end};
+  }
+  finishRootDegree() {
+    const exit=this.rootDegreeExit();if(!exit)return null;
+    this.fractionCursor=null;
+    if(exit.key)return this.setSpatialAddress(this.spatialProfile(),{key:exit.key,lane:exit.lane,trail:[]},'right');
+    this.spatial=null;return this.focus(exit.position);
+  }
   // Same boundary rule serves both dispatch and the presentation. No speculative edits.
   spatialExit(slot, start, end, p = this.projection()) {
     if (!slot || !['numerator','denominator','exponent'].includes(slot.role) || start!==end || start!==slot.end) return null;
@@ -3467,6 +3497,7 @@ class Editor {
       if(!Number.isInteger(start)||!Number.isInteger(end)||start<0||start>=end||end>this.projection().text.length)return this.view();
       return this.replace(start,end,'','USER',null,null,{leave:true});
     }
+    if(type==='ROOT_DEGREE_EXIT')return this.finishRootDegree()||this.view();
     if (type === 'SPATIAL') {this.fractionCursor=null;return this.moveSpatial(event.direction, !!event.repeat);}
     if (type === 'SET_SIMPLIFIED_ARGUMENTS') { this.simplifiedArguments = !!event.enabled; return this.view(); }
     if (type === 'FOCUS') {
@@ -3528,6 +3559,9 @@ class Editor {
         return this.replace(start,end,'_[]',origin,row.anchor,[marker,...pair],{caretAnchor:pair[0].id,next});
       }
       this.lastRejection={char:'_',reason:'Нижний регистр доступен только у переменной без списка индексов'};return this.view();
+    }
+    if(type!=='DELETE'&&event.text===')'&&start===end&&start===this.caret){
+      const finished=this.finishRootDegree();if(finished)return finished;
     }
     const fraction=this.fractionAddress();
     if(fraction&&type!=='DELETE'&&event.text&&start===end){const result=this.insertAtFraction(fraction,event.text,origin);if(result)return result;}

@@ -94,5 +94,24 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
  await open('root(x^2)');assert.ok((await rootHeight())>plainHeight,'power must expand radical');
  await open('root(root(8))');const nested=await page.locator('.enclosure-ink[data-enclosure-part="root-hook"]').evaluateAll(ns=>ns.map(n=>n.getBoundingClientRect().height));
  assert.equal(nested.length,2);assert.ok(Math.max(...nested)>Math.min(...nested),'nested radical must expand');
+ // A fractional root degree has the same upper axis as an ordinary degree.
+ const degreeGeometry=()=>page.evaluate(()=>{
+   const root=Dotchin.fields[0].formula.querySelector('mroot'),d=root.lastElementChild,frac=d.querySelector('mfrac')||(d.localName==='mfrac'?d:null);
+   const r=n=>n.getBoundingClientRect(),hook=Dotchin.fields[0].formula.querySelector('[data-enclosure-part="root-hook"]');
+   const a=frac?(r(frac.firstElementChild).bottom+r(frac.lastElementChild).top)/2:(r(d).top+r(d).bottom)/2;
+   return {relative:a-r(hook).top,height:r(hook).height};
+ });
+ await open('root');await page.keyboard.press('ArrowUp');await page.keyboard.insertText('3');const simpleDegree=await degreeGeometry();
+ await page.keyboard.press('ArrowRight');assert.equal(await role(),'argument');assert.equal((await state()).position,5);
+ await page.keyboard.insertText('x');await page.keyboard.insertText(')');assert.equal((await state()).text,'root(x;3)');assert.equal((await state()).position,9);
+ await open('root');await page.keyboard.press('ArrowUp');for(const ch of '1/2')await page.keyboard.insertText(ch);
+ const fractionDegree=await degreeGeometry();assert.ok(Math.abs(simpleDegree.relative-fractionDegree.relative)<1.5,JSON.stringify({simpleDegree,fractionDegree}));
+ assert.ok(Math.abs(simpleDegree.height-fractionDegree.height)<.6);
+ await page.keyboard.press('ArrowRight');assert.equal(await role(),'argument');assert.equal((await state()).position,5);
+ await page.keyboard.insertText('x');await page.keyboard.insertText(')');assert.equal((await state()).text,'root(x;((1)/(2)))');assert.equal((await state()).position,17);
+ await open('rootx');await page.keyboard.press('ArrowUp');await page.keyboard.press('ArrowUp');for(const ch of '1/2')await page.keyboard.insertText(ch);
+ await page.keyboard.press('ArrowRight');assert.equal((await state()).position,17);await page.keyboard.insertText('+');await page.keyboard.insertText('2');assert.equal((await state()).text,'root(x;((1)/(2)))+2');
+ await open('rootx');await page.keyboard.press('ArrowUp');await page.keyboard.press('ArrowUp');for(const ch of '1/2)')await page.keyboard.insertText(ch);
+ assert.equal((await state()).text,'root(x;((1)/(2)))');assert.equal((await state()).position,17);
  await open('1/2/3');await focus('before');assert.deepEqual(errors,[]);console.log('PASS: fraction route browser smoke');
  }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1;});

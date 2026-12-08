@@ -586,9 +586,9 @@ function settleEnclosures(field,before=null){
     n.setAttribute('width',n.classList.contains('zone-fence')?'0px':(n.getAttribute('data-fence')==='|'?'0.23em':'0.32em'));
   }
   for(const n of root.querySelectorAll('.enclosure-root')){
-    n.style.removeProperty('--lift');
+    n.style.removeProperty('--degree-shift');
     for(const a of ['height','depth'])n.firstElementChild.removeAttribute(a);
-    for(const a of ['width','lspace'])n.parentElement.removeAttribute(a);
+    for(const a of ['width','lspace','height','depth'])n.parentElement.removeAttribute(a);
   }
   const emOf=n=>parseFloat(getComputedStyle(n).fontSize)||parseFloat(getComputedStyle(formula).fontSize)||34;
   // Postorder: nested structure is settled before its enclosing pair.
@@ -604,8 +604,16 @@ function settleEnclosures(field,before=null){
       pad.setAttribute('height',Math.max(0,m.above).toFixed(2)+'px');
       pad.setAttribute('depth',Math.max(0,m.below).toFixed(2)+'px');
       if(n.localName==='mroot'){
-        const b=rect(pad),i=rect(n.lastElementChild),allowed=b.bottom-(.5*b.height+.1*em);
-        const lift=Math.max(0,i.bottom-allowed);if(lift>.5)n.style.setProperty('--lift',lift.toFixed(1)+'px');
+        // Keep the degree's own structural axis on a single upper track.
+        // Native mroot otherwise raises the whole degree when it is a fraction.
+        const degree=n.lastElementChild,i=rect(degree),base=rect(probe).bottom;
+        const axis=enclosureAxis(degree)?.axis??(i.top+i.bottom)/2;
+        const target=base-m.above+m.height*.20;
+        n.style.setProperty('--degree-shift',(target-axis).toFixed(2)+'px');
+        const d=rect(degree),top=Math.min(base-m.above,d.top),bottom=Math.max(base+m.below,d.bottom);
+        // Reserve the actual shifted envelope, not the native high placement.
+        n.parentElement.setAttribute('height',Math.max(0,base-top).toFixed(2)+'px');
+        n.parentElement.setAttribute('depth',Math.max(0,bottom-base).toFixed(2)+'px');
       }
       const native=rect(n),b=rect(pad),degree=n.localName==='mroot'?rect(n.lastElementChild):null;
       const reserve=Math.max(em*.52,degree?degree.width+em*.20:0),delta=reserve-(b.left-native.left);
@@ -1126,7 +1134,7 @@ function createField(x,y,permanent=false){
         if(edge){editor.dispatch({type:'FRACTION_FOCUS',key:edge.key});v=editor.view();}
       }
       field.anchor=backward?v.selectionEnd:v.caret;field.head=backward?v.caret:v.selectionEnd;field.pin=null;
-      field.animateCaret=event.type==='SPATIAL'||event.type==='FRACTION_DELETE';
+      field.animateCaret=event.type==='SPATIAL'||event.type==='FRACTION_DELETE'||event.type==='ROOT_DEGREE_EXIT';
       if(inserting){const fresh=v.map.filter(m=>!known.has(m.id)).at(-1);if(fresh&&fresh.end===field.head)field.pin={position:fresh.end,hug:{start:fresh.start,end:fresh.end}};}root.classList.remove('fatal');root.removeAttribute('data-error');field.render(event.type);
     }catch(err){console.error(err);root.classList.add('fatal');root.dataset.error='Ошибка обработки правки. Отмените последнее действие.';field.paint();}
   };
@@ -1176,6 +1184,7 @@ function createField(x,y,permanent=false){
     const [start,end]=range(),key=e.key,delta=key==='ArrowLeft'?-1:1;let target,place=null;
     if(key==='Home'||key==='End')target=key==='Home'?0:editor.view().text.length;
     else if((key==='ArrowLeft'||key==='ArrowRight')&&start===end&&!e.shiftKey&&!e.metaKey&&!e.ctrlKey&&!e.altKey){
+      if(key==='ArrowRight'&&editor.rootDegreeExit()){e.preventDefault();field.act({type:'ROOT_DEGREE_EXIT'});return true;}
       // Обход мест, а не только позиций: каждое видимое положение каретки посещается один раз в каждую сторону.
       const seq=measure(field).places,at=seq.indexOf(resolvePlace(field)),next=seq[at+delta];place=next||null;target=next?next.position:field.head;
     }

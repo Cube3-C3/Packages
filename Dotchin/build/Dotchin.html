@@ -31,9 +31,8 @@
 .formula :is(msup,msub,msubsup,mroot)>:not(:first-child){font-size:calc(var(--fs)*var(--s1))}
 .formula :is(msup,msub,msubsup,mroot)>:not(:first-child) :is(msup,msub,mroot)>:not(:first-child),
 .formula :is(msup,msub,msubsup,mroot)>:not(:first-child) mfrac>*{font-size:calc(var(--fs)*var(--s2))}
-/* Степень корня: тот же уровень, что у показателя; высоту подъёма --lift выставляет settleEnclosures() по факту раскладки. */
-.formula mroot{padding-top:var(--lift,0px)}
-.formula mroot>:not(:first-child){math-depth:add(1);position:relative;top:calc(-1*var(--lift,0px))}
+/* Показатель корня: общая верхняя дорожка, смещение по структурной оси. */
+.formula mroot>:not(:first-child){math-depth:add(1);position:relative;top:var(--degree-shift,0px)}
 .input-proxy{position:absolute;width:2px;height:24px;min-height:0;padding:0;margin:0;border:0;resize:none;outline:0;opacity:0;pointer-events:none;z-index:-1;font:16px var(--ui);white-space:pre;overflow:hidden;caret-color:transparent}
 .selection-layer{position:absolute;inset:0;pointer-events:none;z-index:0}
 .math-caret{position:absolute;width:1.5px;border-radius:0;background:var(--caret);box-shadow:none;pointer-events:none;z-index:3;animation:caret-blink 1.1s step-end infinite}
@@ -3309,7 +3308,7 @@ class Editor {
         spatialCause:{anchor:row.anchor, lane:'center', role:'argument'}};
       return this.replace(slot.end,slot.end,';',origin,row.anchor,[separator],{caretAnchor:separator.id,next});
     }
-    if((slot.role==='argument' && ['log','root'].includes(row.symbol)||slot.role==='degree'&&row.symbol==='root') && text===')' && start===end && end===slot.end){
+    if((slot.role==='argument' && ['log','root'].includes(row.symbol)) && text===')' && start===end && end===slot.end){
       const close=p.map.find(t=>t.owner===row.list&&t.role==='close');
       if(close){this.spatial=null;return this.focus(close.end);}
     }
@@ -3548,6 +3547,36 @@ class Editor {
     const power=this.fresh('^',origin,row.id),tokens=[...frame,power];
     return this.replace(row.leftStart,position,tokens.map(t=>t.char).join(''),origin,row.id,tokens,{caretAnchor:power.id,leave:true});
   }
+  // A root degree exits to the vacant radicand or the exterior of the
+  // completed call. Mandatory trailing fraction fences are transparent.
+  rootDegreeExit(p=this.projection()) {
+    if(this.caret!==this.selectionEnd)return null;
+    const profile=this.spatialProfile(p),active=profile.read(this.spatial),fraction=this.fractionAddress(p);
+    let row=active?.lane==='upper'&&active.row.symbol==='root'?active.row:null;
+    const fractionOutside=fraction?.edge==='after'||this.spatial?.division&&this.spatial.lane==='center';
+    if(!row&&(!this.spatial&&!fraction||fractionOutside))
+      row=profile.rows.filter(r=>r.symbol==='root'&&r.lanes.upper.present&&r.lanes.upper.start<=this.caret&&this.caret<=r.lanes.upper.end).sort((a,b)=>b.depth-a.depth)[0];
+    if(!row)return null;
+    const slot=row.lanes.upper;
+    if(this.caret<slot.start||this.caret>slot.end)return null;
+    const tail=p.map.filter(m=>m.start>=this.caret&&m.end<=slot.end);
+    if(this.caret!==slot.end&&(!tail.length||tail[0].start!==this.caret||tail.at(-1).end!==slot.end||
+       tail.some(m=>!m.autoGroup?.mandatory||m.autoGroup.side!=='right')))return null;
+    const degree=slot.node&&[...walk(this.tree)].find(n=>n.id===slot.node);
+    if(slot.present&&(!degree||!this.builder.complete(degree)))return null;
+    if(!slot.present&&p.map.some(t=>t.owner===row.list&&t.role==='separator'))return null;
+    const center=row.lanes.center,close=p.map.find(t=>t.owner===row.list&&t.role==='close');
+    if(!center.present)return {key:row.key,lane:'center',position:center.at};
+    const radicand=center.node&&[...walk(this.tree)].find(n=>n.id===center.node);
+    if(!close||!radicand||!this.builder.complete(radicand))return null;
+    return {position:close.end};
+  }
+  finishRootDegree() {
+    const exit=this.rootDegreeExit();if(!exit)return null;
+    this.fractionCursor=null;
+    if(exit.key)return this.setSpatialAddress(this.spatialProfile(),{key:exit.key,lane:exit.lane,trail:[]},'right');
+    this.spatial=null;return this.focus(exit.position);
+  }
   // Same boundary rule serves both dispatch and the presentation. No speculative edits.
   spatialExit(slot, start, end, p = this.projection()) {
     if (!slot || !['numerator','denominator','exponent'].includes(slot.role) || start!==end || start!==slot.end) return null;
@@ -3571,6 +3600,7 @@ class Editor {
       if(!Number.isInteger(start)||!Number.isInteger(end)||start<0||start>=end||end>this.projection().text.length)return this.view();
       return this.replace(start,end,'','USER',null,null,{leave:true});
     }
+    if(type==='ROOT_DEGREE_EXIT')return this.finishRootDegree()||this.view();
     if (type === 'SPATIAL') {this.fractionCursor=null;return this.moveSpatial(event.direction, !!event.repeat);}
     if (type === 'SET_SIMPLIFIED_ARGUMENTS') { this.simplifiedArguments = !!event.enabled; return this.view(); }
     if (type === 'FOCUS') {
@@ -3632,6 +3662,9 @@ class Editor {
         return this.replace(start,end,'_[]',origin,row.anchor,[marker,...pair],{caretAnchor:pair[0].id,next});
       }
       this.lastRejection={char:'_',reason:'Нижний регистр доступен только у переменной без списка индексов'};return this.view();
+    }
+    if(type!=='DELETE'&&event.text===')'&&start===end&&start===this.caret){
+      const finished=this.finishRootDegree();if(finished)return finished;
     }
     const fraction=this.fractionAddress();
     if(fraction&&type!=='DELETE'&&event.text&&start===end){const result=this.insertAtFraction(fraction,event.text,origin);if(result)return result;}
@@ -4845,9 +4878,9 @@ function settleEnclosures(field,before=null){
     n.setAttribute('width',n.classList.contains('zone-fence')?'0px':(n.getAttribute('data-fence')==='|'?'0.23em':'0.32em'));
   }
   for(const n of root.querySelectorAll('.enclosure-root')){
-    n.style.removeProperty('--lift');
+    n.style.removeProperty('--degree-shift');
     for(const a of ['height','depth'])n.firstElementChild.removeAttribute(a);
-    for(const a of ['width','lspace'])n.parentElement.removeAttribute(a);
+    for(const a of ['width','lspace','height','depth'])n.parentElement.removeAttribute(a);
   }
   const emOf=n=>parseFloat(getComputedStyle(n).fontSize)||parseFloat(getComputedStyle(formula).fontSize)||34;
   // Postorder: nested structure is settled before its enclosing pair.
@@ -4863,8 +4896,16 @@ function settleEnclosures(field,before=null){
       pad.setAttribute('height',Math.max(0,m.above).toFixed(2)+'px');
       pad.setAttribute('depth',Math.max(0,m.below).toFixed(2)+'px');
       if(n.localName==='mroot'){
-        const b=rect(pad),i=rect(n.lastElementChild),allowed=b.bottom-(.5*b.height+.1*em);
-        const lift=Math.max(0,i.bottom-allowed);if(lift>.5)n.style.setProperty('--lift',lift.toFixed(1)+'px');
+        // Keep the degree's own structural axis on a single upper track.
+        // Native mroot otherwise raises the whole degree when it is a fraction.
+        const degree=n.lastElementChild,i=rect(degree),base=rect(probe).bottom;
+        const axis=enclosureAxis(degree)?.axis??(i.top+i.bottom)/2;
+        const target=base-m.above+m.height*.20;
+        n.style.setProperty('--degree-shift',(target-axis).toFixed(2)+'px');
+        const d=rect(degree),top=Math.min(base-m.above,d.top),bottom=Math.max(base+m.below,d.bottom);
+        // Reserve the actual shifted envelope, not the native high placement.
+        n.parentElement.setAttribute('height',Math.max(0,base-top).toFixed(2)+'px');
+        n.parentElement.setAttribute('depth',Math.max(0,bottom-base).toFixed(2)+'px');
       }
       const native=rect(n),b=rect(pad),degree=n.localName==='mroot'?rect(n.lastElementChild):null;
       const reserve=Math.max(em*.52,degree?degree.width+em*.20:0),delta=reserve-(b.left-native.left);
@@ -5385,7 +5426,7 @@ function createField(x,y,permanent=false){
         if(edge){editor.dispatch({type:'FRACTION_FOCUS',key:edge.key});v=editor.view();}
       }
       field.anchor=backward?v.selectionEnd:v.caret;field.head=backward?v.caret:v.selectionEnd;field.pin=null;
-      field.animateCaret=event.type==='SPATIAL'||event.type==='FRACTION_DELETE';
+      field.animateCaret=event.type==='SPATIAL'||event.type==='FRACTION_DELETE'||event.type==='ROOT_DEGREE_EXIT';
       if(inserting){const fresh=v.map.filter(m=>!known.has(m.id)).at(-1);if(fresh&&fresh.end===field.head)field.pin={position:fresh.end,hug:{start:fresh.start,end:fresh.end}};}root.classList.remove('fatal');root.removeAttribute('data-error');field.render(event.type);
     }catch(err){console.error(err);root.classList.add('fatal');root.dataset.error='Ошибка обработки правки. Отмените последнее действие.';field.paint();}
   };
@@ -5435,6 +5476,7 @@ function createField(x,y,permanent=false){
     const [start,end]=range(),key=e.key,delta=key==='ArrowLeft'?-1:1;let target,place=null;
     if(key==='Home'||key==='End')target=key==='Home'?0:editor.view().text.length;
     else if((key==='ArrowLeft'||key==='ArrowRight')&&start===end&&!e.shiftKey&&!e.metaKey&&!e.ctrlKey&&!e.altKey){
+      if(key==='ArrowRight'&&editor.rootDegreeExit()){e.preventDefault();field.act({type:'ROOT_DEGREE_EXIT'});return true;}
       // Обход мест, а не только позиций: каждое видимое положение каретки посещается один раз в каждую сторону.
       const seq=measure(field).places,at=seq.indexOf(resolvePlace(field)),next=seq[at+delta];place=next||null;target=next?next.position:field.head;
     }
