@@ -786,7 +786,7 @@ function standardCaretPoint(field,p){
   return {...p,y:axis-height/2,height,register:level};
 }
 function mainLinePoint(field,s){
-  const zone=roleZone(field,s)||field.zones.find(z=>z.operator===s.operator||z.owner===s.componentNode);
+  const zone=roleZone(field,s)||field.zones.find(z=>s.operator&&z.operator===s.operator)||field.zones.find(z=>z.owner===s.componentNode);
   const component=s.component==='division'?(zone?.outer||blockDom(field,s.componentNode)):(blockDom(field,s.componentNode)||zone?.outer);
   const owner=blockDom(field,s.owner);
   const unit=tokenUnit(field,s.anchor);
