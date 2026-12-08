@@ -360,7 +360,7 @@ if(ms.some(m=>m.draft))dom.classList.add('is-draft');
         if(n.parts.length>3&&n.parts.length%2===1&&n.parts.some(divisionToken)&&n.parts.every((p,i)=>i%2===0?isNode(p)||p?.hole:isToken(p)&&p.role==='operator'&&['*','×','·','/','÷'].includes(p.char)))return productChain(n);
         if(children.length===2&&(['/','÷'].includes(op)||op==='^')){
           let left=child(children[0],n.id,extent(children[0])?.[0]);const right=child(children[1],n.id,maps.get(operator[0]?.id)?.end);
-          if(op==='^'&&(fractionNode(children[0])||(n.meta.derived||children[0]?.meta.derived)&&['binod','unod','quantity'].includes(children[0]?.kind))){const l=fence('(','open'),r=fence(')','close');left=math('mrow',l,left,r);}
+          if(op==='^'&&(fractionNode(children[0])||children[0]?.kind==='function'&&children[0].meta.symbol==='root'||(n.meta.derived||children[0]?.meta.derived)&&['binod','unod','quantity'].includes(children[0]?.kind))){const l=fence('(','open'),r=fence(')','close');left=math('mrow',l,left,r);}
           const slots=op==='^'?[[children[1],right]]:[[children[0],left],[children[1],right]];
           for(const [group,slot] of slots){
             if(!v.fractionShells||op==='^'||group?.parts?.[0]?.autoGroup?.mandatory)hideRoundGroup(group,slot);
@@ -422,10 +422,20 @@ if(ms.some(m=>m.draft))dom.classList.add('is-draft');
         const name=children.find(p=>p.kind==='function_name'),list=children.find(p=>p.kind==='argument_list');
         const label=name?.parts.filter(isToken).map(t=>t.char).join(''),args=list?.parts.filter(p=>isNode(p)||p?.hole)||[];
         const open=list?.parts.filter(p=>isToken(p)&&p.role==='open')||[],close=list?.parts.filter(p=>isToken(p)&&p.role==='close')||[],sep=list?.parts.filter(p=>isToken(p)&&p.role==='separator')||[];
-        if((label==='sqrt'&&args.length===1)||(label==='root'&&args.length===2)){
-          const body=child(args[0],list.id,maps.get(open[0]?.id)?.end),degree=label==='root'?child(args[1]||{hole:true,id:'degree:'+n.id},list.id,maps.get(sep[0]?.id)?.end??extent(args[0])?.[1]):null;
+        if((label==='sqrt'&&args.length===1)||(label==='root'&&args.length>=1&&args.length<=2)){
+          const body=child(args[0],list.id,maps.get(open[0]?.id)?.end);
+          let degree=label==='root'&&args[1]?child(args[1],list.id,maps.get(sep[0]?.id)?.end):null;
+          if(label==='root'&&!degree&&v.spatial?.role==='degree'&&v.spatial.owner===n.id){
+            degree=math('mn');degree.textContent='2';degree.setAttribute('opacity','0.4');degree.setAttribute('data-default-degree','');
+          }
           const {root:out,wrapper}=radical(body,degree);
-          syntax(out,[...name.parts,...open],'prefix',{body});syntax(out,close,'close',{body,outer:out});if(degree)syntax(degree,sep,'join',{before:body,after:degree});return wrapper;
+          syntax(out,[...name.parts,...open],'prefix',{body});syntax(out,close,'close',{body,outer:out});
+          if(degree&&sep.length)syntax(degree,sep,'join',{before:body,after:degree});
+          if(label==='root'){
+            zones.push({slot:body,outer:out,main:body,owner:n.id,node:args[0]?.id,role:'argument'});
+            if(degree)zones.push({slot:degree,outer:out,main:body,owner:n.id,node:args[1]?.id,role:'degree'});
+          }
+          return wrapper;
         }
         if(label==='log'&&list&&args.length)
           return logarithm(child(name,n.id),list);
