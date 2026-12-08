@@ -184,13 +184,36 @@ const deletion=(()=>{
   return {begin,move,end,undo:undoLatest,target,undoButton:undo,tray};
 })();
 
+// A closed authored (a + b/c) is an additive group, not a new
+// arithmetic operation. The sole plus may be folded in its projection.
 function presentDotchin(field,v){
+function authoredMixedJoin(group,complete){
+  if(group?.kind!=='expression'||!group.meta.grouped||!group.meta.closed||!complete(group))return null;
+  const [open,sum,close]=group.parts;
+  if(group.parts.length!==3||open?.char!=='('||close?.char!==')'||open.autoGroup||close.autoGroup||close.pairedWith!==open.id)return null;
+  if(sum?.kind!=='binod'||sum.meta.operator!=='+'||sum.parts.length!==3)return null;
+  const [whole,join,right]=sum.parts;
+  if(!isNode(whole)||join?.char!=='+'||join.role!=='operator'||join.mixedJoin)return null;
+  // Only the executor's fraction shell is transparent here. An extra
+  // authored group around the right operand is not silently discarded.
+  const fraction=right?.kind==='expression'&&right.parts[0]?.autoGroup?.kind==='fraction-shell'
+    ? right.parts.filter(isNode)[0]:right;
+  return fraction?.kind==='binod'&&['/','÷'].includes(fraction.meta.operator)&&complete(fraction)?join:null;
+}
   const states=new Map(v.states.symbols.map(s=>[s.id,s.state]));
   const memberships=new Map();
   function groups(n,path){if(!isNode(n))return;const scope=n.meta.grouped?[...path,n.id]:path;for(const p of n.parts){if(isNode(p))groups(p,n.kind==="binod"&&["/","÷","^"].includes(n.meta.operator)?[...scope,p.id]:scope);else if(p.char)memberships.set(p.id,scope.join("/"));}}
   groups(v.tree,[]);
   const maps=new Map(v.map.map(t=>[t.id,t])),units=[],zones=[];
   const root=v.tree;
+  const completed=new Set(v.states.blocks.filter(b=>b.state==='chill').map(b=>b.id));
+  const foldedJoins=new Set(),foldedGroups=new Set();
+  const collectMixed=n=>{
+    const join=authoredMixedJoin(n,b=>completed.has(b.id));
+    if(join){foldedJoins.add(join.id);foldedGroups.add(n.id);}
+    for(const child of n.parts.filter(isNode))collectMixed(child);
+  };
+  collectMixed(root);
   const represented=new Set([...characters(root)].map(t=>t.id)),extras=new Map();
   const ranges=new Map(),depths=new Map();
   const visit=(n,depth=0)=>{const ms=[...characters(n)].map(t=>maps.get(t.id)).filter(Boolean);ranges.set(n.id,ms.length?[ms[0].start,ms.at(-1).end]:null);depths.set(n.id,depth);for(const p of n.parts)if(isNode(p))visit(p,depth+1);};visit(root);
@@ -219,7 +242,8 @@ if(ms.some(m=>m.draft))dom.classList.add('is-draft');
     const n=math('mspace');n.setAttribute('data-fence',text);n.setAttribute('data-fence-role',role);
     n.classList.add('fence-glyph');n.setAttribute('width','0.32em');n.setAttribute('height','0px');n.setAttribute('depth','0px');return n;
   };
-  const radical=(body,degree=null)=>{
+  const defaultDegree=()=>{const n=math('mn');n.textContent='2';n.setAttribute('opacity','0.4');n.setAttribute('data-default-degree','');return n;};
+  const radical=(body,degree=defaultDegree())=>{
     const probe=math('mspace');probe.setAttribute('width','0px');probe.setAttribute('height','0px');probe.setAttribute('depth','0px');probe.setAttribute('data-axis-probe','');
     const pad=math('mpadded',math('mrow',body,probe)),root=math(degree?'mroot':'msqrt',pad,...(degree?[degree]:[]));
     root.classList.add('enclosure-root');
@@ -227,8 +251,8 @@ if(ms.some(m=>m.draft))dom.classList.add('is-draft');
   };
   const glyph=(parts,tag='mo',text=null)=>{
     const visible=parts.filter(t=>maps.has(t.id));if(!visible.length)return null;
-    if(visible.length===1&&visible[0].mixedJoin){
-      const gap=math('mspace');gap.setAttribute('width','0.12em');gap.setAttribute('data-mixed-join','');return attach(gap,visible);
+    if(visible.length===1&&(visible[0].mixedJoin||foldedJoins.has(visible[0].id))){
+      const gap=math('mspace');gap.setAttribute('width','0.12em');gap.setAttribute('data-mixed-join','');if(foldedJoins.has(visible[0].id))gap.setAttribute('data-authored-mixed-join','');return attach(gap,visible);
     }
     const n=math(tag);n.textContent=text??visible.map(t=>(tag==='mn'?({'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9'})[t.char]:null)??({'*':'·','-':'−','⁻':'−','⁺':'+'}[t.char]||t.char)).join('');
     if(tag==='mi')n.setAttribute('mathvariant','normal');
@@ -360,7 +384,7 @@ if(ms.some(m=>m.draft))dom.classList.add('is-draft');
         if(n.parts.length>3&&n.parts.length%2===1&&n.parts.some(divisionToken)&&n.parts.every((p,i)=>i%2===0?isNode(p)||p?.hole:isToken(p)&&p.role==='operator'&&['*','×','·','/','÷'].includes(p.char)))return productChain(n);
         if(children.length===2&&(['/','÷'].includes(op)||op==='^')){
           let left=child(children[0],n.id,extent(children[0])?.[0]);const right=child(children[1],n.id,maps.get(operator[0]?.id)?.end);
-          if(op==='^'&&(fractionNode(children[0])||children[0]?.kind==='function'&&children[0].meta.symbol==='root'||(n.meta.derived||children[0]?.meta.derived)&&['binod','unod','quantity'].includes(children[0]?.kind))){const l=fence('(','open'),r=fence(')','close');left=math('mrow',l,left,r);}
+          if(op==='^'&&(fractionNode(children[0])||children[0]?.kind==='function'&&['root','sqrt'].includes(children[0].meta.symbol)||(n.meta.derived||children[0]?.meta.derived)&&['binod','unod','quantity'].includes(children[0]?.kind))){const l=fence('(','open'),r=fence(')','close');left=math('mrow',l,left,r);}
           const slots=op==='^'?[[children[1],right]]:[[children[0],left],[children[1],right]];
           for(const [group,slot] of slots){
             if(!v.fractionShells||op==='^'||group?.parts?.[0]?.autoGroup?.mandatory)hideRoundGroup(group,slot);
@@ -414,7 +438,8 @@ if(ms.some(m=>m.draft))dom.classList.add('is-draft');
       }
       case 'unod':{
         if(n.meta.position==='prefix'&&tokens('operator')[0]?.char==='√'){
-          const body=child(children[0],n.id,maps.get(tokens('operator')[0].id)?.end),{root:out,wrapper}=radical(body);syntax(out,tokens('operator'),'prefix',{body});return wrapper;
+          const body=child(children[0],n.id,maps.get(tokens('operator')[0].id)?.end),degree=defaultDegree(),{root:out,wrapper}=radical(body,degree);
+          syntax(out,tokens('operator'),'prefix',{body});zones.push({slot:body,outer:out,main:body,owner:n.id,node:children[0]?.id,role:'argument'},{slot:degree,outer:out,main:body,owner:n.id,role:'degree'});return wrapper;
         }
         return row(parts,n.id);
       }
@@ -422,19 +447,14 @@ if(ms.some(m=>m.draft))dom.classList.add('is-draft');
         const name=children.find(p=>p.kind==='function_name'),list=children.find(p=>p.kind==='argument_list');
         const label=name?.parts.filter(isToken).map(t=>t.char).join(''),args=list?.parts.filter(p=>isNode(p)||p?.hole)||[];
         const open=list?.parts.filter(p=>isToken(p)&&p.role==='open')||[],close=list?.parts.filter(p=>isToken(p)&&p.role==='close')||[],sep=list?.parts.filter(p=>isToken(p)&&p.role==='separator')||[];
-        if((label==='sqrt'&&args.length===1)||(label==='root'&&args.length>=1&&args.length<=2)){
+        if(['root','sqrt'].includes(label)&&args.length>=1&&args.length<=2){
           const body=child(args[0],list.id,maps.get(open[0]?.id)?.end);
-          let degree=label==='root'&&args[1]?child(args[1],list.id,maps.get(sep[0]?.id)?.end):null;
-          if(label==='root'&&!degree&&v.spatial?.role==='degree'&&v.spatial.owner===n.id){
-            degree=math('mn');degree.textContent='2';degree.setAttribute('opacity','0.4');degree.setAttribute('data-default-degree','');
-          }
+          const degree=args[1]&&!args[1].hole?child(args[1],list.id,maps.get(sep[0]?.id)?.end):defaultDegree();
           const {root:out,wrapper}=radical(body,degree);
           syntax(out,[...name.parts,...open],'prefix',{body});syntax(out,close,'close',{body,outer:out});
-          if(degree&&sep.length)syntax(degree,sep,'join',{before:body,after:degree});
-          if(label==='root'){
-            zones.push({slot:body,outer:out,main:body,owner:n.id,node:args[0]?.id,role:'argument'});
-            if(degree)zones.push({slot:degree,outer:out,main:body,owner:n.id,node:args[1]?.id,role:'degree'});
-          }
+          if(sep.length)syntax(degree,sep,'degree-separator',{before:body,after:degree});
+          zones.push({slot:body,outer:out,main:body,owner:n.id,node:args[0]?.id,role:'argument'},
+            {slot:degree,outer:out,main:body,owner:n.id,node:args[1]?.id,role:'degree'});
           return wrapper;
         }
         if(label==='log'&&list&&args.length)
@@ -453,7 +473,7 @@ if(ms.some(m=>m.draft))dom.classList.add('is-draft');
     if(!isNode(n))return;
     const operands=n.parts.filter(isNode);
     const powerBase=parent?.kind==='binod'&&parent.meta.operator==='^'&&parent.parts[0]===n;
-    const mixed=n.parts[0]?.autoGroup?.kind==='mixed-number'&&operands.length===1&&operands[0].parts.some(t=>t.mixedJoin);
+    const mixed=foldedGroups.has(n.id)||n.parts[0]?.autoGroup?.kind==='mixed-number'&&operands.length===1&&operands[0].parts.some(t=>t.mixedJoin);
     if(n.kind==='expression'&&n.meta.grouped&&operands.length===1&&!powerBase&&(mixed||fractionNode(operands[0])&&(!v.fractionShells||n.parts[0]?.autoGroup?.kind==='fraction-shell'))){
       const slot=[...result.querySelectorAll('[data-block]')].find(el=>el.getAttribute('data-block')===operands[0].id);
       if(slot)hideRoundGroup(n,slot,slot);
@@ -586,9 +606,9 @@ function settleEnclosures(field,before=null){
     n.setAttribute('width',n.classList.contains('zone-fence')?'0px':(n.getAttribute('data-fence')==='|'?'0.23em':'0.32em'));
   }
   for(const n of root.querySelectorAll('.enclosure-root')){
-    n.style.removeProperty('--lift');
+    n.style.removeProperty('--degree-shift');
     for(const a of ['height','depth'])n.firstElementChild.removeAttribute(a);
-    for(const a of ['width','lspace'])n.parentElement.removeAttribute(a);
+    for(const a of ['width','lspace','height','depth'])n.parentElement.removeAttribute(a);
   }
   const emOf=n=>parseFloat(getComputedStyle(n).fontSize)||parseFloat(getComputedStyle(formula).fontSize)||34;
   // Postorder: nested structure is settled before its enclosing pair.
@@ -604,8 +624,16 @@ function settleEnclosures(field,before=null){
       pad.setAttribute('height',Math.max(0,m.above).toFixed(2)+'px');
       pad.setAttribute('depth',Math.max(0,m.below).toFixed(2)+'px');
       if(n.localName==='mroot'){
-        const b=rect(pad),i=rect(n.lastElementChild),allowed=b.bottom-(.5*b.height+.1*em);
-        const lift=Math.max(0,i.bottom-allowed);if(lift>.5)n.style.setProperty('--lift',lift.toFixed(1)+'px');
+        // Keep the degree's own structural axis on a single upper track.
+        // Native mroot otherwise raises the whole degree when it is a fraction.
+        const degree=n.lastElementChild,i=rect(degree),base=rect(probe).bottom;
+        const axis=enclosureAxis(degree)?.axis??(i.top+i.bottom)/2;
+        const target=base-m.above+m.height*.20;
+        n.style.setProperty('--degree-shift',(target-axis).toFixed(2)+'px');
+        const d=rect(degree),top=Math.min(base-m.above,d.top),bottom=Math.max(base+m.below,d.bottom);
+        // Reserve the actual shifted envelope, not the native high placement.
+        n.parentElement.setAttribute('height',Math.max(0,base-top).toFixed(2)+'px');
+        n.parentElement.setAttribute('depth',Math.max(0,bottom-base).toFixed(2)+'px');
       }
       const native=rect(n),b=rect(pad),degree=n.localName==='mroot'?rect(n.lastElementChild):null;
       const reserve=Math.max(em*.52,degree?degree.width+em*.20:0),delta=reserve-(b.left-native.left);
@@ -670,6 +698,7 @@ const MERGE_X=28,MERGE_OVERLAP=.3,STICKY=40;
 const depthOf=(field,node)=>{let d=0;for(let n=node?.parentElement;n&&n!==field.formula;n=n.parentElement)if(DEPTH_TAGS.has(n.localName))d++;return d;};
 const pinOf=place=>({position:place.position,keys:new Set(place.members.map(m=>m.key+'|'+m.edge))});
 function unitGeometry(u){
+  if(u.kind==='degree-separator')return null;
   if(u.zoneSlot){
     const inner=rect(u.zoneSlot),outer=rect(u.zoneOuter||u.zoneSlot),open=u.zoneEdge==='open';
     const inside={...point(open?inner.left:inner.right,inner),el:u.zoneSlot};
@@ -872,18 +901,19 @@ function spatialPoint(field,view){
   const slot=s.component==='division'?(zone?.slot||node):(node||zone?.slot);
   if(slot&&s.present){
     const base=rect(field.content),places=measure(field).byPosition.get(view.caret)||[];
-    const candidates=places.flatMap(p=>p.members.map(m=>({m,p}))).filter(({m})=>m.el&&(m.el===slot||slot.contains(m.el))&&m.edge==='right');
+    const leftEdge=s.role==='argument'&&view.caret===s.start;
+    const candidates=places.flatMap(p=>p.members.map(m=>({m,p}))).filter(({m})=>m.el&&(m.el===slot||slot.contains(m.el))&&m.edge===(leftEdge?'left':'right'));
     if(candidates.length){
       // A closer source edge within the same semantic slot is legitimate;
       // geometry must never select a different owner or lane.
-      const r=rect(slot),targetX=field.preferredX??r.right-base.left;
+      const r=rect(slot),targetX=leftEdge?r.left-base.left:field.preferredX??r.right-base.left;
       candidates.sort((a,b)=>Math.abs(a.m.x-targetX)-Math.abs(b.m.x-targetX)||b.m.depth-a.m.depth);
       const {m,p}=candidates[0];
       return {x:base.left+m.x,y:base.top+m.y,height:m.height,place:p,structural:true,inkAnchor:slot};
     }
     const r=rect(slot);
     // Hidden grouping fences have no visual width; use the actual slot edge.
-    return {...point(r.right+1,r),structural:true,inkAnchor:slot};
+    return {...point(leftEdge?r.left:r.right+1,r),structural:true,inkAnchor:slot};
   }
   const holes=field.units.filter(u=>u.kind==='hole'&&u.start===view.caret&&
     (u.owner===s.list||u.owner===s.componentNode||slot&&slot.contains(u.dom)));
@@ -1126,7 +1156,7 @@ function createField(x,y,permanent=false){
         if(edge){editor.dispatch({type:'FRACTION_FOCUS',key:edge.key});v=editor.view();}
       }
       field.anchor=backward?v.selectionEnd:v.caret;field.head=backward?v.caret:v.selectionEnd;field.pin=null;
-      field.animateCaret=event.type==='SPATIAL'||event.type==='FRACTION_DELETE';
+      field.animateCaret=event.type==='SPATIAL'||event.type==='FRACTION_DELETE'||event.type==='ROOT_DEGREE_EXIT'||event.type==='ROOT_HORIZONTAL';
       if(inserting){const fresh=v.map.filter(m=>!known.has(m.id)).at(-1);if(fresh&&fresh.end===field.head)field.pin={position:fresh.end,hug:{start:fresh.start,end:fresh.end}};}root.classList.remove('fatal');root.removeAttribute('data-error');field.render(event.type);
     }catch(err){console.error(err);root.classList.add('fatal');root.dataset.error='Ошибка обработки правки. Отмените последнее действие.';field.paint();}
   };
@@ -1176,6 +1206,7 @@ function createField(x,y,permanent=false){
     const [start,end]=range(),key=e.key,delta=key==='ArrowLeft'?-1:1;let target,place=null;
     if(key==='Home'||key==='End')target=key==='Home'?0:editor.view().text.length;
     else if((key==='ArrowLeft'||key==='ArrowRight')&&start===end&&!e.shiftKey&&!e.metaKey&&!e.ctrlKey&&!e.altKey){
+      if(editor.rootHorizontal(delta<0?'left':'right')){e.preventDefault();field.act({type:'ROOT_HORIZONTAL',direction:delta<0?'left':'right'});return true;}
       // Обход мест, а не только позиций: каждое видимое положение каретки посещается один раз в каждую сторону.
       const seq=measure(field).places,at=seq.indexOf(resolvePlace(field)),next=seq[at+delta];place=next||null;target=next?next.position:field.head;
     }

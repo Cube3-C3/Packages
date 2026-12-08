@@ -20,4 +20,12 @@ assert.equal(fractions.length,2);assert.notEqual(fractions[0].operator,fractions
 const visibleFences=p=>{const visit=n=>(n.hasAttribute('data-fence')&&!n.classList.contains('zone-fence')?1:0)+n.children.reduce((s,c)=>s+visit(c),0);return visit(p.dom)};
 assert.equal(visibleFences(present({},run('(a/b)*c').view())),0);assert.equal(visibleFences(present({},run('(a/b)^2').view())),2);
 assert.equal(visibleFences(present({},run('|a/b|').view())),2);
-console.log('PASS: 30 default fraction construction and projection checks');
+// The full presenter (isolated from the browser globals) hides the source
+// pair only for an eligible mixed group. The power base keeps its scope.
+const mixedRun=t=>{const e=new C.Editor({fractionShells:true});for(const char of t)e.dispatch({type:'INSERT',text:char});return e;};
+for(const [t,n] of [['(a+b/c)',0],['(1+2/3)',0],['(a+b/c)^2',2],['(a-b/c)',2],['(a+b/c+d)',2],['(a+b/c)+(d+e/f)',0]]){
+ const e=mixedRun(t),v=e.view(),p=present({},v);assert.equal(visibleFences(p),n,t);
+ const author=v.map.filter(m=>['open','close'].includes(m.role)&&!m.autoGroup);
+ assert.ok(author.every(m=>p.units.some(u=>u.start===m.start&&u.end===m.end)),t);
+}
+console.log('PASS: 36 default fraction construction and projection checks');

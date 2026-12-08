@@ -163,7 +163,7 @@ offers() {
       // Parentheses after a registered function form its argument list.
       // An ordinary variable followed by a group is multiplication, not an
       // automatically invented generic function call.
-      if (!variableNode.meta.indexed && symbol && signature?.arity) add('variable.call', variableNode, 'argument_list', '(', c => c === '(', t => this.startCall(f, variableNode, t));
+      if (!variableNode.meta.indexed && symbol && (signature?.arity||variableNode.meta.awaitingName)) add('variable.call', variableNode, 'argument_list', '(', c => c === '(', t => this.startCall(f, variableNode, t));
     }
     const powered = this.poweredFunctionCandidate(f);
     if (powered) {
@@ -253,7 +253,7 @@ offers() {
       const minArity = fn?.meta.minArity ?? list.meta.minArity ?? (fn?.meta.arity ?? list.meta.arity ?? 1);
       const maxArity = fn?.meta.maxArity ?? list.meta.maxArity ?? (fn?.meta.arity ?? list.meta.arity ?? 5);
       const count = argumentSlots(list).length;
-      if (this.argumentCapacity(list) && (!f.expecting || list.meta.spatial && f.target === f.root.parts[0] && f.target?.hole || list.meta.function==='root'&&f.replayDomainBoundary))
+      if (this.argumentCapacity(list) && (!f.expecting || list.meta.spatial && f.target === f.root.parts[0] && f.target?.hole || (signatureOf(R,list.meta.function)?.lanes?.upper!=null||list.meta.detached||list.meta.awaitingName)&&f.replayDomainBoundary))
         add('arguments.separator', list, 'separator', R.blocks.argument_list.separator.join(' '), c => R.blocks.argument_list.separator.includes(c), t => this.nextArgument(f, t), { ambiguity: 'аргумент', choice: 'Следующий аргумент' });
       else if (!f.expecting && count >= maxArity) this.denials.push({ match: c => R.blocks.argument_list.separator.includes(c), reason: 'Превышено максимальное число аргументов', owner: list.id });
       const exactArity = fn?.meta.arity != null;
@@ -387,6 +387,7 @@ findFunctionForList(list) {
   },
 registerFunction(fn, list, frame = null) {
     if (!fn || !list) return false;
+    if(list.meta.detached||list.meta.awaitingName&&!signatureOf(this.R,fn.meta.symbol))return false;
     const name = children(fn).find(n => n.kind === 'function_name');
     const signature = this.R.functions[fn.meta.symbol];
     const count = children(list).length;
@@ -400,6 +401,7 @@ registerFunction(fn, list, frame = null) {
       power.meta.powerOfFunction = true;
     }
     if(signature?.defaults) fn.meta.defaultArguments=Object.fromEntries(Object.entries(signature.defaults).filter(([i])=>Number(i)>=count));
+    delete list.meta.awaitingName;
     list.meta.registration = 'registered';
     fn.meta.registration = 'registered';
     if (name) name.meta.registration = 'registered';
@@ -433,7 +435,7 @@ splitVariableCandidate(f, variable, settle = false) {
     const base = children(variable).find(n => n.kind === 'variable_base');
     const tokens = base?.parts.filter(isToken) || [];
     const symbol = tokens.map(t => t.char).join('');
-    if (tokens.length < 2 || !settle && Object.hasOwn(this.R.functions, symbol)) return null;
+    if (tokens.length < 2 || !settle && (Object.hasOwn(this.R.functions, symbol)||variable.meta.awaitingName)) return null;
     const factors = tokens.map((token, i) => {
       const name = this.make('variable_base', `${token.id}:split`, []);
       name.parts.push(this.token(token, name, 'name'));
@@ -551,17 +553,27 @@ extractMaximalCandidate(f, t, context = {}, force = false) {
     const remaining = context.remaining || '';
     const nextLetter = context.nextChar || remaining.match(/^[\p{L}\p{M}]/u)?.[0] || '';
     const functionNames = Object.keys(this.R.functions);
-    const functionMatch = functionNames.filter(name => symbol.endsWith(name)).sort((a,b) => b.length-a.length)[0];
+    let retainedName=t?.detachedArguments&&t.detachedNameIds?.length?run.findIndex(x=>t.detachedNameIds.includes(x.token.id)):-1;
+    if(retainedName<0&&t?.detachedArguments&&t.detachedSymbol){
+      const boundary=t.detachedLeft?run.findIndex(x=>x.token.id===t.detachedLeft):-1;
+      const available=run.slice(boundary+1).map(x=>x.token.char).join('');
+      // A vacant name may grow here, but may not absorb the preceding factor.
+      const prefix=functionNames.flatMap(name=>Array.from({length:name.length},(_,i)=>name.slice(0,i+1)))
+        .filter(prefix=>available.endsWith(prefix)).sort((a,b)=>b.length-a.length)[0];
+      if(prefix)retainedName=run.length-prefix.length;
+    }
+    const functionMatch = retainedName>=0?run.slice(retainedName).map(x=>x.token.char).join(''):functionNames.filter(name => symbol.endsWith(name)).sort((a,b) => b.length-a.length)[0];
     const functionContinuation = !!nextLetter && functionNames.some(name =>
       name.startsWith(symbol + nextLetter) || functionMatch && name.startsWith(functionMatch + nextLetter));
     const functionCanGrow = functionMatch && functionNames.some(name => name.startsWith(functionMatch) && name.length > functionMatch.length);
-    if (functionMatch && !functionContinuation && (force || !functionCanGrow || !!nextLetter)) {
+    if (functionMatch && (retainedName>=0||!functionContinuation && (force || !functionCanGrow || !!nextLetter))) {
       const start = run.length - [...functionMatch].length;
       const prefix = factors.slice(0, factors.length - run.length + start);
       const chosen = run.slice(start);
       const base = this.make('variable_base', chosen[0].token.id, []);
       const variable = this.make('variable', chosen[0].token.id, [base]);
       for (const token of chosen.map(x => x.token)) base.parts.push(this.token(token, base, 'name'));
+      if(retainedName>=0)variable.meta.awaitingName=true;
 
       // A newly recognized compact function name terminates the previous
       // compact function's single implicit argument. Promote the function to
@@ -709,11 +721,12 @@ startCall(f, variable, t, reading = null) {
     if (!symbol) return { reject: 'Имя функции не может быть пустым' };
     const fname = this.make('function_name', base.parts[0].id, base.parts, { symbol, registration: 'pending' });
     if (!reading) for (const tok of fname.parts) this.token(tok, fname, 'name');
+    const awaitingName=!!t.detachedArguments&&!signature;
     const arity = signature?.minArity != null ? null : signature?.arity ?? null;
     const minArity = signature?.minArity ?? arity ?? 1, maxArity = signature?.arity ?? 5;
-    const list = this.make('argument_list', t.id, [], { closed: false, arity, minArity, maxArity, function: symbol, registration: 'pending', ...(t.spatialCause?.role === 'arguments' ? {spatial:true} : {}) }); this.append(t, list, 'open');
+    const list = this.make('argument_list', t.id, [], { closed: false, arity, minArity, maxArity, function: symbol, registration: 'pending', ...(awaitingName?{awaitingName:true,spatial:true}:{}), ...(t.spatialCause?.role === 'arguments' ? {spatial:true} : {}) }); this.append(t, list, 'open');
     const exp = this.make('expression', `arg:${t.id}`, [hole(t.id)]); list.parts.push(exp);
-    const fn = this.make('function', base.parts[0].id, [fname, list], { symbol, arity, minArity, maxArity, generic: !signature, registration: 'pending' });
+    const fn = this.make('function', base.parts[0].id, [fname, list], { symbol, arity, minArity, maxArity, generic: !signature&&!awaitingName, registration: 'pending' });
     if (!this.replaceFunctionName(f, variable, fn, reading)) return { reject: 'Не удалось встроить вызов функции' };
     f.last = wrapper || fn;
     const inner = this.math(exp, f, 'arguments', list);
@@ -721,6 +734,15 @@ startCall(f, variable, t, reading = null) {
     this.stack.push(inner);
   },
 startGroup(f, t) {
+    if(t.detachedArguments){
+      const list=this.make('argument_list',t.id,[],{closed:false,minArity:1,maxArity:5,detached:true,spatial:true});
+      this.append(t,list,'open');t.enclosureFamily='arguments';
+      const exp=this.make('expression',`arg:${t.id}`,[hole(t.id)]);list.parts.push(exp);
+      const name=this.make('function_name',t.detachedAnchor||t.id,[],{symbol:'',registration:'pending'});
+      const fn=this.make('function',t.detachedAnchor||t.id,[name,list],{symbol:'',registration:'pending',minArity:1,maxArity:5,awaitingName:true});
+      if(!this.placeOperand(f,fn,t.id))return {reject:'Не удалось сохранить ожидающую функцию'};
+      const inner=this.math(exp,f,'arguments',list);inner.host=list;inner.published=exp;inner.fn=fn;this.stack.push(inner);return;
+    }
     const g = this.make('expression', `group:${t.id}`, [], { grouped: true, closed: false, opener: t.virtual ? null : t.id, level: 'pending' });
     if (!t.virtual) this.append(t, g, 'open'); const h = hole(t.id); g.parts.push(h);
     const wasEmptyRoot = f.frameKind === 'root' && !f.relation && !f.collection && f.exp.parts[0]?.hole;
@@ -939,7 +961,7 @@ complete(n) {
         return kids.length === 2 && !!unit && this.quantityScalar(scalar) && this.complete(unit) && this.complete(scalar);
       }
       case 'index_list': return n.meta.items.every(x => x.ids.length) && !!n.meta.open && !!n.meta.close;
-      case 'argument_list': return n.meta.closed && (!n.meta.function || n.meta.registration === 'registered') && kids.length >= (n.meta.minArity ?? n.meta.arity ?? 1) && kids.length <= (n.meta.maxArity ?? n.meta.arity ?? 5) && (n.meta.arity == null || kids.length === n.meta.arity);
+      case 'argument_list': return !n.meta.detached && n.meta.closed && (!n.meta.function || n.meta.registration === 'registered') && kids.length >= (n.meta.minArity ?? n.meta.arity ?? 1) && kids.length <= (n.meta.maxArity ?? n.meta.arity ?? 5) && (n.meta.arity == null || kids.length === n.meta.arity);
       case 'expression': return kids.length === 1 && !['collection', 'relation'].includes(kids[0].kind) && (!n.meta.grouped || !!n.meta.closed);
       case 'unod': return kids.length === 1 && (n.meta.position !== 'circumfix' || n.meta.closed);
       case 'binod': {
@@ -1031,6 +1053,7 @@ obligations() {
       }
       if (n.kind === 'periodic' && !digits(n).length) add('empty', ts.filter(t => t.role !== 'digits').map(t => t.id), 'Период требует цифр');
       if (n.meta.waitingContent) add('content', [], 'Сохранённая биграница: ожидается содержимое');
+      if(n.kind==='argument_list'&&(n.meta.detached||n.meta.awaitingName))add('function-name', [], 'Список ожидает имя функции');
       if (n.kind === 'argument_list' && n.meta.implicit && !n.meta.closed) add('arguments', [], 'Ожидается конец списка');
       if (n.kind === 'argument_list' || n.kind === 'domain' && n.meta.enclosed) {
         if ((n.meta.spatial || n.kind === 'domain') && argumentSlots(n).slice(0,-1).some(part => part.hole))
@@ -1170,7 +1193,7 @@ const registry = {
     sin: { arity: 1 }, cos: { arity: 1 }, tan: { arity: 1 }, cot: { arity: 1 }, sec: { arity: 1 }, csc: { arity: 1 },
     arcsin: { arity: 1 }, arccos: { arity: 1 }, arctan: { arity: 1 }, arccot: { arity: 1 },
     sinh: { arity: 1 }, cosh: { arity: 1 }, tanh: { arity: 1 }, ln: { arity: 1 }, lg: { arity: 1 }, log: { arity: 2, lanes: { lower: 0, center: 1 } }, exp: { arity: 1 },
-    root: { arity: 2, minArity: 1, lanes: { center: 0, upper: 1 }, defaults: { 1: 2 } }, sqrt: { arity: 1 }, abs: { arity: 1 }, sign: { arity: 1 }, floor: { arity: 1 }, ceil: { arity: 1 },
+    root: { arity: 2, minArity: 1, lanes: { center: 0, upper: 1 }, defaults: { 1: 2 } }, sqrt: { arity: 2, minArity: 1, lanes: { center: 0, upper: 1 }, defaults: { 1: 2 } }, abs: { arity: 1 }, sign: { arity: 1 }, floor: { arity: 1 }, ceil: { arity: 1 },
     pow: { arity: 2 }
   },
   // Bootstrap aliases. The reference dataset units.json can replace this profile later.
@@ -1864,6 +1887,10 @@ class Assembler {
       // comma following a number remains available for its fractional digits.
       plans = plans.filter(plan => !['arguments.separator','membership.separator'].includes(plan.law));
     }
+    if(t.detachedArguments&&t.char==='('){
+      const call=plans.find(p=>p.law==='variable.call'||p.law==='function.power-call');
+      if(call)plans=[call];
+    }
     if (t.virtual) {
       const plan = plans.find(p => ['group.open', 'group.implicit-open', 'module.open','domain.open'].includes(p.law));
       if (!plan) return { admitted: false };
@@ -2200,9 +2227,17 @@ class SpatialAddresses {
     for (const node of this.nodes.values()) {
       const power = parents.get(node.id);
       const ownsPower = power?.kind === 'binod' && power.parts[1]?.char === '^' && power.parts[0] === node;
-      if (node.kind === 'function') {
+      if(node.kind==='unod'&&node.meta.position==='prefix'&&node.parts[0]?.char==='√'){
+        const range=this.range(node),head=this.entry(node.parts[0]),body=children(node)[0],r=this.range(body);
+        if(!range||!head)continue;
+        const upper={...this.slot('degree',head.end),defaultValue:2,argIndex:1};
+        const center=r?{role:'argument',start:r.start,end:r.end,at:r.end,present:true,node:body.id,argIndex:0}:{...this.slot('argument',head.end),argIndex:0};
+        const end=Math.max(range.end,this.range(ownsPower?power:null)?.end??0),op=ownsPower?this.entry(power.parts[1]):null;
+        this.rows.push({key:`root-external:${head.id}`,anchor:head.id,owner:node.id,kind:'root-external',start:range.start,end, nameEnd:range.end,depth:head.level,power:ownsPower?power.id:undefined,lanes:{upper:op?{...this.slot('exponent',op.end,power.parts[2]),operator:op.id}:this.slot('exponent',range.end),center:{...this.slot('content',end),present:true}}});
+        this.rows.push({key:`radical:${head.id}`,anchor:head.id,owner:node.id,kind:'function',symbol:'√',legacyRadical:true,start:range.start,end:range.end,nameEnd:head.end,depth:head.level,lanes:{upper,center}});
+      }else if (node.kind === 'function') {
         const [name, list] = children(node);
-        this.add(node, name, list, ownsPower ? power : null);
+        if(name?.kind==='function_name'&&name.parts.length&&list)this.add(node, name, list, ownsPower ? power : null);
       } else if (node.kind === 'variable' || node.kind === 'number' || node.kind === 'quantity' ||
           node.kind === 'unit_name' || node.kind === 'unod' && node.meta.position === 'circumfix' && node.meta.closed ||
           node.kind === 'expression' && node.meta.grouped && node.meta.closed && !node.meta.waitingContent) {
@@ -2260,7 +2295,8 @@ class SpatialAddresses {
       // means after the group; ordinary horizontal editing can enter it.
       return {role, start:range.start, end:range.end, at:range.end, present:true, node:node.id, argIndex:i};
     };
-    const centerIndex = signature?.lanes?.center ?? Math.max(0, slots.length - 1);
+    const currentArg=slots.findIndex(n=>{const r=this.range(n);return r&&r.start<=this.view.caret&&this.view.caret<=r.end;});
+    const centerIndex = signature?.lanes?.center ?? (currentArg>=0?currentArg:Math.max(0,slots.length-1));
     const result = {upper:this.slot('exponent', nameEnd), center:arg('argument', centerIndex)};
     if (signature?.lanes?.lower != null) result.lower = arg('base', signature.lanes.lower);
     if (signature?.lanes?.upper != null) result.upper = {...arg('degree',signature.lanes.upper),defaultValue:signature.defaults?.[signature.lanes.upper]};
@@ -2299,15 +2335,15 @@ class SpatialAddresses {
     if(!within){
       const external=rows.filter(r=>r.kind==='root-external'&&(r.nameEnd===position||r.lanes.upper.operator&&r.lanes.upper.start<=position&&position<=r.lanes.upper.end)).sort((a,b)=>b.depth-a.depth)[0];
       if(external)return {row:external,lane:external.nameEnd===position?'center':'upper'};
-      const root=rows.filter(r=>r.symbol==='root'&&r.list&&r.start<position&&position<r.end).sort((a,b)=>b.depth-a.depth)[0];
+      const root=rows.filter(r=>r.lanes.upper.role==='degree'&&(r.list||r.legacyRadical)&&r.start<position&&position<r.end).sort((a,b)=>b.depth-a.depth)[0];
       if(root){const d=root.lanes.upper;return {row:root,lane:d.present&&d.start<=position&&position<=d.end?'upper':'center'};}
     }
     if (!within) {
-      const fn = rows.find(row => row.kind === 'function' && row.list === fence?.owner && fence.role === 'close');
+      const fn = rows.find(row => row.kind === 'function' && row.list === fence?.owner && fence?.role === 'close');
       if (fn) return {row:fn, lane:'center'};
       const argumentBoundary = rows.filter(row => row.kind === 'function' && row.list &&
-        [row.lanes.center, row.lanes.lower].some(slot => slot?.present && slot.end === position)).sort((a,b) => b.depth - a.depth)[0];
-      if (argumentBoundary) return {row:argumentBoundary, lane:'center'};
+        [row.lanes.center, row.lanes.lower].some(slot => slot?.present && slot.start<=position&&position<=slot.end)).sort((a,b) => b.depth - a.depth)[0];
+      if(argumentBoundary)return {row:argumentBoundary,lane:argumentBoundary.lanes.lower?.present&&argumentBoundary.lanes.lower.start<=position&&position<=argumentBoundary.lanes.lower.end?'lower':'center'};
       const upper = rows.filter(row => row.lanes.upper.operator && row.lanes.upper.present &&
         row.lanes.upper.start <= position && position <= row.lanes.upper.end).sort((a,b) => b.depth - a.depth)[0];
       if (upper) return {row:upper, lane:'upper'};
@@ -2330,23 +2366,29 @@ class SpatialAddresses {
     if (!active) return curr;
     const {row, lane} = active, trail = curr?.trail || [];
     const back = trail.at(-1);
-    // The radicand's nearest component owns the first upward track. Its
-    // vacant exponent is a virtual address; a second Up can climb to the
-    // containing root's degree without creating a source token.
-    if(direction==='up'&&lane==='center'&&row.symbol==='root'&&row.lanes.center.present){
-      const slot=row.lanes.center,position=this.view.caret;
+    // The nearest component owns the first upper track of any argument.
+    // The next Up from a vacant track addresses the containing function.
+    const position=this.view.caret;
+    if(lane==='upper'&&direction==='down'&&back?.functionReturn&&back.key===row.key&&!back.outside){
+      const at=this.view.map.find(m=>m.id===back.anchor)?.end??back.at;
+      return {key:row.key,lane:back.lane,at,trail:trail.slice(0,-1)};
+    }
+    if(direction==='up'&&row.kind==='function'&&(lane==='center'||lane==='lower')&&row.lanes[lane]?.present&&row.lanes[lane].start<=position&&position<=row.lanes[lane].end){
+      const slot=row.lanes[lane];
       const candidates=this.rows.filter(r=>r.key!==row.key&&r.start>=slot.start&&r.end<=slot.end&&
         r.start<position&&position<=r.end&&r.lanes.upper);
       const child=candidates.filter(r=>r.kind==='root-external'&&r.nameEnd===position).sort((a,b)=>b.depth-a.depth)[0]||
         candidates.filter(r=>r.kind!=='root-external').sort((a,b)=>b.depth-a.depth||b.end-a.end)[0];
-      if(child)return {key:child.key,lane:'upper',trail:[...trail,{key:row.key,lane:'center',direction,rootTrack:true}]};
+      const contact={key:row.key,lane,direction,anchor:this.view.map.findLast(m=>m.end<=position)?.id,at:position};
+      if(child)return {key:child.key,lane:'upper',trail:[...trail,{...contact,functionTrack:true}]};
+      return {key:row.key,lane:'upper',trail:[...trail,{...contact,functionReturn:true}]};
     }
-    if(lane==='upper'&&back?.rootTrack){
+    if(lane==='upper'&&back?.functionTrack){
       const parent=this.rows.find(r=>r.key===back.key);
       if(parent&&direction==='up'&&!row.lanes.upper.present&&!row.lanes.upper.operator)
-        return {key:parent.key,lane:'upper',trail:trail.slice(0,-1)};
+        return {key:parent.key,lane:'upper',trail:[...trail.slice(0,-1),{...back,functionTrack:false,functionReturn:true}]};
       if(parent&&direction==='down')
-        return {key:parent.key,lane:'center',trail:trail.slice(0,-1),at:row.lanes.center.at};
+        return {key:parent.key,lane:back.lane,trail:trail.slice(0,-1),at:row.lanes.center.at};
     }
     if (lane === 'center' && back && back.direction !== direction) return {...back, trail:trail.slice(0,-1)};
     const order = ['upper','center','lower'];
@@ -2739,7 +2781,7 @@ class Editor {
     const fusedSources = this.registry.integrations.filter(rule => rule.scale === 'symbol' && rule.projection !== 'source');
     const cacheable = this.cacheEnabled && tokens.length >= 16 && tokens.every((t, i) =>
       /^[0-9+*/^-]$/u.test(t.char) && !fusedSources.some(rule => rule.source[0] === t.char && rule.source[1] === tokens[i + 1]?.char));
-    const keys = cacheable ? tokens.map(t => JSON.stringify([t.id,t.char,t.origin,t.cause,t.choice,t.choiceOwner,t.hint,t.owner,t.role,t.placement,t.address])) : [];
+    const keys = cacheable ? tokens.map(t => JSON.stringify([t.id,t.char,t.origin,t.cause,t.choice,t.choiceOwner,t.hint,t.owner,t.role,t.placement,t.address,t.detachedArguments,t.detachedNameIds,t.detachedSymbol,t.detachedLeft,t.detachedAnchor])) : [];
     if (cacheable) {
       const stamp = registryKey(this.registry);
       if (this.cacheStamp !== stamp) { this.prefixes = []; this.cacheStamp = stamp; }
@@ -3170,9 +3212,21 @@ class Editor {
   }
   moveSpatial(direction, repeat = false) {
     if (direction !== 'up' && direction !== 'down') return this.view();
+    const radicalProfile=this.spatialProfile(),radical=radicalProfile.read(this.spatial);
+    if(direction==='up'&&!this.spatial&&!this.fractionAddress()){
+      const before=radicalProfile.rows.filter(r=>r.kind==='function'&&(r.list||r.legacyRadical)&&r.start===this.caret).sort((a,b)=>b.depth-a.depth)[0];
+      if(before)return this.setSpatialAddress(radicalProfile,{key:before.key,lane:'upper',trail:[{key:before.key,functionReturn:true,outside:'before'}],rootBefore:true},direction);
+      const after=radicalProfile.rows.filter(r=>r.kind==='function'&&r.list&&r.lanes.upper.role==='exponent'&&this.projection().map.some(m=>m.owner===r.list&&m.role==='close'&&m.end===this.caret)).sort((a,b)=>b.depth-a.depth)[0];
+      if(after)return this.setSpatialAddress(radicalProfile,{key:after.key,lane:'upper',trail:[{key:after.key,functionReturn:true,outside:'after'}]},direction);
+    }
+    const back=this.spatial?.trail?.at(-1);
+    if(direction==='down'&&radical?.lane==='upper'&&(this.spatial?.rootBefore||back?.functionReturn&&back.outside&&back.key===radical.row.key)){
+      const at=this.spatial?.rootBefore||back?.outside==='before'?radical.row.start:this.projection().map.find(m=>m.owner===radical.row.list&&m.role==='close')?.end;
+      this.spatial=null;this.fractionCursor=null;return this.focus(at??radical.row.end);
+    }
     if (direction === 'down' && !this.spatial?.division) {
       const profile = this.spatialProfile(), active = profile.read(this.spatial) || profile.near(this.caret);
-      if (active?.lane === 'upper' && active.row.symbol === 'log' && active.row.lanes.upper.present)
+      if (active?.lane === 'upper' && active.row.symbol === 'log' && active.row.lanes.upper.present && !back?.functionReturn)
         return this.setSpatialAddress(profile, {key:active.row.key,lane:'lower',trail:[]}, direction);
     }
     const fraction = this.moveDivision(direction, repeat);
@@ -3182,9 +3236,15 @@ class Editor {
     return this.setSpatialAddress(profile,next,direction);
   }
   setSpatialAddress(profile,next,direction) {
+    const {at,...state}=next;
+    // A multi-argument function has a central contact for the argument at
+    // the retained source position, not necessarily its final argument.
+    if(Number.isInteger(at)&&next.lane==='center'){
+      profile=new SpatialAddresses({...this.projection(),tree:this.tree,caret:at},this.registry);
+    }
     const target = profile.read(next);
     if (!target) return this.view();
-    const {at,...state}=next,slot=target.row.lanes[target.lane];
+    const slot=target.row.lanes[target.lane];
     this.spatial = state;
     this.caret = this.selectionEnd = Number.isInteger(at)&&at>=slot.start&&at<=slot.end?at:slot.at;
     this.focusHint = null;
@@ -3197,6 +3257,37 @@ class Editor {
     const p = this.projection(), active = this.spatialProfile(p).read(this.spatial);
     if (!active) { this.spatial = null; return this.replace(start,end,text,origin); }
     const {row, lane} = active, slot = row.lanes[lane];
+    if(row.kind==='root-external'&&lane==='upper'&&!slot.operator&&p.map.find(m=>m.id===row.anchor)?.char==='√'){
+      // An exterior power must bind to the entire unary radical, not its
+      // last operand. Promote the shorthand in the same authored edit.
+      const body=this.spatialProfile(p).rows.find(r=>r.legacyRadical&&r.owner===row.owner)?.lanes.center;
+      if(body?.present){
+        const name=[...'root'].map(c=>this.fresh(c,'AUTO',row.anchor)),members=this.divisionMembers(p,body.start,body.end);
+        const args=pairedFrame('(',')',members,c=>this.fresh(c,'AUTO',row.anchor));
+        const op=this.fresh('^','AUTO',row.anchor),authored=[...text].map(c=>this.fresh(c,origin,row.anchor));
+        const atom=[...text].every(this.registry.alphabets.digit)||[...text].length===1&&this.registry.alphabets.letter(text);
+        const power=atom?authored:pairedFrame('(',')',authored,c=>this.fresh(c,'AUTO',row.anchor));
+        const tokens=[...name,...args,op,...power],next={key:'root-external:'+name[0].id,lane:'upper',trail:[]};
+        return this.replace(row.start,row.nameEnd,tokens.map(t=>t.char).join(''),origin,row.anchor,tokens,{caretAnchor:authored.at(-1).id,next});
+      }
+    }
+    if(row.legacyRadical){
+      // A shorthand root is promoted only on authoring an explicit degree.
+      // Its radicand identities and the undo snapshot survive.
+      if(lane==='upper'){
+        const name=[...'root'].map(c=>this.fresh(c,'AUTO',row.anchor)),members=this.divisionMembers(p,row.lanes.center.start,row.lanes.center.end);
+        const sep=this.fresh(';','AUTO',row.anchor),authored=[...text].map(c=>this.fresh(c,origin,row.anchor));
+        const args=pairedFrame('(',')',[...members,sep,...authored],c=>({...this.fresh(c,'AUTO',row.anchor),spatialCause:{role:'arguments'}}));
+        const next={key:'function:'+name[0].id,lane:'upper',trail:[],rootBefore:this.spatial.rootBefore};
+        const tokens=[...name,...args];
+        return this.replace(row.start,row.end,tokens.map(t=>t.char).join(''),origin,row.anchor,tokens,{caretAnchor:authored.at(-1).id,next});
+      }
+      if(text===')'&&start===end&&end===slot.end&&slot.present){
+        const external=this.spatialProfile(p).rows.find(r=>r.kind==='root-external'&&r.owner===row.owner);
+        if(external)return this.setSpatialAddress(this.spatialProfile(p),{key:external.key,lane:'center',trail:[]},'right');
+      }
+      return this.replace(start,end,text,origin,row.anchor,null,{next:this.spatial});
+    }
     const base = slot.role === 'base' && slot.present && [...walk(this.tree)].find(n => n.id === slot.node);
     if (base && (text === '(' || text === ';') && start === end && end === slot.end && this.builder.complete(base)) {
       const next = {...this.spatial, lane:'center'};
@@ -3205,7 +3296,7 @@ class Editor {
         spatialCause:{anchor:row.anchor, lane:'center', role:'argument'}};
       return this.replace(slot.end,slot.end,';',origin,row.anchor,[separator],{caretAnchor:separator.id,next});
     }
-    if((slot.role==='argument' && ['log','root'].includes(row.symbol)||slot.role==='degree'&&row.symbol==='root') && text===')' && start===end && end===slot.end){
+    if((slot.role==='argument' && ['log','root','sqrt'].includes(row.symbol)) && text===')' && start===end && end===slot.end){
       const close=p.map.find(t=>t.owner===row.list&&t.role==='close');
       if(close){this.spatial=null;return this.focus(close.end);}
     }
@@ -3444,6 +3535,88 @@ class Editor {
     const power=this.fresh('^',origin,row.id),tokens=[...frame,power];
     return this.replace(row.leftStart,position,tokens.map(t=>t.char).join(''),origin,row.id,tokens,{caretAnchor:power.id,leave:true});
   }
+  // A root degree exits to the vacant radicand or the exterior of the
+  // completed call. Mandatory trailing fraction fences are transparent.
+  rootDegreeExit(p=this.projection(),includeExponent=false) {
+    if(this.caret!==this.selectionEnd)return null;
+    const profile=this.spatialProfile(p),active=profile.read(this.spatial),fraction=this.fractionAddress(p);
+    const eligible=r=>r.lanes.upper.role==='degree'||includeExponent&&r.kind==='function'&&r.lanes.upper.role==='exponent';
+    let row=active?.lane==='upper'&&eligible(active.row)?active.row:null;
+    const fractionOutside=fraction?.edge==='after'||this.spatial?.division&&this.spatial.lane==='center';
+    if(!row&&(!this.spatial&&!fraction||fractionOutside))
+      row=profile.rows.filter(r=>eligible(r)&&r.lanes.upper.present&&r.lanes.upper.start<=this.caret&&this.caret<=r.lanes.upper.end).sort((a,b)=>b.depth-a.depth)[0];
+    if(!row)return null;
+    const slot=row.lanes.upper;
+    if(this.caret<slot.start||this.caret>slot.end)return null;
+    const tail=p.map.filter(m=>m.start>=this.caret&&m.end<=slot.end);
+    if(this.caret!==slot.end&&(!tail.length||tail[0].start!==this.caret||tail.at(-1).end!==slot.end||
+       tail.some(m=>!m.autoGroup?.mandatory||m.autoGroup.side!=='right')))return null;
+    const degree=slot.node&&[...walk(this.tree)].find(n=>n.id===slot.node);
+    if(slot.present&&(!degree||!this.builder.complete(degree)))return null;
+    if(slot.role==='degree'&&!slot.present&&p.map.some(t=>t.owner===row.list&&t.role==='separator'))return null;
+    const center=row.lanes.center,close=p.map.find(t=>t.owner===row.list&&t.role==='close');
+    if(row.lanes.lower?.role==='base'&&!row.lanes.lower.present)return {key:row.key,lane:'lower',position:row.lanes.lower.at};
+    if(!center.present)return {key:row.key,lane:'center',position:center.at};
+    const radicand=center.node&&[...walk(this.tree)].find(n=>n.id===center.node);
+    if((!close&&!row.legacyRadical)||!radicand||!this.builder.complete(radicand))return null;
+    return {position:close?.end??row.end};
+  }
+  rootHorizontal(direction,p=this.projection()){
+    if(this.caret!==this.selectionEnd)return null;
+    const profile=this.spatialProfile(p),active=profile.read(this.spatial),pos=this.caret;
+    if(active?.row.kind==='function'&&active.lane==='upper'){
+      if(direction==='right')return this.rootDegreeExit(p,true)||(pos===active.row.lanes.upper.end?{stay:true}:null);
+      if(pos===active.row.lanes.upper.start)return {stay:true};
+      return null;
+    }
+    const rows=profile.rows.filter(r=>r.kind==='function'&&(r.list||r.legacyRadical)).sort((a,b)=>b.depth-a.depth);
+    const callEnd=r=>p.map.find(m=>m.owner===r.list&&m.role==='close')?.end??(r.legacyRadical?r.end:null);
+    const inside=r=>active?.row.key===r.key&&active.lane==='center';
+    const center=(r,at)=>({key:r.key,lane:'center',position:at});
+    const outside=(r,at)=>({position:at,external:r.legacyRadical&&at===r.end?profile.rows.find(x=>x.kind==='root-external'&&x.owner===r.owner)?.key:null});
+    for(const r of rows){
+      const a=r.lanes.center,end=callEnd(r);
+      const radical=r.lanes.upper.role==='degree',list=profile.nodes.get(r.list),first=argumentSlots(list||{parts:[]})[0];
+      const left=radical||r.symbol==='log'?a.start:profile.range(first)?.start??a.start;
+      const nameEdge=p.map.find(m=>m.owner===r.list&&m.role==='open')?.start??r.nameEnd;
+      if(direction==='right'&&(radical?pos===r.start:pos===nameEdge))return left===a.start?center(r,left):outside(r,left);
+      if(direction==='left'&&pos===left&&(inside(r)||!this.spatial&&left!==r.start&&left!==end))return outside(r,radical?r.start:nameEdge);
+      if(direction==='right'&&end!=null&&a.present&&pos===a.end&&(inside(r)||!this.spatial&&!r.legacyRadical))return outside(r,end);
+      if(direction==='left'&&end!=null&&pos===end&&!inside(r))return center(r,a.end);
+    }
+    return direction==='right'?this.rootDegreeExit(p,true):null;
+  }
+  moveRootHorizontal(direction){
+    const target=this.rootHorizontal(direction);if(!target||target.stay)return this.view();
+    this.fractionCursor=null;
+    if(target.key)return this.setSpatialAddress(this.spatialProfile(),{key:target.key,lane:target.lane,at:target.position,trail:[]},direction);
+    if(target.external)return this.setSpatialAddress(this.spatialProfile(),{key:target.external,lane:'center',trail:[]},direction);
+    this.spatial=null;return this.focus(target.position);
+  }
+  detachRoot(origin,p=this.projection()){
+    if(this.caret!==this.selectionEnd)return null;
+    const profile=this.spatialProfile(p),active=profile.read(this.spatial);
+    if(active?.lane==='upper'||this.fractionAddress(p))return null;
+    const row=profile.rows.filter(r=>r.kind==='function'&&(r.list||r.legacyRadical)&&(r.lanes.center.start===this.caret||r.lanes.lower?.role==='base'&&r.lanes.lower.start===this.caret||p.map.find(m=>m.owner===r.list&&m.role==='open')?.end===this.caret))
+      .sort((a,b)=>b.depth-a.depth)[0];
+    if(!row)return null;
+    if(row.legacyRadical)return this.replace(row.start,row.nameEnd,'',origin,row.anchor,null,{leave:true});
+    const open=p.map.find(m=>m.owner===row.list&&m.role==='open'),close=p.map.find(m=>m.owner===row.list&&m.role==='close');
+    if(!open||!close)return null;
+    const owner=profile.nodes.get(row.owner),name=children(owner).find(n=>n.kind==='function_name');
+    const names=[...characters(name)],atomic=row.lanes.upper.role==='degree';
+    const keep=atomic?[]:names.slice(0,-1),remove=new Set((atomic?names:names.slice(-1)).map(t=>t.id));
+    if(!remove.size)return null;
+    const tokens=this.divisionMembers(p,row.start,close.end).filter(t=>!remove.has(t.id)).map(t=>t.id===open.id?{...t,detachedArguments:true,detachedNameIds:keep.map(n=>n.id),detachedSymbol:row.symbol,detachedLeft:p.map.findLast(m=>m.end<=row.start)?.id,detachedAnchor:row.anchor,enclosureFamily:'arguments'}:t);
+    return this.replace(row.start,close.end,tokens.map(t=>t.char).join(''),origin,row.anchor,tokens,{caretAnchor:keep.at(-1)?.id||open.id,leave:true,
+      validate:b=>[...walk(b.top.root)].some(n=>n.kind==='argument_list'&&(n.meta.detached||n.meta.awaitingName||n.meta.registration==='registered')&&n.parts[0]?.id===open.id)});
+  }
+  finishRootDegree() {
+    const exit=this.rootDegreeExit();if(!exit)return null;
+    this.fractionCursor=null;
+    if(exit.key)return this.setSpatialAddress(this.spatialProfile(),{key:exit.key,lane:exit.lane,trail:[]},'right');
+    this.spatial=null;return this.focus(exit.position);
+  }
   // Same boundary rule serves both dispatch and the presentation. No speculative edits.
   spatialExit(slot, start, end, p = this.projection()) {
     if (!slot || !['numerator','denominator','exponent'].includes(slot.role) || start!==end || start!==slot.end) return null;
@@ -3467,6 +3640,8 @@ class Editor {
       if(!Number.isInteger(start)||!Number.isInteger(end)||start<0||start>=end||end>this.projection().text.length)return this.view();
       return this.replace(start,end,'','USER',null,null,{leave:true});
     }
+    if(type==='ROOT_DEGREE_EXIT')return this.finishRootDegree()||this.view();
+    if(type==='ROOT_HORIZONTAL')return this.moveRootHorizontal(event.direction);
     if (type === 'SPATIAL') {this.fractionCursor=null;return this.moveSpatial(event.direction, !!event.repeat);}
     if (type === 'SET_SIMPLIFIED_ARGUMENTS') { this.simplifiedArguments = !!event.enabled; return this.view(); }
     if (type === 'FOCUS') {
@@ -3487,6 +3662,7 @@ class Editor {
     const origin = type==='AUTO'?'AUTO':event.origin||'USER';
     let start = event.start ?? event.position ?? (type==='DELETE'?Math.max(0,this.caret-1):this.caret);
     let end = event.end ?? event.position ?? (type==='DELETE'?this.caret:this.selectionEnd);
+    if(type==='DELETE'&&event.direction!=='forward'&&end===this.caret&&start<end){const detached=this.detachRoot(origin);if(detached)return detached;}
     if(this.fractionShells&&this.caret===this.selectionEnd){
       const p=this.projection(),ghosts=this.mixedGhosts(p);
       if(type==='DELETE'){
@@ -3529,6 +3705,9 @@ class Editor {
       }
       this.lastRejection={char:'_',reason:'Нижний регистр доступен только у переменной без списка индексов'};return this.view();
     }
+    if(type!=='DELETE'&&event.text===')'&&start===end&&start===this.caret){
+      const finished=this.finishRootDegree();if(finished)return finished;
+    }
     const fraction=this.fractionAddress();
     if(fraction&&type!=='DELETE'&&event.text&&start===end){const result=this.insertAtFraction(fraction,event.text,origin);if(result)return result;}
     this.fractionCursor=null;
@@ -3536,7 +3715,7 @@ class Editor {
       const result=this.externalFractionPower(this.projection(),start,origin);if(result)return result;
     }
     if(start===end&&event.text&&type!=='DELETE'&&event.text!=='^'&&!/^[=<>≤≥≠]$/u.test(event.text)){
-      const root=this.spatialProfile().rows.find(r=>r.symbol==='root'&&!r.list&&r.nameEnd===start);
+      const root=this.spatialProfile().rows.find(r=>['root','sqrt'].includes(r.symbol)&&!r.list&&r.nameEnd===start);
       if(root&&(!this.spatial||this.spatial.key!==root.key))this.spatial={key:root.key,lane:'center'};
     }
     if (!this.spatial && start === end && event.text) {
