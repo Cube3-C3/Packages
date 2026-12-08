@@ -85,3 +85,8 @@
 .formula.selection-active[data-selection-preview="group"] .selection-symbol,
 .formula.selection-active[data-selection-preview="module"] .selection-symbol{color:#b6d2a4}
 .formula.selection-active[data-selection-preview="delete"] .selection-symbol{color:#eb9690}
+
+.selection-action[hidden]{display:none}
+.selection-action.unwrap{background:#392a2a;border-color:#b66e6b80;color:#e3a09b}
+.selection-action.unwrap:hover:not(:disabled){background:#573232;border-color:#dc8b83}
+.formula.selection-active[data-selection-preview="unwrap"] .selection-symbol{color:#eb9690}

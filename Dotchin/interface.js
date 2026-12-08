@@ -227,6 +227,9 @@ if(ms.some(m=>m.draft))dom.classList.add('is-draft');
   };
   const glyph=(parts,tag='mo',text=null)=>{
     const visible=parts.filter(t=>maps.has(t.id));if(!visible.length)return null;
+    if(visible.length===1&&visible[0].mixedJoin){
+      const gap=math('mspace');gap.setAttribute('width','0.12em');gap.setAttribute('data-mixed-join','');return attach(gap,visible);
+    }
     const n=math(tag);n.textContent=text??visible.map(t=>(tag==='mn'?({'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9'})[t.char]:null)??({'*':'·','-':'−','⁻':'−','⁺':'+'}[t.char]||t.char)).join('');
     if(tag==='mi')n.setAttribute('mathvariant','normal');
     if(tag==='mo'&&(/^[()\[\]{}]$/.test(n.textContent)||/^[|‖]$/.test(n.textContent)&&visible.some(t=>t.role==='open'||t.role==='close')))
@@ -355,7 +358,7 @@ if(ms.some(m=>m.draft))dom.classList.add('is-draft');
           if(op==='^'&&(fractionNode(children[0])||(n.meta.derived||children[0]?.meta.derived)&&['binod','unod','quantity'].includes(children[0]?.kind))){const l=fence('(','open'),r=fence(')','close');left=math('mrow',l,left,r);}
           const slots=op==='^'?[[children[1],right]]:[[children[0],left],[children[1],right]];
           for(const [group,slot] of slots){
-            hideRoundGroup(group,slot);
+            if(!v.fractionShells||op==='^'||group?.parts?.[0]?.autoGroup?.mandatory)hideRoundGroup(group,slot);
           }
           const wrapped=children[0], call=wrapped.kind==='function'?wrapped:
             wrapped.meta.grouped && wrapped.parts.filter(isNode).length===1?wrapped.parts.find(isNode):null;
@@ -435,7 +438,8 @@ if(ms.some(m=>m.draft))dom.classList.add('is-draft');
     if(!isNode(n))return;
     const operands=n.parts.filter(isNode);
     const powerBase=parent?.kind==='binod'&&parent.meta.operator==='^'&&parent.parts[0]===n;
-    if(n.kind==='expression'&&n.meta.grouped&&operands.length===1&&fractionNode(operands[0])&&!powerBase){
+    const mixed=n.parts[0]?.autoGroup?.kind==='mixed-number'&&operands.length===1&&operands[0].parts.some(t=>t.mixedJoin);
+    if(n.kind==='expression'&&n.meta.grouped&&operands.length===1&&!powerBase&&(mixed||fractionNode(operands[0])&&(!v.fractionShells||n.parts[0]?.autoGroup?.kind==='fraction-shell'))){
       const slot=[...result.querySelectorAll('[data-block]')].find(el=>el.getAttribute('data-block')===operands[0].id);
       if(slot)hideRoundGroup(n,slot,slot);
     }
@@ -447,11 +451,11 @@ if(ms.some(m=>m.draft))dom.classList.add('is-draft');
 // Paint only visible source glyphs and native MathML operators. A native
 // fraction/radical has its own ink; its children retain independent colours.
 // Hidden syntax (power joins, log separators, invisible fences) is not a glyph.
-function selectionInk(units,start,end){
+function selectionInk(units,start,end,only=null){
   const selected=new Set();
   if(start>=end)return selected;
   for(const u of units){
-    if(u.start>=end||u.end<=start||u.kind==='hole'||u.zoneSlot)continue;
+    if(u.start>=end||u.end<=start||u.kind==='hole'||u.zoneSlot||only&&!only.has(u.key))continue;
     const tag=u.dom?.localName;
     const ink=u.inkDom||(u.kind==='glyph'&&(['mi','mn','mo','mtext'].includes(tag)||u.dom?.hasAttribute?.('data-fence'))?u.dom:
       u.kind==='fraction'&&tag==='mfrac'?u.dom:
@@ -460,8 +464,8 @@ function selectionInk(units,start,end){
   }
   return selected;
 }
-function paintSymbolSelection(field,start,end,preview){
-  const selected=selectionInk(field.units,start,end),previous=field.selectionStyled||new Set();
+function paintSymbolSelection(field,start,end,preview,only=null){
+  const selected=selectionInk(field.units,start,end,only),previous=field.selectionStyled||new Set();
   field.formula.classList.toggle('selection-active',start<end);
   field.formula.dataset.selectionPreview=preview||'selection';
   for(const node of previous)if(!selected.has(node))node.classList.remove('selection-symbol');
@@ -546,7 +550,7 @@ function paintEnclosureInk(field){
   const preview=field.formula.dataset.selectionPreview,active=field.formula.classList.contains('selection-active');
   for(const o of field.enclosureInk||[]){
     const selected=o.anchor.classList.contains('selection-symbol');
-    const ink=active?(selected?(preview==='delete'?'#eb9690':preview==='group'||preview==='module'?'#b6d2a4':'#c3e6a3'):'#93a28e'):
+    const ink=active?(selected?((preview==='delete'||preview==='unwrap')?'#eb9690':preview==='group'||preview==='module'?'#b6d2a4':'#c3e6a3'):'#93a28e'):
       o.anchor.classList.contains('is-draft')?'#d6ba85':o.anchor.classList.contains('enclosure-root')?'var(--ink)':getComputedStyle(o.anchor).color;
     o.svg.style.color=ink;
   }
@@ -662,12 +666,27 @@ function unitGeometry(u){
 }
 // Раскладка считается один раз на отрисовку и хранится относительно .math-content,
 // поэтому не зависит ни от прокрутки, ни от положения поля.
+function fractionPlace(field,address,base=rect(field.content)){
+  const zone=field.zones.find(z=>z.operator===address.operator&&z.role==='numerator');
+  const lower=field.zones.find(z=>z.operator===address.operator&&z.role==='denominator');
+  if(!zone||!lower)return null;
+  const outer=zone.outer,slot=address.role==='numerator'?zone.slot:address.role==='denominator'?lower.slot:outer;
+  const r=rect(slot),isOutside=address.role==='outside',left=address.edge==='before'||address.edge.endsWith('start');
+  const axis=isOutside?(rect(zone.slot).bottom+rect(lower.slot).top)/2:caretLineAxis(slot)??(r.top+r.bottom)/2;
+  const height=Math.max(16,parseFloat(getComputedStyle(field.formula).fontSize)||34);
+  const x=(left?r.left:r.right)-base.left+(isOutside?(left?-3:3):0),y=axis-base.top-height/2;
+  const member={position:address.position,x,y,height,key:address.key,edge:left?'left':'right',kind:'fraction-address',ustart:address.position,uend:address.position,depth:depthOf(field,slot),el:slot};
+  return {position:address.position,x,y,height,depth:member.depth,members:[member],fraction:address,top:y,bottom:y+height,minX:x,maxX:x,exit:!left};
+}
 function measure(field){
   if(field.layout)return field.layout;
-  const base=rect(field.content),units=[],all=[];
+  const base=rect(field.content),units=[],all=[],route=field.editor.view().fractionRoute;
+  const mixedFences=new Set(route.mixedFenceIds||[]),aliases=route.mixedAliases||{};
+  const canonical=position=>{const seen=new Set();while(Object.hasOwn(aliases,position)&&!seen.has(position)){seen.add(position);position=aliases[position];}return position;};
   for(const u of field.units){
+    if(mixedFences.has(u.key.split(':').at(-1)))continue;
     const g=unitGeometry(u);if(!g)continue;
-    const stop=(s,edge,position)=>({position,x:s.x-base.left,y:s.y-base.top,height:s.height,key:u.key,edge,kind:u.kind,ustart:u.start,uend:u.end,depth:depthOf(field,s.el),el:s.el});
+    const stop=(s,edge,position)=>({position:canonical(position),x:s.x-base.left,y:s.y-base.top,height:s.height,key:u.key,edge,kind:u.kind,ustart:u.start,uend:u.end,depth:depthOf(field,s.el),el:s.el});
     units.push({key:u.key,kind:u.kind,start:u.start,end:u.end,rect:box(g.rect.left-base.left,g.rect.top-base.top,g.rect.width,g.rect.height)});
     all.push(stop(g.left,'left',u.start));
     if(u.kind!=='hole')all.push(stop(g.right,'right',u.end));
@@ -690,13 +709,28 @@ function measure(field){
     byPosition.set(position,done);
     places.push(...byPosition.get(position));
   }
-  return field.layout={units,places,byPosition};
+  // At the invisible opening use the actual first whole-part glyph,
+  // not a second contact inherited from the preceding sign.
+  for(const pos of route.mixedOpenings||[]){
+    const list=byPosition.get(pos)||[],actual=list.find(p=>p.members.some(m=>m.edge==='left'&&m.ustart===pos));
+    if(actual)byPosition.set(pos,[actual]);
+  }
+  const hidden=new Set(route.hidden),grouped=new Map();
+  for(const a of route.points){const place=fractionPlace(field,a,base);if(place)(grouped.get(a.position)||grouped.set(a.position,[]).get(a.position)).push(place);}
+  // At division boundaries only the executor's ordered addresses survive.
+  // Normal positions elsewhere keep their existing geometric stops.
+  for(const pos of hidden)byPosition.delete(pos);
+  for(const [pos,ps] of grouped)byPosition.set(pos,ps);
+  const ordered=[...byPosition.keys()].sort((a,b)=>a-b).flatMap(pos=>byPosition.get(pos));
+  return field.layout={units,places:ordered,byPosition};
 }
 const centre=p=>p.y+p.height/2;
 const closest=(list,x,y)=>{let best=null,score=Infinity;for(const p of list){const s=Math.hypot(p.x-x,centre(p)-y);if(s<score){best=p;score=s;}}return best;};
 function resolvePlace(field,position=field.head,view=null){
   const L=measure(field),list=L.byPosition.get(position);
   if(!list){let best=null;for(const p of L.places)if(!best||Math.abs(p.position-position)<Math.abs(best.position-position))best=p;return best;}
+  const address=field.editor.fractionAddress();
+  if(address&&address.position===position){const p=list.find(p=>p.fraction?.key===address.key);if(p)return p;}
   if(list.length===1)return list[0];
   const pin=field.pin;
   if(pin?.position===position){
@@ -836,6 +870,8 @@ function spatialPoint(field,view){
   return {...point(r.right+2,r),structural:true,inkAnchor:anchor};
 }
 function caretPoint(field,position=field.head,view=field.editor.view()){
+  const a=position===view.caret&&field.anchor===field.head?view.fractionAddress:null;
+  if(a&&a.key){const p=fractionPlace(field,a);if(p){const base=rect(field.content);return standardCaretPoint(field,{x:base.left+p.x,y:base.top+p.y,height:p.height,place:p,inkAnchor:p.members[0].el,structural:true});}}
   const exact=position===view.caret?spatialPoint(field,view):null;
   if(exact)return standardCaretPoint(field,exact);
   const place=resolvePlace(field,position,view),base=rect(field.content);
@@ -928,7 +964,7 @@ function activate(field){
   field.root.classList.add('active');field.root.style.zIndex=String(++layer);
 }
 function createField(x,y,permanent=false){
-  const id=++serial,editor=new Editor(),root=el('section','field'),grip=el('button','grip'),viewport=el('div','math-viewport'),content=el('div','math-content'),formula=el('div','formula'),selection=el('div','selection-layer'),caret=el('div','math-caret'),composition=el('span','composition-preview'),input=el('textarea','input-proxy'),choices=el('div','choices'),state=el('span','state'),description=el('span','sr-only');
+  const id=++serial,editor=new Editor({fractionShells:true}),root=el('section','field'),grip=el('button','grip'),viewport=el('div','math-viewport'),content=el('div','math-content'),formula=el('div','formula'),selection=el('div','selection-layer'),caret=el('div','math-caret'),composition=el('span','composition-preview'),input=el('textarea','input-proxy'),choices=el('div','choices'),state=el('span','state'),description=el('span','sr-only');
   root.dataset.field=String(id);root.setAttribute('aria-label','Математическое поле '+id);grip.type='button';grip.tabIndex=-1;grip.setAttribute('aria-label','Переместить поле');grip.title='Переместить поле';grip.innerHTML='<svg viewBox="0 0 12 20" aria-hidden="true"><g fill="currentColor"><circle cx="3" cy="4" r="1.2"/><circle cx="9" cy="4" r="1.2"/><circle cx="3" cy="10" r="1.2"/><circle cx="9" cy="10" r="1.2"/><circle cx="3" cy="16" r="1.2"/><circle cx="9" cy="16" r="1.2"/></g></svg>';
   input.id='source-'+id;input.rows=1;input.spellcheck=false;input.setAttribute('autocapitalize','off');input.setAttribute('autocomplete','off');input.setAttribute('autocorrect','off');input.setAttribute('aria-label','Ввод выражения '+id);description.id='expression-'+id;input.setAttribute('aria-describedby',description.id);state.setAttribute('role','status');choices.setAttribute('role','group');choices.setAttribute('aria-label','Допустимые роли символа');
   const alternative=el('div','math-caret alternative');
@@ -938,7 +974,7 @@ function createField(x,y,permanent=false){
   // Overlay outside the scrolling MathML viewport: no layout or hit-test changes.
   const upper=el('div','selection-actions selection-actions-top'),lower=el('div','selection-actions selection-actions-bottom');
   const buttons={};
-  for(const [kind,label,title,parent] of [['delete','×','Удалить выделенное',upper],['group','( )','Группировать скобками',lower],['module','| |','Группировать модулем',lower]]){
+  for(const [kind,label,title,parent] of [['delete','×','Удалить выделенное',upper],['unwrap','−( )','Снять границы группы',upper],['group','( )','Группировать скобками',lower],['module','| |','Группировать модулем',lower]]){
     const button=el('button','selection-action '+kind,label);button.type='button';button.title=title;button.setAttribute('aria-label',title);button.dataset.selectionAction=kind;
     parent.append(button);buttons[kind]=button;
   }
@@ -966,9 +1002,11 @@ function createField(x,y,permanent=false){
     upper.hidden=lower.hidden=!bounds;
     if(!bounds){field.selectionPreview=null;field.selectionPlan=null;return;}
     const key=v.revision+':'+start+':'+end+':'+!!v.pending;
-    if(field.selectionPlan?.key!==key){field.selectionPlan={key,plan:editor.selectionOperands(start,end)};field.selectionPreview=null;}
+    if(field.selectionPlan?.key!==key){field.selectionPlan={key,plan:editor.selectionOperands(start,end),unwrap:editor.unwrapSelectionPlan(start,end)};field.selectionPreview=null;}
     const plan=field.selectionPlan.plan;
     buttons.group.disabled=!plan;
+    buttons.unwrap.disabled=!field.selectionPlan.unwrap;
+    buttons.unwrap.hidden=buttons.unwrap.disabled;
     buttons.module.disabled=!plan||plan.level==='logic';
     lower.dataset.selectionLevel=plan?.level||'none';
     const rr=rect(root),vr=rect(viewport);
@@ -994,7 +1032,7 @@ function createField(x,y,permanent=false){
       if(button.disabled||active!==field)return;
       const [start,end]=range();if(start===end)return;
       field.selectionPreview=null;
-      field.act(kind==='delete'?{type:'DELETE_SELECTION',start,end}:{type:'WRAP_SELECTION',kind,start,end});
+      field.act(kind==='delete'?{type:'DELETE_SELECTION',start,end}:kind==='unwrap'?{type:'UNWRAP_SELECTION',start,end}:{type:'WRAP_SELECTION',kind,start,end});
       field.focus();
     });
   }
@@ -1008,13 +1046,17 @@ function createField(x,y,permanent=false){
     const preview=field.selectionPreview,plan=field.selectionPlan?.plan;
     const narrowed=(preview==='group'||preview==='module')&&plan;
     const lo=narrowed?plan.start:start,hi=narrowed?plan.end:end;
-    paintSymbolSelection(field,active===field?lo:0,active===field?hi:0,preview);
+    const unwrap=preview==='unwrap'?field.selectionPlan?.unwrap:null;
+    const only=unwrap?new Set(['glyph:'+unwrap.open,'glyph:'+unwrap.close]):null;
+    paintSymbolSelection(field,active===field?lo:0,active===field?hi:0,preview,only);
     const height=p.height,top=p.y-base.top;
     caret.hidden=active!==field||start!==end||document.activeElement!==input;
     drawCaret(field,{left:p.x-base.left,top,height},field.animateCaret===true);
     field.animateCaret=false;
     caret.dataset.register=String(p.register);
-    caret.dataset.role=v.spatial?.role||v.address?.slot||'text';
+    caret.dataset.role=v.fractionAddress?.role||v.spatial?.role||v.address?.slot||'text';
+    caret.dataset.fractionEdge=v.fractionAddress?.edge||'';
+    caret.dataset.fractionOperator=v.fractionAddress?.operator||'';
     caret.dataset.owner=v.spatial?.owner||v.address?.owner||'';
     caret.dataset.position=String(v.caret);
     caret.dataset.resolution=p.structural?'structural':'text';
@@ -1050,8 +1092,15 @@ function createField(x,y,permanent=false){
     try{
       if(event.type==='SPATIAL')field.preferredX??=field.lastPoint?.x??null;
       else field.preferredX=null;
-      editor.dispatch(event);const v=editor.view();field.anchor=backward?v.selectionEnd:v.caret;field.head=backward?v.caret:v.selectionEnd;field.pin=null;
-      field.animateCaret=event.type==='SPATIAL';
+      editor.dispatch(event);let v=editor.view();
+      // Finishing a plain fraction leaves the caret on its outside line.
+      // An explicitly active spatial slot is never overridden.
+      if(inserting&&!v.spatial&&!v.fractionAddress&&!v.pending&&!v.rejection){
+        const edge=v.fractionRoute.points.filter(a=>a.edge==='after'&&a.position===v.caret).at(-1);
+        if(edge){editor.dispatch({type:'FRACTION_FOCUS',key:edge.key});v=editor.view();}
+      }
+      field.anchor=backward?v.selectionEnd:v.caret;field.head=backward?v.caret:v.selectionEnd;field.pin=null;
+      field.animateCaret=event.type==='SPATIAL'||event.type==='FRACTION_DELETE';
       if(inserting){const fresh=v.map.filter(m=>!known.has(m.id)).at(-1);if(fresh&&fresh.end===field.head)field.pin={position:fresh.end,hug:{start:fresh.start,end:fresh.end}};}root.classList.remove('fatal');root.removeAttribute('data-error');field.render(event.type);
     }catch(err){console.error(err);root.classList.add('fatal');root.dataset.error='Ошибка обработки правки. Отмените последнее действие.';field.paint();}
   };
@@ -1060,9 +1109,12 @@ function createField(x,y,permanent=false){
     const length=editor.view().text.length;anchor=clamp(anchor,0,length);head=clamp(head,0,length);const previous=field.head;
     const hint=structural&&anchor===head?focusHintForPlace(field,head,place):null;
     field.anchor=anchor;field.head=head;field.pin=place?pinOf(place):null;
-    if(anchor===head&&structural&&(head!==editor.caret||editor.selectionEnd!==head||hint)){
+    if(anchor===head&&structural&&place?.fraction){
+      editor.dispatch({type:'FRACTION_FOCUS',key:place.fraction.key});field.animateCaret=true;
+    }else if(anchor===head&&structural&&(head!==editor.caret||editor.selectionEnd!==head||hint||editor.fractionAddress())){
+      editor.fractionCursor=null;
       editor.dispatch({type:'FOCUS',position:head,hint});const v=editor.view();field.anchor=field.head=v.caret;if(previous!==v.caret||v.revision!==field.renderRevision||hint)field.render();
-    }else{editor.caret=Math.min(anchor,head);editor.selectionEnd=Math.max(anchor,head);}
+    }else{if(anchor!==head||head!==editor.caret)editor.fractionCursor=null;editor.caret=Math.min(anchor,head);editor.selectionEnd=Math.max(anchor,head);}
     field.paint(true);
   };
   field.focus=()=>{if(field.removed||field.softDeleted)return;activate(field);input.focus({preventScroll:true});field.paint(true);};
@@ -1131,7 +1183,8 @@ function createField(x,y,permanent=false){
     if(type==='historyUndo'||type==='historyRedo'){e.preventDefault();field.act({type:type==='historyUndo'?'UNDO':'REDO'});return;}
     if(type.startsWith('delete')){
       e.preventDefault();let [start,end]=range();if(start===end){const backwards=type.includes('Backward');if(type.includes('Word')){if(backwards)start=wordStep(start,-1);else end=wordStep(end,1);}else{const entries=editor.view().map;if(backwards)start=entries.findLast(m=>m.end<=start)?.start??0;else end=entries.find(m=>m.start>=end)?.end??end;}}
-      field.act({type:'DELETE',start,end,direction:type.includes('Backward')?'backward':'forward'});return;
+      const collapsed=field.anchor===field.head;
+      field.act({type:collapsed&&editor.fractionAddress()?'FRACTION_DELETE':'DELETE',start,end,direction:type.includes('Backward')?'backward':'forward'});return;
     }
     if(type==='insertLineBreak'||type==='insertParagraph'){e.preventDefault();input.blur();return;}
     const text=e.data??e.dataTransfer?.getData('text/plain');if(text!=null){e.preventDefault();replace(text,type==='insertFromPaste'?'PASTE':'USER');}
@@ -1149,6 +1202,12 @@ function createField(x,y,permanent=false){
     const command=(e.ctrlKey||e.metaKey)&&!e.altKey,k=e.key.toLowerCase();
     if(command&&(k==='z'||k==='y')){e.preventDefault();field.act({type:k==='y'||e.shiftKey?'REDO':'UNDO'});return;}
     if(command&&k==='a'){e.preventDefault();field.select(0,editor.view().text.length);return;}
+    if(!command&&!e.altKey&&!e.shiftKey&&['Backspace','Delete'].includes(e.key)&&field.anchor===field.head&&editor.fractionAddress()){
+      e.preventDefault();const back=e.key==='Backspace',pos=field.head,map=editor.view().map;
+      const start=back?(map.findLast(m=>m.end<=pos)?.start??pos):pos;
+      const end=back?pos:(map.find(m=>m.start>=pos)?.end??pos);
+      field.act({type:'FRACTION_DELETE',start,end,direction:back?'backward':'forward'});return;
+    }
     if(!command&&!e.altKey&&!e.shiftKey&&['ArrowUp','ArrowDown'].includes(e.key)){
       e.preventDefault();field.act({type:'SPATIAL',direction:e.key==='ArrowUp'?'up':'down',repeat:e.repeat});return;
     }
