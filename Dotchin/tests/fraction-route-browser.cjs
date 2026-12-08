@@ -9,6 +9,18 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
  for(const edge of ['denominator-end','denominator-start','numerator-end','numerator-start','before']){await page.keyboard.press('ArrowLeft');assert.equal((await state()).edge,edge);}
  await focus('after');await page.keyboard.press('Backspace');assert.equal((await state()).edge,'denominator-end');assert.equal((await state()).text,'((1)/(2))');
  await focus('denominator-start');await page.keyboard.press('Backspace');assert.equal((await state()).text,'12');await page.keyboard.press('Control+z');assert.equal((await state()).text,'((1)/(2))');
+ await open('1/2');for(const expected of ['((1)/(2))','((1)/())','1','']){await page.keyboard.press('Backspace');assert.equal((await state()).text,expected);}
+ await open('1/2');await focus('before');for(const expected of ['((1)/(2))','(()/(2))','2','']){await page.keyboard.press('Delete');assert.equal((await state()).text,expected);}
+ await open('1/2/3');assert.equal((await state()).edge,'after');for(let i=0;i<7;i++)await page.keyboard.press('Backspace');assert.equal((await state()).text,'');
+ // An inner fraction's external address is still inside the parent lane.
+ await open('1/2/3');
+ await page.evaluate(()=>{const f=Dotchin.fields[0],a=f.editor.view().fractionRoute.points.filter(q=>q.edge==='after').sort((a,b)=>(a.right-a.left)-(b.right-b.left))[0];f.act({type:'FRACTION_FOCUS',key:a.key});});
+ await page.keyboard.insertText('+');assert.equal((await state()).text,'((((1)/(2))+)/(3))');assert.equal((await state()).position,12);
+ await page.keyboard.insertText('7');assert.equal((await state()).text,'((((1)/(2))+7)/(3))');
+ await open('1/2/3');
+ await page.evaluate(()=>{const f=Dotchin.fields[0],a=f.editor.view().fractionRoute.points.filter(q=>q.edge==='after').sort((a,b)=>(a.right-a.left)-(b.right-b.left))[0];f.act({type:'FRACTION_FOCUS',key:a.key});});
+ for(const c of '+-7')await page.keyboard.insertText(c);
+ assert.equal((await state()).text,'((((1)/(2))+(-7))/(3))');
  await open('1/2');await focus('numerator-end');await page.keyboard.insertText('3');assert.equal((await state()).text,'((13)/(2))');
  await open('2/3');await focus('before');await page.keyboard.insertText('1');assert.equal((await state()).text,'(1+((2)/(3)))');await page.keyboard.insertText('/');assert.equal((await state()).text,'((((1)/(2)))/(3))');assert.equal((await state()).edge,'denominator-start');
  await open('(2/3)');await page.keyboard.press('Home');await page.keyboard.insertText('1');await page.keyboard.insertText('/');assert.equal((await state()).text,'((1)/((((2)/(3)))))');
@@ -21,5 +33,20 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
  await open('1/2^3');const visible=await page.evaluate(()=>Dotchin.fields[0].formula.querySelectorAll('[data-fence]:not(.zone-fence)').length);assert.equal(visible,2);
  await open('1/(2/3)');assert.equal((await state()).text,'((1)/((((2)/(3)))))');
  await open('1/(2/3/4)');assert.equal((await state()).text,'((1)/((((((2)/(3)))/(4)))))');
+ // Empty scripts are removed without deleting their base.
+ await open('x');await page.keyboard.press('ArrowUp');await page.keyboard.insertText('2');
+ for(const expected of ['x^','x']){await page.keyboard.press('Backspace');assert.equal((await state()).text,expected);}
+ await page.keyboard.press('Control+z');assert.equal((await state()).text,'x^');
+ await open('x');await page.keyboard.press('ArrowDown');for(const c of 'i,j')await page.keyboard.insertText(c);
+ assert.equal((await state()).text,'x_[i,j]');
+ assert.equal(await page.locator('msub [data-fence]:not(.zone-fence)').count(),0);
+ assert.equal(await page.locator('msub [data-fence].zone-fence').count(),2);
+ for(const expected of ['x_[i,]','x_[i]','x_[]','x']){await page.keyboard.press('Backspace');assert.equal((await state()).text,expected);}
+ await open('sin(3)');await page.keyboard.press('ArrowUp');await page.keyboard.insertText('2');
+ assert.equal((await state()).text,'sin^2(3)');await page.keyboard.press('Backspace');assert.equal((await state()).text,'sin(3)');
+ await open('0.1(23)');assert.equal((await state()).text,'0.1(23)');
+ assert.equal(await page.locator('mover').count(),0);
+ assert.equal(await page.locator('[data-fence]:not(.zone-fence)').count(),2);
+ await open('x_{i,j}');assert.equal((await state()).text,'x_{i,j}');assert.equal(await page.locator('msub [data-fence]:not(.zone-fence)').count(),0);
  await open('1/2/3');await focus('before');assert.deepEqual(errors,[]);console.log('PASS: fraction route browser smoke');
  }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1;});

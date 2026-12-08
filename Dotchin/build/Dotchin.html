@@ -3647,6 +3647,66 @@ class Editor {
     }
     if (this.spatial && type === 'DELETE' && (start === this.caret || end === this.caret)) {
       const slot = this.spatialAddress();
+      // A completed function's argument list must not be reinterpreted as
+      // the exponent when its last exponent token is erased. In that case
+      // remove the script atomically; the vacant exponent is not representable
+      // before an existing argument list in the current grammar.
+      if(!this.spatial.division&&slot?.role==='exponent'&&slot.present&&
+         this.caret===this.selectionEnd&&event.direction!=='forward'&&end===this.caret&&
+         start===slot.start&&end===slot.end){
+        const p=this.projection(),active=this.spatialProfile(p).read(this.spatial);
+        const marker=p.map.find(m=>m.id===slot.operator),list=active?.row.list;
+        const argumentOpen=p.map.find(m=>m.owner===list&&m.role==='open');
+        const scriptEnd=slot.endNode??slot.end;
+        if(marker&&list&&argumentOpen?.start===scriptEnd)
+          return this.replace(marker.start,scriptEnd,'',origin,marker.id,null,{leave:true});
+      }
+      // Backspace at an empty script removes its own separator and empty
+      // enclosure as a single edit, without erasing the base.
+      if(!this.spatial.division&&slot&&['exponent','indices'].includes(slot.role)&&!slot.present&&
+         this.caret===this.selectionEnd&&event.direction!=='forward'&&end===this.caret&&start<end){
+        const p=this.projection();
+        const marker=p.map.find(m=>slot.role==='exponent'?m.id===slot.operator:
+          m.owner===slot.node&&m.role==='base_separator'&&m.char==='_');
+        const open=p.map.find(m=>m.id===slot.open),close=p.map.find(m=>m.id===slot.close);
+        if(marker&&slot.start===slot.end){
+          const bare=!open&&!close&&start===marker.start&&end===marker.end&&end===slot.start;
+          const emptyPair=open&&close&&marker.end===open.start&&open.end===close.start&&
+            slot.start===open.end&&start===open.start&&end===open.end;
+          if(bare||emptyPair)return this.replace(marker.start,emptyPair?close.end:marker.end,'',origin,marker.id,null,{leave:true});
+        }
+      }
+      // A vacant fraction lane has no completed-fraction route. Its owned
+      // fences still stand between the caret and the division operator.
+      if(this.fractionShells&&this.spatial.division&&slot&&this.caret===this.selectionEnd&&start<end){
+        const p=this.projection(),back=event.direction!=='forward';
+        const fence=p.map.find(m=>m.start===start&&m.end===end&&m.autoGroup?.mandatory);
+        const row=this.divisionProfile(p).rows.find(r=>r.id===this.spatial.division);
+        if(row&&fence&&(back?end===this.caret:start===this.caret)){
+          const toward=back?slot.role==='denominator':slot.role==='numerator';
+          if(toward&&!slot.present&&slot.start===slot.end&&this.caret>=slot.outerStart&&this.caret<=slot.outerEnd&&
+            fence.autoGroup.operator===row.id&&(fence.id===slot.open||fence.id===slot.close)){
+            const right=back?[]:p.map.filter(m=>m.start>=row.operator.end&&m.end<=row.fullLowerEnd&&m.autoGroup?.operator!==row.id).map(m=>m.id);
+            const v=this.replace(row.operator.start,row.operator.end,'',origin,row.id,null,{leave:true});
+            if(v.rejection||v.pending)return v;
+            if(!back){
+              const next=right.map(id=>v.map.find(m=>m.id===id)).find(Boolean);
+              if(next){this.caret=this.selectionEnd=next.start;this.lastAddress=this.addressAt(this.caret);}
+            }
+            const edge=back?'after':'numerator-start';
+            const q=v.fractionRoute.points.filter(a=>a.position===this.caret&&a.edge===edge).at(-1);
+            if(q)return this.focusFraction({key:q.key});
+            return this.view();
+          }
+          // Enter an enclosed fraction before attempting to erase its
+          // mandatory outer fence. The transition is not a history edit.
+          if(fence.autoGroup.kind==='fraction-shell'&&fence.autoGroup.operator!==row.id&&
+             fence.autoGroup.side===(back?'right':'left')&&start>=slot.start&&end<=slot.end){
+            const q=this.fractionRoute(p).points.find(a=>a.operator===fence.autoGroup.operator&&a.edge===(back?'denominator-end':'numerator-start'));
+            if(q)return this.focusFraction({key:q.key});
+          }
+        }
+      }
       if (slot && !['content','outside-division'].includes(slot.role) && (!slot.present || start < slot.start || end > slot.end)) return this.view();
     }
     return this.replace(start,end,type==='DELETE'?'':event.text||'',origin,event.cause);
@@ -3764,7 +3824,9 @@ class Editor {
     if(this.fractionShells&&!this.spatial&&text&&this.caret===this.selectionEnd){
       const q=this.projection();let end=this.caret;
       for(const m of q.map.filter(m=>m.start>=end)){
-        if(m.start!==end||!m.autoGroup?.mandatory||m.autoGroup.side!=='right')break;
+        // Only fences created by this edit may be crossed automatically.
+        // Existing parent lanes retain their boundary and the current input address.
+        if(m.start!==end||!m.autoGroup?.mandatory||m.autoGroup.side!=='right'||old.map.some(t=>t.id===m.id))break;
         end=m.end;
       }
       end=this.mixedCaretPosition(end);
@@ -4500,21 +4562,26 @@ if(ms.some(m=>m.draft))dom.classList.add('is-draft');
         return math('mrow',value,gap,dimension);
       }
       case 'variable_base':case 'function_name':return content(tokens('name'),'mi');
-      case 'periodic':{
-        const body=content(tokens('digits'),'mn'),bar=math('mo');bar.textContent='¯';bar.setAttribute('stretchy','true');
-        const out=math('mover',body,bar);out.setAttribute('accent','true');
-        syntax(out,tokens('open'),'prefix',{body,inkDom:bar});syntax(out,tokens('close'),'close',{body,outer:out,inkDom:bar});return out;
-      }
+      case 'periodic':return row(parts,n.id);
       case 'variable':{
         if(children.length!==2)return row(parts,n.id);
         const base=child(children[0],n.id),index=child(children[1],n.id),out=math('msub',base,index);
+        for(const u of units)if(u.zoneSlot===index)u.zoneOuter=out;
         syntax(out,children[1].parts.filter(p=>isToken(p)&&p.role==='base_separator'),'join',{before:base,after:index});return out;
       }
       case 'index_list':{
-        const visible=parts.filter(p=>!isToken(p)||p.role!=='base_separator');
-        const out=row(visible,n.id);
-        if(!visible.length)out.append(hole({id:'index:'+n.id},n.id,tokens('base_separator').map(t=>maps.get(t.id)?.end).at(-1)));
-        else if(isToken(visible.at(-1))&&visible.at(-1).role==='separator')out.append(hole({id:'index:'+visible.at(-1).id},n.id,maps.get(visible.at(-1).id)?.end));
+        const members=parts.filter(p=>!isToken(p)||p.role!=='base_separator');
+        const visible=members.filter(p=>!isToken(p)||!['open','close'].includes(p.role));
+        const last=visible.at(-1),needsHole=!last||isToken(last)&&last.role==='separator';
+        if(needsHole){
+          const at=members.findIndex(p=>isToken(p)&&p.role==='close');
+          members.splice(at<0?members.length:at,0,{hole:true,id:'index-vacancy:'+n.id.replaceAll(':','_')});
+        }
+        const out=row(members,n.id);
+        for(const t of [...tokens('open'),...tokens('close')]){
+          const u=units.find(u=>u.key==='glyph:'+t.id);
+          if(u){u.dom.classList.add('zone-fence');u.zoneSlot=out;u.zoneEdge=t.role;}
+        }
         return out;
       }
       case 'binod':{

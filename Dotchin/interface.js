@@ -327,21 +327,26 @@ if(ms.some(m=>m.draft))dom.classList.add('is-draft');
         return math('mrow',value,gap,dimension);
       }
       case 'variable_base':case 'function_name':return content(tokens('name'),'mi');
-      case 'periodic':{
-        const body=content(tokens('digits'),'mn'),bar=math('mo');bar.textContent='¯';bar.setAttribute('stretchy','true');
-        const out=math('mover',body,bar);out.setAttribute('accent','true');
-        syntax(out,tokens('open'),'prefix',{body,inkDom:bar});syntax(out,tokens('close'),'close',{body,outer:out,inkDom:bar});return out;
-      }
+      case 'periodic':return row(parts,n.id);
       case 'variable':{
         if(children.length!==2)return row(parts,n.id);
         const base=child(children[0],n.id),index=child(children[1],n.id),out=math('msub',base,index);
+        for(const u of units)if(u.zoneSlot===index)u.zoneOuter=out;
         syntax(out,children[1].parts.filter(p=>isToken(p)&&p.role==='base_separator'),'join',{before:base,after:index});return out;
       }
       case 'index_list':{
-        const visible=parts.filter(p=>!isToken(p)||p.role!=='base_separator');
-        const out=row(visible,n.id);
-        if(!visible.length)out.append(hole({id:'index:'+n.id},n.id,tokens('base_separator').map(t=>maps.get(t.id)?.end).at(-1)));
-        else if(isToken(visible.at(-1))&&visible.at(-1).role==='separator')out.append(hole({id:'index:'+visible.at(-1).id},n.id,maps.get(visible.at(-1).id)?.end));
+        const members=parts.filter(p=>!isToken(p)||p.role!=='base_separator');
+        const visible=members.filter(p=>!isToken(p)||!['open','close'].includes(p.role));
+        const last=visible.at(-1),needsHole=!last||isToken(last)&&last.role==='separator';
+        if(needsHole){
+          const at=members.findIndex(p=>isToken(p)&&p.role==='close');
+          members.splice(at<0?members.length:at,0,{hole:true,id:'index-vacancy:'+n.id.replaceAll(':','_')});
+        }
+        const out=row(members,n.id);
+        for(const t of [...tokens('open'),...tokens('close')]){
+          const u=units.find(u=>u.key==='glyph:'+t.id);
+          if(u){u.dom.classList.add('zone-fence');u.zoneSlot=out;u.zoneEdge=t.role;}
+        }
         return out;
       }
       case 'binod':{
