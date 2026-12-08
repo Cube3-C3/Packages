@@ -46,7 +46,7 @@ jobs:
       - name: Install Chromium test runner
         run: |
           npm install --no-save --package-lock=false playwright@1.58.2
-          npx playwright install --with-deps chromium
+          npx playwright install --with-deps --only-shell chromium
       - name: Fraction and mixed-number interaction
         run: node Dotchin/tests/fraction-route-browser.cjs
       - name: Authored boundary removal

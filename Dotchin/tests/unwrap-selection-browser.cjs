@@ -7,7 +7,11 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
  const select=()=>page.evaluate(()=>{const f=Dotchin.fields[0];f.focus();f.select(0,f.editor.view().text.length);});
  const button=page.locator('[data-selection-action="unwrap"]');
  for(const [input,out] of [['(x+1)','x+1'],['|x+1|','x+1'],['1/(2/3)','((((1)/(2)))/(3))']]){
-  await open(input);await select();assert.ok(await button.isVisible());assert.ok(await button.isEnabled());const before=await state();
+  await open(input);await select();
+  try{await button.waitFor({state:'visible',timeout:3000});}catch(err){
+   console.error('UNWRAP DIAGNOSTIC',input,JSON.stringify(await page.evaluate(()=>{const f=Dotchin.fields[0],v=f.editor.view(),b=f.root.querySelector('[data-selection-action="unwrap"]'),r=n=>{const x=n.getBoundingClientRect();return [x.x,x.y,x.width,x.height]};return {text:v.text,range:[f.anchor,f.head],plan:f.selectionPlan,corePlan:f.editor.unwrapSelectionPlan(Math.min(f.anchor,f.head),Math.max(f.anchor,f.head)),focus:document.activeElement===f.input,button:[b.hidden,b.disabled,r(b)],upper:[b.parentElement.hidden,r(b.parentElement)],viewport:r(f.viewport),units:f.units.map(u=>[u.key,u.start,u.end,r(u.dom)]),error:f.root.dataset.error}})),errors);throw err;
+  }
+  assert.ok(await button.isEnabled());const before=await state();
   await button.hover();const s=await state();assert.deepEqual(s.range,before.range);assert.deepEqual(s.selected.sort(),['glyph:'+s.plan.open,'glyph:'+s.plan.close].sort());
   await button.click();assert.equal((await state()).text,out);await page.keyboard.press('Control+z');assert.equal((await state()).text,before.text);
  }
