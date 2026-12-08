@@ -491,5 +491,982 @@
         "algebra"
       ]
     }
-  ]
+  ],
+  "dotchin_profile": {
+    "version": "Dochin 1.5 / profile-3-dimensional-flow",
+    "limits": {
+      "interpretations": 128,
+      "symbols": 4096,
+      "nodes": 768,
+      "depth": 40,
+      "digits": 64,
+      "name": 64,
+      "index": 24,
+      "members": 128
+    },
+    "blocks": {
+      "unod": {
+        "name": "УНОД",
+        "family": "operation",
+        "slots": [
+          "operator",
+          "operand"
+        ],
+        "prefix": [
+          "+",
+          "-",
+          "−",
+          "√",
+          "¬",
+          "±"
+        ],
+        "postfix": [
+          "!"
+        ],
+        "circumfix": [
+          "|",
+          "|"
+        ],
+        "priority": 30
+      },
+      "binod": {
+        "name": "БИНОД",
+        "family": "operation",
+        "slots": [
+          "left",
+          "operator",
+          "right"
+        ]
+      },
+      "integer": {
+        "name": "Целая часть",
+        "family": "numeric",
+        "slots": [
+          "digits"
+        ],
+        "alphabet": "digit",
+        "limit": "digits"
+      },
+      "fractional": {
+        "name": "Дробная часть",
+        "family": "numeric",
+        "slots": [
+          "digits",
+          "periodic?"
+        ],
+        "alphabet": "digit",
+        "limit": "digits"
+      },
+      "periodic": {
+        "name": "Периодическая часть",
+        "family": "numeric",
+        "slots": [
+          "open",
+          "digits",
+          "close"
+        ],
+        "alphabet": "digit",
+        "limit": "digits"
+      },
+      "number": {
+        "name": "Число",
+        "family": "operand",
+        "slots": [
+          "integer",
+          "decimal?",
+          "fractional?"
+        ]
+      },
+      "variable_base": {
+        "name": "Имя",
+        "family": "named",
+        "slots": [
+          "name"
+        ],
+        "alphabet": "letter",
+        "limit": "name"
+      },
+      "variable": {
+        "name": "Переменная",
+        "family": "operand",
+        "slots": [
+          "base",
+          "index_list?"
+        ]
+      },
+      "function_name": {
+        "name": "Имя функции",
+        "family": "named",
+        "slots": [
+          "name"
+        ],
+        "alphabet": "letter",
+        "limit": "name"
+      },
+      "function": {
+        "name": "Функция",
+        "family": "operand",
+        "slots": [
+          "name",
+          "argument_list"
+        ]
+      },
+      "unit_name": {
+        "name": "Единица измерения",
+        "family": "named",
+        "slots": [
+          "name"
+        ],
+        "alphabet": "letter",
+        "limit": "name"
+      },
+      "compound_unit": {
+        "name": "Составной ЕИ",
+        "family": "collection",
+        "slots": [
+          "unit_expression"
+        ]
+      },
+      "quantity": {
+        "name": "Величина",
+        "family": "operand",
+        "slots": [
+          "scalar_operand",
+          "unit_name | compound_unit"
+        ],
+        "revise": "reviseQuantity"
+      },
+      "index_list": {
+        "name": "Список индексов",
+        "family": "list",
+        "slots": [
+          "index…"
+        ],
+        "alphabet": "index",
+        "separator": ",",
+        "min": 1
+      },
+      "argument_list": {
+        "name": "Список аргументов",
+        "family": "list",
+        "slots": [
+          "open",
+          "argument…",
+          "close"
+        ],
+        "separator": [
+          ",",
+          ";"
+        ],
+        "min": 1
+      },
+      "expression": {
+        "name": "Выражение",
+        "family": "expression",
+        "slots": [
+          "operand",
+          "group?"
+        ]
+      },
+      "relation": {
+        "name": "Отношение",
+        "family": "relation",
+        "slots": [
+          "expression | argument_list",
+          "comparison",
+          "expression | domain"
+        ]
+      },
+      "domain": {
+        "name": "ОДЗ",
+        "family": "list",
+        "slots": [
+          "set_name | open, argument…, close"
+        ]
+      },
+      "collection": {
+        "name": "Коллекция",
+        "family": "collection",
+        "slots": [
+          "relation…",
+          "logical…"
+        ],
+        "min": 1
+      }
+    },
+    "arithmetic": {
+      "+": {
+        "priority": 10,
+        "associativity": "left"
+      },
+      "-": {
+        "priority": 10,
+        "associativity": "left"
+      },
+      "−": {
+        "priority": 10,
+        "associativity": "left"
+      },
+      "*": {
+        "priority": 20,
+        "associativity": "left"
+      },
+      "×": {
+        "priority": 20,
+        "associativity": "left"
+      },
+      "·": {
+        "priority": 20,
+        "associativity": "left"
+      },
+      "/": {
+        "priority": 20,
+        "associativity": "left"
+      },
+      "÷": {
+        "priority": 20,
+        "associativity": "left"
+      },
+      "^": {
+        "priority": 40,
+        "associativity": "right"
+      }
+    },
+    "comparison": [
+      "=",
+      "≠",
+      "<",
+      ">",
+      "≤",
+      "≥"
+    ],
+    "membership": {
+      "operator": "∈",
+      "separator": ",",
+      "maxArity": 5,
+      "named": {
+        "N": "ℕ",
+        "ℕ": "ℕ",
+        "Z": "ℤ",
+        "ℤ": "ℤ",
+        "Q": "ℚ",
+        "ℚ": "ℚ",
+        "R": "ℝ",
+        "ℝ": "ℝ"
+      },
+      "ranges": {
+        "(": [
+          ")",
+          "]"
+        ],
+        "[": [
+          "]",
+          ")"
+        ],
+        "{": [
+          "}"
+        ]
+      }
+    },
+    "logical": [
+      "∧",
+      "∨",
+      "⊕",
+      "⇒",
+      "⇔",
+      "&"
+    ],
+    "decimal": [
+      ",",
+      "."
+    ],
+    "enclosures": {
+      "group": {
+        "family": "group",
+        "label": "группа",
+        "domain": "expression-or-collection",
+        "kinds": [
+          "expression",
+          "collection"
+        ],
+        "flag": [
+          "grouped",
+          true
+        ],
+        "symbols": "groups",
+        "frame": "group",
+        "openLaw": "group.open",
+        "closeLaw": "group.close",
+        "laws": [
+          "group.open",
+          "group.close"
+        ]
+      },
+      "module": {
+        "family": "module",
+        "label": "модуль",
+        "domain": "expression",
+        "kinds": [
+          "unod"
+        ],
+        "flag": [
+          "position",
+          "circumfix"
+        ],
+        "symbols": {
+          "|": "|"
+        },
+        "frame": "module",
+        "openLaw": "module.open",
+        "closeLaw": "module.close",
+        "laws": [
+          "module.open",
+          "module.close"
+        ]
+      },
+      "period": {
+        "family": "period",
+        "label": "период",
+        "domain": "period",
+        "kinds": [
+          "periodic"
+        ],
+        "symbols": {
+          "(": ")"
+        },
+        "frame": "period",
+        "closeLaw": "period.close",
+        "autoKey": "period",
+        "autoRequires": "digits",
+        "laws": [
+          "number.period",
+          "period.close"
+        ]
+      },
+      "arguments": {
+        "family": "arguments",
+        "label": "список аргументов",
+        "domain": "list",
+        "kinds": [
+          "argument_list"
+        ],
+        "symbols": {
+          "(": ")"
+        },
+        "frame": "arguments",
+        "closeLaw": "arguments.close",
+        "autoKey": "arguments",
+        "autoRequires": "operand",
+        "separators": [
+          ",",
+          ";"
+        ],
+        "laws": [
+          "variable.call",
+          "arguments.close"
+        ]
+      },
+      "domain": {
+        "family": "domain",
+        "label": "ОДЗ",
+        "domain": "domain",
+        "kinds": [
+          "domain"
+        ],
+        "flag": [
+          "enclosed",
+          true
+        ],
+        "symbols": "domain",
+        "frame": "domain",
+        "separators": [
+          ","
+        ],
+        "laws": [
+          "domain.open",
+          "domain.close"
+        ]
+      },
+      "indices": {
+        "family": "indices",
+        "label": "список индексов",
+        "domain": "list",
+        "kinds": [
+          "index_list"
+        ],
+        "optional": true,
+        "symbols": "indices",
+        "frame": "indices",
+        "closeLaw": "indices.close",
+        "separators": [
+          ","
+        ],
+        "laws": [
+          "indices.open",
+          "indices.close"
+        ]
+      }
+    },
+    "groups": {
+      "(": ")",
+      "[": "]",
+      "{": "}"
+    },
+    "functions": {
+      "sin": {
+        "arity": 1
+      },
+      "cos": {
+        "arity": 1
+      },
+      "tan": {
+        "arity": 1
+      },
+      "cot": {
+        "arity": 1
+      },
+      "sec": {
+        "arity": 1
+      },
+      "csc": {
+        "arity": 1
+      },
+      "arcsin": {
+        "arity": 1
+      },
+      "arccos": {
+        "arity": 1
+      },
+      "arctan": {
+        "arity": 1
+      },
+      "arccot": {
+        "arity": 1
+      },
+      "sinh": {
+        "arity": 1
+      },
+      "cosh": {
+        "arity": 1
+      },
+      "tanh": {
+        "arity": 1
+      },
+      "ln": {
+        "arity": 1
+      },
+      "lg": {
+        "arity": 1
+      },
+      "exp": {
+        "arity": 1
+      },
+      "abs": {
+        "arity": 1
+      },
+      "sign": {
+        "arity": 1
+      },
+      "floor": {
+        "arity": 1
+      },
+      "ceil": {
+        "arity": 1
+      },
+      "log": {
+        "arity": 2,
+        "lanes": {
+          "lower": 0,
+          "center": 1
+        }
+      },
+      "root": {
+        "arity": 2,
+        "minArity": 1,
+        "lanes": {
+          "center": 0,
+          "upper": 1
+        },
+        "defaults": {
+          "1": 2
+        }
+      },
+      "sqrt": {
+        "arity": 2,
+        "minArity": 1,
+        "lanes": {
+          "center": 0,
+          "upper": 1
+        },
+        "defaults": {
+          "1": 2
+        }
+      },
+      "pow": {
+        "arity": 2
+      }
+    },
+    "unitPrefixes": {
+      "мк": {
+        "radix": 10,
+        "exponent": -6
+      }
+    },
+    "units": {
+      "m": "metre",
+      "м": "metre",
+      "км": "kilometre",
+      "km": "kilometre",
+      "см": "centimetre",
+      "cm": "centimetre",
+      "мм": "millimetre",
+      "mm": "millimetre",
+      "с": "second",
+      "s": "second",
+      "сек": "second",
+      "мин": "minute",
+      "min": "minute",
+      "ч": "hour",
+      "h": "hour",
+      "час": "hour",
+      "кг": "kilogram",
+      "kg": "kilogram",
+      "г": "gram",
+      "g": "gram",
+      "кмч": "kilometre_per_hour",
+      "м/с": "metre_per_second",
+      "k": "kelvin",
+      "K": "kelvin",
+      "К": "kelvin",
+      "С": "celsius_interval",
+      "°C": "celsius_interval",
+      "°С": "celsius_interval",
+      "°F": "fahrenheit_interval",
+      "°Ф": "fahrenheit_interval",
+      "A": "ampere",
+      "mol": "mole",
+      "моль": "mole",
+      "N": "newton",
+      "Н": "newton",
+      "Па": "pascal",
+      "Pa": "pascal",
+      "кДж": "kilojoule",
+      "kJ": "kilojoule",
+      "Дж": "joule",
+      "J": "joule",
+      "Вт": "watt",
+      "W": "watt",
+      "В": "volt",
+      "V": "volt",
+      "Ом": "ohm",
+      "Ω": "ohm"
+    },
+    "unitDefinitions": {
+      "metre": {
+        "canonical": "м",
+        "dimensions": {
+          "L": 1
+        }
+      },
+      "kilometre": {
+        "canonical": "м",
+        "dimensions": {
+          "L": 1
+        },
+        "prefix": {
+          "radix": 10,
+          "exponent": 3
+        }
+      },
+      "centimetre": {
+        "canonical": "м",
+        "dimensions": {
+          "L": 1
+        },
+        "prefix": {
+          "radix": 10,
+          "exponent": -2
+        }
+      },
+      "millimetre": {
+        "canonical": "м",
+        "dimensions": {
+          "L": 1
+        },
+        "prefix": {
+          "radix": 10,
+          "exponent": -3
+        }
+      },
+      "second": {
+        "canonical": "с",
+        "dimensions": {
+          "T": 1
+        }
+      },
+      "minute": {
+        "canonical": "с",
+        "dimensions": {
+          "T": 1
+        },
+        "prefix": {
+          "radix": 60,
+          "exponent": 1
+        }
+      },
+      "hour": {
+        "canonical": "с",
+        "dimensions": {
+          "T": 1
+        },
+        "prefix": {
+          "radix": 60,
+          "exponent": 2
+        }
+      },
+      "kilogram": {
+        "canonical": "кг",
+        "dimensions": {
+          "M": 1
+        }
+      },
+      "gram": {
+        "canonical": "кг",
+        "dimensions": {
+          "M": 1
+        },
+        "prefix": {
+          "radix": 10,
+          "exponent": -3
+        }
+      },
+      "kelvin": {
+        "canonical": "К",
+        "dimensions": {
+          "Θ": 1
+        }
+      },
+      "celsius_interval": {
+        "canonical": "К",
+        "dimensions": {
+          "Θ": 1
+        },
+        "temperatureInterval": true,
+        "scale": 1
+      },
+      "fahrenheit_interval": {
+        "canonical": "К",
+        "dimensions": {
+          "Θ": 1
+        },
+        "temperatureInterval": true,
+        "scale": 0.5555555555555556
+      },
+      "metre_per_second": {
+        "canonical": "м/с",
+        "dimensions": {
+          "L": 1,
+          "T": -1
+        }
+      },
+      "kilometre_per_hour": {
+        "canonical": "м/с",
+        "dimensions": {
+          "L": 1,
+          "T": -1
+        },
+        "scale": 0.2777777777777778,
+        "exactScale": {
+          "numerator": "5",
+          "denominator": "18"
+        }
+      },
+      "joule": {
+        "canonical": "Дж",
+        "dimensions": {
+          "M": 1,
+          "L": 2,
+          "T": -2
+        }
+      },
+      "kilojoule": {
+        "canonical": "Дж",
+        "dimensions": {
+          "M": 1,
+          "L": 2,
+          "T": -2
+        },
+        "prefix": {
+          "radix": 10,
+          "exponent": 3
+        }
+      },
+      "newton": {
+        "canonical": "Н",
+        "dimensions": {
+          "M": 1,
+          "L": 1,
+          "T": -2
+        }
+      },
+      "pascal": {
+        "canonical": "Па",
+        "dimensions": {
+          "M": 1,
+          "L": -1,
+          "T": -2
+        }
+      },
+      "watt": {
+        "canonical": "Вт",
+        "dimensions": {
+          "M": 1,
+          "L": 2,
+          "T": -3
+        }
+      },
+      "volt": {
+        "canonical": "В",
+        "dimensions": {
+          "M": 1,
+          "L": 2,
+          "T": -3,
+          "I": -1
+        }
+      },
+      "ampere": {
+        "canonical": "А",
+        "dimensions": {
+          "I": 1
+        }
+      },
+      "mole": {
+        "canonical": "моль",
+        "dimensions": {
+          "N": 1
+        }
+      },
+      "ohm": {
+        "canonical": "Ом",
+        "dimensions": {
+          "M": 1,
+          "L": 2,
+          "T": -3,
+          "I": -2
+        }
+      }
+    },
+    "implicitMultiplication": true,
+    "auto": {
+      "period": false,
+      "arguments": false,
+      "freeGroup": false,
+      "module": false
+    },
+    "alphabetPatterns": {
+      "digit": "^[0-9]$",
+      "letter": "^[\\p{L}\\p{M}]$",
+      "index": "^[\\p{L}\\p{M}0-9]$"
+    },
+    "integrations": [
+      {
+        "id": "unary.plus-minus",
+        "scale": "symbol",
+        "source": [
+          "+",
+          "-"
+        ],
+        "trigger": "second-symbol",
+        "roles": [
+          "prefix operator",
+          "prefix operator"
+        ],
+        "result": "±",
+        "law": "unary.prefix",
+        "owner": "unod",
+        "reverse": {
+          "when": "offer-unavailable"
+        }
+      },
+      {
+        "id": "arguments.comma-space",
+        "scale": "symbol",
+        "source": [
+          ",",
+          " "
+        ],
+        "trigger": "second-symbol",
+        "roles": [
+          "decimal or argument separator",
+          "separator modifier"
+        ],
+        "result": ";",
+        "law": "arguments.separator",
+        "owner": "argument_list",
+        "reverse": {
+          "when": "offer-unavailable",
+          "fallback": "number.decimal"
+        }
+      },
+      {
+        "id": "arguments.dot-comma",
+        "scale": "symbol",
+        "source": [
+          ".",
+          ","
+        ],
+        "trigger": "second-symbol",
+        "roles": [
+          "decimal or separator prefix",
+          "separator modifier"
+        ],
+        "result": ";",
+        "law": "arguments.separator",
+        "owner": "argument_list",
+        "reverse": {
+          "when": "offer-unavailable",
+          "fallback": "number.decimal"
+        },
+        "provisional": true
+      },
+      {
+        "id": "logic.implication",
+        "scale": "symbol",
+        "source": [
+          "=",
+          ">"
+        ],
+        "trigger": "second-symbol",
+        "roles": [
+          "implication prefix",
+          "logical completion"
+        ],
+        "result": "⇒",
+        "law": "collection.link",
+        "owner": "collection",
+        "reverse": {
+          "when": "offer-unavailable"
+        },
+        "provisional": true
+      },
+      {
+        "id": "relation.not-equal",
+        "scale": "symbol",
+        "source": [
+          "\\",
+          "="
+        ],
+        "trigger": "second-symbol",
+        "roles": [
+          "comparison prefix",
+          "comparison completion"
+        ],
+        "result": "≠",
+        "law": "relation.link",
+        "owner": "relation",
+        "reverse": {
+          "when": "offer-unavailable"
+        },
+        "provisional": true
+      },
+      {
+        "id": "relation.extend.<=",
+        "scale": "symbol",
+        "source": [
+          "<",
+          "="
+        ],
+        "trigger": "second-symbol",
+        "roles": [
+          "comparison",
+          "comparison"
+        ],
+        "result": "≤",
+        "law": "relation.extend",
+        "owner": "relation",
+        "reverse": {
+          "when": "comparison-shape-changed"
+        },
+        "projection": "source"
+      },
+      {
+        "id": "relation.extend.>=",
+        "scale": "symbol",
+        "source": [
+          ">",
+          "="
+        ],
+        "trigger": "second-symbol",
+        "roles": [
+          "comparison",
+          "comparison"
+        ],
+        "result": "≥",
+        "law": "relation.extend",
+        "owner": "relation",
+        "reverse": {
+          "when": "comparison-shape-changed"
+        },
+        "projection": "source"
+      },
+      {
+        "id": "relation.extend.!=",
+        "scale": "symbol",
+        "source": [
+          "!",
+          "="
+        ],
+        "trigger": "second-symbol",
+        "roles": [
+          "comparison",
+          "comparison"
+        ],
+        "result": "≠",
+        "law": "relation.extend",
+        "owner": "relation",
+        "reverse": {
+          "when": "comparison-shape-changed"
+        },
+        "projection": "source"
+      },
+      {
+        "id": "relation.extend.==",
+        "scale": "symbol",
+        "source": [
+          "=",
+          "="
+        ],
+        "trigger": "second-symbol",
+        "roles": [
+          "comparison",
+          "comparison"
+        ],
+        "result": "=",
+        "law": "relation.extend",
+        "owner": "relation",
+        "reverse": {
+          "when": "comparison-shape-changed"
+        },
+        "projection": "source"
+      },
+      {
+        "id": "number.closed-integer-period",
+        "scale": "structure",
+        "source": [
+          "fractional number",
+          "closed group"
+        ],
+        "trigger": "group.close",
+        "roles": [
+          "implicit left factor",
+          "implicit right group containing one integer number"
+        ],
+        "result": "periodic",
+        "owner": "fractional",
+        "reverse": {
+          "when": "group-shape-or-neighbor-changed"
+        }
+      }
+    ]
+  }
 }
