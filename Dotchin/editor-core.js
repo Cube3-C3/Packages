@@ -2340,6 +2340,24 @@ class SpatialAddresses {
     if (!active) return curr;
     const {row, lane} = active, trail = curr?.trail || [];
     const back = trail.at(-1);
+    // The radicand's nearest component owns the first upward track. Its
+    // vacant exponent is a virtual address; a second Up can climb to the
+    // containing root's degree without creating a source token.
+    if(direction==='up'&&lane==='center'&&row.symbol==='root'&&row.lanes.center.present){
+      const slot=row.lanes.center,position=this.view.caret;
+      const candidates=this.rows.filter(r=>r.key!==row.key&&r.start>=slot.start&&r.end<=slot.end&&
+        r.start<position&&position<=r.end&&r.lanes.upper);
+      const child=candidates.filter(r=>r.kind==='root-external'&&r.nameEnd===position).sort((a,b)=>b.depth-a.depth)[0]||
+        candidates.filter(r=>r.kind!=='root-external').sort((a,b)=>b.depth-a.depth||b.end-a.end)[0];
+      if(child)return {key:child.key,lane:'upper',trail:[...trail,{key:row.key,lane:'center',direction,rootTrack:true}]};
+    }
+    if(lane==='upper'&&back?.rootTrack){
+      const parent=this.rows.find(r=>r.key===back.key);
+      if(parent&&direction==='up'&&!row.lanes.upper.present&&!row.lanes.upper.operator)
+        return {key:parent.key,lane:'upper',trail:trail.slice(0,-1)};
+      if(parent&&direction==='down')
+        return {key:parent.key,lane:'center',trail:trail.slice(0,-1),at:row.lanes.center.at};
+    }
     if (lane === 'center' && back && back.direction !== direction) return {...back, trail:trail.slice(0,-1)};
     const order = ['upper','center','lower'];
     const next = order[order.indexOf(lane) + (direction === 'up' ? -1 : 1)];
@@ -3174,8 +3192,9 @@ class Editor {
   setSpatialAddress(profile,next,direction) {
     const target = profile.read(next);
     if (!target) return this.view();
-    this.spatial = next;
-    this.caret = this.selectionEnd = target.row.lanes[target.lane].at;
+    const {at,...state}=next,slot=target.row.lanes[target.lane];
+    this.spatial = state;
+    this.caret = this.selectionEnd = Number.isInteger(at)&&at>=slot.start&&at<=slot.end?at:slot.at;
     this.focusHint = null;
     this.lastAddress = this.addressAt(this.caret);
     this.log({type:'SPATIAL', direction, lane:target.lane, anchor:target.row.anchor, position:this.caret});
