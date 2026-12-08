@@ -2616,12 +2616,49 @@ class Editor {
         joins.set(r.id,token);added.add(token.id);
       }
     }
-    if(!added.size)return primary;
+    if(!added.size)return this.mixedFractionGroups(primary,incoming,settle,strict);
     const tokens=b.tokens.flatMap(t=>joins.has(t.id)?[joins.get(t.id),t]:[t]);
     const reject=reason=>{if(incoming.size){const token=joins.values().next().value;primary.results.set(token.id,{token,admitted:false,reason});}return primary;};
     if(tokens.flatMap(sourceSymbols).length>this.registry.limits.symbols)return reject('Лимит числа символов');
     const trial=this.replay(tokens,new Set([...incoming,...added]),settle,strict);
     if([...trial.results.values()].some(t=>!t.admitted)||this.invariant(trial.builder))return reject('Не удалось проявить умножение на дробь');
+    return this.mixedFractionGroups(trial,incoming,settle,strict);
+  }
+  // An integer directly preceding a bare fraction is a mixed number.
+  // The implicit plus is a real token; its pair is owned by that join alone.
+  mixedFractionGroups(primary,incoming,settle,strict){
+    const b=primary.builder,openings=new Map(),closings=new Map(),changes=new Map(),drop=new Set(),added=new Set();
+    const integer=n=>n?.kind==='number'&&n.parts.length===1&&n.parts[0]?.kind==='integer'&&b.complete(n);
+    const bare=n=>n?.kind==='expression'&&n.meta.grouped&&n.parts[0]?.autoGroup?.kind==='fraction-shell'&&b.complete(n);
+    const push=(map,id,t)=>{const a=map.get(id)||[];a.push(t);map.set(id,a);added.add(t.id);};
+    for(const n of walk(b.top.root)){
+      if(n.kind!=='binod')continue;
+      for(let i=1;i<n.parts.length-1;i++){
+        const op=n.parts[i];if(!op?.fractionJoin||!['*','+'].includes(op.char))continue;
+        const left=n.parts[i-1],right=n.parts[i+1],whole=signedPrefix(left)?left.parts[1]:left;
+        const eligible=integer(whole)&&bare(right);
+        const revise=(char,mixedJoin,fractionJoin=true)=>({...op,char,mixedJoin,fractionJoin,choice:undefined,choiceOwner:undefined,role:undefined,owner:undefined,address:undefined});
+        if(op.mixedJoin&&!eligible){
+          // A changed whole part is no longer an integer: return to product.
+          // A changed fractional operand remains an explicit sum, with its
+          // scope retained, rather than silently changing the operation.
+          if(!integer(whole)){changes.set(op.id,revise('*',false));drop.add(op.id);}
+          else if(b.complete(right))changes.set(op.id,revise('+',false,false));
+          continue;
+        }
+        if(op.char!=='*'||!eligible)continue;
+        const a=[...characters(whole)][0],z=[...characters(right)].at(-1);if(!a||!z)continue;
+        const pair=pairedFrame('(',')',[],(char,side)=>({id:'mixed_'+op.id+'_'+side,char,origin:'AUTO',cause:op.id}),{kind:'mixed-number',operator:op.id});
+        push(openings,a.id,pair[0]);push(closings,z.id,pair[1]);
+        changes.set(op.id,revise('+',true));
+      }
+    }
+    if(!changes.size)return primary;
+    const tokens=b.tokens.filter(t=>!(t.autoGroup?.kind==='mixed-number'&&drop.has(t.autoGroup.operator))).flatMap(t=>[...(openings.get(t.id)||[]),changes.get(t.id)||t,...(closings.get(t.id)||[]).reverse()]);
+    const reject=reason=>{if(incoming.size){const token=changes.values().next().value;primary.results.set(token.id,{token,admitted:false,reason});}return primary;};
+    if(tokens.flatMap(sourceSymbols).length>this.registry.limits.symbols)return reject('Лимит числа символов');
+    const trial=this.replay(tokens,new Set([...incoming,...added,...changes.keys()]),settle,strict);
+    if([...trial.results.values()].some(t=>!t.admitted)||this.invariant(trial.builder))return reject('Не удалось собрать смешанное число');
     return trial;
   }
   unaryRefusionGroups(builder) {
@@ -3374,7 +3411,7 @@ class Editor {
     // can be replaced by an actual operator; normal authored stars cannot.
     if(this.fractionShells&&type!=='DELETE'&&start===end&&/^[+\-−*×·/÷^]$/u.test(event.text||'')){
       const p=this.projection(),m=p.map.find(t=>t.start===start),token=p.entries.find(t=>t.id===m?.id);
-      if(token?.fractionJoin&&token.char==='*'){
+      if(token?.fractionJoin&&['*','+'].includes(token.char)){
         this.fractionCursor=null;this.spatial=null;
         const op=this.fresh(event.text,origin,token.cause);
         if(['/','÷'].includes(op.char))op.fractionPrepend=true;

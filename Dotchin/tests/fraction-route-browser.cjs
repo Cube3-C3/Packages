@@ -10,8 +10,10 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
  await focus('after');await page.keyboard.press('Backspace');assert.equal((await state()).edge,'denominator-end');assert.equal((await state()).text,'((1)/(2))');
  await focus('denominator-start');await page.keyboard.press('Backspace');assert.equal((await state()).text,'12');await page.keyboard.press('Control+z');assert.equal((await state()).text,'((1)/(2))');
  await open('1/2');await focus('numerator-end');await page.keyboard.insertText('3');assert.equal((await state()).text,'((13)/(2))');
- await open('2/3');await focus('before');await page.keyboard.insertText('1');assert.equal((await state()).text,'1*((2)/(3))');await page.keyboard.insertText('/');assert.equal((await state()).text,'((((1)/(2)))/(3))');assert.equal((await state()).edge,'denominator-start');
+ await open('2/3');await focus('before');await page.keyboard.insertText('1');assert.equal((await state()).text,'(1+((2)/(3)))');await page.keyboard.insertText('/');assert.equal((await state()).text,'((((1)/(2)))/(3))');assert.equal((await state()).edge,'denominator-start');
  await open('(2/3)');await page.keyboard.press('Home');await page.keyboard.insertText('1');await page.keyboard.insertText('/');assert.equal((await state()).text,'((1)/((((2)/(3)))))');
+ await open('2/3');await focus('before');for(const char of '-12')await page.keyboard.insertText(char);assert.equal((await state()).text,'-(12+((2)/(3)))');assert.equal(await page.locator('[data-mixed-join]').count(),1);
+ await open('2/3');await focus('before');for(const char of '1.2')await page.keyboard.insertText(char);assert.equal((await state()).text,'1.2*((2)/(3))');assert.equal(await page.locator('[data-mixed-join]').count(),0);
  await open('1/2^3');const visible=await page.evaluate(()=>Dotchin.fields[0].formula.querySelectorAll('[data-fence]:not(.zone-fence)').length);assert.equal(visible,2);
  await open('1/2/3');await focus('before');assert.deepEqual(errors,[]);console.log('PASS: fraction route browser smoke');
  }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1;});

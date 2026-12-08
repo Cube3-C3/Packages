@@ -227,6 +227,9 @@ if(ms.some(m=>m.draft))dom.classList.add('is-draft');
   };
   const glyph=(parts,tag='mo',text=null)=>{
     const visible=parts.filter(t=>maps.has(t.id));if(!visible.length)return null;
+    if(visible.length===1&&visible[0].mixedJoin){
+      const gap=math('mspace');gap.setAttribute('width','0.12em');gap.setAttribute('data-mixed-join','');return attach(gap,visible);
+    }
     const n=math(tag);n.textContent=text??visible.map(t=>(tag==='mn'?({'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9'})[t.char]:null)??({'*':'·','-':'−','⁻':'−','⁺':'+'}[t.char]||t.char)).join('');
     if(tag==='mi')n.setAttribute('mathvariant','normal');
     if(tag==='mo'&&(/^[()\[\]{}]$/.test(n.textContent)||/^[|‖]$/.test(n.textContent)&&visible.some(t=>t.role==='open'||t.role==='close')))
@@ -435,7 +438,8 @@ if(ms.some(m=>m.draft))dom.classList.add('is-draft');
     if(!isNode(n))return;
     const operands=n.parts.filter(isNode);
     const powerBase=parent?.kind==='binod'&&parent.meta.operator==='^'&&parent.parts[0]===n;
-    if(n.kind==='expression'&&n.meta.grouped&&operands.length===1&&fractionNode(operands[0])&&!powerBase&&(!v.fractionShells||n.parts[0]?.autoGroup?.kind==='fraction-shell')){
+    const mixed=n.parts[0]?.autoGroup?.kind==='mixed-number'&&operands.length===1&&operands[0].parts.some(t=>t.mixedJoin);
+    if(n.kind==='expression'&&n.meta.grouped&&operands.length===1&&!powerBase&&(mixed||fractionNode(operands[0])&&(!v.fractionShells||n.parts[0]?.autoGroup?.kind==='fraction-shell'))){
       const slot=[...result.querySelectorAll('[data-block]')].find(el=>el.getAttribute('data-block')===operands[0].id);
       if(slot)hideRoundGroup(n,slot,slot);
     }
