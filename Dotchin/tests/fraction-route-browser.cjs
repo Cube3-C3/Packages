@@ -9,6 +9,9 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
  for(const edge of ['denominator-end','denominator-start','numerator-end','numerator-start','before']){await page.keyboard.press('ArrowLeft');assert.equal((await state()).edge,edge);}
  await focus('after');await page.keyboard.press('Backspace');assert.equal((await state()).edge,'denominator-end');assert.equal((await state()).text,'((1)/(2))');
  await focus('denominator-start');await page.keyboard.press('Backspace');assert.equal((await state()).text,'12');await page.keyboard.press('Control+z');assert.equal((await state()).text,'((1)/(2))');
+ await open('1/2');for(const expected of ['((1)/(2))','((1)/())','1','']){await page.keyboard.press('Backspace');assert.equal((await state()).text,expected);}
+ await open('1/2');await focus('before');for(const expected of ['((1)/(2))','(()/(2))','2','']){await page.keyboard.press('Delete');assert.equal((await state()).text,expected);}
+ await open('1/2/3');assert.equal((await state()).edge,'after');for(let i=0;i<7;i++)await page.keyboard.press('Backspace');assert.equal((await state()).text,'');
  await open('1/2');await focus('numerator-end');await page.keyboard.insertText('3');assert.equal((await state()).text,'((13)/(2))');
  await open('2/3');await focus('before');await page.keyboard.insertText('1');assert.equal((await state()).text,'(1+((2)/(3)))');await page.keyboard.insertText('/');assert.equal((await state()).text,'((((1)/(2)))/(3))');assert.equal((await state()).edge,'denominator-start');
  await open('(2/3)');await page.keyboard.press('Home');await page.keyboard.insertText('1');await page.keyboard.insertText('/');assert.equal((await state()).text,'((1)/((((2)/(3)))))');
