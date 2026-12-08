@@ -51,6 +51,7 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
  // Registered root: a degree is its optional second argument, not a power.
  const role=()=>page.evaluate(()=>Dotchin.fields[0].caret.dataset.role);
  await open('root8');assert.equal((await state()).text,'root(8)');assert.equal(await page.locator('msqrt').count(),1);
+ await page.keyboard.press('ArrowUp');assert.equal(await role(),'exponent');assert.equal((await state()).text,'root(8)');
  await page.keyboard.press('ArrowUp');assert.equal(await role(),'degree');assert.equal(await page.locator('[data-default-degree]').count(),1);
  await page.keyboard.insertText('3');assert.equal((await state()).text,'root(8;3)');assert.equal(await page.locator('mroot').count(),1);
  await page.keyboard.press('Backspace');assert.equal((await state()).text,'root(8)');assert.equal(await page.locator('[data-default-degree]').count(),1);
@@ -58,6 +59,12 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
  await page.keyboard.press('ArrowUp');assert.equal(await role(),'exponent');await page.keyboard.insertText('3');
  assert.equal((await state()).text,'root(8)^3');assert.equal(await page.locator('msup msqrt').count(),1);
  for(const expected of ['root(8)^','root(8)']){await page.keyboard.press('Backspace');assert.equal((await state()).text,expected);}
+ await open('rootx');await page.keyboard.press('ArrowUp');assert.equal(await role(),'exponent');
+ await page.keyboard.insertText('2');assert.equal((await state()).text,'root(x^2)');assert.equal(await page.locator('msqrt msup').count(),1);
+ await page.keyboard.press('ArrowUp');await page.keyboard.insertText('3');assert.equal((await state()).text,'root(x^2^3)');
+ await page.keyboard.press('ArrowDown');await page.keyboard.press('ArrowDown');await page.keyboard.press('ArrowDown');assert.equal(await role(),'argument');
+ await open('rootx');await page.keyboard.press('ArrowUp');await page.keyboard.press('ArrowUp');await page.keyboard.insertText('3');
+ assert.equal((await state()).text,'root(x;3)');assert.equal(await page.locator('mroot').count(),1);
  await open('root');await page.keyboard.press('ArrowUp');await page.keyboard.insertText('3');assert.equal((await state()).text,'root(;3)');
  await page.keyboard.press('ArrowDown');await page.keyboard.insertText('8');assert.equal((await state()).text,'root(8;3)');
  assert.equal(await page.locator('mroot').count(),1);await page.keyboard.insertText(')');await page.keyboard.press('ArrowUp');await page.keyboard.insertText('2');
