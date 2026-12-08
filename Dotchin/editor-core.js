@@ -2457,7 +2457,7 @@ class Editor {
     this.install(new Assembler(registry));
   }
   fresh(char, origin, cause) { return {id: `s${++serial}`, char, origin, cause, createdAt: this.revision + 1}; }
-  snapshot() { return clone({confirmed:this.confirmed,tokens:this.tokens, caret:this.caret, selectionEnd:this.selectionEnd, patches:this.patches, spatial:this.spatial}); }
+  snapshot() { return clone({confirmed:this.confirmed,tokens:this.tokens, caret:this.caret, selectionEnd:this.selectionEnd, patches:this.patches, spatial:this.spatial, fractionCursor:this.fractionCursor||null}); }
   restore(s) {
     Object.assign(this, clone(s)); this.pending = this.lastRejection = this.focusHint = null;
     this.install(this.assemble(this.tokens).builder);
@@ -2678,6 +2678,89 @@ class Editor {
     return b.resourceFailure();
   }
   divisionProfile(p = this.projection()) { return new DivisionAddresses(p,this.tree); }
+  // Division-owned addresses; invisible middle fences and slash are one bridge.
+  fractionRoute(p=this.projection()){
+    const points=[],hidden=new Set();
+    for(const row of this.divisionProfile(p).rows){
+      if(!row.upper.present||!row.lower.present)continue;
+      const round=slot=>slot.bounded&&p.map.find(m=>m.id===slot.open)?.char==='('&&p.map.find(m=>m.id===slot.close)?.char===')';
+      const u=row.upper,l=row.lower,ur=round(u),lr=round(l);
+      const left=row.leftStart,right=row.fullLowerEnd,us=ur?u.start:u.outerStart,ue=ur?u.end:u.outerEnd,ls=lr?l.start:l.outerStart,le=lr?l.end:l.outerEnd;
+      for(const [edge,position,role] of [['before',left,'outside'],['numerator-start',us,'numerator'],['numerator-end',ue,'numerator'],['denominator-start',ls,'denominator'],['denominator-end',le,'denominator'],['after',right,'outside']])
+        points.push({key:row.id+':'+edge,operator:row.id,owner:row.owner,edge,position,role,left,right});
+      for(let i=ue+1;i<ls;i++)hidden.add(i);
+    }
+    const ending=q=>['numerator-end','denominator-end','after'].includes(q.edge);
+    const order=['before','numerator-start','numerator-end','denominator-start','denominator-end','after'];
+    points.sort((a,b)=>a.position-b.position||(a.operator===b.operator?order.indexOf(a.edge)-order.indexOf(b.edge):
+      ending(a)!==ending(b)?(ending(a)?-1:1):
+      ending(a)?(a.right-a.left)-(b.right-b.left): (b.right-b.left)-(a.right-a.left)));
+    return {points,hidden:[...hidden].filter(i=>!points.some(q=>q.position===i))};
+  }
+  fractionAddress(p=this.projection()){
+    if(!this.fractionCursor||this.caret!==this.selectionEnd)return null;
+    const q=this.fractionRoute(p).points.find(x=>x.key===this.fractionCursor.key);
+    if(q&&q.position===this.caret)return q;
+    const a=this.fractionCursor,row=this.divisionProfile(p).rows.find(r=>r.id===a.operator);
+    if(a.edge==='interior'&&row&&a.position===this.caret&&['numerator','denominator'].includes(a.role)){
+      const slot=a.role==='numerator'?row.upper:row.lower;
+      if(slot.start<=a.position&&a.position<=slot.end)return a;
+    }
+    return null;
+  }
+  focusFraction(event){
+    const p=this.projection(),points=this.fractionRoute(p).points;
+    let q=points.find(a=>a.key===event.key);
+    if(!q&&event.edge==='interior'){
+      const row=this.divisionProfile(p).rows.find(r=>r.id===event.operator),slot=event.role==='numerator'?row?.upper:event.role==='denominator'?row?.lower:null;
+      if(slot&&event.position>=slot.start&&event.position<=slot.end)q={key:null,operator:row.id,owner:row.owner,edge:'interior',role:event.role,position:event.position};
+    }
+    if(!q)return this.view();
+    this.spatial=null;this.pending=null;this.focusHint=null;
+    this.caret=this.selectionEnd=q.position;this.fractionCursor=q;
+    this.lastAddress=this.addressAt(this.caret);
+    return this.view();
+  }
+  deleteFractionBoundary(direction){
+    const p=this.projection(),a=this.fractionAddress(p);if(!a)return null;
+    const edge=a.edge,back=direction!=='forward',key=e=>a.operator+':'+e;
+    if(back&&edge==='numerator-start')return this.focusFraction({key:key('before')});
+    if(back&&edge==='after')return this.focusFraction({key:key('denominator-end')});
+    if(!back&&edge==='before')return this.focusFraction({key:key('numerator-start')});
+    if(!back&&edge==='denominator-end')return this.focusFraction({key:key('after')});
+    if(back&&edge==='denominator-start'||!back&&edge==='numerator-end'){
+      const row=this.divisionProfile(p).rows.find(r=>r.id===a.operator);
+      this.spatial=null;
+      this.replace(row.operator.start,row.operator.end,'','USER',row.id,null,{leave:true});
+      this.fractionCursor=null;return this.view();
+    }
+    return null;
+  }
+  insertAtFraction(a,text,origin){
+    const p=this.projection(),row=this.divisionProfile(p).rows.find(r=>r.id===a.operator);
+    if(!row)return null;
+    if(a.role==='numerator'||a.role==='denominator'){
+      this.spatial={division:row.id,lane:a.role==='numerator'?'upper':'lower'};
+      this.fractionCursor=null;
+      return this.editDivision(text,origin,a.position,a.position);
+    }
+    if(a.edge==='after'){
+      this.fractionCursor=null;
+      if(text==='^')return this.externalFractionPower(p,a.position,origin);
+      this.spatial={division:row.id,lane:'center'};
+      return this.editDivision(text,origin,a.position,a.position);
+    }
+    const first=[...text][0],R=this.registry;
+    if(a.edge==='before'&&(R.alphabets.digit(first)||R.alphabets.letter(first))){
+      const members=this.divisionMembers(p,row.leftStart,row.fullLowerEnd);
+      const frame=pairedFrame('(',')',members,c=>this.fresh(c,'AUTO',row.id),{kind:'fraction-factor',operator:row.id});
+      const authored=[...text].map(c=>this.fresh(c,origin,row.id)),op=this.fresh('*','AUTO',row.id);
+      const tokens=[...authored,op,...frame];
+      this.fractionCursor=null;
+      return this.replace(row.leftStart,row.fullLowerEnd,tokens.map(t=>t.char).join(''),origin,row.id,tokens,{caretAnchor:authored.at(-1).id,leave:true});
+    }
+    this.fractionCursor=null;return this.replace(a.position,a.position,text,origin);
+  }
   divisionAddress(p = this.projection()) {
     const state = this.spatial, row = this.divisionProfile(p).read(state);
     if (!row) return null;
@@ -3065,15 +3148,24 @@ class Editor {
   }
   dispatch(event) {
     const {type} = event;
-    if(type==='WRAP_SELECTION')return this.wrapSelection(event.start,event.end,event.kind);
+    if(type==='FRACTION_FOCUS')return this.focusFraction(event);
+    if(type==='FRACTION_DELETE'){
+      const result=this.deleteFractionBoundary(event.direction);if(result)return result;
+      const a=this.fractionAddress();if(a&&a.role!=='outside')this.spatial={division:a.operator,lane:a.role==='numerator'?'upper':'lower'};
+      this.fractionCursor=null;
+      return this.dispatch({...event,type:'DELETE'});
+    }
+    if(type==='WRAP_SELECTION'){this.fractionCursor=null;return this.wrapSelection(event.start,event.end,event.kind);}
     if(type==='DELETE_SELECTION'){
+      this.fractionCursor=null;
       const {start,end}=event;
       if(!Number.isInteger(start)||!Number.isInteger(end)||start<0||start>=end||end>this.projection().text.length)return this.view();
       return this.replace(start,end,'','USER',null,null,{leave:true});
     }
-    if (type === 'SPATIAL') return this.moveSpatial(event.direction, !!event.repeat);
+    if (type === 'SPATIAL') {this.fractionCursor=null;return this.moveSpatial(event.direction, !!event.repeat);}
     if (type === 'SET_SIMPLIFIED_ARGUMENTS') { this.simplifiedArguments = !!event.enabled; return this.view(); }
     if (type === 'FOCUS') {
+      this.fractionCursor=null;
       const slot = this.spatialAddress();
       if (!slot || ['content','outside-division'].includes(slot.role) || event.exit || event.hint || event.position < slot.start || event.position > slot.end)
         this.spatial = null;
@@ -3114,6 +3206,9 @@ class Editor {
     }
     const start = event.start ?? event.position ?? (type==='DELETE'?Math.max(0,this.caret-1):this.caret);
     const end = event.end ?? event.position ?? (type==='DELETE'?this.caret:this.selectionEnd);
+    const fraction=this.fractionAddress();
+    if(fraction&&type!=='DELETE'&&event.text&&start===end){const result=this.insertAtFraction(fraction,event.text,origin);if(result)return result;}
+    this.fractionCursor=null;
     if(type!=='DELETE'&&event.text==='^'&&start===end&&(!this.spatial||this.spatialAddress()?.role==='outside-division')){
       const result=this.externalFractionPower(this.projection(),start,origin);if(result)return result;
     }
@@ -3581,7 +3676,7 @@ class Editor {
       blocks:[...walk(this.tree)].map(n=>({id:n.id,kind:n.kind,state:this.builder.complete(n)?'chill':'draft'})),zones};
     const powerRedistributions = Array.from(walk(this.tree), redistributeQuantityPower).filter(Boolean);
     const spatial=this.spatialAddress(p);
-    return {...p,states,powerRedistributions,spatial,caretExit:this.pending?null:this.spatialExit(spatial,this.caret,this.selectionEnd,p),simplifiedArguments:this.simplifiedArguments,addressOverflow:!!this.addressOverflow,metrics:{...this.metrics},potentialAddresses:zones.filter(z=>z.direction).flatMap(z=>{const id=z.causes[0], t=p.map.find(m=>m.id===id); return this.boundaries.draftPartners(t.char,this.boundaries.partnershipContext(this,t.start,{root:id})).filter(o=>o.side===t.role).map(o=>({id,scope:o.scope,level:o.level,law:o.law,requires:o.requires}));}),confirmed:this.confirmed,tree:this.tree,complete:this.complete,drafts:this.builder.drafts,obligations:zones,
+    return {...p,states,powerRedistributions,spatial,fractionRoute:this.fractionRoute(p),fractionAddress:this.fractionAddress(p),caretExit:this.pending?null:this.spatialExit(spatial,this.caret,this.selectionEnd,p),simplifiedArguments:this.simplifiedArguments,addressOverflow:!!this.addressOverflow,metrics:{...this.metrics},potentialAddresses:zones.filter(z=>z.direction).flatMap(z=>{const id=z.causes[0], t=p.map.find(m=>m.id===id); return this.boundaries.draftPartners(t.char,this.boundaries.partnershipContext(this,t.start,{root:id})).filter(o=>o.side===t.role).map(o=>({id,scope:o.scope,level:o.level,law:o.law,requires:o.requires}));}),confirmed:this.confirmed,tree:this.tree,complete:this.complete,drafts:this.builder.drafts,obligations:zones,
       rollback:this.patches.findLast(p=>p.removed.length||p.disrupted.length)||null,pending:this.pending,rejection:this.lastRejection,
       caret:this.caret,selectionEnd:this.selectionEnd,address:this.lastAddress,revision:this.revision,
       replay:{revisions:this.builder.replayRevisions||[],cap:this.builder.replayBudgetExhausted||false}};

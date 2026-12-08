@@ -1,0 +1,14 @@
+'use strict';
+const assert=require('node:assert/strict'),path=require('node:path'),{pathToFileURL}=require('node:url'),{chromium}=require('playwright');
+(async()=>{const browser=await chromium.launch({headless:true});try{
+ const page=await browser.newPage({reducedMotion:'reduce'}),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ const open=async text=>{await page.goto(pathToFileURL(path.resolve(__dirname,'../index.html')).href);await page.waitForFunction(()=>window.Dotchin?.fields.length===1);for(const char of text)await page.keyboard.insertText(char);};
+ const state=()=>page.evaluate(()=>{const f=Dotchin.fields[0],v=f.editor.view();return {text:v.text,edge:v.fractionAddress?.edge,position:v.caret,rendered:f.caret.dataset.fractionEdge};});
+ const focus=async edge=>page.evaluate(edge=>{const f=Dotchin.fields[0],a=f.editor.view().fractionRoute.points.find(q=>q.edge===edge);f.act({type:'FRACTION_FOCUS',key:a.key});},edge);
+ await open('1/2');await focus('before');for(const edge of ['numerator-start','numerator-end','denominator-start','denominator-end','after']){await page.keyboard.press('ArrowRight');const s=await state();assert.equal(s.edge,edge);assert.equal(s.rendered,edge);}
+ for(const edge of ['denominator-end','denominator-start','numerator-end','numerator-start','before']){await page.keyboard.press('ArrowLeft');assert.equal((await state()).edge,edge);}
+ await focus('after');await page.keyboard.press('Backspace');assert.equal((await state()).edge,'denominator-end');assert.equal((await state()).text,'1/2');
+ await focus('denominator-start');await page.keyboard.press('Backspace');assert.equal((await state()).text,'12');await page.keyboard.press('Control+z');assert.equal((await state()).text,'1/2');
+ await open('1/2');await focus('numerator-end');await page.keyboard.insertText('3');assert.equal((await state()).text,'13/2');
+ await open('1/2/3');await focus('before');assert.deepEqual(errors,[]);console.log('PASS: fraction route browser smoke');
+ }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1;});
