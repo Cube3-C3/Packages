@@ -254,15 +254,16 @@
         "name_id": "S020",
         "symbol": "r",
         "name": [
-          "radial distance (r)",
-          "радиальное расстояние (r)"
+          "radial distance",
+          "радиальное расстояние"
         ],
         "domains": [
           "general",
-          "mechanics"
+          "mechanics",
+          "dynamics"
         ],
-        "role": "radius_vector",
-        "notes": "Скалярная длина. Исторический идентификатор сохранён через name_id; не обозначает радиус-вектор."
+        "role": "radial_distance",
+        "notes": "Скалярный модуль радиус-вектора, не сам вектор."
       },
       {
         "name_id": "S021",
@@ -377,20 +378,6 @@
         ],
         "role": "image_distance",
         "notes": "Расстояние до изображения"
-      },
-      {
-        "name_id": "S107",
-        "symbol": "r",
-        "name": [
-          "radial distance",
-          "радиальное расстояние"
-        ],
-        "domains": [
-          "mechanics",
-          "dynamics"
-        ],
-        "role": "radial_distance",
-        "notes": "Скалярный модуль радиус-вектора, не сам вектор."
       }
     ],
     "Q009": [
