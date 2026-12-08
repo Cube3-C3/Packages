@@ -151,5 +151,19 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
  await open('log(2;8)');await page.keyboard.press('ArrowLeft');await page.keyboard.press('ArrowUp');await page.keyboard.press('ArrowUp');await page.keyboard.insertText('2');assert.equal((await state()).text,'log^2(2;8)');
  await page.keyboard.press('ArrowDown');assert.equal(await role(),'argument');
  await open('sin(x)');await page.keyboard.press('ArrowUp');await page.keyboard.insertText('2');await page.keyboard.press('ArrowRight');assert.equal((await state()).position,8);
+ // Authored mixed notation: keep the actual + token and author fences.
+ await open('(a+b/c)');assert.equal((await state()).text,'(a+((b)/(c)))');
+ assert.equal(await page.locator('[data-authored-mixed-join]').count(),1);
+ assert.equal(await page.locator('mfrac').count(),1);
+ assert.equal(await page.locator('[data-fence]:not(.zone-fence)').count(),2);
+ const join=await page.evaluate(()=>{const f=Dotchin.fields[0],v=f.editor.view(),p=v.map.find(t=>t.char==='+');return {id:p.id,start:p.start,end:p.end,complete:v.complete,history:f.editor.history.length};});
+ assert.ok(join.complete);assert.ok(join.id);
+ await page.evaluate(({start,end})=>{const f=Dotchin.fields[0];f.act({type:'REPLACE',start,end,text:'-',origin:'USER'});},join);
+ assert.equal(await page.locator('[data-authored-mixed-join]').count(),0);
+ await page.keyboard.press('Control+z');assert.equal(await page.locator('[data-authored-mixed-join]').count(),1);
+ await open('a+b/c');assert.equal(await page.locator('[data-authored-mixed-join]').count(),0);
+ await open('(a+b/c+d)');assert.equal(await page.locator('[data-authored-mixed-join]').count(),0);
+ await open('(a+b/c)^2');assert.equal(await page.locator('[data-authored-mixed-join]').count(),1);
+ await open('(a+(b/c))');assert.equal(await page.locator('[data-authored-mixed-join]').count(),0);
  await open('1/2/3');await focus('before');assert.deepEqual(errors,[]);console.log('PASS: fraction route browser smoke');
  }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1;});

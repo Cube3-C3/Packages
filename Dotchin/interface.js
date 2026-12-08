@@ -184,6 +184,21 @@ const deletion=(()=>{
   return {begin,move,end,undo:undoLatest,target,undoButton:undo,tray};
 })();
 
+// A closed authored (a + b/c) is an additive group, not a new
+// arithmetic operation. The sole plus may be folded in its projection.
+function authoredMixedJoin(group,complete){
+  if(group?.kind!=='expression'||!group.meta.grouped||!group.meta.closed||!complete(group))return null;
+  const [open,sum,close]=group.parts;
+  if(group.parts.length!==3||open?.char!=='('||close?.char!==')'||open.autoGroup||close.autoGroup||close.pairedWith!==open.id)return null;
+  if(sum?.kind!=='binod'||sum.meta.operator!=='+'||sum.parts.length!==3)return null;
+  const [whole,join,right]=sum.parts;
+  if(!isNode(whole)||join?.char!=='+'||join.role!=='operator'||join.mixedJoin)return null;
+  // Only the executor's fraction shell is transparent here. An extra
+  // authored group around the right operand is not silently discarded.
+  const fraction=right?.kind==='expression'&&right.parts[0]?.autoGroup?.kind==='fraction-shell'
+    ? right.parts.filter(isNode)[0]:right;
+  return fraction?.kind==='binod'&&['/','÷'].includes(fraction.meta.operator)&&complete(fraction)?join:null;
+}
 function presentDotchin(field,v){
   const states=new Map(v.states.symbols.map(s=>[s.id,s.state]));
   const memberships=new Map();
@@ -191,6 +206,12 @@ function presentDotchin(field,v){
   groups(v.tree,[]);
   const maps=new Map(v.map.map(t=>[t.id,t])),units=[],zones=[];
   const root=v.tree;
+  const completed=new Set(v.states.blocks.filter(b=>b.state==='chill').map(b=>b.id));
+  const foldedJoins=new Set(),foldedGroups=new Set();
+  for(const n of dotchinCore.walk(root)){
+    const join=authoredMixedJoin(n,b=>completed.has(b.id));
+    if(join){foldedJoins.add(join.id);foldedGroups.add(n.id);}
+  }
   const represented=new Set([...characters(root)].map(t=>t.id)),extras=new Map();
   const ranges=new Map(),depths=new Map();
   const visit=(n,depth=0)=>{const ms=[...characters(n)].map(t=>maps.get(t.id)).filter(Boolean);ranges.set(n.id,ms.length?[ms[0].start,ms.at(-1).end]:null);depths.set(n.id,depth);for(const p of n.parts)if(isNode(p))visit(p,depth+1);};visit(root);
@@ -228,8 +249,8 @@ if(ms.some(m=>m.draft))dom.classList.add('is-draft');
   };
   const glyph=(parts,tag='mo',text=null)=>{
     const visible=parts.filter(t=>maps.has(t.id));if(!visible.length)return null;
-    if(visible.length===1&&visible[0].mixedJoin){
-      const gap=math('mspace');gap.setAttribute('width','0.12em');gap.setAttribute('data-mixed-join','');return attach(gap,visible);
+    if(visible.length===1&&(visible[0].mixedJoin||foldedJoins.has(visible[0].id))){
+      const gap=math('mspace');gap.setAttribute('width','0.12em');gap.setAttribute('data-mixed-join','');if(foldedJoins.has(visible[0].id))gap.setAttribute('data-authored-mixed-join','');return attach(gap,visible);
     }
     const n=math(tag);n.textContent=text??visible.map(t=>(tag==='mn'?({'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9'})[t.char]:null)??({'*':'·','-':'−','⁻':'−','⁺':'+'}[t.char]||t.char)).join('');
     if(tag==='mi')n.setAttribute('mathvariant','normal');
@@ -280,7 +301,7 @@ if(ms.some(m=>m.draft))dom.classList.add('is-draft');
   const divisionToken=t=>isToken(t)&&t.role==='operator'&&['/','÷'].includes(t.char);
   const fractionNode=n=>n?.kind==='binod'&&divisionToken(n.parts.at(-2));
   function hideRoundGroup(group,slot,outer=slot){
-    if(!group?.meta?.grouped||!group.meta.closed)return;
+    if(!group?.meta?.grouped||!group.meta.closed||foldedGroups.has(group.id))return;
     const open=group.parts.find(t=>t.role==='open'),close=group.parts.findLast(t=>t.role==='close');
     if(open?.char!=='('||close?.char!==')')return;
     for(const t of [open,close]){
