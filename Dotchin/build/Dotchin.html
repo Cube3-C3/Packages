@@ -2973,6 +2973,9 @@ class Editor {
       const round=slot=>slot.bounded&&p.map.find(m=>m.id===slot.open)?.char==='('&&p.map.find(m=>m.id===slot.close)?.char===')';
       const u=row.upper,l=row.lower,ur=round(u),lr=round(l);
       const shell=p.map.filter(m=>m.autoGroup?.kind==='fraction-shell'&&m.autoGroup.operator===row.id);
+      // A present slot may still be a draft (e.g. 1/(2). Do not assign
+      // complete-fraction navigation to it before the owned pair exists.
+      if(this.fractionShells&&shell.length!==2)continue;
       const left=shell.find(m=>m.autoGroup.side==='left')?.start??row.leftStart,right=shell.find(m=>m.autoGroup.side==='right')?.end??row.fullLowerEnd,us=ur?u.start:u.outerStart,ue=ur?u.end:u.outerEnd,ls=lr?l.start:l.outerStart,le=lr?l.end:l.outerEnd;
       for(let i=left+1;i<us;i++)hidden.add(i);for(let i=le+1;i<right;i++)hidden.add(i);
       for(const [edge,position,role] of [['before',left,'outside'],['numerator-start',us,'numerator'],['numerator-end',ue,'numerator'],['denominator-start',ls,'denominator'],['denominator-end',le,'denominator'],['after',right,'outside']])
