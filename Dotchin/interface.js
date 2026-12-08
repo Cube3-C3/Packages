@@ -439,7 +439,7 @@ if(ms.some(m=>m.draft))dom.classList.add('is-draft');
       case 'unod':{
         if(n.meta.position==='prefix'&&tokens('operator')[0]?.char==='√'){
           const body=child(children[0],n.id,maps.get(tokens('operator')[0].id)?.end),degree=defaultDegree(),{root:out,wrapper}=radical(body,degree);
-          syntax(out,tokens('operator'),'prefix',{body});zones.push({slot:body,outer:out,main:body,owner:n.id,node:children[0]?.id,role:'argument'},{slot:degree,outer:out,main:body,owner:n.id,role:'degree'});return wrapper;
+          syntax(out,tokens('operator'),'prefix',{body,implicitDegree:degree,rootRange:ranges.get(n.id)});zones.push({slot:body,outer:out,main:body,owner:n.id,node:children[0]?.id,role:'argument'},{slot:degree,outer:out,main:body,owner:n.id,role:'degree'});return wrapper;
         }
         return row(parts,n.id);
       }
@@ -451,7 +451,7 @@ if(ms.some(m=>m.draft))dom.classList.add('is-draft');
           const body=child(args[0],list.id,maps.get(open[0]?.id)?.end);
           const degree=args[1]&&!args[1].hole?child(args[1],list.id,maps.get(sep[0]?.id)?.end):defaultDegree();
           const {root:out,wrapper}=radical(body,degree);
-          syntax(out,[...name.parts,...open],'prefix',{body});syntax(out,close,'close',{body,outer:out});
+          syntax(out,[...name.parts,...open],'prefix',{body,implicitDegree:degree.hasAttribute('data-default-degree')?degree:null,rootRange:ranges.get(n.id)});syntax(out,close,'close',{body,outer:out});
           if(sep.length)syntax(degree,sep,'degree-separator',{before:body,after:degree});
           zones.push({slot:body,outer:out,main:body,owner:n.id,node:args[0]?.id,role:'argument'},
             {slot:degree,outer:out,main:body,owner:n.id,node:args[1]?.id,role:'degree'});
@@ -496,6 +496,8 @@ function selectionInk(units,start,end,only=null){
       u.kind==='fraction'&&tag==='mfrac'?u.dom:
       u.kind==='prefix'&&['msqrt','mroot'].includes(tag)?u.dom:null);
     if(ink)selected.add(ink);
+    // The virtual degree belongs to the radical but has no editable token.
+    if(!only&&u.implicitDegree&&u.rootRange&&start<=u.rootRange[0]&&end>=u.rootRange[1])selected.add(u.implicitDegree);
   }
   return selected;
 }
@@ -1135,11 +1137,21 @@ function createField(x,y,permanent=false){
   };
   field.schedule=(reveal=false)=>{if(field.removed||field.softDeleted)return;if(field.raf)cancelAnimationFrame(field.raf);field.raf=requestAnimationFrame(()=>{field.raf=0;field.paint(reveal);});};
   field.render=(action)=>{
-    const before=visualSnapshot(field),enclosuresBefore=enclosureSnapshot(field);
     if(field.removed||field.softDeleted)return;
-    field.layout=null;const v=editor.view(),view=presentDotchin(field,v);field.renderRevision=v.revision;formula.replaceChildren(view.dom);field.units=view.units;field.zones=view.zones||[];settleEnclosures(field,enclosuresBefore);root.classList.toggle('empty',!v.text);root.classList.toggle('waiting',!v.complete);description.textContent=v.text||'Пустое выражение';
+    const v=editor.view();
+    // Complete expressions have no caret-dependent hole or draft projection.
+    // Keep the settled MathML and its geometry on address-only events.
+    const same=v.complete&&field.renderComplete&&v.revision===field.renderRevision&&v.text===field.renderText;
+    const before=same?null:visualSnapshot(field),enclosuresBefore=same?null:enclosureSnapshot(field);
+    if(!same){
+      const view=presentDotchin(field,v);
+      formula.replaceChildren(view.dom);field.units=view.units;field.zones=view.zones||[];
+      settleEnclosures(field,enclosuresBefore);
+    }
+    field.layout=null;field.renderRevision=v.revision;field.renderComplete=v.complete;field.renderText=v.text;
+    root.classList.toggle('empty',!v.text);root.classList.toggle('waiting',!v.complete);description.textContent=v.text||'Пустое выражение';
     const message=v.rejection?`Правка отклонена: ${v.rejection.reason}`:v.rollback?'Незавершённая правка':v.complete?'Выражение подтверждено':'Ожидается завершение';state.className='state '+(v.rejection?'rejected':v.complete?'complete':'wait');state.title=message;state.setAttribute('aria-label',message);input.setAttribute('aria-invalid',String(!!v.rejection));
-    hint.hidden=fields.some(f=>f.editor.view().text)||fields.length>1;field.move(field.x,field.y);field.paint();transitionVisuals(field,before,action);field.schedule(true);
+    hint.hidden=fields.some(f=>f.editor.view().text)||fields.length>1;field.move(field.x,field.y);field.paint();if(!same)transitionVisuals(field,before,action);field.schedule(true);
   };
   field.act=event=>{
     if(field.removed||field.softDeleted)return;

@@ -87,3 +87,6 @@
 .selection-action.unwrap{background:#392a2a;border-color:#b66e6b80;color:#e3a09b}
 .selection-action.unwrap:hover:not(:disabled){background:#573232;border-color:#dc8b83}
 .formula.selection-active[data-selection-preview="unwrap"] .selection-symbol{color:#eb9690}
+
+/* Selecting a complete radical includes its virtual degree, without adding a source token. */
+.formula.selection-active [data-default-degree].selection-symbol{opacity:1}

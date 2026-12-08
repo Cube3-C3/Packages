@@ -165,5 +165,36 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
  await open('(a+b/c+d)');assert.equal(await page.locator('[data-authored-mixed-join]').count(),0);
  await open('(a+b/c)^2');assert.equal(await page.locator('[data-authored-mixed-join]').count(),1);assert.equal(await page.locator('[data-fence]:not(.zone-fence)').count(),2);
  await open('(a+(b/c))');assert.equal(await page.locator('[data-authored-mixed-join]').count(),0);
+ // Pure navigation must not rebuild a settled radical or shift its arguments.
+ const rootSample=()=>page.evaluate(()=>{
+   const f=Dotchin.fields[0],root=f.formula.querySelector('mroot'),origin=f.formula.getBoundingClientRect();
+   const pos=n=>{const r=n.getBoundingClientRect();return [r.left-origin.left,r.top-origin.top,r.width,r.height];};
+   return {same:root===window.__radicalBaseline,boxes:[pos(root.firstElementChild),pos(root.lastElementChild)],text:f.editor.view().text};
+ });
+ for(const expression of ['root(x)','root(x;3)','root(x;1/2)','sqrt(x)','√x']){
+   await open(expression);
+   await page.evaluate(()=>{window.__radicalBaseline=Dotchin.fields[0].formula.querySelector('mroot');});
+   const baseline=await rootSample();
+   for(const key of ['Home','ArrowUp','ArrowDown','ArrowRight','ArrowLeft','End','Control+a']){
+     await page.keyboard.press(key);
+     const current=await rootSample();
+     assert.ok(current.same,expression+' '+key+' rebuilt the radical');
+     assert.equal(current.text,baseline.text);
+     for(const [i,box] of current.boxes.entries())for(const [j,value] of box.entries())
+       assert.ok(Math.abs(value-baseline.boxes[i][j])<.25,expression+' '+key+' shifted the radical');
+   }
+   const selected=await page.evaluate(()=>{
+     const d=Dotchin.fields[0].formula.querySelector('mroot').lastElementChild;
+     if(d.hasAttribute('data-default-degree'))return d.classList.contains('selection-symbol')&&getComputedStyle(d).opacity==='1';
+     const glyphs=[...d.querySelectorAll('mi,mn,mo,mfrac')];
+     return glyphs.length>0&&glyphs.every(n=>n.classList.contains('selection-symbol'));
+   });
+   assert.ok(selected,expression+' degree is not selected');
+ }
+ for(const [edge,key,value,expected] of [['numerator-end','ArrowUp','2','((x^2)/(y))'],['denominator-end','ArrowUp','3','((x)/(y^3))'],['numerator-end','ArrowDown','i','((x_[i])/(y))'],['denominator-end','ArrowDown','j','((x)/(y_[j]))']]){
+   await open('x/y');await focus(edge);await page.keyboard.press(key);assert.equal(await role(),key==='ArrowUp'?'exponent':'indices');
+   await page.keyboard.insertText(value);assert.equal((await state()).text,expected);
+   await page.keyboard.press(key==='ArrowUp'?'ArrowDown':'ArrowUp');assert.equal(await role(),'content');
+ }
  await open('1/2/3');await focus('before');assert.deepEqual(errors,[]);console.log('PASS: fraction route browser smoke');
  }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1;});
