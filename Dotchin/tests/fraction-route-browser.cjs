@@ -48,5 +48,51 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
  assert.equal(await page.locator('mover').count(),0);
  assert.equal(await page.locator('[data-fence]:not(.zone-fence)').count(),2);
  await open('x_{i,j}');assert.equal((await state()).text,'x_{i,j}');assert.equal(await page.locator('msub [data-fence]:not(.zone-fence)').count(),0);
+ // Registered root: a degree is its optional second argument, not a power.
+ const role=()=>page.evaluate(()=>Dotchin.fields[0].caret.dataset.role);
+ await open('root8');assert.equal((await state()).text,'root(8)');assert.equal(await page.locator('msqrt').count(),1);
+ await page.keyboard.press('ArrowUp');assert.equal(await role(),'exponent');assert.equal((await state()).text,'root(8)');
+ await page.keyboard.press('ArrowUp');assert.equal(await role(),'degree');assert.equal(await page.locator('[data-default-degree]').count(),1);
+ await page.keyboard.insertText('3');assert.equal((await state()).text,'root(8;3)');assert.equal(await page.locator('mroot').count(),1);
+ await page.keyboard.press('Backspace');assert.equal((await state()).text,'root(8)');assert.equal(await page.locator('[data-default-degree]').count(),1);
+ await page.keyboard.press('ArrowDown');await page.keyboard.insertText(')');assert.equal((await state()).text,'root(8)');
+ await page.keyboard.press('ArrowUp');assert.equal(await role(),'exponent');await page.keyboard.insertText('3');
+ assert.equal((await state()).text,'root(8)^3');assert.equal(await page.locator('msup msqrt').count(),1);
+ for(const expected of ['root(8)^','root(8)']){await page.keyboard.press('Backspace');assert.equal((await state()).text,expected);}
+ await open('rootx');await page.keyboard.press('ArrowUp');assert.equal(await role(),'exponent');
+ await page.keyboard.insertText('2');assert.equal((await state()).text,'root(x^2)');assert.equal(await page.locator('msqrt msup').count(),1);
+ await page.keyboard.press('ArrowUp');await page.keyboard.insertText('3');assert.equal((await state()).text,'root(x^2^3)');
+ await page.keyboard.press('ArrowDown');await page.keyboard.press('ArrowDown');await page.keyboard.press('ArrowDown');assert.equal(await role(),'argument');
+ await open('rootx');await page.keyboard.press('ArrowUp');await page.keyboard.press('ArrowUp');await page.keyboard.insertText('3');
+ assert.equal((await state()).text,'root(x;3)');assert.equal(await page.locator('mroot').count(),1);
+ await open('root');await page.keyboard.press('ArrowUp');await page.keyboard.insertText('3');assert.equal((await state()).text,'root(;3)');
+ await page.keyboard.press('ArrowDown');await page.keyboard.insertText('8');assert.equal((await state()).text,'root(8;3)');
+ assert.equal(await page.locator('mroot').count(),1);await page.keyboard.insertText(')');await page.keyboard.press('ArrowUp');await page.keyboard.insertText('2');
+ assert.equal((await state()).text,'root(8;3)^2');assert.equal(await page.locator('msup mroot').count(),1);
+ // Authored underscore enters the same protected lower track as ArrowDown.
+ await open('x_ij');assert.equal((await state()).text,'x_[ij]');assert.equal(await role(),'indices');
+ assert.equal(await page.locator('.choices,[data-choose]').count(),0);
+ await page.keyboard.insertText('+');assert.equal((await state()).text,'x_[ij]');
+ await page.keyboard.insertText('k');assert.equal((await state()).text,'x_[ijk]');
+ await page.keyboard.press('ArrowUp');await page.keyboard.insertText('a');assert.equal((await state()).text,'x_[ijk]a');
+ await open('x_1,2');assert.equal((await state()).text,'x_[1,2]');assert.equal(await page.locator('.choices,[data-choose]').count(),0);
+ await open('x_i');for(const expected of ['x_[]','x']){await page.keyboard.press('Backspace');assert.equal((await state()).text,expected);}
+ await open('x_i');await page.keyboard.press('ArrowUp');await page.keyboard.press('ArrowUp');await page.keyboard.insertText('2');assert.equal((await state()).text,'x_[i]^2');
+ // Radical geometry follows the same nominal register as fences.
+ const rootHeight=async()=>page.locator('.enclosure-ink[data-enclosure-part="root-hook"]').first().evaluate(n=>n.getBoundingClientRect().height);
+ const heights=[];
+ for(const expression of ['root(1)','root(g)','root(x)','root(8;3)','sqrt(8)','√8']){
+   await open(expression);assert.equal(await page.locator('.enclosure-ink[data-enclosure-part="root-hook"]').count(),1);
+   heights.push(await rootHeight());
+ }
+ assert.ok(Math.max(...heights)-Math.min(...heights)<0.6,'radical height depends on glyph or degree: '+heights);
+ await open('(8)');const fenceHeight=await page.locator('.enclosure-ink[data-enclosure-part="fence"]').first().evaluate(n=>n.getBoundingClientRect().height);
+ await open('root(8)');const font=await page.locator('.enclosure-root').evaluate(n=>parseFloat(getComputedStyle(n).fontSize));
+ assert.ok(Math.abs((await rootHeight())-fenceHeight-font*.10)<0.6,'root roof clearance');
+ const plainHeight=await rootHeight();
+ await open('root(1/2)');assert.ok((await rootHeight())>plainHeight,'fraction must expand radical');
+ await open('root(x^2)');assert.ok((await rootHeight())>plainHeight,'power must expand radical');
+ await open('root(root(8))');const nested=await page.locator('.enclosure-ink[data-enclosure-part="root-hook"]').evaluateAll(ns=>ns.map(n=>n.getBoundingClientRect().height));
+ assert.equal(nested.length,2);assert.ok(Math.max(...nested)>Math.min(...nested),'nested radical must expand');
  await open('1/2/3');await focus('before');assert.deepEqual(errors,[]);console.log('PASS: fraction route browser smoke');
  }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1;});

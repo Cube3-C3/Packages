@@ -75,7 +75,7 @@ function transitionVisuals(field,before,action){
   for(const [id,next] of after)if(!before.has(id)&&(next.system||next.rule))
     run(id,{...next,enter:true,w:next.rule?1:next.w},next);
   field.content.querySelector('.reverse-wave')?.remove();
-  if(released.length && ['DELETE','UNDO','CANCEL_PENDING','FOCUS'].includes(action)){
+  if(released.length && ['DELETE','UNDO','CLEAR_REJECTION','FOCUS'].includes(action)){
     const mark=document.createElement('span');mark.className='reverse-wave';mark.textContent='‹  ‹  ‹';mark.setAttribute('aria-hidden','true');
     const left=Math.min(...released.map(p=>p.x)),right=Math.max(...released.map(p=>p.x+p.w));
     Object.assign(mark.style,{left:left+'px',top:Math.min(...released.map(p=>p.y))+'px'});
@@ -360,7 +360,7 @@ if(ms.some(m=>m.draft))dom.classList.add('is-draft');
         if(n.parts.length>3&&n.parts.length%2===1&&n.parts.some(divisionToken)&&n.parts.every((p,i)=>i%2===0?isNode(p)||p?.hole:isToken(p)&&p.role==='operator'&&['*','×','·','/','÷'].includes(p.char)))return productChain(n);
         if(children.length===2&&(['/','÷'].includes(op)||op==='^')){
           let left=child(children[0],n.id,extent(children[0])?.[0]);const right=child(children[1],n.id,maps.get(operator[0]?.id)?.end);
-          if(op==='^'&&(fractionNode(children[0])||(n.meta.derived||children[0]?.meta.derived)&&['binod','unod','quantity'].includes(children[0]?.kind))){const l=fence('(','open'),r=fence(')','close');left=math('mrow',l,left,r);}
+          if(op==='^'&&(fractionNode(children[0])||children[0]?.kind==='function'&&children[0].meta.symbol==='root'||(n.meta.derived||children[0]?.meta.derived)&&['binod','unod','quantity'].includes(children[0]?.kind))){const l=fence('(','open'),r=fence(')','close');left=math('mrow',l,left,r);}
           const slots=op==='^'?[[children[1],right]]:[[children[0],left],[children[1],right]];
           for(const [group,slot] of slots){
             if(!v.fractionShells||op==='^'||group?.parts?.[0]?.autoGroup?.mandatory)hideRoundGroup(group,slot);
@@ -422,10 +422,20 @@ if(ms.some(m=>m.draft))dom.classList.add('is-draft');
         const name=children.find(p=>p.kind==='function_name'),list=children.find(p=>p.kind==='argument_list');
         const label=name?.parts.filter(isToken).map(t=>t.char).join(''),args=list?.parts.filter(p=>isNode(p)||p?.hole)||[];
         const open=list?.parts.filter(p=>isToken(p)&&p.role==='open')||[],close=list?.parts.filter(p=>isToken(p)&&p.role==='close')||[],sep=list?.parts.filter(p=>isToken(p)&&p.role==='separator')||[];
-        if((label==='sqrt'&&args.length===1)||(label==='root'&&args.length===2)){
-          const body=child(args[0],list.id,maps.get(open[0]?.id)?.end),degree=label==='root'?child(args[1]||{hole:true,id:'degree:'+n.id},list.id,maps.get(sep[0]?.id)?.end??extent(args[0])?.[1]):null;
+        if((label==='sqrt'&&args.length===1)||(label==='root'&&args.length>=1&&args.length<=2)){
+          const body=child(args[0],list.id,maps.get(open[0]?.id)?.end);
+          let degree=label==='root'&&args[1]?child(args[1],list.id,maps.get(sep[0]?.id)?.end):null;
+          if(label==='root'&&!degree&&v.spatial?.role==='degree'&&v.spatial.owner===n.id){
+            degree=math('mn');degree.textContent='2';degree.setAttribute('opacity','0.4');degree.setAttribute('data-default-degree','');
+          }
           const {root:out,wrapper}=radical(body,degree);
-          syntax(out,[...name.parts,...open],'prefix',{body});syntax(out,close,'close',{body,outer:out});if(degree)syntax(degree,sep,'join',{before:body,after:degree});return wrapper;
+          syntax(out,[...name.parts,...open],'prefix',{body});syntax(out,close,'close',{body,outer:out});
+          if(degree&&sep.length)syntax(degree,sep,'join',{before:body,after:degree});
+          if(label==='root'){
+            zones.push({slot:body,outer:out,main:body,owner:n.id,node:args[0]?.id,role:'argument'});
+            if(degree)zones.push({slot:degree,outer:out,main:body,owner:n.id,node:args[1]?.id,role:'degree'});
+          }
+          return wrapper;
         }
         if(label==='log'&&list&&args.length)
           return logarithm(child(name,n.id),list);
@@ -512,6 +522,13 @@ function enclosureFor(nodes,em,axisHint=null){
   const bottom=Math.max(axis+em*.45,...extent.map(r=>r.bottom));
   return enclosureMetrics(axis,top,bottom,em,!!a?.stacked);
 }
+// Radicals share the quantized structural register of paired fences.
+// Only their roof has an additional clearance; no glyph-dependent padding.
+function radicalMetrics(body,em,baseline){
+  const m=enclosureFor([body],em,baseline-em*.25),roofGap=em*.10;
+  const top=m.top-roofGap,bottom=m.bottom;
+  return {...m,top,bottom,height:bottom-top,roofGap,above:baseline-top,below:bottom-baseline};
+}
 function fenceSide(n,stack){
   const t=n.getAttribute('data-fence'),role=n.getAttribute('data-fence-role');
   if(role==='open'||role==='close')return role;
@@ -575,13 +592,17 @@ function settleEnclosures(field,before=null){
   }
   const emOf=n=>parseFloat(getComputedStyle(n).fontSize)||parseFloat(getComputedStyle(formula).fontSize)||34;
   // Postorder: nested structure is settled before its enclosing pair.
+  const radicals=new Map();
   const visit=n=>{
     for(const child of [...n.children])visit(child);
     if(n.classList.contains('enclosure-root')){
-      const pad=n.firstElementChild,row=pad.firstElementChild,body=row.firstElementChild,em=emOf(n),r=rect(body);
-      const baseline=rect(row.lastElementChild).bottom,m=enclosureFor([body],em,baseline-em*.25);
-      pad.setAttribute('height','+'+Math.max(0,r.top-m.top).toFixed(2)+'px');
-      pad.setAttribute('depth','+'+Math.max(0,m.bottom-r.bottom).toFixed(2)+'px');
+      const pad=n.firstElementChild,row=pad.firstElementChild,body=row.firstElementChild,em=emOf(n);
+      const probe=row.lastElementChild,baseline=rect(probe).bottom,m=radicalMetrics(body,em,baseline);
+      radicals.set(n,{above:m.above,below:m.below,probe});
+      // Absolute ascent/descent, as for the fences, not positive increments
+      // on top of a browser's glyph-dependent native MathML box.
+      pad.setAttribute('height',Math.max(0,m.above).toFixed(2)+'px');
+      pad.setAttribute('depth',Math.max(0,m.below).toFixed(2)+'px');
       if(n.localName==='mroot'){
         const b=rect(pad),i=rect(n.lastElementChild),allowed=b.bottom-(.5*b.height+.1*em);
         const lift=Math.max(0,i.bottom-allowed);if(lift>.5)n.style.setProperty('--lift',lift.toFixed(1)+'px');
@@ -625,7 +646,9 @@ function settleEnclosures(field,before=null){
     const r=rect(n);draw(n,'fence',r.left,r.top,r.width,r.height,fencePath(n.getAttribute('data-fence'),r.width,r.height));
   }
   for(const n of root.querySelectorAll('.enclosure-root')){
-    const b=rect(n.firstElementChild),em=emOf(n),w=em*.49,y=b.top-em*.075,h=b.bottom-y+em*.025;
+    const metric=radicals.get(n);if(!metric)continue;
+    const b=rect(n.firstElementChild),em=emOf(n),w=em*.49,baseline=rect(metric.probe).bottom;
+    const y=baseline-metric.above,h=metric.above+metric.below;
     const x=b.left-w,hook='M 1 '+(h*.67)+' L '+(w*.22)+' '+(h*.61)+' L '+(w*.42)+' '+(h-1)+' L '+(w-1)+' 1';
     draw(n,'root-hook',x,y,w,h,hook);
     const bar=b.width+1;draw(n,'root-bar',b.left-1,y,bar,2,'M 0 1 H '+bar);
@@ -969,9 +992,9 @@ function activate(field){
   field.root.classList.add('active');field.root.style.zIndex=String(++layer);
 }
 function createField(x,y,permanent=false){
-  const id=++serial,editor=new Editor({fractionShells:true}),root=el('section','field'),grip=el('button','grip'),viewport=el('div','math-viewport'),content=el('div','math-content'),formula=el('div','formula'),selection=el('div','selection-layer'),caret=el('div','math-caret'),composition=el('span','composition-preview'),input=el('textarea','input-proxy'),choices=el('div','choices'),state=el('span','state'),description=el('span','sr-only');
+  const id=++serial,editor=new Editor({fractionShells:true}),root=el('section','field'),grip=el('button','grip'),viewport=el('div','math-viewport'),content=el('div','math-content'),formula=el('div','formula'),selection=el('div','selection-layer'),caret=el('div','math-caret'),composition=el('span','composition-preview'),input=el('textarea','input-proxy'),state=el('span','state'),description=el('span','sr-only');
   root.dataset.field=String(id);root.setAttribute('aria-label','Математическое поле '+id);grip.type='button';grip.tabIndex=-1;grip.setAttribute('aria-label','Переместить поле');grip.title='Переместить поле';grip.innerHTML='<svg viewBox="0 0 12 20" aria-hidden="true"><g fill="currentColor"><circle cx="3" cy="4" r="1.2"/><circle cx="9" cy="4" r="1.2"/><circle cx="3" cy="10" r="1.2"/><circle cx="9" cy="10" r="1.2"/><circle cx="3" cy="16" r="1.2"/><circle cx="9" cy="16" r="1.2"/></g></svg>';
-  input.id='source-'+id;input.rows=1;input.spellcheck=false;input.setAttribute('autocapitalize','off');input.setAttribute('autocomplete','off');input.setAttribute('autocorrect','off');input.setAttribute('aria-label','Ввод выражения '+id);description.id='expression-'+id;input.setAttribute('aria-describedby',description.id);state.setAttribute('role','status');choices.setAttribute('role','group');choices.setAttribute('aria-label','Допустимые роли символа');
+  input.id='source-'+id;input.rows=1;input.spellcheck=false;input.setAttribute('autocapitalize','off');input.setAttribute('autocomplete','off');input.setAttribute('autocorrect','off');input.setAttribute('aria-label','Ввод выражения '+id);description.id='expression-'+id;input.setAttribute('aria-describedby',description.id);state.setAttribute('role','status');
   const alternative=el('div','math-caret alternative');
   caret.setAttribute('aria-hidden','true');alternative.setAttribute('aria-hidden','true');alternative.hidden=true;
   content.append(selection,formula,caret,alternative,composition,input);viewport.append(content);
@@ -984,9 +1007,9 @@ function createField(x,y,permanent=false){
     parent.append(button);buttons[kind]=button;
   }
   upper.hidden=lower.hidden=true;
-  root.append(grip,viewport,state,choices,description,upper,lower);workspace.append(root);
+  root.append(grip,viewport,state,description,upper,lower);workspace.append(root);
   let selectionListener=null;
-  const field={id,editor,root,grip,viewport,content,formula,selection,caret,composition,input,choices,state,description,x,y,anchor:0,head:0,pin:null,lastPoint:null,layout:null,units:[],syncing:false,composing:false,compositionBefore:null,removed:false,raf:0,preferredX:null,zones:[]};
+  const field={id,editor,root,grip,viewport,content,formula,selection,caret,composition,input,state,description,x,y,anchor:0,head:0,pin:null,lastPoint:null,layout:null,units:[],syncing:false,composing:false,compositionBefore:null,removed:false,raf:0,preferredX:null,zones:[]};
   fields.push(field);
   const range=()=>[Math.min(field.anchor,field.head),Math.max(field.anchor,field.head)];
   const direction=()=>field.head<field.anchor?'backward':field.head>field.anchor?'forward':'none';
@@ -1006,7 +1029,7 @@ function createField(x,y,permanent=false){
     const bounds=show?selectionBounds(start,end):null;
     upper.hidden=lower.hidden=!bounds;
     if(!bounds){field.selectionPreview=null;field.selectionPlan=null;return;}
-    const key=v.revision+':'+start+':'+end+':'+!!v.pending;
+    const key=v.revision+':'+start+':'+end;
     if(field.selectionPlan?.key!==key){field.selectionPlan={key,plan:editor.selectionOperands(start,end),unwrap:editor.unwrapSelectionPlan(start,end)};field.selectionPreview=null;}
     const plan=field.selectionPlan.plan;
     buttons.group.disabled=!plan;
@@ -1078,7 +1101,6 @@ function createField(x,y,permanent=false){
     Object.assign(input.style,{left:clamp(p.x-base.left,0,Math.max(content.offsetWidth-2,0))+'px',top:Math.max(0,top)+'px'});
     Object.assign(composition.style,{left:p.x-base.left+'px',top:top+'px'});
     if(reveal){const vr=rect(viewport);if(p.x<vr.left+12)viewport.scrollLeft-=vr.left+12-p.x;else if(p.x>vr.right-16)viewport.scrollLeft+=p.x-vr.right+16;if(p.y<vr.top+8)viewport.scrollTop-=vr.top+8-p.y;else if(p.y+height>vr.bottom-8)viewport.scrollTop+=p.y+height-vr.bottom+8;}
-    if(!choices.hidden){const r=rect(root);choices.style.left=clamp(p.x-r.left,8,Math.max(8,root.offsetWidth-80))+'px';choices.style.top=Math.max(0,p.y-r.top-choices.offsetHeight-8)+'px';}
     if(!field.composing){field.syncing=true;try{if(input.value!==v.text)input.value=v.text;if(input.selectionStart!==start||input.selectionEnd!==end||input.selectionDirection!==direction())input.setSelectionRange(start,end,direction());}finally{field.syncing=false;}}
   };
   field.schedule=(reveal=false)=>{if(field.removed||field.softDeleted)return;if(field.raf)cancelAnimationFrame(field.raf);field.raf=requestAnimationFrame(()=>{field.raf=0;field.paint(reveal);});};
@@ -1086,8 +1108,7 @@ function createField(x,y,permanent=false){
     const before=visualSnapshot(field),enclosuresBefore=enclosureSnapshot(field);
     if(field.removed||field.softDeleted)return;
     field.layout=null;const v=editor.view(),view=presentDotchin(field,v);field.renderRevision=v.revision;formula.replaceChildren(view.dom);field.units=view.units;field.zones=view.zones||[];settleEnclosures(field,enclosuresBefore);root.classList.toggle('empty',!v.text);root.classList.toggle('waiting',!v.complete);description.textContent=v.text||'Пустое выражение';
-    choices.replaceChildren();for(const d of v.drafts)for(const o of d.choices||[]){const b=el('button','choice',o.label);b.type='button';b.dataset.choose=d.token.id;b.dataset.law=o.law;b.dataset.owner=o.owner;b.title=d.reason;choices.append(b);}for(const option of v.states?(v.pending?.choices||[]).map(o=>({...o,id:v.pending.id})):(v.argumentChoices||[])){const button=el('button','choice',option.label);button.type='button';button.dataset.choose=option.id;if(option.owner)button.dataset.owner=option.owner;button.dataset.law=option.law;choices.append(button);}choices.hidden=!choices.children.length;
-    const message=v.rejection?`Правка отклонена: ${v.rejection.reason}`:v.pending?'Выберите допустимую роль символа':v.rollback?'Незавершённая правка':v.complete?'Выражение подтверждено':'Ожидается завершение';state.className='state '+(v.rejection?'rejected':v.complete?'complete':'wait');state.title=message;state.setAttribute('aria-label',message);input.setAttribute('aria-invalid',String(!!v.rejection));
+    const message=v.rejection?`Правка отклонена: ${v.rejection.reason}`:v.rollback?'Незавершённая правка':v.complete?'Выражение подтверждено':'Ожидается завершение';state.className='state '+(v.rejection?'rejected':v.complete?'complete':'wait');state.title=message;state.setAttribute('aria-label',message);input.setAttribute('aria-invalid',String(!!v.rejection));
     hint.hidden=fields.some(f=>f.editor.view().text)||fields.length>1;field.move(field.x,field.y);field.paint();transitionVisuals(field,before,action);field.schedule(true);
   };
   field.act=event=>{
@@ -1100,7 +1121,7 @@ function createField(x,y,permanent=false){
       editor.dispatch(event);let v=editor.view();
       // Finishing a plain fraction leaves the caret on its outside line.
       // An explicitly active spatial slot is never overridden.
-      if(inserting&&!v.spatial&&!v.fractionAddress&&!v.pending&&!v.rejection){
+      if(inserting&&!v.spatial&&!v.fractionAddress&&!v.rejection){
         const edge=v.fractionRoute.points.filter(a=>a.edge==='after'&&a.position===v.caret).at(-1);
         if(edge){editor.dispatch({type:'FRACTION_FOCUS',key:edge.key});v=editor.view();}
       }
@@ -1217,7 +1238,7 @@ function createField(x,y,permanent=false){
       e.preventDefault();field.act({type:'SPATIAL',direction:e.key==='ArrowUp'?'up':'down',repeat:e.repeat});return;
     }
     if(moveKey(e))return;
-    if(e.key==='Escape'){e.preventDefault();if(editor.pending||editor.view().drafts.length)field.act({type:'CANCEL_PENDING'});else input.blur();}
+    if(e.key==='Escape'){e.preventDefault();if(editor.view().rejection||editor.view().drafts.length)field.act({type:'CLEAR_REJECTION'});else input.blur();}
     else if(e.key==='Enter'){e.preventDefault();input.blur();}
   });
   viewport.addEventListener('pointerdown',e=>{
@@ -1244,8 +1265,6 @@ function createField(x,y,permanent=false){
     e.preventDefault();field.focus();const r=rect(viewport),target=hit(field,clamp(e.clientX,r.left+1,r.right-1),clamp(e.clientY,r.top+1,r.bottom-1));
     field.select(target.position,target.position,target.place);
   });
-  choices.addEventListener('pointerdown',e=>{if(e.target.closest('[data-choose]'))e.preventDefault();});
-  choices.addEventListener('click',e=>{const b=e.target.closest('[data-choose]');if(!b)return;field.act({type:'CHOOSE',id:b.dataset.choose,law:b.dataset.law,owner:b.dataset.owner});field.focus();});
   grip.addEventListener('pointerdown',e=>{if(e.button!==0||drag||gesture||field.composing||field.softDeleted||field.removed)return;e.preventDefault();field.focus();drag={field,id:e.pointerId,px:e.clientX,py:e.clientY,x:field.x,y:field.y};root.classList.add('dragging');grip.setPointerCapture(e.pointerId);deletion.begin(e);});
   grip.addEventListener('pointermove',e=>{if(drag?.field!==field||drag.id!==e.pointerId)return;e.preventDefault();deletion.move(e);});
   grip.addEventListener('pointerup',e=>deletion.end(e));

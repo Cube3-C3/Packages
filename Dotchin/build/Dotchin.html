@@ -46,7 +46,6 @@
 .math-caret[hidden]{display:none}.composing .math-caret{animation:none}
 .composition-preview{position:absolute;z-index:4;color:var(--ink);font:28px/1.1 var(--math);border-bottom:1px solid var(--caret);pointer-events:none;white-space:pre}.composition-preview:empty{display:none}
 .state{grid-column:3;grid-row:1;align-self:center;justify-self:center;width:4px;height:4px;border-radius:50%;background:#687b64}.state.complete{background:#a2b28b80}.state.wait{background:#d6b67d;box-shadow:0 0 0 4px #d6b67d08}.state.rejected{background:#d69f8a}
-.choices{grid-column:2 / 4;display:flex;flex-wrap:wrap;gap:6px;padding:4px 10px 6px;max-height:18svh;overflow:auto;scrollbar-width:thin}.choices[hidden]{display:none}.choice{border:1px solid #a58b5a55;background:#302b23;color:#dfc291;border-radius:6px;padding:6px 9px;font:11px/1.4 var(--ui);cursor:pointer}.choice:hover,.choice:focus-visible{border-color:#e2bd75;outline:0}
 .fatal{border-color:#d59585!important}.fatal:after{content:attr(data-error);position:absolute;top:100%;left:28px;font:11px var(--ui);color:#dfa18d;padding-top:6px}
 .workspace-hint{position:fixed;bottom:20px;left:24px;font:11px var(--ui);color:#82907e66;letter-spacing:.015em;pointer-events:none;user-select:none}.workspace-hint[hidden]{display:none}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
@@ -55,7 +54,6 @@
 @media(prefers-reduced-motion:reduce){*{transition:none!important}.math-caret{animation:none}}
 .deletion-tray{position:fixed;top:max(16px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:200000;display:flex;flex-direction:column;align-items:center;gap:9px;pointer-events:none}.deletion-tray[hidden],.deletion-target[hidden],.deletion-undo[hidden]{display:none}.deletion-target{--delete-size:34px;--delete-icon-size:19px;--delete-icon-lift:0px;--delete-label-opacity:0;position:relative;display:grid;place-items:center;width:82px;height:82px;padding:0;border:0;background:transparent;color:#b87870;pointer-events:none;user-select:none;animation:delete-appear .14s ease-out}.deletion-target-visual{position:relative;display:grid;place-items:center;width:var(--delete-size);height:var(--delete-size);border:1.5px solid #91645d45;border-radius:50%;background:#292322}.deletion-target-icon{display:block;width:var(--delete-icon-size);height:var(--delete-icon-size);transform:translateY(var(--delete-icon-lift))}.deletion-target-label{position:absolute;top:calc(50% + 10px);left:0;width:100%;opacity:var(--delete-label-opacity);font:11px/1.2 var(--ui);text-align:center;white-space:nowrap}.deletion-target.hot .deletion-target-visual{border-color:#c47369;background:#302624;box-shadow:0 0 0 2px #c4736933}.field.drop-delete-field{outline:2px solid #c47369;outline-offset:2px}.history-panel.drop-delete-history{outline:2px solid #c47369;outline-offset:-2px}.deletion-undo{display:flex;align-items:center;gap:9px;min-height:34px;padding:7px 13px;border:1px solid #9ba69040;border-radius:18px;background:#252a26ef;color:#d9e2d0;font:12px/1.3 var(--ui);box-shadow:0 4px 20px #0003;cursor:pointer;pointer-events:auto}.deletion-undo:hover{border-color:#bdcbae88}.deletion-undo:focus-visible{outline:2px solid var(--caret);outline-offset:3px}.deletion-countdown{min-width:12px;color:#93a486;font-variant-numeric:tabular-nums;text-align:center}@keyframes delete-appear{from{opacity:0;transform:scale(.76)}to{opacity:1;transform:scale(1)}}@media(prefers-reduced-motion:reduce){.deletion-target{animation:none}}
 /* Grammar decisions remain at the insertion point. */
-.field>.choices{position:absolute;z-index:8;grid-column:auto;max-width:min(320px,calc(100vw - 32px));max-height:24svh;padding:5px;border:1px solid #a58b5a55;border-radius:7px;background:#262a24f5;box-shadow:0 5px 16px #0003}.choices[hidden]{display:none}
 .formula [data-motion-id]{color:var(--ink)}
 .formula :where([data-membership]:not([data-membership=""]))[data-motion-id]{color:#c4d9cb}
 .formula [data-state="prepared"]{color:#a8c4da}
@@ -198,14 +196,6 @@ offers() {
         add('indices.open', list, 'open', '[ или {', c => c === '[' || c === '{', t => { list.meta.open = t.id; list.meta.closeGlyph = R.groups[t.char]; this.append(t, list, 'open'); });
       }
       if (list.meta.open) add('indices.close', list, 'close', list.meta.closeGlyph, c => c === list.meta.closeGlyph, t => { this.append(t, list, 'close'); list.meta.close = t.id; this.stack.pop(); });
-      else if (last.ids.length) {
-        // A boundary may belong either to this list or a competent ancestor.
-        const childDenials = this.denials; this.stack.pop(); const parentOffers = this.offers(); this.stack.push(f); this.denials = [...childDenials, ...this.denials];
-        for (const o of parentOffers) {
-          if (['number.fill', 'name.fill', 'variable.indices', 'variable.call'].includes(o.law)) continue;
-          out.push({ ...o, apply: t => { this.stack.pop(); return o.apply(t); }, ascends: true });
-        }
-      }
       return out;
     }
     if (f.membershipDomain || !f.membershipLeft && membershipList(children(f.exp)[0])) {
@@ -367,7 +357,7 @@ offers() {
       const minArity = fn?.meta.minArity ?? list.meta.minArity ?? (fn?.meta.arity ?? list.meta.arity ?? 1);
       const maxArity = fn?.meta.maxArity ?? list.meta.maxArity ?? (fn?.meta.arity ?? list.meta.arity ?? 5);
       const count = argumentSlots(list).length;
-      if (this.argumentCapacity(list) && (!f.expecting || list.meta.spatial && f.target === f.root.parts[0] && f.target?.hole))
+      if (this.argumentCapacity(list) && (!f.expecting || list.meta.spatial && f.target === f.root.parts[0] && f.target?.hole || list.meta.function==='root'&&f.replayDomainBoundary))
         add('arguments.separator', list, 'separator', R.blocks.argument_list.separator.join(' '), c => R.blocks.argument_list.separator.includes(c), t => this.nextArgument(f, t), { ambiguity: 'аргумент', choice: 'Следующий аргумент' });
       else if (!f.expecting && count >= maxArity) this.denials.push({ match: c => R.blocks.argument_list.separator.includes(c), reason: 'Превышено максимальное число аргументов', owner: list.id });
       const exactArity = fn?.meta.arity != null;
@@ -504,7 +494,7 @@ registerFunction(fn, list, frame = null) {
     const name = children(fn).find(n => n.kind === 'function_name');
     const signature = this.R.functions[fn.meta.symbol];
     const count = children(list).length;
-    if (signature && count !== signature.arity || list.meta.spatial && argumentSlots(list).some(part => part.hole)) return false;
+    if (signature && (count < (signature.minArity ?? signature.arity) || count > signature.arity) || list.meta.spatial && argumentSlots(list).some(part => part.hole)) return false;
     const power = frame?.power;
     if (power?.parts.at(-1) === list) {
       if (!list.meta.closed || !children(list).every(child => this.complete(child))) return false;
@@ -513,6 +503,7 @@ registerFunction(fn, list, frame = null) {
       power.parts[0] = fn;
       power.meta.powerOfFunction = true;
     }
+    if(signature?.defaults) fn.meta.defaultArguments=Object.fromEntries(Object.entries(signature.defaults).filter(([i])=>Number(i)>=count));
     list.meta.registration = 'registered';
     fn.meta.registration = 'registered';
     if (name) name.meta.registration = 'registered';
@@ -822,8 +813,8 @@ startCall(f, variable, t, reading = null) {
     if (!symbol) return { reject: 'Имя функции не может быть пустым' };
     const fname = this.make('function_name', base.parts[0].id, base.parts, { symbol, registration: 'pending' });
     if (!reading) for (const tok of fname.parts) this.token(tok, fname, 'name');
-    const arity = signature?.arity ?? null;
-    const minArity = arity == null ? 1 : arity, maxArity = arity == null ? 5 : arity;
+    const arity = signature?.minArity != null ? null : signature?.arity ?? null;
+    const minArity = signature?.minArity ?? arity ?? 1, maxArity = signature?.arity ?? 5;
     const list = this.make('argument_list', t.id, [], { closed: false, arity, minArity, maxArity, function: symbol, registration: 'pending', ...(t.spatialCause?.role === 'arguments' ? {spatial:true} : {}) }); this.append(t, list, 'open');
     const exp = this.make('expression', `arg:${t.id}`, [hole(t.id)]); list.parts.push(exp);
     const fn = this.make('function', base.parts[0].id, [fname, list], { symbol, arity, minArity, maxArity, generic: !signature, registration: 'pending' });
@@ -1051,7 +1042,7 @@ complete(n) {
         const scalar = kids.find(k => k !== unit);
         return kids.length === 2 && !!unit && this.quantityScalar(scalar) && this.complete(unit) && this.complete(scalar);
       }
-      case 'index_list': return n.meta.items.every(x => x.ids.length) && (!n.meta.open || !!n.meta.close);
+      case 'index_list': return n.meta.items.every(x => x.ids.length) && !!n.meta.open && !!n.meta.close;
       case 'argument_list': return n.meta.closed && (!n.meta.function || n.meta.registration === 'registered') && kids.length >= (n.meta.minArity ?? n.meta.arity ?? 1) && kids.length <= (n.meta.maxArity ?? n.meta.arity ?? 5) && (n.meta.arity == null || kids.length === n.meta.arity);
       case 'expression': return kids.length === 1 && !['collection', 'relation'].includes(kids[0].kind) && (!n.meta.grouped || !!n.meta.closed);
       case 'unod': return kids.length === 1 && (n.meta.position !== 'circumfix' || n.meta.closed);
@@ -1274,7 +1265,7 @@ const registry = {
     period:{family:'period',label:'период',domain:'period',kinds:['periodic'],symbols:{'(':')'},frame:'period',closeLaw:'period.close',autoKey:'period',autoRequires:'digits',laws:['number.period','period.close']},
     arguments:{family:'arguments',label:'список аргументов',domain:'list',kinds:['argument_list'],symbols:{'(':')'},frame:'arguments',closeLaw:'arguments.close',autoKey:'arguments',autoRequires:'operand',separators:[',',';'],laws:['variable.call','arguments.close']},
     domain:{family:'domain',label:'ОДЗ',domain:'domain',kinds:['domain'],flag:['enclosed',true],symbols:'domain',frame:'domain',separators:[','],laws:['domain.open','domain.close']},
-    indices:{family:'indices',label:'список индексов',domain:'list',kinds:['index_list'],optional:true,inheritParent:true,contentPresent:n=>n.meta.items.at(-1).ids.length>0,inheritedExclusions:['number.fill','name.fill','variable.indices','variable.call'],symbols:'indices',frame:'indices',closeLaw:'indices.close',separators:[','],laws:['indices.open','indices.close']}
+    indices:{family:'indices',label:'список индексов',domain:'list',kinds:['index_list'],optional:true,symbols:'indices',frame:'indices',closeLaw:'indices.close',separators:[','],laws:['indices.open','indices.close']}
   },
   groups: { '(': ')', '[': ']', '{': '}' },
   // Registered function signatures are executable arity constraints.
@@ -1283,7 +1274,7 @@ const registry = {
     sin: { arity: 1 }, cos: { arity: 1 }, tan: { arity: 1 }, cot: { arity: 1 }, sec: { arity: 1 }, csc: { arity: 1 },
     arcsin: { arity: 1 }, arccos: { arity: 1 }, arctan: { arity: 1 }, arccot: { arity: 1 },
     sinh: { arity: 1 }, cosh: { arity: 1 }, tanh: { arity: 1 }, ln: { arity: 1 }, lg: { arity: 1 }, log: { arity: 2, lanes: { lower: 0, center: 1 } }, exp: { arity: 1 },
-    sqrt: { arity: 1 }, abs: { arity: 1 }, sign: { arity: 1 }, floor: { arity: 1 }, ceil: { arity: 1 },
+    root: { arity: 2, minArity: 1, lanes: { center: 0, upper: 1 }, defaults: { 1: 2 } }, sqrt: { arity: 1 }, abs: { arity: 1 }, sign: { arity: 1 }, floor: { arity: 1 }, ceil: { arity: 1 },
     pow: { arity: 2 }
   },
   // Bootstrap aliases. The reference dataset units.json can replace this profile later.
@@ -1804,7 +1795,6 @@ class Assembler {
     const canSuspend = f => {
       const open = this.opening(f);
       if (open) return !reserved.has(open);
-      if (f.frameKind === 'indices') return !f.node.meta.open && !!f.node.meta.items.at(-1)?.ids.length;
       return f.frameKind === 'arguments' && f.node.meta.implicit && !f.expecting && this.complete(f.root);
     };
     if (!this.stack.slice(target + 1).every(canSuspend)) return;
@@ -1985,15 +1975,14 @@ class Assembler {
       this.syncArgumentScopes();
       return { admitted: !result?.reject && !this.resourceFailure() };
     }
-    const planFrame = p => p.ascends ? this.stack.at(-2) : frame;
     const leftFrame = frame.waitingClose === t.id;
     if (leftFrame || t.pairedWith || previousRole === 'close' && t.leftStart)
-      plans = plans.filter(p => p.role === 'close' && (leftFrame || !t.pairedWith || this.opening(planFrame(p)) === t.pairedWith));
+      plans = plans.filter(p => p.role === 'close' && (leftFrame || !t.pairedWith || this.opening(frame) === t.pairedWith));
     if (previousRole === 'open' && (reserved.has(t.id) || context.openWaits?.has(t.id))) plans = plans.filter(p => p.role !== 'close');
     let blockedClose = false;
     plans = plans.filter(p => {
       if (p.role !== 'close') return true;
-      const owner = planFrame(p);
+      const owner = frame;
       const reservedClose = owner.waitingClose || reserved.get(this.opening(owner));
       if (!reservedClose || reservedClose === t.id) return true;
       blockedClose = true;
@@ -2047,7 +2036,7 @@ class Assembler {
     }
     if (symmetric && !t.choice && plans.some(p => p.law === 'module.open')) {
       const closures = plans.filter(p => p.role === 'close');
-      if (closures.length === 1 && this.opening(planFrame(closures[0]))) plans = closures;
+      if (closures.length === 1 && this.opening(frame)) plans = closures;
     }
     const entry = { event: { type: 'INSERT', id: t.id, char: t.char, source, origin: t.origin, cause }, address, whiteFilters,
       integration: integration?.id || (separator ? 'arguments.simplified-open' : undefined), comparison: plans.map(p => ({ law: p.law, owner: p.owner, slot: p.role })), reconstruction: source === 'REPLAY', continuation: continuation || undefined };
@@ -2085,11 +2074,11 @@ class Assembler {
       return wait(plans.length ? 'WAIT_ADDRESS' : denial?.outcome || (denial ? 'REJECT_LIMIT' : 'REJECT_UNADDRESSED'), plans.length ? 'Равноправные адреса' : denial?.reason || 'Нет совместимого предложения по этому адресу', choices);
     }
     const plan = plans[0];
-    const level = this.stack.indexOf(planFrame(plan));
+    const level = this.stack.indexOf(frame);
     const pairSide = plan.role === 'close';
-    const pairOpen = pairSide ? this.opening(planFrame(plan)) : null;
-    const boundary = pairSide ? this.boundaryFrame(planFrame(plan)) : null;
-    const leftSide = pairSide && planFrame(plan).waitingClose === t.id;
+    const pairOpen = pairSide ? this.opening(frame) : null;
+    const boundary = pairSide ? this.boundaryFrame(frame) : null;
+    const leftSide = pairSide && frame.waitingClose === t.id;
     // A surviving boundary is reassigned by the current context on replay.
     // The stack and offers still enforce nesting and compatible glyphs.
     delete t.pairedWith;
@@ -2378,6 +2367,7 @@ class SpatialAddresses {
     const centerIndex = signature?.lanes?.center ?? Math.max(0, slots.length - 1);
     const result = {upper:this.slot('exponent', nameEnd), center:arg('argument', centerIndex)};
     if (signature?.lanes?.lower != null) result.lower = arg('base', signature.lanes.lower);
+    if (signature?.lanes?.upper != null) result.upper = {...arg('degree',signature.lanes.upper),defaultValue:signature.defaults?.[signature.lanes.upper]};
     return result;
   }
   add(node, name, list, power) {
@@ -2389,7 +2379,13 @@ class SpatialAddresses {
     const symbol = name && nodeText(name), kind = symbol ? 'function' : node.kind;
     const lanes = symbol ? this.functionLanes(symbol, list, nameEnd, this.range(exponent)?.end ?? operator?.end ?? nameEnd)
       : {upper, center:{...this.slot('content', end), present:true}};
-    lanes.upper = upper;
+    // A root degree is an argument, not the exponent of the call.
+    if(signatureOf(this.R,symbol)?.lanes?.upper != null) {
+      const close=this.entry(list?.parts.findLast(t=>t.role==='close'));
+      if(close){
+        this.rows.push({key:`root-external:${head.id}`,anchor:head.id,owner:node.id,kind:'root-external',start:range.start,end, nameEnd:range.end,depth:head.level,power:power?.id,lanes:{upper:operator?upper:this.slot('exponent',range.end),center:{...this.slot('content',end),present:true}}});
+      }
+    }else lanes.upper = upper;
     if (kind === 'variable') {
       const index = children(node).find(child => child.kind === 'index_list');
       const boundary = this.entry(index?.parts[0]);
@@ -2404,6 +2400,12 @@ class SpatialAddresses {
     let rows = this.rows.filter(row => row.start < position && position <= row.end || row.start === position);
     if (within) rows = rows.filter(row => row.start >= within.start && row.end <= within.end);
     const fence = this.view.map.findLast(t => t.end === position);
+    if(!within){
+      const external=rows.filter(r=>r.kind==='root-external'&&(r.nameEnd===position||r.lanes.upper.operator&&r.lanes.upper.start<=position&&position<=r.lanes.upper.end)).sort((a,b)=>b.depth-a.depth)[0];
+      if(external)return {row:external,lane:external.nameEnd===position?'center':'upper'};
+      const root=rows.filter(r=>r.symbol==='root'&&r.list&&r.start<position&&position<r.end).sort((a,b)=>b.depth-a.depth)[0];
+      if(root){const d=root.lanes.upper;return {row:root,lane:d.present&&d.start<=position&&position<=d.end?'upper':'center'};}
+    }
     if (!within) {
       const fn = rows.find(row => row.kind === 'function' && row.list === fence?.owner && fence.role === 'close');
       if (fn) return {row:fn, lane:'center'};
@@ -2432,6 +2434,24 @@ class SpatialAddresses {
     if (!active) return curr;
     const {row, lane} = active, trail = curr?.trail || [];
     const back = trail.at(-1);
+    // The radicand's nearest component owns the first upward track. Its
+    // vacant exponent is a virtual address; a second Up can climb to the
+    // containing root's degree without creating a source token.
+    if(direction==='up'&&lane==='center'&&row.symbol==='root'&&row.lanes.center.present){
+      const slot=row.lanes.center,position=this.view.caret;
+      const candidates=this.rows.filter(r=>r.key!==row.key&&r.start>=slot.start&&r.end<=slot.end&&
+        r.start<position&&position<=r.end&&r.lanes.upper);
+      const child=candidates.filter(r=>r.kind==='root-external'&&r.nameEnd===position).sort((a,b)=>b.depth-a.depth)[0]||
+        candidates.filter(r=>r.kind!=='root-external').sort((a,b)=>b.depth-a.depth||b.end-a.end)[0];
+      if(child)return {key:child.key,lane:'upper',trail:[...trail,{key:row.key,lane:'center',direction,rootTrack:true}]};
+    }
+    if(lane==='upper'&&back?.rootTrack){
+      const parent=this.rows.find(r=>r.key===back.key);
+      if(parent&&direction==='up'&&!row.lanes.upper.present&&!row.lanes.upper.operator)
+        return {key:parent.key,lane:'upper',trail:trail.slice(0,-1)};
+      if(parent&&direction==='down')
+        return {key:parent.key,lane:'center',trail:trail.slice(0,-1),at:row.lanes.center.at};
+    }
     if (lane === 'center' && back && back.direction !== direction) return {...back, trail:trail.slice(0,-1)};
     const order = ['upper','center','lower'];
     const next = order[order.indexOf(lane) + (direction === 'up' ? -1 : 1)];
@@ -2559,14 +2579,14 @@ class Editor {
     this.boundaries = new BoundaryAddresses(); this.boundaries.R = registry;
     this.registry = registry; this.caret = this.selectionEnd = this.revision = 0;
     this.history = []; this.future = []; this.journal = []; this.patches = [];
-    this.pending = this.lastRejection = this.focusHint = this.spatial = null;
+    this.lastRejection = this.focusHint = this.spatial = null;
     this.simplifiedArguments = !!simplifiedArguments;
     this.install(new Assembler(registry));
   }
   fresh(char, origin, cause) { return {id: `s${++serial}`, char, origin, cause, createdAt: this.revision + 1}; }
   snapshot() { return clone({confirmed:this.confirmed,tokens:this.tokens, caret:this.caret, selectionEnd:this.selectionEnd, patches:this.patches, spatial:this.spatial, fractionCursor:this.fractionCursor||null}); }
   restore(s) {
-    Object.assign(this, clone(s)); this.pending = this.lastRejection = this.focusHint = null;
+    Object.assign(this, clone(s)); this.lastRejection = this.focusHint = null;
     this.install(this.assemble(this.tokens).builder);
   }
   record(s) { this.history.push(s); if (this.history.length > 120) this.history.shift(); this.future = []; }
@@ -2923,6 +2943,7 @@ class Editor {
   }
   invariant(b) {
     if (b.replayBudgetExhausted) return 'Исчерпан бюджет реконструкции';
+    if(b.drafts.some(d=>d.choices?.length))return 'Неоднозначный адрес: уточните положение каретки';
     const placed = [...characters(b.top.root)], missing = new Set(b.drafts.map(d=>d.token.id));
     const expected = b.tokens.filter(t=>!missing.has(t.id));
     const sourceIds = b.tokens.flatMap(sourceSymbols).map(t => t.id);
@@ -2936,6 +2957,7 @@ class Editor {
       const open = n.parts.find(t => t.role === 'open');
       const close = n.parts.find(t => t.role === 'close');
       if (close?.pairedWith && close.pairedWith !== open?.id) return 'Биграницы пары должны принадлежать одному блоку';
+      if(n.kind==='index_list'&&(!open||!close||close.pairedWith!==open.id))return 'Нижний регистр требует собственной пары границ';
     }
     if (!this.boundaries.pairs(b,false)) return 'Несогласованный граф пар';
     return b.resourceFailure();
@@ -3016,7 +3038,7 @@ class Editor {
       if(slot&&event.position>=slot.start&&event.position<=slot.end)q={key:null,operator:row.id,owner:row.owner,edge:'interior',role:event.role,position:event.position};
     }
     if(!q)return this.view();
-    this.spatial=null;this.pending=null;this.focusHint=null;
+    this.spatial=null;this.focusHint=null;
     this.caret=this.selectionEnd=q.position;this.fractionCursor=q;
     this.lastAddress=this.addressAt(this.caret);
     return this.view();
@@ -3251,7 +3273,7 @@ class Editor {
       componentNode:row.power||row.owner, componentEnd:row.end, nameEnd:row.nameEnd, list:row.list};
   }
   moveSpatial(direction, repeat = false) {
-    if (direction !== 'up' && direction !== 'down' || this.pending) return this.view();
+    if (direction !== 'up' && direction !== 'down') return this.view();
     if (direction === 'down' && !this.spatial?.division) {
       const profile = this.spatialProfile(), active = profile.read(this.spatial) || profile.near(this.caret);
       if (active?.lane === 'upper' && active.row.symbol === 'log' && active.row.lanes.upper.present)
@@ -3266,8 +3288,9 @@ class Editor {
   setSpatialAddress(profile,next,direction) {
     const target = profile.read(next);
     if (!target) return this.view();
-    this.spatial = next;
-    this.caret = this.selectionEnd = target.row.lanes[target.lane].at;
+    const {at,...state}=next,slot=target.row.lanes[target.lane];
+    this.spatial = state;
+    this.caret = this.selectionEnd = Number.isInteger(at)&&at>=slot.start&&at<=slot.end?at:slot.at;
     this.focusHint = null;
     this.lastAddress = this.addressAt(this.caret);
     this.log({type:'SPATIAL', direction, lane:target.lane, anchor:target.row.anchor, position:this.caret});
@@ -3286,16 +3309,23 @@ class Editor {
         spatialCause:{anchor:row.anchor, lane:'center', role:'argument'}};
       return this.replace(slot.end,slot.end,';',origin,row.anchor,[separator],{caretAnchor:separator.id,next});
     }
-    if(slot.role==='argument' && row.symbol==='log' && text===')' && start===end && end===slot.end){
+    if((slot.role==='argument' && ['log','root'].includes(row.symbol)||slot.role==='degree'&&row.symbol==='root') && text===')' && start===end && end===slot.end){
       const close=p.map.find(t=>t.owner===row.list&&t.role==='close');
       if(close){this.spatial=null;return this.focus(close.end);}
     }
+    if(slot.role==='indices'){
+      const open=p.map.find(t=>t.id===slot.open),close=p.map.find(t=>t.id===slot.close);
+      if(start===end&&close&&text===close.char&&start===slot.end)
+        return this.setSpatialAddress(this.spatialProfile(p),{...this.spatial,lane:'center'},'up');
+      if(!slot.present&&open&&close&&start===end&&start===slot.start&&['[','{'].includes(text)){
+        const pair=pairedFrame(text,this.registry.groups[text],[],c=>this.fresh(c,c===text?origin:'AUTO',row.anchor));
+        return this.replace(open.start,close.end,pair.map(t=>t.char).join(''),origin,row.anchor,pair,{caretAnchor:pair[0].id,next:this.spatial});
+      }
+      if(![...text].every(c=>this.registry.alphabets.index(c)||c===',')){
+        this.lastRejection={char:text,reason:'В нижнем регистре допустимы только индексы и разделители'};return this.view();
+      }
+    }
     if (slot.role === 'content') {
-      // An existing bare index is delimited on the first adjacent main-line
-      // letter. This retains the user's index and the new central operand.
-      const index = row.lanes.lower;
-      if (start === end && index?.present && !index.bounded && index.end === start && this.registry.alphabets.index([...text][0]) && !row.lanes.upper.operator)
-        return this.editSpatialTokens(p, row, lane, slot, text, origin, {wrapIndex:index,start,end});
       const upper = row.lanes.upper;
       const first = [...text][0];
       if (start === end && upper.present && !upper.bounded && upper.end === start &&
@@ -3309,17 +3339,14 @@ class Editor {
     }
     return this.editSpatialTokens(p, row, lane, slot, text, origin, {start,end});
   }
-  editSpatialTokens(p, row, lane, slot, text, origin, {wrapIndex = null,wrapExponent = null,start=this.caret,end=start} = {}) {
+  editSpatialTokens(p, row, lane, slot, text, origin, {wrapExponent = null,start=this.caret,end=start} = {}) {
     const cause = {anchor:row.anchor, lane, role:slot.role, explicitGroup:slot.role === 'argument' && text.startsWith('(')};
     const token = (char, source = 'AUTO', role = cause.role) => ({...this.fresh(char,source,row.anchor), spatialCause:{...cause,role}});
     const authored = Array.from(text, char => token(char,origin));
     const frame = (open, close, content, role = cause.role) => pairedFrame(open,close,content,c => token(c,'AUTO',role));
     const existing = (start,end) => p.entries.slice(this.tokenIndex(start,p.entries),this.tokenIndex(end,p.entries));
     let input = authored;
-    if (wrapIndex) {
-      start = wrapIndex.start;
-      input = [...frame('[',']',existing(start,end),'indices'),...authored];
-    } else if (wrapExponent) {
+    if (wrapExponent) {
       start = wrapExponent.start;
       input = [...frame('(',')',existing(start,end),'exponent'),...authored];
     } else if (slot.role === 'indices' && !slot.node) {
@@ -3336,7 +3363,7 @@ class Editor {
       }
       if (!slot.operator) input.unshift(token('^'));
     } else if (slot.argIndex != null && !row.list) {
-      const separator = row.lanes.lower ? token(';') : null;
+      const separator = row.lanes.lower || slot.role==='degree' ? token(';') : null;
       const args = separator ? slot.argIndex === 0 ? [...authored, separator] : [separator, ...authored] : authored;
       input = frame('(',')',args,'arguments');
       if (separator) {
@@ -3353,7 +3380,7 @@ class Editor {
   }
   // Only fully selected operands or statements, at one structural level. No outward snapping.
   selectionOperands(start,end,p=this.projection()) {
-    if(this.pending||start>=end)return null;
+    if(start>=end)return null;
     const candidates=[], allowed=new Set(['number','variable','quantity','function','unod','binod','expression']);
     const logicalKinds=new Set(['relation','collection']);
     const arithmetic=n=>n?.kind==='binod'&&['+','-','−','*','×','·','/','÷','^'].includes(n.meta.operator)&&
@@ -3428,7 +3455,7 @@ class Editor {
   // A selected authored pair is removable, not its contents. A unique
   // outermost pair is required; disjoint selections are ambiguous.
   unwrapSelectionPlan(start,end,p=this.projection()){
-    if(this.pending||!Number.isInteger(start)||!Number.isInteger(end)||start<0||start>=end||end>p.text.length)return null;
+    if(!Number.isInteger(start)||!Number.isInteger(end)||start<0||start>=end||end>p.text.length)return null;
     const plans=[];
     for(const n of walk(this.tree)){
       if(!(n.meta.grouped&&['expression','collection'].includes(n.kind)||n.kind==='unod'&&n.meta.position==='circumfix')||!this.builder.complete(n))continue;
@@ -3552,41 +3579,16 @@ class Editor {
       const slot = this.spatialAddress();
       if (!slot || ['content','outside-division'].includes(slot.role) || event.exit || event.hint || event.position < slot.start || event.position > slot.end)
         this.spatial = null;
-      if (event.exit || event.position !== this.caret || event.hint) this.pending = null;
       return this.focus(event.position,event.hint,event.exit);
     }
-    if (type === 'CANCEL_PENDING') { this.pending = this.lastRejection = null; return this.view(); }
+    if (type === 'CLEAR_REJECTION') { this.lastRejection = null; return this.view(); }
     if (type === 'UNDO' || type === 'REDO') {
-      if (this.pending && type === 'UNDO') this.pending = null;
-      else {
-        const [from,to] = type === 'UNDO' ? [this.history,this.future] : [this.future,this.history];
-        if (from.length) { to.push(this.snapshot()); this.restore(from.pop()); }
-      }
+      const [from,to] = type === 'UNDO' ? [this.history,this.future] : [this.future,this.history];
+      if (from.length) { to.push(this.snapshot()); this.restore(from.pop()); }
       return this.view();
-    }
-    if (type === 'CHOOSE') {
-      const p = this.pending?.id === event.id ? this.pending : null;
-      const d = this.builder.drafts.find(x=>x.token.id===event.id);
-      const option = (p||d)?.choices?.find(c=>c.law===event.law && (!event.owner || event.owner===c.owner));
-      if (!option) return this.view();
-      const chosen = {...(p||d).token,choice:option.law,choiceOwner:option.owner};
-      if (!p) {
-        this.record(this.snapshot());
-        this.install(this.assemble(this.tokens.map(t=>t.id===chosen.id?chosen:t)).builder);
-        return this.view();
-      }
-      this.pending = null;
-      const v = this.replace(p.start,p.end,p.text,p.origin,p.cause,p.incoming.map(t=>t.id===chosen.id?chosen:t));
-      for (const q of p.queue) this.dispatch({type:'INSERT',...q});
-      return p.queue.length ? this.view() : v;
     }
     if (!['REPLACE','INSERT','AUTO','DELETE'].includes(type)) throw Error(`Unknown EDIT event ${type}`);
     const origin = type==='AUTO'?'AUTO':event.origin||'USER';
-    if (this.pending) {
-      if (type==='DELETE') this.pending = null;
-      else this.pending.queue.push({text:event.text||'',origin,cause:event.cause});
-      return this.view();
-    }
     let start = event.start ?? event.position ?? (type==='DELETE'?Math.max(0,this.caret-1):this.caret);
     let end = event.end ?? event.position ?? (type==='DELETE'?this.caret:this.selectionEnd);
     if(this.fractionShells&&this.caret===this.selectionEnd){
@@ -3618,11 +3620,28 @@ class Editor {
         return entry&&!result.rejection?this.focusFraction({key:entry.key}):result;
       }
     }
+    // An authored underscore explicitly declares an isolated index lane.
+    // The pair is structural even though the presentation hides it.
+    if(type!=='DELETE'&&event.text==='_'&&start===end&&start===this.caret){
+      const p=this.projection(),profile=this.spatialProfile(p);
+      const row=profile.rows.filter(r=>r.kind==='variable'&&r.lanes.lower&&!r.lanes.lower.node&&r.lanes.center.at===start)
+        .sort((a,b)=>b.depth-a.depth)[0];
+      if(row&&this.spatialAddress(p)?.role!=='indices'){
+        const marker=this.fresh('_',origin,row.anchor),pair=pairedFrame('[',']',[],c=>this.fresh(c,'AUTO',row.anchor));
+        const next={key:row.key,lane:'lower',trail:[]};
+        return this.replace(start,end,'_[]',origin,row.anchor,[marker,...pair],{caretAnchor:pair[0].id,next});
+      }
+      this.lastRejection={char:'_',reason:'Нижний регистр доступен только у переменной без списка индексов'};return this.view();
+    }
     const fraction=this.fractionAddress();
     if(fraction&&type!=='DELETE'&&event.text&&start===end){const result=this.insertAtFraction(fraction,event.text,origin);if(result)return result;}
     this.fractionCursor=null;
     if(type!=='DELETE'&&event.text==='^'&&start===end&&(!this.spatial||this.spatialAddress()?.role==='outside-division')){
       const result=this.externalFractionPower(this.projection(),start,origin);if(result)return result;
+    }
+    if(start===end&&event.text&&type!=='DELETE'&&event.text!=='^'&&!/^[=<>≤≥≠]$/u.test(event.text)){
+      const root=this.spatialProfile().rows.find(r=>r.symbol==='root'&&!r.list&&r.nameEnd===start);
+      if(root&&(!this.spatial||this.spatial.key!==root.key))this.spatial={key:root.key,lane:'center'};
     }
     if (!this.spatial && start === end && event.text) {
       const startsBase = /^\d$/u.test(event.text) && this.projection().text.slice(0,start).endsWith('log');
@@ -3647,6 +3666,13 @@ class Editor {
     }
     if (this.spatial && type === 'DELETE' && (start === this.caret || end === this.caret)) {
       const slot = this.spatialAddress();
+      // The optional root degree disappears back to its registered default.
+      if(slot?.role==='degree'&&this.caret===this.selectionEnd&&event.direction!=='forward'&&end===this.caret){
+        const p=this.projection(),active=this.spatialProfile(p).read(this.spatial);
+        const sep=p.map.find(m=>m.owner===active?.row.list&&m.role==='separator');
+        if(sep&&(slot.present&&start===slot.start&&end===slot.end||!slot.present&&start===sep.start&&end===sep.end))
+          return this.replace(sep.start,slot.end,'',origin,sep.id,null,{next:this.spatial});
+      }
       // A completed function's argument list must not be reinterpreted as
       // the exponent when its last exponent token is erased. In that case
       // remove the script atomically; the vacant exponent is not representable
@@ -3688,7 +3714,7 @@ class Editor {
             fence.autoGroup.operator===row.id&&(fence.id===slot.open||fence.id===slot.close)){
             const right=back?[]:p.map.filter(m=>m.start>=row.operator.end&&m.end<=row.fullLowerEnd&&m.autoGroup?.operator!==row.id).map(m=>m.id);
             const v=this.replace(row.operator.start,row.operator.end,'',origin,row.id,null,{leave:true});
-            if(v.rejection||v.pending)return v;
+            if(v.rejection)return v;
             if(!back){
               const next=right.map(id=>v.map.find(m=>m.id===id)).find(Boolean);
               if(next){this.caret=this.selectionEnd=next.start;this.lastAddress=this.addressAt(this.caret);}
@@ -3718,7 +3744,7 @@ class Editor {
     const priorCut = new Set(cut.map(t => t.id));
     const removed = cut.filter(t => !retained.has(t.id));
     if (!removed.length && !text) return this.view();
-    this.pending = this.lastRejection = null;
+    this.lastRejection = null;
     const input = Array.from(text);
     const ids = new Set(), incoming = [];
     if ((template?.flatMap(sourceSymbols).length ?? input.length) + src.flatMap(sourceSymbols).length - cut.flatMap(sourceSymbols).length > this.registry.limits.symbols) {
@@ -3768,11 +3794,7 @@ class Editor {
     }
     const rejected = [...results.values()].find(x=>!x.admitted);
     if (rejected) {
-      if (rejected.choices?.length && !spatialEdit?.validate) {
-        // Keep the command atomic until an address is selected.
-        this.pending = {id:rejected.token.id,token:rejected.token,start,end,text,origin,cause,choices:rejected.choices,reason:rejected.reason,queue:[],
-          incoming};
-      } else this.lastRejection = {char:rejected.token.char,reason:rejected.reason,entry:rejected.entry};
+      this.lastRejection = {char:rejected.token.char,reason:rejected.reason,entry:rejected.entry};
       this.log({type:'EDIT',...rejected.entry});
       return this.view();
     }
@@ -3795,8 +3817,10 @@ class Editor {
     const joint = this.jointBoundaryReplay(builder, [start]);
     if (joint?.builder) builder = joint.builder;
     if (joint?.deferred) this.log({type:'RECONSTRUCT', outcome:'WAIT_ADDRESS', reason:joint.deferred});
+    const reconstructedViolation=this.invariant(builder);
+    if(reconstructedViolation){this.lastRejection={char:input.at(-1)||'',reason:reconstructedViolation};return this.view();}
     if(spatialEdit?.validate&&!spatialEdit.validate(builder)){
-      this.pending=null;this.lastRejection={char:input[0]||'',reason:'Выделение не образует допустимую оболочку'};return this.view();
+      this.lastRejection={char:input[0]||'',reason:'Выделение не образует допустимую оболочку'};return this.view();
     }
     const last = spatialEdit ? incoming.find(t => t.id === spatialEdit.caretAnchor) : incoming.at(-1);
     if (last && results.get(last.id)) this.log({type:'EDIT',...results.get(last.id).entry});
@@ -4167,8 +4191,8 @@ class Editor {
       blocks:[...walk(this.tree)].map(n=>({id:n.id,kind:n.kind,state:this.builder.complete(n)?'chill':'draft'})),zones};
     const powerRedistributions = Array.from(walk(this.tree), redistributeQuantityPower).filter(Boolean);
     const spatial=this.spatialAddress(p);
-    return {...p,states,powerRedistributions,spatial,fractionShells:this.fractionShells,fractionRoute:this.fractionRoute(p),fractionAddress:this.fractionAddress(p),caretExit:this.pending?null:this.spatialExit(spatial,this.caret,this.selectionEnd,p),simplifiedArguments:this.simplifiedArguments,addressOverflow:!!this.addressOverflow,metrics:{...this.metrics},potentialAddresses:zones.filter(z=>z.direction).flatMap(z=>{const id=z.causes[0], t=p.map.find(m=>m.id===id); return this.boundaries.draftPartners(t.char,this.boundaries.partnershipContext(this,t.start,{root:id})).filter(o=>o.side===t.role).map(o=>({id,scope:o.scope,level:o.level,law:o.law,requires:o.requires}));}),confirmed:this.confirmed,tree:this.tree,complete:this.complete,drafts:this.builder.drafts,obligations:zones,
-      rollback:this.patches.findLast(p=>p.removed.length||p.disrupted.length)||null,pending:this.pending,rejection:this.lastRejection,
+    return {...p,states,powerRedistributions,spatial,fractionShells:this.fractionShells,fractionRoute:this.fractionRoute(p),fractionAddress:this.fractionAddress(p),caretExit:this.spatialExit(spatial,this.caret,this.selectionEnd,p),simplifiedArguments:this.simplifiedArguments,addressOverflow:!!this.addressOverflow,metrics:{...this.metrics},potentialAddresses:zones.filter(z=>z.direction).flatMap(z=>{const id=z.causes[0], t=p.map.find(m=>m.id===id); return this.boundaries.draftPartners(t.char,this.boundaries.partnershipContext(this,t.start,{root:id})).filter(o=>o.side===t.role).map(o=>({id,scope:o.scope,level:o.level,law:o.law,requires:o.requires}));}),confirmed:this.confirmed,tree:this.tree,complete:this.complete,drafts:this.builder.drafts,obligations:zones,
+      rollback:this.patches.findLast(p=>p.removed.length||p.disrupted.length)||null,rejection:this.lastRejection,
       caret:this.caret,selectionEnd:this.selectionEnd,address:this.lastAddress,revision:this.revision,
       replay:{revisions:this.builder.replayRevisions||[],cap:this.builder.replayBudgetExhausted||false}};
   }
@@ -4310,7 +4334,7 @@ function transitionVisuals(field,before,action){
   for(const [id,next] of after)if(!before.has(id)&&(next.system||next.rule))
     run(id,{...next,enter:true,w:next.rule?1:next.w},next);
   field.content.querySelector('.reverse-wave')?.remove();
-  if(released.length && ['DELETE','UNDO','CANCEL_PENDING','FOCUS'].includes(action)){
+  if(released.length && ['DELETE','UNDO','CLEAR_REJECTION','FOCUS'].includes(action)){
     const mark=document.createElement('span');mark.className='reverse-wave';mark.textContent='‹  ‹  ‹';mark.setAttribute('aria-hidden','true');
     const left=Math.min(...released.map(p=>p.x)),right=Math.max(...released.map(p=>p.x+p.w));
     Object.assign(mark.style,{left:left+'px',top:Math.min(...released.map(p=>p.y))+'px'});
@@ -4595,7 +4619,7 @@ if(ms.some(m=>m.draft))dom.classList.add('is-draft');
         if(n.parts.length>3&&n.parts.length%2===1&&n.parts.some(divisionToken)&&n.parts.every((p,i)=>i%2===0?isNode(p)||p?.hole:isToken(p)&&p.role==='operator'&&['*','×','·','/','÷'].includes(p.char)))return productChain(n);
         if(children.length===2&&(['/','÷'].includes(op)||op==='^')){
           let left=child(children[0],n.id,extent(children[0])?.[0]);const right=child(children[1],n.id,maps.get(operator[0]?.id)?.end);
-          if(op==='^'&&(fractionNode(children[0])||(n.meta.derived||children[0]?.meta.derived)&&['binod','unod','quantity'].includes(children[0]?.kind))){const l=fence('(','open'),r=fence(')','close');left=math('mrow',l,left,r);}
+          if(op==='^'&&(fractionNode(children[0])||children[0]?.kind==='function'&&children[0].meta.symbol==='root'||(n.meta.derived||children[0]?.meta.derived)&&['binod','unod','quantity'].includes(children[0]?.kind))){const l=fence('(','open'),r=fence(')','close');left=math('mrow',l,left,r);}
           const slots=op==='^'?[[children[1],right]]:[[children[0],left],[children[1],right]];
           for(const [group,slot] of slots){
             if(!v.fractionShells||op==='^'||group?.parts?.[0]?.autoGroup?.mandatory)hideRoundGroup(group,slot);
@@ -4657,10 +4681,20 @@ if(ms.some(m=>m.draft))dom.classList.add('is-draft');
         const name=children.find(p=>p.kind==='function_name'),list=children.find(p=>p.kind==='argument_list');
         const label=name?.parts.filter(isToken).map(t=>t.char).join(''),args=list?.parts.filter(p=>isNode(p)||p?.hole)||[];
         const open=list?.parts.filter(p=>isToken(p)&&p.role==='open')||[],close=list?.parts.filter(p=>isToken(p)&&p.role==='close')||[],sep=list?.parts.filter(p=>isToken(p)&&p.role==='separator')||[];
-        if((label==='sqrt'&&args.length===1)||(label==='root'&&args.length===2)){
-          const body=child(args[0],list.id,maps.get(open[0]?.id)?.end),degree=label==='root'?child(args[1]||{hole:true,id:'degree:'+n.id},list.id,maps.get(sep[0]?.id)?.end??extent(args[0])?.[1]):null;
+        if((label==='sqrt'&&args.length===1)||(label==='root'&&args.length>=1&&args.length<=2)){
+          const body=child(args[0],list.id,maps.get(open[0]?.id)?.end);
+          let degree=label==='root'&&args[1]?child(args[1],list.id,maps.get(sep[0]?.id)?.end):null;
+          if(label==='root'&&!degree&&v.spatial?.role==='degree'&&v.spatial.owner===n.id){
+            degree=math('mn');degree.textContent='2';degree.setAttribute('opacity','0.4');degree.setAttribute('data-default-degree','');
+          }
           const {root:out,wrapper}=radical(body,degree);
-          syntax(out,[...name.parts,...open],'prefix',{body});syntax(out,close,'close',{body,outer:out});if(degree)syntax(degree,sep,'join',{before:body,after:degree});return wrapper;
+          syntax(out,[...name.parts,...open],'prefix',{body});syntax(out,close,'close',{body,outer:out});
+          if(degree&&sep.length)syntax(degree,sep,'join',{before:body,after:degree});
+          if(label==='root'){
+            zones.push({slot:body,outer:out,main:body,owner:n.id,node:args[0]?.id,role:'argument'});
+            if(degree)zones.push({slot:degree,outer:out,main:body,owner:n.id,node:args[1]?.id,role:'degree'});
+          }
+          return wrapper;
         }
         if(label==='log'&&list&&args.length)
           return logarithm(child(name,n.id),list);
@@ -4747,6 +4781,13 @@ function enclosureFor(nodes,em,axisHint=null){
   const bottom=Math.max(axis+em*.45,...extent.map(r=>r.bottom));
   return enclosureMetrics(axis,top,bottom,em,!!a?.stacked);
 }
+// Radicals share the quantized structural register of paired fences.
+// Only their roof has an additional clearance; no glyph-dependent padding.
+function radicalMetrics(body,em,baseline){
+  const m=enclosureFor([body],em,baseline-em*.25),roofGap=em*.10;
+  const top=m.top-roofGap,bottom=m.bottom;
+  return {...m,top,bottom,height:bottom-top,roofGap,above:baseline-top,below:bottom-baseline};
+}
 function fenceSide(n,stack){
   const t=n.getAttribute('data-fence'),role=n.getAttribute('data-fence-role');
   if(role==='open'||role==='close')return role;
@@ -4810,13 +4851,17 @@ function settleEnclosures(field,before=null){
   }
   const emOf=n=>parseFloat(getComputedStyle(n).fontSize)||parseFloat(getComputedStyle(formula).fontSize)||34;
   // Postorder: nested structure is settled before its enclosing pair.
+  const radicals=new Map();
   const visit=n=>{
     for(const child of [...n.children])visit(child);
     if(n.classList.contains('enclosure-root')){
-      const pad=n.firstElementChild,row=pad.firstElementChild,body=row.firstElementChild,em=emOf(n),r=rect(body);
-      const baseline=rect(row.lastElementChild).bottom,m=enclosureFor([body],em,baseline-em*.25);
-      pad.setAttribute('height','+'+Math.max(0,r.top-m.top).toFixed(2)+'px');
-      pad.setAttribute('depth','+'+Math.max(0,m.bottom-r.bottom).toFixed(2)+'px');
+      const pad=n.firstElementChild,row=pad.firstElementChild,body=row.firstElementChild,em=emOf(n);
+      const probe=row.lastElementChild,baseline=rect(probe).bottom,m=radicalMetrics(body,em,baseline);
+      radicals.set(n,{above:m.above,below:m.below,probe});
+      // Absolute ascent/descent, as for the fences, not positive increments
+      // on top of a browser's glyph-dependent native MathML box.
+      pad.setAttribute('height',Math.max(0,m.above).toFixed(2)+'px');
+      pad.setAttribute('depth',Math.max(0,m.below).toFixed(2)+'px');
       if(n.localName==='mroot'){
         const b=rect(pad),i=rect(n.lastElementChild),allowed=b.bottom-(.5*b.height+.1*em);
         const lift=Math.max(0,i.bottom-allowed);if(lift>.5)n.style.setProperty('--lift',lift.toFixed(1)+'px');
@@ -4860,7 +4905,9 @@ function settleEnclosures(field,before=null){
     const r=rect(n);draw(n,'fence',r.left,r.top,r.width,r.height,fencePath(n.getAttribute('data-fence'),r.width,r.height));
   }
   for(const n of root.querySelectorAll('.enclosure-root')){
-    const b=rect(n.firstElementChild),em=emOf(n),w=em*.49,y=b.top-em*.075,h=b.bottom-y+em*.025;
+    const metric=radicals.get(n);if(!metric)continue;
+    const b=rect(n.firstElementChild),em=emOf(n),w=em*.49,baseline=rect(metric.probe).bottom;
+    const y=baseline-metric.above,h=metric.above+metric.below;
     const x=b.left-w,hook='M 1 '+(h*.67)+' L '+(w*.22)+' '+(h*.61)+' L '+(w*.42)+' '+(h-1)+' L '+(w-1)+' 1';
     draw(n,'root-hook',x,y,w,h,hook);
     const bar=b.width+1;draw(n,'root-bar',b.left-1,y,bar,2,'M 0 1 H '+bar);
@@ -5204,9 +5251,9 @@ function activate(field){
   field.root.classList.add('active');field.root.style.zIndex=String(++layer);
 }
 function createField(x,y,permanent=false){
-  const id=++serial,editor=new Editor({fractionShells:true}),root=el('section','field'),grip=el('button','grip'),viewport=el('div','math-viewport'),content=el('div','math-content'),formula=el('div','formula'),selection=el('div','selection-layer'),caret=el('div','math-caret'),composition=el('span','composition-preview'),input=el('textarea','input-proxy'),choices=el('div','choices'),state=el('span','state'),description=el('span','sr-only');
+  const id=++serial,editor=new Editor({fractionShells:true}),root=el('section','field'),grip=el('button','grip'),viewport=el('div','math-viewport'),content=el('div','math-content'),formula=el('div','formula'),selection=el('div','selection-layer'),caret=el('div','math-caret'),composition=el('span','composition-preview'),input=el('textarea','input-proxy'),state=el('span','state'),description=el('span','sr-only');
   root.dataset.field=String(id);root.setAttribute('aria-label','Математическое поле '+id);grip.type='button';grip.tabIndex=-1;grip.setAttribute('aria-label','Переместить поле');grip.title='Переместить поле';grip.innerHTML='<svg viewBox="0 0 12 20" aria-hidden="true"><g fill="currentColor"><circle cx="3" cy="4" r="1.2"/><circle cx="9" cy="4" r="1.2"/><circle cx="3" cy="10" r="1.2"/><circle cx="9" cy="10" r="1.2"/><circle cx="3" cy="16" r="1.2"/><circle cx="9" cy="16" r="1.2"/></g></svg>';
-  input.id='source-'+id;input.rows=1;input.spellcheck=false;input.setAttribute('autocapitalize','off');input.setAttribute('autocomplete','off');input.setAttribute('autocorrect','off');input.setAttribute('aria-label','Ввод выражения '+id);description.id='expression-'+id;input.setAttribute('aria-describedby',description.id);state.setAttribute('role','status');choices.setAttribute('role','group');choices.setAttribute('aria-label','Допустимые роли символа');
+  input.id='source-'+id;input.rows=1;input.spellcheck=false;input.setAttribute('autocapitalize','off');input.setAttribute('autocomplete','off');input.setAttribute('autocorrect','off');input.setAttribute('aria-label','Ввод выражения '+id);description.id='expression-'+id;input.setAttribute('aria-describedby',description.id);state.setAttribute('role','status');
   const alternative=el('div','math-caret alternative');
   caret.setAttribute('aria-hidden','true');alternative.setAttribute('aria-hidden','true');alternative.hidden=true;
   content.append(selection,formula,caret,alternative,composition,input);viewport.append(content);
@@ -5219,9 +5266,9 @@ function createField(x,y,permanent=false){
     parent.append(button);buttons[kind]=button;
   }
   upper.hidden=lower.hidden=true;
-  root.append(grip,viewport,state,choices,description,upper,lower);workspace.append(root);
+  root.append(grip,viewport,state,description,upper,lower);workspace.append(root);
   let selectionListener=null;
-  const field={id,editor,root,grip,viewport,content,formula,selection,caret,composition,input,choices,state,description,x,y,anchor:0,head:0,pin:null,lastPoint:null,layout:null,units:[],syncing:false,composing:false,compositionBefore:null,removed:false,raf:0,preferredX:null,zones:[]};
+  const field={id,editor,root,grip,viewport,content,formula,selection,caret,composition,input,state,description,x,y,anchor:0,head:0,pin:null,lastPoint:null,layout:null,units:[],syncing:false,composing:false,compositionBefore:null,removed:false,raf:0,preferredX:null,zones:[]};
   fields.push(field);
   const range=()=>[Math.min(field.anchor,field.head),Math.max(field.anchor,field.head)];
   const direction=()=>field.head<field.anchor?'backward':field.head>field.anchor?'forward':'none';
@@ -5241,7 +5288,7 @@ function createField(x,y,permanent=false){
     const bounds=show?selectionBounds(start,end):null;
     upper.hidden=lower.hidden=!bounds;
     if(!bounds){field.selectionPreview=null;field.selectionPlan=null;return;}
-    const key=v.revision+':'+start+':'+end+':'+!!v.pending;
+    const key=v.revision+':'+start+':'+end;
     if(field.selectionPlan?.key!==key){field.selectionPlan={key,plan:editor.selectionOperands(start,end),unwrap:editor.unwrapSelectionPlan(start,end)};field.selectionPreview=null;}
     const plan=field.selectionPlan.plan;
     buttons.group.disabled=!plan;
@@ -5313,7 +5360,6 @@ function createField(x,y,permanent=false){
     Object.assign(input.style,{left:clamp(p.x-base.left,0,Math.max(content.offsetWidth-2,0))+'px',top:Math.max(0,top)+'px'});
     Object.assign(composition.style,{left:p.x-base.left+'px',top:top+'px'});
     if(reveal){const vr=rect(viewport);if(p.x<vr.left+12)viewport.scrollLeft-=vr.left+12-p.x;else if(p.x>vr.right-16)viewport.scrollLeft+=p.x-vr.right+16;if(p.y<vr.top+8)viewport.scrollTop-=vr.top+8-p.y;else if(p.y+height>vr.bottom-8)viewport.scrollTop+=p.y+height-vr.bottom+8;}
-    if(!choices.hidden){const r=rect(root);choices.style.left=clamp(p.x-r.left,8,Math.max(8,root.offsetWidth-80))+'px';choices.style.top=Math.max(0,p.y-r.top-choices.offsetHeight-8)+'px';}
     if(!field.composing){field.syncing=true;try{if(input.value!==v.text)input.value=v.text;if(input.selectionStart!==start||input.selectionEnd!==end||input.selectionDirection!==direction())input.setSelectionRange(start,end,direction());}finally{field.syncing=false;}}
   };
   field.schedule=(reveal=false)=>{if(field.removed||field.softDeleted)return;if(field.raf)cancelAnimationFrame(field.raf);field.raf=requestAnimationFrame(()=>{field.raf=0;field.paint(reveal);});};
@@ -5321,8 +5367,7 @@ function createField(x,y,permanent=false){
     const before=visualSnapshot(field),enclosuresBefore=enclosureSnapshot(field);
     if(field.removed||field.softDeleted)return;
     field.layout=null;const v=editor.view(),view=presentDotchin(field,v);field.renderRevision=v.revision;formula.replaceChildren(view.dom);field.units=view.units;field.zones=view.zones||[];settleEnclosures(field,enclosuresBefore);root.classList.toggle('empty',!v.text);root.classList.toggle('waiting',!v.complete);description.textContent=v.text||'Пустое выражение';
-    choices.replaceChildren();for(const d of v.drafts)for(const o of d.choices||[]){const b=el('button','choice',o.label);b.type='button';b.dataset.choose=d.token.id;b.dataset.law=o.law;b.dataset.owner=o.owner;b.title=d.reason;choices.append(b);}for(const option of v.states?(v.pending?.choices||[]).map(o=>({...o,id:v.pending.id})):(v.argumentChoices||[])){const button=el('button','choice',option.label);button.type='button';button.dataset.choose=option.id;if(option.owner)button.dataset.owner=option.owner;button.dataset.law=option.law;choices.append(button);}choices.hidden=!choices.children.length;
-    const message=v.rejection?`Правка отклонена: ${v.rejection.reason}`:v.pending?'Выберите допустимую роль символа':v.rollback?'Незавершённая правка':v.complete?'Выражение подтверждено':'Ожидается завершение';state.className='state '+(v.rejection?'rejected':v.complete?'complete':'wait');state.title=message;state.setAttribute('aria-label',message);input.setAttribute('aria-invalid',String(!!v.rejection));
+    const message=v.rejection?`Правка отклонена: ${v.rejection.reason}`:v.rollback?'Незавершённая правка':v.complete?'Выражение подтверждено':'Ожидается завершение';state.className='state '+(v.rejection?'rejected':v.complete?'complete':'wait');state.title=message;state.setAttribute('aria-label',message);input.setAttribute('aria-invalid',String(!!v.rejection));
     hint.hidden=fields.some(f=>f.editor.view().text)||fields.length>1;field.move(field.x,field.y);field.paint();transitionVisuals(field,before,action);field.schedule(true);
   };
   field.act=event=>{
@@ -5335,7 +5380,7 @@ function createField(x,y,permanent=false){
       editor.dispatch(event);let v=editor.view();
       // Finishing a plain fraction leaves the caret on its outside line.
       // An explicitly active spatial slot is never overridden.
-      if(inserting&&!v.spatial&&!v.fractionAddress&&!v.pending&&!v.rejection){
+      if(inserting&&!v.spatial&&!v.fractionAddress&&!v.rejection){
         const edge=v.fractionRoute.points.filter(a=>a.edge==='after'&&a.position===v.caret).at(-1);
         if(edge){editor.dispatch({type:'FRACTION_FOCUS',key:edge.key});v=editor.view();}
       }
@@ -5452,7 +5497,7 @@ function createField(x,y,permanent=false){
       e.preventDefault();field.act({type:'SPATIAL',direction:e.key==='ArrowUp'?'up':'down',repeat:e.repeat});return;
     }
     if(moveKey(e))return;
-    if(e.key==='Escape'){e.preventDefault();if(editor.pending||editor.view().drafts.length)field.act({type:'CANCEL_PENDING'});else input.blur();}
+    if(e.key==='Escape'){e.preventDefault();if(editor.view().rejection||editor.view().drafts.length)field.act({type:'CLEAR_REJECTION'});else input.blur();}
     else if(e.key==='Enter'){e.preventDefault();input.blur();}
   });
   viewport.addEventListener('pointerdown',e=>{
@@ -5479,8 +5524,6 @@ function createField(x,y,permanent=false){
     e.preventDefault();field.focus();const r=rect(viewport),target=hit(field,clamp(e.clientX,r.left+1,r.right-1),clamp(e.clientY,r.top+1,r.bottom-1));
     field.select(target.position,target.position,target.place);
   });
-  choices.addEventListener('pointerdown',e=>{if(e.target.closest('[data-choose]'))e.preventDefault();});
-  choices.addEventListener('click',e=>{const b=e.target.closest('[data-choose]');if(!b)return;field.act({type:'CHOOSE',id:b.dataset.choose,law:b.dataset.law,owner:b.dataset.owner});field.focus();});
   grip.addEventListener('pointerdown',e=>{if(e.button!==0||drag||gesture||field.composing||field.softDeleted||field.removed)return;e.preventDefault();field.focus();drag={field,id:e.pointerId,px:e.clientX,py:e.clientY,x:field.x,y:field.y};root.classList.add('dragging');grip.setPointerCapture(e.pointerId);deletion.begin(e);});
   grip.addEventListener('pointermove',e=>{if(drag?.field!==field||drag.id!==e.pointerId)return;e.preventDefault();deletion.move(e);});
   grip.addEventListener('pointerup',e=>deletion.end(e));
