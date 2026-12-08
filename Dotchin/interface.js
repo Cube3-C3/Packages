@@ -273,6 +273,38 @@ if(ms.some(m=>m.draft))dom.classList.add('is-draft');
     return result;
   };
 
+  const divisionToken=t=>isToken(t)&&t.role==='operator'&&['/','÷'].includes(t.char);
+  const fractionNode=n=>n?.kind==='binod'&&divisionToken(n.parts.at(-2));
+  function hideRoundGroup(group,slot,outer=slot){
+    if(!group?.meta?.grouped||!group.meta.closed)return;
+    const open=group.parts.find(t=>t.role==='open'),close=group.parts.findLast(t=>t.role==='close');
+    if(open?.char!=='('||close?.char!==')')return;
+    for(const t of [open,close]){
+      const u=units.find(u=>u.key==='glyph:'+t.id);
+      if(u){u.dom.classList.add('zone-fence');u.zoneSlot=slot;u.zoneEdge=t.role;u.zoneOuter=outer;}
+    }
+  }
+  // The executor keeps same-priority operations as a flat left-associative
+  // BINOD. Project every division as a genuine mfrac, including intermediate
+  // fractions, without inventing tokens or changing the tree.
+  function productChain(n){
+    let left=child(n.parts[0],n.id),leftNode=n.parts[0];
+    for(let i=1;i<n.parts.length;i+=2){
+      const op=n.parts[i],rightNode=n.parts[i+1],right=child(rightNode,n.id,maps.get(op.id)?.end);
+      if(divisionToken(op)){
+        const out=math('mfrac',left,right),operator=maps.get(op.id),lowerRange=v.ranges.get(rightNode?.id);
+        hideRoundGroup(leftNode,left,out);hideRoundGroup(rightNode,right,out);
+        for(const [group,slot,role,end] of [[leftNode,left,'numerator',operator?.start],[rightNode,right,'denominator',lowerRange?.end??operator?.end]]){
+          const close=group?.meta?.grouped&&group.parts.findLast(t=>t.role==='close');
+          zones.push({slot,outer:out,main:left,owner:n.id,node:group?.id,operator:op.id,
+            end:maps.get(close?.id)?.start??end,outerEnd:lowerRange?.end??operator?.end,role,fraction:true});
+        }
+        left=syntax(out,[op],'fraction',{before:left,after:right});
+      }else left=math('mrow',left,glyph([op]),right);
+      leftNode=null;
+    }
+    return left;
+  }
   function node(n){const dom=renderNode(n);if(dom)dom.setAttribute('data-block',n.id);return dom;}
   function renderNode(n){
     let parts=n.parts;
@@ -317,16 +349,13 @@ if(ms.some(m=>m.draft))dom.classList.add('is-draft');
           const out=logarithm(name,children[2],exponent);
           return syntax(out,operator,'join',{before:name,after:exponent});
         }
+        if(n.parts.length>3&&n.parts.length%2===1&&n.parts.some(divisionToken)&&n.parts.every((p,i)=>i%2===0?isNode(p)||p?.hole:isToken(p)&&p.role==='operator'&&['*','×','·','/','÷'].includes(p.char)))return productChain(n);
         if(children.length===2&&(['/','÷'].includes(op)||op==='^')){
           let left=child(children[0],n.id,extent(children[0])?.[0]);const right=child(children[1],n.id,maps.get(operator[0]?.id)?.end);
-          if(op==='^'&&(n.meta.derived||children[0]?.meta.derived)&&['binod','unod','quantity'].includes(children[0]?.kind)){const l=fence('(','open'),r=fence(')','close');left=math('mrow',l,left,r);}
+          if(op==='^'&&(fractionNode(children[0])||(n.meta.derived||children[0]?.meta.derived)&&['binod','unod','quantity'].includes(children[0]?.kind))){const l=fence('(','open'),r=fence(')','close');left=math('mrow',l,left,r);}
           const slots=op==='^'?[[children[1],right]]:[[children[0],left],[children[1],right]];
           for(const [group,slot] of slots){
-            if(!group?.meta?.grouped||!group.meta.closed)continue;
-            for(const t of group.parts.filter(t=>t.role==='open'||t.role==='close')){
-              const u=units.find(u=>u.key==='glyph:'+t.id);
-              if(u){u.dom.classList.add('zone-fence');u.zoneSlot=slot;u.zoneEdge=t.role;}
-            }
+            hideRoundGroup(group,slot);
           }
           const wrapped=children[0], call=wrapped.kind==='function'?wrapped:
             wrapped.meta.grouped && wrapped.parts.filter(isNode).length===1?wrapped.parts.find(isNode):null;
@@ -400,6 +429,19 @@ if(ms.some(m=>m.draft))dom.classList.add('is-draft');
   const result=math('math');result.setAttribute('display','inline');result.setAttribute('displaystyle','true');result.setAttribute('aria-hidden','true');
   if(!v.text){const placeholder=math('mtext');placeholder.textContent='Введите выражение';placeholder.classList.add('placeholder');result.append(placeholder);}
   else result.append(node(root));
+  // An authored round group containing just a fraction needs no visual
+  // parentheses unless it is the base of a power. Its source pair survives.
+  const scan=(n,parent=null)=>{
+    if(!isNode(n))return;
+    const operands=n.parts.filter(isNode);
+    const powerBase=parent?.kind==='binod'&&parent.meta.operator==='^'&&parent.parts[0]===n;
+    if(n.kind==='expression'&&n.meta.grouped&&operands.length===1&&fractionNode(operands[0])&&!powerBase){
+      const slot=[...result.querySelectorAll('[data-block]')].find(el=>el.getAttribute('data-block')===operands[0].id);
+      if(slot)hideRoundGroup(n,slot,slot);
+    }
+    for(const p of operands)scan(p,n);
+  };
+  scan(root);
   return {dom:result,units,zones};
 }
 // Paint only visible source glyphs and native MathML operators. A native
@@ -684,7 +726,8 @@ function tokenUnit(field,id){
   return field.units.find(u=>u.key==='glyph:'+id)||field.units.find(u=>u.key.split(':').at(-1).split(',').includes(id));
 }
 function roleZone(field,s){
-  return field.zones.find(z=>z.role===s.role&&(s.node&&z.node===s.node||s.operator&&z.operator===s.operator||z.owner===s.componentNode));
+  return field.zones.find(z=>z.role===s.role&&s.operator&&z.operator===s.operator)||
+    field.zones.find(z=>z.role===s.role&&(s.node&&z.node===s.node||z.owner===s.componentNode));
 }
 // Caret size belongs to the typographic register, not to the hit glyph.
 const CARET_SCRIPTS=new Set(['msup','msub','msubsup','mroot']);
@@ -744,7 +787,7 @@ function standardCaretPoint(field,p){
 }
 function mainLinePoint(field,s){
   const zone=roleZone(field,s)||field.zones.find(z=>z.operator===s.operator||z.owner===s.componentNode);
-  const component=blockDom(field,s.componentNode)||zone?.outer;
+  const component=s.component==='division'?(zone?.outer||blockDom(field,s.componentNode)):(blockDom(field,s.componentNode)||zone?.outer);
   const owner=blockDom(field,s.owner);
   const unit=tokenUnit(field,s.anchor);
   const anchor=unit?.dom||owner||component;
@@ -764,7 +807,7 @@ function spatialPoint(field,view){
   if(!s||field.head!==view.caret||field.anchor!==field.head)return null;
   if(s.role==='content'||s.role==='outside-division')return mainLinePoint(field,s);
   const zone=roleZone(field,s),node=blockDom(field,s.node);
-  const slot=node||zone?.slot;
+  const slot=s.component==='division'?(zone?.slot||node):(node||zone?.slot);
   if(slot&&s.present){
     const base=rect(field.content),places=measure(field).byPosition.get(view.caret)||[];
     const candidates=places.flatMap(p=>p.members.map(m=>({m,p}))).filter(({m})=>m.el&&(m.el===slot||slot.contains(m.el))&&m.edge==='right');

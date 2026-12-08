@@ -3030,6 +3030,22 @@ class Editor {
     // Preserve original selection in Undo; insert a single paired transaction.
     return this.replace(plan.start,plan.end,frame.map(t=>t.char).join(''),'USER',plan.owner,frame,{caretAnchor:last.id,leave:true,validate});
   }
+  // A main-line power acts on the completed fraction. Explicit numerator /
+  // denominator editing continues to use the normal spatial executor.
+  externalFractionPower(p,position,origin) {
+    const rows=this.divisionProfile(p).rows.filter(r=>r.fullLowerEnd===position&&r.lower.present);
+    const row=rows.sort((a,b)=>a.leftStart-b.leftStart||b.operator.start-a.operator.start)[0];
+    if(!row)return null;
+    const owner=[...walk(this.tree)].find(n=>n.id===row.owner);
+    if(!owner||p.map.some(t=>t.draft&&t.start>=row.leftStart&&t.end<=position))return null;
+    const index=owner.parts.findIndex(t=>t.id===row.id);
+    if(index<1||owner.parts.slice(0,index+2).some(t=>t.hole||isNode(t)&&!this.builder.complete(t)))return null;
+    const members=this.divisionMembers(p,row.leftStart,position);
+    if(!members.length)return null;
+    const frame=pairedFrame('(',')',members,c=>this.fresh(c,'AUTO',row.id),{kind:'fraction-power',operator:row.id});
+    const power=this.fresh('^',origin,row.id),tokens=[...frame,power];
+    return this.replace(row.leftStart,position,tokens.map(t=>t.char).join(''),origin,row.id,tokens,{caretAnchor:power.id,leave:true});
+  }
   // Same boundary rule serves both dispatch and the presentation. No speculative edits.
   spatialExit(slot, start, end, p = this.projection()) {
     if (!slot || !['numerator','denominator','exponent'].includes(slot.role) || start!==end || start!==slot.end) return null;
@@ -3087,6 +3103,9 @@ class Editor {
     }
     const start = event.start ?? event.position ?? (type==='DELETE'?Math.max(0,this.caret-1):this.caret);
     const end = event.end ?? event.position ?? (type==='DELETE'?this.caret:this.selectionEnd);
+    if(type!=='DELETE'&&event.text==='^'&&start===end&&(!this.spatial||this.spatialAddress()?.role==='outside-division')){
+      const result=this.externalFractionPower(this.projection(),start,origin);if(result)return result;
+    }
     if (!this.spatial && start === end && event.text) {
       const startsBase = /^\d$/u.test(event.text) && this.projection().text.slice(0,start).endsWith('log');
       const opensArgument = event.text === '(' || event.text === ';';
