@@ -878,7 +878,7 @@ function spatialPoint(field,view){
   const slot=s.component==='division'?(zone?.slot||node):(node||zone?.slot);
   if(slot&&s.present){
     const base=rect(field.content),places=measure(field).byPosition.get(view.caret)||[];
-    const leftEdge=s.role==='argument'&&['root','sqrt','√'].includes(s.component)&&view.caret===s.start;
+    const leftEdge=s.role==='argument'&&view.caret===s.start;
     const candidates=places.flatMap(p=>p.members.map(m=>({m,p}))).filter(({m})=>m.el&&(m.el===slot||slot.contains(m.el))&&m.edge===(leftEdge?'left':'right'));
     if(candidates.length){
       // A closer source edge within the same semantic slot is legitimate;

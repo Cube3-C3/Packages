@@ -200,7 +200,7 @@ for(const t of ['root(x;3)','root((x-1);3)','root(1/2;3)','sqrt(x)']){
  const e=run(t+'H→'),before=e.view(),history=e.history.length;
  const list=[...C.walk(before.tree)].find(n=>n.kind==='argument_list');
  const ids=[...C.characters(list)].map(x=>x.id),after=step(e,'⌫');
- assert.ok(after.complete,t);assert.equal(after.drafts.length,0,t);
+ assert.ok(!after.complete,t);assert.ok(after.obligations.some(o=>o.kind==='function-name'),t);assert.equal(after.drafts.length,0,t);
  const detached=[...C.walk(after.tree)].find(n=>n.kind==='argument_list'&&n.meta.detached);
  assert.equal(detached.id,list.id);assert.deepEqual([...C.characters(detached)].map(x=>x.id),ids);
  assert.equal(e.history.length,history+1);

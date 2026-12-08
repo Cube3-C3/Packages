@@ -266,7 +266,7 @@ offers() {
       // Parentheses after a registered function form its argument list.
       // An ordinary variable followed by a group is multiplication, not an
       // automatically invented generic function call.
-      if (!variableNode.meta.indexed && symbol && signature?.arity) add('variable.call', variableNode, 'argument_list', '(', c => c === '(', t => this.startCall(f, variableNode, t));
+      if (!variableNode.meta.indexed && symbol && (signature?.arity||variableNode.meta.awaitingName)) add('variable.call', variableNode, 'argument_list', '(', c => c === '(', t => this.startCall(f, variableNode, t));
     }
     const powered = this.poweredFunctionCandidate(f);
     if (powered) {
@@ -356,7 +356,7 @@ offers() {
       const minArity = fn?.meta.minArity ?? list.meta.minArity ?? (fn?.meta.arity ?? list.meta.arity ?? 1);
       const maxArity = fn?.meta.maxArity ?? list.meta.maxArity ?? (fn?.meta.arity ?? list.meta.arity ?? 5);
       const count = argumentSlots(list).length;
-      if (this.argumentCapacity(list) && (!f.expecting || list.meta.spatial && f.target === f.root.parts[0] && f.target?.hole || (signatureOf(R,list.meta.function)?.lanes?.upper!=null||list.meta.detached)&&f.replayDomainBoundary))
+      if (this.argumentCapacity(list) && (!f.expecting || list.meta.spatial && f.target === f.root.parts[0] && f.target?.hole || (signatureOf(R,list.meta.function)?.lanes?.upper!=null||list.meta.detached||list.meta.awaitingName)&&f.replayDomainBoundary))
         add('arguments.separator', list, 'separator', R.blocks.argument_list.separator.join(' '), c => R.blocks.argument_list.separator.includes(c), t => this.nextArgument(f, t), { ambiguity: 'аргумент', choice: 'Следующий аргумент' });
       else if (!f.expecting && count >= maxArity) this.denials.push({ match: c => R.blocks.argument_list.separator.includes(c), reason: 'Превышено максимальное число аргументов', owner: list.id });
       const exactArity = fn?.meta.arity != null;
@@ -490,6 +490,7 @@ findFunctionForList(list) {
   },
 registerFunction(fn, list, frame = null) {
     if (!fn || !list) return false;
+    if(list.meta.awaitingName&&!signatureOf(this.R,fn.meta.symbol))return false;
     const name = children(fn).find(n => n.kind === 'function_name');
     const signature = this.R.functions[fn.meta.symbol];
     const count = children(list).length;
@@ -503,6 +504,7 @@ registerFunction(fn, list, frame = null) {
       power.meta.powerOfFunction = true;
     }
     if(signature?.defaults) fn.meta.defaultArguments=Object.fromEntries(Object.entries(signature.defaults).filter(([i])=>Number(i)>=count));
+    delete list.meta.awaitingName;
     list.meta.registration = 'registered';
     fn.meta.registration = 'registered';
     if (name) name.meta.registration = 'registered';
@@ -536,7 +538,7 @@ splitVariableCandidate(f, variable, settle = false) {
     const base = children(variable).find(n => n.kind === 'variable_base');
     const tokens = base?.parts.filter(isToken) || [];
     const symbol = tokens.map(t => t.char).join('');
-    if (tokens.length < 2 || !settle && Object.hasOwn(this.R.functions, symbol)) return null;
+    if (tokens.length < 2 || !settle && (Object.hasOwn(this.R.functions, symbol)||variable.meta.awaitingName)) return null;
     const factors = tokens.map((token, i) => {
       const name = this.make('variable_base', `${token.id}:split`, []);
       name.parts.push(this.token(token, name, 'name'));
@@ -654,17 +656,19 @@ extractMaximalCandidate(f, t, context = {}, force = false) {
     const remaining = context.remaining || '';
     const nextLetter = context.nextChar || remaining.match(/^[\p{L}\p{M}]/u)?.[0] || '';
     const functionNames = Object.keys(this.R.functions);
-    const functionMatch = functionNames.filter(name => symbol.endsWith(name)).sort((a,b) => b.length-a.length)[0];
+    const retainedName=t?.detachedArguments&&t.detachedNameIds?.length?run.findIndex(x=>t.detachedNameIds.includes(x.token.id)):-1;
+    const functionMatch = retainedName>=0?run.slice(retainedName).map(x=>x.token.char).join(''):functionNames.filter(name => symbol.endsWith(name)).sort((a,b) => b.length-a.length)[0];
     const functionContinuation = !!nextLetter && functionNames.some(name =>
       name.startsWith(symbol + nextLetter) || functionMatch && name.startsWith(functionMatch + nextLetter));
     const functionCanGrow = functionMatch && functionNames.some(name => name.startsWith(functionMatch) && name.length > functionMatch.length);
-    if (functionMatch && !functionContinuation && (force || !functionCanGrow || !!nextLetter)) {
+    if (functionMatch && (retainedName>=0||!functionContinuation && (force || !functionCanGrow || !!nextLetter))) {
       const start = run.length - [...functionMatch].length;
       const prefix = factors.slice(0, factors.length - run.length + start);
       const chosen = run.slice(start);
       const base = this.make('variable_base', chosen[0].token.id, []);
       const variable = this.make('variable', chosen[0].token.id, [base]);
       for (const token of chosen.map(x => x.token)) base.parts.push(this.token(token, base, 'name'));
+      if(retainedName>=0)variable.meta.awaitingName=true;
 
       // A newly recognized compact function name terminates the previous
       // compact function's single implicit argument. Promote the function to
@@ -812,11 +816,12 @@ startCall(f, variable, t, reading = null) {
     if (!symbol) return { reject: 'Имя функции не может быть пустым' };
     const fname = this.make('function_name', base.parts[0].id, base.parts, { symbol, registration: 'pending' });
     if (!reading) for (const tok of fname.parts) this.token(tok, fname, 'name');
+    const awaitingName=!!t.detachedArguments&&!signature;
     const arity = signature?.minArity != null ? null : signature?.arity ?? null;
     const minArity = signature?.minArity ?? arity ?? 1, maxArity = signature?.arity ?? 5;
-    const list = this.make('argument_list', t.id, [], { closed: false, arity, minArity, maxArity, function: symbol, registration: 'pending', ...(t.spatialCause?.role === 'arguments' ? {spatial:true} : {}) }); this.append(t, list, 'open');
+    const list = this.make('argument_list', t.id, [], { closed: false, arity, minArity, maxArity, function: symbol, registration: 'pending', ...(awaitingName?{awaitingName:true,spatial:true}:{}), ...(t.spatialCause?.role === 'arguments' ? {spatial:true} : {}) }); this.append(t, list, 'open');
     const exp = this.make('expression', `arg:${t.id}`, [hole(t.id)]); list.parts.push(exp);
-    const fn = this.make('function', base.parts[0].id, [fname, list], { symbol, arity, minArity, maxArity, generic: !signature, registration: 'pending' });
+    const fn = this.make('function', base.parts[0].id, [fname, list], { symbol, arity, minArity, maxArity, generic: !signature&&!awaitingName, registration: 'pending' });
     if (!this.replaceFunctionName(f, variable, fn, reading)) return { reject: 'Не удалось встроить вызов функции' };
     f.last = wrapper || fn;
     const inner = this.math(exp, f, 'arguments', list);
@@ -1049,7 +1054,7 @@ complete(n) {
         return kids.length === 2 && !!unit && this.quantityScalar(scalar) && this.complete(unit) && this.complete(scalar);
       }
       case 'index_list': return n.meta.items.every(x => x.ids.length) && !!n.meta.open && !!n.meta.close;
-      case 'argument_list': return n.meta.closed && (!n.meta.function || n.meta.registration === 'registered') && kids.length >= (n.meta.minArity ?? n.meta.arity ?? 1) && kids.length <= (n.meta.maxArity ?? n.meta.arity ?? 5) && (n.meta.arity == null || kids.length === n.meta.arity);
+      case 'argument_list': return !n.meta.detached && n.meta.closed && (!n.meta.function || n.meta.registration === 'registered') && kids.length >= (n.meta.minArity ?? n.meta.arity ?? 1) && kids.length <= (n.meta.maxArity ?? n.meta.arity ?? 5) && (n.meta.arity == null || kids.length === n.meta.arity);
       case 'expression': return kids.length === 1 && !['collection', 'relation'].includes(kids[0].kind) && (!n.meta.grouped || !!n.meta.closed);
       case 'unod': return kids.length === 1 && (n.meta.position !== 'circumfix' || n.meta.closed);
       case 'binod': {
@@ -1141,6 +1146,7 @@ obligations() {
       }
       if (n.kind === 'periodic' && !digits(n).length) add('empty', ts.filter(t => t.role !== 'digits').map(t => t.id), 'Период требует цифр');
       if (n.meta.waitingContent) add('content', [], 'Сохранённая биграница: ожидается содержимое');
+      if(n.kind==='argument_list'&&(n.meta.detached||n.meta.awaitingName))add('function-name', [], 'Список ожидает имя функции');
       if (n.kind === 'argument_list' && n.meta.implicit && !n.meta.closed) add('arguments', [], 'Ожидается конец списка');
       if (n.kind === 'argument_list' || n.kind === 'domain' && n.meta.enclosed) {
         if ((n.meta.spatial || n.kind === 'domain') && argumentSlots(n).slice(0,-1).some(part => part.hole))
@@ -1973,6 +1979,10 @@ class Assembler {
       // An argument separator is decided only by its own trigger. A bare
       // comma following a number remains available for its fractional digits.
       plans = plans.filter(plan => !['arguments.separator','membership.separator'].includes(plan.law));
+    }
+    if(t.detachedArguments&&t.char==='('){
+      const call=plans.find(p=>p.law==='variable.call'||p.law==='function.power-call');
+      if(call)plans=[call];
     }
     if (t.virtual) {
       const plan = plans.find(p => ['group.open', 'group.implicit-open', 'module.open','domain.open'].includes(p.law));
@@ -2857,7 +2867,7 @@ class Editor {
     const fusedSources = this.registry.integrations.filter(rule => rule.scale === 'symbol' && rule.projection !== 'source');
     const cacheable = this.cacheEnabled && tokens.length >= 16 && tokens.every((t, i) =>
       /^[0-9+*/^-]$/u.test(t.char) && !fusedSources.some(rule => rule.source[0] === t.char && rule.source[1] === tokens[i + 1]?.char));
-    const keys = cacheable ? tokens.map(t => JSON.stringify([t.id,t.char,t.origin,t.cause,t.choice,t.choiceOwner,t.hint,t.owner,t.role,t.placement,t.address,t.detachedArguments])) : [];
+    const keys = cacheable ? tokens.map(t => JSON.stringify([t.id,t.char,t.origin,t.cause,t.choice,t.choiceOwner,t.hint,t.owner,t.role,t.placement,t.address,t.detachedArguments,t.detachedNameIds])) : [];
     if (cacheable) {
       const stamp = registryKey(this.registry);
       if (this.cacheStamp !== stamp) { this.prefixes = []; this.cacheStamp = stamp; }
@@ -3631,15 +3641,18 @@ class Editor {
       if(pos===active.row.lanes.upper.start)return {stay:true};
       return null;
     }
-    const rows=profile.rows.filter(r=>r.lanes.upper.role==='degree'&&(r.list||r.legacyRadical)).sort((a,b)=>b.depth-a.depth);
+    const rows=profile.rows.filter(r=>r.kind==='function'&&(r.list||r.legacyRadical)).sort((a,b)=>b.depth-a.depth);
     const callEnd=r=>p.map.find(m=>m.owner===r.list&&m.role==='close')?.end??(r.legacyRadical?r.end:null);
     const inside=r=>active?.row.key===r.key&&active.lane==='center';
     const center=(r,at)=>({key:r.key,lane:'center',position:at});
     const outside=(r,at)=>({position:at,external:r.legacyRadical&&at===r.end?profile.rows.find(x=>x.kind==='root-external'&&x.owner===r.owner)?.key:null});
     for(const r of rows){
       const a=r.lanes.center,end=callEnd(r);
-      if(direction==='right'&&pos===r.start)return center(r,a.start);
-      if(direction==='left'&&pos===a.start&&(inside(r)||!this.spatial&&a.start!==r.start&&a.start!==end))return outside(r,r.start);
+      const radical=r.lanes.upper.role==='degree',list=profile.nodes.get(r.list),first=argumentSlots(list||{parts:[]})[0];
+      const left=radical||r.symbol==='log'?a.start:profile.range(first)?.start??a.start;
+      const nameEdge=p.map.find(m=>m.owner===r.list&&m.role==='open')?.start??r.nameEnd;
+      if(direction==='right'&&(radical?pos===r.start:pos===nameEdge))return left===a.start?center(r,left):outside(r,left);
+      if(direction==='left'&&pos===left&&(inside(r)||!this.spatial&&left!==r.start&&left!==end))return outside(r,radical?r.start:nameEdge);
       if(direction==='right'&&end!=null&&a.present&&pos===a.end&&(inside(r)||!this.spatial&&!r.legacyRadical))return outside(r,end);
       if(direction==='left'&&end!=null&&pos===end&&!inside(r))return center(r,a.end);
     }
@@ -3656,15 +3669,19 @@ class Editor {
     if(this.caret!==this.selectionEnd)return null;
     const profile=this.spatialProfile(p),active=profile.read(this.spatial);
     if(active?.lane==='upper'||this.fractionAddress(p))return null;
-    const row=profile.rows.filter(r=>r.lanes.upper.role==='degree'&&(r.list||r.legacyRadical)&&r.lanes.center.start===this.caret)
+    const row=profile.rows.filter(r=>r.kind==='function'&&(r.list||r.legacyRadical)&&(r.lanes.center.start===this.caret||r.lanes.lower?.role==='base'&&r.lanes.lower.start===this.caret||p.map.find(m=>m.owner===r.list&&m.role==='open')?.end===this.caret))
       .sort((a,b)=>b.depth-a.depth)[0];
     if(!row)return null;
     if(row.legacyRadical)return this.replace(row.start,row.nameEnd,'',origin,row.anchor,null,{leave:true});
     const open=p.map.find(m=>m.owner===row.list&&m.role==='open'),close=p.map.find(m=>m.owner===row.list&&m.role==='close');
     if(!open||!close)return null;
-    const list=this.divisionMembers(p,open.start,close.end).map(t=>t.id===open.id?{...t,detachedArguments:true,enclosureFamily:'arguments'}:t);
-    return this.replace(row.start,close.end,list.map(t=>t.char).join(''),origin,row.anchor,list,{caretAnchor:open.id,leave:true,
-      validate:b=>[...walk(b.top.root)].some(n=>n.kind==='argument_list'&&n.meta.detached&&n.parts[0]?.id===open.id)});
+    const owner=profile.nodes.get(row.owner),name=children(owner).find(n=>n.kind==='function_name');
+    const names=[...characters(name)],atomic=row.lanes.upper.role==='degree';
+    const keep=atomic?[]:names.slice(0,-1),remove=new Set((atomic?names:names.slice(-1)).map(t=>t.id));
+    if(!remove.size)return null;
+    const tokens=this.divisionMembers(p,row.start,close.end).filter(t=>!remove.has(t.id)).map(t=>t.id===open.id?{...t,detachedArguments:true,detachedNameIds:keep.map(n=>n.id),enclosureFamily:'arguments'}:t);
+    return this.replace(row.start,close.end,tokens.map(t=>t.char).join(''),origin,row.anchor,tokens,{caretAnchor:keep.at(-1)?.id||open.id,leave:true,
+      validate:b=>[...walk(b.top.root)].some(n=>n.kind==='argument_list'&&(n.meta.detached||n.meta.awaitingName||n.meta.registration==='registered')&&n.parts[0]?.id===open.id)});
   }
   finishRootDegree() {
     const exit=this.rootDegreeExit();if(!exit)return null;
@@ -5267,7 +5284,7 @@ function spatialPoint(field,view){
   const slot=s.component==='division'?(zone?.slot||node):(node||zone?.slot);
   if(slot&&s.present){
     const base=rect(field.content),places=measure(field).byPosition.get(view.caret)||[];
-    const leftEdge=s.role==='argument'&&['root','sqrt','√'].includes(s.component)&&view.caret===s.start;
+    const leftEdge=s.role==='argument'&&view.caret===s.start;
     const candidates=places.flatMap(p=>p.members.map(m=>({m,p}))).filter(({m})=>m.el&&(m.el===slot||slot.contains(m.el))&&m.edge===(leftEdge?'left':'right'));
     if(candidates.length){
       // A closer source edge within the same semantic slot is legitimate;

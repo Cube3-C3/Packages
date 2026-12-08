@@ -132,5 +132,15 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
  await open('√x');assert.equal(await page.locator('[data-default-degree]').count(),1);
  await page.keyboard.press('Home');await page.keyboard.press('ArrowUp');assert.equal(await role(),'degree');await page.keyboard.insertText('3');assert.equal((await state()).text,'root(x;3)');
  await open('√x');await page.keyboard.press('ArrowUp');await page.keyboard.insertText('2');assert.equal((await state()).text,'root(x)^2');assert.equal(await page.locator('msup mroot').count(),1);
+ // A retained argument list is waiting, never a confirmed expression.
+ await open('root(x;3)');await page.keyboard.press('Home');await page.keyboard.press('ArrowRight');await page.keyboard.press('Backspace');
+ assert.equal((await state()).text,'(x;3)');assert.equal(await page.evaluate(()=>Dotchin.fields[0].editor.view().complete),false);
+ await page.keyboard.press('Home');for(const ch of 'root')await page.keyboard.insertText(ch);
+ assert.equal((await state()).text,'root(x;3)');assert.equal(await page.evaluate(()=>Dotchin.fields[0].editor.view().complete),true);
+ await open('log(2;8)');await page.evaluate(()=>{const f=Dotchin.fields[0];f.act({type:'FOCUS',position:3});});await page.keyboard.press('ArrowRight');assert.equal((await state()).position,6);
+ await page.keyboard.press('Backspace');assert.equal((await state()).text,'lo(2;8)');assert.equal(await page.evaluate(()=>Dotchin.fields[0].editor.view().complete),false);
+ await page.keyboard.insertText('g');assert.equal((await state()).text,'log(2;8)');assert.equal(await page.evaluate(()=>Dotchin.fields[0].editor.view().complete),true);
+ await open('sin(x)');await page.evaluate(()=>{const f=Dotchin.fields[0];f.act({type:'FOCUS',position:3});});await page.keyboard.press('ArrowRight');assert.equal((await state()).position,4);
+ await page.keyboard.press('Backspace');assert.equal((await state()).text,'si(x)');assert.equal(await page.evaluate(()=>Dotchin.fields[0].editor.view().complete),false);await page.keyboard.insertText('n');assert.equal((await state()).text,'sin(x)');
  await open('1/2/3');await focus('before');assert.deepEqual(errors,[]);console.log('PASS: fraction route browser smoke');
  }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1;});
