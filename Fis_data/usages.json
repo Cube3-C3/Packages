@@ -1,13 +1,13 @@
 {
   "meta": {
-    "version": "0.3",
+    "version": "0.4",
     "description": "Контекстные употребления обозначений. Группировка по quantity_id (как в старом symbols.json). name_id — стабильный ключ употребления. Имена и символы живут здесь; domains[] + role дают контекст.",
     "created": "2026-08-13",
     "language_order": [
       "en",
       "ru"
     ],
-    "notes": "Перестроен на группировку по id величины. symbols.json удалён."
+    "notes": "Перестроен на группировку по id величины. symbols.json удалён. | v0.4: добавлены контексты Q045–Q047 и напряжение; уточнение скалярного r."
   },
   "usages": {
     "Q001": [
@@ -254,15 +254,15 @@
         "name_id": "S020",
         "symbol": "r",
         "name": [
-          "radius vector / inter-center distance",
-          "радиус-вектор"
+          "radial distance (r)",
+          "радиальное расстояние (r)"
         ],
         "domains": [
           "general",
           "mechanics"
         ],
         "role": "radius_vector",
-        "notes": "Радиус-вектор"
+        "notes": "Скалярная длина. Исторический идентификатор сохранён через name_id; не обозначает радиус-вектор."
       },
       {
         "name_id": "S021",
@@ -377,6 +377,20 @@
         ],
         "role": "image_distance",
         "notes": "Расстояние до изображения"
+      },
+      {
+        "name_id": "S107",
+        "symbol": "r",
+        "name": [
+          "radial distance",
+          "радиальное расстояние"
+        ],
+        "domains": [
+          "mechanics",
+          "dynamics"
+        ],
+        "role": "radial_distance",
+        "notes": "Скалярный модуль радиус-вектора, не сам вектор."
       }
     ],
     "Q009": [
@@ -496,6 +510,20 @@
         ],
         "role": "potential_phi",
         "notes": "Потенциал"
+      },
+      {
+        "name_id": "S106",
+        "symbol": "U",
+        "name": [
+          "voltage",
+          "напряжение"
+        ],
+        "domains": [
+          "circuit_theory",
+          "electrodynamics"
+        ],
+        "role": "voltage",
+        "notes": "Разность потенциалов на участке цепи в электростатическом или квазистационарном приближении."
       }
     ],
     "Q013": [
@@ -1414,6 +1442,53 @@
         ],
         "role": "order",
         "notes": "Порядок интерференционного максимума / дифракции; обычно целое k."
+      }
+    ],
+    "Q045": [
+      {
+        "name_id": "S103",
+        "symbol": "ω",
+        "name": [
+          "angular frequency",
+          "циклическая частота"
+        ],
+        "domains": [
+          "oscillations",
+          "wave_physics"
+        ],
+        "role": "angular_frequency",
+        "notes": "ω = 2πν; рад/с."
+      }
+    ],
+    "Q046": [
+      {
+        "name_id": "S104",
+        "symbol": "A_вых",
+        "name": [
+          "work function",
+          "работа выхода"
+        ],
+        "domains": [
+          "photoelectric_effect"
+        ],
+        "role": "work_function",
+        "notes": "Положительная энергия выхода электрона в вакуум."
+      }
+    ],
+    "Q047": [
+      {
+        "name_id": "S105",
+        "symbol": "Ψ",
+        "name": [
+          "flux linkage",
+          "потокосцепление"
+        ],
+        "domains": [
+          "circuit_theory",
+          "electrodynamics"
+        ],
+        "role": "flux_linkage",
+        "notes": "Сумма ориентированных потоков через витки."
       }
     ]
   }
