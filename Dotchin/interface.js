@@ -451,11 +451,11 @@ if(ms.some(m=>m.draft))dom.classList.add('is-draft');
 // Paint only visible source glyphs and native MathML operators. A native
 // fraction/radical has its own ink; its children retain independent colours.
 // Hidden syntax (power joins, log separators, invisible fences) is not a glyph.
-function selectionInk(units,start,end){
+function selectionInk(units,start,end,only=null){
   const selected=new Set();
   if(start>=end)return selected;
   for(const u of units){
-    if(u.start>=end||u.end<=start||u.kind==='hole'||u.zoneSlot)continue;
+    if(u.start>=end||u.end<=start||u.kind==='hole'||u.zoneSlot||only&&!only.has(u.key))continue;
     const tag=u.dom?.localName;
     const ink=u.inkDom||(u.kind==='glyph'&&(['mi','mn','mo','mtext'].includes(tag)||u.dom?.hasAttribute?.('data-fence'))?u.dom:
       u.kind==='fraction'&&tag==='mfrac'?u.dom:
@@ -464,8 +464,8 @@ function selectionInk(units,start,end){
   }
   return selected;
 }
-function paintSymbolSelection(field,start,end,preview){
-  const selected=selectionInk(field.units,start,end),previous=field.selectionStyled||new Set();
+function paintSymbolSelection(field,start,end,preview,only=null){
+  const selected=selectionInk(field.units,start,end,only),previous=field.selectionStyled||new Set();
   field.formula.classList.toggle('selection-active',start<end);
   field.formula.dataset.selectionPreview=preview||'selection';
   for(const node of previous)if(!selected.has(node))node.classList.remove('selection-symbol');
@@ -550,7 +550,7 @@ function paintEnclosureInk(field){
   const preview=field.formula.dataset.selectionPreview,active=field.formula.classList.contains('selection-active');
   for(const o of field.enclosureInk||[]){
     const selected=o.anchor.classList.contains('selection-symbol');
-    const ink=active?(selected?(preview==='delete'?'#eb9690':preview==='group'||preview==='module'?'#b6d2a4':'#c3e6a3'):'#93a28e'):
+    const ink=active?(selected?((preview==='delete'||preview==='unwrap')?'#eb9690':preview==='group'||preview==='module'?'#b6d2a4':'#c3e6a3'):'#93a28e'):
       o.anchor.classList.contains('is-draft')?'#d6ba85':o.anchor.classList.contains('enclosure-root')?'var(--ink)':getComputedStyle(o.anchor).color;
     o.svg.style.color=ink;
   }
@@ -974,7 +974,7 @@ function createField(x,y,permanent=false){
   // Overlay outside the scrolling MathML viewport: no layout or hit-test changes.
   const upper=el('div','selection-actions selection-actions-top'),lower=el('div','selection-actions selection-actions-bottom');
   const buttons={};
-  for(const [kind,label,title,parent] of [['delete','×','Удалить выделенное',upper],['group','( )','Группировать скобками',lower],['module','| |','Группировать модулем',lower]]){
+  for(const [kind,label,title,parent] of [['delete','×','Удалить выделенное',upper],['unwrap','−( )','Снять границы группы',upper],['group','( )','Группировать скобками',lower],['module','| |','Группировать модулем',lower]]){
     const button=el('button','selection-action '+kind,label);button.type='button';button.title=title;button.setAttribute('aria-label',title);button.dataset.selectionAction=kind;
     parent.append(button);buttons[kind]=button;
   }
@@ -1002,9 +1002,11 @@ function createField(x,y,permanent=false){
     upper.hidden=lower.hidden=!bounds;
     if(!bounds){field.selectionPreview=null;field.selectionPlan=null;return;}
     const key=v.revision+':'+start+':'+end+':'+!!v.pending;
-    if(field.selectionPlan?.key!==key){field.selectionPlan={key,plan:editor.selectionOperands(start,end)};field.selectionPreview=null;}
+    if(field.selectionPlan?.key!==key){field.selectionPlan={key,plan:editor.selectionOperands(start,end),unwrap:editor.unwrapSelectionPlan(start,end)};field.selectionPreview=null;}
     const plan=field.selectionPlan.plan;
     buttons.group.disabled=!plan;
+    buttons.unwrap.disabled=!field.selectionPlan.unwrap;
+    buttons.unwrap.hidden=buttons.unwrap.disabled;
     buttons.module.disabled=!plan||plan.level==='logic';
     lower.dataset.selectionLevel=plan?.level||'none';
     const rr=rect(root),vr=rect(viewport);
@@ -1030,7 +1032,7 @@ function createField(x,y,permanent=false){
       if(button.disabled||active!==field)return;
       const [start,end]=range();if(start===end)return;
       field.selectionPreview=null;
-      field.act(kind==='delete'?{type:'DELETE_SELECTION',start,end}:{type:'WRAP_SELECTION',kind,start,end});
+      field.act(kind==='delete'?{type:'DELETE_SELECTION',start,end}:kind==='unwrap'?{type:'UNWRAP_SELECTION',start,end}:{type:'WRAP_SELECTION',kind,start,end});
       field.focus();
     });
   }
@@ -1044,7 +1046,9 @@ function createField(x,y,permanent=false){
     const preview=field.selectionPreview,plan=field.selectionPlan?.plan;
     const narrowed=(preview==='group'||preview==='module')&&plan;
     const lo=narrowed?plan.start:start,hi=narrowed?plan.end:end;
-    paintSymbolSelection(field,active===field?lo:0,active===field?hi:0,preview);
+    const unwrap=preview==='unwrap'?field.selectionPlan?.unwrap:null;
+    const only=unwrap?new Set(['glyph:'+unwrap.open,'glyph:'+unwrap.close]):null;
+    paintSymbolSelection(field,active===field?lo:0,active===field?hi:0,preview,only);
     const height=p.height,top=p.y-base.top;
     caret.hidden=active!==field||start!==end||document.activeElement!==input;
     drawCaret(field,{left:p.x-base.left,top,height},field.animateCaret===true);

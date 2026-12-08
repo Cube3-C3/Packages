@@ -2555,9 +2555,9 @@ class Editor {
   }
   // An incoming division before an ungrouped fraction continues its
   // left-associative chain. Rotate only the owned pairs, never authored groups.
-  reassociateFractionPrefix(primary,incoming,settle,strict){
+  reassociateFractionPrefix(primary,incoming,settle,strict,forced=[]){
     let current=primary;
-    const ids=current.builder.tokens.filter(t=>incoming.has(t.id)&&t.fractionPrepend&&divisionSign(t)).map(t=>t.id);
+    const ids=current.builder.tokens.filter(t=>divisionSign(t)&&(forced.includes(t.id)||incoming.has(t.id)&&t.fractionPrepend)).map(t=>t.id);
     const unwrap=(n,kind,id=null)=>n?.kind==='expression'&&n.meta.grouped&&n.parts.length===3&&
       n.parts[0]?.autoGroup?.mandatory&&n.parts[0].autoGroup.kind===kind&&
       (!id||n.parts[0].autoGroup.operator===id)&&n.parts[2]?.pairedWith===n.parts[0].id?n.parts[1]:null;
@@ -3316,6 +3316,49 @@ class Editor {
     }));
     return {...plan,implicit,revision:this.revision};
   }
+  // A selected authored pair is removable, not its contents. A unique
+  // outermost pair is required; disjoint selections are ambiguous.
+  unwrapSelectionPlan(start,end,p=this.projection()){
+    if(this.pending||!Number.isInteger(start)||!Number.isInteger(end)||start<0||start>=end||end>p.text.length)return null;
+    const plans=[];
+    for(const n of walk(this.tree)){
+      if(!(n.meta.grouped&&['expression','collection'].includes(n.kind)||n.kind==='unod'&&n.meta.position==='circumfix')||!this.builder.complete(n))continue;
+      const a=n.parts.find(t=>t.role==='open'),z=n.parts.findLast(t=>t.role==='close');
+      if(!a||!z||z.pairedWith!==a.id||a.autoGroup||z.autoGroup||a.origin==='AUTO')continue;
+      const l=p.map.find(t=>t.id===a.id),r=p.map.find(t=>t.id===z.id);
+      if(!l||!r||l.start<start||r.end>end||p.map.some(m=>m.draft&&m.start>=l.start&&m.end<=r.end))continue;
+      plans.push({start:l.start,end:r.end,owner:n.id,open:a.id,close:z.id,kind:n.kind==='unod'?'module':'group'});
+    }
+    const outer=plans.filter(a=>!plans.some(b=>a!==b&&b.start<=a.start&&b.end>=a.end));
+    return outer.length===1?{...outer[0],revision:this.revision}:null;
+  }
+  unwrapSelection(start,end){
+    const p=this.projection(),plan=this.unwrapSelectionPlan(start,end,p);
+    if(!plan)return this.view();
+    const from=this.tokenIndex(plan.start,p.entries),to=this.tokenIndex(plan.end,p.entries),body=p.entries.slice(from+1,to-1);
+    // Keep an explicit separation when releasing an implicit product.
+    // In particular, 2(3) must not fuse into the number 23.
+    const semantic=t=>t.origin!=='AUTO';
+    const original=p.entries.filter(t=>t.id!==plan.open&&t.id!==plan.close);
+    const expected=original.filter(semantic).map(t=>t.id);
+    const validate=builder=>{
+      const q=this.projection(builder);
+      return this.valid(builder)&&!q.entries.some(t=>t.id===plan.open||t.id===plan.close)&&
+        q.entries.filter(semantic).map(t=>t.id).join('|')===expected.join('|')&&
+        (!this.fractionShells||p.map.filter(t=>t.autoGroup?.mandatory).every(t=>q.map.some(m=>m.id===t.id)));
+    };
+    let replacement=body;
+    const nodes=[...walk(this.tree)];
+    const implicit=nodes.some(n=>n.kind==='binod'&&n.meta.implicit&&n.parts.some((part,i)=>part.id===plan.owner&&isNode(n.parts[i-1])));
+    const after=nodes.some(n=>n.kind==='binod'&&n.meta.implicit&&n.parts.some((part,i)=>part.id===plan.owner&&isNode(n.parts[i+1])));
+    if(implicit)replacement=[this.fresh('*','AUTO',plan.open),...replacement];
+    if(after)replacement=[...replacement,this.fresh('*','AUTO',plan.close)];
+    // Releasing the sole authored denominator barrier exposes a bare
+    // division chain again. Reuse the same left-associative rotation.
+    const slot=nodes.find(n=>n.parts[0]?.autoGroup?.mandatory&&n.parts[0].autoGroup.kind==='denominator'&&n.parts[1]?.id===plan.owner);
+    const rotate=slot?[slot.parts[0].autoGroup.operator]:[];
+    return this.replace(plan.start,plan.end,replacement.map(t=>t.char).join(''),'USER',plan.owner,replacement,{caretAnchor:replacement.at(-1)?.id,leave:true,validate,rotate});
+  }
   wrapSelection(start,end,kind) {
     if(!['group','module'].includes(kind))return this.view();
     const p=this.projection(),plan=this.selectionOperands(start,end,p);
@@ -3384,6 +3427,7 @@ class Editor {
       this.fractionCursor=null;
       return this.dispatch({...event,type:'DELETE'});
     }
+    if(type==='UNWRAP_SELECTION'){this.fractionCursor=null;return this.unwrapSelection(event.start,event.end);}
     if(type==='WRAP_SELECTION'){this.fractionCursor=null;return this.wrapSelection(event.start,event.end,event.kind);}
     if(type==='DELETE_SELECTION'){
       this.fractionCursor=null;
@@ -3535,6 +3579,9 @@ class Editor {
       return { ...t, leftStart, rightStop };
     });
     let {builder,results} = this.assemble(compose(incoming),ids);
+    if(this.fractionShells&&spatialEdit?.rotate?.length&&![...results.values()].some(t=>!t.admitted)){
+      ({builder,results}=this.reassociateFractionPrefix({builder,results},ids,false,new Set(),spatialEdit.rotate));
+    }
     const closingWaits = this.draftZones(old).filter(z => z.direction === 'left' && start >= z.maximum.start && end <= z.range.end);
     for (const zone of closingWaits) {
       const closing = src.find(t => t.id === zone.causes[0]);
