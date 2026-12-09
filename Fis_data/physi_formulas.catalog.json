@@ -52,7 +52,13 @@
         "Constant speed; elapsed time t > 0. For arbitrary motion this ratio is average speed.",
         "Модуль скорости постоянен; t > 0 — длительность. При произвольном движении это средняя путевая скорость."
       ],
-      "reference_url": "https://openstax.org/books/university-physics-volume-1/pages/3-key-equations"
+      "reference_url": "https://openstax.org/books/university-physics-volume-1/pages/3-key-equations",
+      "history": {
+        "kind": "definition",
+        "contributors": [],
+        "notes": "Отношение пути ко времени — определение средней путевой скорости; отдельное авторство не установлено.",
+        "review": "not_applicable"
+      }
     },
     {
       "law_id": "P002",
@@ -107,7 +113,19 @@
         "Same reference frame; t₂ > t₁. Equals instantaneous acceleration if acceleration is constant.",
         "Одна система отсчёта; t₂ > t₁. При постоянном ускорении совпадает с мгновенным ускорением."
       ],
-      "reference_url": "https://openstax.org/books/university-physics-volume-1/pages/4-key-equations"
+      "reference_url": "https://openstax.org/books/university-physics-volume-1/pages/4-key-equations",
+      "history": {
+        "kind": "definition",
+        "contributors": [
+          {
+            "person_id": "galileo",
+            "role": "conceptual_foundation",
+            "source_url": "https://plato.stanford.edu/archives/fall2024/entries/galileo/"
+          }
+        ],
+        "notes": "Галилей развивал кинематику ускоренного движения; современное векторное определение не приписывается ему буквально.",
+        "review": "historical_sources"
+      }
     },
     {
       "law_id": "P003",
@@ -155,7 +173,13 @@
         "Constant signed velocity projection on the chosen axis; t measured from initial instant.",
         "Постоянная знаковая проекция скорости на выбранную ось; t отсчитывается от начального момента."
       ],
-      "reference_url": "https://openstax.org/books/university-physics-volume-1/pages/3-key-equations"
+      "reference_url": "https://openstax.org/books/university-physics-volume-1/pages/3-key-equations",
+      "history": {
+        "kind": "derived",
+        "contributors": [],
+        "notes": "Следствие постоянства проекции скорости; отдельное авторство не установлено.",
+        "review": "not_applicable"
+      }
     },
     {
       "law_id": "P004",
@@ -219,7 +243,20 @@
         "Constant acceleration projection; t measured from initial instant.",
         "Постоянная проекция ускорения; t отсчитывается от начального момента."
       ],
-      "reference_url": "https://openstax.org/books/university-physics-volume-1/pages/3-key-equations"
+      "reference_url": "https://openstax.org/books/university-physics-volume-1/pages/3-key-equations",
+      "history": {
+        "kind": "derived",
+        "contributors": [
+          {
+            "person_id": "galileo",
+            "role": "physical_foundation",
+            "year": 1638,
+            "source_url": "https://plato.stanford.edu/archives/fall2024/entries/galileo/"
+          }
+        ],
+        "notes": "Галилеев закон равноускоренного падения; современная формула с произвольной начальной скоростью — обобщённая запись.",
+        "review": "historical_sources"
+      }
     },
     {
       "law_id": "P005",
@@ -260,7 +297,20 @@
         "Inertial frame, classical mechanics, constant mass.",
         "Инерциальная система отсчёта, классическая механика, постоянная масса."
       ],
-      "reference_url": "https://openstax.org/books/university-physics-volume-1/pages/5-key-equations"
+      "reference_url": "https://openstax.org/books/university-physics-volume-1/pages/5-key-equations",
+      "history": {
+        "kind": "named_law",
+        "contributors": [
+          {
+            "person_id": "newton",
+            "role": "published_law",
+            "year": 1687,
+            "source_url": "https://www.si.edu/exhibitions/isaac-newton-and-principia-three-hundred-years-event-exhib-3996"
+          }
+        ],
+        "notes": "Современная форма для постоянной массы, не буквальная запись Principia.",
+        "review": "historical_sources"
+      }
     },
     {
       "law_id": "P006",
@@ -317,7 +367,20 @@
         "Newtonian regime; point masses or non-overlapping spherical mass distributions; r > 0.",
         "Ньютоновское приближение; материальные точки или неперекрывающиеся сферически-симметричные тела; r > 0."
       ],
-      "reference_url": "https://openstax.org/books/university-physics-volume-1/pages/13-key-equations"
+      "reference_url": "https://openstax.org/books/university-physics-volume-1/pages/13-key-equations",
+      "history": {
+        "kind": "named_law",
+        "contributors": [
+          {
+            "person_id": "newton",
+            "role": "published_law",
+            "year": 1687,
+            "source_url": "https://www.si.edu/exhibitions/isaac-newton-and-principia-three-hundred-years-event-exhib-3996"
+          }
+        ],
+        "notes": "Закон универсального тяготения; обозначение G введено позднее.",
+        "review": "historical_sources"
+      }
     },
     {
       "law_id": "P007",
@@ -358,7 +421,25 @@
         "Nonrelativistic motion; v is speed, not a vector.",
         "Нерелятивистское движение; v — модуль скорости, не вектор."
       ],
-      "reference_url": "https://openstax.org/books/university-physics-volume-1/pages/7-key-equations"
+      "reference_url": "https://openstax.org/books/university-physics-volume-1/pages/7-key-equations",
+      "history": {
+        "kind": "derived",
+        "contributors": [
+          {
+            "person_id": "leibniz",
+            "role": "precursor",
+            "source_url": "https://spark.iop.org/history-concept-energy-and-work"
+          },
+          {
+            "person_id": "coriolis",
+            "role": "modern_work_energy_form",
+            "year": 1829,
+            "source_url": "https://www.thestargarden.co.uk/Force-and-energy.html"
+          }
+        ],
+        "notes": "Vis viva Лейбница пропорциональна mv²; коэффициент 1/2 связан с развитием понятия работы.",
+        "review": "historical_sources"
+      }
     },
     {
       "law_id": "P008",
@@ -399,7 +480,20 @@
         "Hooke regime; constant stiffness k > 0; x is signed deformation.",
         "Область закона Гука; постоянная жёсткость k > 0; x — знаковая деформация."
       ],
-      "reference_url": "https://openstax.org/books/university-physics-volume-1/pages/15-key-equations"
+      "reference_url": "https://openstax.org/books/university-physics-volume-1/pages/15-key-equations",
+      "history": {
+        "kind": "derived",
+        "contributors": [
+          {
+            "person_id": "hooke",
+            "role": "underlying_law",
+            "year": 1678,
+            "source_url": "https://pubs.geoscienceworld.org/seg/books/edited-volume/1889/chapter-abstract/106878565/Introduction-to-Technical-Papers"
+          }
+        ],
+        "notes": "Следствие линейного закона упругости; не самостоятельное открытие Гука.",
+        "review": "historical_sources"
+      }
     },
     {
       "law_id": "P009",
@@ -440,7 +534,19 @@
         "Ohmic element; R > 0; consistent voltage and current orientations.",
         "Омический элемент; R > 0; согласованные направления отсчёта напряжения и тока."
       ],
-      "reference_url": "https://openstax.org/books/university-physics-volume-2/pages/9-key-equations"
+      "reference_url": "https://openstax.org/books/university-physics-volume-2/pages/9-key-equations",
+      "history": {
+        "kind": "named_law",
+        "contributors": [
+          {
+            "person_id": "ohm",
+            "role": "published_law",
+            "year": 1827
+          }
+        ],
+        "notes": "Историческая атрибуция общепринята; отдельный исторический источник ещё не проверен.",
+        "review": "provisional"
+      }
     },
     {
       "law_id": "P010",
@@ -481,7 +587,18 @@
         "Thin lens, paraxial rays; F > 0 converging, F < 0 diverging; d > 0 real object, d < 0 virtual object; f > 0 real image, f < 0 virtual image. All denominators nonzero.",
         "Тонкая линза, параксиальные лучи; F > 0 для собирающей, F < 0 для рассеивающей; d > 0 для действительного предмета, d < 0 для мнимого; f > 0 для действительного изображения, f < 0 для мнимого. Знаменатели ненулевые."
       ],
-      "reference_url": "https://openstax.org/books/university-physics-volume-3/pages/2-4-thin-lenses"
+      "reference_url": "https://openstax.org/books/university-physics-volume-3/pages/2-4-thin-lenses",
+      "history": {
+        "kind": "derived",
+        "contributors": [
+          {
+            "person_id": "gauss",
+            "role": "related_theory"
+          }
+        ],
+        "notes": "Гауссова параксиальная оптика связана с этой формулой; приоритет именно этой записи не установлен.",
+        "review": "provisional"
+      }
     },
     {
       "law_id": "P011",
@@ -529,7 +646,13 @@
         "l is distance from pivot to application point; α is angle between position vector and force (0 ≤ α ≤ π).",
         "l — расстояние от точки отсчёта до точки приложения; α — угол между радиус-вектором и силой (0 ≤ α ≤ π)."
       ],
-      "reference_url": "https://openstax.org/books/university-physics-volume-1/pages/10-key-equations"
+      "reference_url": "https://openstax.org/books/university-physics-volume-1/pages/10-key-equations",
+      "history": {
+        "kind": "definition",
+        "contributors": [],
+        "notes": "Модуль момента силы — следствие определения векторного произведения; не приписывать конкретному автору.",
+        "review": "not_applicable"
+      }
     },
     {
       "law_id": "P012",
@@ -577,7 +700,19 @@
         "Rotational equilibrium about the pivot; no other uncompensated torque; l₁,l₂ are perpendicular arms.",
         "Равновесие относительно опоры; нет иных нескомпенсированных моментов; l₁,l₂ — перпендикулярные плечи."
       ],
-      "reference_url": "https://openstax.org/books/university-physics-volume-1/pages/12-key-equations"
+      "reference_url": "https://openstax.org/books/university-physics-volume-1/pages/12-key-equations",
+      "history": {
+        "kind": "named_law",
+        "contributors": [
+          {
+            "person_id": "archimedes",
+            "role": "classical_formulation",
+            "source_url": "https://pubmed.ncbi.nlm.nih.gov/38736366/"
+          }
+        ],
+        "notes": "Античное изложение закона рычага; точный год не установлен.",
+        "review": "historical_sources"
+      }
     },
     {
       "law_id": "P013",
@@ -625,7 +760,18 @@
         "Static fluid of uniform density; uniform gravitational field; V is displaced volume; force directed opposite to gravity.",
         "Покоящаяся жидкость или газ однородной плотности; однородное поле тяжести; V — вытесненный объём; сила направлена против тяжести."
       ],
-      "reference_url": "https://openstax.org/books/university-physics-volume-1/pages/14-key-equations"
+      "reference_url": "https://openstax.org/books/university-physics-volume-1/pages/14-key-equations",
+      "history": {
+        "kind": "named_law",
+        "contributors": [
+          {
+            "person_id": "archimedes",
+            "role": "classical_formulation"
+          }
+        ],
+        "notes": "Традиционная атрибуция трактату О плавающих телах; исторический источник ещё не проверен.",
+        "review": "provisional"
+      }
     },
     {
       "law_id": "P014",
@@ -666,7 +812,20 @@
         "Linear elastic regime, one-dimensional spring, k > 0; x measured along the chosen axis.",
         "Линейная упругость, одномерная пружина, k > 0; x отсчитано вдоль выбранной оси."
       ],
-      "reference_url": "https://openstax.org/books/university-physics-volume-1/pages/15-key-equations"
+      "reference_url": "https://openstax.org/books/university-physics-volume-1/pages/15-key-equations",
+      "history": {
+        "kind": "named_law",
+        "contributors": [
+          {
+            "person_id": "hooke",
+            "role": "published_law",
+            "year": 1678,
+            "source_url": "https://pubs.geoscienceworld.org/seg/books/edited-volume/1889/chapter-abstract/106878565/Introduction-to-Technical-Papers"
+          }
+        ],
+        "notes": "Современная знаковая одномерная запись закона упругости.",
+        "review": "historical_sources"
+      }
     },
     {
       "law_id": "P015",
@@ -714,7 +873,25 @@
         "Small angular amplitude, negligible damping, massless inextensible suspension, l > 0 and g > 0.",
         "Малая угловая амплитуда, пренебрежимо малое затухание, невесомый нерастяжимый подвес; l > 0, g > 0."
       ],
-      "reference_url": "https://openstax.org/books/university-physics-volume-1/pages/15-key-equations"
+      "reference_url": "https://openstax.org/books/university-physics-volume-1/pages/15-key-equations",
+      "history": {
+        "kind": "derived",
+        "contributors": [
+          {
+            "person_id": "galileo",
+            "role": "precursor",
+            "source_url": "https://www.aps.org/apsnews/2017/06/huygens-patents-first-pendulum-clock"
+          },
+          {
+            "person_id": "huygens",
+            "role": "mathematical_theory",
+            "year": 1673,
+            "source_url": "https://www.aps.org/apsnews/2017/06/huygens-patents-first-pendulum-clock"
+          }
+        ],
+        "notes": "Галилей исследовал изохронность, Гюйгенс разработал теорию маятника; формула относится к малым углам.",
+        "review": "historical_sources"
+      }
     },
     {
       "law_id": "P016",
@@ -762,7 +939,26 @@
         "Negligible damping and spring mass; constant k > 0; m > 0.",
         "Пренебрежимо малые затухание и масса пружины; постоянная k > 0; m > 0."
       ],
-      "reference_url": "https://openstax.org/books/university-physics-volume-1/pages/15-key-equations"
+      "reference_url": "https://openstax.org/books/university-physics-volume-1/pages/15-key-equations",
+      "history": {
+        "kind": "derived",
+        "contributors": [
+          {
+            "person_id": "hooke",
+            "role": "underlying_law",
+            "year": 1678,
+            "source_url": "https://pubs.geoscienceworld.org/seg/books/edited-volume/1889/chapter-abstract/106878565/Introduction-to-Technical-Papers"
+          },
+          {
+            "person_id": "newton",
+            "role": "underlying_law",
+            "year": 1687,
+            "source_url": "https://www.si.edu/exhibitions/isaac-newton-and-principia-three-hundred-years-event-exhib-3996"
+          }
+        ],
+        "notes": "Вывод из P005 и P014, а не совместная публикация.",
+        "review": "derived_from_sources"
+      }
     },
     {
       "law_id": "P017",
@@ -817,7 +1013,13 @@
         "Undamped harmonic motion; A ≥ 0, ω > 0; phase in radians, ω = 2πν.",
         "Незатухающие гармонические колебания; A ≥ 0, ω > 0; фаза в радианах, ω = 2πν."
       ],
-      "reference_url": "https://openstax.org/books/university-physics-volume-1/pages/15-key-equations"
+      "reference_url": "https://openstax.org/books/university-physics-volume-1/pages/15-key-equations",
+      "history": {
+        "kind": "derived",
+        "contributors": [],
+        "notes": "Общее решение линейного уравнения гармонических колебаний; конкретный автор записи не установлен.",
+        "review": "not_applicable"
+      }
     },
     {
       "law_id": "P018",
@@ -872,7 +1074,19 @@
         "No phase transition; c appropriate to the process (e.g. constant pressure or volume); Q > 0 on heating, Q < 0 on cooling.",
         "Без фазового перехода; c соответствует процессу (например, при постоянном давлении или объёме); Q > 0 при нагревании, Q < 0 при охлаждении."
       ],
-      "reference_url": "https://openstax.org/books/university-physics-volume-2/pages/1-key-equations"
+      "reference_url": "https://openstax.org/books/university-physics-volume-2/pages/1-key-equations",
+      "history": {
+        "kind": "derived",
+        "contributors": [
+          {
+            "person_id": "black",
+            "role": "conceptual_foundation",
+            "source_url": "https://journals.physiology.org/doi/10.1152/ajplung.00020.2014"
+          }
+        ],
+        "notes": "Блэк ввёл понятие удельной теплоёмкости; современная формула при постоянной теплоёмкости.",
+        "review": "historical_sources"
+      }
     },
     {
       "law_id": "P019",
@@ -913,7 +1127,19 @@
         "Equilibrium melting at specified pressure, at melting temperature; λ > 0. Freezing releases the same magnitude.",
         "Равновесное плавление при заданном давлении и температуре плавления; λ > 0. При кристаллизации выделяется такое же по модулю количество теплоты."
       ],
-      "reference_url": "https://openstax.org/books/university-physics-volume-2/pages/1-key-equations"
+      "reference_url": "https://openstax.org/books/university-physics-volume-2/pages/1-key-equations",
+      "history": {
+        "kind": "derived",
+        "contributors": [
+          {
+            "person_id": "black",
+            "role": "conceptual_foundation",
+            "source_url": "https://journals.physiology.org/doi/10.1152/ajplung.00020.2014"
+          }
+        ],
+        "notes": "Блэк исследовал скрытую теплоту фазовых переходов; современная запись через удельную теплоту.",
+        "review": "historical_sources"
+      }
     },
     {
       "law_id": "P020",
@@ -954,7 +1180,19 @@
         "Phase equilibrium at specified temperature and pressure; L > 0. Condensation releases the same magnitude.",
         "Фазовое равновесие при заданных температуре и давлении; L > 0. При конденсации выделяется такое же по модулю количество теплоты."
       ],
-      "reference_url": "https://openstax.org/books/university-physics-volume-2/pages/1-key-equations"
+      "reference_url": "https://openstax.org/books/university-physics-volume-2/pages/1-key-equations",
+      "history": {
+        "kind": "derived",
+        "contributors": [
+          {
+            "person_id": "black",
+            "role": "conceptual_foundation",
+            "source_url": "https://journals.physiology.org/doi/10.1152/ajplung.00020.2014"
+          }
+        ],
+        "notes": "Блэк исследовал скрытую теплоту фазовых переходов; современная запись через удельную теплоту.",
+        "review": "historical_sources"
+      }
     },
     {
       "law_id": "P021",
@@ -995,7 +1233,26 @@
         "Classical ideal gas with isotropic velocity distribution; E_k is mean energy per particle, not total or internal energy.",
         "Классический идеальный газ с изотропным распределением скоростей; E_k — средняя энергия одной частицы, не полная и не внутренняя энергия газа."
       ],
-      "reference_url": "https://openstax.org/books/university-physics-volume-2/pages/2-key-equations"
+      "reference_url": "https://openstax.org/books/university-physics-volume-2/pages/2-key-equations",
+      "history": {
+        "kind": "derived",
+        "contributors": [
+          {
+            "person_id": "bernoulli",
+            "role": "kinetic_theory_foundation",
+            "year": 1738,
+            "source_url": "https://www.damtp.cam.ac.uk/user/tong/statphys/statmechhtml/S2.html"
+          },
+          {
+            "person_id": "clausius",
+            "role": "theory_development",
+            "year": 1857,
+            "source_url": "https://www.damtp.cam.ac.uk/user/tong/statphys/statmechhtml/S2.html"
+          }
+        ],
+        "notes": "Исторические основания кинетической теории, не утверждение о приоритете современной записи.",
+        "review": "historical_sources"
+      }
     },
     {
       "law_id": "P022",
@@ -1057,7 +1314,24 @@
         "Ideal-gas approximation; thermodynamic equilibrium; absolute pressure and temperature; μ > 0, V > 0, T > 0.",
         "Приближение идеального газа; термодинамическое равновесие; абсолютные давление и температура; μ > 0, V > 0, T > 0."
       ],
-      "reference_url": "https://openstax.org/books/university-physics-volume-2/pages/2-key-equations"
+      "reference_url": "https://openstax.org/books/university-physics-volume-2/pages/2-key-equations",
+      "history": {
+        "kind": "named_law",
+        "contributors": [
+          {
+            "person_id": "clapeyron",
+            "role": "equation_of_state",
+            "year": 1834,
+            "source_url": "https://www.materialinsights.org/science/ideal_gas_laws/sci-discovery/"
+          },
+          {
+            "person_id": "mendeleev",
+            "role": "traditional_attribution"
+          }
+        ],
+        "notes": "Клапейрон объединил газовые законы; вклад Менделеева в универсальную молярную форму требует отдельной исторической проверки.",
+        "review": "partial"
+      }
     },
     {
       "law_id": "P023",
@@ -1112,7 +1386,19 @@
         "Uniform magnetic field; straight segment; I ≥ 0; α is angle between current direction and B (0 ≤ α ≤ π).",
         "Однородное магнитное поле; прямой участок; I ≥ 0; α — угол между направлением тока и вектором B (0 ≤ α ≤ π)."
       ],
-      "reference_url": "https://openstax.org/books/university-physics-volume-2/pages/11-key-equations"
+      "reference_url": "https://openstax.org/books/university-physics-volume-2/pages/11-key-equations",
+      "history": {
+        "kind": "derived",
+        "contributors": [
+          {
+            "person_id": "ampere",
+            "role": "electrodynamics_foundation",
+            "source_url": "https://ampere-archives.fr/histoire-electricite/parcours-historique/lois-courants/ampere-loi/eng"
+          }
+        ],
+        "notes": "Современная сила на проводник в заданном поле не тождественна первоначальному закону взаимодействия элементов токов Ампера.",
+        "review": "historical_sources"
+      }
     },
     {
       "law_id": "P024",
@@ -1167,7 +1453,18 @@
         "α is angle between velocity and magnetic field (0 ≤ α ≤ π); electric force is excluded; sign of q determines force direction, not magnitude.",
         "α — угол между скоростью и магнитным полем (0 ≤ α ≤ π); электрическая составляющая не учитывается; знак q определяет направление, а не модуль."
       ],
-      "reference_url": "https://openstax.org/books/university-physics-volume-2/pages/11-key-equations"
+      "reference_url": "https://openstax.org/books/university-physics-volume-2/pages/11-key-equations",
+      "history": {
+        "kind": "named_law",
+        "contributors": [
+          {
+            "person_id": "lorentz",
+            "role": "traditional_attribution"
+          }
+        ],
+        "notes": "Магнитная составляющая в современной форме; приоритет и ранние работы других исследователей требуют отдельной проверки.",
+        "review": "provisional"
+      }
     },
     {
       "law_id": "P025",
@@ -1208,7 +1505,13 @@
         "t > 0; fixed orientation of the cross-section. Equals instantaneous current for steady current.",
         "t > 0; фиксирована ориентация сечения. Для постоянного тока совпадает с мгновенным значением."
       ],
-      "reference_url": "https://openstax.org/books/university-physics-volume-2/pages/9-key-equations"
+      "reference_url": "https://openstax.org/books/university-physics-volume-2/pages/9-key-equations",
+      "history": {
+        "kind": "definition",
+        "contributors": [],
+        "notes": "Определение средней силы тока, отдельное авторство не установлено.",
+        "review": "not_applicable"
+      }
     },
     {
       "law_id": "P026",
@@ -1256,7 +1559,13 @@
         "Uniform magnetic field over the surface; α is angle between B and the chosen surface normal, not the plane.",
         "Однородное магнитное поле по поверхности; α — угол между B и выбранной нормалью, а не плоскостью."
       ],
-      "reference_url": "https://openstax.org/books/university-physics-volume-2/pages/13-key-equations"
+      "reference_url": "https://openstax.org/books/university-physics-volume-2/pages/13-key-equations",
+      "history": {
+        "kind": "definition",
+        "contributors": [],
+        "notes": "Частный случай определения ориентированного потока; авторство конкретного выражения не установлено.",
+        "review": "not_applicable"
+      }
     },
     {
       "law_id": "P027",
@@ -1297,7 +1606,20 @@
         "Linear magnetic response, fixed geometry, constant L; excludes external flux; for N identical linked turns Ψ = NΦ.",
         "Линейный магнитный отклик, фиксированная геометрия, постоянная L; внешний поток не учитывается; для N одинаково сцепленных витков Ψ = NΦ."
       ],
-      "reference_url": "https://openstax.org/books/university-physics-volume-2/pages/14-key-equations"
+      "reference_url": "https://openstax.org/books/university-physics-volume-2/pages/14-key-equations",
+      "history": {
+        "kind": "derived",
+        "contributors": [
+          {
+            "person_id": "henry",
+            "role": "self_induction_discovery",
+            "year": 1832,
+            "source_url": "https://siarchives.si.edu/history/featured-topics/henry/electromagnetism"
+          }
+        ],
+        "notes": "Линейная связь потокосцепления и тока; Генри связан с открытием самоиндукции, не обязательно с обозначением Ψ=LI.",
+        "review": "historical_sources"
+      }
     },
     {
       "law_id": "P028",
@@ -1352,7 +1674,31 @@
         "t₂ > t₁; consistent circuit and flux orientations; for one loop Ψ = Φ. Instantaneous law is ε = −dΨ/dt.",
         "t₂ > t₁; согласованные ориентации контура и потока; для одного витка Ψ = Φ. Мгновенный закон: ε = −dΨ/dt."
       ],
-      "reference_url": "https://openstax.org/books/university-physics-volume-2/pages/13-key-equations"
+      "reference_url": "https://openstax.org/books/university-physics-volume-2/pages/13-key-equations",
+      "history": {
+        "kind": "named_law",
+        "contributors": [
+          {
+            "person_id": "faraday",
+            "role": "discovery_and_publication",
+            "year": 1831,
+            "source_url": "https://doi.org/10.1088/0143-0807/38/1/015207"
+          },
+          {
+            "person_id": "henry",
+            "role": "independent_discovery",
+            "year": 1832,
+            "source_url": "https://doi.org/10.1088/0143-0807/38/1/015207"
+          },
+          {
+            "person_id": "maxwell",
+            "role": "mathematical_formulation",
+            "source_url": "https://www.computerhistory.org/storageengine/faraday-describes-electro-magnetic-induction/"
+          }
+        ],
+        "notes": "Конечная разность потокосцепления — усреднённая современная форма; знак связан с правилом Ленца, отдельная проверка вклада Ленца ещё нужна.",
+        "review": "historical_sources"
+      }
     },
     {
       "law_id": "P029",
@@ -1395,7 +1741,22 @@
         "Two ideal ohmic resistors connected across the same nodes; R₁,R₂ > 0.",
         "Два идеальных омических резистора подключены к одним и тем же узлам; R₁,R₂ > 0."
       ],
-      "reference_url": "https://openstax.org/books/university-physics-volume-2/pages/10-2-resistors-in-series-and-parallel"
+      "reference_url": "https://openstax.org/books/university-physics-volume-2/pages/10-2-resistors-in-series-and-parallel",
+      "history": {
+        "kind": "derived",
+        "contributors": [
+          {
+            "person_id": "ohm",
+            "role": "underlying_law"
+          },
+          {
+            "person_id": "kirchhoff",
+            "role": "underlying_circuit_rules"
+          }
+        ],
+        "notes": "Следствие закона Ома и правил цепей; не утверждение о совместном авторстве.",
+        "review": "provisional"
+      }
     },
     {
       "law_id": "P030",
@@ -1438,7 +1799,22 @@
         "Two ohmic resistors in one unbranched current path.",
         "Два омических резистора в одной неразветвлённой ветви."
       ],
-      "reference_url": "https://openstax.org/books/university-physics-volume-2/pages/10-2-resistors-in-series-and-parallel"
+      "reference_url": "https://openstax.org/books/university-physics-volume-2/pages/10-2-resistors-in-series-and-parallel",
+      "history": {
+        "kind": "derived",
+        "contributors": [
+          {
+            "person_id": "ohm",
+            "role": "underlying_law"
+          },
+          {
+            "person_id": "kirchhoff",
+            "role": "underlying_circuit_rules"
+          }
+        ],
+        "notes": "Следствие закона Ома и правил цепей; не утверждение о совместном авторстве.",
+        "review": "provisional"
+      }
     },
     {
       "law_id": "P031",
@@ -1486,7 +1862,38 @@
         "Ordinary isotropic media; angles measured from interface normal; propagating refracted ray exists (no total internal reflection).",
         "Обычные изотропные среды; углы отсчитываются от нормали к границе; существует распространяющийся преломлённый луч (нет полного внутреннего отражения)."
       ],
-      "reference_url": "https://openstax.org/books/university-physics-volume-3/pages/1-key-equations"
+      "reference_url": "https://openstax.org/books/university-physics-volume-3/pages/1-key-equations",
+      "history": {
+        "kind": "multiple_discoveries",
+        "contributors": [
+          {
+            "person_id": "ibn_sahl",
+            "role": "earliest_known_equivalent",
+            "year": 984,
+            "source_url": "https://www.scielo.br/j/rbef/a/cx7TKjnZpbBc3k5bqR3XWMs/?format=html"
+          },
+          {
+            "person_id": "harriot",
+            "role": "independent_unpublished",
+            "year": 1602,
+            "source_url": "https://pubmed.ncbi.nlm.nih.gov/10721965/"
+          },
+          {
+            "person_id": "snell",
+            "role": "independent_unpublished",
+            "year": 1621,
+            "source_url": "https://pubmed.ncbi.nlm.nih.gov/10721965/"
+          },
+          {
+            "person_id": "descartes",
+            "role": "published_law",
+            "year": 1637,
+            "source_url": "https://pubmed.ncbi.nlm.nih.gov/10721965/"
+          }
+        ],
+        "notes": "Раздельные исторические открытия, не совместная работа. Год Ибн Сахля приблизительный; даты ранних рукописей различаются по источникам.",
+        "review": "historical_sources"
+      }
     },
     {
       "law_id": "P032",
@@ -1534,7 +1941,25 @@
         "Normal incidence, far-field monochromatic coherent light; d > 0, λ > 0, k integer, |kλ| ≤ d. Not the single-slit maxima formula.",
         "Нормальное падение, дальняя зона, монохроматический когерентный свет; d > 0, λ > 0, k целое, |kλ| ≤ d. Не формула максимумов одиночной щели."
       ],
-      "reference_url": "https://openstax.org/books/university-physics-volume-3/pages/4-key-equations"
+      "reference_url": "https://openstax.org/books/university-physics-volume-3/pages/4-key-equations",
+      "history": {
+        "kind": "derived",
+        "contributors": [
+          {
+            "person_id": "rittenhouse",
+            "role": "early_grating_experiment",
+            "year": 1786,
+            "source_url": "https://www.tandfonline.com/doi/abs/10.1080/00033790.2013.842121"
+          },
+          {
+            "person_id": "fraunhofer",
+            "role": "quantitative_diffraction_research",
+            "source_url": "https://doi.org/10.1063/1.2155731"
+          }
+        ],
+        "notes": "Ранние исследования решёток и количественной дифракции; точный приоритет школьной формулы не установлен.",
+        "review": "historical_sources"
+      }
     },
     {
       "law_id": "P033",
@@ -1575,7 +2000,20 @@
         "Coherent monochromatic waves in a common medium; zero additional relative phase modulo 2π; k integer, λ > 0.",
         "Когерентные монохроматические волны в одной среде; нет дополнительного относительного фазового сдвига по модулю 2π; k целое, λ > 0."
       ],
-      "reference_url": "https://openstax.org/books/university-physics-volume-3/pages/3-key-equations"
+      "reference_url": "https://openstax.org/books/university-physics-volume-3/pages/3-key-equations",
+      "history": {
+        "kind": "derived",
+        "contributors": [
+          {
+            "person_id": "young",
+            "role": "general_interference_principle",
+            "year": 1802,
+            "source_url": "https://pubmed.ncbi.nlm.nih.gov/12804280/"
+          }
+        ],
+        "notes": "Следствие принципа интерференции для когерентных волн; не отдельный авторский закон.",
+        "review": "historical_sources"
+      }
     },
     {
       "law_id": "P034",
@@ -1616,7 +2054,20 @@
         "Coherent monochromatic waves in the same medium; zero additional relative phase modulo 2π; k integer, λ > 0.",
         "Когерентные монохроматические волны в одной среде; нет дополнительного относительного фазового сдвига по модулю 2π; k целое, λ > 0."
       ],
-      "reference_url": "https://openstax.org/books/university-physics-volume-3/pages/3-key-equations"
+      "reference_url": "https://openstax.org/books/university-physics-volume-3/pages/3-key-equations",
+      "history": {
+        "kind": "derived",
+        "contributors": [
+          {
+            "person_id": "young",
+            "role": "general_interference_principle",
+            "year": 1802,
+            "source_url": "https://pubmed.ncbi.nlm.nih.gov/12804280/"
+          }
+        ],
+        "notes": "Следствие принципа интерференции для когерентных волн; не отдельный авторский закон.",
+        "review": "historical_sources"
+      }
     },
     {
       "law_id": "P035",
@@ -1657,7 +2108,26 @@
         "ν > 0; frequency and energy in the same reference frame.",
         "ν > 0; частота и энергия относятся к одной системе отсчёта."
       ],
-      "reference_url": "https://openstax.org/books/university-physics-volume-3/pages/6-key-equations"
+      "reference_url": "https://openstax.org/books/university-physics-volume-3/pages/6-key-equations",
+      "history": {
+        "kind": "named_relation",
+        "contributors": [
+          {
+            "person_id": "planck",
+            "role": "energy_quantization_foundation",
+            "year": 1900,
+            "source_url": "https://physics.aps.org/articles/v18/15"
+          },
+          {
+            "person_id": "einstein",
+            "role": "light_quantum_hypothesis",
+            "year": 1905,
+            "source_url": "https://physics.aps.org/articles/v18/15"
+          }
+        ],
+        "notes": "Планк квантует обмен энергией, Эйнштейн распространяет квантовую гипотезу на свет.",
+        "review": "historical_sources"
+      }
     },
     {
       "law_id": "P036",
@@ -1705,7 +2175,230 @@
         "Single-photon external photoelectric effect; hν ≥ A_вых; A_вых > 0; otherwise emission is energetically forbidden in this model.",
         "Однофотонный внешний фотоэффект; hν ≥ A_вых; A_вых > 0; иначе эмиссия энергетически запрещена в этой модели."
       ],
-      "reference_url": "https://openstax.org/books/university-physics-volume-3/pages/6-2-photoelectric-effect"
+      "reference_url": "https://openstax.org/books/university-physics-volume-3/pages/6-2-photoelectric-effect",
+      "history": {
+        "kind": "named_law",
+        "contributors": [
+          {
+            "person_id": "einstein",
+            "role": "theoretical_law",
+            "year": 1905,
+            "source_url": "https://physics.aps.org/articles/v18/15"
+          },
+          {
+            "person_id": "lenard",
+            "role": "experimental_foundation",
+            "year": 1900,
+            "source_url": "https://news.cnrs.fr/articles/1905-einstein-initiates-the-quantum-age"
+          },
+          {
+            "person_id": "millikan",
+            "role": "experimental_verification",
+            "source_url": "https://onlinelibrary.wiley.com/doi/full/10.1002/sce.20389"
+          }
+        ],
+        "notes": "Эйнштейн — автор уравнения; Ленард и Милликен — экспериментальные вклады, не соавторы уравнения.",
+        "review": "historical_sources"
+      }
     }
-  ]
+  ],
+  "history_people": {
+    "ampere": {
+      "name": [
+        "André-Marie Ampère",
+        "Андре-Мари Ампер"
+      ]
+    },
+    "archimedes": {
+      "name": [
+        "Archimedes",
+        "Архимед"
+      ]
+    },
+    "bernoulli": {
+      "name": [
+        "Daniel Bernoulli",
+        "Даниил Бернулли"
+      ]
+    },
+    "black": {
+      "name": [
+        "Joseph Black",
+        "Джозеф Блэк"
+      ]
+    },
+    "clapeyron": {
+      "name": [
+        "Émile Clapeyron",
+        "Эмиль Клапейрон"
+      ]
+    },
+    "clausius": {
+      "name": [
+        "Rudolf Clausius",
+        "Рудольф Клаузиус"
+      ]
+    },
+    "coriolis": {
+      "name": [
+        "Gaspard-Gustave de Coriolis",
+        "Гаспар-Гюстав Кориолис"
+      ]
+    },
+    "descartes": {
+      "name": [
+        "René Descartes",
+        "Рене Декарт"
+      ]
+    },
+    "einstein": {
+      "name": [
+        "Albert Einstein",
+        "Альберт Эйнштейн"
+      ]
+    },
+    "faraday": {
+      "name": [
+        "Michael Faraday",
+        "Майкл Фарадей"
+      ]
+    },
+    "fraunhofer": {
+      "name": [
+        "Joseph von Fraunhofer",
+        "Йозеф фон Фраунгофер"
+      ]
+    },
+    "galileo": {
+      "name": [
+        "Galileo Galilei",
+        "Галилео Галилей"
+      ]
+    },
+    "gauss": {
+      "name": [
+        "Carl Friedrich Gauss",
+        "Карл Фридрих Гаусс"
+      ]
+    },
+    "harriot": {
+      "name": [
+        "Thomas Harriot",
+        "Томас Хэрриот"
+      ]
+    },
+    "henry": {
+      "name": [
+        "Joseph Henry",
+        "Джозеф Генри"
+      ]
+    },
+    "hooke": {
+      "name": [
+        "Robert Hooke",
+        "Роберт Гук"
+      ]
+    },
+    "huygens": {
+      "name": [
+        "Christiaan Huygens",
+        "Христиан Гюйгенс"
+      ]
+    },
+    "ibn_sahl": {
+      "name": [
+        "Ibn Sahl",
+        "Ибн Сахль"
+      ]
+    },
+    "kirchhoff": {
+      "name": [
+        "Gustav Kirchhoff",
+        "Густав Кирхгоф"
+      ]
+    },
+    "leibniz": {
+      "name": [
+        "Gottfried Wilhelm Leibniz",
+        "Готфрид Вильгельм Лейбниц"
+      ]
+    },
+    "lenard": {
+      "name": [
+        "Philipp Lenard",
+        "Филипп Ленард"
+      ]
+    },
+    "lorentz": {
+      "name": [
+        "Hendrik Antoon Lorentz",
+        "Хендрик Антон Лоренц"
+      ]
+    },
+    "maxwell": {
+      "name": [
+        "James Clerk Maxwell",
+        "Джеймс Клерк Максвелл"
+      ]
+    },
+    "mendeleev": {
+      "name": [
+        "Dmitri Mendeleev",
+        "Дмитрий Менделеев"
+      ]
+    },
+    "millikan": {
+      "name": [
+        "Robert Millikan",
+        "Роберт Милликен"
+      ]
+    },
+    "newton": {
+      "name": [
+        "Isaac Newton",
+        "Исаак Ньютон"
+      ]
+    },
+    "ohm": {
+      "name": [
+        "Georg Simon Ohm",
+        "Георг Симон Ом"
+      ]
+    },
+    "planck": {
+      "name": [
+        "Max Planck",
+        "Макс Планк"
+      ]
+    },
+    "rittenhouse": {
+      "name": [
+        "David Rittenhouse",
+        "Дэвид Риттенхаус"
+      ]
+    },
+    "snell": {
+      "name": [
+        "Willebrord Snellius",
+        "Виллеброрд Снеллиус"
+      ]
+    },
+    "young": {
+      "name": [
+        "Thomas Young",
+        "Томас Юнг"
+      ]
+    }
+  },
+  "history_metadata": {
+    "version": "0.1.0",
+    "description": "Historical attribution of physical relations, not authorship of modern notation. Contributors have typed roles; independent discoveries and foundations are not collaboration. Empty contributors means no individual attribution asserted. Years refer to historical events, not birth dates. Sources support the specified contribution only; provisional and partial records require review.",
+    "review_values": [
+      "historical_sources",
+      "derived_from_sources",
+      "not_applicable",
+      "provisional",
+      "partial"
+    ]
+  }
 }
