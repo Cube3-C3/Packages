@@ -469,7 +469,7 @@
       const p = list[i];
       const f = p.factor != null ? Number(p.factor) : NaN;
       if (!(f > 0)) continue;
-      if (Math.abs(f - want) <= 1e-12 * Math.max(1, Math.abs(want))) return p;
+      if (Math.abs(f - want) <= 1e-12 * Math.max(Math.abs(f),Math.abs(want))) return p;
     }
     return null;
   }
@@ -681,16 +681,21 @@
     // by target factor (match explicit or prefix×root)
     if (opts.factor != null && Number(opts.factor) > 0) {
       const tf = Number(opts.factor);
-      for (let i = 0; i < scales.length; i++) {
-        const s = scales[i];
+      const offset = Number(opts.offset ?? 0);
+      // The named presentation can override only an equivalent scale.
+      // Compare small factors relatively; absolute tolerances confuse tiny units.
+      const sameFactor = (a,b) => Math.abs(a-b) <= 1e-12 * Math.max(Math.abs(a),Math.abs(b));
+      const ranked = scales.slice().sort((a,b) => (b.display_priority || 0) - (a.display_priority || 0));
+      for (let i = 0; i < ranked.length; i++) {
+        const s = ranked[i];
         const ef = effectiveScaleFactor(s, unitsData);
-        if (Math.abs(ef - tf) < 1e-12 * Math.max(1, Math.abs(tf))) {
+        if (Number(s.offset ?? 0) === offset && sameFactor(ef, tf)) {
           if (s.composed) return asPrefixed(s);
           return { scale: s, kind: "explicit", label: assembleScaleLabel(s, unitsData, opts.lang || "en") };
         }
       }
       const roots = scales.filter(function (s) {
-        return !s.composed && s.prefixable !== false;
+        return !s.composed && s.prefixable !== false && Number(s.offset ?? 0) === offset;
       });
       const prefixes = (unitsData && unitsData.prefixes) || [];
       for (let i = 0; i < prefixes.length; i++) {
@@ -700,7 +705,7 @@
           const root = roots[k];
           const rf = root.factor != null ? Number(root.factor) : 1;
           const ef = pf * rf;
-          if (Math.abs(ef - tf) < 1e-12 * Math.max(1, Math.abs(tf))) {
+          if (sameFactor(ef, tf)) {
             const ephemeral = {
               id: null,
               factor: ef,
