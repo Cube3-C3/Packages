@@ -645,7 +645,48 @@
           "math_kind": [
             "scalar",
             "скаляр"
-          ]
+          ],
+          "history": {
+            "date": {
+              "precision": "year",
+              "year": 1676,
+              "kind": "first_finite_speed_evidence",
+              "approximate": false,
+              "source_url": "https://www.aps.org/apsnews/2010/07/fizeau-speed-of-light-experiment"
+            },
+            "contributors": [
+              {
+                "person_id": "roemer",
+                "role": "first_astronomical_evidence",
+                "year": 1676,
+                "source_url": "https://www.aps.org/apsnews/2010/07/fizeau-speed-of-light-experiment"
+              },
+              {
+                "person_id": "fizeau",
+                "role": "first_terrestrial_measurement",
+                "year": 1849,
+                "source_url": "https://www.aps.org/apsnews/2010/07/fizeau-speed-of-light-experiment"
+              }
+            ],
+            "notes": "Рёмер установил конечность скорости света по затмениям Ио; Физо измерил её на Земле. Скорость света не была открыта в 1983 году.",
+            "events": [
+              {
+                "precision": "year",
+                "year": 1849,
+                "kind": "terrestrial_measurement",
+                "approximate": false,
+                "source_url": "https://www.aps.org/apsnews/2010/07/fizeau-speed-of-light-experiment"
+              },
+              {
+                "precision": "year",
+                "year": 1983,
+                "kind": "exact_si_definition",
+                "approximate": false,
+                "source_url": "https://www.nist.gov/pml/special-publication-330/sp-330-appendix-1"
+              }
+            ],
+            "review": "historical_sources"
+          }
         },
         {
           "id": "C002",
@@ -666,7 +707,35 @@
           "math_kind": [
             "scalar",
             "скаляр"
-          ]
+          ],
+          "history": {
+            "date": {
+              "precision": "year",
+              "year": 1900,
+              "kind": "quantum_of_action",
+              "approximate": false,
+              "source_url": "https://www.aps.org/apsnews/2002/10/this-month-in-physics-history"
+            },
+            "contributors": [
+              {
+                "person_id": "planck",
+                "role": "introduction",
+                "year": 1900,
+                "source_url": "https://www.aps.org/apsnews/2002/10/this-month-in-physics-history"
+              }
+            ],
+            "notes": "Квант действия введён Планком в теории теплового излучения.",
+            "events": [
+              {
+                "precision": "year",
+                "year": 2019,
+                "kind": "exact_si_definition",
+                "approximate": false,
+                "source_url": "https://www.nist.gov/pml/special-publication-330/sp-330-section-2"
+              }
+            ],
+            "review": "historical_sources"
+          }
         },
         {
           "id": "C003",
@@ -688,7 +757,41 @@
           "math_kind": [
             "scalar",
             "скаляр"
-          ]
+          ],
+          "history": {
+            "date": {
+              "precision": "year",
+              "year": 1687,
+              "kind": "underlying_law",
+              "approximate": false,
+              "source_url": "https://www.si.edu/exhibitions/isaac-newton-and-principia-three-hundred-years-event-exhib-3996"
+            },
+            "contributors": [
+              {
+                "person_id": "newton",
+                "role": "underlying_law",
+                "year": 1687,
+                "source_url": "https://academic.oup.com/nsr/article/7/12/1803/5874900"
+              },
+              {
+                "person_id": "cavendish",
+                "role": "earth_density_measurement",
+                "year": 1798,
+                "source_url": "https://www.aps.org/apsnews/2020/06/this-month-in-physics-history"
+              }
+            ],
+            "notes": "Кавендиш измерял плотность Земли, а не G в современной записи; G можно вычислить из его результатов. Современная константа появилась в записи позднее.",
+            "events": [
+              {
+                "precision": "year",
+                "year": 1798,
+                "kind": "indirect_measurement",
+                "approximate": false,
+                "source_url": "https://academic.oup.com/nsr/article/7/12/1803/5874900"
+              }
+            ],
+            "review": "historical_sources"
+          }
         },
         {
           "id": "C004",
@@ -709,7 +812,40 @@
           "math_kind": [
             "scalar",
             "скаляр"
-          ]
+          ],
+          "history": {
+            "date": {
+              "precision": "year",
+              "year": 1834,
+              "kind": "underlying_equation_of_state",
+              "approximate": false,
+              "source_url": "https://www.materialinsights.org/science/ideal_gas_laws/sci-discovery/"
+            },
+            "contributors": [
+              {
+                "person_id": "clapeyron",
+                "role": "underlying_equation",
+                "year": 1834,
+                "source_url": "https://www.materialinsights.org/science/ideal_gas_laws/sci-discovery/"
+              },
+              {
+                "person_id": "mendeleev",
+                "role": "traditional_molar_form",
+                "source_url": "https://www.materialinsights.org/science/ideal_gas_laws/sci-discovery/"
+              }
+            ],
+            "notes": "Дата относится к уравнению состояния, а не к первому выделению универсальной молярной константы; исторический приоритет требует уточнения.",
+            "events": [
+              {
+                "precision": "year",
+                "year": 2019,
+                "kind": "exact_si_definition",
+                "approximate": false,
+                "source_url": "https://www.nist.gov/pml/special-publication-330/sp-330-section-2"
+              }
+            ],
+            "review": "partial"
+          }
         },
         {
           "id": "C005",
@@ -730,7 +866,40 @@
           "math_kind": [
             "scalar",
             "скаляр"
-          ]
+          ],
+          "history": {
+            "date": {
+              "precision": "year",
+              "year": 1900,
+              "kind": "explicit_constant_and_estimate",
+              "approximate": true,
+              "source_url": "https://doi.org/10.1017/s106279871300077x"
+            },
+            "contributors": [
+              {
+                "person_id": "boltzmann",
+                "role": "statistical_theory_foundation",
+                "source_url": "https://doi.org/10.1140/epjh/s13129-026-00123-3"
+              },
+              {
+                "person_id": "planck",
+                "role": "explicit_constant_and_estimate",
+                "year": 1900,
+                "source_url": "https://doi.org/10.1017/s106279871300077x"
+              }
+            ],
+            "notes": "Названа в честь Больцмана; явное численное определение связано с Планком.",
+            "events": [
+              {
+                "precision": "year",
+                "year": 2019,
+                "kind": "exact_si_definition",
+                "approximate": false,
+                "source_url": "https://www.nist.gov/pml/special-publication-330/sp-330-section-2"
+              }
+            ],
+            "review": "historical_sources"
+          }
         },
         {
           "id": "C006",
@@ -751,7 +920,32 @@
           "math_kind": [
             "scalar",
             "скаляр"
-          ]
+          ],
+          "history": {
+            "date": {
+              "precision": "century",
+              "century": 19,
+              "kind": "electromagnetic_theory_context"
+            },
+            "contributors": [
+              {
+                "person_id": "maxwell",
+                "role": "theoretical_context",
+                "source_url": "https://www.nist.gov/pml/special-publication-330/sp-330-section-2"
+              }
+            ],
+            "notes": "Исторический контекст электромагнитной теории; дата первого введения ε₀ и персональный приоритет не установлены.",
+            "events": [
+              {
+                "precision": "year",
+                "year": 2019,
+                "kind": "si_status_change",
+                "approximate": false,
+                "source_url": "https://www.nist.gov/pml/special-publication-330/sp-330-section-2"
+              }
+            ],
+            "review": "partial"
+          }
         },
         {
           "id": "C007",
@@ -772,7 +966,32 @@
           "math_kind": [
             "scalar",
             "скаляр"
-          ]
+          ],
+          "history": {
+            "date": {
+              "precision": "century",
+              "century": 19,
+              "kind": "electromagnetic_theory_context"
+            },
+            "contributors": [
+              {
+                "person_id": "maxwell",
+                "role": "theoretical_context",
+                "source_url": "https://www.nist.gov/pml/special-publication-330/sp-330-section-2"
+              }
+            ],
+            "notes": "Исторический контекст электромагнитной теории; дата первого введения μ₀ и персональный приоритет не установлены. С 2019 года значение не фиксировано точно.",
+            "events": [
+              {
+                "precision": "year",
+                "year": 2019,
+                "kind": "si_status_change",
+                "approximate": false,
+                "source_url": "https://www.nist.gov/pml/special-publication-330/sp-330-section-2"
+              }
+            ],
+            "review": "partial"
+          }
         },
         {
           "id": "C008",
@@ -793,7 +1012,48 @@
           "math_kind": [
             "scalar",
             "скаляр"
-          ]
+          ],
+          "history": {
+            "date": {
+              "precision": "year",
+              "year": 1874,
+              "kind": "elementary_charge_concept",
+              "approximate": false,
+              "source_url": "https://www.tcd.ie/physics/300/history/exhibition-gallery/george-stoney/"
+            },
+            "contributors": [
+              {
+                "person_id": "stoney",
+                "role": "concept_and_estimate",
+                "year": 1874,
+                "source_url": "https://www.tcd.ie/physics/300/history/exhibition-gallery/george-stoney/"
+              },
+              {
+                "person_id": "millikan",
+                "role": "precision_measurement",
+                "year": 1913,
+                "source_url": "https://physics.nist.gov/cuu/Constants/historical1.html"
+              }
+            ],
+            "notes": "Стони предложил элементарную единицу электричества; Милликен уточнил её величину.",
+            "events": [
+              {
+                "precision": "year",
+                "year": 1913,
+                "kind": "precision_measurement",
+                "approximate": false,
+                "source_url": "https://physics.nist.gov/cuu/Constants/historical1.html"
+              },
+              {
+                "precision": "year",
+                "year": 2019,
+                "kind": "exact_si_definition",
+                "approximate": false,
+                "source_url": "https://www.nist.gov/pml/special-publication-330/sp-330-section-2"
+              }
+            ],
+            "review": "historical_sources"
+          }
         }
       ]
     },
@@ -813,7 +1073,52 @@
           "math_kind": [
             "scalar",
             "скаляр"
-          ]
+          ],
+          "history": {
+            "date": {
+              "precision": "century",
+              "century": -3,
+              "kind": "classical_calculation",
+              "source_url": "https://mathshistory.st-andrews.ac.uk/HistTopics/Pi_through_the_ages/"
+            },
+            "contributors": [
+              {
+                "person_id": "archimedes",
+                "role": "rigorous_bounds",
+                "source_url": "https://mathshistory.st-andrews.ac.uk/HistTopics/Pi_through_the_ages/"
+              },
+              {
+                "person_id": "william_jones",
+                "role": "modern_symbol",
+                "year": 1706,
+                "source_url": "https://mathshistory.st-andrews.ac.uk/HistTopics/Pi_through_the_ages/"
+              },
+              {
+                "person_id": "euler",
+                "role": "notation_standardization",
+                "year": 1737,
+                "source_url": "https://mathshistory.st-andrews.ac.uk/HistTopics/Pi_through_the_ages/"
+              }
+            ],
+            "notes": "Отношение окружности к диаметру было известно задолго до Архимеда; III век до н. э. — ориентир строгого вычисления границ.",
+            "events": [
+              {
+                "precision": "year",
+                "year": 1706,
+                "kind": "modern_symbol",
+                "approximate": false,
+                "source_url": "https://mathshistory.st-andrews.ac.uk/HistTopics/Pi_through_the_ages/"
+              },
+              {
+                "precision": "year",
+                "year": 1737,
+                "kind": "notation_adoption",
+                "approximate": false,
+                "source_url": "https://mathshistory.st-andrews.ac.uk/HistTopics/Pi_through_the_ages/"
+              }
+            ],
+            "review": "historical_sources"
+          }
         },
         {
           "id": "M002",
@@ -829,7 +1134,41 @@
           "math_kind": [
             "scalar",
             "скаляр"
-          ]
+          ],
+          "history": {
+            "date": {
+              "precision": "year",
+              "year": 1683,
+              "kind": "compound_interest_limit",
+              "approximate": false,
+              "source_url": "https://mathshistory.st-andrews.ac.uk/HistTopics/e/"
+            },
+            "contributors": [
+              {
+                "person_id": "euler",
+                "role": "notation_and_systematic_study",
+                "year": 1731,
+                "source_url": "https://mathshistory.st-andrews.ac.uk/HistTopics/e/"
+              },
+              {
+                "person_id": "jacob_bernoulli",
+                "role": "compound_interest_limit",
+                "year": 1683,
+                "source_url": "https://mathshistory.st-andrews.ac.uk/HistTopics/e/"
+              }
+            ],
+            "notes": "Бернулли исследовал предел сложных процентов; Эйлер закрепил обозначение и развил теорию.",
+            "events": [
+              {
+                "precision": "year",
+                "year": 1731,
+                "kind": "notation_documented",
+                "approximate": false,
+                "source_url": "https://mathshistory.st-andrews.ac.uk/HistTopics/e/"
+              }
+            ],
+            "review": "historical_sources"
+          }
         },
         {
           "id": "M003",
@@ -845,7 +1184,26 @@
           "math_kind": [
             "scalar",
             "скаляр"
-          ]
+          ],
+          "history": {
+            "date": {
+              "precision": "year",
+              "year": -300,
+              "kind": "classical_geometric_formulation",
+              "approximate": true,
+              "source_url": "https://mathshistory.st-andrews.ac.uk/HistTopics/Golden_ratio/"
+            },
+            "contributors": [
+              {
+                "person_id": "euclid",
+                "role": "classical_geometric_formulation",
+                "source_url": "https://mathshistory.st-andrews.ac.uk/HistTopics/Golden_ratio/"
+              }
+            ],
+            "notes": "Евклид изложил деление в крайнем и среднем отношении; происхождение знания более раннее.",
+            "events": [],
+            "review": "historical_sources"
+          }
         },
         {
           "id": "M004",
@@ -861,7 +1219,41 @@
           "math_kind": [
             "scalar",
             "скаляр"
-          ]
+          ],
+          "history": {
+            "date": {
+              "precision": "year",
+              "year": 1740,
+              "kind": "publication",
+              "approximate": false,
+              "source_url": "https://mathshistory.st-andrews.ac.uk/Miller/mathsym/constants/"
+            },
+            "contributors": [
+              {
+                "person_id": "euler",
+                "role": "introduction",
+                "year": 1740,
+                "source_url": "https://mathshistory.st-andrews.ac.uk/Miller/mathsym/constants/"
+              },
+              {
+                "person_id": "mascheroni",
+                "role": "numerical_calculation",
+                "year": 1790,
+                "source_url": "https://mathshistory.st-andrews.ac.uk/Miller/mathsym/constants/"
+              }
+            ],
+            "notes": "Работа Эйлера 1734–1735 годов опубликована в 1740-м; Маскерони вычислял константу в 1790-х.",
+            "events": [
+              {
+                "precision": "year",
+                "year": 1790,
+                "kind": "numerical_calculation",
+                "approximate": true,
+                "source_url": "https://mathshistory.st-andrews.ac.uk/Miller/mathsym/constants/"
+              }
+            ],
+            "review": "historical_sources"
+          }
         },
         {
           "id": "M009",
@@ -877,7 +1269,17 @@
           "math_kind": [
             "scalar",
             "скаляр"
-          ]
+          ],
+          "history": {
+            "date": {
+              "precision": "unknown",
+              "kind": "unknown"
+            },
+            "contributors": [],
+            "notes": "2π — производная константа, не отдельное открытие; современное обозначение τ не датировано в этой ревизии.",
+            "events": [],
+            "review": "not_applicable"
+          }
         },
         {
           "id": "M010",
@@ -893,9 +1295,158 @@
           "math_kind": [
             "complex",
             "комплексное"
-          ]
+          ],
+          "history": {
+            "date": {
+              "precision": "year",
+              "year": 1572,
+              "kind": "complex_arithmetic_publication",
+              "approximate": false,
+              "source_url": "https://mathshistory.st-andrews.ac.uk/Biographies/Bombelli/"
+            },
+            "contributors": [
+              {
+                "person_id": "bombelli",
+                "role": "complex_arithmetic",
+                "year": 1572,
+                "source_url": "https://mathshistory.st-andrews.ac.uk/Biographies/Bombelli/"
+              },
+              {
+                "person_id": "euler",
+                "role": "imaginary_unit_notation",
+                "year": 1777,
+                "source_url": "https://mathshistory.st-andrews.ac.uk/Biographies/Euler/"
+              }
+            ],
+            "notes": "Бомбелли систематизировал вычисления с комплексными числами; Эйлер ввёл обозначение i.",
+            "events": [
+              {
+                "precision": "year",
+                "year": 1777,
+                "kind": "notation",
+                "approximate": false,
+                "source_url": "https://mathshistory.st-andrews.ac.uk/Biographies/Euler/"
+              }
+            ],
+            "review": "historical_sources"
+          }
         }
       ]
     }
+  },
+  "history_people": {
+    "roemer": {
+      "name": [
+        "Ole Rømer",
+        "Оле Рёмер"
+      ]
+    },
+    "fizeau": {
+      "name": [
+        "Hippolyte Fizeau",
+        "Ипполит Физо"
+      ]
+    },
+    "newton": {
+      "name": [
+        "Isaac Newton",
+        "Исаак Ньютон"
+      ]
+    },
+    "cavendish": {
+      "name": [
+        "Henry Cavendish",
+        "Генри Кавендиш"
+      ]
+    },
+    "planck": {
+      "name": [
+        "Max Planck",
+        "Макс Планк"
+      ]
+    },
+    "boltzmann": {
+      "name": [
+        "Ludwig Boltzmann",
+        "Людвиг Больцман"
+      ]
+    },
+    "clapeyron": {
+      "name": [
+        "Émile Clapeyron",
+        "Эмиль Клапейрон"
+      ]
+    },
+    "mendeleev": {
+      "name": [
+        "Dmitri Mendeleev",
+        "Дмитрий Менделеев"
+      ]
+    },
+    "maxwell": {
+      "name": [
+        "James Clerk Maxwell",
+        "Джеймс Клерк Максвелл"
+      ]
+    },
+    "stoney": {
+      "name": [
+        "George Johnstone Stoney",
+        "Джордж Джонстон Стони"
+      ]
+    },
+    "millikan": {
+      "name": [
+        "Robert Millikan",
+        "Роберт Милликен"
+      ]
+    },
+    "archimedes": {
+      "name": [
+        "Archimedes",
+        "Архимед"
+      ]
+    },
+    "william_jones": {
+      "name": [
+        "William Jones",
+        "Уильям Джонс"
+      ]
+    },
+    "euler": {
+      "name": [
+        "Leonhard Euler",
+        "Леонард Эйлер"
+      ]
+    },
+    "jacob_bernoulli": {
+      "name": [
+        "Jacob Bernoulli",
+        "Якоб Бернулли"
+      ]
+    },
+    "euclid": {
+      "name": [
+        "Euclid",
+        "Евклид"
+      ]
+    },
+    "mascheroni": {
+      "name": [
+        "Lorenzo Mascheroni",
+        "Лоренцо Маскерони"
+      ]
+    },
+    "bombelli": {
+      "name": [
+        "Rafael Bombelli",
+        "Рафаэль Бомбелли"
+      ]
+    }
+  },
+  "history_metadata": {
+    "version": "0.2.0",
+    "description": "Historical credits and representative date; events distinguish definition, discovery, measurement and notation.",
+    "date_semantics": "date is a representative historical milestone, not necessarily the first discovery or modern expression publication. Signed year/century: negative means BCE; no year zero. Unknown is explicit. Topic dates are not dates of individual mathematical rules."
   }
 }
