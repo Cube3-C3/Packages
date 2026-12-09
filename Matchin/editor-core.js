@@ -602,6 +602,9 @@ extractMaximalCandidate(f, t, context = {}, force = false) {
     // Previously formed operands to its left keep their places in the product.
     const tail = run.slice(-this.R.limits.name).map(x => x.token.char);
     const alias = tail.map((_, i) => tail.slice(i).join('')).find(value => resolveUnitAlias(value, this.R));
+    // Do not swallow a short unit suffix while the full letter run can
+    // still become a longer registered unit (e.g. ба → бар, да → дам).
+    if (alias && alias !== symbol && this.unitPrefix(symbol + nextLetter) && (!force || !t)) return false;
     if (!alias || nextLetter && this.unitPrefix(alias + nextLetter) ||
         !force && (functionMatch && functionCanGrow || functionContinuation || functionNames.some(name => name.startsWith(symbol + nextLetter)))) return false;
     const start = run.length - [...alias].length;
