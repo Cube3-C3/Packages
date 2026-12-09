@@ -1,0 +1,1553 @@
+{
+  "schema_version": "1.0.0",
+  "id": "knowledge_applicability_contexts",
+  "description": "Контекстные данные о применимости исходных знаний. Не являются правилами вычисления, преобразования или логического вывода.",
+  "target_contract": {
+    "kind": [
+      "element",
+      "formula",
+      "construction"
+    ],
+    "catalog": "Путь исходного реестра, необходим для различения совпадающих ID разных каталогов.",
+    "id": "Исходный стабильный ID; не создаёт копию знания."
+  },
+  "language": "ru",
+  "origin_snapshot": {
+    "path": "Fis_data/physi_formulas.catalog.json",
+    "blob_sha": "b0eb90dedf60e8ecac6e440bb5a3a56426356679"
+  },
+  "dataset_contract": {
+    "data_kind": [
+      "theoretical_comparison",
+      "illustrative_model",
+      "experimental"
+    ],
+    "row_fields": [
+      "x",
+      "baseline",
+      "comparison",
+      "deviation_percent",
+      "status"
+    ],
+    "deviation_percent": "100*(baseline-comparison)/abs(comparison); null if comparison is zero or either value absent.",
+    "null_semantics": "Нет физически определённого результата или относительной ошибки. Не заменять нулём и не соединять графиком через null.",
+    "interpolation": "Не экстраполировать автоматически; выбор соединения точек зависит от модели.",
+    "sources": "Reference URLs support physical models, not the illustrative parameters or calculated sample rows."
+  },
+  "record_count": 36,
+  "records": [
+    {
+      "context_id": "AP-P001",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P001"
+      },
+      "context_type": "applicability",
+      "boundary_type": "definition",
+      "summary": "При непостоянном модуле скорости s/t остаётся средней путевой скоростью, но не мгновенной. t > 0.",
+      "boundary": "Нет единой границы: зависит от изменения скорости за интервал.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P002",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P002"
+      },
+      "context_type": "applicability",
+      "boundary_type": "definition",
+      "summary": "Разностное отношение остаётся средним ускорением; при изменении ускорения не равно мгновенному в произвольный момент.",
+      "boundary": "t₂ > t₁; сравнение с мгновенным ускорением зависит от траектории и интервала.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P003",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P003"
+      },
+      "context_type": "applicability",
+      "boundary_type": "approximation",
+      "summary": "При ненулевом ускорении координата перестаёт линейно зависеть от времени; при постоянном a используется P004.",
+      "boundary": "Погрешность зависит от a, времени и выбранного масштаба координаты.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P004",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P004"
+      },
+      "context_type": "applicability",
+      "boundary_type": "approximation",
+      "summary": "При меняющемся ускорении квадратный закон не описывает всю траекторию.",
+      "boundary": "При постоянном рывке j возникает добавка jt³/6.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P005",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P005"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Для релятивистского движения следует использовать изменение импульса, а не постоянно-массовую ньютоновскую связь F = ma. В неинерциальной системе требуются силы инерции.",
+      "boundary": "Нет универсального порога скорости: зависит от требуемой точности и направления силы.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P006",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P006"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Для протяжённых несферических тел нужно учитывать распределение массы; в сильном поле или при релятивистских скоростях требуется общая теория относительности.",
+      "boundary": "Ньютоновское приближение требует слабого поля и малых скоростей; r > 0.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P007",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P007"
+      },
+      "context_type": "applicability",
+      "boundary_type": "approximation",
+      "summary": "При больших v/c классическая кинетическая энергия занижает релятивистскую.",
+      "boundary": "Граница задаётся допустимой относительной погрешностью.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "reference_urls": [
+          "https://openstax.org/books/university-physics-volume-3/pages/5-9-relativistic-energy"
+        ]
+      },
+      "datasets": [
+        {
+          "dataset_id": "DS-P007-01",
+          "title": "Классическая и релятивистская кинетическая энергия",
+          "data_kind": "theoretical_comparison",
+          "x_axis": {
+            "symbol": "v/c",
+            "unit": "1",
+            "description": "Нормированная скорость, v: Q005, c: C001"
+          },
+          "y_axis": {
+            "symbol": "E_k/(mc²)",
+            "unit": "1",
+            "description": "Нормированная энергия Q001"
+          },
+          "baseline": {
+            "label": "Классическая",
+            "expression": "β²/2"
+          },
+          "comparison": {
+            "label": "Релятивистская",
+            "expression": "1/sqrt(1-β²)-1"
+          },
+          "fixed_parameters": [],
+          "reference_urls": [
+            "https://openstax.org/books/university-physics-volume-3/pages/5-9-relativistic-energy"
+          ],
+          "rows": [
+            {
+              "x": 0,
+              "baseline": 0,
+              "comparison": 0,
+              "deviation_percent": null,
+              "status": "defined"
+            },
+            {
+              "x": 0.01,
+              "baseline": 0.00005,
+              "comparison": 0.00005000375031,
+              "deviation_percent": -0.007500062669,
+              "status": "defined"
+            },
+            {
+              "x": 0.05,
+              "baseline": 0.00125,
+              "comparison": 0.001252348644,
+              "deviation_percent": -0.1875391114,
+              "status": "defined"
+            },
+            {
+              "x": 0.1,
+              "baseline": 0.005,
+              "comparison": 0.005037815259,
+              "deviation_percent": -0.7506281447,
+              "status": "defined"
+            },
+            {
+              "x": 0.2,
+              "baseline": 0.02,
+              "comparison": 0.02062072616,
+              "deviation_percent": -3.010205144,
+              "status": "defined"
+            },
+            {
+              "x": 0.3,
+              "baseline": 0.045,
+              "comparison": 0.04828483672,
+              "deviation_percent": -6.803039929,
+              "status": "defined"
+            },
+            {
+              "x": 0.4,
+              "baseline": 0.08,
+              "comparison": 0.09108945118,
+              "deviation_percent": -12.17424305,
+              "status": "defined"
+            },
+            {
+              "x": 0.5,
+              "baseline": 0.125,
+              "comparison": 0.1547005384,
+              "deviation_percent": -19.19872981,
+              "status": "defined"
+            },
+            {
+              "x": 0.6,
+              "baseline": 0.18,
+              "comparison": 0.25,
+              "deviation_percent": -28,
+              "status": "defined"
+            },
+            {
+              "x": 0.7,
+              "baseline": 0.245,
+              "comparison": 0.400280084,
+              "deviation_percent": -38.79285786,
+              "status": "defined"
+            },
+            {
+              "x": 0.8,
+              "baseline": 0.32,
+              "comparison": 0.6666666667,
+              "deviation_percent": -52,
+              "status": "defined"
+            },
+            {
+              "x": 0.9,
+              "baseline": 0.405,
+              "comparison": 1.294157339,
+              "deviation_percent": -68.70550528,
+              "status": "defined"
+            },
+            {
+              "x": 0.95,
+              "baseline": 0.45125,
+              "comparison": 2.202563076,
+              "deviation_percent": -79.512505,
+              "status": "defined"
+            },
+            {
+              "x": 0.99,
+              "baseline": 0.49005,
+              "comparison": 6.08881205,
+              "deviation_percent": -91.95163201,
+              "status": "defined"
+            }
+          ],
+          "notes": "Обе кривые нелинейны; сравнение приближения с более полной моделью. В точке 0 относительная ошибка не определена."
+        }
+      ]
+    },
+    {
+      "context_id": "AP-P008",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P008"
+      },
+      "context_type": "applicability",
+      "boundary_type": "material_dependent",
+      "summary": "За пределом пропорциональности энергия деформации перестаёт быть квадратичной; при пластичности она не определяется только текущим x.",
+      "boundary": "Зависит от пружины, материала, температуры, истории нагружения.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "reference_urls": [
+          "https://openstax.org/books/university-physics-volume-1/pages/12-4-elasticity-and-plasticity"
+        ]
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P009",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P009"
+      },
+      "context_type": "applicability",
+      "boundary_type": "material_dependent",
+      "summary": "При нагреве или неомическом поведении сопротивление меняется, вольт-амперная характеристика перестаёт быть прямой.",
+      "boundary": "Нет общего предельного напряжения; требуется конкретный элемент и тепловой режим.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "reference_urls": [
+          "https://openstax.org/books/university-physics-volume-2/pages/9-4-ohms-law"
+        ]
+      },
+      "datasets": [
+        {
+          "dataset_id": "DS-P009-01",
+          "title": "Условный резистор с самонагревом",
+          "data_kind": "illustrative_model",
+          "x_axis": {
+            "symbol": "U",
+            "unit": "V",
+            "ref_id": "Q012",
+            "description": "Напряжение"
+          },
+          "y_axis": {
+            "symbol": "I",
+            "unit": "A",
+            "ref_id": "Q031",
+            "description": "Ток"
+          },
+          "baseline": {
+            "label": "Постоянное сопротивление",
+            "expression": "U/R₀"
+          },
+          "comparison": {
+            "label": "Самонагрев в стационарной упрощённой модели",
+            "expression": "U=I*R₀*(1+a*Rth*U*I)"
+          },
+          "fixed_parameters": [
+            {
+              "symbol": "R₀",
+              "ref_id": "Q038",
+              "value": 10,
+              "unit": "ohm"
+            },
+            {
+              "symbol": "a",
+              "value": 0.004,
+              "unit": "1/K"
+            },
+            {
+              "symbol": "Rth",
+              "value": 10,
+              "unit": "K/W"
+            }
+          ],
+          "reference_urls": [
+            "https://openstax.org/books/university-physics-volume-2/pages/9-4-ohms-law"
+          ],
+          "rows": [
+            {
+              "x": 0,
+              "baseline": 0,
+              "comparison": 0,
+              "deviation_percent": null,
+              "status": "defined"
+            },
+            {
+              "x": 0.5,
+              "baseline": 0.05,
+              "comparison": 0.04995009975,
+              "deviation_percent": 0.0999001995,
+              "status": "defined"
+            },
+            {
+              "x": 1,
+              "baseline": 0.1,
+              "comparison": 0.09960316835,
+              "deviation_percent": 0.3984126734,
+              "status": "defined"
+            },
+            {
+              "x": 2,
+              "baseline": 0.2,
+              "comparison": 0.1968984791,
+              "deviation_percent": 1.575187833,
+              "status": "defined"
+            },
+            {
+              "x": 3,
+              "baseline": 0.3,
+              "comparison": 0.2899139857,
+              "deviation_percent": 3.478967828,
+              "status": "defined"
+            },
+            {
+              "x": 4,
+              "baseline": 0.4,
+              "comparison": 0.3772314315,
+              "deviation_percent": 6.035702904,
+              "status": "defined"
+            },
+            {
+              "x": 5,
+              "baseline": 0.5,
+              "comparison": 0.4580398915,
+              "deviation_percent": 9.160797831,
+              "status": "defined"
+            },
+            {
+              "x": 6,
+              "baseline": 0.6,
+              "comparison": 0.5320591377,
+              "deviation_percent": 12.76941931,
+              "status": "defined"
+            },
+            {
+              "x": 8,
+              "baseline": 0.8,
+              "comparison": 0.6604274055,
+              "deviation_percent": 21.13367698,
+              "status": "defined"
+            },
+            {
+              "x": 10,
+              "baseline": 1,
+              "comparison": 0.7655644371,
+              "deviation_percent": 30.62257748,
+              "status": "defined"
+            },
+            {
+              "x": 12,
+              "baseline": 1.2,
+              "comparison": 0.8517612946,
+              "deviation_percent": 40.88454214,
+              "status": "defined"
+            }
+          ],
+          "notes": "Условные параметры, линейная температурная зависимость R=R₀(1+aΔT), ΔT=Rth*UI; только иллюстрация самонагрева в стационаре, не экспериментальная ВАХ и не паспорт прибора."
+        }
+      ]
+    },
+    {
+      "context_id": "AP-P010",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P010"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "При значительной толщине линзы и вне параксиального приближения нужны главные плоскости и трассировка лучей; возможны аберрации. При d=F изображение в пределе на бесконечности.",
+      "boundary": "Границы по апертуре и углам зависят от геометрии, среды и допустимой ошибки.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P011",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P011"
+      },
+      "context_type": "applicability",
+      "boundary_type": "geometry",
+      "summary": "Формула модуля точна для момента данной силы относительно выбранной точки; если сила распределена, требуется сумма или интеграл моментов.",
+      "boundary": "Угол 0…π; синусоидальность сама по себе не является нарушением применимости.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P012",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P012"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "При ненулевом суммарном моменте или дополнительных силах двухмоментное равенство не задаёт равновесие.",
+      "boundary": "Необходимо учитывать все моменты относительно опоры.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P013",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P013"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "При неоднородной плотности или g сила определяется распределением давления; в нестационарной жидкости возникают иные гидродинамические силы.",
+      "boundary": "Нет универсального предела объёма или глубины.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P014",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P014"
+      },
+      "context_type": "applicability",
+      "boundary_type": "material_dependent",
+      "summary": "За пределом пропорциональности зависимость силы от деформации нелинейна; за пределом упругости остаточная деформация возможна.",
+      "boundary": "Предел пропорциональности не равен пределу упругости; значения зависят от образца.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "reference_urls": [
+          "https://openstax.org/books/university-physics-volume-1/pages/12-4-elasticity-and-plasticity"
+        ]
+      },
+      "datasets": [
+        {
+          "dataset_id": "DS-P014-01",
+          "title": "Условная пружина с кубической поправкой",
+          "data_kind": "illustrative_model",
+          "x_axis": {
+            "symbol": "x",
+            "unit": "m",
+            "ref_id": "Q008",
+            "description": "Деформация"
+          },
+          "y_axis": {
+            "symbol": "|F|",
+            "unit": "N",
+            "ref_id": "Q004",
+            "description": "Модуль возвращающей силы, x≥0"
+          },
+          "baseline": {
+            "label": "Линейная",
+            "expression": "k*x"
+          },
+          "comparison": {
+            "label": "Условная нелинейная",
+            "expression": "k*x+b*x^3"
+          },
+          "fixed_parameters": [
+            {
+              "symbol": "k",
+              "ref_id": "Q013",
+              "value": 100,
+              "unit": "N/m"
+            },
+            {
+              "symbol": "b",
+              "value": 10000,
+              "unit": "N/m^3"
+            }
+          ],
+          "reference_urls": [
+            "https://openstax.org/books/university-physics-volume-1/pages/12-4-elasticity-and-plasticity"
+          ],
+          "rows": [
+            {
+              "x": 0,
+              "baseline": 0,
+              "comparison": 0,
+              "deviation_percent": null,
+              "status": "defined"
+            },
+            {
+              "x": 0.01,
+              "baseline": 1,
+              "comparison": 1.01,
+              "deviation_percent": -0.9900990099,
+              "status": "defined"
+            },
+            {
+              "x": 0.02,
+              "baseline": 2,
+              "comparison": 2.08,
+              "deviation_percent": -3.846153846,
+              "status": "defined"
+            },
+            {
+              "x": 0.03,
+              "baseline": 3,
+              "comparison": 3.27,
+              "deviation_percent": -8.256880734,
+              "status": "defined"
+            },
+            {
+              "x": 0.04,
+              "baseline": 4,
+              "comparison": 4.64,
+              "deviation_percent": -13.79310345,
+              "status": "defined"
+            },
+            {
+              "x": 0.05,
+              "baseline": 5,
+              "comparison": 6.25,
+              "deviation_percent": -20,
+              "status": "defined"
+            },
+            {
+              "x": 0.075,
+              "baseline": 7.5,
+              "comparison": 11.71875,
+              "deviation_percent": -36,
+              "status": "defined"
+            },
+            {
+              "x": 0.1,
+              "baseline": 10,
+              "comparison": 20,
+              "deviation_percent": -50,
+              "status": "defined"
+            },
+            {
+              "x": 0.125,
+              "baseline": 12.5,
+              "comparison": 32.03125,
+              "deviation_percent": -60.97560976,
+              "status": "defined"
+            },
+            {
+              "x": 0.15,
+              "baseline": 15,
+              "comparison": 48.75,
+              "deviation_percent": -69.23076923,
+              "status": "defined"
+            },
+            {
+              "x": 0.2,
+              "baseline": 20,
+              "comparison": 100,
+              "deviation_percent": -80,
+              "status": "defined"
+            }
+          ],
+          "notes": "Коэффициенты выбраны для демонстрации; не измерения конкретной пружины и не универсальная граница упругости. Не экстраполировать за указанный диапазон."
+        }
+      ]
+    },
+    {
+      "context_id": "AP-P015",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P015"
+      },
+      "context_type": "applicability",
+      "boundary_type": "approximation",
+      "summary": "При конечной амплитуде период идеального маятника растёт относительно малоугловой модели; при амплитуде, стремящейся к π, период стремится к бесконечности.",
+      "boundary": "0 ≤ θ₀ < π для колебаний идеального маятника; малость угла определяется допуском.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "reference_urls": [
+          "https://sps.nus.edu.sg/sp3176.reloaded/docs/activity-01/week-02/lecture.html"
+        ]
+      },
+      "datasets": [
+        {
+          "dataset_id": "DS-P015-01",
+          "title": "Зависимость периода от амплитуды",
+          "data_kind": "theoretical_comparison",
+          "x_axis": {
+            "symbol": "θ₀",
+            "unit": "deg",
+            "ref_id": "Q043",
+            "description": "Угловая амплитуда"
+          },
+          "y_axis": {
+            "symbol": "T/T₀",
+            "unit": "1",
+            "description": "Период Q007, нормированный на малый угол"
+          },
+          "baseline": {
+            "label": "Малоугловая",
+            "expression": "1"
+          },
+          "comparison": {
+            "label": "Идеальный нелинейный маятник",
+            "expression": "2*K(sin(θ₀/2))/π",
+            "notation": "K — полный эллиптический интеграл первого рода с модулем k; θ₀ в радианах."
+          },
+          "fixed_parameters": [
+            {
+              "symbol": "l",
+              "ref_id": "Q008",
+              "condition": "constant > 0"
+            },
+            {
+              "symbol": "g",
+              "ref_id": "Q006",
+              "condition": "constant > 0"
+            }
+          ],
+          "reference_urls": [
+            "https://sps.nus.edu.sg/sp3176.reloaded/docs/activity-01/week-02/lecture.html",
+            "https://openstax.org/books/university-physics-volume-1/pages/15-4-pendulums"
+          ],
+          "rows": [
+            {
+              "x": 0,
+              "baseline": 1,
+              "comparison": 1,
+              "deviation_percent": 0,
+              "status": "defined"
+            },
+            {
+              "x": 5,
+              "baseline": 1,
+              "comparison": 1.000476172,
+              "deviation_percent": -0.04759458537,
+              "status": "defined"
+            },
+            {
+              "x": 10,
+              "baseline": 1,
+              "comparison": 1.001907188,
+              "deviation_percent": -0.1903557701,
+              "status": "defined"
+            },
+            {
+              "x": 15,
+              "baseline": 1,
+              "comparison": 1.004300579,
+              "deviation_percent": -0.4282163391,
+              "status": "defined"
+            },
+            {
+              "x": 20,
+              "baseline": 1,
+              "comparison": 1.007669026,
+              "deviation_percent": -0.7610659448,
+              "status": "defined"
+            },
+            {
+              "x": 30,
+              "baseline": 1,
+              "comparison": 1.017408798,
+              "deviation_percent": -1.71109171,
+              "status": "defined"
+            },
+            {
+              "x": 45,
+              "baseline": 1,
+              "comparison": 1.039973343,
+              "deviation_percent": -3.843689212,
+              "status": "defined"
+            },
+            {
+              "x": 60,
+              "baseline": 1,
+              "comparison": 1.073182007,
+              "deviation_percent": -6.819160838,
+              "status": "defined"
+            },
+            {
+              "x": 75,
+              "baseline": 1,
+              "comparison": 1.118959039,
+              "deviation_percent": -10.63122371,
+              "status": "defined"
+            },
+            {
+              "x": 90,
+              "baseline": 1,
+              "comparison": 1.180340599,
+              "deviation_percent": -15.27869152,
+              "status": "defined"
+            },
+            {
+              "x": 120,
+              "baseline": 1,
+              "comparison": 1.372880501,
+              "deviation_percent": -27.16044845,
+              "status": "defined"
+            },
+            {
+              "x": 150,
+              "baseline": 1,
+              "comparison": 1.76220373,
+              "deviation_percent": -43.25287234,
+              "status": "defined"
+            },
+            {
+              "x": 170,
+              "baseline": 1,
+              "comparison": 2.43936272,
+              "deviation_percent": -59.00568653,
+              "status": "defined"
+            }
+          ],
+          "notes": "Вычислено через арифметико-геометрическое среднее, не эксперимент. При θ₀=0 рассматривается предельный период малых колебаний."
+        }
+      ]
+    },
+    {
+      "context_id": "AP-P016",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P016"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "При заметной массе пружины, нелинейной жёсткости или затухании период меняется.",
+      "boundary": "m > 0, k > 0; пределы зависят от конструкции.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P017",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P017"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "При затухании или нелинейной возвращающей силе амплитуда и/или частота меняются, синусоида не описывает весь процесс.",
+      "boundary": "Требуется линейное незатухающее свободное колебание.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P018",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P018"
+      },
+      "context_type": "applicability",
+      "boundary_type": "material_dependent",
+      "summary": "При изменении теплоёмкости с температурой требуется интегрирование c(T); при фазовом переходе добавляется скрытая теплота.",
+      "boundary": "Зависит от вещества, давления и температурного интервала.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P019",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P019"
+      },
+      "context_type": "applicability",
+      "boundary_type": "phase_regime",
+      "summary": "Формула относится к массе, изменившей фазу, а не ко всей массе смеси. До и после плавления требуется учёт нагрева.",
+      "boundary": "Температура фазового равновесия и λ зависят от давления и вещества.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P020",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P020"
+      },
+      "context_type": "applicability",
+      "boundary_type": "phase_regime",
+      "summary": "Применима к массе, перешедшей в пар, при заданных условиях фазового равновесия; нагрев и перегрев учитываются отдельно.",
+      "boundary": "L зависит от температуры и давления; приближение постоянного L ограничено процессом.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P021",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P021"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Взаимодействия частиц, квантовые эффекты или анизотропное распределение нарушают исходные допущения.",
+      "boundary": "Предел зависит от плотности, температуры и состава.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P022",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P022"
+      },
+      "context_type": "applicability",
+      "boundary_type": "approximation",
+      "summary": "При высокой плотности межмолекулярные взаимодействия и конечный объём молекул заметны; идеальная изотерма не описывает реальный газ.",
+      "boundary": "Зависит от вещества и состояния; сравнение с уравнением Ван-дер-Ваальса — только одна из моделей.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "reference_urls": [
+          "https://openstax.org/books/chemistry-2e/pages/9-6-non-ideal-gas-behavior"
+        ]
+      },
+      "datasets": [
+        {
+          "dataset_id": "DS-P022-01",
+          "title": "Сравнение идеальной и модельной изотерм",
+          "data_kind": "illustrative_model",
+          "x_axis": {
+            "symbol": "V_m",
+            "unit": "L/mol",
+            "description": "Молярный объём V/(m/μ)"
+          },
+          "y_axis": {
+            "symbol": "p",
+            "unit": "MPa",
+            "ref_id": "Q027",
+            "description": "Давление"
+          },
+          "baseline": {
+            "label": "Идеальный газ",
+            "expression": "R*T/V_m"
+          },
+          "comparison": {
+            "label": "Ван-дер-Ваальс",
+            "expression": "R*T/(V_m-b)-a/V_m^2",
+            "notation": "В формулах V_m в m³/mol, давление в Pa."
+          },
+          "fixed_parameters": [
+            {
+              "symbol": "T",
+              "ref_id": "Q029",
+              "value": 350,
+              "unit": "K"
+            },
+            {
+              "symbol": "R",
+              "ref_id": "C004",
+              "value": 8.31446261815324,
+              "unit": "J/(mol*K)"
+            },
+            {
+              "symbol": "a",
+              "value": 0.36,
+              "unit": "Pa*m^6/mol^2"
+            },
+            {
+              "symbol": "b",
+              "value": 0.000043,
+              "unit": "m^3/mol"
+            }
+          ],
+          "reference_urls": [
+            "https://openstax.org/books/chemistry-2e/pages/9-6-non-ideal-gas-behavior"
+          ],
+          "rows": [
+            {
+              "x": 0.1,
+              "baseline": 29.10061916,
+              "comparison": 15.05371783,
+              "deviation_percent": 93.31184157,
+              "status": "defined"
+            },
+            {
+              "x": 0.125,
+              "baseline": 23.28049533,
+              "comparison": 12.44855996,
+              "deviation_percent": 87.01356152,
+              "status": "defined"
+            },
+            {
+              "x": 0.15,
+              "baseline": 19.40041278,
+              "comparison": 11.19684034,
+              "deviation_percent": 73.26685196,
+              "status": "defined"
+            },
+            {
+              "x": 0.2,
+              "baseline": 14.55030958,
+              "comparison": 9.535426219,
+              "deviation_percent": 52.59212591,
+              "status": "defined"
+            },
+            {
+              "x": 0.3,
+              "baseline": 9.700206388,
+              "comparison": 7.323198118,
+              "deviation_percent": 32.45860936,
+              "status": "defined"
+            },
+            {
+              "x": 0.5,
+              "baseline": 5.820123833,
+              "comparison": 4.927750364,
+              "deviation_percent": 18.1091452,
+              "status": "defined"
+            },
+            {
+              "x": 1,
+              "baseline": 2.910061916,
+              "comparison": 2.680817049,
+              "deviation_percent": 8.551305913,
+              "status": "defined"
+            },
+            {
+              "x": 2,
+              "baseline": 1.455030958,
+              "comparison": 1.39700149,
+              "deviation_percent": 4.153858701,
+              "status": "defined"
+            },
+            {
+              "x": 5,
+              "baseline": 0.5820123833,
+              "comparison": 0.5726611088,
+              "deviation_percent": 1.632950854,
+              "status": "defined"
+            },
+            {
+              "x": 10,
+              "baseline": 0.2910061916,
+              "comparison": 0.2886629222,
+              "deviation_percent": 0.8117666851,
+              "status": "defined"
+            },
+            {
+              "x": 20,
+              "baseline": 0.1455030958,
+              "comparison": 0.1449166015,
+              "deviation_percent": 0.404711607,
+              "status": "defined"
+            }
+          ],
+          "notes": "Условные параметры Ван-дер-Ваальса, не измерения и не паспорт конкретного газа; V_m>b. Сравнение моделей, а не точная реальная изотерма."
+        }
+      ]
+    },
+    {
+      "context_id": "AP-P023",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P023"
+      },
+      "context_type": "applicability",
+      "boundary_type": "geometry",
+      "summary": "Для кривого проводника или неоднородного поля нужно суммировать элементарные магнитные силы по проводнику.",
+      "boundary": "Прямой участок, однородное поле; α ∈ [0,π].",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P024",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P024"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Формула даёт только магнитную составляющую; при наличии электрического поля полная сила включает qE.",
+      "boundary": "Геометрическая зависимость от угла не является ошибкой модели.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P025",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P025"
+      },
+      "context_type": "applicability",
+      "boundary_type": "definition",
+      "summary": "Отношение заряда к интервалу остаётся средним током; мгновенный ток при изменяющемся заряде определяется производной.",
+      "boundary": "t > 0; для мгновенного результата нужен временной профиль.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P026",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P026"
+      },
+      "context_type": "applicability",
+      "boundary_type": "geometry",
+      "summary": "При неоднородном поле или неплоской поверхности требуется поверхностный интеграл нормальной компоненты поля.",
+      "boundary": "Не существует универсальной границы площади; зависит от распределения поля и геометрии.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P027",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P027"
+      },
+      "context_type": "applicability",
+      "boundary_type": "material_dependent",
+      "summary": "При насыщении магнитопровода или гистерезисе потокосцепление не пропорционально току.",
+      "boundary": "Зависит от материала сердечника, геометрии и истории намагничивания.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P028",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P028"
+      },
+      "context_type": "applicability",
+      "boundary_type": "definition",
+      "summary": "Конечная разность задаёт среднюю ЭДС, не мгновенную при нелинейном изменении потока.",
+      "boundary": "t₂ > t₁; точность как мгновенного значения зависит от профиля потокосцепления.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P029",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P029"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "При неомических или частотно-зависимых элементах требуется соответствующая модель цепи; омическая формула сопротивлений не описывает общую нелинейную характеристику.",
+      "boundary": "Две ветви между одними узлами, постоянные положительные сопротивления.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P030",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P030"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "При неомических или частотно-зависимых элементах суммируются падения напряжения, а не обязательно постоянные сопротивления.",
+      "boundary": "Один ток через оба элемента; постоянные омические сопротивления.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P031",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P031"
+      },
+      "context_type": "applicability",
+      "boundary_type": "physical_threshold",
+      "summary": "При n₁>n₂ и α>arcsin(n₂/n₁) нет распространяющегося преломлённого луча в идеальной границе; полное внутреннее отражение.",
+      "boundary": "Критический угол зависит от n₁,n₂; на границе β=90°.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "reference_urls": [
+          "https://openstax.org/books/university-physics-volume-3/pages/1-4-total-internal-reflection"
+        ]
+      },
+      "datasets": [
+        {
+          "dataset_id": "DS-P031-01",
+          "title": "Преломление из среды n₁=1,5 в n₂=1",
+          "data_kind": "theoretical_comparison",
+          "x_axis": {
+            "symbol": "α",
+            "unit": "deg",
+            "ref_id": "Q043",
+            "description": "Угол падения"
+          },
+          "y_axis": {
+            "symbol": "β",
+            "unit": "deg",
+            "ref_id": "Q043",
+            "description": "Угол преломления"
+          },
+          "baseline": {
+            "label": "Малоугловая линеаризация",
+            "expression": "β=(n₁/n₂)*α"
+          },
+          "comparison": {
+            "label": "Закон Снеллиуса",
+            "expression": "β=arcsin((n₁/n₂)*sin(α))",
+            "notation": "Углы переводятся в радианы при вычислении."
+          },
+          "fixed_parameters": [
+            {
+              "symbol": "n₁",
+              "ref_id": "Q015",
+              "value": 1.5,
+              "unit": "1"
+            },
+            {
+              "symbol": "n₂",
+              "ref_id": "Q015",
+              "value": 1,
+              "unit": "1"
+            }
+          ],
+          "thresholds": [
+            {
+              "x": 41.8103149,
+              "kind": "critical_angle",
+              "inclusive": true
+            }
+          ],
+          "reference_urls": [
+            "https://openstax.org/books/university-physics-volume-3/pages/1-4-total-internal-reflection"
+          ],
+          "rows": [
+            {
+              "x": 0,
+              "baseline": 0,
+              "comparison": 0,
+              "deviation_percent": null,
+              "status": "defined"
+            },
+            {
+              "x": 5,
+              "baseline": 7.5,
+              "comparison": 7.511987115,
+              "deviation_percent": -0.1595731533,
+              "status": "defined"
+            },
+            {
+              "x": 10,
+              "baseline": 15,
+              "comparison": 15.09808661,
+              "deviation_percent": -0.6496624885,
+              "status": "defined"
+            },
+            {
+              "x": 15,
+              "baseline": 22.5,
+              "comparison": 22.84432053,
+              "deviation_percent": -1.507247836,
+              "status": "defined"
+            },
+            {
+              "x": 20,
+              "baseline": 30,
+              "comparison": 30.86588247,
+              "deviation_percent": -2.805306065,
+              "status": "defined"
+            },
+            {
+              "x": 25,
+              "baseline": 37.5,
+              "comparison": 39.3404765,
+              "deviation_percent": -4.678327941,
+              "status": "defined"
+            },
+            {
+              "x": 30,
+              "baseline": 45,
+              "comparison": 48.59037789,
+              "deviation_percent": -7.38907176,
+              "status": "defined"
+            },
+            {
+              "x": 35,
+              "baseline": 52.5,
+              "comparison": 59.35755096,
+              "deviation_percent": -11.55295468,
+              "status": "defined"
+            },
+            {
+              "x": 40,
+              "baseline": 60,
+              "comparison": 74.61856831,
+              "deviation_percent": -19.59105976,
+              "status": "defined"
+            },
+            {
+              "x": 41.8103149,
+              "baseline": 62.71547234,
+              "comparison": 90,
+              "deviation_percent": -30.31614184,
+              "status": "critical_angle"
+            },
+            {
+              "x": 42,
+              "baseline": 63,
+              "comparison": null,
+              "deviation_percent": null,
+              "status": "no_propagating_refracted_ray"
+            },
+            {
+              "x": 45,
+              "baseline": 67.5,
+              "comparison": null,
+              "deviation_percent": null,
+              "status": "no_propagating_refracted_ray"
+            },
+            {
+              "x": 60,
+              "baseline": 90,
+              "comparison": null,
+              "deviation_percent": null,
+              "status": "no_propagating_refracted_ray"
+            },
+            {
+              "x": 80,
+              "baseline": 120,
+              "comparison": null,
+              "deviation_percent": null,
+              "status": "no_propagating_refracted_ray"
+            }
+          ],
+          "notes": "Линеаризация — дополнительное приближение, не исходный закон P031. За критическим углом null, а не ноль."
+        }
+      ]
+    },
+    {
+      "context_id": "AP-P032",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P032"
+      },
+      "context_type": "applicability",
+      "boundary_type": "physical_threshold",
+      "summary": "При |kλ|>d соответствующий порядок главного максимума отсутствует; модель предполагает нормальное падение.",
+      "boundary": "k — целое, |k|≤d/λ.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P033",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P033"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Дополнительная разность фаз сдвигает положения максимумов; при потере когерентности устойчивый рисунок исчезает.",
+      "boundary": "Равная частота и устойчивость относительной фазы; k целое.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P034",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P034"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Условие противофазы не гарантирует нулевую интенсивность при разных амплитудах; дополнительная разность фаз сдвигает минимум.",
+      "boundary": "Полное гашение требует равных амплитуд и противофазы.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P035",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P035"
+      },
+      "context_type": "applicability",
+      "boundary_type": "definition",
+      "summary": "Связь энергии одного фотона и частоты не является малоугловой или низкоскоростной аппроксимацией.",
+      "boundary": "ν > 0, одна система отсчёта; нет отдельного универсального порога применимости.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P036",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P036"
+      },
+      "context_type": "applicability",
+      "boundary_type": "physical_threshold",
+      "summary": "При энергии одного фотона ниже работы выхода однофотонная эмиссия невозможна; отрицательная экстраполяция E_k не имеет физического смысла.",
+      "boundary": "Порог ν₀=A_вых/h; зависит от материала и состояния поверхности. Многофотонные процессы вне модели.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "reference_urls": [
+          "https://openstax.org/books/university-physics-volume-3/pages/6-2-photoelectric-effect"
+        ]
+      },
+      "datasets": [
+        {
+          "dataset_id": "DS-P036-01",
+          "title": "Порог однофотонного фотоэффекта",
+          "data_kind": "theoretical_comparison",
+          "x_axis": {
+            "symbol": "hν/A_вых",
+            "unit": "1",
+            "description": "Энергия фотона Q001 относительно работы выхода Q046"
+          },
+          "y_axis": {
+            "symbol": "E_k/A_вых",
+            "unit": "1",
+            "description": "Максимальная кинетическая энергия Q001, нормированная"
+          },
+          "baseline": {
+            "label": "Формальная линейная экстраполяция",
+            "expression": "x-1"
+          },
+          "comparison": {
+            "label": "Физически допустимая ветвь",
+            "expression": "x-1 при x>=1; иначе эмиссии нет"
+          },
+          "fixed_parameters": [
+            {
+              "symbol": "A_вых",
+              "ref_id": "Q046",
+              "condition": "constant > 0"
+            }
+          ],
+          "thresholds": [
+            {
+              "x": 1,
+              "kind": "emission_threshold",
+              "inclusive": true
+            }
+          ],
+          "reference_urls": [
+            "https://openstax.org/books/university-physics-volume-3/pages/6-2-photoelectric-effect"
+          ],
+          "rows": [
+            {
+              "x": 0.25,
+              "baseline": -0.75,
+              "comparison": null,
+              "deviation_percent": null,
+              "status": "no_photoemission"
+            },
+            {
+              "x": 0.5,
+              "baseline": -0.5,
+              "comparison": null,
+              "deviation_percent": null,
+              "status": "no_photoemission"
+            },
+            {
+              "x": 0.75,
+              "baseline": -0.25,
+              "comparison": null,
+              "deviation_percent": null,
+              "status": "no_photoemission"
+            },
+            {
+              "x": 0.9,
+              "baseline": -0.1,
+              "comparison": null,
+              "deviation_percent": null,
+              "status": "no_photoemission"
+            },
+            {
+              "x": 1,
+              "baseline": 0,
+              "comparison": 0,
+              "deviation_percent": null,
+              "status": "threshold"
+            },
+            {
+              "x": 1.1,
+              "baseline": 0.1,
+              "comparison": 0.1,
+              "deviation_percent": 0,
+              "status": "defined"
+            },
+            {
+              "x": 1.25,
+              "baseline": 0.25,
+              "comparison": 0.25,
+              "deviation_percent": 0,
+              "status": "defined"
+            },
+            {
+              "x": 1.5,
+              "baseline": 0.5,
+              "comparison": 0.5,
+              "deviation_percent": 0,
+              "status": "defined"
+            },
+            {
+              "x": 2,
+              "baseline": 1,
+              "comparison": 1,
+              "deviation_percent": 0,
+              "status": "defined"
+            },
+            {
+              "x": 3,
+              "baseline": 2,
+              "comparison": 2,
+              "deviation_percent": 0,
+              "status": "defined"
+            }
+          ],
+          "notes": "Отсутствие эмиссии не равно нулевой энергии испущенного электрона."
+        }
+      ]
+    }
+  ]
+}
