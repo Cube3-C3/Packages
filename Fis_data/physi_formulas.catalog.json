@@ -57,7 +57,12 @@
         "kind": "definition",
         "contributors": [],
         "notes": "Отношение пути ко времени — определение средней путевой скорости; отдельное авторство не установлено.",
-        "review": "not_applicable"
+        "review": "not_applicable",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown",
+          "review": "not_established"
+        }
       }
     },
     {
@@ -124,7 +129,14 @@
           }
         ],
         "notes": "Галилей развивал кинематику ускоренного движения; современное векторное определение не приписывается ему буквально.",
-        "review": "historical_sources"
+        "review": "historical_sources",
+        "date": {
+          "precision": "century",
+          "century": 17,
+          "kind": "conceptual_foundation",
+          "source_url": "https://plato.stanford.edu/archives/fall2024/entries/galileo/",
+          "review": "historical_sources"
+        }
       }
     },
     {
@@ -178,7 +190,12 @@
         "kind": "derived",
         "contributors": [],
         "notes": "Следствие постоянства проекции скорости; отдельное авторство не установлено.",
-        "review": "not_applicable"
+        "review": "not_applicable",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown",
+          "review": "not_established"
+        }
       }
     },
     {
@@ -255,7 +272,15 @@
           }
         ],
         "notes": "Галилеев закон равноускоренного падения; современная формула с произвольной начальной скоростью — обобщённая запись.",
-        "review": "historical_sources"
+        "review": "historical_sources",
+        "date": {
+          "precision": "year",
+          "year": 1638,
+          "kind": "physical_foundation",
+          "approximate": false,
+          "source_url": "https://plato.stanford.edu/archives/fall2024/entries/galileo/",
+          "review": "historical_sources"
+        }
       }
     },
     {
@@ -309,7 +334,15 @@
           }
         ],
         "notes": "Современная форма для постоянной массы, не буквальная запись Principia.",
-        "review": "historical_sources"
+        "review": "historical_sources",
+        "date": {
+          "precision": "year",
+          "year": 1687,
+          "kind": "publication",
+          "approximate": false,
+          "source_url": "https://www.si.edu/exhibitions/isaac-newton-and-principia-three-hundred-years-event-exhib-3996",
+          "review": "historical_sources"
+        }
       }
     },
     {
@@ -379,7 +412,15 @@
           }
         ],
         "notes": "Закон универсального тяготения; обозначение G введено позднее.",
-        "review": "historical_sources"
+        "review": "historical_sources",
+        "date": {
+          "precision": "year",
+          "year": 1687,
+          "kind": "publication",
+          "approximate": false,
+          "source_url": "https://www.si.edu/exhibitions/isaac-newton-and-principia-three-hundred-years-event-exhib-3996",
+          "review": "historical_sources"
+        }
       }
     },
     {
@@ -426,19 +467,27 @@
         "kind": "derived",
         "contributors": [
           {
-            "person_id": "leibniz",
-            "role": "precursor",
-            "source_url": "https://spark.iop.org/history-concept-energy-and-work"
-          },
-          {
             "person_id": "coriolis",
             "role": "modern_work_energy_form",
             "year": 1829,
             "source_url": "https://www.thestargarden.co.uk/Force-and-energy.html"
+          },
+          {
+            "person_id": "leibniz",
+            "role": "precursor",
+            "source_url": "https://spark.iop.org/history-concept-energy-and-work"
           }
         ],
         "notes": "Vis viva Лейбница пропорциональна mv²; коэффициент 1/2 связан с развитием понятия работы.",
-        "review": "historical_sources"
+        "review": "historical_sources",
+        "date": {
+          "precision": "year",
+          "year": 1829,
+          "kind": "modern_form",
+          "approximate": false,
+          "source_url": "https://www.thestargarden.co.uk/Force-and-energy.html",
+          "review": "historical_sources"
+        }
       }
     },
     {
@@ -492,7 +541,15 @@
           }
         ],
         "notes": "Следствие линейного закона упругости; не самостоятельное открытие Гука.",
-        "review": "historical_sources"
+        "review": "historical_sources",
+        "date": {
+          "precision": "year",
+          "year": 1678,
+          "kind": "underlying_law",
+          "approximate": false,
+          "source_url": "https://pubs.geoscienceworld.org/seg/books/edited-volume/1889/chapter-abstract/106878565/Introduction-to-Technical-Papers",
+          "review": "historical_sources"
+        }
       }
     },
     {
@@ -545,7 +602,14 @@
           }
         ],
         "notes": "Историческая атрибуция общепринята; отдельный исторический источник ещё не проверен.",
-        "review": "provisional"
+        "review": "provisional",
+        "date": {
+          "precision": "year",
+          "year": 1827,
+          "kind": "publication",
+          "approximate": false,
+          "review": "provisional"
+        }
       }
     },
     {
@@ -597,7 +661,13 @@
           }
         ],
         "notes": "Гауссова параксиальная оптика связана с этой формулой; приоритет именно этой записи не установлен.",
-        "review": "provisional"
+        "review": "provisional",
+        "date": {
+          "precision": "century",
+          "century": 19,
+          "kind": "related_theory",
+          "review": "provisional"
+        }
       }
     },
     {
@@ -651,7 +721,12 @@
         "kind": "definition",
         "contributors": [],
         "notes": "Модуль момента силы — следствие определения векторного произведения; не приписывать конкретному автору.",
-        "review": "not_applicable"
+        "review": "not_applicable",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown",
+          "review": "not_established"
+        }
       }
     },
     {
@@ -711,7 +786,14 @@
           }
         ],
         "notes": "Античное изложение закона рычага; точный год не установлен.",
-        "review": "historical_sources"
+        "review": "historical_sources",
+        "date": {
+          "precision": "century",
+          "century": -3,
+          "kind": "classical_formulation",
+          "source_url": "https://pubmed.ncbi.nlm.nih.gov/38736366/",
+          "review": "historical_sources"
+        }
       }
     },
     {
@@ -770,7 +852,13 @@
           }
         ],
         "notes": "Традиционная атрибуция трактату О плавающих телах; исторический источник ещё не проверен.",
-        "review": "provisional"
+        "review": "provisional",
+        "date": {
+          "precision": "century",
+          "century": -3,
+          "kind": "classical_formulation",
+          "review": "provisional"
+        }
       }
     },
     {
@@ -824,7 +912,15 @@
           }
         ],
         "notes": "Современная знаковая одномерная запись закона упругости.",
-        "review": "historical_sources"
+        "review": "historical_sources",
+        "date": {
+          "precision": "year",
+          "year": 1678,
+          "kind": "publication",
+          "approximate": false,
+          "source_url": "https://pubs.geoscienceworld.org/seg/books/edited-volume/1889/chapter-abstract/106878565/Introduction-to-Technical-Papers",
+          "review": "historical_sources"
+        }
       }
     },
     {
@@ -878,19 +974,27 @@
         "kind": "derived",
         "contributors": [
           {
-            "person_id": "galileo",
-            "role": "precursor",
-            "source_url": "https://www.aps.org/apsnews/2017/06/huygens-patents-first-pendulum-clock"
-          },
-          {
             "person_id": "huygens",
             "role": "mathematical_theory",
             "year": 1673,
             "source_url": "https://www.aps.org/apsnews/2017/06/huygens-patents-first-pendulum-clock"
+          },
+          {
+            "person_id": "galileo",
+            "role": "precursor",
+            "source_url": "https://www.aps.org/apsnews/2017/06/huygens-patents-first-pendulum-clock"
           }
         ],
         "notes": "Галилей исследовал изохронность, Гюйгенс разработал теорию маятника; формула относится к малым углам.",
-        "review": "historical_sources"
+        "review": "historical_sources",
+        "date": {
+          "precision": "year",
+          "year": 1673,
+          "kind": "mathematical_theory",
+          "approximate": false,
+          "source_url": "https://www.aps.org/apsnews/2017/06/huygens-patents-first-pendulum-clock",
+          "review": "historical_sources"
+        }
       }
     },
     {
@@ -957,7 +1061,14 @@
           }
         ],
         "notes": "Вывод из P005 и P014, а не совместная публикация.",
-        "review": "derived_from_sources"
+        "review": "derived_from_sources",
+        "date": {
+          "precision": "century",
+          "century": 17,
+          "kind": "underlying_laws",
+          "source_url": "https://pubs.geoscienceworld.org/seg/books/edited-volume/1889/chapter-abstract/106878565/Introduction-to-Technical-Papers",
+          "review": "derived_from_sources"
+        }
       }
     },
     {
@@ -1018,7 +1129,12 @@
         "kind": "derived",
         "contributors": [],
         "notes": "Общее решение линейного уравнения гармонических колебаний; конкретный автор записи не установлен.",
-        "review": "not_applicable"
+        "review": "not_applicable",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown",
+          "review": "not_established"
+        }
       }
     },
     {
@@ -1085,7 +1201,14 @@
           }
         ],
         "notes": "Блэк ввёл понятие удельной теплоёмкости; современная формула при постоянной теплоёмкости.",
-        "review": "historical_sources"
+        "review": "historical_sources",
+        "date": {
+          "precision": "century",
+          "century": 18,
+          "kind": "conceptual_foundation",
+          "source_url": "https://journals.physiology.org/doi/10.1152/ajplung.00020.2014",
+          "review": "historical_sources"
+        }
       }
     },
     {
@@ -1138,7 +1261,14 @@
           }
         ],
         "notes": "Блэк исследовал скрытую теплоту фазовых переходов; современная запись через удельную теплоту.",
-        "review": "historical_sources"
+        "review": "historical_sources",
+        "date": {
+          "precision": "century",
+          "century": 18,
+          "kind": "conceptual_foundation",
+          "source_url": "https://journals.physiology.org/doi/10.1152/ajplung.00020.2014",
+          "review": "historical_sources"
+        }
       }
     },
     {
@@ -1191,7 +1321,14 @@
           }
         ],
         "notes": "Блэк исследовал скрытую теплоту фазовых переходов; современная запись через удельную теплоту.",
-        "review": "historical_sources"
+        "review": "historical_sources",
+        "date": {
+          "precision": "century",
+          "century": 18,
+          "kind": "conceptual_foundation",
+          "source_url": "https://journals.physiology.org/doi/10.1152/ajplung.00020.2014",
+          "review": "historical_sources"
+        }
       }
     },
     {
@@ -1251,7 +1388,15 @@
           }
         ],
         "notes": "Исторические основания кинетической теории, не утверждение о приоритете современной записи.",
-        "review": "historical_sources"
+        "review": "historical_sources",
+        "date": {
+          "precision": "year",
+          "year": 1738,
+          "kind": "theory_foundation",
+          "approximate": false,
+          "source_url": "https://www.damtp.cam.ac.uk/user/tong/statphys/statmechhtml/S2.html",
+          "review": "historical_sources"
+        }
       }
     },
     {
@@ -1330,7 +1475,15 @@
           }
         ],
         "notes": "Клапейрон объединил газовые законы; вклад Менделеева в универсальную молярную форму требует отдельной исторической проверки.",
-        "review": "partial"
+        "review": "partial",
+        "date": {
+          "precision": "year",
+          "year": 1834,
+          "kind": "publication",
+          "approximate": false,
+          "source_url": "https://www.materialinsights.org/science/ideal_gas_laws/sci-discovery/",
+          "review": "partial"
+        }
       }
     },
     {
@@ -1397,7 +1550,14 @@
           }
         ],
         "notes": "Современная сила на проводник в заданном поле не тождественна первоначальному закону взаимодействия элементов токов Ампера.",
-        "review": "historical_sources"
+        "review": "historical_sources",
+        "date": {
+          "precision": "century",
+          "century": 19,
+          "kind": "theory_foundation",
+          "source_url": "https://ampere-archives.fr/histoire-electricite/parcours-historique/lois-courants/ampere-loi/eng",
+          "review": "historical_sources"
+        }
       }
     },
     {
@@ -1463,7 +1623,13 @@
           }
         ],
         "notes": "Магнитная составляющая в современной форме; приоритет и ранние работы других исследователей требуют отдельной проверки.",
-        "review": "provisional"
+        "review": "provisional",
+        "date": {
+          "precision": "century",
+          "century": 19,
+          "kind": "historical_attribution",
+          "review": "provisional"
+        }
       }
     },
     {
@@ -1510,7 +1676,12 @@
         "kind": "definition",
         "contributors": [],
         "notes": "Определение средней силы тока, отдельное авторство не установлено.",
-        "review": "not_applicable"
+        "review": "not_applicable",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown",
+          "review": "not_established"
+        }
       }
     },
     {
@@ -1564,7 +1735,12 @@
         "kind": "definition",
         "contributors": [],
         "notes": "Частный случай определения ориентированного потока; авторство конкретного выражения не установлено.",
-        "review": "not_applicable"
+        "review": "not_applicable",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown",
+          "review": "not_established"
+        }
       }
     },
     {
@@ -1618,7 +1794,15 @@
           }
         ],
         "notes": "Линейная связь потокосцепления и тока; Генри связан с открытием самоиндукции, не обязательно с обозначением Ψ=LI.",
-        "review": "historical_sources"
+        "review": "historical_sources",
+        "date": {
+          "precision": "year",
+          "year": 1832,
+          "kind": "underlying_discovery",
+          "approximate": false,
+          "source_url": "https://siarchives.si.edu/history/featured-topics/henry/electromagnetism",
+          "review": "historical_sources"
+        }
       }
     },
     {
@@ -1697,7 +1881,15 @@
           }
         ],
         "notes": "Конечная разность потокосцепления — усреднённая современная форма; знак связан с правилом Ленца, отдельная проверка вклада Ленца ещё нужна.",
-        "review": "historical_sources"
+        "review": "historical_sources",
+        "date": {
+          "precision": "year",
+          "year": 1831,
+          "kind": "discovery",
+          "approximate": false,
+          "source_url": "https://doi.org/10.1088/0143-0807/38/1/015207",
+          "review": "historical_sources"
+        }
       }
     },
     {
@@ -1755,7 +1947,13 @@
           }
         ],
         "notes": "Следствие закона Ома и правил цепей; не утверждение о совместном авторстве.",
-        "review": "provisional"
+        "review": "provisional",
+        "date": {
+          "precision": "century",
+          "century": 19,
+          "kind": "underlying_laws",
+          "review": "provisional"
+        }
       }
     },
     {
@@ -1813,7 +2011,13 @@
           }
         ],
         "notes": "Следствие закона Ома и правил цепей; не утверждение о совместном авторстве.",
-        "review": "provisional"
+        "review": "provisional",
+        "date": {
+          "precision": "century",
+          "century": 19,
+          "kind": "underlying_laws",
+          "review": "provisional"
+        }
       }
     },
     {
@@ -1892,7 +2096,15 @@
           }
         ],
         "notes": "Раздельные исторические открытия, не совместная работа. Год Ибн Сахля приблизительный; даты ранних рукописей различаются по источникам.",
-        "review": "historical_sources"
+        "review": "historical_sources",
+        "date": {
+          "precision": "year",
+          "year": 984,
+          "kind": "earliest_known_equivalent",
+          "approximate": true,
+          "source_url": "https://www.scielo.br/j/rbef/a/cx7TKjnZpbBc3k5bqR3XWMs/?format=html",
+          "review": "historical_sources"
+        }
       }
     },
     {
@@ -1946,19 +2158,26 @@
         "kind": "derived",
         "contributors": [
           {
+            "person_id": "fraunhofer",
+            "role": "quantitative_diffraction_research",
+            "source_url": "https://doi.org/10.1063/1.2155731"
+          },
+          {
             "person_id": "rittenhouse",
             "role": "early_grating_experiment",
             "year": 1786,
             "source_url": "https://www.tandfonline.com/doi/abs/10.1080/00033790.2013.842121"
-          },
-          {
-            "person_id": "fraunhofer",
-            "role": "quantitative_diffraction_research",
-            "source_url": "https://doi.org/10.1063/1.2155731"
           }
         ],
         "notes": "Ранние исследования решёток и количественной дифракции; точный приоритет школьной формулы не установлен.",
-        "review": "historical_sources"
+        "review": "historical_sources",
+        "date": {
+          "precision": "century",
+          "century": 19,
+          "kind": "quantitative_research",
+          "source_url": "https://doi.org/10.1063/1.2155731",
+          "review": "historical_sources"
+        }
       }
     },
     {
@@ -2012,7 +2231,15 @@
           }
         ],
         "notes": "Следствие принципа интерференции для когерентных волн; не отдельный авторский закон.",
-        "review": "historical_sources"
+        "review": "historical_sources",
+        "date": {
+          "precision": "year",
+          "year": 1802,
+          "kind": "underlying_principle",
+          "approximate": false,
+          "source_url": "https://pubmed.ncbi.nlm.nih.gov/12804280/",
+          "review": "historical_sources"
+        }
       }
     },
     {
@@ -2066,7 +2293,15 @@
           }
         ],
         "notes": "Следствие принципа интерференции для когерентных волн; не отдельный авторский закон.",
-        "review": "historical_sources"
+        "review": "historical_sources",
+        "date": {
+          "precision": "year",
+          "year": 1802,
+          "kind": "underlying_principle",
+          "approximate": false,
+          "source_url": "https://pubmed.ncbi.nlm.nih.gov/12804280/",
+          "review": "historical_sources"
+        }
       }
     },
     {
@@ -2113,20 +2348,28 @@
         "kind": "named_relation",
         "contributors": [
           {
-            "person_id": "planck",
-            "role": "energy_quantization_foundation",
-            "year": 1900,
-            "source_url": "https://physics.aps.org/articles/v18/15"
-          },
-          {
             "person_id": "einstein",
             "role": "light_quantum_hypothesis",
             "year": 1905,
             "source_url": "https://physics.aps.org/articles/v18/15"
+          },
+          {
+            "person_id": "planck",
+            "role": "energy_quantization_foundation",
+            "year": 1900,
+            "source_url": "https://physics.aps.org/articles/v18/15"
           }
         ],
         "notes": "Планк квантует обмен энергией, Эйнштейн распространяет квантовую гипотезу на свет.",
-        "review": "historical_sources"
+        "review": "historical_sources",
+        "date": {
+          "precision": "year",
+          "year": 1905,
+          "kind": "light_quantum_hypothesis",
+          "approximate": false,
+          "source_url": "https://physics.aps.org/articles/v18/24",
+          "review": "historical_sources"
+        }
       }
     },
     {
@@ -2198,7 +2441,15 @@
           }
         ],
         "notes": "Эйнштейн — автор уравнения; Ленард и Милликен — экспериментальные вклады, не соавторы уравнения.",
-        "review": "historical_sources"
+        "review": "historical_sources",
+        "date": {
+          "precision": "year",
+          "year": 1905,
+          "kind": "publication",
+          "approximate": false,
+          "source_url": "https://physics.aps.org/articles/v18/24",
+          "review": "historical_sources"
+        }
       }
     }
   ],
@@ -2391,7 +2642,7 @@
     }
   },
   "history_metadata": {
-    "version": "0.1.0",
+    "version": "0.2.0",
     "description": "Historical attribution of physical relations, not authorship of modern notation. Contributors have typed roles; independent discoveries and foundations are not collaboration. Empty contributors means no individual attribution asserted. Years refer to historical events, not birth dates. Sources support the specified contribution only; provisional and partial records require review.",
     "review_values": [
       "historical_sources",
@@ -2399,6 +2650,7 @@
       "not_applicable",
       "provisional",
       "partial"
-    ]
+    ],
+    "date_semantics": "date is a representative historical milestone, not necessarily the first discovery or modern expression publication. Signed year/century: negative means BCE; no year zero. Unknown is explicit. Topic dates are not dates of individual mathematical rules."
   }
 }
