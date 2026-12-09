@@ -62,7 +62,14 @@
           "equality"
         ],
         "review": "context_only",
-        "notes": "История соответствующей области; не персональное авторство данного правила."
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "equality"
+        ]
       }
     },
     {
@@ -86,7 +93,17 @@
           "equality"
         ],
         "review": "historical_sources",
-        "notes": "Исторический аналог правила, не авторство современной символической записи."
+        "notes": "Исторический аналог правила, не авторство современной символической записи.",
+        "date": {
+          "precision": "year",
+          "year": -300,
+          "kind": "classical_formulation",
+          "approximate": true,
+          "source_url": "https://www.maths.tcd.ie/~dwilkins/Euclid/Elements_Heath1908/bk01_BookI/EuclidElementsBk01CommonNotions_Heath1908.php"
+        },
+        "context_dates": [
+          "equality"
+        ]
       }
     },
     {
@@ -104,7 +121,14 @@
           "equality"
         ],
         "review": "context_only",
-        "notes": "История соответствующей области; не персональное авторство данного правила."
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "equality"
+        ]
       }
     },
     {
@@ -122,7 +146,14 @@
           "equality"
         ],
         "review": "context_only",
-        "notes": "История соответствующей области; не персональное авторство данного правила."
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "equality"
+        ]
       }
     },
     {
@@ -149,7 +180,17 @@
           "equality"
         ],
         "review": "historical_sources",
-        "notes": "Исторический аналог правила, не авторство современной символической записи."
+        "notes": "Исторический аналог правила, не авторство современной символической записи.",
+        "date": {
+          "precision": "year",
+          "year": -300,
+          "kind": "classical_formulation",
+          "approximate": true,
+          "source_url": "https://www.maths.tcd.ie/~dwilkins/Euclid/Elements_Heath1908/bk01_BookI/EuclidElementsBk01CommonNotions_Heath1908.php"
+        },
+        "context_dates": [
+          "equality"
+        ]
       }
     },
     {
@@ -170,7 +211,14 @@
           "equality"
         ],
         "review": "context_only",
-        "notes": "История соответствующей области; не персональное авторство данного правила."
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "equality"
+        ]
       }
     },
     {
@@ -188,7 +236,14 @@
           "order_notation"
         ],
         "review": "context_only",
-        "notes": "История соответствующей области; не персональное авторство данного правила."
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
       }
     },
     {
@@ -206,7 +261,14 @@
           "order_notation"
         ],
         "review": "context_only",
-        "notes": "История соответствующей области; не персональное авторство данного правила."
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
       }
     },
     {
@@ -224,7 +286,14 @@
           "order_notation"
         ],
         "review": "context_only",
-        "notes": "История соответствующей области; не персональное авторство данного правила."
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
       }
     },
     {
@@ -242,7 +311,14 @@
           "order_notation"
         ],
         "review": "context_only",
-        "notes": "История соответствующей области; не персональное авторство данного правила."
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
       }
     },
     {
@@ -260,7 +336,14 @@
           "order_notation"
         ],
         "review": "context_only",
-        "notes": "История соответствующей области; не персональное авторство данного правила."
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
       }
     },
     {
@@ -278,7 +361,14 @@
           "order_notation"
         ],
         "review": "context_only",
-        "notes": "История соответствующей области; не персональное авторство данного правила."
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
       }
     },
     {
@@ -296,7 +386,14 @@
           "order_notation"
         ],
         "review": "context_only",
-        "notes": "История соответствующей области; не персональное авторство данного правила."
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
       }
     },
     {
@@ -314,7 +411,14 @@
           "order_notation"
         ],
         "review": "context_only",
-        "notes": "История соответствующей области; не персональное авторство данного правила."
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
       }
     },
     {
@@ -335,7 +439,14 @@
           "order_notation"
         ],
         "review": "context_only",
-        "notes": "История соответствующей области; не персональное авторство данного правила."
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
       }
     },
     {
@@ -356,7 +467,14 @@
           "order_notation"
         ],
         "review": "context_only",
-        "notes": "История соответствующей области; не персональное авторство данного правила."
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
       }
     },
     {
@@ -377,7 +495,14 @@
           "order_notation"
         ],
         "review": "context_only",
-        "notes": "История соответствующей области; не персональное авторство данного правила."
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
       }
     },
     {
@@ -395,7 +520,14 @@
           "logic"
         ],
         "review": "context_only",
-        "notes": "История соответствующей области; не персональное авторство данного правила."
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "logic"
+        ]
       }
     },
     {
@@ -413,7 +545,14 @@
           "logic"
         ],
         "review": "context_only",
-        "notes": "История соответствующей области; не персональное авторство данного правила."
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "logic"
+        ]
       }
     },
     {
@@ -431,7 +570,14 @@
           "logic"
         ],
         "review": "context_only",
-        "notes": "История соответствующей области; не персональное авторство данного правила."
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "logic"
+        ]
       }
     },
     {
@@ -447,7 +593,12 @@
         "contributors": [],
         "topic_ids": [],
         "review": "not_applicable",
-        "notes": "Персональная атрибуция не установлена."
+        "notes": "Персональная атрибуция не установлена.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": []
       }
     },
     {
@@ -463,7 +614,12 @@
         "contributors": [],
         "topic_ids": [],
         "review": "not_applicable",
-        "notes": "Персональная атрибуция не установлена."
+        "notes": "Персональная атрибуция не установлена.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": []
       }
     },
     {
@@ -479,7 +635,12 @@
         "contributors": [],
         "topic_ids": [],
         "review": "not_applicable",
-        "notes": "Персональная атрибуция не установлена."
+        "notes": "Персональная атрибуция не установлена.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": []
       }
     },
     {
@@ -495,7 +656,12 @@
         "contributors": [],
         "topic_ids": [],
         "review": "not_applicable",
-        "notes": "Персональная атрибуция не установлена."
+        "notes": "Персональная атрибуция не установлена.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": []
       }
     },
     {
@@ -513,7 +679,14 @@
           "logarithms"
         ],
         "review": "context_only",
-        "notes": "История соответствующей области; не персональное авторство данного правила."
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "logarithms"
+        ]
       }
     },
     {
@@ -531,7 +704,14 @@
           "logarithms"
         ],
         "review": "context_only",
-        "notes": "История соответствующей области; не персональное авторство данного правила."
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "logarithms"
+        ]
       }
     },
     {
@@ -549,7 +729,14 @@
           "logarithms"
         ],
         "review": "context_only",
-        "notes": "История соответствующей области; не персональное авторство данного правила."
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "logarithms"
+        ]
       }
     },
     {
@@ -567,7 +754,14 @@
           "real_numbers"
         ],
         "review": "context_only",
-        "notes": "История соответствующей области; не персональное авторство данного правила."
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "real_numbers"
+        ]
       }
     },
     {
@@ -585,7 +779,14 @@
           "real_numbers"
         ],
         "review": "context_only",
-        "notes": "История соответствующей области; не персональное авторство данного правила."
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "real_numbers"
+        ]
       }
     },
     {
@@ -603,7 +804,14 @@
           "real_numbers"
         ],
         "review": "context_only",
-        "notes": "История соответствующей области; не персональное авторство данного правила."
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "real_numbers"
+        ]
       }
     },
     {
@@ -621,7 +829,14 @@
           "real_numbers"
         ],
         "review": "context_only",
-        "notes": "История соответствующей области; не персональное авторство данного правила."
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "real_numbers"
+        ]
       }
     },
     {
@@ -639,7 +854,14 @@
           "real_numbers"
         ],
         "review": "context_only",
-        "notes": "История соответствующей области; не персональное авторство данного правила."
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "real_numbers"
+        ]
       }
     },
     {
@@ -657,7 +879,14 @@
           "real_numbers"
         ],
         "review": "context_only",
-        "notes": "История соответствующей области; не персональное авторство данного правила."
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "real_numbers"
+        ]
       }
     },
     {
@@ -675,7 +904,14 @@
           "real_numbers"
         ],
         "review": "context_only",
-        "notes": "История соответствующей области; не персональное авторство данного правила."
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "real_numbers"
+        ]
       }
     },
     {
@@ -693,7 +929,14 @@
           "real_numbers"
         ],
         "review": "context_only",
-        "notes": "История соответствующей области; не персональное авторство данного правила."
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "real_numbers"
+        ]
       }
     },
     {
@@ -711,7 +954,14 @@
           "real_numbers"
         ],
         "review": "context_only",
-        "notes": "История соответствующей области; не персональное авторство данного правила."
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "real_numbers"
+        ]
       }
     },
     {
@@ -729,7 +979,14 @@
           "real_numbers"
         ],
         "review": "context_only",
-        "notes": "История соответствующей области; не персональное авторство данного правила."
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "real_numbers"
+        ]
       }
     },
     {
@@ -747,7 +1004,14 @@
           "real_numbers"
         ],
         "review": "context_only",
-        "notes": "История соответствующей области; не персональное авторство данного правила."
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "real_numbers"
+        ]
       }
     },
     {
@@ -765,7 +1029,14 @@
           "real_numbers"
         ],
         "review": "context_only",
-        "notes": "История соответствующей области; не персональное авторство данного правила."
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "real_numbers"
+        ]
       }
     },
     {
@@ -783,7 +1054,14 @@
           "real_numbers"
         ],
         "review": "context_only",
-        "notes": "История соответствующей области; не персональное авторство данного правила."
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "real_numbers"
+        ]
       }
     },
     {
@@ -801,7 +1079,14 @@
           "real_numbers"
         ],
         "review": "context_only",
-        "notes": "История соответствующей области; не персональное авторство данного правила."
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "real_numbers"
+        ]
       }
     },
     {
@@ -819,7 +1104,14 @@
           "real_numbers"
         ],
         "review": "context_only",
-        "notes": "История соответствующей области; не персональное авторство данного правила."
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "real_numbers"
+        ]
       }
     },
     {
@@ -837,7 +1129,14 @@
           "real_numbers"
         ],
         "review": "context_only",
-        "notes": "История соответствующей области; не персональное авторство данного правила."
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "real_numbers"
+        ]
       }
     },
     {
@@ -855,7 +1154,14 @@
           "real_numbers"
         ],
         "review": "context_only",
-        "notes": "История соответствующей области; не персональное авторство данного правила."
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "real_numbers"
+        ]
       }
     },
     {
@@ -873,7 +1179,14 @@
           "real_numbers"
         ],
         "review": "context_only",
-        "notes": "История соответствующей области; не персональное авторство данного правила."
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "real_numbers"
+        ]
       }
     },
     {
@@ -891,7 +1204,14 @@
           "real_numbers"
         ],
         "review": "context_only",
-        "notes": "История соответствующей области; не персональное авторство данного правила."
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "real_numbers"
+        ]
       }
     },
     {
@@ -909,7 +1229,14 @@
           "real_numbers"
         ],
         "review": "context_only",
-        "notes": "История соответствующей области; не персональное авторство данного правила."
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "real_numbers"
+        ]
       }
     },
     {
@@ -927,7 +1254,14 @@
           "real_numbers"
         ],
         "review": "context_only",
-        "notes": "История соответствующей области; не персональное авторство данного правила."
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "real_numbers"
+        ]
       }
     },
     {
@@ -945,7 +1279,14 @@
           "real_numbers"
         ],
         "review": "context_only",
-        "notes": "История соответствующей области; не персональное авторство данного правила."
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "real_numbers"
+        ]
       }
     },
     {
@@ -963,7 +1304,14 @@
           "real_numbers"
         ],
         "review": "context_only",
-        "notes": "История соответствующей области; не персональное авторство данного правила."
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "real_numbers"
+        ]
       }
     },
     {
@@ -981,7 +1329,14 @@
           "real_numbers"
         ],
         "review": "context_only",
-        "notes": "История соответствующей области; не персональное авторство данного правила."
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "real_numbers"
+        ]
       }
     },
     {
@@ -999,7 +1354,14 @@
           "real_numbers"
         ],
         "review": "context_only",
-        "notes": "История соответствующей области; не персональное авторство данного правила."
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "real_numbers"
+        ]
       }
     },
     {
@@ -1017,7 +1379,14 @@
           "real_numbers"
         ],
         "review": "context_only",
-        "notes": "История соответствующей области; не персональное авторство данного правила."
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "real_numbers"
+        ]
       }
     },
     {
@@ -1035,7 +1404,14 @@
           "real_numbers"
         ],
         "review": "context_only",
-        "notes": "История соответствующей области; не персональное авторство данного правила."
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "real_numbers"
+        ]
       }
     },
     {
@@ -1053,7 +1429,14 @@
           "real_numbers"
         ],
         "review": "context_only",
-        "notes": "История соответствующей области; не персональное авторство данного правила."
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "real_numbers"
+        ]
       }
     },
     {
@@ -1071,7 +1454,14 @@
           "real_numbers"
         ],
         "review": "context_only",
-        "notes": "История соответствующей области; не персональное авторство данного правила."
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "real_numbers"
+        ]
       }
     },
     {
@@ -1089,7 +1479,14 @@
           "real_numbers"
         ],
         "review": "context_only",
-        "notes": "История соответствующей области; не персональное авторство данного правила."
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "real_numbers"
+        ]
       }
     },
     {
@@ -1107,7 +1504,14 @@
           "real_numbers"
         ],
         "review": "context_only",
-        "notes": "История соответствующей области; не персональное авторство данного правила."
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "real_numbers"
+        ]
       }
     },
     {
@@ -1125,7 +1529,14 @@
           "real_numbers"
         ],
         "review": "context_only",
-        "notes": "История соответствующей области; не персональное авторство данного правила."
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "real_numbers"
+        ]
       }
     },
     {
@@ -1143,7 +1554,14 @@
           "real_numbers"
         ],
         "review": "context_only",
-        "notes": "История соответствующей области; не персональное авторство данного правила."
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "real_numbers"
+        ]
       }
     },
     {
@@ -1161,7 +1579,14 @@
           "real_numbers"
         ],
         "review": "context_only",
-        "notes": "История соответствующей области; не персональное авторство данного правила."
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "real_numbers"
+        ]
       }
     }
   ],
@@ -1177,7 +1602,14 @@
           "role": "classical_formulation",
           "source_url": "https://www.maths.tcd.ie/~dwilkins/Euclid/Elements_Heath1908/bk01_BookI/EuclidElementsBk01CommonNotions_Heath1908.php"
         }
-      ]
+      ],
+      "date": {
+        "precision": "year",
+        "year": -300,
+        "kind": "classical_formulation",
+        "approximate": true,
+        "source_url": "https://www.maths.tcd.ie/~dwilkins/Euclid/Elements_Heath1908/bk01_BookI/EuclidElementsBk01CommonNotions_Heath1908.php"
+      }
     },
     "order_notation": {
       "name": [
@@ -1191,7 +1623,14 @@
           "source_url": "https://mathshistory.st-andrews.ac.uk/Miller/mathsym/relation/",
           "year": 1631
         }
-      ]
+      ],
+      "date": {
+        "precision": "year",
+        "year": 1631,
+        "kind": "notation_publication",
+        "approximate": false,
+        "source_url": "https://mathshistory.st-andrews.ac.uk/Miller/mathsym/relation/"
+      }
     },
     "logic": {
       "name": [
@@ -1204,7 +1643,13 @@
           "role": "algebraic_logic",
           "source_url": "https://mathshistory.st-andrews.ac.uk/Biographies/Boole/"
         }
-      ]
+      ],
+      "date": {
+        "precision": "century",
+        "century": 19,
+        "kind": "algebraic_logic",
+        "source_url": "https://mathshistory.st-andrews.ac.uk/Biographies/Boole/"
+      }
     },
     "logarithms": {
       "name": [
@@ -1236,7 +1681,14 @@
           "source_url": "https://mathshistory.st-andrews.ac.uk/Biographies/Euler/",
           "year": 1748
         }
-      ]
+      ],
+      "date": {
+        "precision": "year",
+        "year": 1614,
+        "kind": "early_publication",
+        "approximate": false,
+        "source_url": "https://mathshistory.st-andrews.ac.uk/Biographies/Napier/"
+      }
     },
     "real_numbers": {
       "name": [
@@ -1262,7 +1714,14 @@
           "source_url": "https://mathshistory.st-andrews.ac.uk/Biographies/Peano/",
           "year": 1889
         }
-      ]
+      ],
+      "date": {
+        "precision": "year",
+        "year": 1872,
+        "kind": "real_number_construction",
+        "approximate": false,
+        "source_url": "https://mathshistory.st-andrews.ac.uk/Biographies/Dedekind/"
+      }
     }
   },
   "history_people": {
@@ -1328,7 +1787,8 @@
     }
   },
   "history_metadata": {
-    "version": "0.1.0",
-    "description": "Ordered historical credits. Rule contributors and topic contributors are separate; topic credits must never be displayed as literal authors of every rule. Empty direct credits mean no individual attribution asserted. Order is editorial, not quantitative merit. Dates identify publication or documented historical milestone."
+    "version": "0.2.0",
+    "description": "Ordered historical credits. Rule contributors and topic contributors are separate; topic credits must never be displayed as literal authors of every rule. Empty direct credits mean no individual attribution asserted. Order is editorial, not quantitative merit. Dates identify publication or documented historical milestone.",
+    "date_semantics": "date is a representative historical milestone, not necessarily the first discovery or modern expression publication. Signed year/century: negative means BCE; no year zero. Unknown is explicit. Topic dates are not dates of individual mathematical rules."
   }
 }
