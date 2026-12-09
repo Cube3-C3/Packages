@@ -366,7 +366,8 @@
           "symbol": "G",
           "role": "gravitational_constant",
           "ref_id": "C003",
-          "representation": "scalar"
+          "representation": "scalar",
+          "defines_unit": true
         },
         {
           "order": 3,
@@ -882,7 +883,8 @@
           "symbol": "k",
           "role": "spring_constant",
           "ref_id": "Q013",
-          "representation": "scalar"
+          "representation": "scalar",
+          "defines_unit": true
         },
         {
           "order": 3,
@@ -1158,7 +1160,8 @@
           "symbol": "c",
           "role": "specific_heat_capacity",
           "ref_id": "Q016",
-          "representation": "scalar"
+          "representation": "scalar",
+          "defines_unit": true
         },
         {
           "order": 3,
@@ -1232,7 +1235,8 @@
           "symbol": "λ",
           "role": "specific_latent_heat_of_fusion",
           "ref_id": "Q017",
-          "representation": "scalar"
+          "representation": "scalar",
+          "defines_unit": true
         },
         {
           "order": 3,
@@ -1292,7 +1296,8 @@
           "symbol": "L",
           "role": "specific_latent_heat_of_vaporization",
           "ref_id": "Q018",
-          "representation": "scalar"
+          "representation": "scalar",
+          "defines_unit": true
         },
         {
           "order": 3,
@@ -2325,14 +2330,16 @@
           "symbol": "h",
           "role": "planck_constant",
           "ref_id": "C002",
-          "representation": "scalar"
+          "representation": "scalar",
+          "defines_unit": true
         },
         {
           "order": 3,
           "symbol": "ν",
           "role": "frequency",
           "ref_id": "Q037",
-          "representation": "scalar"
+          "representation": "scalar",
+          "unit_basis": "base"
         }
       ],
       "description": [
@@ -2652,5 +2659,10 @@
       "partial"
     ],
     "date_semantics": "date is a representative historical milestone, not necessarily the first discovery or modern expression publication. Signed year/century: negative means BCE; no year zero. Unknown is explicit. Topic dates are not dates of individual mathematical rules."
+  },
+  "unit_definition_semantics": {
+    "defines_unit": "A marked component selects the defining equation for its quantity. Recover units by isolating that factor, expanding the units of the remaining factors and merging identical units without reabsorbing the full dimension.",
+    "unit_basis": "Optional component-level 'base' expands this operand into coherent SI base units; used for frequency in the Planck relation to preserve J·s.",
+    "selection": "At most one defining equation per quantity. The expression and its component references are the source, not a separately stored unit string."
   }
 }
