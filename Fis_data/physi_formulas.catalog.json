@@ -146,7 +146,7 @@
         "Координата при равномерном прямолинейном движении"
       ],
       "domain": "kinematics",
-      "expression": "x = x_0 + v * t",
+      "expression": "x = x_0 + v t",
       "components": [
         {
           "order": 1,
@@ -205,7 +205,7 @@
         "Перемещение при равноускоренном движении"
       ],
       "domain": "kinematics",
-      "expression": "x - x_0 = v_0 * t + (a * t^2) / 2",
+      "expression": "x - x_0 = v_0 t + (a t^2) / 2",
       "components": [
         {
           "order": 1,
@@ -290,7 +290,7 @@
         "Второй закон Ньютона"
       ],
       "domain": "dynamics",
-      "expression": "F__ = m * a__",
+      "expression": "F__ = m a__",
       "components": [
         {
           "order": 1,
@@ -352,7 +352,7 @@
         "Закон всемирного тяготения (модуль силы)"
       ],
       "domain": "dynamics",
-      "expression": "F = (G * m_1 * m_2) / r^2",
+      "expression": "F = (G m_1 m_2) / r^2",
       "components": [
         {
           "order": 1,
@@ -430,7 +430,7 @@
         "Кинетическая энергия поступательного движения"
       ],
       "domain": "mechanics",
-      "expression": "E_k = (m * v^2) / 2",
+      "expression": "E_k = (m v^2) / 2",
       "components": [
         {
           "order": 1,
@@ -497,7 +497,7 @@
         "Потенциальная энергия упругой деформации"
       ],
       "domain": "elasticity",
-      "expression": "E_p = (k * x^2) / 2",
+      "expression": "E_p = (k x^2) / 2",
       "components": [
         {
           "order": 1,
@@ -677,7 +677,7 @@
         "Модуль момента силы"
       ],
       "domain": "statics",
-      "expression": "M = F * l * sin(α)",
+      "expression": "M = F l sin(α)",
       "components": [
         {
           "order": 1,
@@ -736,7 +736,7 @@
         "Правило рычага"
       ],
       "domain": "statics",
-      "expression": "F_1 * l_1 = F_2 * l_2",
+      "expression": "F_1 l_1 = F_2 l_2",
       "components": [
         {
           "order": 1,
@@ -803,7 +803,7 @@
         "Модуль силы Архимеда"
       ],
       "domain": "fluid_mechanics",
-      "expression": "F_A = ρ * g * V",
+      "expression": "F_A = ρ g V",
       "components": [
         {
           "order": 1,
@@ -868,7 +868,7 @@
         "Закон Гука (проекция силы)"
       ],
       "domain": "elasticity",
-      "expression": "F_упр = -k * x",
+      "expression": "F_упр = -k x",
       "components": [
         {
           "order": 1,
@@ -930,7 +930,7 @@
         "Период математического маятника (малые колебания)"
       ],
       "domain": "oscillations",
-      "expression": "T = 2 * π * sqrt(l/g)",
+      "expression": "T = 2 π sqrt(l/g)",
       "components": [
         {
           "order": 1,
@@ -1004,7 +1004,7 @@
         "Период пружинного маятника"
       ],
       "domain": "oscillations",
-      "expression": "T = 2 * π * sqrt(m/k)",
+      "expression": "T = 2 π sqrt(m/k)",
       "components": [
         {
           "order": 1,
@@ -1078,7 +1078,7 @@
         "Гармоническое колебание"
       ],
       "domain": "oscillations",
-      "expression": "x = A * sin(ω*t + φ_0)",
+      "expression": "x = A sin(ω t + φ_0)",
       "components": [
         {
           "order": 1,
@@ -1144,7 +1144,7 @@
         "Количество теплоты при изменении температуры"
       ],
       "domain": "thermodynamics",
-      "expression": "Q = c * m * (T_2 - T_1)",
+      "expression": "Q = c m (T_2 - T_1)",
       "components": [
         {
           "order": 1,
@@ -1218,7 +1218,7 @@
         "Количество теплоты при плавлении"
       ],
       "domain": "thermodynamics",
-      "expression": "Q = λ * m",
+      "expression": "Q = λ m",
       "components": [
         {
           "order": 1,
@@ -1278,7 +1278,7 @@
         "Количество теплоты при парообразовании"
       ],
       "domain": "thermodynamics",
-      "expression": "Q = L * m",
+      "expression": "Q = L m",
       "components": [
         {
           "order": 1,
@@ -1338,7 +1338,7 @@
         "Давление идеального газа через среднюю кинетическую энергию"
       ],
       "domain": "statistical_physics",
-      "expression": "p = (2/3) * n * E_k",
+      "expression": "p = (2/3) n E_k",
       "components": [
         {
           "order": 1,
@@ -1406,7 +1406,7 @@
         "Уравнение Менделеева–Клапейрона"
       ],
       "domain": "thermodynamics",
-      "expression": "p * V = (m / μ) * R * T",
+      "expression": "p V = (m / μ) R T",
       "components": [
         {
           "order": 1,
@@ -1493,7 +1493,7 @@
         "Модуль силы Ампера"
       ],
       "domain": "magnetostatics",
-      "expression": "F_A = B * I * l * sin(α)",
+      "expression": "F_A = B I l sin(α)",
       "components": [
         {
           "order": 1,
@@ -1567,7 +1567,7 @@
         "Модуль магнитной составляющей силы Лоренца"
       ],
       "domain": "electromagnetism",
-      "expression": "F_l = |q| * v * B * sin(α)",
+      "expression": "F_l = |q| v B sin(α)",
       "components": [
         {
           "order": 1,
@@ -1691,7 +1691,7 @@
         "Магнитный поток через плоскую поверхность"
       ],
       "domain": "magnetostatics",
-      "expression": "Φ = B * S * cos(α)",
+      "expression": "Φ = B S cos(α)",
       "components": [
         {
           "order": 1,
@@ -1750,7 +1750,7 @@
         "Собственное потокосцепление линейной катушки"
       ],
       "domain": "circuit_theory",
-      "expression": "Ψ = L * I",
+      "expression": "Ψ = L I",
       "components": [
         {
           "order": 1,
@@ -2027,7 +2027,7 @@
         "Закон преломления Снеллиуса"
       ],
       "domain": "geometrical_optics",
-      "expression": "n_1 * sin(α) = n_2 * sin(β)",
+      "expression": "n_1 sin(α) = n_2 sin(β)",
       "components": [
         {
           "order": 1,
@@ -2114,7 +2114,7 @@
         "Главные максимумы дифракционной решётки"
       ],
       "domain": "wave_optics",
-      "expression": "d * sin(α) = k * λ",
+      "expression": "d sin(α) = k λ",
       "components": [
         {
           "order": 1,
@@ -2187,7 +2187,7 @@
         "Условие конструктивной интерференции"
       ],
       "domain": "wave_physics",
-      "expression": "Δ = k * λ",
+      "expression": "Δ = k λ",
       "components": [
         {
           "order": 1,
@@ -2249,7 +2249,7 @@
         "Условие деструктивной интерференции"
       ],
       "domain": "wave_physics",
-      "expression": "Δ = (2*k + 1) * λ / 2",
+      "expression": "Δ = (2 k + 1) λ / 2",
       "components": [
         {
           "order": 1,
@@ -2311,7 +2311,7 @@
         "Энергия фотона"
       ],
       "domain": "quantum_mechanics",
-      "expression": "E = h * ν",
+      "expression": "E = h ν",
       "components": [
         {
           "order": 1,
@@ -2379,7 +2379,7 @@
         "Уравнение фотоэффекта Эйнштейна"
       ],
       "domain": "photoelectric_effect",
-      "expression": "E_k = h * ν - A_вых",
+      "expression": "E_k = h ν - A_вых",
       "components": [
         {
           "order": 1,
