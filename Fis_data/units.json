@@ -1,14 +1,14 @@
 {
   "meta": {
-    "version": "0.20",
+    "version": "0.21",
     "description": "prefixes + units[dim]→scales + groups. Display labels from scales (composed=prefix×root); base_components optional fallback only.",
     "created": "2026-08-16",
-    "updated": "2026-09-06",
+    "updated": "2026-12-10",
     "language_order": [
       "en",
       "ru"
     ],
-    "notes": "v0.20: подписи единиц — только assembleScaleLabel / coherent SI scales; base_components — fallback алгебры (порядок баз), не источник UI-имён. formatUnit/listNamedUnits/factor remainder идут через шкалы U*."
+    "notes": "v0.20: подписи единиц — только assembleScaleLabel / coherent SI scales; base_components — fallback алгебры (порядок баз), не источник UI-имён. formatUnit/listNamedUnits/factor remainder идут через шкалы U*. | v0.21: named CGS scales U033–U035; shared K, mol, rad, Hz for thermomechanical use; same SI conversion-factor contract."
   },
   "base_components": {
     "M": {
@@ -136,7 +136,7 @@
         "exa",
         "экса"
       ],
-      "factor": 1e+18
+      "factor": 1000000000000000000
     },
     {
       "symbol": [
@@ -147,7 +147,7 @@
         "peta",
         "пета"
       ],
-      "factor": 1000000000000000.0
+      "factor": 1000000000000000
     },
     {
       "symbol": [
@@ -158,7 +158,7 @@
         "tera",
         "тера"
       ],
-      "factor": 1000000000000.0
+      "factor": 1000000000000
     },
     {
       "symbol": [
@@ -169,7 +169,7 @@
         "giga",
         "гига"
       ],
-      "factor": 1000000000.0
+      "factor": 1000000000
     },
     {
       "symbol": [
@@ -180,7 +180,7 @@
         "mega",
         "мега"
       ],
-      "factor": 1000000.0
+      "factor": 1000000
     },
     {
       "symbol": [
@@ -191,7 +191,7 @@
         "kilo",
         "кило"
       ],
-      "factor": 1000.0
+      "factor": 1000
     },
     {
       "symbol": [
@@ -202,7 +202,7 @@
         "hecto",
         "гекто"
       ],
-      "factor": 100.0
+      "factor": 100
     },
     {
       "symbol": [
@@ -213,7 +213,7 @@
         "deca",
         "дека"
       ],
-      "factor": 10.0
+      "factor": 10
     },
     {
       "symbol": [
@@ -257,7 +257,7 @@
         "micro",
         "микро"
       ],
-      "factor": 1e-06
+      "factor": 0.000001
     },
     {
       "symbol": [
@@ -268,7 +268,7 @@
         "nano",
         "нано"
       ],
-      "factor": 1e-09
+      "factor": 1e-9
     },
     {
       "symbol": [
@@ -642,6 +642,19 @@
         ],
         "factor": 1,
         "prefixable": true
+      },
+      {
+        "id": "U033",
+        "name": [
+          "dyne",
+          "дина"
+        ],
+        "symbol": [
+          "dyn",
+          "дин"
+        ],
+        "factor": 0.00001,
+        "prefixable": false
       }
     ],
     "[M L^2 T^{-2}]": [
@@ -663,6 +676,24 @@
           "torque"
         ],
         "prefixable": true
+      },
+      {
+        "id": "U034",
+        "name": [
+          "erg",
+          "эрг"
+        ],
+        "symbol": [
+          "erg",
+          "эрг"
+        ],
+        "factor": 1e-7,
+        "prefixable": false,
+        "roles": [
+          "energy",
+          "work",
+          "heat"
+        ]
       }
     ],
     "[M L^2 T^{-3}]": [
@@ -693,6 +724,19 @@
         ],
         "factor": 1,
         "prefixable": true
+      },
+      {
+        "id": "U035",
+        "name": [
+          "barye",
+          "бария"
+        ],
+        "symbol": [
+          "Ba",
+          "Ба"
+        ],
+        "factor": 0.1,
+        "prefixable": false
       }
     ],
     "[T I]": [
@@ -893,9 +937,17 @@
       "scale_ids": [
         "U028",
         "U029",
-        "U006"
+        "U006",
+        "U001",
+        "U002",
+        "U015",
+        "U008",
+        "U011",
+        "U033",
+        "U034",
+        "U035"
       ],
-      "notes": "Mechanical CGS: cm, g, s. Derived (dyn, erg) via dimension, not stored."
+      "notes": "Mechanical CGS: cm, g, s; coherent named dyne, erg, barye. Shared dimensionless/angle/frequency scales and K, mol permit thermomechanical calculations. Electromagnetic quantities are outside this group (SI fallback; no CGS-ESU/EMU/Gaussian conversion)."
     },
     "natural": {
       "name": [
