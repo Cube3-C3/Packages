@@ -1,6 +1,6 @@
 {
   "meta": {
-    "version": "0.21",
+    "version": "0.22",
     "description": "prefixes + units[dim]→scales + groups. Display labels from scales (composed=prefix×root); base_components optional fallback only.",
     "created": "2026-08-16",
     "updated": "2026-12-10",
@@ -8,7 +8,12 @@
       "en",
       "ru"
     ],
-    "notes": "v0.20: подписи единиц — только assembleScaleLabel / coherent SI scales; base_components — fallback алгебры (порядок баз), не источник UI-имён. formatUnit/listNamedUnits/factor remainder идут через шкалы U*. | v0.21: named CGS scales U033–U035; shared K, mol, rad, Hz for thermomechanical use; same SI conversion-factor contract."
+    "notes": "v0.20: подписи единиц — только assembleScaleLabel / coherent SI scales; base_components — fallback алгебры (порядок баз), не источник UI-имён. formatUnit/listNamedUnits/factor remainder идут через шкалы U*. | v0.21: named CGS scales U033–U035; shared K, mol, rad, Hz for thermomechanical use; same SI conversion-factor contract. | v0.22: common named metric scales, coherent cubic metre, display_priority applies at equal dimension/factor/offset; disable direct prefixes on square metre because prefix must be raised to power 2.",
+    "scale_preference": {
+      "order": "explicit requested symbol or ID first; then highest display_priority among equal dimension, factor and offset; default 0; then generated prefix form",
+      "preserve_coherent": true,
+      "equivalent_expression": "Bilingual display-only equivalent; factor and dimension remain authoritative."
+    }
   },
   "base_components": {
     "M": {
@@ -477,6 +482,42 @@
         "prefixable": true,
         "notes": "Mass root scale (CGS coherent; SI uses kilo×gram → kg)",
         "root": true
+      },
+      {
+        "id": "U036",
+        "name": [
+          "tonne",
+          "тонна"
+        ],
+        "symbol": [
+          "t",
+          "т"
+        ],
+        "factor": 1000,
+        "prefixable": false,
+        "display_priority": 100,
+        "equivalent_expression": [
+          "Mg",
+          "Мг"
+        ]
+      },
+      {
+        "id": "U037",
+        "name": [
+          "metric quintal",
+          "центнер"
+        ],
+        "symbol": [
+          "q",
+          "ц"
+        ],
+        "factor": 100,
+        "prefixable": false,
+        "display_priority": 100,
+        "equivalent_expression": [
+          "100 kg",
+          "100 кг"
+        ]
       }
     ],
     "[T]": [
@@ -597,7 +638,43 @@
         "roles": [
           "area"
         ],
-        "prefixable": true
+        "prefixable": false
+      },
+      {
+        "id": "U038",
+        "name": [
+          "are",
+          "ар"
+        ],
+        "symbol": [
+          "a",
+          "а"
+        ],
+        "factor": 100,
+        "prefixable": false,
+        "display_priority": 100,
+        "equivalent_expression": [
+          "dam²",
+          "дам²"
+        ]
+      },
+      {
+        "id": "U039",
+        "name": [
+          "hectare",
+          "гектар"
+        ],
+        "symbol": [
+          "ha",
+          "га"
+        ],
+        "factor": 10000,
+        "prefixable": false,
+        "display_priority": 100,
+        "equivalent_expression": [
+          "hm²",
+          "гм²"
+        ]
       }
     ],
     "[L^{-1}]": [
@@ -737,6 +814,24 @@
         ],
         "factor": 0.1,
         "prefixable": false
+      },
+      {
+        "id": "U042",
+        "name": [
+          "bar",
+          "бар"
+        ],
+        "symbol": [
+          "bar",
+          "бар"
+        ],
+        "factor": 100000,
+        "prefixable": false,
+        "display_priority": 100,
+        "equivalent_expression": [
+          "100 kPa",
+          "100 кПа"
+        ]
       }
     ],
     "[T I]": [
@@ -858,6 +953,42 @@
         "factor": 1,
         "prefixable": true
       }
+    ],
+    "[L^3]": [
+      {
+        "id": "U040",
+        "name": [
+          "cubic metre",
+          "кубический метр"
+        ],
+        "symbol": [
+          "m³",
+          "м³"
+        ],
+        "factor": 1,
+        "prefixable": false
+      },
+      {
+        "id": "U041",
+        "name": [
+          "litre",
+          "литр"
+        ],
+        "symbol": [
+          "L",
+          "л"
+        ],
+        "factor": 0.001,
+        "prefixable": true,
+        "aliases": [
+          "l"
+        ],
+        "display_priority": 100,
+        "equivalent_expression": [
+          "dm³",
+          "дм³"
+        ]
+      }
     ]
   },
   "groups": {
@@ -891,7 +1022,8 @@
         "U024",
         "U025",
         "U026",
-        "U027"
+        "U027",
+        "U040"
       ]
     },
     "temperature_scales": {
@@ -925,7 +1057,11 @@
       "kind": "system",
       "scale_ids": [
         "U003",
-        "U009"
+        "U009",
+        "U036",
+        "U039",
+        "U041",
+        "U042"
       ]
     },
     "cgs": {
@@ -960,6 +1096,22 @@
         "U006"
       ],
       "notes": "Length = light-second, time = second → c = 1 by scale factors. ħ=1 etc. later."
+    },
+    "common_named": {
+      "name": [
+        "Common named metric units",
+        "Привычные именованные метрические единицы"
+      ],
+      "kind": "scale_family",
+      "scale_ids": [
+        "U036",
+        "U037",
+        "U038",
+        "U039",
+        "U041",
+        "U042"
+      ],
+      "notes": "Prefer named units only for the same dimension, factor and offset. Not a coherent basis; never replace kg/m²/m³/Pa at factor 1. Centner and are are included as common metric units, not classified as coherent SI."
     }
   }
 }
