@@ -6041,6 +6041,33 @@ const dotchinRegistry = {
     return [kind, domainRules ? {...spec, domainRules} : spec];
   }))
 };
+// Recognize additional CGS unit names in the active block input grammar from
+// the same catalogue used by the semantic reader; retain existing aliases.
+const initialUnitAliases={...dotchinRegistry.units},initialUnitDefinitions={...dotchinRegistry.unitDefinitions};
+module_fis_data.store.subscribe(()=>{
+  const cat=module_fis_data.store.catalogue;
+  if(!cat||!['ready','stale'].includes(module_fis_data.store.status))return;
+  const raw=cat.proofInputs?.bundle?.units;
+  const ids=new Set(raw?.groups?.cgs?.scale_ids||[]);
+  const aliases={...initialUnitAliases},definitions={...initialUnitDefinitions};
+  for(const [dimension,scales] of Object.entries(raw?.units||{})){
+    for(const scale of scales){
+      if(!ids.has(scale.id)||scale.offset||!Array.isArray(scale.symbol))continue;
+      const record=cat.units.find(row=>row.unit_id===scale.id);
+      if(!record)continue;
+      const base=cat.units.find(row=>row.dimension===dimension&&row.factor===1&&!row.offset);
+      if(!base)continue;
+      const exponent=Math.round(Math.log10(scale.factor));
+      if(!Number.isFinite(exponent)||Math.abs(scale.factor/(10**exponent)-1)>1e-12)continue;
+      const id='fis_'+scale.id;
+      const spellings=scale.symbol.filter(sym=>typeof sym==='string'&&/^[\p{L}\p{M}]+$/u.test(sym)&&!Object.hasOwn(aliases,sym));
+      if(!spellings.length)continue;
+      definitions[id]={canonical:base.symbols[0],dimensions:Object.fromEntries(module_fis_data.DIMENSION_BASIS.map((axis,i)=>[axis,Number(record.dimension_vector[i])]).filter(([,p])=>p)),...(exponent?{prefix:{radix:10,exponent}}:{})};
+      for(const sym of spellings)aliases[sym]=id;
+    }
+  }
+  dotchinRegistry.units=aliases;dotchinRegistry.unitDefinitions=definitions;
+});
 dotchinRegistry.blocks.function.domainRules = [
   ...dotchinRegistry.blocks.function.domainRules,
   {id:'log-argument-positive',when:{name:'log',arity:2},argument:0,relation:'>'},
