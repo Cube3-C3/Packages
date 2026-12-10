@@ -1756,7 +1756,7 @@
       "rule_id": "L015",
       "family": "logarithms",
       "mode": "normalize",
-      "rewrite": "a ^ log(a; b) ⇔ b",
+      "rewrite": "a ^ (log(a; b)) ⇔ b",
       "conditions": "a > 0 ∧ a ≠ 1 ∧ b > 0",
       "history": {
         "kind": "topic_context",
