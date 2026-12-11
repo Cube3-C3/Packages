@@ -150,7 +150,7 @@
         "notes": "Ускорение"
       },
       {
-        "name_id": "S049",
+        "name_id": "S116",
         "symbol": "g",
         "name": [
           "free-fall acceleration",
@@ -622,19 +622,6 @@
         ],
         "role": "permittivity",
         "notes": "Диэлектрическая проницаемость"
-      },
-      {
-        "name_id": "S043",
-        "symbol": "ε_r",
-        "name": [
-          "relative permittivity",
-          "относительная диэлектрическая проницаемость"
-        ],
-        "domains": [
-          "electrostatics"
-        ],
-        "role": "relative_permittivity",
-        "notes": "Относительная"
       }
     ],
     "Q020": [
@@ -651,19 +638,6 @@
         ],
         "role": "permeability",
         "notes": "Магнитная проницаемость"
-      },
-      {
-        "name_id": "S045",
-        "symbol": "μ_r",
-        "name": [
-          "relative permeability",
-          "относительная магнитная проницаемость"
-        ],
-        "domains": [
-          "magnetostatics"
-        ],
-        "role": "relative_permeability",
-        "notes": "Относительная"
       }
     ],
     "Q021": [
@@ -1098,19 +1072,6 @@
         ],
         "role": "planck_constant",
         "notes": "Постоянная Планка"
-      },
-      {
-        "name_id": "S068",
-        "symbol": "ℏ",
-        "name": [
-          "reduced Planck constant",
-          "редуцированная постоянная Планка"
-        ],
-        "domains": [
-          "quantum_mechanics"
-        ],
-        "role": "reduced_planck",
-        "notes": "h-bar"
       }
     ],
     "C003": [
@@ -1313,7 +1274,7 @@
     ],
     "Q042": [
       {
-        "name_id": "S042",
+        "name_id": "S110",
         "symbol": "S",
         "name": [
           "area",
@@ -1331,7 +1292,7 @@
     ],
     "Q043": [
       {
-        "name_id": "S043",
+        "name_id": "S111",
         "symbol": "α",
         "name": [
           "angle",
@@ -1347,7 +1308,7 @@
         "notes": "Угол между физическими направлениями или угол падения/дифракции."
       },
       {
-        "name_id": "S044",
+        "name_id": "S112",
         "symbol": "β",
         "name": [
           "refracted angle",
@@ -1360,7 +1321,7 @@
         "notes": "Угол преломлённого луча."
       },
       {
-        "name_id": "S045",
+        "name_id": "S113",
         "symbol": "φ",
         "name": [
           "phase",
@@ -1394,7 +1355,7 @@
     ],
     "C008": [
       {
-        "name_id": "S047",
+        "name_id": "S114",
         "symbol": "e",
         "name": [
           "elementary charge",
@@ -1411,7 +1372,7 @@
     ],
     "Q044": [
       {
-        "name_id": "S048",
+        "name_id": "S115",
         "symbol": "k",
         "name": [
           "order",
@@ -1455,6 +1416,51 @@
         ],
         "role": "flux_linkage",
         "notes": "Сумма ориентированных потоков через витки."
+      }
+    ],
+    "Q048": [
+      {
+        "name_id": "S043",
+        "symbol": "ε_r",
+        "name": [
+          "relative permittivity",
+          "относительная диэлектрическая проницаемость"
+        ],
+        "domains": [
+          "electrostatics"
+        ],
+        "role": "relative_permittivity",
+        "notes": "Относительная диэлектрическая проницаемость: отношение абсолютной проницаемости среды к электрической постоянной вакуума, ε_r = ε/ε₀."
+      }
+    ],
+    "Q049": [
+      {
+        "name_id": "S045",
+        "symbol": "μ_r",
+        "name": [
+          "relative permeability",
+          "относительная магнитная проницаемость"
+        ],
+        "domains": [
+          "magnetostatics"
+        ],
+        "role": "relative_permeability",
+        "notes": "Относительная магнитная проницаемость: отношение абсолютной проницаемости среды к магнитной постоянной вакуума, μ_r = μ/μ₀."
+      }
+    ],
+    "C009": [
+      {
+        "name_id": "S068",
+        "symbol": "ℏ",
+        "name": [
+          "reduced Planck constant",
+          "редуцированная постоянная Планка"
+        ],
+        "domains": [
+          "quantum_mechanics"
+        ],
+        "role": "reduced_planck",
+        "notes": "ℏ = h/(2π). Самостоятельная производная константа."
       }
     ]
   }

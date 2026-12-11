@@ -254,7 +254,7 @@
             "property of the medium",
             "свойство среды"
           ],
-          "notes": "Относительная ε_r часто безразмерна",
+          "notes": "Абсолютная диэлектрическая проницаемость среды. Относительная проницаемость ε_r — отдельная безразмерная величина Q048.",
           "math_kind": [
             "scalar",
             "скаляр"
@@ -267,7 +267,7 @@
             "property of the medium",
             "свойство среды"
           ],
-          "notes": "Относительная μ_r часто безразмерна",
+          "notes": "Абсолютная магнитная проницаемость среды. Относительная проницаемость μ_r — отдельная безразмерная величина Q049.",
           "math_kind": [
             "scalar",
             "скаляр"
@@ -610,6 +610,32 @@
             "scalar",
             "скаляр"
           ]
+        },
+        {
+          "id": "Q048",
+          "dimension": "[1]",
+          "invariance": [
+            "property of the medium",
+            "свойство среды"
+          ],
+          "notes": "Относительная диэлектрическая проницаемость: отношение абсолютной проницаемости среды к электрической постоянной вакуума, ε_r = ε/ε₀.",
+          "math_kind": [
+            "scalar",
+            "скаляр"
+          ]
+        },
+        {
+          "id": "Q049",
+          "dimension": "[1]",
+          "invariance": [
+            "property of the medium",
+            "свойство среды"
+          ],
+          "notes": "Относительная магнитная проницаемость: отношение абсолютной проницаемости среды к магнитной постоянной вакуума, μ_r = μ/μ₀.",
+          "math_kind": [
+            "scalar",
+            "скаляр"
+          ]
         }
       ],
       "фундаментальная константа": [
@@ -722,6 +748,37 @@
               }
             ],
             "review": "historical_sources"
+          },
+          "coefficient_value": {
+            "expression": [
+              "*",
+              [
+                "decimal",
+                "6.62607015"
+              ],
+              [
+                "^",
+                [
+                  "integer",
+                  "10"
+                ],
+                [
+                  "integer",
+                  "-34"
+                ]
+              ]
+            ],
+            "unit_system": "SI",
+            "exact": true,
+            "standard_uncertainty": {
+              "mantissa": "0",
+              "exponent": "-34",
+              "unit_system": "SI"
+            },
+            "source": {
+              "edition": "SI 2019",
+              "url": "https://www.bipm.org/en/measurement-units/si-defining-constants"
+            }
           }
         },
         {
@@ -1040,6 +1097,64 @@
               }
             ],
             "review": "historical_sources"
+          }
+        },
+        {
+          "id": "C009",
+          "dimension": "[M L^2 T^{-1}]",
+          "si_unit": [
+            "joule second",
+            "джоуль-секунда"
+          ],
+          "invariance": [
+            "invariant",
+            "инвариантна"
+          ],
+          "notes": "Редуцированная постоянная Планка — производная константа, ℏ = h/(2π).",
+          "value": 1.0545718176461565e-34,
+          "value_unit": "J·s",
+          "exact": false,
+          "notes_value": "Точное определение ℏ = h/(2π); поле value — численное приближение для отображения.",
+          "math_kind": [
+            "scalar",
+            "скаляр"
+          ],
+          "coefficient_value": {
+            "expression": [
+              "/",
+              [
+                "ref",
+                "constant",
+                "C002"
+              ],
+              [
+                "*",
+                [
+                  "integer",
+                  "2"
+                ],
+                [
+                  "symbol",
+                  "pi"
+                ]
+              ]
+            ],
+            "unit_system": "SI",
+            "exact": true,
+            "source": {
+              "edition": "SI 2019; ℏ = h/(2π)",
+              "url": "https://physics.nist.gov/cgi-bin/cuu/Value?hbar"
+            }
+          },
+          "history": {
+            "date": {
+              "precision": "unknown",
+              "kind": "unknown"
+            },
+            "contributors": [],
+            "notes": "История введения редуцированной постоянной отдельно не проверялась.",
+            "events": [],
+            "review": "not_applicable"
           }
         }
       ]
