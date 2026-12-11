@@ -720,7 +720,9 @@
         "Закон всемирного тяготения (модуль силы)"
       ],
       "domain": "dynamics",
-      "domains": ["gravitation"],
+      "domains": [
+        "gravitation"
+      ],
       "expression": "F = (G m_1 m_2) / r^2",
       "forms": {
         "default": "source",
@@ -1634,7 +1636,9 @@
         "Период математического маятника (малые колебания)"
       ],
       "domain": "oscillations",
-      "domains": ["gravitation"],
+      "domains": [
+        "gravitation"
+      ],
       "expression": "T = 2 π sqrt(l/g)",
       "components": [
         {
@@ -3260,7 +3264,9 @@
         "Главные максимумы дифракционной решётки"
       ],
       "domain": "wave_optics",
-      "domains": ["wave_physics"],
+      "domains": [
+        "wave_physics"
+      ],
       "expression": "d sin(α) = k λ",
       "components": [
         {
@@ -3334,7 +3340,9 @@
         "Условие конструктивной интерференции"
       ],
       "domain": "wave_physics",
-      "domains": ["wave_optics"],
+      "domains": [
+        "wave_optics"
+      ],
       "expression": "Δ = k λ",
       "forms": {
         "default": "source",
@@ -3423,7 +3431,9 @@
         "Условие деструктивной интерференции"
       ],
       "domain": "wave_physics",
-      "domains": ["wave_optics"],
+      "domains": [
+        "wave_optics"
+      ],
       "expression": "Δ = (2 k + 1) λ / 2",
       "forms": {
         "default": "source",
@@ -3512,7 +3522,9 @@
         "Энергия фотона"
       ],
       "domain": "quantum_mechanics",
-      "domains": ["optics"],
+      "domains": [
+        "optics"
+      ],
       "expression": "E = h ν",
       "components": [
         {
@@ -3583,7 +3595,10 @@
         "Уравнение фотоэффекта Эйнштейна"
       ],
       "domain": "photoelectric_effect",
-      "domains": ["optics", "electromagnetism"],
+      "domains": [
+        "optics",
+        "electromagnetism"
+      ],
       "expression": "E_k = h ν - A_вых",
       "forms": {
         "default": "source",
@@ -3633,7 +3648,7 @@
           "order": 4,
           "symbol": "A_вых",
           "role": "work_function",
-          "ref_id": "Q046",
+          "ref_id": "Q009",
           "representation": "scalar"
         }
       ],

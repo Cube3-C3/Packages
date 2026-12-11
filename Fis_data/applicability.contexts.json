@@ -1441,7 +1441,7 @@
           "x_axis": {
             "symbol": "hν/A_вых",
             "unit": "1",
-            "description": "Энергия фотона Q001 относительно работы выхода Q046"
+            "description": "Энергия фотона Q001 относительно работы выхода Q009"
           },
           "y_axis": {
             "symbol": "E_k/A_вых",
@@ -1459,7 +1459,7 @@
           "fixed_parameters": [
             {
               "symbol": "A_вых",
-              "ref_id": "Q046",
+              "ref_id": "Q009",
               "condition": "constant > 0"
             }
           ],

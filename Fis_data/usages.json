@@ -21,24 +21,12 @@
         "domains": [
           "general",
           "mechanics",
-          "special_relativity"
-        ],
-        "role": "energy",
-        "notes": "Основное обозначение энергии"
-      },
-      {
-        "name_id": "S002",
-        "symbol": "ℰ",
-        "name": [
-          "energy (script)",
-          "энергия (скрипт)"
-        ],
-        "domains": [
+          "special_relativity",
           "electromagnetism",
           "continuum_mechanics"
         ],
-        "role": "energy_script",
-        "notes": "Альтернативное"
+        "role": "energy",
+        "notes": "Основное обозначение энергии"
       },
       {
         "name_id": "S012",
@@ -135,15 +123,15 @@
         "name_id": "S011",
         "symbol": "u",
         "name": [
-          "flow / initial velocity",
-          "скорость потока / начальная"
+          "flow velocity",
+          "скорость потока"
         ],
         "domains": [
           "fluid_mechanics",
           "kinematics"
         ],
         "role": "flow_velocity",
-        "notes": "Начальная или скорость потока"
+        "notes": "Скорость потока."
       }
     ],
     "Q006": [
@@ -423,6 +411,19 @@
         ],
         "role": "electrical_work",
         "notes": "Работа тока"
+      },
+      {
+        "name_id": "S104",
+        "symbol": "A_вых",
+        "name": [
+          "work function",
+          "работа выхода"
+        ],
+        "domains": [
+          "photoelectric_effect"
+        ],
+        "role": "work_function",
+        "notes": "Минимальная положительная энергия удаления электрона из материала в вакуум; зависит от материала и состояния поверхности."
       }
     ],
     "Q010": [
@@ -472,20 +473,6 @@
       }
     ],
     "Q012": [
-      {
-        "name_id": "S031",
-        "symbol": "U",
-        "name": [
-          "electric potential / EMF",
-          "электрический потенциал / ЭДС"
-        ],
-        "domains": [
-          "electrostatics",
-          "circuit_theory"
-        ],
-        "role": "potential_emf",
-        "notes": "Потенциал и ЭДС"
-      },
       {
         "name_id": "S032",
         "symbol": "ε",
@@ -1173,19 +1160,6 @@
         ],
         "role": "boltzmann_constant",
         "notes": "Постоянная Больцмана"
-      },
-      {
-        "name_id": "S072",
-        "symbol": "k_B",
-        "name": [
-          "Boltzmann constant (k_B)",
-          "постоянная Больцмана (k_B)"
-        ],
-        "domains": [
-          "statistical_physics"
-        ],
-        "role": "boltzmann_constant_alt",
-        "notes": "Часто k_B"
       }
     ],
     "C006": [
@@ -1232,20 +1206,7 @@
           "mathematics"
         ],
         "role": "pi",
-        "notes": "Пи"
-      },
-      {
-        "name_id": "S083",
-        "symbol": "pi",
-        "name": [
-          "pi (text)",
-          "пи (текст)"
-        ],
-        "domains": [
-          "mathematics"
-        ],
-        "role": "pi_text",
-        "notes": "Текстовое написание"
+        "notes": "Пи; pi — текстовая запись при вводе."
       }
     ],
     "M002": [
@@ -1275,20 +1236,7 @@
           "mathematics"
         ],
         "role": "golden_ratio",
-        "notes": "Золотое сечение"
-      },
-      {
-        "name_id": "S087",
-        "symbol": "ϕ",
-        "name": [
-          "golden ratio (ϕ)",
-          "золотое сечение (ϕ)"
-        ],
-        "domains": [
-          "mathematics"
-        ],
-        "role": "golden_ratio_alt",
-        "notes": "Вариант написания"
+        "notes": "Золотое сечение; ϕ — вариант начертания φ."
       }
     ],
     "M004": [
@@ -1491,21 +1439,6 @@
         ],
         "role": "angular_frequency",
         "notes": "ω = 2πν; рад/с."
-      }
-    ],
-    "Q046": [
-      {
-        "name_id": "S104",
-        "symbol": "A_вых",
-        "name": [
-          "work function",
-          "работа выхода"
-        ],
-        "domains": [
-          "photoelectric_effect"
-        ],
-        "role": "work_function",
-        "notes": "Положительная энергия выхода электрона в вакуум."
       }
     ],
     "Q047": [
