@@ -169,6 +169,7 @@
           "ускорение свободного падения"
         ],
         "domains": [
+          "gravitation",
           "mechanics",
           "dynamics",
           "kinematics",
@@ -176,6 +177,7 @@
           "oscillations"
         ],
         "role": "free_fall_acceleration",
+        "representation": "magnitude",
         "notes": "Ускорение свободного падения (модуль g ≈ 9.8 м/с² у поверхности Земли); в формулах маятника, Архимеда, потенциальной энергии."
       }
     ],
@@ -1107,6 +1109,7 @@
           "гравитационная постоянная"
         ],
         "domains": [
+          "gravitation",
           "general_relativity",
           "mechanics"
         ],

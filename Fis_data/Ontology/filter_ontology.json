@@ -22,6 +22,92 @@
       "id": "physics",
       "kind": "subject",
       "label": ["Physics", "Физика"],
+      "feed_tags": [
+        {
+          "id": "mechanics",
+          "label": [
+            "Mechanics",
+            "Механика"
+          ],
+          "match_domains": [
+            "mechanics",
+            "kinematics",
+            "dynamics",
+            "statics",
+            "continuum_mechanics",
+            "fluid_mechanics",
+            "elasticity",
+            "oscillations_and_waves",
+            "oscillations",
+            "wave_physics",
+            "special_relativity"
+          ]
+        },
+        {
+          "id": "electromagnetism",
+          "label": [
+            "Electromagnetism",
+            "Электромагнетизм"
+          ],
+          "match_domains": [
+            "electromagnetism",
+            "electrostatics",
+            "magnetostatics",
+            "electrodynamics",
+            "circuit_theory"
+          ]
+        },
+        {
+          "id": "thermal",
+          "label": [
+            "Thermal processes",
+            "Теплопроцессы"
+          ],
+          "match_domains": [
+            "thermodynamics",
+            "heat_transfer",
+            "statistical_physics"
+          ]
+        },
+        {
+          "id": "optics",
+          "label": [
+            "Optics",
+            "Оптика"
+          ],
+          "match_domains": [
+            "optics",
+            "geometrical_optics",
+            "wave_optics"
+          ]
+        },
+        {
+          "id": "gravitation",
+          "label": [
+            "Gravitation",
+            "Гравитация"
+          ],
+          "match_domains": [
+            "gravitation",
+            "general_relativity",
+            "astronomy_astrophysics"
+          ]
+        },
+        {
+          "id": "quantum",
+          "label": [
+            "Quantum physics",
+            "Квантовая"
+          ],
+          "match_domains": [
+            "quantum_physics",
+            "quantum_mechanics",
+            "quantum_field_theory",
+            "photoelectric_effect",
+            "particle_physics"
+          ]
+        }
+      ],
       "sections": [
         {
           "id": "mechanics",
