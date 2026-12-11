@@ -11,6 +11,7 @@
     "verification": "OpenStax University Physics; reference_url per record"
   },
   "formula_count": 36,
+  "form_semantics": "expression is the canonical block input. forms.variants[].lines contains one complete block input per line. forms.default and forms.views select a variant id or source (expression). component_aliases maps rendered symbols to catalog component symbols.",
   "component_order": "Компоненты физических величин и зарегистрированных констант в порядке вхождений в expression; числовые коэффициенты и операторы не перечисляются. Суффикс _ после индекса или __ обозначает вектор; одиночный _ вводит индекс.",
   "formulas": [
     {
@@ -21,6 +22,51 @@
       ],
       "domain": "kinematics",
       "expression": "v = s / t",
+      "forms": {
+        "default": "source",
+        "views": {
+          "general": "delta",
+          "scalar": "source",
+          "expanded": "states"
+        },
+        "variants": [
+          {
+            "id": "delta",
+            "name": [
+              "Finite change",
+              "Запись через Δ"
+            ],
+            "notation": "delta",
+            "representation": "scalar",
+            "conditions": [
+              "Each Δ is final minus initial.",
+              "Каждое Δ равно конечному значению минус начальное."
+            ],
+            "lines": [
+              "v=(s)/(Δt)"
+            ],
+            "component_aliases": {
+              "t": "t"
+            }
+          },
+          {
+            "id": "states",
+            "name": [
+              "Expanded form",
+              "Раскрытая запись"
+            ],
+            "notation": "expanded",
+            "representation": "scalar",
+            "lines": [
+              "v=(s)/(t_[2]−t_[1])"
+            ],
+            "component_aliases": {
+              "t_1": "t",
+              "t_2": "t"
+            }
+          }
+        ]
+      },
       "components": [
         {
           "order": 1,
@@ -67,12 +113,103 @@
     },
     {
       "law_id": "P002",
+      "feed_priority": 3,
       "name": [
         "Average acceleration",
         "Среднее ускорение"
       ],
       "domain": "kinematics",
       "expression": "a__ = (v_2_ - v_1_) / (t_2 - t_1)",
+      "forms": {
+        "default": "states",
+        "views": {
+          "general": "delta",
+          "scalar": "axis_delta",
+          "expanded": "states"
+        },
+        "variants": [
+          {
+            "id": "states",
+            "name": [
+              "Two states",
+              "Два состояния"
+            ],
+            "notation": "expanded",
+            "representation": "vector",
+            "conditions": [
+              "Same frame; t₂ > t₁.",
+              "Одна система отсчёта; t₂ > t₁."
+            ],
+            "lines": [
+              "vec(a)=(vec(v_[2])−vec(v_[1]))/(t_[2]−t_[1])"
+            ]
+          },
+          {
+            "id": "delta",
+            "name": [
+              "Finite change",
+              "Конечное изменение"
+            ],
+            "notation": "delta",
+            "representation": "vector",
+            "conditions": [
+              "Δ is final minus initial; Δt > 0.",
+              "Δ — конечное минус начальное; Δt > 0."
+            ],
+            "lines": [
+              "vec(a)=(Δvec(v))/(Δt)"
+            ]
+          },
+          {
+            "id": "axis",
+            "name": [
+              "Projection on x",
+              "Проекция на ось x"
+            ],
+            "notation": "axis",
+            "representation": "projection",
+            "conditions": [
+              "Signed components on the same fixed axis.",
+              "Знаковые проекции на одну фиксированную ось."
+            ],
+            "lines": [
+              "a_[x]=(v_[2,x]−v_[1,x])/(t_[2]−t_[1])"
+            ],
+            "component_aliases": {
+              "a_x": "a__",
+              "v_[2,x]": "v_2_",
+              "v_[1,x]": "v_1_"
+            }
+          },
+          {
+            "id": "axis_delta",
+            "name": [
+              "Finite change",
+              "Запись через Δ"
+            ],
+            "notation": "delta",
+            "representation": "projection",
+            "conditions": [
+              "Signed components on the same fixed axis.",
+              "Знаковые проекции на одну фиксированную ось."
+            ],
+            "lines": [
+              "a_[x]=(Δv_[x])/(Δt)"
+            ],
+            "component_aliases": {
+              "a_x": "a__",
+              "v_x": [
+                "v_1_",
+                "v_2_"
+              ],
+              "t": [
+                "t_1",
+                "t_2"
+              ]
+            }
+          }
+        ]
+      },
       "components": [
         {
           "order": 1,
@@ -147,6 +284,85 @@
       ],
       "domain": "kinematics",
       "expression": "x = x_0 + v t",
+      "forms": {
+        "default": "source",
+        "views": {
+          "general": "vector",
+          "scalar": "delta",
+          "expanded": "states"
+        },
+        "variants": [
+          {
+            "id": "vector",
+            "name": [
+              "Vector form",
+              "Векторная запись"
+            ],
+            "notation": "vector",
+            "representation": "vector",
+            "conditions": [
+              "The vector relation assumes constant velocity.",
+              "Векторная запись предполагает постоянную скорость."
+            ],
+            "lines": [
+              "Δvec(r)=vec(v)Δt"
+            ],
+            "component_aliases": {
+              "t": "t"
+            }
+          },
+          {
+            "id": "delta",
+            "name": [
+              "Finite change",
+              "Запись через Δ"
+            ],
+            "notation": "delta",
+            "representation": "projection",
+            "conditions": [
+              "Each Δ is final minus initial.",
+              "Каждое Δ равно конечному значению минус начальное."
+            ],
+            "lines": [
+              "Δx=v_[x]Δt"
+            ],
+            "component_aliases": {
+              "x": [
+                "x",
+                "x_0"
+              ],
+              "x_1": "x",
+              "t": "t",
+              "t_0": "t",
+              "t_1": "t",
+              "v_x": "v"
+            }
+          },
+          {
+            "id": "states",
+            "name": [
+              "Expanded form",
+              "Раскрытая запись"
+            ],
+            "notation": "expanded",
+            "representation": "projection",
+            "lines": [
+              "x_[1]−x_[0]=v_[x](t_[1]−t_[0])"
+            ],
+            "component_aliases": {
+              "x": [
+                "x",
+                "x_0"
+              ],
+              "x_1": "x",
+              "t": "t",
+              "t_0": "t",
+              "t_1": "t",
+              "v_x": "v"
+            }
+          }
+        ]
+      },
       "components": [
         {
           "order": 1,
@@ -200,12 +416,94 @@
     },
     {
       "law_id": "P004",
+      "feed_priority": 5,
       "name": [
         "Displacement in uniformly accelerated motion",
         "Перемещение при равноускоренном движении"
       ],
       "domain": "kinematics",
       "expression": "x - x_0 = v_0 t + (a t^2) / 2",
+      "forms": {
+        "default": "source",
+        "views": {
+          "general": "vector",
+          "scalar": "delta",
+          "expanded": "states"
+        },
+        "variants": [
+          {
+            "id": "vector",
+            "name": [
+              "Vector form",
+              "Векторная запись"
+            ],
+            "notation": "vector",
+            "representation": "vector",
+            "conditions": [
+              "The vector relation assumes constant acceleration.",
+              "Векторная запись предполагает постоянное ускорение."
+            ],
+            "lines": [
+              "Δvec(r)=vec(v_[0])Δt+(vec(a)(Δt)^2)/(2)"
+            ],
+            "component_aliases": {
+              "t": "t"
+            }
+          },
+          {
+            "id": "delta",
+            "name": [
+              "Finite change",
+              "Запись через Δ"
+            ],
+            "notation": "delta",
+            "representation": "projection",
+            "conditions": [
+              "Each Δ is final minus initial.",
+              "Каждое Δ равно конечному значению минус начальное."
+            ],
+            "lines": [
+              "Δx=v_[0,x]Δt+(a_[x](Δt)^2)/(2)"
+            ],
+            "component_aliases": {
+              "x": [
+                "x",
+                "x_0"
+              ],
+              "x_1": "x",
+              "t": "t",
+              "t_0": "t",
+              "t_1": "t",
+              "v_[0,x]": "v_0",
+              "a_x": "a"
+            }
+          },
+          {
+            "id": "states",
+            "name": [
+              "Expanded form",
+              "Раскрытая запись"
+            ],
+            "notation": "expanded",
+            "representation": "projection",
+            "lines": [
+              "x_[1]−x_[0]=v_[0,x](t_[1]−t_[0])+(a_[x](t_[1]−t_[0])^2)/(2)"
+            ],
+            "component_aliases": {
+              "x": [
+                "x",
+                "x_0"
+              ],
+              "x_1": "x",
+              "t": "t",
+              "t_0": "t",
+              "t_1": "t",
+              "v_[0,x]": "v_0",
+              "a_x": "a"
+            }
+          }
+        ]
+      },
       "components": [
         {
           "order": 1,
@@ -285,12 +583,81 @@
     },
     {
       "law_id": "P005",
+      "feed_priority": 2,
       "name": [
         "Newton's second law",
         "Второй закон Ньютона"
       ],
       "domain": "dynamics",
       "expression": "F__ = m a__",
+      "forms": {
+        "default": "source",
+        "views": {
+          "general": "cartesian_vector",
+          "scalar": "axis",
+          "expanded": "axes"
+        },
+        "variants": [
+          {
+            "id": "cartesian_vector",
+            "name": [
+              "Vector form",
+              "Векторная запись"
+            ],
+            "notation": "vector",
+            "representation": "vector",
+            "lines": [
+              "vec(F)=mvec(a)"
+            ]
+          },
+          {
+            "id": "axis",
+            "name": [
+              "Projection on x",
+              "Проекция на ось x"
+            ],
+            "notation": "axis",
+            "representation": "projection",
+            "conditions": [
+              "Signed components on the same fixed axis.",
+              "Знаковые проекции на одну фиксированную ось."
+            ],
+            "lines": [
+              "F_[x]=ma_[x]"
+            ],
+            "component_aliases": {
+              "F_x": "F__",
+              "a_x": "a__"
+            }
+          },
+          {
+            "id": "axes",
+            "name": [
+              "Expanded form",
+              "Раскрытая запись"
+            ],
+            "notation": "expanded",
+            "representation": "projection",
+            "conditions": [
+              "Signed components on the same fixed axis.",
+              "Знаковые проекции на одну фиксированную ось."
+            ],
+            "lines": [
+              "F_[x]=ma_[x]",
+              "F_[y]=ma_[y]",
+              "F_[z]=ma_[z]"
+            ],
+            "component_aliases": {
+              "F_x": "F__",
+              "F_y": "F__",
+              "F_z": "F__",
+              "a_x": "a__",
+              "a_y": "a__",
+              "a_z": "a__"
+            }
+          }
+        ]
+      },
       "components": [
         {
           "order": 1,
@@ -347,6 +714,7 @@
     },
     {
       "law_id": "P006",
+      "feed_priority": 0,
       "name": [
         "Newton's law of universal gravitation (magnitude)",
         "Закон всемирного тяготения (модуль силы)"
@@ -354,6 +722,32 @@
       "domain": "dynamics",
       "domains": ["gravitation"],
       "expression": "F = (G m_1 m_2) / r^2",
+      "forms": {
+        "default": "source",
+        "views": {
+          "general": "direction",
+          "scalar": "source",
+          "expanded": "source"
+        },
+        "variants": [
+          {
+            "id": "direction",
+            "name": [
+              "Vector form",
+              "Векторная запись"
+            ],
+            "notation": "vector",
+            "representation": "vector",
+            "conditions": [
+              "F acts on the attracted body; the radial unit vector points from the source to that body.",
+              "F действует на притягиваемое тело; радиальный единичный вектор направлен от источника к этому телу."
+            ],
+            "lines": [
+              "vec(F)=−((Gm_[1]m_[2])/(r^2))·vec(e_[r])"
+            ]
+          }
+        ]
+      },
       "components": [
         {
           "order": 1,
@@ -433,6 +827,45 @@
       ],
       "domain": "mechanics",
       "expression": "E_k = (m v^2) / 2",
+      "forms": {
+        "default": "source",
+        "views": {
+          "general": "dot",
+          "scalar": "source",
+          "expanded": "axes"
+        },
+        "variants": [
+          {
+            "id": "dot",
+            "name": [
+              "Dot product",
+              "Скалярное произведение"
+            ],
+            "notation": "dot",
+            "representation": "scalar",
+            "lines": [
+              "E_[k]=(m(vec(v)·vec(v)))/(2)"
+            ]
+          },
+          {
+            "id": "axes",
+            "name": [
+              "Expanded form",
+              "Раскрытая запись"
+            ],
+            "notation": "expanded",
+            "representation": "scalar",
+            "lines": [
+              "E_[k]=(m/2)·(v_[x]^2+v_[y]^2+v_[z]^2)"
+            ],
+            "component_aliases": {
+              "v_x": "v",
+              "v_y": "v",
+              "v_z": "v"
+            }
+          }
+        ]
+      },
       "components": [
         {
           "order": 1,
@@ -562,6 +995,55 @@
       ],
       "domain": "circuit_theory",
       "expression": "I = U / R",
+      "forms": {
+        "default": "source",
+        "views": {
+          "general": "delta",
+          "scalar": "source",
+          "expanded": "potentials"
+        },
+        "variants": [
+          {
+            "id": "delta",
+            "name": [
+              "Potential difference",
+              "Разность потенциалов"
+            ],
+            "notation": "delta",
+            "representation": "scalar",
+            "conditions": [
+              "ΔV is the potential at the current inlet minus the potential at the outlet.",
+              "ΔV — потенциал на входе тока минус потенциал на выходе."
+            ],
+            "lines": [
+              "I=(ΔV)/(R)"
+            ],
+            "component_aliases": {
+              "V": "U"
+            }
+          },
+          {
+            "id": "potentials",
+            "name": [
+              "Expanded form",
+              "Раскрытая запись"
+            ],
+            "notation": "expanded",
+            "representation": "scalar",
+            "conditions": [
+              "The sign convention is U = V at the current inlet minus V at the outlet.",
+              "Выбрана ориентация U = Vвх − Vвых по направлению отсчёта тока."
+            ],
+            "lines": [
+              "I=(V_[вх]−V_[вых])/(R)"
+            ],
+            "component_aliases": {
+              "V_вх": "U",
+              "V_вых": "U"
+            }
+          }
+        ]
+      },
       "components": [
         {
           "order": 1,
@@ -622,6 +1104,96 @@
       ],
       "domain": "geometrical_optics",
       "expression": "1/F = 1/d + 1/f",
+      "forms": {
+        "default": "signed",
+        "views": {
+          "general": "signed",
+          "scalar": "signed",
+          "expanded": "image_distance"
+        },
+        "variants": [
+          {
+            "id": "signed",
+            "name": [
+              "Signed distances",
+              "Знаковые расстояния"
+            ],
+            "notation": "signed",
+            "representation": "scalar",
+            "conditions": [
+              "Thin lens; paraxial rays; nonzero denominators.",
+              "Тонкая линза; параксиальные лучи; ненулевые знаменатели."
+            ],
+            "lines": [
+              "(1)/(F)=(1)/(d)+(1)/(f)"
+            ]
+          },
+          {
+            "id": "converging_real",
+            "name": [
+              "converging / real",
+              "Собирающая / действительное"
+            ],
+            "notation": "signed_cases",
+            "representation": "scalar",
+            "conditions": [
+              "Real object beyond focal distance.",
+              "Действительный предмет за фокусом: d > F > 0."
+            ],
+            "lines": [
+              "(1)/(|F|)=(1)/(d)+(1)/(|f|)"
+            ]
+          },
+          {
+            "id": "converging_virtual",
+            "name": [
+              "converging / virtual",
+              "Собирающая / мнимое"
+            ],
+            "notation": "signed_cases",
+            "representation": "scalar",
+            "conditions": [
+              "Real object inside focal distance.",
+              "Действительный предмет между линзой и фокусом: 0 < d < F."
+            ],
+            "lines": [
+              "(1)/(|F|)=(1)/(d)−(1)/(|f|)"
+            ]
+          },
+          {
+            "id": "diverging_virtual",
+            "name": [
+              "diverging / virtual",
+              "Рассеивающая / мнимое"
+            ],
+            "notation": "signed_cases",
+            "representation": "scalar",
+            "conditions": [
+              "Diverging lens, real object.",
+              "Рассеивающая линза, действительный предмет: d > 0, F < 0, f < 0."
+            ],
+            "lines": [
+              "−(1)/(|F|)=(1)/(d)−(1)/(|f|)"
+            ]
+          },
+          {
+            "id": "image_distance",
+            "name": [
+              "Expanded form",
+              "Раскрытая запись"
+            ],
+            "notation": "expanded",
+            "representation": "scalar",
+            "conditions": [
+              "d ≠ F for a finite image distance.",
+              "Для конечного расстояния до изображения d ≠ F."
+            ],
+            "lines": [
+              "f=(Fd)/(d−F)"
+            ]
+          }
+        ]
+      },
       "components": [
         {
           "order": 1,
@@ -680,6 +1252,61 @@
       ],
       "domain": "statics",
       "expression": "M = F l sin(α)",
+      "forms": {
+        "default": "source",
+        "views": {
+          "general": "cross",
+          "scalar": "source",
+          "expanded": "axis_z"
+        },
+        "variants": [
+          {
+            "id": "cross",
+            "name": [
+              "Vector form",
+              "Векторная запись"
+            ],
+            "notation": "cross",
+            "representation": "vector",
+            "conditions": [
+              "l points from the pivot to the point of application.",
+              "Вектор l направлен от точки опоры к точке приложения силы."
+            ],
+            "lines": [
+              "vec(M)=vec(l)×vec(F)"
+            ]
+          },
+          {
+            "id": "axis_z",
+            "name": [
+              "Expanded form",
+              "Раскрытая запись"
+            ],
+            "notation": "expanded",
+            "representation": "projection",
+            "conditions": [
+              "Signed components in right-handed Cartesian axes. l and F use the directions in the vector form.",
+              "Знаковые компоненты в правой декартовой системе. Направления l и F заданы в векторной записи."
+            ],
+            "lines": [
+              "M_[x]=l_[y]F_[z]−l_[z]F_[y]",
+              "M_[y]=l_[z]F_[x]−l_[x]F_[z]",
+              "M_[z]=l_[x]F_[y]−l_[y]F_[x]"
+            ],
+            "component_aliases": {
+              "l_x": "l",
+              "l_y": "l",
+              "l_z": "l",
+              "F_x": "F",
+              "F_y": "F",
+              "F_z": "F",
+              "M_x": "M",
+              "M_y": "M",
+              "M_z": "M"
+            }
+          }
+        ]
+      },
       "components": [
         {
           "order": 1,
@@ -806,6 +1433,52 @@
       ],
       "domain": "fluid_mechanics",
       "expression": "F_A = ρ g V",
+      "forms": {
+        "default": "source",
+        "views": {
+          "general": "direction",
+          "scalar": "source",
+          "expanded": "axis"
+        },
+        "variants": [
+          {
+            "id": "direction",
+            "name": [
+              "Vector form",
+              "Векторная запись"
+            ],
+            "notation": "vector",
+            "representation": "vector",
+            "conditions": [
+              "The vector g points in the direction of gravity.",
+              "Вектор g направлен по ускорению свободного падения."
+            ],
+            "lines": [
+              "vec(F_[A])=−ρVvec(g)"
+            ]
+          },
+          {
+            "id": "axis",
+            "name": [
+              "Projection on x",
+              "Проекция на ось x"
+            ],
+            "notation": "axis",
+            "representation": "projection",
+            "conditions": [
+              "Signed components on the same fixed axis.",
+              "Знаковые проекции на одну фиксированную ось."
+            ],
+            "lines": [
+              "F_[Ax]=−ρVg_[x]"
+            ],
+            "component_aliases": {
+              "F_Ax": "F_A",
+              "g_x": "g"
+            }
+          }
+        ]
+      },
       "components": [
         {
           "order": 1,
@@ -865,12 +1538,39 @@
     },
     {
       "law_id": "P014",
+      "feed_priority": 6,
       "name": [
         "Hooke's law (force projection)",
         "Закон Гука (проекция силы)"
       ],
       "domain": "elasticity",
       "expression": "F_упр = -k x",
+      "forms": {
+        "default": "source",
+        "views": {
+          "general": "direction",
+          "scalar": "source",
+          "expanded": "source"
+        },
+        "variants": [
+          {
+            "id": "direction",
+            "name": [
+              "Vector form",
+              "Векторная запись"
+            ],
+            "notation": "vector",
+            "representation": "vector",
+            "conditions": [
+              "The displacement vector is along the one-dimensional spring axis.",
+              "Вектор смещения лежит на оси одномерной пружины."
+            ],
+            "lines": [
+              "vec(F_[упр])=−kvec(x)"
+            ]
+          }
+        ]
+      },
       "components": [
         {
           "order": 1,
@@ -928,6 +1628,7 @@
     },
     {
       "law_id": "P015",
+      "feed_priority": 7,
       "name": [
         "Period of a simple pendulum (small-angle approximation)",
         "Период математического маятника (малые колебания)"
@@ -1149,6 +1850,50 @@
       ],
       "domain": "thermodynamics",
       "expression": "Q = c m (T_2 - T_1)",
+      "forms": {
+        "default": "source",
+        "views": {
+          "general": "delta",
+          "scalar": "delta",
+          "expanded": "states"
+        },
+        "variants": [
+          {
+            "id": "delta",
+            "name": [
+              "Finite change",
+              "Запись через Δ"
+            ],
+            "notation": "delta",
+            "representation": "scalar",
+            "conditions": [
+              "Each Δ is final minus initial.",
+              "Каждое Δ равно конечному значению минус начальное."
+            ],
+            "lines": [
+              "Q=cmΔT"
+            ],
+            "component_aliases": {
+              "T": [
+                "T_1",
+                "T_2"
+              ]
+            }
+          },
+          {
+            "id": "states",
+            "name": [
+              "Expanded form",
+              "Раскрытая запись"
+            ],
+            "notation": "expanded",
+            "representation": "scalar",
+            "lines": [
+              "Q=cm(T_[2]−T_[1])"
+            ]
+          }
+        ]
+      },
       "components": [
         {
           "order": 1,
@@ -1346,6 +2091,32 @@
       ],
       "domain": "statistical_physics",
       "expression": "p = (2/3) n E_k",
+      "forms": {
+        "default": "source",
+        "views": {
+          "general": "source",
+          "scalar": "source",
+          "expanded": "density"
+        },
+        "variants": [
+          {
+            "id": "density",
+            "name": [
+              "Expanded form",
+              "Раскрытая запись"
+            ],
+            "notation": "expanded",
+            "representation": "scalar",
+            "conditions": [
+              "N is the number of particles in volume V, so n = N/V.",
+              "N — число частиц в объёме V, поэтому n = N/V."
+            ],
+            "lines": [
+              "p=(2NE_[k])/(3V)"
+            ]
+          }
+        ]
+      },
       "components": [
         {
           "order": 1,
@@ -1414,6 +2185,44 @@
       ],
       "domain": "thermodynamics",
       "expression": "p V = (m / μ) R T",
+      "forms": {
+        "default": "source",
+        "views": {
+          "general": "amount",
+          "scalar": "source",
+          "expanded": "pressure"
+        },
+        "variants": [
+          {
+            "id": "amount",
+            "name": [
+              "Amount of substance",
+              "Через количество вещества"
+            ],
+            "notation": "source",
+            "representation": "scalar",
+            "conditions": [
+              "Here ν = m/μ denotes the amount of substance.",
+              "Здесь ν = m/μ — количество вещества."
+            ],
+            "lines": [
+              "pV=νRT"
+            ]
+          },
+          {
+            "id": "pressure",
+            "name": [
+              "Expanded form",
+              "Раскрытая запись"
+            ],
+            "notation": "expanded",
+            "representation": "scalar",
+            "lines": [
+              "p=(mRT)/(μV)"
+            ]
+          }
+        ]
+      },
       "components": [
         {
           "order": 1,
@@ -1501,6 +2310,93 @@
       ],
       "domain": "magnetostatics",
       "expression": "F_A = B I l sin(α)",
+      "forms": {
+        "default": "magnitude",
+        "views": {
+          "general": "vector",
+          "scalar": "magnitude",
+          "expanded": "axis_z"
+        },
+        "variants": [
+          {
+            "id": "magnitude",
+            "name": [
+              "Magnitude by angle",
+              "Модуль через угол"
+            ],
+            "notation": "angle",
+            "representation": "magnitude",
+            "conditions": [
+              "Straight wire, uniform field; I ≥ 0.",
+              "Прямой проводник, однородное поле; I ≥ 0."
+            ],
+            "lines": [
+              "F_[A]=IlBsin(α)"
+            ]
+          },
+          {
+            "id": "vector",
+            "name": [
+              "Vector law",
+              "Векторный закон"
+            ],
+            "notation": "cross",
+            "representation": "vector",
+            "conditions": [
+              "Vector l points along current. This form retains direction.",
+              "Вектор l направлен по току. Эта форма сохраняет направление."
+            ],
+            "lines": [
+              "vec(F_[A])=Ivec(l)×vec(B)"
+            ]
+          },
+          {
+            "id": "cross_norm",
+            "name": [
+              "Magnitude of cross product",
+              "Модуль векторного произведения"
+            ],
+            "notation": "cross",
+            "representation": "magnitude",
+            "conditions": [
+              "I ≥ 0; |l×B| = lB sin α.",
+              "I ≥ 0; |l×B| = lB sin α."
+            ],
+            "lines": [
+              "F_[A]=I|vec(l)×vec(B)|"
+            ]
+          },
+          {
+            "id": "axis_z",
+            "name": [
+              "Expanded form",
+              "Раскрытая запись"
+            ],
+            "notation": "expanded",
+            "representation": "projection",
+            "conditions": [
+              "Signed components in right-handed Cartesian axes. l and B use the directions in the vector form.",
+              "Знаковые компоненты в правой декартовой системе. Направления l и B заданы в векторной записи."
+            ],
+            "lines": [
+              "F_[Ax]=I(l_[y]B_[z]−l_[z]B_[y])",
+              "F_[Ay]=I(l_[z]B_[x]−l_[x]B_[z])",
+              "F_[Az]=I(l_[x]B_[y]−l_[y]B_[x])"
+            ],
+            "component_aliases": {
+              "l_x": "l",
+              "l_y": "l",
+              "l_z": "l",
+              "B_x": "B",
+              "B_y": "B",
+              "B_z": "B",
+              "F_Ax": "F_A",
+              "F_Ay": "F_A",
+              "F_Az": "F_A"
+            }
+          }
+        ]
+      },
       "components": [
         {
           "order": 1,
@@ -1575,6 +2471,61 @@
       ],
       "domain": "electromagnetism",
       "expression": "F_l = |q| v B sin(α)",
+      "forms": {
+        "default": "source",
+        "views": {
+          "general": "cross",
+          "scalar": "source",
+          "expanded": "axis_z"
+        },
+        "variants": [
+          {
+            "id": "cross",
+            "name": [
+              "Vector form",
+              "Векторная запись"
+            ],
+            "notation": "cross",
+            "representation": "vector",
+            "conditions": [
+              "Use signed q. This is the magnetic force only.",
+              "Заряд q берётся со знаком. Учтена только магнитная сила."
+            ],
+            "lines": [
+              "vec(F_[l])=q(vec(v)×vec(B))"
+            ]
+          },
+          {
+            "id": "axis_z",
+            "name": [
+              "Expanded form",
+              "Раскрытая запись"
+            ],
+            "notation": "expanded",
+            "representation": "projection",
+            "conditions": [
+              "Signed components in right-handed Cartesian axes. v and B use the directions in the vector form.",
+              "Знаковые компоненты в правой декартовой системе. Направления v и B заданы в векторной записи."
+            ],
+            "lines": [
+              "F_[lx]=q(v_[y]B_[z]−v_[z]B_[y])",
+              "F_[ly]=q(v_[z]B_[x]−v_[x]B_[z])",
+              "F_[lz]=q(v_[x]B_[y]−v_[y]B_[x])"
+            ],
+            "component_aliases": {
+              "v_x": "v",
+              "v_y": "v",
+              "v_z": "v",
+              "B_x": "B",
+              "B_y": "B",
+              "B_z": "B",
+              "F_lx": "F_l",
+              "F_ly": "F_l",
+              "F_lz": "F_l"
+            }
+          }
+        ]
+      },
       "components": [
         {
           "order": 1,
@@ -1647,6 +2598,58 @@
       ],
       "domain": "electrodynamics",
       "expression": "I = q / t",
+      "forms": {
+        "default": "source",
+        "views": {
+          "general": "delta",
+          "scalar": "source",
+          "expanded": "states"
+        },
+        "variants": [
+          {
+            "id": "delta",
+            "name": [
+              "Finite change",
+              "Запись через Δ"
+            ],
+            "notation": "delta",
+            "representation": "scalar",
+            "conditions": [
+              "Δq is the signed net charge that crosses the section during Δt.",
+              "Δq — результирующий заряд со знаком, прошедший через сечение за Δt."
+            ],
+            "lines": [
+              "I=(Δq)/(Δt)"
+            ],
+            "component_aliases": {
+              "q": "q",
+              "t": "t"
+            }
+          },
+          {
+            "id": "states",
+            "name": [
+              "Expanded form",
+              "Раскрытая запись"
+            ],
+            "notation": "expanded",
+            "representation": "scalar",
+            "conditions": [
+              "q₁ and q₂ are readings of the same cumulative signed charge through the section.",
+              "q₁ и q₂ — показания одного счётчика накопленного заряда со знаком через сечение."
+            ],
+            "lines": [
+              "I=(q_[2]−q_[1])/(t_[2]−t_[1])"
+            ],
+            "component_aliases": {
+              "q_1": "q",
+              "q_2": "q",
+              "t_1": "t",
+              "t_2": "t"
+            }
+          }
+        ]
+      },
       "components": [
         {
           "order": 1,
@@ -1699,6 +2702,72 @@
       ],
       "domain": "magnetostatics",
       "expression": "Φ = B S cos(α)",
+      "forms": {
+        "default": "angle",
+        "views": {
+          "general": "dot",
+          "scalar": "angle",
+          "expanded": "axes"
+        },
+        "variants": [
+          {
+            "id": "angle",
+            "name": [
+              "Angle form",
+              "Через угол"
+            ],
+            "notation": "angle",
+            "representation": "scalar",
+            "conditions": [
+              "Uniform field; plane surface; α is measured from the normal.",
+              "Однородное поле; плоская поверхность; α отсчитывается от нормали."
+            ],
+            "lines": [
+              "Φ=BScos(α)"
+            ]
+          },
+          {
+            "id": "dot",
+            "name": [
+              "Dot product",
+              "Скалярное произведение"
+            ],
+            "notation": "dot",
+            "representation": "scalar",
+            "conditions": [
+              "S vector is the oriented area normal.",
+              "Вектор S — ориентированная нормаль с модулем площади."
+            ],
+            "lines": [
+              "Φ=vec(B)·vec(S)"
+            ]
+          },
+          {
+            "id": "axes",
+            "name": [
+              "Expanded form",
+              "Раскрытая запись"
+            ],
+            "notation": "expanded",
+            "representation": "scalar",
+            "conditions": [
+              "S components belong to the oriented area vector.",
+              "Sₓ, Sᵧ и S𝓏 — компоненты ориентированного вектора площади."
+            ],
+            "lines": [
+              "Φ=B_[x]S_[x]+B_[y]S_[y]+B_[z]S_[z]"
+            ],
+            "component_aliases": {
+              "B_x": "B",
+              "B_y": "B",
+              "B_z": "B",
+              "S_x": "S",
+              "S_y": "S",
+              "S_z": "S"
+            }
+          }
+        ]
+      },
       "components": [
         {
           "order": 1,
@@ -1820,6 +2889,54 @@
       ],
       "domain": "electrodynamics",
       "expression": "ε = -(Ψ_2 - Ψ_1) / (t_2 - t_1)",
+      "forms": {
+        "default": "source",
+        "views": {
+          "general": "delta",
+          "scalar": "delta",
+          "expanded": "states"
+        },
+        "variants": [
+          {
+            "id": "delta",
+            "name": [
+              "Finite change",
+              "Запись через Δ"
+            ],
+            "notation": "delta",
+            "representation": "scalar",
+            "conditions": [
+              "Each Δ is final minus initial.",
+              "Каждое Δ равно конечному значению минус начальное."
+            ],
+            "lines": [
+              "ε=−(ΔΨ)/(Δt)"
+            ],
+            "component_aliases": {
+              "Ψ": [
+                "Ψ_1",
+                "Ψ_2"
+              ],
+              "t": [
+                "t_1",
+                "t_2"
+              ]
+            }
+          },
+          {
+            "id": "states",
+            "name": [
+              "Expanded form",
+              "Раскрытая запись"
+            ],
+            "notation": "expanded",
+            "representation": "scalar",
+            "lines": [
+              "ε=−(Ψ_[2]−Ψ_[1])/(t_[2]−t_[1])"
+            ]
+          }
+        ]
+      },
       "components": [
         {
           "order": 1,
@@ -1907,6 +3024,28 @@
       ],
       "domain": "circuit_theory",
       "expression": "1/R_0 = 1/R_1 + 1/R_2",
+      "forms": {
+        "default": "source",
+        "views": {
+          "general": "source",
+          "scalar": "source",
+          "expanded": "resolved"
+        },
+        "variants": [
+          {
+            "id": "resolved",
+            "name": [
+              "Expanded form",
+              "Раскрытая запись"
+            ],
+            "notation": "expanded",
+            "representation": "scalar",
+            "lines": [
+              "R_[0]=(R_[1]R_[2])/(R_[1]+R_[2])"
+            ]
+          }
+        ]
+      },
       "components": [
         {
           "order": 1,
@@ -2197,6 +3336,32 @@
       "domain": "wave_physics",
       "domains": ["wave_optics"],
       "expression": "Δ = k λ",
+      "forms": {
+        "default": "source",
+        "views": {
+          "general": "source",
+          "scalar": "source",
+          "expanded": "paths"
+        },
+        "variants": [
+          {
+            "id": "paths",
+            "name": [
+              "Expanded form",
+              "Раскрытая запись"
+            ],
+            "notation": "expanded",
+            "representation": "scalar",
+            "conditions": [
+              "Here the signed path difference Δ is defined as s₂ − s₁.",
+              "Знаковая разность хода Δ определена как s₂ − s₁."
+            ],
+            "lines": [
+              "s_[2]−s_[1]=kλ"
+            ]
+          }
+        ]
+      },
       "components": [
         {
           "order": 1,
@@ -2260,6 +3425,32 @@
       "domain": "wave_physics",
       "domains": ["wave_optics"],
       "expression": "Δ = (2 k + 1) λ / 2",
+      "forms": {
+        "default": "source",
+        "views": {
+          "general": "source",
+          "scalar": "source",
+          "expanded": "paths"
+        },
+        "variants": [
+          {
+            "id": "paths",
+            "name": [
+              "Expanded form",
+              "Раскрытая запись"
+            ],
+            "notation": "expanded",
+            "representation": "scalar",
+            "conditions": [
+              "Here the signed path difference Δ is defined as s₂ − s₁.",
+              "Знаковая разность хода Δ определена как s₂ − s₁."
+            ],
+            "lines": [
+              "s_[2]−s_[1]=((2k+1)λ)/(2)"
+            ]
+          }
+        ]
+      },
       "components": [
         {
           "order": 1,
@@ -2394,6 +3585,28 @@
       "domain": "photoelectric_effect",
       "domains": ["optics", "electromagnetism"],
       "expression": "E_k = h ν - A_вых",
+      "forms": {
+        "default": "source",
+        "views": {
+          "general": "balance",
+          "scalar": "source",
+          "expanded": "source"
+        },
+        "variants": [
+          {
+            "id": "balance",
+            "name": [
+              "Energy balance",
+              "Баланс энергии"
+            ],
+            "notation": "source",
+            "representation": "scalar",
+            "lines": [
+              "hν=A_[вых]+E_[k]"
+            ]
+          }
+        ]
+      },
       "components": [
         {
           "order": 1,
