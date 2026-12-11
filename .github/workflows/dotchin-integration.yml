@@ -32,22 +32,16 @@ jobs:
             echo "::endgroup::"
           done
       - name: Verify standalone build
-        run: |
-          node <<'JS'
-          const fs = require('node:fs');
-          const assert = require('node:assert/strict');
-          const root = 'Dotchin/';
-          const packed = fs.readFileSync(root+'index.html','utf8').replace(/<link rel="stylesheet" href="\.\/([\w.-]+\.css)">|<script src="\.\/([\w.-]+\.js)"><\/script>/g, (_,a,b) => {
-            const tag = a ? 'style' : 'script';
-            return '<'+tag+'>'+fs.readFileSync(root+(a||b),'utf8')+'</'+tag+'>';
-          });
-          assert.equal(packed,fs.readFileSync(root+'build/Dotchin.html','utf8'));
-          JS
+        run: node Dotchin/build.cjs --check
       - name: Install Chromium test runner
         run: |
           npm install --no-save --package-lock=false playwright@1.58.2
           npx playwright install --with-deps --only-shell chromium
-      - name: Fraction and mixed-number interaction
-        run: node Dotchin/tests/fraction-route-browser.cjs
-      - name: Authored boundary removal
-        run: node Dotchin/tests/unwrap-selection-browser.cjs
+      - name: Browser regressions
+        run: |
+          set -e
+          for test in Dotchin/tests/*-browser.cjs; do
+            echo "::group::$test"
+            node "$test"
+            echo "::endgroup::"
+          done

@@ -1,15 +1,13 @@
 'use strict';
 // node Dotchin/tests/enclosure-browser.cjs (Playwright + Chromium required)
 const assert=require('node:assert/strict');
-const path=require('node:path');
-const {pathToFileURL}=require('node:url');
-const {chromium}=require('playwright');
+const {startBrowser}=require('./browser-harness.cjs');
 (async()=>{
- const browser=await chromium.launch({headless:true});
+ const {browser,url,close}=await startBrowser();
  try {
   const page=await browser.newPage({viewport:{width:1100,height:800},reducedMotion:'reduce'});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
-  const open=async text=>{await page.goto(pathToFileURL(path.resolve(__dirname,'../index.html')).href);await page.waitForFunction(()=>window.Dotchin?.fields.length===1);for(const char of text)await page.keyboard.insertText(char);};
+  const open=async text=>{await page.goto(url);await page.waitForFunction(()=>window.Dotchin?.fields.length===1);for(const char of text)await page.keyboard.insertText(char);};
   const geometry=()=>page.evaluate(()=>{
     const f=Dotchin.fields[0],root=f.formula.querySelector('math'),rect=n=>{const r=n.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height}};
     return {text:f.editor.view().text,fences:[...root.querySelectorAll('[data-fence]:not(.zone-fence)')].map(n=>({char:n.getAttribute('data-fence'),...rect(n)})),
@@ -28,5 +26,5 @@ const {chromium}=require('playwright');
   await open('(x)');await page.evaluate(()=>Dotchin.fields[0].select(0,1));const selected=await geometry();assert.ok(selected.ink.some(x=>x.color==='rgb(195, 230, 163)'));
   await page.emulateMedia({reducedMotion:'no-preference'});await open('(x^2)');await page.keyboard.press('ArrowLeft');await page.keyboard.press('Backspace');await page.keyboard.insertText('3');await page.waitForTimeout(400);
   assert.deepEqual(errors,[]);console.log('PASS: enclosure layout, selection, nested fraction, root and animation smoke');
- }finally{await browser.close();}
+ }finally{await close();}
 })().catch(err=>{console.error(err);process.exitCode=1;});

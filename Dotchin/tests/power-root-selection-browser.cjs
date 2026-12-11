@@ -1,11 +1,12 @@
 'use strict';
-const assert=require('node:assert/strict'),path=require('node:path'),{pathToFileURL}=require('node:url'),{chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const {startBrowser}=require('./browser-harness.cjs');
 (async()=>{
- const browser=await chromium.launch({headless:true});
+ const {browser,url,close}=await startBrowser();
  try {
   const page=await browser.newPage({viewport:{width:1100,height:800},reducedMotion:'reduce'}),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
-  const open=async text=>{await page.goto(pathToFileURL(path.resolve(__dirname,'../index.html')).href);await page.waitForFunction(()=>window.Dotchin?.fields.length===1);for(const char of text)await page.keyboard.insertText(char);};
+  const open=async text=>{await page.goto(url);await page.waitForFunction(()=>window.Dotchin?.fields.length===1);for(const char of text)await page.keyboard.insertText(char);};
   const action=k=>page.locator('[data-selection-action="'+k+'"]');
   const select=async(a,b)=>page.evaluate(([a,b])=>Dotchin.fields[0].select(a,b),[a,b]);
   const state=()=>page.evaluate(()=>{const f=Dotchin.fields[0];return {text:f.editor.view().text,range:[f.anchor,f.head],plan:f.selectionPlan?.plan,powers:[...f.formula.querySelectorAll('msup')].map(n=>n.children[1]?.textContent),roots:[...f.formula.querySelectorAll('.enclosure-root')].map(n=>n.firstElementChild.textContent)}});
@@ -20,5 +21,5 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
    }
   }
   assert.deepEqual(errors,[]);console.log('PASS: power and radical selection preview and grouping');
- }finally{await browser.close();}
+ }finally{await close();}
 })().catch(err=>{console.error(err);process.exitCode=1;});

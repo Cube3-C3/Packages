@@ -1,8 +1,9 @@
 'use strict';
-const assert=require('node:assert/strict'),path=require('node:path'),{pathToFileURL}=require('node:url'),{chromium}=require('playwright');
-(async()=>{const browser=await chromium.launch({headless:true});try{
+const assert=require('node:assert/strict');
+const {startBrowser}=require('./browser-harness.cjs');
+(async()=>{const {browser,url,close}=await startBrowser();try{
  const page=await browser.newPage({reducedMotion:'reduce'}),errors=[];page.on('pageerror',e=>errors.push(e.message));
- const open=async text=>{await page.goto(pathToFileURL(path.resolve(__dirname,'../index.html')).href);await page.waitForFunction(()=>window.Dotchin?.fields.length===1);for(const char of text)await page.keyboard.insertText(char);};
+ const open=async text=>{await page.goto(url);await page.waitForFunction(()=>window.Dotchin?.fields.length===1);for(const char of text)await page.keyboard.insertText(char);};
  const state=()=>page.evaluate(()=>{const f=Dotchin.fields[0],v=f.editor.view();return {text:v.text,edge:v.fractionAddress?.edge,position:v.caret,rendered:f.caret.dataset.fractionEdge};});
  const focus=async edge=>page.evaluate(edge=>{const f=Dotchin.fields[0],a=f.editor.view().fractionRoute.points.find(q=>q.edge===edge);f.act({type:'FRACTION_FOCUS',key:a.key});},edge);
  await open('1/2');await focus('before');for(const edge of ['numerator-start','numerator-end','denominator-start','denominator-end','after']){await page.keyboard.press('ArrowRight');const s=await state();assert.equal(s.edge,edge);assert.equal(s.rendered,edge);}
@@ -197,4 +198,4 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
    await page.keyboard.press(key==='ArrowUp'?'ArrowDown':'ArrowUp');assert.equal(await role(),'content');
  }
  await open('1/2/3');await focus('before');assert.deepEqual(errors,[]);console.log('PASS: fraction route browser smoke');
- }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1;});
+ }finally{await close()}})().catch(e=>{console.error(e);process.exitCode=1;});

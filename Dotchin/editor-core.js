@@ -1467,6 +1467,11 @@ const defaultRegistry = registry;
 
 let serial = 0;
 const clone = x => structuredClone(x);
+const isSymbolOffset = (text, offset) => {
+  if (!Number.isInteger(offset) || offset < 0 || offset > text.length) return false;
+  const left = text.charCodeAt(offset - 1), right = text.charCodeAt(offset);
+  return !(left >= 0xD800 && left <= 0xDBFF && right >= 0xDC00 && right <= 0xDFFF);
+};
 
 // The assembler executes registry proposals. It never lexes or parses a string.
 // Initial input and every reconstruction call this same event method per identity.
@@ -2510,7 +2515,14 @@ class DivisionAddresses {
 }
 
 
+const editingEvents = new Set([
+  'INSERT', 'REPLACE', 'DELETE', 'AUTO', 'FRACTION_DELETE', 'DELETE_SELECTION',
+  'WRAP_SELECTION', 'UNWRAP_SELECTION', 'SPATIAL', 'ROOT_HORIZONTAL', 'ROOT_DEGREE_EXIT'
+]);
+
 class Editor {
+  #editNavigation = null;
+
   constructor({registry = defaultRegistry,cache = true,simplifiedArguments = false,fractionShells=false} = {}) {
     this.fractionShells=!!fractionShells;
     this.cacheEnabled = cache; this.prefixes = []; this.metrics = {passes:0,events:0,reused:0};
@@ -2527,6 +2539,22 @@ class Editor {
     Object.assign(this, clone(s)); this.lastRejection = this.focusHint = null;
     this.install(this.assemble(this.tokens).builder);
   }
+  #navigation() {
+    const {caret,selectionEnd,selectionBackward,spatial,fractionCursor,focusHint,lastAddress,addressOverflow} = this;
+    return {caret,selectionEnd,selectionBackward,spatial,fractionCursor,focusHint,lastAddress,addressOverflow};
+  }
+  #historyEntry(navigation) {
+    // History retains the accepted assembly, including unfinished proposals
+    // and lane ownership. Replaying text alone can settle a waiting name.
+    const {top,stack,tokens,drafts,denied,revisions,blocked,replayRevisions,replayBudgetExhausted} = this.builder;
+    return clone({navigation, confirmed:this.confirmed, patches:this.patches,
+      assembly:{top,stack,tokens,drafts,denied,revisions,blocked,replayRevisions,replayBudgetExhausted}});
+  }
+  #restoreHistory({navigation,confirmed,patches,assembly}) {
+    Object.assign(this,navigation,{confirmed,patches,lastRejection:null});
+    this.install(Object.assign(new Assembler(this.registry),assembly));
+    this.lastAddress=this.addressAt(this.caret,this.focusHint);
+  }
   record(s) { this.history.push(s); if (this.history.length > 120) this.history.shift(); this.future = []; }
   log(entry) { this.journal.push(entry); if (this.journal.length > 160) this.journal.shift(); }
   valid(b) { return !b.tokens.length || b.complete(b.top.root) && !b.obligations().length; }
@@ -2534,8 +2562,9 @@ class Editor {
     this.builder = b; this.tree = b.top.root; this.tokens = b.tokens; this.complete = this.valid(b);
     if (this.complete) { this.patches = []; this.confirmed = clone({tree:this.tree,tokens:this.tokens}); }
     this.revision++;
-    this.caret = Math.min(this.caret, this.tokens.reduce((n,t)=>n+t.char.length,0));
-    this.selectionEnd = Math.max(this.caret, Math.min(this.selectionEnd, this.tokens.reduce((n,t)=>n+t.char.length,0)));
+    const length = this.tokens.reduce((n,t)=>n+t.char.length,0);
+    this.caret = Math.min(this.caret,length);
+    this.selectionEnd = Math.max(this.caret,Math.min(this.selectionEnd,length));
     this.lastAddress = this.addressAt(this.caret);
   }
   assemble(tokens, incoming = new Set(), settle = false, strict = new Set()) {
@@ -2957,9 +2986,9 @@ class Editor {
     });
     return {points,hidden:[...hidden].filter(i=>!points.some(q=>q.position===i)),mixedAliases:ghosts.aliases,mixedOpenings:ghosts.openings.map(m=>m.end),mixedFenceIds:[...ghosts.openings,...ghosts.closings].map(m=>m.id)};
   }
-  fractionAddress(p=this.projection()){
+  fractionAddress(p=this.projection(),route=null){
     if(!this.fractionCursor||this.caret!==this.selectionEnd)return null;
-    const q=this.fractionRoute(p).points.find(x=>x.key===this.fractionCursor.key);
+    const q=(route||this.fractionRoute(p)).points.find(x=>x.key===this.fractionCursor.key);
     if(q&&q.position===this.caret)return q;
     const a=this.fractionCursor,row=this.divisionProfile(p).rows.find(r=>r.id===a.operator);
     if(a.edge==='interior'&&row&&a.position===this.caret&&['numerator','denominator'].includes(a.role)){
@@ -3002,7 +3031,7 @@ class Editor {
     if(a.role==='numerator'||a.role==='denominator'){
       this.spatial={division:row.id,lane:a.role==='numerator'?'upper':'lower'};
       this.fractionCursor=null;
-      return this.editDivision(text,origin,a.position,a.position);
+      return this.inputSpatial(text,origin,a.position,a.position);
     }
     if(a.edge==='after'){
       this.fractionCursor=null;
@@ -3044,18 +3073,21 @@ class Editor {
   divisionAddress(p = this.projection()) {
     const state = this.spatial, row = this.divisionProfile(p).read(state);
     if (!row) return null;
-    const outerEnd=p.map.find(m=>m.autoGroup?.kind==='fraction-shell'&&m.autoGroup.operator===row.id&&m.autoGroup.side==='right')?.end??row.fullLowerEnd;
+    const outerEnd=this.divisionExit(row,p);
     const center = {role:'outside-division',start:outerEnd,end:outerEnd,at:outerEnd,present:true};
     const slot = state.lane === 'center' ? center : row[state.lane];
     const partial = state.lane === 'upper' ? slot.outerStart > row.leftStart : state.lane === 'lower' && slot.outerEnd < row.fullLowerEnd;
     return {...slot,lane:state.lane,owner:row.owner,anchor:row.id,division:row.id,component:'division',
       available:['upper','center','lower'],roles:{upper:'numerator',center:'outside-division',lower:'denominator'},
-      partial,canUnfold:!!(slot.bounded && state.unfold === slot.open),componentNode:row.owner,componentEnd:row.fullLowerEnd,operator:row.id};
+      partial,canUnfold:!!(slot.bounded && state.unfold === slot.open),componentNode:row.owner,componentEnd:outerEnd,operator:row.id};
+  }
+  divisionExit(row,p) {
+    const shell=p.map.find(m=>m.autoGroup?.kind==='fraction-shell'&&m.autoGroup.operator===row.id&&m.autoGroup.side==='right');
+    return shell ? this.mixedCaretPosition(shell.end,this.mixedGhosts(p)) : row.fullLowerEnd;
   }
   setDivision(row, lane, parent = null, unfold = null, closeAfter = null) {
     this.spatial = {division:row.id,lane,parent,unfold,closeAfter};
-    const outerEnd=this.projection().map.find(m=>m.autoGroup?.kind==='fraction-shell'&&m.autoGroup.operator===row.id&&m.autoGroup.side==='right')?.end??row.fullLowerEnd;
-    this.caret = this.selectionEnd = lane === 'center' ? outerEnd : row[lane].at;
+    this.caret = this.selectionEnd = lane === 'center' ? this.divisionExit(row,this.projection()) : row[lane].at;
     this.focusHint = null;
     this.lastAddress = this.addressAt(this.caret);
     this.log({type:'SPATIAL',lane,anchor:row.id,position:this.caret});
@@ -3283,8 +3315,14 @@ class Editor {
     return this.view();
   }
   inputSpatial(text, origin, start = this.caret, end = start) {
+    const p = this.projection();
+    const exit=this.spatialExit(this.spatialAddress(p),start,end,p);
+    if(exit&&(text===exit.close||this.registry.comparison.includes(text))){
+      this.spatial=null;
+      return text===exit.close ? this.focus(exit.position) : this.replace(exit.position,exit.position,text,origin);
+    }
     if (this.spatial?.division) return this.editDivision(text,origin,start,end);
-    const p = this.projection(), active = this.spatialProfile(p).read(this.spatial);
+    const active = this.spatialProfile(p).read(this.spatial);
     if (!active) { this.spatial = null; return this.replace(start,end,text,origin); }
     const {row, lane} = active, slot = row.lanes[lane];
     if(row.kind==='root-external'&&lane==='upper'&&!slot.operator&&p.map.find(m=>m.id===row.anchor)?.char==='√'){
@@ -3649,23 +3687,37 @@ class Editor {
   }
   // Same boundary rule serves both dispatch and the presentation. No speculative edits.
   spatialExit(slot, start, end, p = this.projection()) {
-    if (!slot || !['numerator','denominator','exponent'].includes(slot.role) || start!==end || start!==slot.end) return null;
+    if (!slot?.present || !['numerator','denominator','exponent'].includes(slot.role) || start!==end || start!==slot.end) return null;
     const close=p.map.find(t=>t.id===slot.close);
-    return {position:slot.componentEnd,owner:slot.componentNode,role:'outside',relations:'=<>≤≥≠',close:close?.char||null};
+    return {position:slot.componentEnd,owner:slot.componentNode,role:'outside',relations:this.registry.comparison.join(''),close:close?.char||null};
   }
   dispatch(event) {
+    if(!editingEvents.has(event.type))return this.#execute(event);
+    const navigation=this.#navigation(), revision=this.revision, rejection=this.lastRejection;
+    this.#editNavigation=navigation;
+    try {
+      const result=this.#execute(event);
+      if(this.lastRejection&&this.lastRejection!==rejection&&this.revision===revision){
+        Object.assign(this,navigation);
+        return this.view();
+      }
+      return result;
+    } finally {
+      this.#editNavigation=null;
+    }
+  }
+  #execute(event) {
     const {type} = event;
     if(type==='FRACTION_FOCUS')return this.focusFraction(event);
     if(type==='FRACTION_DELETE'){
       const result=this.deleteFractionBoundary(event.direction);if(result)return result;
       const a=this.fractionAddress();if(a&&a.role!=='outside')this.spatial={division:a.operator,lane:a.role==='numerator'?'upper':'lower'};
       this.fractionCursor=null;
-      return this.dispatch({...event,type:'DELETE'});
+      return this.#execute({...event,type:'DELETE'});
     }
-    if(type==='UNWRAP_SELECTION'){this.fractionCursor=null;return this.unwrapSelection(event.start,event.end);}
-    if(type==='WRAP_SELECTION'){this.fractionCursor=null;return this.wrapSelection(event.start,event.end,event.kind);}
+    if(type==='UNWRAP_SELECTION')return this.unwrapSelection(event.start,event.end);
+    if(type==='WRAP_SELECTION')return this.wrapSelection(event.start,event.end,event.kind);
     if(type==='DELETE_SELECTION'){
-      this.fractionCursor=null;
       const {start,end}=event;
       if(!Number.isInteger(start)||!Number.isInteger(end)||start<0||start>=end||end>this.projection().text.length)return this.view();
       return this.replace(start,end,'','USER',null,null,{leave:true});
@@ -3674,9 +3726,23 @@ class Editor {
     if(type==='ROOT_HORIZONTAL')return this.moveRootHorizontal(event.direction);
     if (type === 'SPATIAL') return this.moveSpatial(event.direction, !!event.repeat);
     if (type === 'SET_SIMPLIFIED_ARGUMENTS') { this.simplifiedArguments = !!event.enabled; return this.view(); }
+    if (type === 'SELECT') {
+      const {start,end,backward}=event, p=this.projection();
+      if(!isSymbolOffset(p.text,start)||!isSymbolOffset(p.text,end)||start>end)return this.view();
+      if(start!==this.caret||end!==this.selectionEnd){
+        const slot=this.spatialAddress(p);
+        if(!slot||start<slot.start||end>slot.end)this.spatial=null;
+        this.fractionCursor=this.focusHint=null;
+        this.caret=start;this.selectionEnd=end;this.lastAddress=this.addressAt(start);
+      }
+      this.selectionBackward=start<end&&!!backward;
+      return this.view();
+    }
     if (type === 'FOCUS') {
+      const position=event.position??this.caret;
+      if(!isSymbolOffset(this.projection().text,position))return this.view();
       this.fractionCursor=null;
-      if(this.fractionShells&&Number.isInteger(event.position))event={...event,position:this.mixedCaretPosition(event.position)};
+      event={...event,position:this.fractionShells?this.mixedCaretPosition(position):position};
       const slot = this.spatialAddress();
       if (!slot || ['content','outside-division'].includes(slot.role) || event.exit || event.hint || event.position < slot.start || event.position > slot.end)
         this.spatial = null;
@@ -3685,16 +3751,28 @@ class Editor {
     if (type === 'CLEAR_REJECTION') { this.lastRejection = null; return this.view(); }
     if (type === 'UNDO' || type === 'REDO') {
       const [from,to] = type === 'UNDO' ? [this.history,this.future] : [this.future,this.history];
-      if (from.length) { to.push(this.snapshot()); this.restore(from.pop()); }
+      if (from.length) { to.push(this.#historyEntry(this.#navigation())); this.#restoreHistory(from.pop()); }
       return this.view();
     }
     if (!['REPLACE','INSERT','AUTO','DELETE'].includes(type)) throw Error(`Unknown EDIT event ${type}`);
     const origin = type==='AUTO'?'AUTO':event.origin||'USER';
-    let start = event.start ?? event.position ?? (type==='DELETE'?Math.max(0,this.caret-1):this.caret);
-    let end = event.end ?? event.position ?? (type==='DELETE'?this.caret:this.selectionEnd);
+    const p=this.projection();
+    let start = event.start ?? event.position ?? this.caret;
+    let end = event.end ?? event.position ?? this.selectionEnd;
+    if(type==='DELETE'&&start===end&&event.start==null&&event.end==null&&event.position==null){
+      const {map}=p;
+      if(event.direction==='forward')end=map.find(m=>m.start===start)?.end??start;
+      else start=map.findLast(m=>m.end===end)?.start??end;
+    }
+    const {text}=p;
+    if(start>end||!isSymbolOffset(text,start)||!isSymbolOffset(text,end)){
+      this.lastRejection={char:'',reason:'Правка должна начинаться и заканчиваться на границе символа'};
+      return this.view();
+    }
+    if(start===end&&(type==='DELETE'||!event.text))return this.view();
     if(type==='DELETE'&&event.direction!=='forward'&&end===this.caret&&start<end){const detached=this.detachRoot(origin);if(detached)return detached;}
     if(this.fractionShells&&this.caret===this.selectionEnd){
-      const p=this.projection(),ghosts=this.mixedGhosts(p);
+      const ghosts=this.mixedGhosts(p);
       if(type==='DELETE'){
         const open=ghosts.openings.find(m=>m.start===start&&m.end===end&&this.caret===end);
         if(open){
@@ -3712,7 +3790,7 @@ class Editor {
     // A provisional explicit product to the right of a newly typed prefix
     // can be replaced by an actual operator; normal authored stars cannot.
     if(this.fractionShells&&type!=='DELETE'&&start===end&&/^[+\-−*×·/÷^]$/u.test(event.text||'')){
-      const p=this.projection(),m=p.map.find(t=>t.start===start),token=p.entries.find(t=>t.id===m?.id);
+      const m=p.map.find(t=>t.start===start),token=p.entries.find(t=>t.id===m?.id);
       if(token?.fractionJoin&&['*','+'].includes(token.char)){
         this.fractionCursor=null;this.spatial=null;
         const op=this.fresh(event.text,origin,token.cause);
@@ -3725,7 +3803,7 @@ class Editor {
     // An authored underscore explicitly declares an isolated index lane.
     // The pair is structural even though the presentation hides it.
     if(type!=='DELETE'&&event.text==='_'&&start===end&&start===this.caret){
-      const p=this.projection(),profile=this.spatialProfile(p);
+      const profile=this.spatialProfile(p);
       const row=profile.rows.filter(r=>r.kind==='variable'&&r.lanes.lower&&!r.lanes.lower.node&&r.lanes.center.at===start)
         .sort((a,b)=>b.depth-a.depth)[0];
       if(row&&this.spatialAddress(p)?.role!=='indices'){
@@ -3738,34 +3816,28 @@ class Editor {
     if(type!=='DELETE'&&event.text===')'&&start===end&&start===this.caret){
       const finished=this.finishRootDegree();if(finished)return finished;
     }
-    const fraction=this.fractionAddress();
+    const fraction=this.fractionAddress(p);
     if(fraction&&type!=='DELETE'&&event.text&&start===end){const result=this.insertAtFraction(fraction,event.text,origin);if(result)return result;}
     this.fractionCursor=null;
-    if(type!=='DELETE'&&event.text==='^'&&start===end&&(!this.spatial||this.spatialAddress()?.role==='outside-division')){
-      const result=this.externalFractionPower(this.projection(),start,origin);if(result)return result;
+    if(type!=='DELETE'&&event.text==='^'&&start===end&&(!this.spatial||this.spatialAddress(p)?.role==='outside-division')){
+      const result=this.externalFractionPower(p,start,origin);if(result)return result;
     }
     if(start===end&&event.text&&type!=='DELETE'&&event.text!=='^'&&!/^[=<>≤≥≠]$/u.test(event.text)){
-      const root=this.spatialProfile().rows.find(r=>['root','sqrt'].includes(r.symbol)&&!r.list&&r.nameEnd===start);
+      const root=this.spatialProfile(p).rows.find(r=>['root','sqrt'].includes(r.symbol)&&!r.list&&r.nameEnd===start);
       if(root&&(!this.spatial||this.spatial.key!==root.key))this.spatial={key:root.key,lane:'center'};
     }
     if (!this.spatial && start === end && event.text) {
-      const startsBase = /^\d$/u.test(event.text) && this.projection().text.slice(0,start).endsWith('log');
+      const startsBase = /^\d$/u.test(event.text) && text.slice(0,start).endsWith('log');
       const opensArgument = event.text === '(' || event.text === ';';
       if (startsBase || opensArgument) {
-        const profile = this.spatialProfile();
+        const profile = this.spatialProfile(p);
         const row = profile.rows.find(r => r.symbol === 'log' && (startsBase && r.nameEnd === start && !r.list ||
           opensArgument && r.list && r.lanes.lower.present && r.lanes.lower.end === start));
         if (row) this.spatial = {key:row.key,lane:'lower'};
       }
     }
     if (this.spatial && type !== 'DELETE' && event.text) {
-      const slot = this.spatialAddress();
-      const exit=this.spatialExit(slot,start,end);
-      if(exit && (event.text===exit.close || /^[=<>≤≥≠]$/u.test(event.text))){
-        this.spatial=null;
-        if(event.text===exit.close)return this.focus(exit.position);
-        return this.replace(exit.position,exit.position,event.text,origin);
-      }
+      const slot = this.spatialAddress(p);
       if (slot && (['content','outside-division'].includes(slot.role) && start === end && start === this.caret || start >= slot.start && end <= slot.end))
         return this.inputSpatial(event.text, origin, start, end);
     }
@@ -3773,7 +3845,7 @@ class Editor {
       const slot = this.spatialAddress();
       // The optional root degree disappears back to its registered default.
       if(slot?.role==='degree'&&this.caret===this.selectionEnd&&event.direction!=='forward'&&end===this.caret){
-        const p=this.projection(),active=this.spatialProfile(p).read(this.spatial);
+        const active=this.spatialProfile(p).read(this.spatial);
         const sep=p.map.find(m=>m.owner===active?.row.list&&m.role==='separator');
         if(sep&&(slot.present&&start===slot.start&&end===slot.end||!slot.present&&start===sep.start&&end===sep.end))
           return this.replace(sep.start,slot.end,'',origin,sep.id,null,{next:this.spatial});
@@ -3785,7 +3857,7 @@ class Editor {
       if(!this.spatial.division&&slot?.role==='exponent'&&slot.present&&
          this.caret===this.selectionEnd&&event.direction!=='forward'&&end===this.caret&&
          start===slot.start&&end===slot.end){
-        const p=this.projection(),active=this.spatialProfile(p).read(this.spatial);
+        const active=this.spatialProfile(p).read(this.spatial);
         const marker=p.map.find(m=>m.id===slot.operator),list=active?.row.list;
         const argumentOpen=p.map.find(m=>m.owner===list&&m.role==='open');
         const scriptEnd=slot.endNode??slot.end;
@@ -3796,7 +3868,6 @@ class Editor {
       // enclosure as a single edit, without erasing the base.
       if(!this.spatial.division&&slot&&['exponent','indices'].includes(slot.role)&&!slot.present&&
          this.caret===this.selectionEnd&&event.direction!=='forward'&&end===this.caret&&start<end){
-        const p=this.projection();
         const marker=p.map.find(m=>slot.role==='exponent'?m.id===slot.operator:
           m.owner===slot.node&&m.role==='base_separator'&&m.char==='_');
         const open=p.map.find(m=>m.id===slot.open),close=p.map.find(m=>m.id===slot.close);
@@ -3810,7 +3881,7 @@ class Editor {
       // A vacant fraction lane has no completed-fraction route. Its owned
       // fences still stand between the caret and the division operator.
       if(this.fractionShells&&this.spatial.division&&slot&&this.caret===this.selectionEnd&&start<end){
-        const p=this.projection(),back=event.direction!=='forward';
+        const back=event.direction!=='forward';
         const fence=p.map.find(m=>m.start===start&&m.end===end&&m.autoGroup?.mandatory);
         const row=this.divisionProfile(p).rows.find(r=>r.id===this.spatial.division);
         if(row&&fence&&(back?end===this.caret:start===this.caret)){
@@ -3843,7 +3914,11 @@ class Editor {
     return this.replace(start,end,type==='DELETE'?'':event.text||'',origin,event.cause);
   }
   replace(start,end,text,origin='USER',cause=null,template=null,spatialEdit=null) {
-    const before = this.snapshot(), old = this.projection(), src = old.entries;
+    const old = this.projection(), src = old.entries;
+    if(start>end||!isSymbolOffset(old.text,start)||!isSymbolOffset(old.text,end)){
+      this.lastRejection={char:'',reason:'Правка должна начинаться и заканчиваться на границе символа'};
+      return this.view();
+    }
     const from = this.tokenIndex(start,src), to = this.tokenIndex(end,src);
     const cut = src.slice(from,to), retained = new Set(template?.map(t => t.id));
     const priorCut = new Set(cut.map(t => t.id));
@@ -3935,8 +4010,13 @@ class Editor {
       left:src[from-1]?.id, right:src[to]?.id, at:from,
       disrupted:builder.drafts.filter(d=>oldAddressed.has(d.token.id)).map(d=>d.token.id)
     };
-    if (origin!=='AUTO') this.record(spatialEdit ? before : {...before,caret:start,selectionEnd:end});
+    if (origin!=='AUTO') {
+      const current=this.#navigation();
+      const navigation=this.#editNavigation??(spatialEdit?current:{...current,caret:start,selectionEnd:end,selectionBackward:false});
+      this.record(this.#historyEntry(navigation));
+    }
     this.patches.push(patch);
+    this.fractionCursor=null;
     const accepted = this.projection(builder).map;
     const anchor = spatialEdit?.caretAnchor || last?.id || patch.left;
     const token = anchor && builder.tokens.find(candidate => hasSource(candidate, anchor));
@@ -4295,10 +4375,10 @@ class Editor {
     const states={symbols:p.map.map(m=>({id:m.id,state:m.draft||causes.has(m.id)?'draft':'chill',owner:m.owner,role:m.role})),
       blocks:[...walk(this.tree)].map(n=>({id:n.id,kind:n.kind,state:this.builder.complete(n)?'chill':'draft'})),zones};
     const powerRedistributions = Array.from(walk(this.tree), redistributeQuantityPower).filter(Boolean);
-    const spatial=this.spatialAddress(p);
-    return {...p,states,powerRedistributions,spatial,fractionShells:this.fractionShells,fractionRoute:this.fractionRoute(p),fractionAddress:this.fractionAddress(p),caretExit:this.spatialExit(spatial,this.caret,this.selectionEnd,p),simplifiedArguments:this.simplifiedArguments,addressOverflow:!!this.addressOverflow,metrics:{...this.metrics},potentialAddresses:zones.filter(z=>z.direction).flatMap(z=>{const id=z.causes[0], t=p.map.find(m=>m.id===id); return this.boundaries.draftPartners(t.char,this.boundaries.partnershipContext(this,t.start,{root:id})).filter(o=>o.side===t.role).map(o=>({id,scope:o.scope,level:o.level,law:o.law,requires:o.requires}));}),confirmed:this.confirmed,tree:this.tree,complete:this.complete,drafts:this.builder.drafts,obligations:zones,
+    const spatial=this.spatialAddress(p), fractionRoute=this.fractionRoute(p);
+    return {...p,states,powerRedistributions,spatial,fractionShells:this.fractionShells,fractionRoute,fractionAddress:this.fractionAddress(p,fractionRoute),caretExit:this.spatialExit(spatial,this.caret,this.selectionEnd,p),simplifiedArguments:this.simplifiedArguments,addressOverflow:!!this.addressOverflow,metrics:{...this.metrics},potentialAddresses:zones.filter(z=>z.direction).flatMap(z=>{const id=z.causes[0], t=p.map.find(m=>m.id===id); return this.boundaries.draftPartners(t.char,this.boundaries.partnershipContext(this,t.start,{root:id})).filter(o=>o.side===t.role).map(o=>({id,scope:o.scope,level:o.level,law:o.law,requires:o.requires}));}),confirmed:this.confirmed,tree:this.tree,complete:this.complete,drafts:this.builder.drafts,obligations:zones,
       rollback:this.patches.findLast(p=>p.removed.length||p.disrupted.length)||null,rejection:this.lastRejection,
-      caret:this.caret,selectionEnd:this.selectionEnd,address:this.lastAddress,revision:this.revision,
+      caret:this.caret,selectionEnd:this.selectionEnd,selectionBackward:this.selectionEnd>this.caret&&!!this.selectionBackward,address:this.lastAddress,revision:this.revision,
       replay:{revisions:this.builder.replayRevisions||[],cap:this.builder.replayBudgetExhausted||false}};
   }
   tokenIndex(position, entries = this.projection().entries) {
@@ -4311,13 +4391,12 @@ class Editor {
     const { tokens, top: { root } } = builder;
     const accepted = [...characters(root)], ancestry = new Map(), ranges = new Map();
     const visit = (n, parents = []) => {
-      if (!isNode(n)) return;
-      const ids = [];
+      const path = [...parents,n.id];
+      ranges.set(n.id,{ids:[],start:0,end:0});
       for (const p of n.parts) {
-        if (isToken(p)) { ids.push(p.id); ancestry.set(p.id, [...parents, n.id]); }
-        else if (isNode(p)) { visit(p, [...parents, n.id]); ids.push(...(ranges.get(p.id)?.ids || [])); }
+        if (isToken(p)) ancestry.set(p.id,path);
+        else if (isNode(p)) visit(p,path);
       }
-      ranges.set(n.id, { ids });
     }; visit(root);
     const inputOrder = new Map(tokens.map((t, i) => [t.id, i]));
     const acceptedSet = new Set(accepted.map(t => t.id));
@@ -4329,9 +4408,13 @@ class Editor {
     let offset = 0;
     const map = entries.map(t => { const start = offset; offset += t.char.length; const ancestors = ancestry.get(t.id) || [];
       return { id: t.id, char: t.char, start, end: offset, owner: t.owner || t.address?.owner || root.id, role: t.role || 'draft', pairedWith: t.pairedWith, level: ancestors.length, ancestors, origin: t.origin, cause: t.cause, autoGroup:t.autoGroup, draft: !acceptedSet.has(t.id) }; });
-    for (const range of ranges.values()) {
-      const members = map.filter(t => range.ids.includes(t.id));
-      range.ids = members.map(t => t.id); range.start = members[0]?.start ?? 0; range.end = members.at(-1)?.end ?? range.start;
+    // Accumulate in source order, including when a function power splits
+    // the source positions of the function name and its argument list.
+    for (const member of map) for (const owner of member.ancestors) {
+      const range = ranges.get(owner);
+      if (!range.ids.length) range.start=member.start;
+      range.ids.push(member.id);
+      range.end=member.end;
     }
     return { text: entries.map(t => t.char).join(''), entries, map, ranges, acceptedOrder: accepted.map(t => t.id) };
   }
@@ -4359,5 +4442,5 @@ class Editor {
   }
 }
 
-return {Editor,Assembler,registry,argumentSlots,characters,nodeText,walk,resolveUnitAlias,normalizeDimension};
+return {Editor,Assembler,registry,argumentSlots,characters,nodeText,walk,resolveUnitAlias,normalizeDimension,isSymbolOffset};
 })();

@@ -1,7 +1,7 @@
 'use strict';
 
 (() => {
-const {Editor,characters,argumentSlots}=dotchinCore;
+const {Editor,characters,argumentSlots,isSymbolOffset}=dotchinCore;
 const isNode=p=>!!p?.kind;
 const isToken=p=>!!p?.char;
 
@@ -9,6 +9,7 @@ const workspace=document.querySelector('#workspace'),hint=document.querySelector
 const fields=[];let active=null,serial=0,layer=0,gesture=null,drag=null,lastTap=null,touchCreatedUntil=0;
 const MATH='http://www.w3.org/1998/Math/MathML';
 const clean=text=>String(text).replace(/[\r\n\t]/gu,'');
+const isWord=c=>/^[\p{L}\p{M}\p{N}_]$/u.test(c);
 const clamp=(n,a,b)=>Math.min(Math.max(n,a),Math.max(a,b));
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;};
 const math=(tag,...children)=>{const n=document.createElementNS(MATH,tag);for(const c of children)if(c)n.append(c);return n;};
@@ -134,7 +135,7 @@ const deletion=(()=>{
     finishDrag();field.softDeleted=true;if(field.raf){cancelAnimationFrame(field.raf);field.raf=0;}
     if(active===field)active=null;field.root.classList.remove('active');
     field.root.remove();const at=fields.indexOf(field);if(at>=0)fields.splice(at,1);
-    hint.hidden=fields.some(f=>f.editor.view().text)||fields.length>1;
+    updateWorkspaceHint();
     notice.textContent='Каретка удалена. Undo доступно пять секунд.';arm(tx);return true;
   };
   const geometry=()=>{const r=rect(visual);return {x:(r.left+r.right)/2,y:(r.top+r.bottom)/2,radius:Math.min(r.width,r.height)/2};};
@@ -176,7 +177,7 @@ const deletion=(()=>{
   const undoLatest=()=>{
     sweep();const tx=latest();if(!tx){tick();return false;}pending.delete(tx.field);finishDrag();
     const field=tx.field;restoreField(tx);field.focus();
-    hint.hidden=fields.some(f=>f.editor.view().text)||fields.length>1;
+    updateWorkspaceHint();
     notice.textContent='Удаление отменено.';tick();return true;
   };
   undo.addEventListener('pointerdown',e=>e.preventDefault());undo.addEventListener('click',undoLatest);
@@ -201,9 +202,17 @@ function authoredMixedJoin(group,complete){
   return fraction?.kind==='binod'&&['/','÷'].includes(fraction.meta.operator)&&complete(fraction)?join:null;
 }
   const states=new Map(v.states.symbols.map(s=>[s.id,s.state]));
-  const memberships=new Map();
-  function groups(n,path){if(!isNode(n))return;const scope=n.meta.grouped?[...path,n.id]:path;for(const p of n.parts){if(isNode(p))groups(p,n.kind==="binod"&&["/","÷","^"].includes(n.meta.operator)?[...scope,p.id]:scope);else if(p.char)memberships.set(p.id,scope.join("/"));}}
-  groups(v.tree,[]);
+  const memberships=new Map(),depths=new Map();
+  function groups(node,path,depth){
+    depths.set(node.id,depth);
+    const scope=node.meta.grouped?[...path,node.id]:path;
+    const spatial=node.kind==='binod'&&['/','÷','^'].includes(node.meta.operator);
+    for(const part of node.parts){
+      if(isNode(part))groups(part,spatial?[...scope,part.id]:scope,depth+1);
+      else if(isToken(part))memberships.set(part.id,scope.join('/'));
+    }
+  }
+  groups(v.tree,[],0);
   const maps=new Map(v.map.map(t=>[t.id,t])),units=[],zones=[];
   const root=v.tree;
   const completed=new Set(v.states.blocks.filter(b=>b.state==='chill').map(b=>b.id));
@@ -214,13 +223,11 @@ function authoredMixedJoin(group,complete){
     for(const child of n.parts.filter(isNode))collectMixed(child);
   };
   collectMixed(root);
-  const represented=new Set([...characters(root)].map(t=>t.id)),extras=new Map();
-  const ranges=new Map(),depths=new Map();
-  const visit=(n,depth=0)=>{const ms=[...characters(n)].map(t=>maps.get(t.id)).filter(Boolean);ranges.set(n.id,ms.length?[ms[0].start,ms.at(-1).end]:null);depths.set(n.id,depth);for(const p of n.parts)if(isNode(p))visit(p,depth+1);};visit(root);
-  for(const t of v.entries.filter(t=>!represented.has(t.id))){
+  const extras=new Map(),ranges=v.ranges;
+  for(const t of v.entries.filter(t=>maps.get(t.id).draft)){
     const m=maps.get(t.id),draft=v.drafts.find(d=>d.root===t.id);
     let owner=ranges.has(draft?.presentationOwner)?draft.presentationOwner:root.id,best=-1;
-    if(owner===root.id)for(const [id,r] of ranges)if(r&&r[0]<=m.start&&r[1]>=m.end&&depths.get(id)>best){owner=id;best=depths.get(id);}
+    if(owner===root.id)for(const [id,r] of ranges)if(r.ids.length&&r.start<=m.start&&r.end>=m.end&&depths.get(id)>best){owner=id;best=depths.get(id);}
     const list=extras.get(owner)||[];list.push(t);extras.set(owner,list);
   }
   const mapped=parts=>parts.flatMap(p=>isNode(p)?[...characters(p)]:isToken(p)?[p]:[]).map(t=>maps.get(t.id)).filter(Boolean);
@@ -265,7 +272,10 @@ if(ms.some(m=>m.draft))dom.classList.add('is-draft');
     const clusters=[];for(const t of parts.filter(t=>maps.has(t.id))){if(/^\p{M}$/u.test(t.char)&&clusters.length)clusters.at(-1).push(t);else clusters.push([t]);}
     return math('mrow',...clusters.map(ts=>glyph(ts,tag)));
   };
-  const extent=p=>isNode(p)?ranges.get(p.id):isToken(p)&&maps.has(p.id)?[maps.get(p.id).start,maps.get(p.id).end]:null;
+  const extent=p=>{
+    const range=isNode(p)?ranges.get(p.id):isToken(p)?maps.get(p.id):null;
+    return range&&range.ids?.length!==0?[range.start,range.end]:null;
+  };
   const hole=(p,owner,position)=>{
     const anchor=v.map.find(m=>p.id?.split(':').includes(m.id));position=anchor?.end??position??v.caret;
     const n=math('mtext');n.textContent='□';n.classList.add('math-hole');
@@ -439,7 +449,7 @@ if(ms.some(m=>m.draft))dom.classList.add('is-draft');
       case 'unod':{
         if(n.meta.position==='prefix'&&tokens('operator')[0]?.char==='√'){
           const body=child(children[0],n.id,maps.get(tokens('operator')[0].id)?.end),degree=defaultDegree(),{root:out,wrapper}=radical(body,degree);
-          syntax(out,tokens('operator'),'prefix',{body,implicitDegree:degree,rootRange:ranges.get(n.id)});zones.push({slot:body,outer:out,main:body,owner:n.id,node:children[0]?.id,role:'argument'},{slot:degree,outer:out,main:body,owner:n.id,role:'degree'});return wrapper;
+          syntax(out,tokens('operator'),'prefix',{body,implicitDegree:degree,rootRange:extent(n)});zones.push({slot:body,outer:out,main:body,owner:n.id,node:children[0]?.id,role:'argument'},{slot:degree,outer:out,main:body,owner:n.id,role:'degree'});return wrapper;
         }
         return row(parts,n.id);
       }
@@ -451,7 +461,7 @@ if(ms.some(m=>m.draft))dom.classList.add('is-draft');
           const body=child(args[0],list.id,maps.get(open[0]?.id)?.end);
           const degree=args[1]&&!args[1].hole?child(args[1],list.id,maps.get(sep[0]?.id)?.end):defaultDegree();
           const {root:out,wrapper}=radical(body,degree);
-          syntax(out,[...name.parts,...open],'prefix',{body,implicitDegree:degree.hasAttribute('data-default-degree')?degree:null,rootRange:ranges.get(n.id)});syntax(out,close,'close',{body,outer:out});
+          syntax(out,[...name.parts,...open],'prefix',{body,implicitDegree:degree.hasAttribute('data-default-degree')?degree:null,rootRange:extent(n)});syntax(out,close,'close',{body,outer:out});
           if(sep.length)syntax(degree,sep,'degree-separator',{before:body,after:degree});
           zones.push({slot:body,outer:out,main:body,owner:n.id,node:args[0]?.id,role:'argument'},
             {slot:degree,outer:out,main:body,owner:n.id,node:args[1]?.id,role:'degree'});
@@ -737,9 +747,9 @@ function fractionPlace(field,address,base=rect(field.content)){
   const member={position:address.position,x,y,height,key:address.key,edge:left?'left':'right',kind:'fraction-address',ustart:address.position,uend:address.position,depth:depthOf(field,slot),el:slot};
   return {position:address.position,x,y,height,depth:member.depth,members:[member],fraction:address,top:y,bottom:y+height,minX:x,maxX:x,exit:!left};
 }
-function measure(field){
+function measure(field,view=null){
   if(field.layout)return field.layout;
-  const base=rect(field.content),units=[],all=[],route=field.editor.view().fractionRoute;
+  const base=rect(field.content),units=[],all=[],route=view?.fractionRoute??field.editor.fractionRoute();
   const mixedFences=new Set(route.mixedFenceIds||[]),aliases=route.mixedAliases||{};
   const canonical=position=>{const seen=new Set();while(Object.hasOwn(aliases,position)&&!seen.has(position)){seen.add(position);position=aliases[position];}return position;};
   for(const u of field.units){
@@ -786,9 +796,9 @@ function measure(field){
 const centre=p=>p.y+p.height/2;
 const closest=(list,x,y)=>{let best=null,score=Infinity;for(const p of list){const s=Math.hypot(p.x-x,centre(p)-y);if(s<score){best=p;score=s;}}return best;};
 function resolvePlace(field,position=field.head,view=null){
-  const L=measure(field),list=L.byPosition.get(position);
+  const L=measure(field,view),list=L.byPosition.get(position);
   if(!list){let best=null;for(const p of L.places)if(!best||Math.abs(p.position-position)<Math.abs(best.position-position))best=p;return best;}
-  const address=field.editor.fractionAddress();
+  const address=view?view.fractionAddress:field.editor.fractionAddress();
   if(address&&address.position===position){const p=list.find(p=>p.fraction?.key===address.key);if(p)return p;}
   if(list.length===1)return list[0];
   const pin=field.pin;
@@ -902,7 +912,7 @@ function spatialPoint(field,view){
   const zone=roleZone(field,s),node=blockDom(field,s.node);
   const slot=s.component==='division'?(zone?.slot||node):(node||zone?.slot);
   if(slot&&s.present){
-    const base=rect(field.content),places=measure(field).byPosition.get(view.caret)||[];
+    const base=rect(field.content),places=measure(field,view).byPosition.get(view.caret)||[];
     const leftEdge=s.role==='argument'&&view.caret===s.start;
     const candidates=places.flatMap(p=>p.members.map(m=>({m,p}))).filter(({m})=>m.el&&(m.el===slot||slot.contains(m.el))&&m.edge===(leftEdge?'left':'right'));
     if(candidates.length){
@@ -1018,11 +1028,167 @@ function verticalPeer(field,current,sign,x){
   }
   return null;
 }
+function updateWorkspaceHint(){
+  hint.hidden=fields.length>1||fields.some(field=>field.editor.tokens.length);
+}
+function deactivate(field){
+  if(active===field)active=null;
+  field.root.classList.remove('active');
+  field.paint();
+}
 function activate(field){
   const previous=active;active=field;
-  if(previous&&previous!==field){previous.root.classList.remove('active');previous.paint();}
+  if(previous&&previous!==field)deactivate(previous);
+  if(previous===field)return;
   field.root.classList.add('active');field.root.style.zIndex=String(++layer);
 }
+
+// Native input (IME, autofill, and browsers with non-cancelable beforeinput)
+// reports a changed textarea. Recover the splice at the original selection
+// before falling back to a code-point diff. Repeated glyphs otherwise move the
+// edit to a different token with the same spelling.
+function nativeReplacement(before,value,caret){
+  const {text,start,end}=before;
+  if(text===value)return null;
+  const splice=(from,to)=>{
+    const tail=value.length-(text.length-to);
+    if(tail>=from&&isSymbolOffset(text,from)&&isSymbolOffset(text,to)&&isSymbolOffset(value,tail)&&
+      value.startsWith(text.slice(0,from))&&value.endsWith(text.slice(to))){
+      return {start:from,end:to,text:value.slice(from,tail)};
+    }
+    return null;
+  };
+  const atSelection=splice(start,end);
+  if(atSelection)return atSelection;
+  const removed=text.length-value.length;
+  if(removed>0&&start===end&&caret<=start&&start<=caret+removed){
+    const atCaret=splice(caret,caret+removed);
+    if(atCaret)return atCaret;
+  }
+  const old=Array.from(text),next=Array.from(value);
+  let first=0,last=old.length,newLast=next.length;
+  while(first<last&&first<newLast&&old[first]===next[first])first++;
+  while(last>first&&newLast>first&&old[last-1]===next[newLast-1]){last--;newLast--;}
+  return {start:old.slice(0,first).join('').length,end:old.slice(0,last).join('').length,text:next.slice(first,newLast).join('')};
+}
+
+function bindFieldInput(field,range,moveKey,wordStep){
+  const {root,input,editor,composition}=field;
+  const listeners=new AbortController();
+  let composing=null,nativeBefore=null,compositionCommitted=false;
+  const readSelection=()=>({text:editor.projection().text,start:input.selectionStart,end:input.selectionEnd});
+  const replace=(text,origin='USER',[start,end]=range())=>field.act({type:'REPLACE',start,end,text,origin});
+  const applyNative=(before,origin)=>{
+    const change=nativeReplacement(before,input.value,input.selectionStart);
+    if(change)field.act({type:'REPLACE',...change,origin});
+    else {syncNativeSelection();field.paint();}
+  };
+  const history=type=>field.act({type:type==='historyUndo'?'UNDO':'REDO'});
+  const deleteInput=(backward,unit)=>{
+    let [start,end]=range();
+    const collapsed=start===end;
+    if(collapsed){
+      const {map,text}=editor.projection();
+      if(unit==='word'){
+        if(backward)start=wordStep(start,-1);else end=wordStep(end,1);
+      }else if(unit==='line'){
+        if(backward)start=0;else end=text.length;
+      }else if(backward)start=map.findLast(m=>m.end<=start)?.start??start;
+      else end=map.find(m=>m.start>=end)?.end??end;
+    }
+    field.act({type:collapsed&&editor.fractionAddress()?'FRACTION_DELETE':'DELETE',start,end,direction:backward?'backward':'forward'});
+  };
+  const settleBlur=()=>queueMicrotask(()=>{
+    if(field.removed||field.softDeleted||root.contains(document.activeElement)||drag?.field===field||field.composing)return;
+    field.act({type:'FOCUS',position:field.head,exit:true});
+    deactivate(field);
+    if(!editor.tokens.length)field.remove();
+  });
+  input.addEventListener('focus',()=>{activate(field);field.paint();});
+  root.addEventListener('focusout',e=>{if(!root.contains(e.relatedTarget))settleBlur();});
+  input.addEventListener('beforeinput',e=>{
+    if(field.composing||e.isComposing)return;
+    const type=e.inputType||'';
+    const committed=type==='insertFromComposition'&&compositionCommitted;
+    if(!committed)compositionCommitted=false;
+    nativeBefore=null;
+    if(!e.cancelable){nativeBefore=readSelection();return;}
+    if(committed){e.preventDefault();return;}
+    if(type==='historyUndo'||type==='historyRedo'){e.preventDefault();history(type);return;}
+    if(type.startsWith('delete')){
+      e.preventDefault();
+      deleteInput(type.includes('Backward'),type.includes('Word')?'word':type.includes('Line')?'line':'symbol');return;
+    }
+    if(type==='insertLineBreak'||type==='insertParagraph'){e.preventDefault();input.blur();return;}
+    const text=e.data??e.dataTransfer?.getData('text/plain');
+    if(text!=null){e.preventDefault();replace(text,type==='insertFromPaste'?'PASTE':'USER');}
+    else nativeBefore=readSelection();
+  });
+  input.addEventListener('input',e=>{
+    if(field.composing||e.isComposing)return;
+    const [start,end]=range(),before=nativeBefore??{text:editor.projection().text,start,end};
+    nativeBefore=null;
+    const type=e.inputType;
+    if(type==='insertFromComposition'&&compositionCommitted){compositionCommitted=false;field.paint();return;}
+    compositionCommitted=false;
+    if(type==='historyUndo'||type==='historyRedo'){history(type);return;}
+    applyNative(before,type==='insertFromPaste'?'PASTE':'USER');
+  });
+  input.addEventListener('paste',e=>{
+    if(field.composing||!e.clipboardData?.types.includes('text/plain'))return;
+    const text=e.clipboardData.getData('text/plain');
+    e.preventDefault();replace(text,'PASTE');
+  });
+  for(const name of ['copy','cut'])input.addEventListener(name,e=>{
+    const [start,end]=range();
+    if(field.composing||start===end||!e.clipboardData)return;
+    e.preventDefault();e.clipboardData.setData('text/plain',editor.projection().text.slice(start,end));
+    if(name==='cut')field.act({type:'DELETE_SELECTION',start,end});
+  });
+  input.addEventListener('compositionstart',()=>{
+    composing=readSelection();nativeBefore=null;compositionCommitted=false;
+    field.composing=true;root.classList.add('composing');
+  });
+  input.addEventListener('compositionupdate',e=>{composition.textContent=e.data||'';field.paint();});
+  input.addEventListener('compositionend',e=>{
+    if(!composing)return;
+    const {text,start,end}=composing;
+    composing=null;field.composing=false;composition.textContent='';root.classList.remove('composing');
+    compositionCommitted=!!e.data;
+    if(!e.data)field.paint();
+    else if(e.data===text.slice(start,end))field.select(end,end,null,false);
+    else replace(e.data,'IME',[start,end]);
+    if(document.activeElement!==input)settleBlur();
+  });
+  const syncNativeSelection=()=>{
+    if(field.removed||field.softDeleted||field.syncing||field.composing||document.activeElement!==input)return;
+    const {selectionStart,selectionEnd,selectionDirection}=input;
+    const [anchor,head]=selectionDirection==='backward'?[selectionEnd,selectionStart]:[selectionStart,selectionEnd];
+    if(anchor!==field.anchor||head!==field.head)field.select(anchor,head,null,false);
+  };
+  input.addEventListener('select',syncNativeSelection);
+  document.addEventListener('selectionchange',syncNativeSelection,{signal:listeners.signal});
+  input.addEventListener('keydown',e=>{
+    if(field.composing||e.isComposing)return;
+    const command=(e.ctrlKey||e.metaKey)&&!e.altKey,k=e.key.toLowerCase();
+    if(command&&(k==='z'||k==='y')){e.preventDefault();history(k==='y'||e.shiftKey?'historyRedo':'historyUndo');return;}
+    if(command&&k==='a'){e.preventDefault();field.select(0,editor.projection().text.length);return;}
+    if(!command&&!e.altKey&&!e.shiftKey&&['Backspace','Delete'].includes(e.key)&&field.anchor===field.head&&editor.fractionAddress()){
+      e.preventDefault();deleteInput(e.key==='Backspace','symbol');return;
+    }
+    if(!command&&!e.altKey&&!e.shiftKey&&['ArrowUp','ArrowDown'].includes(e.key)){
+      e.preventDefault();field.act({type:'SPATIAL',direction:e.key==='ArrowUp'?'up':'down',repeat:e.repeat});return;
+    }
+    if(moveKey(e))return;
+    if(e.key==='Escape'){
+      e.preventDefault();
+      const v=editor.view();
+      if(v.rejection||v.drafts.length)field.act({type:'CLEAR_REJECTION'});else input.blur();
+    }else if(e.key==='Enter'){e.preventDefault();input.blur();}
+  });
+  return ()=>listeners.abort();
+}
+
 function createField(x,y,permanent=false){
   const id=++serial,editor=new Editor({fractionShells:true}),root=el('section','field'),grip=el('button','grip'),viewport=el('div','math-viewport'),content=el('div','math-content'),formula=el('div','formula'),selection=el('div','selection-layer'),caret=el('div','math-caret'),composition=el('span','composition-preview'),input=el('textarea','input-proxy'),state=el('span','state'),description=el('span','sr-only');
   root.dataset.field=String(id);root.setAttribute('aria-label','Математическое поле '+id);grip.type='button';grip.tabIndex=-1;grip.setAttribute('aria-label','Переместить поле');grip.title='Переместить поле';grip.innerHTML='<svg viewBox="0 0 12 20" aria-hidden="true"><g fill="currentColor"><circle cx="3" cy="4" r="1.2"/><circle cx="9" cy="4" r="1.2"/><circle cx="3" cy="10" r="1.2"/><circle cx="9" cy="10" r="1.2"/><circle cx="3" cy="16" r="1.2"/><circle cx="9" cy="16" r="1.2"/></g></svg>';
@@ -1040,13 +1206,15 @@ function createField(x,y,permanent=false){
   }
   upper.hidden=lower.hidden=true;
   root.append(grip,viewport,state,description,upper,lower);workspace.append(root);
-  let selectionListener=null;
-  const field={id,editor,root,grip,viewport,content,formula,selection,caret,composition,input,state,description,x,y,anchor:0,head:0,pin:null,lastPoint:null,layout:null,units:[],syncing:false,composing:false,compositionBefore:null,removed:false,raf:0,preferredX:null,zones:[]};
+  const field={id,editor,root,grip,viewport,content,formula,selection,caret,composition,input,state,description,x,y,anchor:0,head:0,pin:null,lastPoint:null,layout:null,units:[],syncing:false,composing:false,removed:false,raf:0,preferredX:null,zones:[]};
   fields.push(field);
   const range=()=>[Math.min(field.anchor,field.head),Math.max(field.anchor,field.head)];
   const direction=()=>field.head<field.anchor?'backward':field.head>field.anchor?'forward':'none';
+  const updateSelection=v=>{
+    field.anchor=v.selectionBackward?v.selectionEnd:v.caret;
+    field.head=v.selectionBackward?v.caret:v.selectionEnd;
+  };
   field.move=(left,top)=>{
-    field.layout=null;
     field.x=clamp(left,8,Math.max(8,window.innerWidth-root.offsetWidth-8));
     field.y=clamp(top,8,Math.max(8,window.innerHeight-root.offsetHeight-8));
     root.style.left=field.x+'px';root.style.top=field.y+'px';
@@ -1096,9 +1264,10 @@ function createField(x,y,permanent=false){
       field.focus();
     });
   }
-  field.paint=(reveal=false)=>{
+  field.paint=(reveal=false,v=null)=>{
     if(field.removed||field.softDeleted)return;
-    const v=editor.view(),[start,end]=range(),base=rect(content),p=caretPoint(field,field.head,v);
+    v??=editor.view();
+    const [start,end]=range(),base=rect(content),p=caretPoint(field,field.head,v);
     if(p.place&&!p.structural)field.pin=pinOf(p.place);
     field.lastPoint={x:p.x-base.left,y:p.y-base.top+p.height/2};
     selection.replaceChildren();
@@ -1136,9 +1305,9 @@ function createField(x,y,permanent=false){
     if(!field.composing){field.syncing=true;try{if(input.value!==v.text)input.value=v.text;if(input.selectionStart!==start||input.selectionEnd!==end||input.selectionDirection!==direction())input.setSelectionRange(start,end,direction());}finally{field.syncing=false;}}
   };
   field.schedule=(reveal=false)=>{if(field.removed||field.softDeleted)return;if(field.raf)cancelAnimationFrame(field.raf);field.raf=requestAnimationFrame(()=>{field.raf=0;field.paint(reveal);});};
-  field.render=(action)=>{
+  field.render=(action,v=null)=>{
     if(field.removed||field.softDeleted)return;
-    const v=editor.view();
+    v??=editor.view();
     // Complete expressions have no caret-dependent hole or draft projection.
     // Keep the settled MathML and its geometry on address-only events.
     const same=v.complete&&field.renderComplete&&v.revision===field.renderRevision&&v.text===field.renderText;
@@ -1147,70 +1316,66 @@ function createField(x,y,permanent=false){
       const view=presentDotchin(field,v);
       formula.replaceChildren(view.dom);field.units=view.units;field.zones=view.zones||[];
       settleEnclosures(field,enclosuresBefore);
+      field.layout=null;
     }
-    field.layout=null;field.renderRevision=v.revision;field.renderComplete=v.complete;field.renderText=v.text;
+    field.renderRevision=v.revision;field.renderComplete=v.complete;field.renderText=v.text;
     root.classList.toggle('empty',!v.text);root.classList.toggle('waiting',!v.complete);description.textContent=v.text||'Пустое выражение';
     const message=v.rejection?`Правка отклонена: ${v.rejection.reason}`:v.rollback?'Незавершённая правка':v.complete?'Выражение подтверждено':'Ожидается завершение';state.className='state '+(v.rejection?'rejected':v.complete?'complete':'wait');state.title=message;state.setAttribute('aria-label',message);input.setAttribute('aria-invalid',String(!!v.rejection));
-    hint.hidden=fields.some(f=>f.editor.view().text)||fields.length>1;field.move(field.x,field.y);field.paint();if(!same)transitionVisuals(field,before,action);field.schedule(true);
+    updateWorkspaceHint();field.move(field.x,field.y);field.paint(false,v);if(!same)transitionVisuals(field,before,action);field.schedule(true);
   };
   field.act=event=>{
     if(field.removed||field.softDeleted)return;
     if(event.text!=null){const text=clean(event.text);if(event.text.length&&!text){field.paint();return;}event={...event,text};}
-    const backward=field.head<field.anchor,known=new Set(editor.tokens.map(t=>t.id)),inserting=!!event.text;
+    const inserting=!!event.text,known=inserting?new Set(editor.tokens.map(t=>t.id)):null;
     try{
       if(event.type==='SPATIAL')field.preferredX??=field.lastPoint?.x??null;
       else field.preferredX=null;
-      editor.dispatch(event);let v=editor.view();
+      let v=editor.dispatch(event);
       // Finishing a plain fraction leaves the caret on its outside line.
       // An explicitly active spatial slot is never overridden.
       if(inserting&&!v.spatial&&!v.fractionAddress&&!v.rejection){
         const edge=v.fractionRoute.points.filter(a=>a.edge==='after'&&a.position===v.caret).at(-1);
-        if(edge){editor.dispatch({type:'FRACTION_FOCUS',key:edge.key});v=editor.view();}
+        if(edge)v=editor.dispatch({type:'FRACTION_FOCUS',key:edge.key});
       }
-      field.anchor=backward?v.selectionEnd:v.caret;field.head=backward?v.caret:v.selectionEnd;field.pin=null;
+      updateSelection(v);field.pin=null;
       field.animateCaret=event.type==='SPATIAL'||event.type==='FRACTION_DELETE'||event.type==='ROOT_DEGREE_EXIT'||event.type==='ROOT_HORIZONTAL';
-      if(inserting){const fresh=v.map.filter(m=>!known.has(m.id)).at(-1);if(fresh&&fresh.end===field.head)field.pin={position:fresh.end,hug:{start:fresh.start,end:fresh.end}};}root.classList.remove('fatal');root.removeAttribute('data-error');field.render(event.type);
+      if(inserting){const fresh=v.map.findLast(m=>!known.has(m.id));if(fresh&&fresh.end===field.head)field.pin={position:fresh.end,hug:{start:fresh.start,end:fresh.end}};}root.classList.remove('fatal');root.removeAttribute('data-error');field.render(event.type,v);
     }catch(err){console.error(err);root.classList.add('fatal');root.dataset.error='Ошибка обработки правки. Отмените последнее действие.';field.paint();}
   };
   field.select=(anchor,head,place=null,structural=true)=>{
     if(field.removed||field.softDeleted)return;
-    const length=editor.view().text.length;anchor=clamp(anchor,0,length);head=clamp(head,0,length);const previous=field.head;
+    const {text}=editor.projection();
+    anchor=clamp(anchor,0,text.length);head=clamp(head,0,text.length);
+    if(!isSymbolOffset(text,anchor)||!isSymbolOffset(text,head)){field.paint();return;}
     const hint=structural&&anchor===head?focusHintForPlace(field,head,place):null;
-    field.anchor=anchor;field.head=head;field.pin=place?pinOf(place):null;
+    const start=Math.min(anchor,head),end=Math.max(anchor,head),previous=field.head;
+    let v;
     if(anchor===head&&structural&&place?.fraction){
-      editor.dispatch({type:'FRACTION_FOCUS',key:place.fraction.key});field.animateCaret=true;
+      v=editor.dispatch({type:'FRACTION_FOCUS',key:place.fraction.key});field.animateCaret=true;
     }else if(anchor===head&&structural&&(head!==editor.caret||editor.selectionEnd!==head||hint||editor.fractionAddress())){
-      editor.fractionCursor=null;
-      editor.dispatch({type:'FOCUS',position:head,hint});const v=editor.view();field.anchor=field.head=v.caret;if(previous!==v.caret||v.revision!==field.renderRevision||hint)field.render();
-    }else{if(anchor!==head||head!==editor.caret)editor.fractionCursor=null;editor.caret=Math.min(anchor,head);editor.selectionEnd=Math.max(anchor,head);}
-    field.paint(true);
+      v=editor.dispatch({type:'FOCUS',position:head,hint});
+    }else v=editor.dispatch({type:'SELECT',start,end,backward:head<anchor});
+    updateSelection(v);
+    field.pin=place?.position===field.head?pinOf(place):null;
+    if(v.revision!==field.renderRevision||!v.complete&&previous!==field.head)field.render(null,v);
+    else field.paint(true,v);
   };
   field.focus=()=>{if(field.removed||field.softDeleted)return;activate(field);input.focus({preventScroll:true});field.paint(true);};
   field.destroy=()=>{
     if(field.removed)return;
     field.removed=true;
     if(field.raf)cancelAnimationFrame(field.raf);
-    if(selectionListener)document.removeEventListener('selectionchange',selectionListener);
+    unbindInput();
+    if(gesture?.field===field)gesture=null;
     root.remove();
     const at=fields.indexOf(field);if(at>=0)fields.splice(at,1);
     if(active===field)active=null;
-    hint.hidden=fields.some(f=>f.editor.view().text)||fields.length>1;
+    updateWorkspaceHint();
   };
   field.remove=()=>{if(!permanent&&!field.removed&&!field.softDeleted)field.destroy();};
-  const replace=(text,origin='USER')=>{const [start,end]=range();field.act({type:'REPLACE',start,end,text,origin});};
-  const nativeDiff=(old,value,origin='USER')=>{
-    let start=0;while(start<old.length&&start<value.length&&old[start]===value[start])start++;
-    let end=old.length,newEnd=value.length;while(end>start&&newEnd>start&&old[end-1]===value[newEnd-1]){end--;newEnd--;}
-    if(start!==end||start!==newEnd)field.act({type:'REPLACE',start,end,text:value.slice(start,newEnd),origin});else field.paint();
-  };
-  const nativeSelection=()=>{
-    if(field.syncing||field.composing||document.activeElement!==input)return;
-    const a=input.selectionDirection==='backward'?input.selectionEnd:input.selectionStart,b=input.selectionDirection==='backward'?input.selectionStart:input.selectionEnd;
-    if(a!==field.anchor||b!==field.head)field.select(a,b,null,false);
-  };
   const step=(position,delta)=>{const positions=[...new Set(measure(field).places.map(p=>p.position))].sort((a,b)=>a-b);return delta<0?positions.findLast(p=>p<position)??0:positions.find(p=>p>position)??editor.view().text.length;};
   const wordStep=(position,delta)=>{
-    const text=editor.view().text,entries=editor.view().map,isWord=c=>/^[\p{L}\p{M}\p{N}_]$/u.test(c);
+    const {text,map:entries}=editor.projection();
     if(delta<0){let i=entries.findLastIndex(m=>m.end<=position);if(i<0)return 0;const word=isWord(entries[i].char);while(i>0&&word&&isWord(entries[i-1].char))i--;return entries[i].start;}
     let i=entries.findIndex(m=>m.start>=position);if(i<0)return text.length;const word=isWord(entries[i].char);while(i<entries.length-1&&word&&isWord(entries[i+1].char))i++;return entries[i].end;
   };
@@ -1239,51 +1404,7 @@ function createField(x,y,permanent=false){
     }else return false;
     e.preventDefault();if(!key.includes('Up')&&!key.includes('Down'))field.preferredX=null;field.select(e.shiftKey?field.anchor:target,target,place);return true;
   };
-  input.addEventListener('focus',()=>{activate(field);field.paint();});
-  root.addEventListener('focusout',e=>{
-    if(root.contains(e.relatedTarget))return;
-    queueMicrotask(()=>{if(field.removed||field.softDeleted||root.contains(document.activeElement)||drag?.field===field||field.composing)return;
-      field.act({type:'FOCUS',position:field.head,exit:true});if(active===field)active=null;root.classList.remove('active');field.paint();if(!editor.view().text&&!permanent)field.remove();
-    });
-  });
-  input.addEventListener('beforeinput',e=>{
-    if(field.composing||e.isComposing)return;
-    const type=e.inputType||'';
-    if(type==='historyUndo'||type==='historyRedo'){e.preventDefault();field.act({type:type==='historyUndo'?'UNDO':'REDO'});return;}
-    if(type.startsWith('delete')){
-      e.preventDefault();let [start,end]=range();if(start===end){const backwards=type.includes('Backward');if(type.includes('Word')){if(backwards)start=wordStep(start,-1);else end=wordStep(end,1);}else{const entries=editor.view().map;if(backwards)start=entries.findLast(m=>m.end<=start)?.start??0;else end=entries.find(m=>m.start>=end)?.end??end;}}
-      const collapsed=field.anchor===field.head;
-      field.act({type:collapsed&&editor.fractionAddress()?'FRACTION_DELETE':'DELETE',start,end,direction:type.includes('Backward')?'backward':'forward'});return;
-    }
-    if(type==='insertLineBreak'||type==='insertParagraph'){e.preventDefault();input.blur();return;}
-    const text=e.data??e.dataTransfer?.getData('text/plain');if(text!=null){e.preventDefault();replace(text,type==='insertFromPaste'?'PASTE':'USER');}
-  });
-  input.addEventListener('paste',e=>{e.preventDefault();replace(e.clipboardData.getData('text/plain'),'PASTE');});
-  input.addEventListener('copy',e=>{const [start,end]=range();if(start===end)return;e.preventDefault();e.clipboardData.setData('text/plain',editor.view().text.slice(start,end));});
-  input.addEventListener('cut',e=>{const [start,end]=range();if(start===end)return;e.preventDefault();e.clipboardData.setData('text/plain',editor.view().text.slice(start,end));field.act({type:'DELETE',start,end});});
-  input.addEventListener('compositionstart',()=>{field.composing=true;field.compositionBefore=editor.view().text;root.classList.add('composing');});
-  input.addEventListener('compositionupdate',e=>{composition.textContent=e.data||'';field.paint();});
-  input.addEventListener('compositionend',e=>{const old=field.compositionBefore,value=input.value;field.composing=false;field.compositionBefore=null;composition.textContent='';root.classList.remove('composing');if(value===old&&e.data)replace(e.data,'IME');else nativeDiff(old,value,'IME');});
-  input.addEventListener('input',()=>{if(!field.composing)nativeDiff(editor.view().text,input.value);});
-  input.addEventListener('select',nativeSelection);selectionListener=()=>{if(!field.removed&&!field.softDeleted)nativeSelection();};document.addEventListener('selectionchange',selectionListener);
-  input.addEventListener('keydown',e=>{
-    if(field.composing||e.isComposing)return;
-    const command=(e.ctrlKey||e.metaKey)&&!e.altKey,k=e.key.toLowerCase();
-    if(command&&(k==='z'||k==='y')){e.preventDefault();field.act({type:k==='y'||e.shiftKey?'REDO':'UNDO'});return;}
-    if(command&&k==='a'){e.preventDefault();field.select(0,editor.view().text.length);return;}
-    if(!command&&!e.altKey&&!e.shiftKey&&['Backspace','Delete'].includes(e.key)&&field.anchor===field.head&&editor.fractionAddress()){
-      e.preventDefault();const back=e.key==='Backspace',pos=field.head,map=editor.view().map;
-      const start=back?(map.findLast(m=>m.end<=pos)?.start??pos):pos;
-      const end=back?pos:(map.find(m=>m.start>=pos)?.end??pos);
-      field.act({type:'FRACTION_DELETE',start,end,direction:back?'backward':'forward'});return;
-    }
-    if(!command&&!e.altKey&&!e.shiftKey&&['ArrowUp','ArrowDown'].includes(e.key)){
-      e.preventDefault();field.act({type:'SPATIAL',direction:e.key==='ArrowUp'?'up':'down',repeat:e.repeat});return;
-    }
-    if(moveKey(e))return;
-    if(e.key==='Escape'){e.preventDefault();if(editor.view().rejection||editor.view().drafts.length)field.act({type:'CLEAR_REJECTION'});else input.blur();}
-    else if(e.key==='Enter'){e.preventDefault();input.blur();}
-  });
+  const unbindInput=bindFieldInput(field,range,moveKey,wordStep);
   viewport.addEventListener('pointerdown',e=>{
     if(e.button!==0||field.composing)return;e.preventDefault();const target=hit(field,e.clientX,e.clientY);field.focus();
     const anchor=e.shiftKey?field.anchor:target.position;gesture={field,id:e.pointerId,anchor,place:target.place};field.select(anchor,target.position,target.place);viewport.setPointerCapture(e.pointerId);
@@ -1294,9 +1415,10 @@ function createField(x,y,permanent=false){
   });
   const endSelection=e=>{if(gesture?.field!==field||gesture.id!==e.pointerId)return;gesture=null;if(viewport.hasPointerCapture(e.pointerId))viewport.releasePointerCapture(e.pointerId);field.paint();};
   viewport.addEventListener('pointerup',endSelection);viewport.addEventListener('pointercancel',endSelection);
+  viewport.addEventListener('lostpointercapture',endSelection);
   viewport.addEventListener('dblclick',e=>{
     e.preventDefault();const target=unitAt(field,e.clientX,e.clientY),entries=editor.view().map,t=target&&entries.find(m=>m.start>=target.start&&m.end<=target.end);if(!t)return;
-    const isWord=c=>/^[\p{L}\p{M}\p{N}_]$/u.test(c);let a=entries.indexOf(t),b=a;
+    let a=entries.indexOf(t),b=a;
     if(isWord(t.char)){while(a>0&&isWord(entries[a-1].char))a--;while(b<entries.length-1&&isWord(entries[b+1].char))b++;}
     field.select(entries[a].start,entries[b].end,null,false);
   });
@@ -1318,12 +1440,15 @@ function createField(x,y,permanent=false){
 
 const free=e=>!e.composedPath().some(n=>n.classList?.contains('field'));
 workspace.addEventListener('pointerdown',e=>{
-  if(!free(e)){lastTap=null;workspace._touchStart=null;return;}if(active){active.input.blur();active.root.classList.remove('active');active.paint();active=null;}
+  if(!free(e)){lastTap=null;workspace._touchStart=null;return;}if(active){const field=active;field.input.blur();deactivate(field);}
   if(e.pointerType==='touch')workspace._touchStart={id:e.pointerId,x:e.clientX,y:e.clientY};
 });
 workspace.addEventListener('pointerup',e=>{
   if(e.pointerType!=='touch'||!free(e))return;const start=workspace._touchStart;workspace._touchStart=null;if(!start||start.id!==e.pointerId||Math.hypot(start.x-e.clientX,start.y-e.clientY)>12){lastTap=null;return;}
   const now=Date.now();if(lastTap&&now-lastTap.time<360&&Math.hypot(lastTap.x-e.clientX,lastTap.y-e.clientY)<24){e.preventDefault();lastTap=null;touchCreatedUntil=now+700;createField(e.clientX-32,e.clientY-28).focus();}else lastTap={time:now,x:e.clientX,y:e.clientY};
+});
+workspace.addEventListener('pointercancel',e=>{
+  if(e.pointerId===workspace._touchStart?.id){workspace._touchStart=null;lastTap=null;}
 });
 workspace.addEventListener('dblclick',e=>{if(!free(e)||Date.now()<touchCreatedUntil)return;e.preventDefault();createField(e.clientX-32,e.clientY-28).focus();});
 window.addEventListener('resize',()=>{for(const f of fields){settleEnclosures(f);f.layout=null;f.move(f.x,f.y);f.schedule(true);}});

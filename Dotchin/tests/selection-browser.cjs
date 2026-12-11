@@ -1,14 +1,12 @@
 'use strict';
 const assert=require('node:assert/strict');
-const path=require('node:path');
-const {pathToFileURL}=require('node:url');
-const {chromium}=require('playwright');
+const {startBrowser,authoredOffsets}=require('./browser-harness.cjs');
 (async()=>{
- const browser=await chromium.launch({headless:true});
+ const {browser,url,close}=await startBrowser();
  try {
   const page=await browser.newPage({viewport:{width:1000,height:720},reducedMotion:'reduce'});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
-  const open=async()=>{await page.goto(pathToFileURL(path.resolve(__dirname,'../index.html')).href);await page.waitForFunction(()=>window.Dotchin?.fields.length===1);await page.keyboard.insertText('a+2x-3+b');};
+  const open=async()=>{await page.goto(url);await page.waitForFunction(()=>window.Dotchin?.fields.length===1);await page.keyboard.insertText('a+2x-3+b');};
   const action=k=>page.locator('[data-selection-action="'+k+'"]');
   const select=async(a,b)=>page.evaluate(([a,b])=>Dotchin.fields[0].select(a,b),[a,b]);
   const state=()=>page.evaluate(()=>{
@@ -31,7 +29,7 @@ const {chromium}=require('playwright');
   await action('module').click();assert.equal((await state()).text,'a+|2x-3|+b');
   await open();await select(1,7);await action('delete').hover();s=await state();assert.equal(s.marks,original);assert.ok(s.colors.every(c=>c==='rgb(235, 150, 144)'));assert.equal(s.backgrounds,0);await action('delete').click();assert.equal((await state()).text,'ab');
   await open();await select(1,2);assert.ok(await action('group').isDisabled());assert.ok(await action('module').isDisabled());assert.ok(await action('delete').isEnabled());
-  await page.goto(pathToFileURL(path.resolve(__dirname,'../index.html')).href);
+  await page.goto(url);
   await page.waitForFunction(()=>window.Dotchin?.fields.length===1);
   for(const char of 'a=b∧c=d∨e=f')await page.keyboard.insertText(char);
   await select(3,8);s=await state();
@@ -43,12 +41,12 @@ const {chromium}=require('playwright');
   await page.keyboard.press('Control+z');assert.equal((await state()).text,'a=b∧c=d∨e=f');
   await select(1,6);assert.ok(await action('group').isDisabled());assert.ok(await action('module').isDisabled());
   await select(0,1);assert.ok(await action('module').isEnabled());
-  await page.goto(pathToFileURL(path.resolve(__dirname,'../index.html')).href);
+  await page.goto(url);
   await page.waitForFunction(()=>window.Dotchin?.fields.length===1);
-  await page.keyboard.insertText('1/2');await select(1,2);
+  await page.keyboard.insertText('1/2');await select(...await authoredOffsets(page,1,2));
   const fraction=await page.evaluate(()=>{const f=Dotchin.fields[0],frac=f.formula.querySelector('mfrac');return {rule:frac?.classList.contains('selection-symbol'),digits:[...frac.querySelectorAll('mn')].map(e=>({selected:e.classList.contains('selection-symbol'),color:getComputedStyle(e).color}))};});
   assert.equal(fraction.rule,true);assert.ok(fraction.digits.every(d=>!d.selected&&d.color==='rgb(147, 162, 142)'));
   await select(0,0);assert.equal(await page.locator('.selection-symbol').count(),0);
   assert.deepEqual(errors,[]);console.log('PASS: selection menu placement, hover, undo, deletion and logical grouping');
- }finally{await browser.close();}
+ }finally{await close();}
 })().catch(err=>{console.error(err);process.exitCode=1;});
