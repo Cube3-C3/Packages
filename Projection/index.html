@@ -131,7 +131,9 @@
 .circuit-row{display:flex;flex-direction:column;justify-content:center;min-height:93px;padding:8px 0}
 .circuit-row+.circuit-row{border-top:1px solid var(--line)}
 .circuit-topology{font-size:11px;color:var(--muted);text-align:center}
-.circuit-row .formula-zone{padding:9px 0;min-height:50px;overflow-x:auto}
+.circuit-row .formula-zone{padding:9px 0;min-height:50px;overflow:visible;touch-action:pan-x pan-y}
+.circuit-row .formula-zone .formula{--fs:clamp(17px,4.6vw,30px)}
+.circuit-page{overflow:clip}
 .circuit-context{display:grid;gap:7px;padding:8px 4px}
 .circuit-source{font-size:12px;color:var(--muted)}
 .circuit-card .card-bottom{padding-bottom:12px}
