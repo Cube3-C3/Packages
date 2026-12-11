@@ -3027,7 +3027,7 @@ function circuitSelector(row,post){
  const pairs=row.circuitPairs,root=make('section',null,'circuit-selector'),rail=make('div',null,'circuit-rail'),track=make('div',null,'circuit-track');
  root.setAttribute('aria-label',circuitTitle());rail.setAttribute('role','group');rail.setAttribute('aria-label',t('Величины: выбрать или пролистать','Quantities: select or swipe'));
  track.tabIndex=0;track.setAttribute('aria-label',t('Сравнение: горизонтальное пролистывание','Comparison: horizontal swipe'));
- const preferred=row.matchedPairs?.includes(circuitChoice)?circuitChoice:row.matchedPairs?.[0]||circuitChoice;
+ const preferred=row.circuitActive||(row.matchedPairs?.includes(circuitChoice)?circuitChoice:row.matchedPairs?.[0]||circuitChoice);
  let index=Math.max(0,pairs.findIndex(p=>p.id===preferred)),drag=null,suppress=0,wheelCarry=0,wheelTime=0;
  const buttons=[],pages=[];
  for(const [i,pair] of pairs.entries()){
@@ -3052,13 +3052,12 @@ function circuitSelector(row,post){
   }
  }
  function paint(){
-  root.dataset.quantity=pairs[index].id;buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+  row.circuitActive=pairs[index].id;root.dataset.quantity=pairs[index].id;buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
   pages.forEach((p,i)=>{p.setAttribute('aria-hidden',String(i!==index));});
   updateDetails();if(root.isConnected)settle(pages[index]);
  }
  function activate(i,broadcast=true){
-  i=Math.max(0,Math.min(pairs.length-1,i));if(i===index&&root.dataset.quantity)return;
-  index=i;paint();
+  i=Math.max(0,Math.min(pairs.length-1,i));if(i!==index||!root.dataset.quantity){index=i;paint();}
   if(broadcast&&circuitChoice!==pairs[i].id){
    circuitChoice=pairs[i].id;
    document.querySelectorAll('.circuit-selector').forEach(el=>{if(el!==root)el.dispatchEvent(new Event('circuit-choice'));});
