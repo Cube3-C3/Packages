@@ -10,7 +10,7 @@
     "domain_registry": "Fis_data/domains.json",
     "verification": "OpenStax University Physics; reference_url per record"
   },
-  "formula_count": 36,
+  "formula_count": 48,
   "form_semantics": "expression is the canonical block input. forms.variants[].lines contains one complete block input per line. forms.default and forms.views select a variant id or source (expression). component_aliases maps rendered symbols to catalog component symbols.",
   "component_order": "Компоненты физических величин и зарегистрированных констант в порядке вхождений в expression; числовые коэффициенты и операторы не перечисляются. Суффикс _ после индекса или __ обозначает вектор; одиночный _ вводит индекс.",
   "formulas": [
@@ -3104,6 +3104,13 @@
           "kind": "underlying_laws",
           "review": "provisional"
         }
+      },
+      "comparison": {
+        "id": "series-parallel",
+        "quantity_id": "Q038",
+        "symbol": "R",
+        "position": 0,
+        "topology": "parallel"
       }
     },
     {
@@ -3168,6 +3175,13 @@
           "kind": "underlying_laws",
           "review": "provisional"
         }
+      },
+      "comparison": {
+        "id": "series-parallel",
+        "quantity_id": "Q038",
+        "symbol": "R",
+        "position": 0,
+        "topology": "series"
       }
     },
     {
@@ -3692,6 +3706,726 @@
           "source_url": "https://physics.aps.org/articles/v18/24",
           "review": "historical_sources"
         }
+      }
+    },
+    {
+      "law_id": "P037",
+      "name": [
+        "Current in series",
+        "Сила тока при последовательном соединении"
+      ],
+      "domain": "circuit_theory",
+      "expression": "I_0 = I_1 ∧ I_0 = I_2",
+      "components": [
+        {
+          "order": 1,
+          "symbol": "I_0",
+          "role": "total_electric_current",
+          "ref_id": "Q031",
+          "representation": "scalar"
+        },
+        {
+          "order": 2,
+          "symbol": "I_1",
+          "role": "series_electric_current",
+          "ref_id": "Q031",
+          "representation": "scalar",
+          "instance": "section_1"
+        },
+        {
+          "order": 3,
+          "symbol": "I_2",
+          "role": "series_electric_current",
+          "ref_id": "Q031",
+          "representation": "scalar",
+          "instance": "section_2"
+        }
+      ],
+      "description": [
+        "Current in series for a two-element lumped circuit.",
+        "Сила тока при последовательном соединении двух элементов сосредоточенной цепи."
+      ],
+      "conditions": [
+        "One unbranched path, no charge accumulation at intermediate nodes; consistent current directions.",
+        "Одна неразветвлённая ветвь, без накопления заряда в промежуточных узлах; согласованные направления токов."
+      ],
+      "reference_url": "https://openstax.org/books/university-physics-volume-2/pages/10-3-kirchhoffs-rules",
+      "history": {
+        "kind": "derived",
+        "contributors": [],
+        "notes": "Стандартное следствие законов электрических цепей; отдельное авторство и дата не установлены.",
+        "review": "provisional",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        }
+      },
+      "comparison": {
+        "id": "series-parallel",
+        "quantity_id": "Q031",
+        "symbol": "I",
+        "position": 1,
+        "topology": "series"
+      }
+    },
+    {
+      "law_id": "P038",
+      "name": [
+        "Current in parallel",
+        "Сила тока при параллельном соединении"
+      ],
+      "domain": "circuit_theory",
+      "expression": "I_0 = I_1 + I_2",
+      "components": [
+        {
+          "order": 1,
+          "symbol": "I_0",
+          "role": "total_electric_current",
+          "ref_id": "Q031",
+          "representation": "scalar"
+        },
+        {
+          "order": 2,
+          "symbol": "I_1",
+          "role": "branch_electric_current",
+          "ref_id": "Q031",
+          "representation": "scalar",
+          "instance": "branch_1"
+        },
+        {
+          "order": 3,
+          "symbol": "I_2",
+          "role": "branch_electric_current",
+          "ref_id": "Q031",
+          "representation": "scalar",
+          "instance": "branch_2"
+        }
+      ],
+      "description": [
+        "Current in parallel for a two-element lumped circuit.",
+        "Сила тока при параллельном соединении двух элементов сосредоточенной цепи."
+      ],
+      "conditions": [
+        "No charge accumulation at the junction; currents signed consistently, total entering equals branches leaving.",
+        "Без накопления заряда в узле; согласованные знаки токов: входящий общий ток равен сумме выходящих токов ветвей."
+      ],
+      "reference_url": "https://openstax.org/books/university-physics-volume-2/pages/10-3-kirchhoffs-rules",
+      "history": {
+        "kind": "derived",
+        "contributors": [],
+        "notes": "Стандартное следствие законов электрических цепей; отдельное авторство и дата не установлены.",
+        "review": "provisional",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        }
+      },
+      "comparison": {
+        "id": "series-parallel",
+        "quantity_id": "Q031",
+        "symbol": "I",
+        "position": 1,
+        "topology": "parallel"
+      }
+    },
+    {
+      "law_id": "P039",
+      "name": [
+        "Voltage in series",
+        "Напряжение при последовательном соединении"
+      ],
+      "domain": "circuit_theory",
+      "expression": "U_0 = U_1 + U_2",
+      "components": [
+        {
+          "order": 1,
+          "symbol": "U_0",
+          "role": "total_voltage",
+          "ref_id": "Q012",
+          "representation": "scalar"
+        },
+        {
+          "order": 2,
+          "symbol": "U_1",
+          "role": "series_voltage",
+          "ref_id": "Q012",
+          "representation": "scalar",
+          "instance": "section_1"
+        },
+        {
+          "order": 3,
+          "symbol": "U_2",
+          "role": "series_voltage",
+          "ref_id": "Q012",
+          "representation": "scalar",
+          "instance": "section_2"
+        }
+      ],
+      "description": [
+        "Voltage in series for a two-element lumped circuit.",
+        "Напряжение при последовательном соединении двух элементов сосредоточенной цепи."
+      ],
+      "conditions": [
+        "Lumped circuit; consistent voltage-drop directions along the path; no externally induced emf in the loop.",
+        "Сосредоточенная цепь; согласованные направления падений напряжения вдоль ветви; нет внешней наведённой ЭДС в контуре."
+      ],
+      "reference_url": "https://openstax.org/books/university-physics-volume-2/pages/10-3-kirchhoffs-rules",
+      "history": {
+        "kind": "derived",
+        "contributors": [],
+        "notes": "Стандартное следствие законов электрических цепей; отдельное авторство и дата не установлены.",
+        "review": "provisional",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        }
+      },
+      "comparison": {
+        "id": "series-parallel",
+        "quantity_id": "Q012",
+        "symbol": "U",
+        "position": 2,
+        "topology": "series"
+      }
+    },
+    {
+      "law_id": "P040",
+      "name": [
+        "Voltage in parallel",
+        "Напряжение при параллельном соединении"
+      ],
+      "domain": "circuit_theory",
+      "expression": "U_0 = U_1 ∧ U_0 = U_2",
+      "components": [
+        {
+          "order": 1,
+          "symbol": "U_0",
+          "role": "total_voltage",
+          "ref_id": "Q012",
+          "representation": "scalar"
+        },
+        {
+          "order": 2,
+          "symbol": "U_1",
+          "role": "branch_voltage",
+          "ref_id": "Q012",
+          "representation": "scalar",
+          "instance": "branch_1"
+        },
+        {
+          "order": 3,
+          "symbol": "U_2",
+          "role": "branch_voltage",
+          "ref_id": "Q012",
+          "representation": "scalar",
+          "instance": "branch_2"
+        }
+      ],
+      "description": [
+        "Voltage in parallel for a two-element lumped circuit.",
+        "Напряжение при параллельном соединении двух элементов сосредоточенной цепи."
+      ],
+      "conditions": [
+        "Same two nodes, ideal wires; consistent voltage polarity.",
+        "Одни и те же два узла, идеальные провода; согласованная полярность напряжений."
+      ],
+      "reference_url": "https://openstax.org/books/university-physics-volume-2/pages/10-3-kirchhoffs-rules",
+      "history": {
+        "kind": "derived",
+        "contributors": [],
+        "notes": "Стандартное следствие законов электрических цепей; отдельное авторство и дата не установлены.",
+        "review": "provisional",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        }
+      },
+      "comparison": {
+        "id": "series-parallel",
+        "quantity_id": "Q012",
+        "symbol": "U",
+        "position": 2,
+        "topology": "parallel"
+      }
+    },
+    {
+      "law_id": "P041",
+      "name": [
+        "Conductance in series",
+        "Проводимость при последовательном соединении"
+      ],
+      "domain": "circuit_theory",
+      "expression": "1/G_0 = 1/G_1 + 1/G_2",
+      "components": [
+        {
+          "order": 1,
+          "symbol": "G_0",
+          "role": "total_conductance",
+          "ref_id": "Q039",
+          "representation": "scalar"
+        },
+        {
+          "order": 2,
+          "symbol": "G_1",
+          "role": "series_conductance",
+          "ref_id": "Q039",
+          "representation": "scalar",
+          "instance": "section_1"
+        },
+        {
+          "order": 3,
+          "symbol": "G_2",
+          "role": "series_conductance",
+          "ref_id": "Q039",
+          "representation": "scalar",
+          "instance": "section_2"
+        }
+      ],
+      "description": [
+        "Conductance in series for a two-element lumped circuit.",
+        "Проводимость при последовательном соединении двух элементов сосредоточенной цепи."
+      ],
+      "conditions": [
+        "Two linear ohmic resistors in series; G₁,G₂ > 0 and G = 1/R.",
+        "Два линейных омических резистора последовательно; G₁,G₂ > 0 и G = 1/R."
+      ],
+      "reference_url": "https://openstax.org/books/university-physics-volume-2/pages/10-2-resistors-in-series-and-parallel",
+      "history": {
+        "kind": "derived",
+        "contributors": [],
+        "notes": "Стандартное следствие законов электрических цепей; отдельное авторство и дата не установлены.",
+        "review": "provisional",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        }
+      },
+      "comparison": {
+        "id": "series-parallel",
+        "quantity_id": "Q039",
+        "symbol": "G",
+        "position": 3,
+        "topology": "series"
+      }
+    },
+    {
+      "law_id": "P042",
+      "name": [
+        "Conductance in parallel",
+        "Проводимость при параллельном соединении"
+      ],
+      "domain": "circuit_theory",
+      "expression": "G_0 = G_1 + G_2",
+      "components": [
+        {
+          "order": 1,
+          "symbol": "G_0",
+          "role": "total_conductance",
+          "ref_id": "Q039",
+          "representation": "scalar"
+        },
+        {
+          "order": 2,
+          "symbol": "G_1",
+          "role": "branch_conductance",
+          "ref_id": "Q039",
+          "representation": "scalar",
+          "instance": "branch_1"
+        },
+        {
+          "order": 3,
+          "symbol": "G_2",
+          "role": "branch_conductance",
+          "ref_id": "Q039",
+          "representation": "scalar",
+          "instance": "branch_2"
+        }
+      ],
+      "description": [
+        "Conductance in parallel for a two-element lumped circuit.",
+        "Проводимость при параллельном соединении двух элементов сосредоточенной цепи."
+      ],
+      "conditions": [
+        "Two linear ohmic resistors in parallel; G₁,G₂ > 0 and G = 1/R.",
+        "Два линейных омических резистора параллельно; G₁,G₂ > 0 и G = 1/R."
+      ],
+      "reference_url": "https://openstax.org/books/university-physics-volume-2/pages/10-2-resistors-in-series-and-parallel",
+      "history": {
+        "kind": "derived",
+        "contributors": [],
+        "notes": "Стандартное следствие законов электрических цепей; отдельное авторство и дата не установлены.",
+        "review": "provisional",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        }
+      },
+      "comparison": {
+        "id": "series-parallel",
+        "quantity_id": "Q039",
+        "symbol": "G",
+        "position": 3,
+        "topology": "parallel"
+      }
+    },
+    {
+      "law_id": "P043",
+      "name": [
+        "Capacitance in series",
+        "Ёмкость при последовательном соединении"
+      ],
+      "domain": "circuit_theory",
+      "expression": "1/C_0 = 1/C_1 + 1/C_2",
+      "components": [
+        {
+          "order": 1,
+          "symbol": "C_0",
+          "role": "total_capacitance",
+          "ref_id": "Q034",
+          "representation": "scalar"
+        },
+        {
+          "order": 2,
+          "symbol": "C_1",
+          "role": "series_capacitance",
+          "ref_id": "Q034",
+          "representation": "scalar",
+          "instance": "section_1"
+        },
+        {
+          "order": 3,
+          "symbol": "C_2",
+          "role": "series_capacitance",
+          "ref_id": "Q034",
+          "representation": "scalar",
+          "instance": "section_2"
+        }
+      ],
+      "description": [
+        "Capacitance in series for a two-element lumped circuit.",
+        "Ёмкость при последовательном соединении двух элементов сосредоточенной цепи."
+      ],
+      "conditions": [
+        "Two ideal linear capacitors in series, C₁,C₂ > 0; isolated intermediate node initially neutral.",
+        "Два идеальных линейных конденсатора последовательно, C₁,C₂ > 0; изолированный промежуточный узел первоначально нейтрален."
+      ],
+      "reference_url": "https://openstax.org/books/university-physics-volume-2/pages/8-2-capacitors-in-series-and-in-parallel",
+      "history": {
+        "kind": "derived",
+        "contributors": [],
+        "notes": "Стандартное следствие законов электрических цепей; отдельное авторство и дата не установлены.",
+        "review": "provisional",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        }
+      },
+      "comparison": {
+        "id": "series-parallel",
+        "quantity_id": "Q034",
+        "symbol": "C",
+        "position": 4,
+        "topology": "series"
+      }
+    },
+    {
+      "law_id": "P044",
+      "name": [
+        "Capacitance in parallel",
+        "Ёмкость при параллельном соединении"
+      ],
+      "domain": "circuit_theory",
+      "expression": "C_0 = C_1 + C_2",
+      "components": [
+        {
+          "order": 1,
+          "symbol": "C_0",
+          "role": "total_capacitance",
+          "ref_id": "Q034",
+          "representation": "scalar"
+        },
+        {
+          "order": 2,
+          "symbol": "C_1",
+          "role": "branch_capacitance",
+          "ref_id": "Q034",
+          "representation": "scalar",
+          "instance": "branch_1"
+        },
+        {
+          "order": 3,
+          "symbol": "C_2",
+          "role": "branch_capacitance",
+          "ref_id": "Q034",
+          "representation": "scalar",
+          "instance": "branch_2"
+        }
+      ],
+      "description": [
+        "Capacitance in parallel for a two-element lumped circuit.",
+        "Ёмкость при параллельном соединении двух элементов сосредоточенной цепи."
+      ],
+      "conditions": [
+        "Two ideal linear capacitors across the same nodes; C₁,C₂ > 0.",
+        "Два идеальных линейных конденсатора между общими узлами; C₁,C₂ > 0."
+      ],
+      "reference_url": "https://openstax.org/books/university-physics-volume-2/pages/8-2-capacitors-in-series-and-in-parallel",
+      "history": {
+        "kind": "derived",
+        "contributors": [],
+        "notes": "Стандартное следствие законов электрических цепей; отдельное авторство и дата не установлены.",
+        "review": "provisional",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        }
+      },
+      "comparison": {
+        "id": "series-parallel",
+        "quantity_id": "Q034",
+        "symbol": "C",
+        "position": 4,
+        "topology": "parallel"
+      }
+    },
+    {
+      "law_id": "P045",
+      "name": [
+        "Inductance in series",
+        "Индуктивность при последовательном соединении"
+      ],
+      "domain": "circuit_theory",
+      "expression": "L_0 = L_1 + L_2",
+      "components": [
+        {
+          "order": 1,
+          "symbol": "L_0",
+          "role": "total_inductance",
+          "ref_id": "Q035",
+          "representation": "scalar"
+        },
+        {
+          "order": 2,
+          "symbol": "L_1",
+          "role": "series_inductance",
+          "ref_id": "Q035",
+          "representation": "scalar",
+          "instance": "section_1"
+        },
+        {
+          "order": 3,
+          "symbol": "L_2",
+          "role": "series_inductance",
+          "ref_id": "Q035",
+          "representation": "scalar",
+          "instance": "section_2"
+        }
+      ],
+      "description": [
+        "Inductance in series for a two-element lumped circuit.",
+        "Индуктивность при последовательном соединении двух элементов сосредоточенной цепи."
+      ],
+      "conditions": [
+        "Two ideal linear inductors in series, L₁,L₂ > 0; no mutual inductance.",
+        "Две идеальные линейные катушки последовательно, L₁,L₂ > 0; взаимная индуктивность отсутствует."
+      ],
+      "reference_url": "https://ecstudiosystems.com/discover/textbooks/basic-electronics/inductors/inductors-in-series-and-parallel/",
+      "history": {
+        "kind": "derived",
+        "contributors": [],
+        "notes": "Стандартное следствие законов электрических цепей; отдельное авторство и дата не установлены.",
+        "review": "provisional",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        }
+      },
+      "comparison": {
+        "id": "series-parallel",
+        "quantity_id": "Q035",
+        "symbol": "L",
+        "position": 5,
+        "topology": "series"
+      }
+    },
+    {
+      "law_id": "P046",
+      "name": [
+        "Inductance in parallel",
+        "Индуктивность при параллельном соединении"
+      ],
+      "domain": "circuit_theory",
+      "expression": "1/L_0 = 1/L_1 + 1/L_2",
+      "components": [
+        {
+          "order": 1,
+          "symbol": "L_0",
+          "role": "total_inductance",
+          "ref_id": "Q035",
+          "representation": "scalar"
+        },
+        {
+          "order": 2,
+          "symbol": "L_1",
+          "role": "branch_inductance",
+          "ref_id": "Q035",
+          "representation": "scalar",
+          "instance": "branch_1"
+        },
+        {
+          "order": 3,
+          "symbol": "L_2",
+          "role": "branch_inductance",
+          "ref_id": "Q035",
+          "representation": "scalar",
+          "instance": "branch_2"
+        }
+      ],
+      "description": [
+        "Inductance in parallel for a two-element lumped circuit.",
+        "Индуктивность при параллельном соединении двух элементов сосредоточенной цепи."
+      ],
+      "conditions": [
+        "Two ideal linear inductors in parallel, L₁,L₂ > 0; no mutual inductance.",
+        "Две идеальные линейные катушки параллельно, L₁,L₂ > 0; взаимная индуктивность отсутствует."
+      ],
+      "reference_url": "https://ecstudiosystems.com/discover/textbooks/basic-electronics/inductors/inductors-in-series-and-parallel/",
+      "history": {
+        "kind": "derived",
+        "contributors": [],
+        "notes": "Стандартное следствие законов электрических цепей; отдельное авторство и дата не установлены.",
+        "review": "provisional",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        }
+      },
+      "comparison": {
+        "id": "series-parallel",
+        "quantity_id": "Q035",
+        "symbol": "L",
+        "position": 5,
+        "topology": "parallel"
+      }
+    },
+    {
+      "law_id": "P047",
+      "name": [
+        "Power in series",
+        "Мощность при последовательном соединении"
+      ],
+      "domain": "circuit_theory",
+      "expression": "P_0 = P_1 + P_2",
+      "components": [
+        {
+          "order": 1,
+          "symbol": "P_0",
+          "role": "total_power",
+          "ref_id": "Q011",
+          "representation": "scalar"
+        },
+        {
+          "order": 2,
+          "symbol": "P_1",
+          "role": "series_power",
+          "ref_id": "Q011",
+          "representation": "scalar",
+          "instance": "section_1"
+        },
+        {
+          "order": 3,
+          "symbol": "P_2",
+          "role": "series_power",
+          "ref_id": "Q011",
+          "representation": "scalar",
+          "instance": "section_2"
+        }
+      ],
+      "description": [
+        "Power in series for a two-element lumped circuit.",
+        "Мощность при последовательном соединении двух элементов сосредоточенной цепи."
+      ],
+      "conditions": [
+        "Instantaneous absorbed powers in two series elements; passive sign convention, lossless connecting wires.",
+        "Мгновенные потребляемые мощности двух последовательных элементов; пассивное соглашение знаков, без потерь в соединительных проводах."
+      ],
+      "reference_url": "https://openstax.org/books/university-physics-volume-2/pages/10-2-resistors-in-series-and-parallel",
+      "history": {
+        "kind": "derived",
+        "contributors": [],
+        "notes": "Стандартное следствие законов электрических цепей; отдельное авторство и дата не установлены.",
+        "review": "provisional",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        }
+      },
+      "comparison": {
+        "id": "series-parallel",
+        "quantity_id": "Q011",
+        "symbol": "P",
+        "position": 6,
+        "topology": "series"
+      }
+    },
+    {
+      "law_id": "P048",
+      "name": [
+        "Power in parallel",
+        "Мощность при параллельном соединении"
+      ],
+      "domain": "circuit_theory",
+      "expression": "P_0 = P_1 + P_2",
+      "components": [
+        {
+          "order": 1,
+          "symbol": "P_0",
+          "role": "total_power",
+          "ref_id": "Q011",
+          "representation": "scalar"
+        },
+        {
+          "order": 2,
+          "symbol": "P_1",
+          "role": "branch_power",
+          "ref_id": "Q011",
+          "representation": "scalar",
+          "instance": "branch_1"
+        },
+        {
+          "order": 3,
+          "symbol": "P_2",
+          "role": "branch_power",
+          "ref_id": "Q011",
+          "representation": "scalar",
+          "instance": "branch_2"
+        }
+      ],
+      "description": [
+        "Power in parallel for a two-element lumped circuit.",
+        "Мощность при параллельном соединении двух элементов сосредоточенной цепи."
+      ],
+      "conditions": [
+        "Instantaneous absorbed powers in two parallel elements; passive sign convention, lossless connecting wires.",
+        "Мгновенные потребляемые мощности двух параллельных элементов; пассивное соглашение знаков, без потерь в соединительных проводах."
+      ],
+      "reference_url": "https://openstax.org/books/university-physics-volume-2/pages/10-2-resistors-in-series-and-parallel",
+      "history": {
+        "kind": "derived",
+        "contributors": [],
+        "notes": "Стандартное следствие законов электрических цепей; отдельное авторство и дата не установлены.",
+        "review": "provisional",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        }
+      },
+      "comparison": {
+        "id": "series-parallel",
+        "quantity_id": "Q011",
+        "symbol": "P",
+        "position": 6,
+        "topology": "parallel"
       }
     }
   ],
