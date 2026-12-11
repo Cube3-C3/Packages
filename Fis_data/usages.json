@@ -207,6 +207,19 @@
         ],
         "role": "period",
         "notes": "Период"
+      },
+      {
+        "name_id": "S107",
+        "symbol": "τ",
+        "name": [
+          "time",
+          "время"
+        ],
+        "domains": [
+          "general"
+        ],
+        "role": "time",
+        "notes": "Альтернативное обозначение времени, в том числе длительности."
       }
     ],
     "Q008": [
@@ -850,6 +863,19 @@
         ],
         "role": "temperature",
         "notes": "Абсолютная температура"
+      },
+      {
+        "name_id": "S109",
+        "symbol": "t",
+        "name": [
+          "temperature",
+          "температура"
+        ],
+        "domains": [
+          "thermodynamics"
+        ],
+        "role": "temperature_celsius",
+        "notes": "Температура по шкале Цельсия; T — абсолютная температура."
       }
     ],
     "Q030": [
@@ -1399,6 +1425,23 @@
         ],
         "role": "phase",
         "notes": "Фазовый угол гармонического колебания."
+      },
+      {
+        "name_id": "S108",
+        "symbol": "γ",
+        "name": [
+          "angle",
+          "угол"
+        ],
+        "domains": [
+          "mechanics",
+          "electromagnetism",
+          "optics",
+          "wave_physics",
+          "geometry"
+        ],
+        "role": "angle",
+        "notes": "Альтернативное обозначение угла."
       }
     ],
     "C008": [
