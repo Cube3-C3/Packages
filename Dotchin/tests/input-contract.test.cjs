@@ -181,6 +181,60 @@ test('draft focus exit settles candidates through EDIT and keeps unaffected sour
   verifyProjection(editor,closed);
 });
 
+test('degree-prefixed temperature units share ordinary unit slots, identity and rollback',()=>{
+  for(const [alias,id] of [['°C','celsius_interval'],['°С','celsius_interval'],['°F','fahrenheit_interval'],['°Ф','fahrenheit_interval']]){
+    const text='-20,5'+alias,typed=create(),before=insert(typed,text.slice(0,-1));
+    assert.ok(!before.complete&&!before.rejection);
+    const view=insert(typed,text.at(-1)),pasted=insert(create(),text,'PASTE');
+    for(const result of [view,pasted]){
+      assert.ok(result.complete&&!result.rejection);
+      assert.equal(result.text,text);
+      const unit=[...walk(result.tree)].find(node=>node.kind==='unit_name');
+      assert.equal(registry.units[Array.from(characters(unit),t=>t.char).join('')],id);
+      assert.equal(unit.meta.registration,'registered');
+    }
+    assert.deepEqual(view.map.slice(0,-1).map(t=>t.id),before.map.map(t=>t.id));
+    assert.deepEqual(signature(typed.dispatch({type:'UNDO'})),signature(before));
+    assert.deepEqual(signature(typed.dispatch({type:'REDO'})),signature(view));
+  }
+  const editor=create(),initial=insert(editor,'20');
+  const pending=insert(editor,'°');
+  assert.equal(pending.complete,false);
+  assert.deepEqual(signature(insert(editor,'Q')),signature(pending));
+  assert.ok(editor.view().rejection);
+  const resolved=editor.dispatch({type:'FOCUS',exit:true});
+  assert.equal(resolved.text,initial.text);
+  assert.deepEqual(resolved.map.map(t=>t.id),initial.map.map(t=>t.id));
+});
+
+test('clipboard removes generated fraction fences and preserves their binding',()=>{
+  const textCases=['1/2','1/2/3','1/(2/3)','(1+2)/(3+4)','(3+1/2)','((1)/(2))',
+    'root(x;1/2)','2(м/с^2)','2м/с','(1/2)^3','1/(-2)','x^(1/2)','(a/b)*(c/d)','a/(b*c)'];
+  for(const text of textCases){
+    const editor=create(),view=insert(editor,text,'PASTE');
+    assert.ok(view.complete&&!view.rejection,text);
+    const copied=editor.clipboardText(0,view.text.length);
+    assert.equal(copied,text);
+    const other=insert(create(),copied,'PASTE');
+    assert.equal(other.text,view.text,text);
+    assert.equal(editor.history.length,1,text);
+    assert.deepEqual(editor.view().map,view.map,text);
+  }
+  const editor=create(),view=insert(editor,'1/2','PASTE');
+  assert.equal(editor.clipboardText(1,8),'1/2');
+  assert.equal(editor.clipboardText(4,8),'/2');
+  point(editor,'after');
+  const power=insert(editor,'^');
+  assert.equal(power.rejection,null);
+  const complete=insert(editor,'3');
+  assert.equal(editor.clipboardText(0,complete.text.length),'(1/2)^3');
+  const lane=create();insert(lane,'1/');
+  lane.dispatch({type:'SPATIAL',direction:'down'});
+  const scoped=insert(lane,'2+3');
+  assert.ok(scoped.complete);
+  assert.equal(lane.clipboardText(0,scoped.text.length),'1/(2+3)');
+});
+
 test('prefix reuse agrees with uncached replay during long numeric edits and history navigation',()=>{
   const cached=create(),reference=create({cache:false});
   const viewShape=view=>({

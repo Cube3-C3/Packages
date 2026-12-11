@@ -5,7 +5,7 @@ const experimentalSolutionSets=new URLSearchParams(location.search).get('solutio
 const {legacy,nodes,dotchin,fields:fieldsEditor,registry:measurementRegistry,coreRegistry,physics,units,expansion,implicitAdapters,measurements}=core;
 const {Editor}=legacy;
 const {isNode,isToken}=nodes;
-const {characters,argumentSlots}=dotchin;
+const {characters,argumentSlots,isSymbolOffset}=dotchin;
 const {FieldsEditor,dotchinRegistry,projectDotchin}=fieldsEditor;
 // A registry profile owns an operator slot and one operand expression.
 // Both mini input and application use the ordinary Editor and EDIT route.
@@ -1419,6 +1419,35 @@ function installComponentRestrictions(field){
   };
   panel.addEventListener('pointerdown',e=>e.stopPropagation());
 }
+// Native input (IME, autofill, and browsers with non-cancelable beforeinput)
+// reports a changed textarea. Recover the splice at the original selection
+// before falling back to a code-point diff. Repeated glyphs otherwise move the
+// edit to a different token with the same spelling.
+function nativeReplacement(before,value,caret){
+  const {text,start,end}=before;
+  if(text===value)return null;
+  const splice=(from,to)=>{
+    const tail=value.length-(text.length-to);
+    if(tail>=from&&isSymbolOffset(text,from)&&isSymbolOffset(text,to)&&isSymbolOffset(value,tail)&&
+      value.startsWith(text.slice(0,from))&&value.endsWith(text.slice(to))){
+      return {start:from,end:to,text:value.slice(from,tail)};
+    }
+    return null;
+  };
+  const atSelection=splice(start,end);
+  if(atSelection)return atSelection;
+  const removed=text.length-value.length;
+  if(removed>0&&start===end&&caret<=start&&start<=caret+removed){
+    const atCaret=splice(caret,caret+removed);
+    if(atCaret)return atCaret;
+  }
+  const old=Array.from(text),next=Array.from(value);
+  let first=0,last=old.length,newLast=next.length;
+  while(first<last&&first<newLast&&old[first]===next[first])first++;
+  while(last>first&&newLast>first&&old[last-1]===next[newLast-1]){last--;newLast--;}
+  return {start:old.slice(0,first).join('').length,end:old.slice(0,last).join('').length,text:next.slice(first,newLast).join('')};
+}
+
 function createField(x,y,permanent=false,options={}){
   const owner=options.owner||null;
   const id=owner?'operation-'+owner.id:options.id??++serial,InputEditor=owner||options.legacy?Editor:FieldsEditor,editor=new InputEditor({registry:options.registry}),root=el('section','field'),grip=el('button','grip'),viewport=el('div','math-viewport'),content=el('div','math-content'),formula=el('div','formula'),selection=el('div','selection-layer'),caret=el('div','math-caret'),composition=el('span','composition-preview'),input=el('textarea','input-proxy'),choices=el('div','choices'),state=el('span','state'),description=el('span','sr-only');
@@ -1482,21 +1511,26 @@ function createField(x,y,permanent=false,options={}){
   field.act=event=>{
     if(field.removed||field.softDeleted||field.taskCompleted&&event.type!=='FOCUS')return;
     if(event.text!=null){const text=clean(event.text);if(event.text.length&&!text){field.paint();return;}event={...event,text};}
-    const backward=field.head<field.anchor,known=new Set(editor.tokens.map(t=>t.id)),inserting=!!event.text;
+    const inserting=!!event.text,known=inserting?new Set(editor.tokens.map(t=>t.id)):null;
     try{
-      editor.dispatch(event);const v=editor.view();field.anchor=backward?v.selectionEnd:v.caret;field.head=backward?v.caret:v.selectionEnd;field.pin=null;field.preferredX=null;
+      const v=editor.dispatch(event),backward=v.selectionBackward??(field.head<field.anchor);
+      field.anchor=backward?v.selectionEnd:v.caret;field.head=backward?v.caret:v.selectionEnd;field.pin=null;field.preferredX=null;
       if(event.type==='SPATIAL' && v.spatial?.role==='base' && v.spatial.present)
         field.pin={position:v.caret,hug:{start:v.spatial.start,end:v.spatial.end}};
-      if(inserting){const fresh=v.map.filter(m=>!known.has(m.id)).at(-1);if(fresh&&fresh.end===field.head)field.pin={position:fresh.end,hug:{start:fresh.start,end:fresh.end}};}root.classList.remove('fatal');root.removeAttribute('data-error');field.render(event.type);field.processTransformation?.(event);options.onEdit?.(event);
+      if(inserting){const fresh=v.map.findLast(m=>!known.has(m.id));if(fresh&&fresh.end===field.head)field.pin={position:fresh.end,hug:{start:fresh.start,end:fresh.end}};}root.classList.remove('fatal');root.removeAttribute('data-error');field.render(event.type);field.processTransformation?.(event);options.onEdit?.(event);
     }catch(err){console.error(err);root.classList.add('fatal');root.dataset.error='Ошибка обработки правки. Отмените последнее действие.';field.paint();}
   };
   field.select=(anchor,head,place=null,structural=true)=>{
     if(field.removed||field.softDeleted)return;
-    const length=editor.view().text.length;anchor=clamp(anchor,0,length);head=clamp(head,0,length);const previous=field.head;
+    const {text}=editor.projection();
+    anchor=clamp(anchor,0,text.length);head=clamp(head,0,text.length);
+    if(!isSymbolOffset(text,anchor)||!isSymbolOffset(text,head)){field.paint();return;}
+    const previous=field.head;
     field.anchor=anchor;field.head=head;field.pin=place?pinOf(place):null;
     if(anchor===head&&structural&&(head!==editor.caret||editor.selectionEnd!==head)){
       editor.dispatch({type:'FOCUS',position:head});const v=editor.view();field.anchor=field.head=v.caret;if(previous!==v.caret||v.revision!==field.renderRevision)field.render();field.processTransformation?.({type:'FOCUS'});
-    }else{editor.caret=Math.min(anchor,head);editor.selectionEnd=Math.max(anchor,head);}
+    }else if(editor instanceof FieldsEditor)editor.dispatch({type:'SELECT',start:Math.min(anchor,head),end:Math.max(anchor,head),backward:head<anchor});
+    else{editor.caret=Math.min(anchor,head);editor.selectionEnd=Math.max(anchor,head);}
     field.paint(true);
   };
   field.focus=()=>{if(field.removed||field.softDeleted)return;activate(owner||field);input.focus({preventScroll:true});field.paint(true);};
@@ -1509,11 +1543,14 @@ function createField(x,y,permanent=false,options={}){
     hint.hidden=fields.some(f=>f.editor.view().text)||fields.length>1;
   };
   field.remove=()=>{if(permanent||field.removed||field.softDeleted||field.transformationHistory?.entries.length)return;field.destroy();};
-  const replace=(text,origin='USER')=>{const [start,end]=range();field.act({type:'REPLACE',start,end,text,origin});};
-  const nativeDiff=(old,value,origin='USER')=>{
-    let start=0;while(start<old.length&&start<value.length&&old[start]===value[start])start++;
-    let end=old.length,newEnd=value.length;while(end>start&&newEnd>start&&old[end-1]===value[newEnd-1]){end--;newEnd--;}
-    if(start!==end||start!==newEnd)field.act({type:'REPLACE',start,end,text:value.slice(start,newEnd),origin});else field.paint();
+  let nativeBefore=null, compositionCommitted=false, blurAfterComposition=false;
+  const readSelection=()=>({text:editor.projection().text,start:input.selectionStart,end:input.selectionEnd});
+  const replace=(text,origin='USER',[start,end]=range())=>field.act({type:'REPLACE',start,end,text,origin});
+  const history=type=>field.act({type:type==='historyUndo'?'UNDO':'REDO'});
+  const applyNative=(before,origin)=>{
+    const change=nativeReplacement(before,input.value,input.selectionStart);
+    if(change)field.act({type:'REPLACE',...change,origin});
+    else{nativeSelection();field.paint();}
   };
   const nativeSelection=()=>{
     if(field.syncing||field.composing||document.activeElement!==input)return;
@@ -1551,30 +1588,88 @@ function createField(x,y,permanent=false,options={}){
     e.preventDefault();if(!key.includes('Up')&&!key.includes('Down'))field.preferredX=null;field.select(e.shiftKey?field.anchor:target,target,place);return true;
   };
   input.addEventListener('focus',()=>{activate(owner||field);if(owner)owner.paint();else field.operationSurface?.paint();field.paint();});
+  const settleBlur=()=>queueMicrotask(()=>{
+    if(owner||field.removed||field.softDeleted||root.contains(document.activeElement)||field.restrictionsPanel?.contains(document.activeElement)||drag?.field===field||field.composing)return;
+    field.act({type:'FOCUS',position:field.head,exit:true});if(active===field)active=null;root.classList.remove('active');field.setHistoryVisible?.(false);field.paint();
+    if(!editor.tokens.length&&!permanent&&!field.transformationHistory?.entries.length)field.remove();
+  });
   if(!owner)root.addEventListener('focusout',e=>{
     if(root.contains(e.relatedTarget)||field.restrictionsPanel?.contains(e.relatedTarget))return;
-    queueMicrotask(()=>{if(field.removed||field.softDeleted||root.contains(document.activeElement)||field.restrictionsPanel?.contains(document.activeElement)||drag?.field===field||field.composing)return;
-      field.act({type:'FOCUS',position:field.head,exit:true});if(active===field)active=null;root.classList.remove('active');field.setHistoryVisible?.(false);field.paint();if(!editor.view().text&&!permanent&&!field.transformationHistory?.entries.length)field.remove();
-    });
+    if(field.composing)blurAfterComposition=true;
+    else settleBlur();
   });
   input.addEventListener('beforeinput',e=>{
     if(field.composing||e.isComposing)return;
     const type=e.inputType||'';
-    if(type==='historyUndo'||type==='historyRedo'){e.preventDefault();field.act({type:type==='historyUndo'?'UNDO':'REDO'});return;}
+    const committed=type==='insertFromComposition'&&compositionCommitted;
+    if(!committed)compositionCommitted=false;
+    nativeBefore=null;
+    if(!e.cancelable){nativeBefore=readSelection();return;}
+    if(committed){e.preventDefault();return;}
+    if(type==='historyUndo'||type==='historyRedo'){e.preventDefault();history(type);return;}
     if(type.startsWith('delete')){
-      e.preventDefault();let [start,end]=range();if(start===end){const backwards=type.includes('Backward');if(type.includes('Word')){if(backwards)start=wordStep(start,-1);else end=wordStep(end,1);}else{const entries=editor.view().map;if(backwards)start=entries.findLast(m=>m.end<=start)?.start??0;else end=entries.find(m=>m.start>=end)?.end??end;}}
-      field.act({type:'DELETE',start,end,direction:type.includes('Backward')?'backward':'forward'});return;
+      e.preventDefault();
+      let [start,end]=range();
+      const backward=type.includes('Backward');
+      if(start===end){
+        const {map,text}=editor.projection();
+        if(type.includes('Word')){
+          if(backward)start=wordStep(start,-1);else end=wordStep(end,1);
+        }else if(type.includes('Line')){
+          if(backward)start=0;else end=text.length;
+        }else if(backward)start=map.findLast(m=>m.end<=start)?.start??start;
+        else end=map.find(m=>m.start>=end)?.end??end;
+      }
+      field.act({type:'DELETE',start,end,direction:backward?'backward':'forward'});return;
     }
     if(type==='insertLineBreak'||type==='insertParagraph'){e.preventDefault();if(owner)options.onEnter?.();else input.blur();return;}
-    const text=e.data??e.dataTransfer?.getData('text/plain');if(text!=null){e.preventDefault();replace(text,type==='insertFromPaste'?'PASTE':'USER');}
+    const text=e.data??e.dataTransfer?.getData('text/plain');
+    if(text!=null){e.preventDefault();replace(text,type==='insertFromPaste'?'PASTE':'USER');}
+    else nativeBefore=readSelection();
   });
-  input.addEventListener('paste',e=>{e.preventDefault();replace(e.clipboardData.getData('text/plain'),'PASTE');});
-  input.addEventListener('copy',e=>{const [start,end]=range();if(start===end)return;e.preventDefault();e.clipboardData.setData('text/plain',editor.view().text.slice(start,end));});
-  input.addEventListener('cut',e=>{const [start,end]=range();if(start===end)return;e.preventDefault();e.clipboardData.setData('text/plain',editor.view().text.slice(start,end));field.act({type:'DELETE',start,end});});
-  input.addEventListener('compositionstart',()=>{field.composing=true;field.compositionBefore=editor.view().text;root.classList.add('composing');if(owner){owner.operationComposing=true;owner.refreshTransformationUI();}else field.refreshTransformationUI?.();});
+  input.addEventListener('input',e=>{
+    if(field.composing||e.isComposing)return;
+    const [start,end]=range(),before=nativeBefore??{text:editor.projection().text,start,end};
+    nativeBefore=null;
+    const type=e.inputType;
+    if(type==='insertFromComposition'&&compositionCommitted){compositionCommitted=false;field.paint();return;}
+    compositionCommitted=false;
+    if(type==='historyUndo'||type==='historyRedo'){history(type);return;}
+    applyNative(before,type==='insertFromPaste'?'PASTE':'USER');
+  });
+  input.addEventListener('paste',e=>{
+    if(field.composing||!e.clipboardData?.types.includes('text/plain'))return;
+    e.preventDefault();replace(e.clipboardData.getData('text/plain'),'PASTE');
+  });
+  for(const name of ['copy','cut'])input.addEventListener(name,e=>{
+    const [start,end]=range();
+    if(field.composing||start===end||!e.clipboardData)return;
+    e.preventDefault();
+    e.clipboardData.setData('text/plain',editor.clipboardText?.(start,end)??editor.projection().text.slice(start,end));
+    if(name==='cut')field.act({type:'DELETE',start,end});
+  });
+  function setComposing(value){
+    field.composing=value;
+    root.classList.toggle('composing',value);
+    if(owner){owner.operationComposing=value;owner.refreshTransformationUI();}
+    else field.refreshTransformationUI?.();
+  }
+  input.addEventListener('compositionstart',()=>{
+    field.compositionBefore=readSelection();
+    nativeBefore=null;compositionCommitted=false;blurAfterComposition=false;
+    setComposing(true);
+  });
   input.addEventListener('compositionupdate',e=>{composition.textContent=e.data||'';field.paint();});
-  input.addEventListener('compositionend',e=>{const old=field.compositionBefore,value=input.value;field.composing=false;field.compositionBefore=null;composition.textContent='';root.classList.remove('composing');if(value===old&&e.data)replace(e.data,'IME');else nativeDiff(old,value,'IME');if(owner){owner.operationComposing=false;owner.refreshTransformationUI();}else field.refreshTransformationUI?.();});
-  input.addEventListener('input',()=>{if(!field.composing)nativeDiff(editor.view().text,input.value);});
+  input.addEventListener('compositionend',e=>{
+    if(!field.compositionBefore)return;
+    const {text,start,end}=field.compositionBefore;
+    field.compositionBefore=null;composition.textContent='';
+    setComposing(false);compositionCommitted=!!e.data;
+    if(!e.data)field.paint();
+    else if(e.data===text.slice(start,end))field.select(end,end,null,false);
+    else replace(e.data,'IME',[start,end]);
+    if(blurAfterComposition){blurAfterComposition=false;settleBlur();}
+  });
   input.addEventListener('select',nativeSelection);selectionListener=()=>{if(!field.removed&&!field.softDeleted)nativeSelection();};document.addEventListener('selectionchange',selectionListener);
   input.addEventListener('keydown',e=>{
     if(field.composing||e.isComposing)return;

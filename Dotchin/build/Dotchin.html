@@ -227,6 +227,18 @@ offers() {
         this.stack.push({ frameKind: 'period', node: p, parent: f, exp: f.exp, number });
       }, { choice: 'Период дроби' });
     }
+    // Degree is a registered unit prefix and cannot be a variable leaf.
+    if (!f.expecting && last && !activeUnit) {
+      add('unit.degree-suffix', last, 'unit_name', '°',
+        c => c === '°' && this.unitPrefix(c) && this.quantityScalar(last) && this.complete(last), t => {
+        const unit = this.make('unit_name', t.id, [], {registration:'pending'});
+        this.append(t, unit, 'name');
+        const quantity = this.make('quantity', t.id, [last, unit], {registration:'pending',scalarKind:last.kind});
+        if (!this.replace(f.exp, last, quantity)) return {reject:'Не найден операнд единицы'};
+        f.last = quantity;
+      });
+    }
+    const waitingDegree = activeUnit && nodeText(activeUnit).startsWith('°') && !this.complete(activeUnit);
     if (!f.expecting && last && !['variable', 'unit_name', 'collection'].includes(last.kind) &&
         !(last.kind === 'unod' && last.meta.position === 'prefix' && this.rightmostVariable(last))) {
       add('implicit.variable', prospective('binod'), 'operand', 'буква-множитель',
@@ -240,8 +252,10 @@ offers() {
       if (available(activeUnit, 'name') && this.unitPrefix(current)) add('unit.fill', activeUnit, 'name', 'буква единицы', c => R.alphabets.letter(c) && this.unitPrefix(current + c), t => {
         this.fillLeaf(activeUnit, t, 'name');
         activeUnit.meta.registration = resolveUnitAlias(nodeText(activeUnit), R) ? 'registered' : 'pending';
+        if (last.kind === 'quantity' && last.parts.includes(activeUnit)) last.meta.registration = activeUnit.meta.registration;
       });
     }
+    if (waitingDegree) return out.filter(plan => plan.law === 'unit.fill');
     const candidateVariable = last?.kind === 'variable' ? last : last?.kind === 'unod' && last.meta.position === 'prefix' ? this.rightmostVariable(last) : null;
     if (candidateVariable && !f.expecting) {
       const variableNode = candidateVariable;
@@ -560,9 +574,9 @@ splitVariableCandidate(f, variable, settle = false) {
     if (f) this.extractMaximalCandidate(f, null, {}, true);
     if (f?.last?.kind === 'quantity') {
       const unit = children(f.last).find(n => n.kind === 'unit_name');
-      if (unit && !resolveUnitAlias(nodeText(unit), this.R)) this.demotePendingQuantity(f);
+      if (unit && !nodeText(unit).startsWith('°') && !resolveUnitAlias(nodeText(unit), this.R)) this.demotePendingQuantity(f);
     }
-    if (f?.last?.kind === 'unit_name' && !resolveUnitAlias(nodeText(f.last), this.R)) {
+    if (f?.last?.kind === 'unit_name' && !nodeText(f.last).startsWith('°') && !resolveUnitAlias(nodeText(f.last), this.R)) {
       const unit = f.last;
       const name = this.make('variable_base', `demoted:${unit.id}`, []);
       for (const token of unit.parts.filter(isToken)) name.parts.push(this.token(token, name, 'name'));
@@ -1931,7 +1945,7 @@ class Assembler {
       const candidate = unit && nodeText(unit) + letters;
       const continuesFunction = candidate && Object.keys(this.R.functions).some(symbol =>
         candidate.startsWith(symbol) || letters === remaining && symbol.startsWith(candidate));
-      if (name && (this.unitPrefix(name) || continuesFunction)) this.demotePendingQuantity(active);
+      if (name && !name.startsWith('°') && (this.unitPrefix(name) || continuesFunction)) this.demotePendingQuantity(active);
     }
     if (!this.R.alphabets.letter(t.char)) {
       const fallback = t.char === '(' && !this.permit('function.explicit', t) ||
@@ -4487,6 +4501,51 @@ class Editor {
       caret:this.caret,selectionEnd:this.selectionEnd,selectionBackward:this.selectionEnd>this.caret&&!!this.selectionBackward,address:this.lastAddress,revision:this.revision,
       replay:{revisions:this.builder.replayRevisions||[],cap:this.builder.replayBudgetExhausted||false}};
   }
+  clipboardText(start, end) {
+    const {entries, map} = this.projection();
+    const selected = new Set(map.filter(token => token.start >= start && token.end <= end).map(token => token.id));
+    const omit = new Set();
+    const fractionFences = new Set(['fraction-shell', 'numerator', 'denominator', 'fraction-factor']);
+    const generatedPair = node => {
+      if (node.kind !== 'expression' || node.parts.length !== 3 || !node.meta.closed) return null;
+      const [open, body, close] = node.parts;
+      return isNode(body) && open.char === '(' && close.char === ')' &&
+        fractionFences.has(open.autoGroup?.kind) && close.pairedWith === open.id
+        ? {open,body,close} : null;
+    };
+    const needsScope = (node, parent, index) => {
+      if (node.kind !== 'binod' || !parent) return false;
+      const contacts = parent.parts.filter(part => part.role === 'operator' && selected.has(part.id));
+      if (parent.meta.implicit || parent.meta.implicitGaps?.length) {
+        const adjacent = [parent.parts[index - 1], parent.parts[index + 1]];
+        if (adjacent.some(part => isNode(part) && Array.from(characters(part)).some(token => selected.has(token.id)))) return true;
+      }
+      if (!contacts.length) return false;
+      if (parent.kind === 'unod') return parent.meta.position !== 'circumfix';
+      if (parent.kind !== 'binod') return false;
+      const priority = node.meta.priority ?? this.registry.arithmetic[node.meta.operator]?.priority;
+      const outer = parent.meta.priority ?? this.registry.arithmetic[parent.meta.operator]?.priority;
+      return priority < outer || priority === outer &&
+        (this.registry.arithmetic[parent.meta.operator]?.associativity === 'right' ? index === 0 : index > 0);
+    };
+    const visit = (node, parent = null, index = 0) => {
+      // Consecutive system pairs around the same operand contribute at most
+      // one textual pair. The receiving editor rebuilds its own scaffolding.
+      const pairs = [];
+      for (let pair = generatedPair(node); pair; pair = generatedPair(node)) {
+        pairs.push(pair);
+        node = pair.body;
+      }
+      const keep = needsScope(node,parent,index) && pairs.find(pair => selected.has(pair.open.id) && selected.has(pair.close.id));
+      for (const pair of pairs) if (pair !== keep) {
+        omit.add(pair.open.id);
+        omit.add(pair.close.id);
+      }
+      node.parts.forEach((part,i) => {if (isNode(part)) visit(part,node,i);});
+    };
+    visit(this.tree);
+    return entries.filter(token => selected.has(token.id) && !omit.has(token.id)).map(token => token.char).join('');
+  }
   tokenIndex(position, entries = this.projection().entries) {
     let offset = 0, i = 0; for (const t of entries) { if (offset >= position) break; offset += t.char.length; i++; } return i;
   }
@@ -5628,7 +5687,7 @@ function nativeReplacement(before,value,caret){
 function bindFieldInput(field,range,moveKey,wordStep){
   const {root,input,editor,composition}=field;
   const listeners=new AbortController();
-  let composing=null,nativeBefore=null,compositionCommitted=false;
+  let composing=null,nativeBefore=null,compositionCommitted=false,blurAfterComposition=false;
   const readSelection=()=>({text:editor.projection().text,start:input.selectionStart,end:input.selectionEnd});
   const replace=(text,origin='USER',[start,end]=range())=>field.act({type:'REPLACE',start,end,text,origin});
   const applyNative=(before,origin)=>{
@@ -5658,7 +5717,11 @@ function bindFieldInput(field,range,moveKey,wordStep){
     if(!editor.tokens.length)field.remove();
   });
   input.addEventListener('focus',()=>{activate(field);field.paint();});
-  root.addEventListener('focusout',e=>{if(!root.contains(e.relatedTarget))settleBlur();});
+  root.addEventListener('focusout',e=>{
+    if(root.contains(e.relatedTarget))return;
+    if(field.composing)blurAfterComposition=true;
+    else settleBlur();
+  });
   input.addEventListener('beforeinput',e=>{
     if(field.composing||e.isComposing)return;
     const type=e.inputType||'';
@@ -5695,11 +5758,11 @@ function bindFieldInput(field,range,moveKey,wordStep){
   for(const name of ['copy','cut'])input.addEventListener(name,e=>{
     const [start,end]=range();
     if(field.composing||start===end||!e.clipboardData)return;
-    e.preventDefault();e.clipboardData.setData('text/plain',editor.projection().text.slice(start,end));
+    e.preventDefault();e.clipboardData.setData('text/plain',editor.clipboardText(start,end));
     if(name==='cut')field.act({type:'DELETE_SELECTION',start,end});
   });
   input.addEventListener('compositionstart',()=>{
-    composing=readSelection();nativeBefore=null;compositionCommitted=false;
+    composing=readSelection();nativeBefore=null;compositionCommitted=false;blurAfterComposition=false;
     field.composing=true;root.classList.add('composing');
   });
   input.addEventListener('compositionupdate',e=>{composition.textContent=e.data||'';field.paint();});
@@ -5711,7 +5774,7 @@ function bindFieldInput(field,range,moveKey,wordStep){
     if(!e.data)field.paint();
     else if(e.data===text.slice(start,end))field.select(end,end,null,false);
     else replace(e.data,'IME',[start,end]);
-    if(document.activeElement!==input)settleBlur();
+    if(blurAfterComposition){blurAfterComposition=false;settleBlur();}
   });
   const syncNativeSelection=()=>{
     if(field.removed||field.softDeleted||field.syncing||field.composing||document.activeElement!==input)return;

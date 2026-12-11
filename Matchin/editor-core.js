@@ -131,6 +131,18 @@ offers() {
         this.stack.push({ frameKind: 'period', node: p, parent: f, exp: f.exp, number });
       }, { choice: 'Период дроби' });
     }
+    // Degree is a registered unit prefix and cannot be a variable leaf.
+    if (!f.expecting && last && !activeUnit) {
+      add('unit.degree-suffix', last, 'unit_name', '°',
+        c => c === '°' && this.unitPrefix(c) && this.quantityScalar(last) && this.complete(last), t => {
+        const unit = this.make('unit_name', t.id, [], {registration:'pending'});
+        this.append(t, unit, 'name');
+        const quantity = this.make('quantity', t.id, [last, unit], {registration:'pending',scalarKind:last.kind});
+        if (!this.replace(f.exp, last, quantity)) return {reject:'Не найден операнд единицы'};
+        f.last = quantity;
+      });
+    }
+    const waitingDegree = activeUnit && nodeText(activeUnit).startsWith('°') && !this.complete(activeUnit);
     if (!f.expecting && last && !['variable', 'unit_name', 'collection'].includes(last.kind) &&
         !(last.kind === 'unod' && last.meta.position === 'prefix' && this.rightmostVariable(last))) {
       add('implicit.variable', prospective('binod'), 'operand', 'буква-множитель',
@@ -144,8 +156,10 @@ offers() {
       if (available(activeUnit, 'name') && this.unitPrefix(current)) add('unit.fill', activeUnit, 'name', 'буква единицы', c => R.alphabets.letter(c) && this.unitPrefix(current + c), t => {
         this.fillLeaf(activeUnit, t, 'name');
         activeUnit.meta.registration = resolveUnitAlias(nodeText(activeUnit), R) ? 'registered' : 'pending';
+        if (last.kind === 'quantity' && last.parts.includes(activeUnit)) last.meta.registration = activeUnit.meta.registration;
       });
     }
+    if (waitingDegree) return out.filter(plan => plan.law === 'unit.fill');
     const candidateVariable = last?.kind === 'variable' ? last : last?.kind === 'unod' && last.meta.position === 'prefix' ? this.rightmostVariable(last) : null;
     if (candidateVariable && !f.expecting) {
       const variableNode = candidateVariable;
@@ -461,9 +475,9 @@ splitVariableCandidate(f, variable, settle = false) {
     if (f) this.extractMaximalCandidate(f, null, {}, true);
     if (f?.last?.kind === 'quantity') {
       const unit = children(f.last).find(n => n.kind === 'unit_name');
-      if (unit && !resolveUnitAlias(nodeText(unit), this.R)) this.demotePendingQuantity(f);
+      if (unit && !nodeText(unit).startsWith('°') && !resolveUnitAlias(nodeText(unit), this.R)) this.demotePendingQuantity(f);
     }
-    if (f?.last?.kind === 'unit_name' && !resolveUnitAlias(nodeText(f.last), this.R)) {
+    if (f?.last?.kind === 'unit_name' && !nodeText(f.last).startsWith('°') && !resolveUnitAlias(nodeText(f.last), this.R)) {
       const unit = f.last;
       const name = this.make('variable_base', `demoted:${unit.id}`, []);
       for (const token of unit.parts.filter(isToken)) name.parts.push(this.token(token, name, 'name'));
@@ -1454,6 +1468,11 @@ const defaultRegistry = registry;
 
 let serial = 0;
 const clone = x => structuredClone(x);
+const isSymbolOffset = (text, offset) => {
+  if (!Number.isInteger(offset) || offset < 0 || offset > text.length) return false;
+  const left = text.charCodeAt(offset - 1), right = text.charCodeAt(offset);
+  return !(left >= 0xD800 && left <= 0xDBFF && right >= 0xDC00 && right <= 0xDFFF);
+};
 
 // The assembler executes registry proposals. It never lexes or parses a string.
 // Initial input and every reconstruction call this same event method per identity.
@@ -1808,7 +1827,7 @@ class Assembler {
       const candidate = unit && nodeText(unit) + letters;
       const continuesFunction = candidate && Object.keys(this.R.functions).some(symbol =>
         candidate.startsWith(symbol) || letters === remaining && symbol.startsWith(candidate));
-      if (name && (this.unitPrefix(name) || continuesFunction)) this.demotePendingQuantity(active);
+      if (name && !name.startsWith('°') && (this.unitPrefix(name) || continuesFunction)) this.demotePendingQuantity(active);
     }
     if (!this.R.alphabets.letter(t.char)) {
       const fallback = t.char === '(' && !this.permit('function.explicit', t) ||
@@ -2449,7 +2468,11 @@ class DivisionAddresses {
 }
 
 
+const editEvents = new Set(['INSERT','REPLACE','AUTO','DELETE','SPATIAL','CHOOSE']);
+
 class Editor {
+  #editNavigation = null;
+
   constructor({registry = defaultRegistry,cache = true,simplifiedArguments = false} = {}) {
     this.cacheEnabled = cache; this.prefixes = []; this.metrics = {passes:0,events:0,reused:0};
     this.boundaries = new BoundaryAddresses(); this.boundaries.R = registry;
@@ -2460,10 +2483,26 @@ class Editor {
     this.install(new Assembler(registry));
   }
   fresh(char, origin, cause) { return {id: `s${++serial}`, char, origin, cause, createdAt: this.revision + 1}; }
-  snapshot() { return clone({confirmed:this.confirmed,tokens:this.tokens, caret:this.caret, selectionEnd:this.selectionEnd, patches:this.patches, spatial:this.spatial}); }
+  snapshot() { return clone({confirmed:this.confirmed,tokens:this.tokens, caret:this.caret, selectionEnd:this.selectionEnd, patches:this.patches, spatial:this.spatial, selectionBackward:this.selectionBackward}); }
   restore(s) {
     Object.assign(this, clone(s)); this.pending = this.lastRejection = this.focusHint = null;
     this.install(this.assemble(this.tokens).builder);
+  }
+  #navigation() {
+    const {caret,selectionEnd,selectionBackward,spatial,focusHint,addressOverflow} = this;
+    return {caret,selectionEnd,selectionBackward,spatial,focusHint,addressOverflow};
+  }
+  historyEntry(navigation = this.#navigation()) {
+    // Restore the accepted assembly, including waiting function names and
+    // slot ownership. Replaying only the tape can resolve a live draft.
+    const {top,stack,tokens,drafts,denied,revisions,blocked,replayRevisions,replayBudgetExhausted}=this.builder;
+    return clone({navigation,confirmed:this.confirmed,patches:this.patches,
+      assembly:{top,stack,tokens,drafts,denied,revisions,blocked,replayRevisions,replayBudgetExhausted}});
+  }
+  #restoreHistory({navigation,confirmed,patches,assembly}) {
+    Object.assign(this,navigation,{confirmed,patches,pending:null,lastRejection:null});
+    this.install(Object.assign(new Assembler(this.registry),assembly));
+    this.lastAddress=this.addressAt(this.caret,this.focusHint);
   }
   record(s) { this.history.push(s); if (this.history.length > 120) this.history.shift(); this.future = []; }
   log(entry) { this.journal.push(entry); if (this.journal.length > 160) this.journal.shift(); }
@@ -2472,8 +2511,9 @@ class Editor {
     this.builder = b; this.tree = b.top.root; this.tokens = b.tokens; this.complete = this.valid(b);
     if (this.complete) { this.patches = []; this.confirmed = clone({tree:this.tree,tokens:this.tokens}); }
     this.revision++;
-    this.caret = Math.min(this.caret, this.tokens.reduce((n,t)=>n+t.char.length,0));
-    this.selectionEnd = Math.max(this.caret, Math.min(this.selectionEnd, this.tokens.reduce((n,t)=>n+t.char.length,0)));
+    const length=this.tokens.reduce((n,t)=>n+t.char.length,0);
+    this.caret=Math.min(this.caret,length);
+    this.selectionEnd=Math.max(this.caret,Math.min(this.selectionEnd,length));
     this.lastAddress = this.addressAt(this.caret);
   }
   assemble(tokens, incoming = new Set(), settle = false, strict = new Set()) {
@@ -2949,22 +2989,53 @@ class Editor {
     return b.offers().map(({law,owner,ownerKind,proposer,role,accepts})=>({law,owner,ownerKind,proposer,role,accepts}));
   }
   dispatch(event) {
+    if(!editEvents.has(event.type))return this.#execute(event);
+    const previous=this.#editNavigation, navigation=this.#navigation();
+    const revision=this.revision, rejection=this.lastRejection;
+    this.#editNavigation=navigation;
+    try {
+      const result=this.#execute(event);
+      if(this.lastRejection&&this.lastRejection!==rejection&&this.revision===revision){
+        Object.assign(this,navigation);
+        this.lastAddress=this.addressAt(this.caret,this.focusHint);
+        return this.view();
+      }
+      return result;
+    } finally {
+      this.#editNavigation=previous;
+    }
+  }
+  #execute(event) {
     const {type} = event;
     if (type === 'SPATIAL') return this.moveSpatial(event.direction, !!event.repeat);
     if (type === 'SET_SIMPLIFIED_ARGUMENTS') { this.simplifiedArguments = !!event.enabled; return this.view(); }
+    if (type === 'SELECT') {
+      const {start,end,backward}=event, p=this.projection();
+      if(start>end||!isSymbolOffset(p.text,start)||!isSymbolOffset(p.text,end))return this.view();
+      if(start!==this.caret||end!==this.selectionEnd){
+        const slot=this.spatialAddress(p);
+        if(!slot||start<slot.start||end>slot.end)this.spatial=null;
+        this.focusHint=null;
+        this.caret=start;this.selectionEnd=end;this.lastAddress=this.addressAt(start);
+      }
+      this.selectionBackward=start<end&&!!backward;
+      return this.view();
+    }
     if (type === 'FOCUS') {
+      const position=event.position??this.caret;
+      if(!isSymbolOffset(this.projection().text,position))return this.view();
       const slot = this.spatialAddress();
-      if (!slot || ['content','outside-division'].includes(slot.role) || event.exit || event.hint || event.position < slot.start || event.position > slot.end)
+      if (!slot || ['content','outside-division'].includes(slot.role) || event.exit || event.hint || position < slot.start || position > slot.end)
         this.spatial = null;
-      if (event.exit || event.position !== this.caret || event.hint) this.pending = null;
-      return this.focus(event.position,event.hint,event.exit);
+      if (event.exit || position !== this.caret || event.hint) this.pending = null;
+      return this.focus(position,event.hint,event.exit);
     }
     if (type === 'CANCEL_PENDING') { this.pending = this.lastRejection = null; return this.view(); }
     if (type === 'UNDO' || type === 'REDO') {
       if (this.pending && type === 'UNDO') this.pending = null;
       else {
         const [from,to] = type === 'UNDO' ? [this.history,this.future] : [this.future,this.history];
-        if (from.length) { to.push(this.snapshot()); this.restore(from.pop()); }
+        if (from.length) { to.push(this.historyEntry()); this.#restoreHistory(from.pop()); }
       }
       return this.view();
     }
@@ -2975,7 +3046,7 @@ class Editor {
       if (!option) return this.view();
       const chosen = {...(p||d).token,choice:option.law,choiceOwner:option.owner};
       if (!p) {
-        this.record(this.snapshot());
+        this.record(this.historyEntry());
         this.install(this.assemble(this.tokens.map(t=>t.id===chosen.id?chosen:t)).builder);
         return this.view();
       }
@@ -2991,10 +3062,19 @@ class Editor {
       else this.pending.queue.push({text:event.text||'',origin,cause:event.cause});
       return this.view();
     }
-    const start = event.start ?? event.position ?? (type==='DELETE'?Math.max(0,this.caret-1):this.caret);
-    const end = event.end ?? event.position ?? (type==='DELETE'?this.caret:this.selectionEnd);
+    const p=this.projection();
+    let start=event.start??event.position??this.caret, end=event.end??event.position??this.selectionEnd;
+    if(type==='DELETE'&&start===end&&event.start==null&&event.end==null&&event.position==null){
+      if(event.direction==='forward')end=p.map.find(t=>t.start===start)?.end??start;
+      else start=p.map.findLast(t=>t.end===end)?.start??end;
+    }
+    if(start>end||!isSymbolOffset(p.text,start)||!isSymbolOffset(p.text,end)){
+      this.lastRejection={char:'',reason:'Правка должна начинаться и заканчиваться на границе символа'};
+      return this.view();
+    }
+    if(start===end&&(type==='DELETE'||!event.text))return this.view();
     if (!this.spatial && start === end && event.text) {
-      const startsBase = /^\d$/u.test(event.text) && this.projection().text.slice(0,start).endsWith('log');
+      const startsBase = /^\d$/u.test(event.text) && p.text.slice(0,start).endsWith('log');
       const opensArgument = event.text === '(' || event.text === ';';
       if (startsBase || opensArgument) {
         const profile = this.spatialProfile();
@@ -3005,9 +3085,9 @@ class Editor {
     }
     if (this.spatial && type !== 'DELETE' && event.text) {
       const slot = this.spatialAddress();
-      if(slot && ['numerator','denominator','exponent'].includes(slot.role) && start===end && start===slot.end){
-        const p=this.projection(), close=p.map.find(t=>t.id===slot.close);
-        if((close && event.text===close.char)||/^[=<>≤≥≠]$/u.test(event.text)){
+      if(slot?.present && ['numerator','denominator','exponent'].includes(slot.role) && start===end && start===slot.end){
+        const close=p.map.find(t=>t.id===slot.close);
+        if((close && event.text===close.char)||this.registry.comparison.includes(event.text)){
           const outer=slot.division?this.divisionProfile(p).read(this.spatial).fullLowerEnd:
             this.spatialProfile(p).read(this.spatial).row.end;
           this.spatial=null;
@@ -3025,7 +3105,11 @@ class Editor {
     return this.replace(start,end,type==='DELETE'?'':event.text||'',origin,event.cause);
   }
   replace(start,end,text,origin='USER',cause=null,template=null,spatialEdit=null) {
-    const before = this.snapshot(), old = this.projection(), src = old.entries;
+    const old=this.projection(), src=old.entries;
+    if(start>end||!isSymbolOffset(old.text,start)||!isSymbolOffset(old.text,end)){
+      this.lastRejection={char:'',reason:'Правка должна начинаться и заканчиваться на границе символа'};
+      return this.view();
+    }
     const from = this.tokenIndex(start,src), to = this.tokenIndex(end,src);
     const cut = src.slice(from,to), retained = new Set(template?.map(t => t.id));
     const priorCut = new Set(cut.map(t => t.id));
@@ -3113,7 +3197,11 @@ class Editor {
       left:src[from-1]?.id, right:src[to]?.id, at:from,
       disrupted:builder.drafts.filter(d=>oldAddressed.has(d.token.id)).map(d=>d.token.id)
     };
-    if (origin!=='AUTO') this.record(spatialEdit ? before : {...before,caret:start,selectionEnd:end});
+    if (origin!=='AUTO') {
+      const current=this.#navigation();
+      const navigation=this.#editNavigation??(spatialEdit?current:{...current,caret:start,selectionEnd:end,selectionBackward:false});
+      this.record(this.historyEntry(navigation));
+    }
     this.patches.push(patch);
     const accepted = this.projection(builder).map;
     const anchor = spatialEdit?.caretAnchor || last?.id || patch.left;
@@ -3459,8 +3547,53 @@ class Editor {
     const powerRedistributions = Array.from(walk(this.tree), redistributeQuantityPower).filter(Boolean);
     return {...p,states,powerRedistributions,spatial:this.spatialAddress(p),simplifiedArguments:this.simplifiedArguments,addressOverflow:!!this.addressOverflow,metrics:{...this.metrics},potentialAddresses:zones.filter(z=>z.direction).flatMap(z=>{const id=z.causes[0], t=p.map.find(m=>m.id===id); return this.boundaries.draftPartners(t.char,this.boundaries.partnershipContext(this,t.start,{root:id})).filter(o=>o.side===t.role).map(o=>({id,scope:o.scope,level:o.level,law:o.law,requires:o.requires}));}),confirmed:this.confirmed,tree:this.tree,complete:this.complete,drafts:this.builder.drafts,obligations:zones,
       rollback:this.patches.findLast(p=>p.removed.length||p.disrupted.length)||null,pending:this.pending,rejection:this.lastRejection,
-      caret:this.caret,selectionEnd:this.selectionEnd,address:this.lastAddress,revision:this.revision,
+      caret:this.caret,selectionEnd:this.selectionEnd,selectionBackward:this.selectionEnd>this.caret&&!!this.selectionBackward,address:this.lastAddress,revision:this.revision,
       replay:{revisions:this.builder.replayRevisions||[],cap:this.builder.replayBudgetExhausted||false}};
+  }
+  clipboardText(start, end) {
+    const {entries, map} = this.projection();
+    const selected = new Set(map.filter(token => token.start >= start && token.end <= end).map(token => token.id));
+    const omit = new Set();
+    const fractionFences = new Set(['fraction-shell', 'numerator', 'denominator', 'fraction-factor']);
+    const generatedPair = node => {
+      if (node.kind !== 'expression' || node.parts.length !== 3 || !node.meta.closed) return null;
+      const [open, body, close] = node.parts;
+      return isNode(body) && open.char === '(' && close.char === ')' &&
+        fractionFences.has(open.autoGroup?.kind) && close.pairedWith === open.id
+        ? {open,body,close} : null;
+    };
+    const needsScope = (node, parent, index) => {
+      if (node.kind !== 'binod' || !parent) return false;
+      const contacts = parent.parts.filter(part => part.role === 'operator' && selected.has(part.id));
+      if (parent.meta.implicit || parent.meta.implicitGaps?.length) {
+        const adjacent = [parent.parts[index - 1], parent.parts[index + 1]];
+        if (adjacent.some(part => isNode(part) && Array.from(characters(part)).some(token => selected.has(token.id)))) return true;
+      }
+      if (!contacts.length) return false;
+      if (parent.kind === 'unod') return parent.meta.position !== 'circumfix';
+      if (parent.kind !== 'binod') return false;
+      const priority = node.meta.priority ?? this.registry.arithmetic[node.meta.operator]?.priority;
+      const outer = parent.meta.priority ?? this.registry.arithmetic[parent.meta.operator]?.priority;
+      return priority < outer || priority === outer &&
+        (this.registry.arithmetic[parent.meta.operator]?.associativity === 'right' ? index === 0 : index > 0);
+    };
+    const visit = (node, parent = null, index = 0) => {
+      // Consecutive system pairs around the same operand contribute at most
+      // one textual pair. The receiving editor rebuilds its own scaffolding.
+      const pairs = [];
+      for (let pair = generatedPair(node); pair; pair = generatedPair(node)) {
+        pairs.push(pair);
+        node = pair.body;
+      }
+      const keep = needsScope(node,parent,index) && pairs.find(pair => selected.has(pair.open.id) && selected.has(pair.close.id));
+      for (const pair of pairs) if (pair !== keep) {
+        omit.add(pair.open.id);
+        omit.add(pair.close.id);
+      }
+      node.parts.forEach((part,i) => {if (isNode(part)) visit(part,node,i);});
+    };
+    visit(this.tree);
+    return entries.filter(token => selected.has(token.id) && !omit.has(token.id)).map(token => token.char).join('');
   }
   tokenIndex(position, entries = this.projection().entries) {
     let offset = 0, i = 0; for (const t of entries) { if (offset >= position) break; offset += t.char.length; i++; } return i;
@@ -3472,13 +3605,12 @@ class Editor {
     const { tokens, top: { root } } = builder;
     const accepted = [...characters(root)], ancestry = new Map(), ranges = new Map();
     const visit = (n, parents = []) => {
-      if (!isNode(n)) return;
-      const ids = [];
+      const path = [...parents,n.id];
+      ranges.set(n.id,{ids:[],start:0,end:0});
       for (const p of n.parts) {
-        if (isToken(p)) { ids.push(p.id); ancestry.set(p.id, [...parents, n.id]); }
-        else if (isNode(p)) { visit(p, [...parents, n.id]); ids.push(...(ranges.get(p.id)?.ids || [])); }
+        if (isToken(p)) ancestry.set(p.id,path);
+        else if (isNode(p)) visit(p,path);
       }
-      ranges.set(n.id, { ids });
     }; visit(root);
     const inputOrder = new Map(tokens.map((t, i) => [t.id, i]));
     const acceptedSet = new Set(accepted.map(t => t.id));
@@ -3490,9 +3622,13 @@ class Editor {
     let offset = 0;
     const map = entries.map(t => { const start = offset; offset += t.char.length; const ancestors = ancestry.get(t.id) || [];
       return { id: t.id, char: t.char, start, end: offset, owner: t.owner || t.address?.owner || root.id, role: t.role || 'draft', pairedWith: t.pairedWith, level: ancestors.length, ancestors, origin: t.origin, cause: t.cause, autoGroup:t.autoGroup, draft: !acceptedSet.has(t.id) }; });
-    for (const range of ranges.values()) {
-      const members = map.filter(t => range.ids.includes(t.id));
-      range.ids = members.map(t => t.id); range.start = members[0]?.start ?? 0; range.end = members.at(-1)?.end ?? range.start;
+    // Accumulate in source order, including when a function power splits
+    // the source positions of the function name and its argument list.
+    for (const member of map) for (const owner of member.ancestors) {
+      const range = ranges.get(owner);
+      if (!range.ids.length) range.start=member.start;
+      range.ids.push(member.id);
+      range.end=member.end;
     }
     return { text: entries.map(t => t.char).join(''), entries, map, ranges, acceptedOrder: accepted.map(t => t.id) };
   }
@@ -3520,7 +3656,7 @@ class Editor {
   }
 }
 
-return {Editor,Assembler,registry,argumentSlots,characters,nodeText,walk,resolveUnitAlias,normalizeDimension};
+return {Editor,Assembler,registry,argumentSlots,characters,nodeText,walk,resolveUnitAlias,normalizeDimension,isSymbolOffset};
 })();
 const module_0 = (()=>{
 const isNode = p => !!p?.kind;
@@ -6206,7 +6342,8 @@ class FieldsEditor extends dotchin.Editor {
   }
   applyEdits(events,verify) {
     if (this.disposed||this.pending) return {ok:false,reason:'Редактор сейчас недоступен'};
-    const before=this.snapshot(), original={builder:this.builder,revision:this.revision,complete:this.complete,
+    const before=this.snapshot(), history=this.historyEntry();
+    const original={builder:this.builder,revision:this.revision,complete:this.complete,
       confirmed:this.confirmed,focusHint:this.focusHint,lastAddress:this.lastAddress,lastRejection:this.lastRejection,
       addressOverflow:this.addressOverflow,history:this.history.slice(),future:this.future.slice(),journal:this.journal.slice(),
       prefixes:this.prefixes.slice(),metrics:{...this.metrics}};
@@ -6221,7 +6358,7 @@ class FieldsEditor extends dotchin.Editor {
       if (!view.complete||view.drafts.length||view.rollback) throw Error('Операция оставила незавершённые блоки');
       verify?.(view);
       this.history=original.history;
-      this.record(before);
+      this.record(history);
       return {ok:true,view};
     } catch (error) {
       const {builder}=original;

@@ -74,8 +74,12 @@ async function nativeChange(page, options) {
       assert.equal(v.text,'((1)/(2))');
       assert.equal(v.history,1);
       assert.ok(v.tokens.filter(t=>['1','/','2'].includes(t.char)).every(t=>t.origin==='PASTE'));
-      await key('Control+a');await key('Control+c');assert.equal(await read(),v.text);
-      await key('Control+x');assert.equal((await state(page)).text,'');assert.equal(await read(),v.text);
+      await key('Control+a');await key('Control+c');assert.equal(await read(),'1/2');
+      await key('Control+x');assert.equal((await state(page)).text,'');assert.equal(await read(),'1/2');
+      await key('Control+v');
+      assert.equal((await state(page)).text,'((1)/(2))');
+      assert.equal(await page.locator('[data-fence]:not(.zone-fence)').count(),0);
+      await key('Control+z');
       await key('Control+z');assert.deepEqual((await state(page)).tokens,v.tokens);
       await write('2\n+\t3');await key('Control+v');
       v=await state(page);assert.equal(v.text,'2+3');assert.equal(v.value,v.text);
@@ -84,6 +88,30 @@ async function nativeChange(page, options) {
       assert.equal(rejected.rejected,true);assert.equal(rejected.text,v.text);
       assert.deepEqual(rejected.tokens,v.tokens);assert.equal(rejected.history,v.history);
       await key('Escape');assert.equal((await state(page)).rejected,false);
+    });
+
+    await check('temperature unit is a single registered block in typed and pasted input',async()=>{
+      await open();
+      await type('20');await type('°');
+      const waiting=await state(page);
+      assert.equal(waiting.text,'20°');assert.equal(waiting.waiting,true);
+      await type('С');
+      const valid=await state(page);
+      assert.equal(valid.text,'20°С');assert.equal(valid.complete,true);
+      const unit=await page.evaluate(()=>{
+        const {editor}=Dotchin.fields[0],node=[...Dotchin.walk(editor.tree)].find(n=>n.kind==='unit_name');
+        return {alias:Dotchin.nodeText(node),id:Dotchin.resolveUnitAlias(Dotchin.nodeText(node),editor.registry).id};
+      });
+      assert.deepEqual(unit,{alias:'°С',id:'celsius_interval'});
+      assert.deepEqual(valid.tokens.slice(0,3),waiting.tokens);
+      await key('Control+z');assert.equal((await state(page)).text,'20°');
+      await key('Control+y');assert.equal((await state(page)).text,'20°С');
+      await key('Control+a');
+      await page.evaluate(()=>navigator.clipboard.writeText('-2,5°F'));
+      await key('Control+v');
+      const pasted=await state(page);
+      assert.equal(pasted.text,'-2,5°F');assert.equal(pasted.complete,true);
+      assert.ok(pasted.tokens.every(t=>t.origin==='PASTE'||t.origin==='AUTO'));
     });
 
     await check('non-cancelable beforeinput applies one edit at the original selection',async()=>{

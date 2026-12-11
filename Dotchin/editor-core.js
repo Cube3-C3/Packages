@@ -121,6 +121,18 @@ offers() {
         this.stack.push({ frameKind: 'period', node: p, parent: f, exp: f.exp, number });
       }, { choice: 'Период дроби' });
     }
+    // Degree is a registered unit prefix and cannot be a variable leaf.
+    if (!f.expecting && last && !activeUnit) {
+      add('unit.degree-suffix', last, 'unit_name', '°',
+        c => c === '°' && this.unitPrefix(c) && this.quantityScalar(last) && this.complete(last), t => {
+        const unit = this.make('unit_name', t.id, [], {registration:'pending'});
+        this.append(t, unit, 'name');
+        const quantity = this.make('quantity', t.id, [last, unit], {registration:'pending',scalarKind:last.kind});
+        if (!this.replace(f.exp, last, quantity)) return {reject:'Не найден операнд единицы'};
+        f.last = quantity;
+      });
+    }
+    const waitingDegree = activeUnit && nodeText(activeUnit).startsWith('°') && !this.complete(activeUnit);
     if (!f.expecting && last && !['variable', 'unit_name', 'collection'].includes(last.kind) &&
         !(last.kind === 'unod' && last.meta.position === 'prefix' && this.rightmostVariable(last))) {
       add('implicit.variable', prospective('binod'), 'operand', 'буква-множитель',
@@ -134,8 +146,10 @@ offers() {
       if (available(activeUnit, 'name') && this.unitPrefix(current)) add('unit.fill', activeUnit, 'name', 'буква единицы', c => R.alphabets.letter(c) && this.unitPrefix(current + c), t => {
         this.fillLeaf(activeUnit, t, 'name');
         activeUnit.meta.registration = resolveUnitAlias(nodeText(activeUnit), R) ? 'registered' : 'pending';
+        if (last.kind === 'quantity' && last.parts.includes(activeUnit)) last.meta.registration = activeUnit.meta.registration;
       });
     }
+    if (waitingDegree) return out.filter(plan => plan.law === 'unit.fill');
     const candidateVariable = last?.kind === 'variable' ? last : last?.kind === 'unod' && last.meta.position === 'prefix' ? this.rightmostVariable(last) : null;
     if (candidateVariable && !f.expecting) {
       const variableNode = candidateVariable;
@@ -454,9 +468,9 @@ splitVariableCandidate(f, variable, settle = false) {
     if (f) this.extractMaximalCandidate(f, null, {}, true);
     if (f?.last?.kind === 'quantity') {
       const unit = children(f.last).find(n => n.kind === 'unit_name');
-      if (unit && !resolveUnitAlias(nodeText(unit), this.R)) this.demotePendingQuantity(f);
+      if (unit && !nodeText(unit).startsWith('°') && !resolveUnitAlias(nodeText(unit), this.R)) this.demotePendingQuantity(f);
     }
-    if (f?.last?.kind === 'unit_name' && !resolveUnitAlias(nodeText(f.last), this.R)) {
+    if (f?.last?.kind === 'unit_name' && !nodeText(f.last).startsWith('°') && !resolveUnitAlias(nodeText(f.last), this.R)) {
       const unit = f.last;
       const name = this.make('variable_base', `demoted:${unit.id}`, []);
       for (const token of unit.parts.filter(isToken)) name.parts.push(this.token(token, name, 'name'));
@@ -1825,7 +1839,7 @@ class Assembler {
       const candidate = unit && nodeText(unit) + letters;
       const continuesFunction = candidate && Object.keys(this.R.functions).some(symbol =>
         candidate.startsWith(symbol) || letters === remaining && symbol.startsWith(candidate));
-      if (name && (this.unitPrefix(name) || continuesFunction)) this.demotePendingQuantity(active);
+      if (name && !name.startsWith('°') && (this.unitPrefix(name) || continuesFunction)) this.demotePendingQuantity(active);
     }
     if (!this.R.alphabets.letter(t.char)) {
       const fallback = t.char === '(' && !this.permit('function.explicit', t) ||
@@ -4380,6 +4394,51 @@ class Editor {
       rollback:this.patches.findLast(p=>p.removed.length||p.disrupted.length)||null,rejection:this.lastRejection,
       caret:this.caret,selectionEnd:this.selectionEnd,selectionBackward:this.selectionEnd>this.caret&&!!this.selectionBackward,address:this.lastAddress,revision:this.revision,
       replay:{revisions:this.builder.replayRevisions||[],cap:this.builder.replayBudgetExhausted||false}};
+  }
+  clipboardText(start, end) {
+    const {entries, map} = this.projection();
+    const selected = new Set(map.filter(token => token.start >= start && token.end <= end).map(token => token.id));
+    const omit = new Set();
+    const fractionFences = new Set(['fraction-shell', 'numerator', 'denominator', 'fraction-factor']);
+    const generatedPair = node => {
+      if (node.kind !== 'expression' || node.parts.length !== 3 || !node.meta.closed) return null;
+      const [open, body, close] = node.parts;
+      return isNode(body) && open.char === '(' && close.char === ')' &&
+        fractionFences.has(open.autoGroup?.kind) && close.pairedWith === open.id
+        ? {open,body,close} : null;
+    };
+    const needsScope = (node, parent, index) => {
+      if (node.kind !== 'binod' || !parent) return false;
+      const contacts = parent.parts.filter(part => part.role === 'operator' && selected.has(part.id));
+      if (parent.meta.implicit || parent.meta.implicitGaps?.length) {
+        const adjacent = [parent.parts[index - 1], parent.parts[index + 1]];
+        if (adjacent.some(part => isNode(part) && Array.from(characters(part)).some(token => selected.has(token.id)))) return true;
+      }
+      if (!contacts.length) return false;
+      if (parent.kind === 'unod') return parent.meta.position !== 'circumfix';
+      if (parent.kind !== 'binod') return false;
+      const priority = node.meta.priority ?? this.registry.arithmetic[node.meta.operator]?.priority;
+      const outer = parent.meta.priority ?? this.registry.arithmetic[parent.meta.operator]?.priority;
+      return priority < outer || priority === outer &&
+        (this.registry.arithmetic[parent.meta.operator]?.associativity === 'right' ? index === 0 : index > 0);
+    };
+    const visit = (node, parent = null, index = 0) => {
+      // Consecutive system pairs around the same operand contribute at most
+      // one textual pair. The receiving editor rebuilds its own scaffolding.
+      const pairs = [];
+      for (let pair = generatedPair(node); pair; pair = generatedPair(node)) {
+        pairs.push(pair);
+        node = pair.body;
+      }
+      const keep = needsScope(node,parent,index) && pairs.find(pair => selected.has(pair.open.id) && selected.has(pair.close.id));
+      for (const pair of pairs) if (pair !== keep) {
+        omit.add(pair.open.id);
+        omit.add(pair.close.id);
+      }
+      node.parts.forEach((part,i) => {if (isNode(part)) visit(part,node,i);});
+    };
+    visit(this.tree);
+    return entries.filter(token => selected.has(token.id) && !omit.has(token.id)).map(token => token.char).join('');
   }
   tokenIndex(position, entries = this.projection().entries) {
     let offset = 0, i = 0; for (const t of entries) { if (offset >= position) break; offset += t.char.length; i++; } return i;

@@ -1075,7 +1075,7 @@ function nativeReplacement(before,value,caret){
 function bindFieldInput(field,range,moveKey,wordStep){
   const {root,input,editor,composition}=field;
   const listeners=new AbortController();
-  let composing=null,nativeBefore=null,compositionCommitted=false;
+  let composing=null,nativeBefore=null,compositionCommitted=false,blurAfterComposition=false;
   const readSelection=()=>({text:editor.projection().text,start:input.selectionStart,end:input.selectionEnd});
   const replace=(text,origin='USER',[start,end]=range())=>field.act({type:'REPLACE',start,end,text,origin});
   const applyNative=(before,origin)=>{
@@ -1105,7 +1105,11 @@ function bindFieldInput(field,range,moveKey,wordStep){
     if(!editor.tokens.length)field.remove();
   });
   input.addEventListener('focus',()=>{activate(field);field.paint();});
-  root.addEventListener('focusout',e=>{if(!root.contains(e.relatedTarget))settleBlur();});
+  root.addEventListener('focusout',e=>{
+    if(root.contains(e.relatedTarget))return;
+    if(field.composing)blurAfterComposition=true;
+    else settleBlur();
+  });
   input.addEventListener('beforeinput',e=>{
     if(field.composing||e.isComposing)return;
     const type=e.inputType||'';
@@ -1142,11 +1146,11 @@ function bindFieldInput(field,range,moveKey,wordStep){
   for(const name of ['copy','cut'])input.addEventListener(name,e=>{
     const [start,end]=range();
     if(field.composing||start===end||!e.clipboardData)return;
-    e.preventDefault();e.clipboardData.setData('text/plain',editor.projection().text.slice(start,end));
+    e.preventDefault();e.clipboardData.setData('text/plain',editor.clipboardText(start,end));
     if(name==='cut')field.act({type:'DELETE_SELECTION',start,end});
   });
   input.addEventListener('compositionstart',()=>{
-    composing=readSelection();nativeBefore=null;compositionCommitted=false;
+    composing=readSelection();nativeBefore=null;compositionCommitted=false;blurAfterComposition=false;
     field.composing=true;root.classList.add('composing');
   });
   input.addEventListener('compositionupdate',e=>{composition.textContent=e.data||'';field.paint();});
@@ -1158,7 +1162,7 @@ function bindFieldInput(field,range,moveKey,wordStep){
     if(!e.data)field.paint();
     else if(e.data===text.slice(start,end))field.select(end,end,null,false);
     else replace(e.data,'IME',[start,end]);
-    if(document.activeElement!==input)settleBlur();
+    if(blurAfterComposition){blurAfterComposition=false;settleBlur();}
   });
   const syncNativeSelection=()=>{
     if(field.removed||field.softDeleted||field.syncing||field.composing||document.activeElement!==input)return;
