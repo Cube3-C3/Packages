@@ -47,6 +47,20 @@
   Matchin.physicsHistory.compare = forbidden;
   Matchin.equivalence.accumulateDomains = forbidden;
 
+  for(const [expected,inputs] of [
+    [true,['1+1=2','1/2=2/4','0,1+0,2=0,3','√4=2','lg(100)=2','1м=100см',
+      '1=1∧2=2','1=2∨2=2','1=1∧(2=2∨3=4)','x^2+1=0','x=x+1','x=1∧x=2']],
+    [false,['1=2','1/3=0,333','2<1','1м=2м','1м=1с','1/0=1/0',
+      '1=1∧2=3','1=2∨2=3','1=1⇒2=3','1=1∧(2=3∨3=4)']]
+  ])for(const text of inputs)await record('ASSERTION '+text,async()=>{
+    const field=Matchin.createField(100,320);
+    edit(field,text);
+    assert(field.editor.view().complete,'Структура должна быть завершена');
+    const admitted=await field.startTransformationHistory();
+    same(!!admitted,expected,field.state.title);
+    if(!expected)assert(!rows(field)?.length,'Недоказанное утверждение записано');
+  });
+
   await record('LOG-BLOCK-ALIASES',async()=>{
     const field=Matchin.createField(100,320);
     for(const [text,base] of [['ln(x)','exp'],['lg(x)','10']]){

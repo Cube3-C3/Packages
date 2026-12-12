@@ -21,6 +21,8 @@ const characters = function* (n) {
   } else if (isNode(n)) for (const p of n.parts) yield* characters(p);
 };
 const nodeText = n => [...characters(n)].map(t => t.char).join('');
+const statementOperators = R => [...R.comparison,R.membership.operator,...R.logical];
+const vacantOperand = f => f.expecting && f.target?.hole && !f.exp.parts.includes(f.target);
 const divisionSign = t => t?.role === 'operator' && ['/', '÷'].includes(t.char);
 const productNode = n => n?.kind === 'binod' && ['*','×','·','/','÷'].includes(n.meta.operator);
 const signedPrefix = n => n?.kind === 'unod' && n.meta.position === 'prefix' && ['+', '-', '−', '±'].includes(n.parts[0]?.char);
@@ -240,8 +242,15 @@ offers() {
         const n = this.make('unod', t.id, [], { position: 'postfix', priority: 60 });
         this.wrapLast(f, n); this.append(t, n, 'operator'); f.last = n;
       });
-      if (!f.membershipLeft && last?.kind !== 'collection' && this.relationAllowed(f) && (!f.relation || !f.relation.meta.comparison)) add('relation.link', f.relation || f.exp, 'comparison', R.comparison.join(' '), c => R.comparison.includes(c), t => this.comparison(f, t));
-      if (this.relationAllowed(f) && (f.relation?.meta.comparison && this.complete(f.relation) || last?.kind === 'collection' && this.complete(last))) add('collection.link', f.collection || prospective('collection'), 'logical', R.logical.join(' '), c => R.logical.includes(c), t => this.logical(f, t));
+    }
+    // A vacant arithmetic child keeps its own draft. A statement link
+    // starts a sibling expression and cannot supply that child's operand.
+    const vacant=vacantOperand(f);
+    if(this.relationAllowed(f)&&(!f.expecting||vacant)){
+      if(!f.membershipLeft&&last?.kind!=='collection'&&!f.relation?.meta.comparison)
+        add('relation.link',f.relation||f.exp,'comparison',R.comparison.join(' '),c=>R.comparison.includes(c),t=>this.comparison(f,t));
+      if(f.relation?.meta.comparison&&(vacant||this.complete(f.relation))||last?.kind==='collection'&&this.complete(last))
+        add('collection.link',f.collection||prospective('collection'),'logical',R.logical.join(' '),c=>R.logical.includes(c),t=>this.logical(f,t));
     }
     if (f.replayContinuation?.law === 'binary.link' || !f.expecting && last?.kind !== 'collection') {
       add('binary.link', prospective('binod'), 'operator', Object.keys(R.arithmetic).join(' '),
@@ -353,6 +362,7 @@ membershipOffers(out, f, prospective) {
       return;
     }
     if (!this.relationAllowed(f) || f.relation?.meta.comparison) return;
+    if(vacantOperand(f)){link(f.membershipLeft);return;}
     const existing = children(f.exp)[0];
     if (!f.membershipLeft && membershipList(existing)) {
       if (ready) link(existing);
@@ -376,7 +386,7 @@ membershipAhead(remaining, f) {
       else if (!closings.length) {
         if (c === operator) return true;
         if (f.frameKind === 'group' && c === f.closeGlyph) return chars[i+1] === operator;
-        if (this.R.logical.includes(c) || this.R.comparison.includes(c)) return false;
+        if (statementOperators(this.R).includes(c)) return false;
       }
     }
     return false;
@@ -1867,8 +1877,8 @@ class Assembler {
     // The top-level empty slot still admits a fresh reading of the token.
     const previous = original.placement;
     const previousScope = original.address?.touching?.includes(frame.node?.id || frame.exp.id);
-    const continuation = source === 'REPLAY' && frame.expecting && frame.target?.hole &&
-      !frame.exp.parts.includes(frame.target) && previous?.law === 'binary.link' &&
+    const continuation = source === 'REPLAY' && vacantOperand(frame) &&
+      (previous?.law === 'binary.link' || statementOperators(this.R).includes(t.char)) && previous &&
       previousScope && previous.slot === previousRole && previous.level === this.stack.length - 1 ? previous : null;
     frame.replayContinuation = continuation;
     frame.replayDomainBoundary = source === 'REPLAY' && !!original.wasAccepted;
@@ -3391,9 +3401,27 @@ class Editor {
   inputSpatial(text, origin, start = this.caret, end = start) {
     const p = this.projection();
     const exit=this.spatialExit(this.spatialAddress(p),start,end,p);
-    if(exit&&(text===exit.close||this.registry.comparison.includes(text))){
-      this.spatial=null;
-      return text===exit.close ? this.focus(exit.position) : this.replace(exit.position,exit.position,text,origin);
+    if(exit){
+      const rules=this.registry.integrations.filter(r=>r.law==='collection.link'&&r.scale==='symbol');
+      // Keep a decimal separator local until the second symbol disambiguates it.
+      const prev=p.map.findLast(t=>t.end===start);
+      const fused=rules.find(r=>r.source[1]===text&&r.source[0]===prev?.char);
+      if(fused&&start<exit.position){
+        const fences=this.divisionMembers(p,start,exit.position);
+        const tokens=[...fences,this.fresh(fused.result,origin,prev.id)];
+        return this.replace(prev.start,exit.position,tokens.map(t=>t.char).join(''),origin,null,tokens,
+          {caretAnchor:tokens.at(-1).id,leave:true});
+      }
+      const prefix=rules.some(rule=>{
+        if(rule.source[0]!==text[0]||!this.proposalsAt(exit.position).some(p=>p.law===rule.law))return false;
+        if(text.startsWith(rule.source.join('')))return true;
+        const decimal=this.registry.decimal.includes(text[0])&&this.registry.alphabets.digit(prev?.char||'');
+        return !decimal&&!this.proposalsAt(start).some(p=>p.role==='separator'&&p.accepts.includes(text[0]));
+      });
+      if(prefix||text===exit.close||exit.relations.includes(text[0])){
+        this.spatial=null;
+        return text===exit.close ? this.focus(exit.position) : this.replace(exit.position,exit.position,text,origin);
+      }
     }
     if (this.spatial?.division) return this.editDivision(text,origin,start,end);
     const active = this.spatialProfile(p).read(this.spatial);
@@ -3764,11 +3792,24 @@ class Editor {
     if(exit.key)return this.setSpatialAddress(this.spatialProfile(),{key:exit.key,lane:exit.lane,trail:[]},'right');
     this.spatial=null;return this.focus(exit.position);
   }
+  statementEnd(position,p=this.projection()){
+    // Cross only contiguous system closures. Authored pairs keep their scope.
+    for(const m of p.map){
+      if(m.end<=position)continue;
+      if(m.start!==position||m.role!=='close'||!m.autoGroup)break;
+      position=m.end;
+    }
+    return position;
+  }
   // Same boundary rule serves both dispatch and the presentation. No speculative edits.
   spatialExit(slot, start, end, p = this.projection()) {
-    if (!slot?.present || !['numerator','denominator','exponent'].includes(slot.role) || start!==end || start!==slot.end) return null;
+    if(!slot||start!==end||start!==slot.end||slot.componentEnd<end)return null;
+    const arithmetic=['numerator','denominator','exponent'].includes(slot.role);
+    if(!arithmetic&&(!slot.present||!slot.bounded&&slot.argIndex==null))return null;
     const close=p.map.find(t=>t.id===slot.close);
-    return {position:slot.componentEnd,owner:slot.componentNode,role:'outside',relations:this.registry.comparison.join(''),close:close?.char||null};
+    const R=this.registry;
+    return {position:this.statementEnd(slot.componentEnd,p),owner:slot.componentNode,role:'outside',
+      relations:statementOperators(R).join(''),close:arithmetic?close?.char||null:null};
   }
   // The keyboard may deliver one letter at a time. Keep unfinished words
   // outside the algebra and commit only canonical links to edit history.
@@ -3788,8 +3829,9 @@ class Editor {
     if(start!==end)return {...event,text};
     const left=this.projection().text.slice(0,start);
     if(text===' '&&!left.endsWith(',')){
-      if(/[∧∨&]$/u.test(left))return null;
-      if(this.proposalsAt(start).some(p=>p.law==='collection.link')){
+      if(this.registry.logical.includes(left.at(-1)))return null;
+      const exit=this.spatialExit(this.spatialAddress(),start,end);
+      if(this.proposalsAt(exit?.position??this.statementEnd(start)).some(p=>p.law==='collection.link')){
         this.logicalDraft={word:'',start};
         this.lastRejection=null;
         return null;

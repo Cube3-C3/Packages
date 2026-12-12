@@ -43,6 +43,15 @@
       {error:'Символьный показатель обошёл требование к размерности основания'})};
   });
 
+  record('FALSE-SELF-COMPARISON',()=>{
+    const a=logic.read('1=2'),b=logic.read('1=2');
+    const result=evaluate(a,b);
+    const numeric=result.factors.find(f=>f.id==='numericIntegrity');
+    if(!result.statementProof?.equivalent||result.accepted||numeric.truth?.status!=='false')
+      return {error:'Самосравнение подменило истинность',result};
+    return {equivalent:true,accepted:false};
+  });
+
   statements('SQ-TWO','x^2=4','x=2∨x=−2','equivalent');
   statements('SQ-ONE','x^2=4','x=2','backward-only',{
     check:proof=>proof.forward.counterexample.assignment.some(row=>row.value[1]==='-2')

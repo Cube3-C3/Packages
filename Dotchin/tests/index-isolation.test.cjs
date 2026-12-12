@@ -13,12 +13,20 @@ for(const [seq,expected,role] of [
  ['x_i⌫⌫','x',undefined],['x_⌫','x',undefined],['x↓ij','x_[ij]','indices'],
  ['x↓i↑a','x_[i]a',undefined],['rootx_i↑+2','root(x_[i]+2)',undefined]
 ]){const v=run(seq).view();assert.equal(v.text,expected,seq);assert.equal(v.spatial?.role,role,seq);count++;}
-for(const c of ['+','-','*','/','^','=','_','2','(']){
+for(const c of ['+','-','*','/','^','_','2','(']){
  const e=run('x_i'),before=e.view(),history=e.history.length;
  const v=step(e,c);assert.equal(v.text,before.text,c);assert.equal(v.caret,before.caret,c);
  assert.equal(v.spatial.role,'indices');assert.ok(v.rejection,c);assert.ok(!Object.hasOwn(v,'pending'));
  assert.deepEqual(v.map.map(m=>m.id),before.map.map(m=>m.id));assert.equal(e.history.length,history);
  assert.equal(step(e,'j').text,'x_[ij]');count++;
+}
+{
+ // A statement link exits the lane without becoming part of the index.
+ const e=run('x_i'),before=e.view(),v=step(e,'=');
+ assert.equal(v.text,'x_[i]=');
+ assert.equal(v.map.at(-1).role,'comparison');
+ assert.deepEqual(v.map.slice(0,-1).map(m=>m.id),before.map.map(m=>m.id));
+ assert.ok(step(e,'2').complete);count++;
 }
 {
  const e=run('x_i↑a'),v=e.view(),list=[...C.walk(v.tree)].find(n=>n.kind==='index_list');

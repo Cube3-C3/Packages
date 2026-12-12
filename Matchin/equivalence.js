@@ -62,6 +62,18 @@ function evaluateStatements(reference,candidate,target,options,choices){
     ...mathOptions,registeredConditions:engine.ambient,referenceRows:options.initialPhysics.rows,candidateRows:choices.rows
   }):{id:'numericIntegrity',implemented:true,ok:proof.equivalent,status:proof.equivalent?'match':'unknown',
     reason:proof.equivalent?'Значения и условия подтверждены в обоих направлениях':'Двустороннее числовое подтверждение отсутствует'};
+  // Reflexivity certifies equivalence, never the truth of an assertion.
+  // A contradiction can still be the equivalent result of solving an open equation.
+  if(engine&&proof.equivalent&&numeric.ok){
+    const truth=engine.closedTruth();
+    numeric.truth=truth;
+    const admission=options.admission??(!options.previousTree&&recordKey(reference)===recordKey(candidate));
+    if(admission&&['false','unknown'].includes(truth.status)){
+      numeric.ok=false;
+      numeric.status=truth.status==='false'?'different':'unknown';
+      numeric.reason=truth.status==='false'?'Числовое утверждение ложно':'Истинность числового утверждения не подтверждена';
+    }
+  }
   const factors=[trees,ranges,dimension,numeric],accepted=factors.every(factor=>factor.ok),conditional=!!numeric.conditional;
   const result={accepted,fullyVerified:accepted&&!conditional,conditional,method:proof.method||'bidirectional-logic',target,factors,
     quantityChoices:{phase:'quantity-choice',decisions:choices.decisions,assumptions:choices.assumptions,limited:choices.limited,status:choices.status},
