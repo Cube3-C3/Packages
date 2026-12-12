@@ -1,0 +1,22 @@
+[
+  {"id":"EQ002", "parameters":{"a":7,"b":6,"c":2,"d":21,"x":"y"}, "source":"7*y+6=2*y+21", "steps":["7*y-2*y=21-6","5*y=15","y=3"]},
+  {"id":"EQ003", "parameters":{"a":5,"b":4,"c":45,"x":"z"}, "source":"5*(z+4)=45", "steps":[{"operation":"/5","text":"(5*(z+4))/5=(45)/5"},"z+4=9","z=5"]},
+  {"id":"EQ005", "parameters":{"a":18,"b":4,"x":"x"}, "source":"18/x=4", "steps":["18=4*x","x=18/4","x=9/2"], "invalid":"x=0", "domain":true},
+  {"id":"EQ007", "parameters":{"a":2,"b":36,"x":"z"}, "source":"(z+2)^2=36", "steps":["z+2=6∨z+2=-6","z=6-2∨z=-6-2","z=4∨z=-8"], "invalid":"z=4", "invalidGoal":false},
+  {"id":"EQ009", "parameters":{"a":7,"b":3,"x":"y"}, "source":"|y-7|=3", "steps":["y-7=3∨y-7=-3","y=10∨y=4"]},
+  {"id":"EQ010", "parameters":{"a":3,"b":4,"x":"z"}, "source":"log(3;z)=4", "steps":["3^4=z","z=81"], "domain":true},
+  {"id":"EQ011", "parameters":{"a":4,"b":6,"c":19,"x":"y"}, "source":"log(4;y+6)=log(4;19)", "steps":["y+6=19","y=19-6","y=13"], "domain":true},
+  {"id":"EQ012", "parameters":{"a":7,"b":5,"x":"z"}, "source":"sqrt(z+7)=5", "steps":["z+7=5^2","z+7=25","z=18"], "domain":true},
+  {"id":"EX002", "parameters":{"a":5,"b":6,"c":7,"d":8}, "source":"5/6+7/8", "steps":["20/24+21/24","(20+21)/24","41/24"]},
+  {"id":"EX003", "parameters":{"a":6,"b":7,"c":8}, "source":"(6*7)/(6*8)", "steps":["42/48","21/24","7/8"]},
+  {"id":"EX006", "parameters":{"a":4,"x":"y","y":"u"}, "source":"4*y+4*u", "steps":["2*(2*y+2*u)","4*(y+u)"]},
+  {"id":"EX007", "parameters":{"a":4,"b":3,"x":"z"}, "source":"(4*z+3)^2", "steps":["(4*z+3)*(4*z+3)","(4*z)^2+2*(4*z)*3+3^2","16*z^2+24*z+9"]},
+  {"id":"EX010", "parameters":{"x":"y","m":9,"n":3}, "source":"y^9/y^3", "steps":["y^(9-3)","y^6"], "domain":true},
+  {"id":"EX014", "parameters":{"a":6,"b":5,"x":"z"}, "source":"sqrt((6*z+5)^2)", "steps":["sqrt((5+6*z)^2)","|6*z+5|"]},
+  {"id":"EX015", "parameters":{"a":5,"b":8,"x":"y"}, "source":"sqrt(5*y+8)^2", "steps":["sqrt(8+5*y)^2","5*y+2^3","5*y+8"], "domain":true},
+  {"id":"EX017", "parameters":{"a":5,"x":"z"}, "source":"sin(5*z)^2+cos(5*z)^2", "steps":["cos(5*z)^2+sin(5*z)^2","(sin(5*z)^2+cos(5*z)^2)*1","1"]},
+  {"id":"EX019", "parameters":{"a":7,"b":3,"c":4}, "source":"log(7;3)+log(7;4)", "steps":["log(7;4)+log(7;3)","log(7;12)"]},
+  {"id":"EX020", "parameters":{"a":6,"b":10,"c":4}, "source":"log(6;10)-log(6;4)", "steps":["log(6;20)-log(6;8)","log(6;5/2)"]},
+  {"id":"EX021", "parameters":{"a":7,"b":5,"n":3}, "source":"3*log(7;5)", "steps":["log(7;5)+2*log(7;5)","log(7;5)+log(7;25)","log(7;125)"]},
+  {"id":"EX022", "parameters":{"a":6,"b":8}, "source":"log(6;8)", "steps":["log(2;8)/log(2;6)","3/log(2;6)","log(10;8)/log(10;6)"]}
+]
