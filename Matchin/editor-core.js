@@ -2685,7 +2685,9 @@ function projectDotchin(root, registry = dotchinRegistry) {
           return visit(operands[0],unitExpression);
         if(registry.catalogueNegation&&n.parts.find(p=>p.role==='open')?.char===registry.catalogueNegation)
           return {...base,kind:'collection',operator:'¬',children:children()};
-        return {...base,grouped:!!n.meta.grouped,children:children()};
+        const parts=children();
+        if(n.meta.grouped&&parts[0]?.operator==='+'&&parts[0].children[1]?.operator==='/')parts[0].mixedNumber=true;
+        return {...base,grouped:!!n.meta.grouped,children:parts};
       case 'number':
         return {...base,decimal:local('decimal')||null,children:children()};
       case 'integer': case 'fractional': case 'periodic':
@@ -2830,7 +2832,9 @@ function buildExpressionTree(root,registry=module_measurements.registry) {
       case 'relation':
         return {...base,operator:n.meta.comparison,children:children()};
       case 'expression':
-        return {...base,grouped:!!n.meta.grouped,children:children()};
+        const parts=children();
+        if(n.meta.grouped&&parts[0]?.operator==='+'&&parts[0].children[1]?.operator==='/')parts[0].mixedNumber=true;
+        return {...base,grouped:!!n.meta.grouped,children:parts};
       case 'integer': case 'fractional': case 'periodic':
         return {...base,value:local(n,'digits'),children:children()};
       case 'variable_base': case 'function_name':
