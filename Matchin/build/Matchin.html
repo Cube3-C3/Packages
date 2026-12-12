@@ -208,7 +208,7 @@
 }
 .task-instruction{font-weight:550;letter-spacing:.015em}
 .task-success{color:#92e5a9;white-space:nowrap}
-.history-panel .credited .formula,.history-panel .credited .formula math,.history-panel .credited [data-motion-id],.history-panel .credited .history-equals{--ink:#89dba1;color:#89dba1}
+.history-panel .credited.writing .formula,.history-panel .credited.writing .formula math,.history-panel .credited.writing [data-motion-id],.history-panel .credited.writing .history-equals{--ink:#89dba1;color:#89dba1}
 .component-panel .component-title{color:#e1c08e;font:13px/1.4 var(--ui)}
 .component-panel .component-title:is(:hover,[aria-expanded=true]){color:#ffe0ac;background:#d6aa6121}
 @media(prefers-reduced-motion:no-preference){
@@ -4949,7 +4949,26 @@ class Assembler {
     frame.replayDomainBoundary = source === 'REPLAY' && !!original.wasAccepted;
     frame.replayFence = (source === 'REPLAY' || t.spatialFence) && (opening && t.pairedWith === opening || frame.waitingClose === t.id) &&
       !context.strict?.has(t.id) && ['arguments', 'module', 'group', 'domain'].includes(frame.frameKind) ? t : null;
-    const address = this.address(); t.address = address; const offers = this.offers();
+    const address = this.address(); t.address = address; let offers = this.offers();
+    // In a power, defer joining letters until a registered call is present.
+    // Reassembly on '(' can then distinguish x^ln(y) from x^l times n.
+    const power=frame.last;
+    if(this.R.exponentCalls&&!frame.expecting&&power?.kind==='binod'&&power.meta.operator==='^'){
+      const variable=power.parts.at(-1);
+      if(variable?.kind==='variable'&&!variable.meta.indexed){
+        const base=variable.parts[0],tail=(t.char+(context.remaining||'')).match(/^([\p{L}]*?)\(/u);
+        if(tail&&signatureOf(this.R,nodeText(base)+tail[1])){
+          offers=[];
+          if(tail[1])this.offer(offers,'function.exponent-name',base,'name','имя функции',c=>this.R.alphabets.letter(c),
+            token=>this.fillLeaf(base,token,'name'));
+          else this.offer(offers,'variable.call',variable,'argument_list','(',c=>c==='(',token=>{
+            const failure=this.startCall(frame,variable,token);
+            if(!failure)this.frame.wrapper=frame.last=power;
+            return failure;
+          });
+        }
+      }
+    }
     frame.replayFence = null; frame.replayContinuation = null; frame.replayDomainBoundary = false;
     const separator = !continuation && source !== 'REPLAY' && source !== 'AUTO' && t.char === '(' &&
       !t.spatialCause?.explicitGroup && !frame.expecting && frame.frameKind === 'arguments' && this.complete(frame.root) &&
@@ -10176,7 +10195,7 @@ const module_fis_data = (()=>{
             const k=['scalar','complex'].includes(a.math_kind)?a.math_kind:null;if(a.math_kind&&!k)unknown.add('Корень нескалярной величины требует уточнения');
             return value(a.vector?scaleVector(a.vector,rational(degree.d,degree.n)):null,k,{id:n.id});
           }
-          if(['sin','cos','tg','ctg','tan','cot','asin','acos','arcsin','arccos','ln','lg','log','exp'].includes(name)){
+          if(['sin','cos','tg','ctg','tan','cot','asin','acos','arcsin','arccos','log','exp'].includes(name)){
             const ds=args.map(evaluate);for(const d of ds){if(d.vector&&!dimensionless(d.vector))issue('dimensionful-function',n,'Функция '+name+' требует безразмерных аргументов');if(d.math_kind&&!['scalar','complex'].includes(d.math_kind))unknown.add('Аргумент '+name+' должен быть скалярным или комплексным');}
             return value(ds.length&&ds.every(d=>d.vector)?zero():null,ds.some(d=>d.math_kind==='complex')?'complex':'scalar',{id:n.id});
           }
@@ -10229,12 +10248,25 @@ const module_fis_data = (()=>{
 
 // Declarative math_data interpreter. All trees are detached semantic projections.
 // Remote JSON supplies identities and domain laws, never executable JavaScript.
+// One semantic argument-list convention for both input editors and the
+// rule reader: argument first, base second. Keep authored tokens untouched.
+function logarithmBlock(base,name,list){
+  const node=(kind,suffix,children,extra={})=>({kind,id:base.id+':'+suffix,children,...extra});
+  const number=value=>node('number','base-number',[node('integer','base-digits',[],{value})]);
+  const natural=name.value==='ln';
+  const radix=natural?node('function','base',[
+    node('function_name','base-name',[],{value:'exp'}),
+    node('argument_list','base-args',[number('1')])
+  ]):number('10');
+  return {...base,children:[{...name,value:'log'},{...list,children:[...list.children,radix]}]};
+}
+
 const module_fields_editor=(()=>{
 const {isNode,isToken}=module_0;
 // The input tree belongs to Dotchin. Matchin reads a detached semantic tree.
 const dotchinRegistry = {
   ...dotchin.registry,
-  indexBoundaryExit:true,
+  indexBoundaryExit:true,exponentCalls:true,
   integrations:dotchin.registry.integrations.map(rule=>rule.id==='binary.plus-minus'
     ? {...rule,allows:({frame})=>frame.frameKind!=='indices'} : rule),
   measurements: module_units.catalogue,
@@ -10296,8 +10328,7 @@ dotchinRegistry.blocks.function.domainRules = [
   ...dotchinRegistry.blocks.function.domainRules,
   {id:'log-argument-positive',when:{name:'log',arity:2},argument:0,relation:'>'},
   {id:'log-base-positive',when:{name:'log',arity:2},argument:1,relation:'>'},
-  {id:'log-base-not-one',when:{name:'log',arity:2},argument:1,relation:'≠',bound:1},
-  ...['ln','lg'].map(name=>({id:name+'-argument-positive',when:{name,arity:1},argument:0,relation:'>'}))
+  {id:'log-base-not-one',when:{name:'log',arity:2},argument:1,relation:'≠',bound:1}
 ];
 const canonicalOperator = glyph => ({'−':'-','×':'*','·':'*','÷':'/','&':'∧'}[glyph] ?? glyph);
 
@@ -10353,6 +10384,7 @@ function projectDotchin(root, registry = dotchinRegistry) {
       }
       case 'function': {
         const [name,list]=children();
+        if(['ln','lg'].includes(name?.value)&&list?.children.length===1)return logarithmBlock(base,name,list);
         // Dotchin displays and enters base first. Matchin's proof tree uses
         // argument first, including its registry compiler and ODZ rules.
         if (name?.value==='log'&&list?.children.length===2) list.children.reverse();
@@ -10540,7 +10572,12 @@ function buildExpressionTree(root,registry=module_measurements.registry) {
         return {...base,items:n.meta.items.map(item=>({id:item.id,
           value:item.ids.map(id=>tokens.get(id).char).join('')})),children:children()};
       }
-      case 'variable': case 'function': case 'argument_list':
+      case 'function': {
+        const [name,list]=children();
+        if(['ln','lg'].includes(name?.value)&&list?.children.length===1)return logarithmBlock(base,name,list);
+        return {...base,children:[name,list].filter(Boolean)};
+      }
+      case 'variable': case 'argument_list':
         return {...base,children:children()};
       default: throw Error(`Unsupported expression tree block ${n.kind}`);
     }
@@ -10721,7 +10758,7 @@ const matchinAST = (() => {
   const key=JSON.stringify,I=n=>['int',String(n)],one=I(1),zero=I(0);
   // Formula rules are compiled from transformations.catalog.json. constraints.json
   // remains the separate source of predicates and domain restrictions.
-  const operators={int:1,rat:2,atom:1,add:2,sub:2,mul:2,div:2,neg:1,pow:2,sqrt:1,root:2,abs:1,sin:1,cos:1,tan:1,cot:1,ln:1,log:2,exp:1,factorial:1,asin:1,acos:1,eq:2,neq:2,lt:2,le:2,gt:2,ge:2};
+  const operators={int:1,rat:2,atom:1,add:2,sub:2,mul:2,div:2,neg:1,pow:2,sqrt:1,root:2,abs:1,sin:1,cos:1,tan:1,cot:1,log:2,exp:1,factorial:1,asin:1,acos:1,eq:2,neq:2,lt:2,le:2,gt:2,ge:2};
   const aliases={tg:'tan',ctg:'cot',arcsin:'asin',arccos:'acos'},relations={eq:'=',neq:'≠',lt:'<',le:'≤',gt:'>',ge:'≥'},binary={add:'+',sub:'-',mul:'*',div:'/',pow:'^'};
   const setPredicates=MatchinNumericInference.membership;
   const statement=n=>Array.isArray(n)&&(Object.hasOwn(relations,n[0])||n[0]==='membership'||n[0].startsWith('logic:'));
@@ -10754,6 +10791,7 @@ const createMatchinSyntax = ({algebra, projectUnits, expandScalar}) => {
       if(n.kind==='expression'&&cs.length===1)return toAST(cs[0]);
       if(n.kind==='quantity')return toAST(projectUnits(n));
       if(n.kind==='number'||n.kind==='integer'){try{const a=algebra(),v=a.value(a.expression(n));if(v)return v.d===1n?I(v.n):['rat',String(v.n),String(v.d)];}catch{}return ['call','number'];}
+      if(n.kind==='variable'&&!n.valueSubject&&!cs.some(c=>c.kind==='index_list')&&n.physical_record?.role==='eulers_number')return ['exp',I(1)];
       if(n.kind==='variable')return ['atom',key(['var',cs[0].value.normalize('NFC'),cs.find(c=>c.kind==='index_list')?.items.map(i=>i.value.normalize('NFC'))||[]])];
       if(n.dotchinQuantity||n.registration?.dotchin){
         return toAST(expandScalar(n,{constants:false}).tree);
@@ -10768,7 +10806,15 @@ const createMatchinSyntax = ({algebra, projectUnits, expandScalar}) => {
       if(n.kind==='collection')return [n.grouped?'logic:group':'logic:'+n.operator,...cs.map(toAST)];
       if(n.kind==='relation')return [Object.keys(relations).find(k=>relations[k]===n.operator)||'call',...cs.map(toAST)];
       if(n.kind==='unod'){const a=toAST(cs[0]);if(['-','−'].includes(n.operator))return ['neg',a];if(n.operator==='+')return a;if(n.operator==='√')return ['sqrt',a];if(n.operator==='!')return ['factorial',a];if(n.operator==='|')return ['abs',a];}
-      if(n.kind==='function'){let name=cs.find(c=>c.kind==='function_name')?.value,args=(cs.find(c=>c.kind==='argument_list')?.children||[]).map(toAST);name=aliases[name]||name;if(name==='lg'&&args.length===1)return ['log',I(10),...args];if(name==='log'&&args.length===2)return ['log',args[1],args[0]];return Object.hasOwn(operators,name)?[name,...args]:['call',name,...args];}
+      if(n.kind==='function'){
+        const label=cs.find(c=>c.kind==='function_name')?.value,name=aliases[label]||label;
+        const args=(cs.find(c=>c.kind==='argument_list')?.children||[]).map(toAST);
+        // Keep exp(1) as the exact Euler atom. All other exponents use
+        // the general power and inverse-log rules without decimal rounding.
+        if(name==='exp'&&args.length===1&&key(args[0])!==key(I(1)))return ['pow',['exp',I(1)],args[0]];
+        if(name==='log'&&args.length===2)return ['log',args[1],args[0]];
+        return Object.hasOwn(operators,name)?[name,...args]:['call',name,...args];
+      }
       return ['call','structural:'+key(n)];
     }
     function fromAST(n){
@@ -10798,7 +10844,6 @@ const createMatchinSyntax = ({algebra, projectUnits, expandScalar}) => {
       const args=n.slice(1).map(numeric);if(args.some(a=>!a))return null;
       if(['sin','tan'].includes(n[0])&&args.length===1&&args[0].n===0n)return {n:0n,d:1n};
       if(['cos','exp'].includes(n[0])&&args.length===1&&args[0].n===0n)return {n:1n,d:1n};
-      if(n[0]==='ln'&&args.length===1&&args[0].n===args[0].d)return {n:0n,d:1n};
       if(n[0]==='log'&&args.length===2&&args[0].n>0n&&args[0].n!==args[0].d&&args[1].n===args[1].d)return {n:0n,d:1n};
       try{const a=algebra();return a.value(a.expression(fromAST(n)));}catch{return null;}
     }
@@ -10961,6 +11006,12 @@ const createMatchinRegistryReader = ({fields, dotchin, legacy, registry}, {toAST
     const legacy=catalog?.schema_version==='1.0.0';
     if(c?.meta?.id!=='math_data.constraints'||c.meta.version!=='0.1.0'||!Array.isArray(c.domain_rules))throw Error('Несовместимый формат math_data/constraints.json');
     if(catalog?.id!=='math_transformation_catalog'||!['1.0.0','3.1.0'].includes(catalog.schema_version)||!Array.isArray(catalog.rules)||catalog.rule_count!==catalog.rules.length)throw Error('Несовместимый строковый каталог преобразований');
+    // Older snapshots include specializations now covered by the same
+    // two-argument rules. Normalize the detached catalogue before compiling.
+    c.domain_rules=c.domain_rules.filter(rule=>rule.match?.[0]!=='ln');
+    const obsolete=new Set(['L001','L002','L003','L004','L005','L006','L021']);
+    catalog.rules=catalog.rules.filter(row=>!obsolete.has(row.rule_id)||row.family!=='logarithms');
+    catalog.rule_count=catalog.rules.length;
     if((!legacy||inferenceCatalog)&&(inferenceCatalog?.id!=='math_inference_catalog'||!['1.1.0','1.2.0'].includes(inferenceCatalog.schema_version)||
       !Array.isArray(inferenceCatalog.rules)||inferenceCatalog.rule_count!==inferenceCatalog.rules.length))throw Error('Несовместимый строковый каталог логических выводов');
     if(!catalog.operator_laws?.properties||catalog.pattern_matching?.mode!=='associative_commutative')throw Error('В каталоге не заданы законы операторов и AC-сопоставление');
@@ -11157,9 +11208,9 @@ const createMatchinRuleExecutor = ({catalogue, algebra, syntax, matcher, domain,
       if(Object.hasOwn(relations,node[0])||node[0]==='call')return node;
       try{const a=algebra(options);return fromAlgebra(a.tree(a.expression(fromAST(node))));}catch{return node;}
     }
-    const logContractions = new Set(['L001','L002','L010','L011','L012','L018','L021']);
+    const logContractions = new Set(['L010','L011','L012','L018']);
     const scalarContexts = new Set(['add','sub','mul','div','pow','neg','abs']);
-    const hasLog = node => Array.isArray(node) && (['ln','log'].includes(node[0]) || node.slice(1).some(hasLog));
+    const hasLog = node => Array.isArray(node) && (node[0]==='log' || node.slice(1).some(hasLog));
     const establishedGuards = (rule,binding,context) => {
       const guards = rule.guards.map(guard => substitute(guard,binding));
       return guards.every(guard => prove(guard,context) === true) ? guards : null;
@@ -11177,7 +11228,7 @@ const createMatchinRuleExecutor = ({catalogue, algebra, syntax, matcher, domain,
         let current = node.map((child,index) => index ? visit(child,[...path,index]) : child);
         // With a nonzero exact denominator, division is multiplication by a
         // rational. Keep symbolic quotients in their original representation.
-        if (current[0] === 'div' && ['ln','log'].includes(current[1][0])) {
+        if (current[0] === 'div' && current[1][0]==='log') {
           const divisor = numeric(current[2]);
           if (divisor?.n) {
             const reciprocal = matchinRationals.q(divisor.d,divisor.n);
@@ -11285,6 +11336,18 @@ const createMatchinRuleExecutor = ({catalogue, algebra, syntax, matcher, domain,
       const a = logarithmicForm(left,context,directed), b = logarithmicForm(right,context,directed);
       const agree = (x,y) => (x.steps.length || y.steps.length) && fingerprint(x.tree) === fingerprint(y.tree);
       if (a && b && agree(a,b)) return {left:a,right:b};
+      // Two different change-of-base quotients can share the same source.
+      // Check each denominator and base independently before comparing.
+      if(baseChange && left[0]==='div' && right[0]==='div'){
+        const collapse=input=>tryMatch(baseChange.rhs,input).flatMap(binding=>{
+          const guards=establishedGuards(baseChange,binding,context);
+          if(!guards)return [];
+          const tree=substitute(baseChange.lhs,binding);
+          return [{tree,steps:[{rule:baseChange.id,orientation:'reverse',path:[],input,output:tree,guards}]}];
+        });
+        const targets=collapse(right);
+        for(const x of collapse(left))for(const y of targets)if(agree(x,y))return {left:x,right:y};
+      }
       // These explicit rules still require both endpoints. Try either endpoint
       // as their authored input, with exact arithmetic for the powered base.
       for (const rule of cat.manual.filter(rule => rule.family === 'logarithms' && rule.connection === 'equivalence')) {
@@ -11701,7 +11764,13 @@ const createMatchinDomain = ({coreRegistry, registry:measurementRegistry, expans
       const relation={real:'real',rational:'rational',integer:'integer',nonzero:'≠',positive:'>',nonnegative:'≥',negative:'<',le:'≤',ge:'≥',lt:'<',gt:'>',eq:'=',neq:'≠'}[op];
       return relation?[condition(relation,b||zeroAST)]:null;
     }
+    const euler=n=>n?.[0]==='exp'&&key(n[1])===key(one);
     function numericPredicate(p){
+      if(euler(p[1])){
+        if(['positive','nonnegative','nonzero','real','defined'].includes(p[0]))return true;
+        const b=numeric(p[2]);
+        if(b&&b.n<=b.d)return ({eq:false,neq:true,gt:true,ge:true,le:false,lt:false})[p[0]]??null;
+      }
       const op=p[0],a=numeric(p[1]),b=p.length>2?numeric(p[2]):null;if(!a)return null;
       const sign=v=>v.n===0n?0:v.n>0n?1:-1,integer=a.d===1n;
       if(['real','rational','reduced_rational_exponent'].includes(op))return true;
@@ -11778,7 +11847,7 @@ const createMatchinDomain = ({coreRegistry, registry:measurementRegistry, expans
       if(op==='integer'||op==='rational')return conclude(null,{source:'membership'});
       if(['reduced_rational_exponent','even_denominator','odd_denominator','even','odd'].includes(op))return null;
       const atZero=numeric(p[2])?.n===0n,zeroPredicate={neq:'nonzero',gt:'positive',ge:'nonnegative',lt:'negative'}[op];if(atZero&&zeroPredicate)return again([zeroPredicate,a]);
-      if(op==='nonzero'&&a[0]==='ln'&&again(['positive',a[1]])===true&&again(['neq',a[1],one])===true)return true;
+      if(op==='nonzero'&&a[0]==='log'&&again(['positive',a[1]])===true&&again(['neq',a[1],one])===true&&again(['positive',a[2]])===true&&again(['neq',a[2],one])===true)return true;
       if(op==='nonzero'&&a[0]==='exp'&&again(['real',a[1]])===true)return true;
       if(a[0]==='neg'){
         if(op==='positive')return again(['negative',a[1]]);
@@ -11953,12 +12022,19 @@ function deriveRestrictions(tree,registry=coreRegistry,options={}){
     if(incomplete(right.tree)){pending=true;return;}
     if(!options.skipMathData&&relation!=='predicate')expression=constant(expression)||expression;
     const n=unwrap(expression),cs=n.children||[];
+    if((n.kind==='function'||n.kind==='variable')&&euler(toAST(n))&&right.value&&right.value.n<=right.value.d&&['>','≥','≠'].includes(relation))return;
     // Logarithms map zero comparisons to the argument's boundary at one.
     // Their positive-argument/base laws are still scanned on the real AST.
     if(right.value?.n===0n&&n.kind==='function'){
       const name=cs.find(c=>c.kind==='function_name')?.value,a=args(n);
-      if(name==='ln'&&a.length===1&&['≠','=','>','≥','<','≤'].includes(relation)){add(a[0],relation,source,1,quantityConstraint,registryConstraint);return;}
-      if(name==='log'&&a.length===2&&['=','≠'].includes(relation)){add(a[0],relation,source,1,quantityConstraint,registryConstraint);return;}
+      if(name==='log'&&a.length===2&&['≠','=','>','≥','<','≤'].includes(relation)){
+        const radix=value(a[1]),increasing=euler(toAST(a[1]))||radix&&radix.n>radix.d;
+        const decreasing=radix&&radix.n>0n&&radix.n<radix.d;
+        if(increasing||decreasing||['=','≠'].includes(relation)){
+          const reverse={'>':'<','≥':'≤','<':'>','≤':'≥'};
+          add(a[0],decreasing&&reverse[relation]||relation,source,1,quantityConstraint,registryConstraint);return;
+        }
+      }
     }
     // Zero-preserving operations transfer denominator restrictions to their
     // atomic factors without discarding the original nested domain laws.
@@ -12134,6 +12210,7 @@ function deriveRestrictions(tree,registry=coreRegistry,options={}){
     return [s<0&&abs(e.n)%2n===1n?-1:1];
   };
   const lnSigns=argument=>{
+    if(euler(toAST(argument)))return [1];
     const constant=exact(argument);if(constant)return constant.n>0n?[compare(constant,ONE)]:[];
     const ids=vars(argument);if(ids.length!==1)return signsAll;
     try{
@@ -12162,7 +12239,6 @@ function deriveRestrictions(tree,registry=coreRegistry,options={}){
       const name=cs.find(c=>c.kind==='function_name')?.value,a=args(n);
       if(name==='sqrt')return signs(a[0]).filter(s=>s>=0);
       if(name==='root'){const degree=exact(a[1]);return degree?.n?[...new Set(signs(a[0]).flatMap(s=>powerSigns(s,qi(degree))))]:signsAll;}
-      if(name==='ln')return lnSigns(a[0]);
       if(name==='log')return [...new Set(lnSigns(a[0]).flatMap(x=>lnSigns(a[1]).flatMap(b=>binarySigns('/',x,b))))];
       if(name==='exp')return [1];
     }
@@ -12197,7 +12273,6 @@ function deriveRestrictions(tree,registry=coreRegistry,options={}){
       const name=cs.find(c=>c.kind==='function_name')?.value,a=args(n);
       if(name==='sqrt')narrow(a[0],possible.filter(s=>s>=0));
       else if(name==='root'){const degree=exact(a[1]);if(degree?.n)narrow(a[0],signs(a[0]).filter(s=>powerSigns(s,qi(degree)).some(out=>possible.includes(out))));}
-      else if(name==='ln')narrowLogArgument(a[0],possible);
       else if(name==='log'){
         const pairs=lnSigns(a[0]).flatMap(x=>lnSigns(a[1]).filter(b=>binarySigns('/',x,b).some(s=>possible.includes(s))).map(b=>[x,b]));
         narrowLogArgument(a[0],[...new Set(pairs.map(p=>p[0]))]);narrowLogArgument(a[1],[...new Set(pairs.map(p=>p[1]))]);
@@ -12296,7 +12371,7 @@ function constructionRestrictions(tree,registry,options={}){
   const collect=(subject,root=subject)=>{
     const key=recordKey(root)+'|'+recordKey(subject);if(seen.has(key))return;seen.add(key);
     const conditions=subject?[{expression:structuredClone(subject),relation:'≠',source:'denominator',bound:{kind:'number',children:[{kind:'integer',value:'0',children:[]}]}}]:[];
-    const inherited=merge(options.inheritedRestrictions,options.initialDomain,options.originalDomain,{conditions});
+    const inherited=merge(options.inheritedRestrictions,options.initialSemanticDomain||options.initialDomain,options.originalDomain,{conditions});
     domains.push(physicalRestrictions(root,registry,{...options,inheritedRestrictions:inherited}));
   };
   const visit=n=>{
@@ -12314,7 +12389,7 @@ function constructionRestrictions(tree,registry,options={}){
       if(degree?.n<0n)collect(args[0],n);
       else if(!options.onlyDenominators&&degree?.n&&degree.n%2n===0n)collect(null,n);
     }
-    if(!options.onlyDenominators&&(n.kind==='unod'&&n.operator==='√'||n.kind==='function'&&['sqrt','ln','log'].includes(cs.find(c=>c.kind==='function_name')?.value)))collect(null,n);
+    if(!options.onlyDenominators&&(n.kind==='unod'&&n.operator==='√'||n.kind==='function'&&['sqrt','log'].includes(cs.find(c=>c.kind==='function_name')?.value)))collect(null,n);
     for(const child of cs)visit(child);
   };visit(tree);
   return {...merge(...domains),occurrenceCount:seen.size};
@@ -12336,7 +12411,16 @@ function accumulateDomains(reference,candidate,options={}){
   const accumulated=autoODZ?derive(reference,options.referenceRows,{inheritedRestrictions:merge(original,requirements)}):original;
   let ranges=compare(accumulated,current);
   const before=autoODZ?compare(original,accumulated):ranges;
-  const first=autoODZ?compare(options.firstDomain||original,accumulated):ranges;
+  // Spelling out a registered constant can introduce its own component.
+  // Its intrinsic range is already true even when the source used exp(1).
+  const initial=options.firstDomain||original;
+  const declarationsOnly=accumulated.conditions.filter(c=>
+    c.quantityConstraint?.role==='eulers_number'&&c.expression.valueSubject&&
+    !initial.conditions.some(existing=>existing.canonical===c.canonical));
+  const intrinsic=declarationsOnly.length?deriveRestrictions(unitTree(),registry,{
+    inheritedRestrictions:merge(initial,{conditions:declarationsOnly})
+  }):null;
+  const first=autoODZ?compare(intrinsic||initial,accumulated):ranges;
   const conditional=autoODZ&&!first.ok;
   // An empty or incomplete admitted domain cannot be used to prove arbitrary
   // steps vacuously. Other tree, dimensional and numeric checks remain intact.
@@ -12526,7 +12610,7 @@ const createMatchinDimensions = ({physics:F, registry:measurementRegistry, readN
           if(degree?.n)return out(scale(ds[0].dim,Q(degree.d,degree.n)),ds[0].kind);
           unsupported.push('Неизвестная или нулевая степень корня');return out(dimension(),null);
         }
-        if(['sin','cos','tg','ctg','tan','cot','asin','acos','arcsin','arccos','ln','lg','log','exp'].includes(name)){
+        if(['sin','cos','tg','ctg','tan','cot','asin','acos','arcsin','arccos','log','exp'].includes(name)){
           for(const d of ds){addConstraint(d.dim,n,'dimensionless-'+name);if(d.kind&&!['scalar','complex'].includes(d.kind))kinds.push({code:'math-operation-unspecified',node_id:n.id,message:'Нескалярный аргумент '+name});}
           return out(dimension(),ds.some(d=>d.kind==='complex')?'complex':'scalar');
         }
@@ -14039,7 +14123,13 @@ function evaluateStatements(reference,candidate,target,options,choices){
   const previous=options.previousTree||reference,referenceRows=options.previousPhysics?.rows||options.initialPhysics.rows;
   const left=H.project(previous,referenceRows).tree,right=H.project(candidate,choices.rows).tree;
   const selected=row=>row.selection&&!row.ordinary;
-  const physical=[...referenceRows,...choices.rows].some(selected);
+  // An open equation with Euler's number is already compared exactly as
+  // exp(1) by the statement engine. Keep the independent truth check for
+  // closed assertions and the dimensional check for every other role.
+  const requiresPhysical=rows=>rows.some(selected)&&(
+    rows.some(row=>selected(row)&&row.selection.role!=='eulers_number')||
+    !rows.some(row=>row.kind==='variable'&&!selected(row)));
+  const physical=requiresPhysical(referenceRows)||requiresPhysical(choices.rows);
   const experiment=options.solutionSets===true&&['relation','collection'].includes(unwrap(reference)?.kind)&&
     !physical&&!options.initialPhysics.rows.some(selected);
   const preserved=experiment&&options.realignedSource?null:options.preservedSemanticDomain;
@@ -17114,7 +17204,7 @@ function installTransformationHistory(field){
   }
   const pending=reason=>({accepted:false,fullyVerified:false,conditional:false,method:null,target:field.transformationHistory?.target||null,factors:['trees','solutionRanges','dimensionalClasses','numericIntegrity'].map(id=>({id,implemented:true,ok:false,status:'not-run',reason}))});
   const settled=v=>!!(v.text&&v.complete&&!v.rejection&&!v.pending&&!v.rollback&&!v.drafts.length);
-  let observed=null,decision=null,starting=null;
+  let observed=null,decision=null,starting=null,signTimer=null;
   const observe=v=>({tree:v.expressionTree,text:v.text,ready:settled(v),rejection:v.rejection,rollback:!!v.rollback});
   const sameView=(input,v)=>input&&input.tree===v.expressionTree&&input.text===v.text&&input.ready===settled(v)&&
     input.rejection===v.rejection&&input.rollback===!!v.rollback;
@@ -17127,6 +17217,7 @@ function installTransformationHistory(field){
   const confirmable=(session,v)=>!!session&&!session.pendingDeletion&&!field.removed&&!field.softDeleted&&!field.composing&&!field.operationComposing&&!field.taskCompleted&&
     !field.proofPending&&settled(v)&&sameView(observed,v)&&equivalence.canConfirmTrees(decision);
   field.invalidateProofs=()=>{
+    clearTimeout(signTimer);
     proofQueue.cancel(field);
     starting=observed=null;
     field.proofPresentation=null;
@@ -17178,6 +17269,8 @@ function installTransformationHistory(field){
   field.layoutHistory=()=>{
     if(toggle.hidden)return;
     if(!panel.hidden){
+      // Remember bottom alignment before the input changes the glass depth.
+      const pinned=panel.scrollHeight-panel.clientHeight-panel.scrollTop<=2;
       settleHistoryFormulas(panel,historyLayouts);
       const style=getComputedStyle(panel);
       const frameWidth=parseFloat(style.paddingLeft)+parseFloat(style.paddingRight);
@@ -17207,7 +17300,9 @@ function installTransformationHistory(field){
       }
       panel.style.width=Math.max(1,Math.min(limit,Math.ceil(Math.max(natural,chain,...[...panel.querySelectorAll('.task-goal')].map(goal=>goal.offsetWidth))+frameWidth+6)))+'px';
       settleHistoryFormulas(panel,historyLayouts);
-      if(returnToLatest){panel.scrollTop=panel.scrollHeight;panel.scrollLeft=0;returnToLatest=false;}
+      if(pinned||returnToLatest)panel.scrollTop=panel.scrollHeight;
+      if(returnToLatest)panel.scrollLeft=0;
+      returnToLatest=false;
     }
     const height=panel.hidden?0:panel.offsetHeight-field.root.clientHeight;
     toggle.style.bottom='calc(100% + '+(height+6)+'px)';
@@ -17272,6 +17367,17 @@ function installTransformationHistory(field){
           row.append(annotations);
         }
         // Keep assumptions in the proof; do not attach an icon to the history row.
+        if(credited&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+          row.classList.add('writing');
+          const end=event=>{
+            if(event.target!==row)return;
+            row.classList.remove('writing');
+            row.removeEventListener('animationend',end);
+            row.removeEventListener('animationcancel',end);
+          };
+          row.addEventListener('animationend',end);
+          row.addEventListener('animationcancel',end);
+        }
         if(previous)previous.replaceWith(row);
         else rows.append(row);
       }
@@ -17306,7 +17412,11 @@ function installTransformationHistory(field){
       else if((isEditingEvent(event.type)||['CHOOSE','SYSTEM_OPERATION'].includes(event.type))&&!v.rejection)session.suppressRecording=false;
     }
     if(event.type!=='CHECK_HISTORY'&&!undo&&sameView(observed,v))return;
+    if(observed?.wholeLine&&event.wholeLine)observed.submitted=true;
+    clearTimeout(signTimer);
     const input=observed=observe(v),start=starting;
+    input.wholeLine=event.wholeLine;
+    if(session&&isEditingEvent(event.type))returnToLatest=true;
     const canRecord=input.ready&&!session?.suppressRecording&&!suppression&&!(event.type==='FOCUS'&&previousRollback);
     const reason=v.rejection?'Правка отклонена редактором':!v.text?'Введите следующее преобразование':'Ожидание завершения выражения';
     setDecision(pending(input.ready?'Проверка эквивалентности…':reason),input.ready);
@@ -17321,12 +17431,14 @@ function installTransformationHistory(field){
       beforeTree:structuredClone(event.beforeTree),view:transformationRecords.snapshot(event.operationView),details:event.operation
     }:null;
     const history=()=>start?start.session:session;
-    const keep=()=>!!snapshot||isCurrent(input);
+    // Complete line submissions and operations are ordered steps. Single
+    // keystrokes are provisional until the exact input revision is verified.
+    const keep=()=>isCurrent(input)||!!snapshot&&!!(operation||input.submitted);
     draw();
-    requestProof(input.ready?'check':'inspect',candidate,input.ready,history,keep).then(reply=>{
+    const check=()=>requestProof(input.ready?'check':'inspect',candidate,input.ready,history,keep).then(reply=>{
       const currentHistory=history();
       if(!reply||!liveHistory(currentHistory))return;
-      if(!snapshot&&!isCurrent(input))return;
+      if(!keep())return;
       applyReply(reply,currentHistory,input);
       const result=reply.proof;
       if(result&&currentHistory){
@@ -17347,6 +17459,9 @@ function installTransformationHistory(field){
       if(isCurrent(input))setDecision(result||pending(reason));
       draw();
     }).catch(error=>reportFailure(input,error));
+    // A plus before an existing operand can still become ± on the next key.
+    if(snapshot&&event.text==='+'&&event.origin!=='PASTE')signTimer=setTimeout(check,220);
+    else check();
   };
   field.confirmTransformation=async()=>{
     const session=field.transformationHistory,v=editor.view();
@@ -17579,6 +17694,7 @@ function createField(x,y,permanent=false,options={}){
   field.act=(event,template=null)=>{
     if(field.removed||field.softDeleted||field.taskCompleted&&event.type!=='FOCUS')return;
     if(event.text!=null){const text=clean(event.text);if(event.text.length&&!text){field.paint();return;}event={...event,text};}
+    if(event.type==='REPLACE')event={...event,wholeLine:event.start===0&&event.end===editor.projection().text.length};
     const inserting=!!event.text,known=inserting?new Set(editor.tokens.map(t=>t.id)):null;
     try{
       if(event.type==='SPATIAL')field.preferredX??=field.lastPoint?.x??null;

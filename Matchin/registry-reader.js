@@ -4,7 +4,7 @@ const matchinAST = (() => {
   const key=JSON.stringify,I=n=>['int',String(n)],one=I(1),zero=I(0);
   // Formula rules are compiled from transformations.catalog.json. constraints.json
   // remains the separate source of predicates and domain restrictions.
-  const operators={int:1,rat:2,atom:1,add:2,sub:2,mul:2,div:2,neg:1,pow:2,sqrt:1,root:2,abs:1,sin:1,cos:1,tan:1,cot:1,ln:1,log:2,exp:1,factorial:1,asin:1,acos:1,eq:2,neq:2,lt:2,le:2,gt:2,ge:2};
+  const operators={int:1,rat:2,atom:1,add:2,sub:2,mul:2,div:2,neg:1,pow:2,sqrt:1,root:2,abs:1,sin:1,cos:1,tan:1,cot:1,log:2,exp:1,factorial:1,asin:1,acos:1,eq:2,neq:2,lt:2,le:2,gt:2,ge:2};
   const aliases={tg:'tan',ctg:'cot',arcsin:'asin',arccos:'acos'},relations={eq:'=',neq:'≠',lt:'<',le:'≤',gt:'>',ge:'≥'},binary={add:'+',sub:'-',mul:'*',div:'/',pow:'^'};
   const setPredicates=MatchinNumericInference.membership;
   const statement=n=>Array.isArray(n)&&(Object.hasOwn(relations,n[0])||n[0]==='membership'||n[0].startsWith('logic:'));
@@ -37,6 +37,7 @@ const createMatchinSyntax = ({algebra, projectUnits, expandScalar}) => {
       if(n.kind==='expression'&&cs.length===1)return toAST(cs[0]);
       if(n.kind==='quantity')return toAST(projectUnits(n));
       if(n.kind==='number'||n.kind==='integer'){try{const a=algebra(),v=a.value(a.expression(n));if(v)return v.d===1n?I(v.n):['rat',String(v.n),String(v.d)];}catch{}return ['call','number'];}
+      if(n.kind==='variable'&&!n.valueSubject&&!cs.some(c=>c.kind==='index_list')&&n.physical_record?.role==='eulers_number')return ['exp',I(1)];
       if(n.kind==='variable')return ['atom',key(['var',cs[0].value.normalize('NFC'),cs.find(c=>c.kind==='index_list')?.items.map(i=>i.value.normalize('NFC'))||[]])];
       if(n.dotchinQuantity||n.registration?.dotchin){
         return toAST(expandScalar(n,{constants:false}).tree);
@@ -51,7 +52,15 @@ const createMatchinSyntax = ({algebra, projectUnits, expandScalar}) => {
       if(n.kind==='collection')return [n.grouped?'logic:group':'logic:'+n.operator,...cs.map(toAST)];
       if(n.kind==='relation')return [Object.keys(relations).find(k=>relations[k]===n.operator)||'call',...cs.map(toAST)];
       if(n.kind==='unod'){const a=toAST(cs[0]);if(['-','−'].includes(n.operator))return ['neg',a];if(n.operator==='+')return a;if(n.operator==='√')return ['sqrt',a];if(n.operator==='!')return ['factorial',a];if(n.operator==='|')return ['abs',a];}
-      if(n.kind==='function'){let name=cs.find(c=>c.kind==='function_name')?.value,args=(cs.find(c=>c.kind==='argument_list')?.children||[]).map(toAST);name=aliases[name]||name;if(name==='lg'&&args.length===1)return ['log',I(10),...args];if(name==='log'&&args.length===2)return ['log',args[1],args[0]];return Object.hasOwn(operators,name)?[name,...args]:['call',name,...args];}
+      if(n.kind==='function'){
+        const label=cs.find(c=>c.kind==='function_name')?.value,name=aliases[label]||label;
+        const args=(cs.find(c=>c.kind==='argument_list')?.children||[]).map(toAST);
+        // Keep exp(1) as the exact Euler atom. All other exponents use
+        // the general power and inverse-log rules without decimal rounding.
+        if(name==='exp'&&args.length===1&&key(args[0])!==key(I(1)))return ['pow',['exp',I(1)],args[0]];
+        if(name==='log'&&args.length===2)return ['log',args[1],args[0]];
+        return Object.hasOwn(operators,name)?[name,...args]:['call',name,...args];
+      }
       return ['call','structural:'+key(n)];
     }
     function fromAST(n){
@@ -81,7 +90,6 @@ const createMatchinSyntax = ({algebra, projectUnits, expandScalar}) => {
       const args=n.slice(1).map(numeric);if(args.some(a=>!a))return null;
       if(['sin','tan'].includes(n[0])&&args.length===1&&args[0].n===0n)return {n:0n,d:1n};
       if(['cos','exp'].includes(n[0])&&args.length===1&&args[0].n===0n)return {n:1n,d:1n};
-      if(n[0]==='ln'&&args.length===1&&args[0].n===args[0].d)return {n:0n,d:1n};
       if(n[0]==='log'&&args.length===2&&args[0].n>0n&&args[0].n!==args[0].d&&args[1].n===args[1].d)return {n:0n,d:1n};
       try{const a=algebra();return a.value(a.expression(fromAST(n)));}catch{return null;}
     }
@@ -244,6 +252,12 @@ const createMatchinRegistryReader = ({fields, dotchin, legacy, registry}, {toAST
     const legacy=catalog?.schema_version==='1.0.0';
     if(c?.meta?.id!=='math_data.constraints'||c.meta.version!=='0.1.0'||!Array.isArray(c.domain_rules))throw Error('Несовместимый формат math_data/constraints.json');
     if(catalog?.id!=='math_transformation_catalog'||!['1.0.0','3.1.0'].includes(catalog.schema_version)||!Array.isArray(catalog.rules)||catalog.rule_count!==catalog.rules.length)throw Error('Несовместимый строковый каталог преобразований');
+    // Older snapshots include specializations now covered by the same
+    // two-argument rules. Normalize the detached catalogue before compiling.
+    c.domain_rules=c.domain_rules.filter(rule=>rule.match?.[0]!=='ln');
+    const obsolete=new Set(['L001','L002','L003','L004','L005','L006','L021']);
+    catalog.rules=catalog.rules.filter(row=>!obsolete.has(row.rule_id)||row.family!=='logarithms');
+    catalog.rule_count=catalog.rules.length;
     if((!legacy||inferenceCatalog)&&(inferenceCatalog?.id!=='math_inference_catalog'||!['1.1.0','1.2.0'].includes(inferenceCatalog.schema_version)||
       !Array.isArray(inferenceCatalog.rules)||inferenceCatalog.rule_count!==inferenceCatalog.rules.length))throw Error('Несовместимый строковый каталог логических выводов');
     if(!catalog.operator_laws?.properties||catalog.pattern_matching?.mode!=='associative_commutative')throw Error('В каталоге не заданы законы операторов и AC-сопоставление');

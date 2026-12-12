@@ -11,7 +11,13 @@ function evaluateStatements(reference,candidate,target,options,choices){
   const previous=options.previousTree||reference,referenceRows=options.previousPhysics?.rows||options.initialPhysics.rows;
   const left=H.project(previous,referenceRows).tree,right=H.project(candidate,choices.rows).tree;
   const selected=row=>row.selection&&!row.ordinary;
-  const physical=[...referenceRows,...choices.rows].some(selected);
+  // An open equation with Euler's number is already compared exactly as
+  // exp(1) by the statement engine. Keep the independent truth check for
+  // closed assertions and the dimensional check for every other role.
+  const requiresPhysical=rows=>rows.some(selected)&&(
+    rows.some(row=>selected(row)&&row.selection.role!=='eulers_number')||
+    !rows.some(row=>row.kind==='variable'&&!selected(row)));
+  const physical=requiresPhysical(referenceRows)||requiresPhysical(choices.rows);
   const experiment=options.solutionSets===true&&['relation','collection'].includes(unwrap(reference)?.kind)&&
     !physical&&!options.initialPhysics.rows.some(selected);
   const preserved=experiment&&options.realignedSource?null:options.preservedSemanticDomain;

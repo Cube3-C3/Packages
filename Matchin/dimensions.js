@@ -163,7 +163,7 @@ const createMatchinDimensions = ({physics:F, registry:measurementRegistry, readN
           if(degree?.n)return out(scale(ds[0].dim,Q(degree.d,degree.n)),ds[0].kind);
           unsupported.push('Неизвестная или нулевая степень корня');return out(dimension(),null);
         }
-        if(['sin','cos','tg','ctg','tan','cot','asin','acos','arcsin','arccos','ln','lg','log','exp'].includes(name)){
+        if(['sin','cos','tg','ctg','tan','cot','asin','acos','arcsin','arccos','log','exp'].includes(name)){
           for(const d of ds){addConstraint(d.dim,n,'dimensionless-'+name);if(d.kind&&!['scalar','complex'].includes(d.kind))kinds.push({code:'math-operation-unspecified',node_id:n.id,message:'Нескалярный аргумент '+name});}
           return out(dimension(),ds.some(d=>d.kind==='complex')?'complex':'scalar');
         }
