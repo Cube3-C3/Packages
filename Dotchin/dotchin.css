@@ -90,3 +90,4 @@
 
 /* Selecting a complete radical includes its virtual degree, without adding a source token. */
 .formula.selection-active [data-default-degree].selection-symbol{opacity:1}
+.formula mtable[data-logic] > mtr > mtd{text-align:left;padding:.12em .18em}
