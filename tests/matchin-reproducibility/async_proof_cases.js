@@ -47,6 +47,20 @@
   Matchin.physicsHistory.compare = forbidden;
   Matchin.equivalence.accumulateDomains = forbidden;
 
+  for(const [id,bad,answer] of [
+    ['IN001','x>-1/4','x<-1/4'],
+    ['IN006','x>-5','x∈(-5,1)'],
+    ['IN011','x<-1/2','x<-1/2∧x≥-5/4'],
+    ['IN012','x≠0','x∈R']
+  ])await record('INTERVAL-TASK '+id,async()=>{
+    const field=await Matchin.tasks.start({id},()=>0);
+    assert(field,Matchin.tasks.lastError);
+    edit(field,bad);await done(field);
+    assert(!field.taskCompleted&&rows(field).length===1,'Зачтён неверный ответ');
+    edit(field,answer);await done(field);
+    assert(field.taskCompleted&&field.transformationHistory.lastResult.fullyVerified,field.state.title);
+  });
+
   for(const [expected,inputs] of [
     [true,['1+1=2','1/2=2/4','0,1+0,2=0,3','√4=2','lg(100)=2','1м=100см',
       '1=1∧2=2','1=2∨2=2','1=1∧(2=2∨3=4)','x^2+1=0','x=x+1','x=1∧x=2']],

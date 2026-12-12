@@ -646,7 +646,8 @@
     "slot_types": {
       "expression": "Полное допустимое выражение.",
       "exact_number": "Явное точное числовое значение: целое, точная конечная или периодическая десятичная запись либо несократимая дробь целых. Не арифметическое выражение, требующее вычисления.",
-      "positive_integer": "Положительное целое числовое значение."
+      "positive_integer": "Положительное целое числовое значение.",
+      "solution_set": "Изолированная переменная с числовой границей, коллекция таких отношений или принадлежность. Полноту проверяет история."
     },
     "requirements": {
       "reduced_fraction": "Корень представления — дробь с взаимно простыми целыми числителем и положительным знаменателем."
@@ -662,6 +663,10 @@
     {
       "id": "expressions",
       "name": "Выражения"
+    },
+    {
+      "id": "inequalities",
+      "name": "Неравенства"
     }
   ],
   "classes": [
@@ -837,9 +842,67 @@
           ]
         }
       ]
+    },
+    {
+      "name": "Неравенства",
+      "example": "x² − 4 ≤ 0",
+      "subclasses": [
+        {
+          "name": "Линейные строгие",
+          "ids": [
+            "IN001",
+            "IN002"
+          ]
+        },
+        {
+          "name": "Линейные нестрогие",
+          "ids": [
+            "IN003",
+            "IN004"
+          ]
+        },
+        {
+          "name": "Линейные ≠",
+          "ids": [
+            "IN005"
+          ]
+        },
+        {
+          "name": "Квадратные строгие",
+          "ids": [
+            "IN006",
+            "IN007"
+          ]
+        },
+        {
+          "name": "Квадратные нестрогие",
+          "ids": [
+            "IN008",
+            "IN009"
+          ]
+        },
+        {
+          "name": "Квадратные ≠",
+          "ids": [
+            "IN010"
+          ]
+        },
+        {
+          "name": "Системы неравенств",
+          "ids": [
+            "IN011"
+          ]
+        },
+        {
+          "name": "Совокупности неравенств",
+          "ids": [
+            "IN012"
+          ]
+        }
+      ]
     }
   ],
-  "task_count": 34,
+  "task_count": 46,
   "tasks": [
     {
       "id": "EQ001",
@@ -2336,6 +2399,774 @@
       },
       "related_rules": [
         "L017"
+      ]
+    },
+    {
+      "id": "IN001",
+      "name": "Линейные строгие",
+      "category": "inequalities",
+      "family": "linear",
+      "structure": "a*x+b>c",
+      "parameters": {
+        "a": {
+          "values": [
+            -4,
+            -3,
+            -2,
+            2,
+            3,
+            4
+          ]
+        },
+        "b": {
+          "integer": [
+            1,
+            6
+          ]
+        },
+        "c": {
+          "integer": [
+            2,
+            10
+          ]
+        },
+        "x": {
+          "values": [
+            "x"
+          ]
+        }
+      },
+      "goal": {
+        "structure": "?",
+        "slots": {
+          "?": {
+            "type": "solution_set"
+          }
+        }
+      },
+      "related_rules": [
+        "IGT01",
+        "IGT02",
+        "IGT03",
+        "ORD009",
+        "ORD010",
+        "ORD011",
+        "ORD005",
+        "ORD006",
+        "ORD007"
+      ]
+    },
+    {
+      "id": "IN002",
+      "name": "Линейные строгие",
+      "category": "inequalities",
+      "family": "linear",
+      "structure": "a*x+b<c",
+      "parameters": {
+        "a": {
+          "values": [
+            -4,
+            -3,
+            -2,
+            2,
+            3,
+            4
+          ]
+        },
+        "b": {
+          "integer": [
+            1,
+            6
+          ]
+        },
+        "c": {
+          "integer": [
+            2,
+            10
+          ]
+        },
+        "x": {
+          "values": [
+            "x"
+          ]
+        }
+      },
+      "goal": {
+        "structure": "?",
+        "slots": {
+          "?": {
+            "type": "solution_set"
+          }
+        }
+      },
+      "related_rules": [
+        "ILT01",
+        "ILT02",
+        "ILT03",
+        "ORD009",
+        "ORD010",
+        "ORD011",
+        "ORD005",
+        "ORD006",
+        "ORD007"
+      ]
+    },
+    {
+      "id": "IN003",
+      "name": "Линейные нестрогие",
+      "category": "inequalities",
+      "family": "linear",
+      "structure": "a*x+b≥c",
+      "parameters": {
+        "a": {
+          "values": [
+            -4,
+            -3,
+            -2,
+            2,
+            3,
+            4
+          ]
+        },
+        "b": {
+          "integer": [
+            1,
+            6
+          ]
+        },
+        "c": {
+          "integer": [
+            2,
+            10
+          ]
+        },
+        "x": {
+          "values": [
+            "x"
+          ]
+        }
+      },
+      "goal": {
+        "structure": "?",
+        "slots": {
+          "?": {
+            "type": "solution_set"
+          }
+        }
+      },
+      "related_rules": [
+        "IGE01",
+        "IGE02",
+        "IGE03",
+        "ORD009",
+        "ORD010",
+        "ORD011",
+        "ORD005",
+        "ORD006",
+        "ORD007"
+      ]
+    },
+    {
+      "id": "IN004",
+      "name": "Линейные нестрогие",
+      "category": "inequalities",
+      "family": "linear",
+      "structure": "a*x+b≤c",
+      "parameters": {
+        "a": {
+          "values": [
+            -4,
+            -3,
+            -2,
+            2,
+            3,
+            4
+          ]
+        },
+        "b": {
+          "integer": [
+            1,
+            6
+          ]
+        },
+        "c": {
+          "integer": [
+            2,
+            10
+          ]
+        },
+        "x": {
+          "values": [
+            "x"
+          ]
+        }
+      },
+      "goal": {
+        "structure": "?",
+        "slots": {
+          "?": {
+            "type": "solution_set"
+          }
+        }
+      },
+      "related_rules": [
+        "ILE01",
+        "ILE02",
+        "ILE03",
+        "ORD009",
+        "ORD010",
+        "ORD011",
+        "ORD005",
+        "ORD006",
+        "ORD007"
+      ]
+    },
+    {
+      "id": "IN005",
+      "name": "Линейные ≠",
+      "category": "inequalities",
+      "family": "linear",
+      "structure": "a*x+b≠c",
+      "parameters": {
+        "a": {
+          "values": [
+            -4,
+            -3,
+            -2,
+            2,
+            3,
+            4
+          ]
+        },
+        "b": {
+          "integer": [
+            1,
+            6
+          ]
+        },
+        "c": {
+          "integer": [
+            2,
+            10
+          ]
+        },
+        "x": {
+          "values": [
+            "x"
+          ]
+        }
+      },
+      "goal": {
+        "structure": "?",
+        "slots": {
+          "?": {
+            "type": "solution_set"
+          }
+        }
+      },
+      "related_rules": [
+        "ORD009",
+        "ORD010",
+        "ORD011",
+        "ORD008"
+      ]
+    },
+    {
+      "id": "IN006",
+      "name": "Квадратные строгие",
+      "category": "inequalities",
+      "family": "quadratic",
+      "structure": "a*x^2+b*x+c>0",
+      "parameters": {
+        "k": {
+          "values": [
+            -2,
+            -1,
+            1,
+            2
+          ]
+        },
+        "p": {
+          "integer": [
+            -5,
+            -1
+          ]
+        },
+        "u": {
+          "values": [
+            1,
+            2,
+            3
+          ]
+        },
+        "r": {
+          "integer": [
+            1,
+            5
+          ]
+        },
+        "v": {
+          "values": [
+            1,
+            2,
+            3
+          ]
+        },
+        "x": {
+          "values": [
+            "x"
+          ]
+        }
+      },
+      "goal": {
+        "structure": "?",
+        "slots": {
+          "?": {
+            "type": "solution_set"
+          }
+        }
+      },
+      "related_rules": [
+        "IGT01",
+        "IGT02",
+        "IGT03",
+        "ORD009",
+        "ORD010",
+        "ORD011",
+        "ORD005",
+        "ORD006",
+        "ORD007"
+      ]
+    },
+    {
+      "id": "IN007",
+      "name": "Квадратные строгие",
+      "category": "inequalities",
+      "family": "quadratic",
+      "structure": "a*x^2+b*x+c<0",
+      "parameters": {
+        "k": {
+          "values": [
+            -2,
+            -1,
+            1,
+            2
+          ]
+        },
+        "p": {
+          "integer": [
+            -5,
+            -1
+          ]
+        },
+        "u": {
+          "values": [
+            1,
+            2,
+            3
+          ]
+        },
+        "r": {
+          "integer": [
+            1,
+            5
+          ]
+        },
+        "v": {
+          "values": [
+            1,
+            2,
+            3
+          ]
+        },
+        "x": {
+          "values": [
+            "x"
+          ]
+        }
+      },
+      "goal": {
+        "structure": "?",
+        "slots": {
+          "?": {
+            "type": "solution_set"
+          }
+        }
+      },
+      "related_rules": [
+        "ILT01",
+        "ILT02",
+        "ILT03",
+        "ORD009",
+        "ORD010",
+        "ORD011",
+        "ORD005",
+        "ORD006",
+        "ORD007"
+      ]
+    },
+    {
+      "id": "IN008",
+      "name": "Квадратные нестрогие",
+      "category": "inequalities",
+      "family": "quadratic",
+      "structure": "a*x^2+b*x+c≥0",
+      "parameters": {
+        "k": {
+          "values": [
+            -2,
+            -1,
+            1,
+            2
+          ]
+        },
+        "p": {
+          "integer": [
+            -5,
+            -1
+          ]
+        },
+        "u": {
+          "values": [
+            1,
+            2,
+            3
+          ]
+        },
+        "r": {
+          "integer": [
+            1,
+            5
+          ]
+        },
+        "v": {
+          "values": [
+            1,
+            2,
+            3
+          ]
+        },
+        "x": {
+          "values": [
+            "x"
+          ]
+        }
+      },
+      "goal": {
+        "structure": "?",
+        "slots": {
+          "?": {
+            "type": "solution_set"
+          }
+        }
+      },
+      "related_rules": [
+        "IGE01",
+        "IGE02",
+        "IGE03",
+        "ORD009",
+        "ORD010",
+        "ORD011",
+        "ORD005",
+        "ORD006",
+        "ORD007"
+      ]
+    },
+    {
+      "id": "IN009",
+      "name": "Квадратные нестрогие",
+      "category": "inequalities",
+      "family": "quadratic",
+      "structure": "a*x^2+b*x+c≤0",
+      "parameters": {
+        "k": {
+          "values": [
+            -2,
+            -1,
+            1,
+            2
+          ]
+        },
+        "p": {
+          "integer": [
+            -5,
+            -1
+          ]
+        },
+        "u": {
+          "values": [
+            1,
+            2,
+            3
+          ]
+        },
+        "r": {
+          "integer": [
+            1,
+            5
+          ]
+        },
+        "v": {
+          "values": [
+            1,
+            2,
+            3
+          ]
+        },
+        "x": {
+          "values": [
+            "x"
+          ]
+        }
+      },
+      "goal": {
+        "structure": "?",
+        "slots": {
+          "?": {
+            "type": "solution_set"
+          }
+        }
+      },
+      "related_rules": [
+        "ILE01",
+        "ILE02",
+        "ILE03",
+        "ORD009",
+        "ORD010",
+        "ORD011",
+        "ORD005",
+        "ORD006",
+        "ORD007"
+      ]
+    },
+    {
+      "id": "IN010",
+      "name": "Квадратные ≠",
+      "category": "inequalities",
+      "family": "quadratic",
+      "structure": "a*x^2+b*x+c≠0",
+      "parameters": {
+        "k": {
+          "values": [
+            -2,
+            -1,
+            1,
+            2
+          ]
+        },
+        "p": {
+          "integer": [
+            -5,
+            -1
+          ]
+        },
+        "u": {
+          "values": [
+            1,
+            2,
+            3
+          ]
+        },
+        "r": {
+          "integer": [
+            1,
+            5
+          ]
+        },
+        "v": {
+          "values": [
+            1,
+            2,
+            3
+          ]
+        },
+        "x": {
+          "values": [
+            "x"
+          ]
+        }
+      },
+      "goal": {
+        "structure": "?",
+        "slots": {
+          "?": {
+            "type": "solution_set"
+          }
+        }
+      },
+      "related_rules": [
+        "ORD009",
+        "ORD010",
+        "ORD011",
+        "ORD008"
+      ]
+    },
+    {
+      "id": "IN011",
+      "name": "Системы неравенств",
+      "category": "inequalities",
+      "family": "intersection",
+      "structure": "a*x+b>c∧d*x+m≤n",
+      "parameters": {
+        "a": {
+          "values": [
+            -4,
+            -3,
+            -2,
+            2,
+            3,
+            4
+          ]
+        },
+        "b": {
+          "values": [
+            1,
+            2,
+            3
+          ]
+        },
+        "c": {
+          "values": [
+            3,
+            5,
+            7
+          ]
+        },
+        "d": {
+          "values": [
+            -4,
+            -3,
+            -2,
+            2,
+            3,
+            4
+          ]
+        },
+        "m": {
+          "values": [
+            1,
+            3,
+            5
+          ]
+        },
+        "n": {
+          "values": [
+            6,
+            7,
+            9
+          ]
+        },
+        "x": {
+          "values": [
+            "x"
+          ]
+        }
+      },
+      "goal": {
+        "structure": "?",
+        "slots": {
+          "?": {
+            "type": "solution_set"
+          }
+        }
+      },
+      "related_rules": [
+        "IGT01",
+        "IGT02",
+        "IGT03",
+        "ILE01",
+        "ILE02",
+        "ILE03",
+        "ORD009",
+        "ORD010",
+        "ORD011",
+        "ORD005",
+        "ORD006",
+        "ORD007"
+      ]
+    },
+    {
+      "id": "IN012",
+      "name": "Совокупности неравенств",
+      "category": "inequalities",
+      "family": "union",
+      "structure": "a*x+b>c∨d*x+m≤n",
+      "parameters": {
+        "a": {
+          "values": [
+            -4,
+            -3,
+            -2,
+            2,
+            3,
+            4
+          ]
+        },
+        "b": {
+          "values": [
+            1,
+            2,
+            3
+          ]
+        },
+        "c": {
+          "values": [
+            3,
+            5,
+            7
+          ]
+        },
+        "d": {
+          "values": [
+            -4,
+            -3,
+            -2,
+            2,
+            3,
+            4
+          ]
+        },
+        "m": {
+          "values": [
+            1,
+            3,
+            5
+          ]
+        },
+        "n": {
+          "values": [
+            6,
+            7,
+            9
+          ]
+        },
+        "x": {
+          "values": [
+            "x"
+          ]
+        }
+      },
+      "goal": {
+        "structure": "?",
+        "slots": {
+          "?": {
+            "type": "solution_set"
+          }
+        }
+      },
+      "related_rules": [
+        "IGT01",
+        "IGT02",
+        "IGT03",
+        "ILE01",
+        "ILE02",
+        "ILE03",
+        "ORD009",
+        "ORD010",
+        "ORD011",
+        "ORD005",
+        "ORD006",
+        "ORD007"
       ]
     }
   ]
@@ -12024,6 +12855,18 @@ function integerIntervals(parts){
   }
   return out;
 }
+  const compare=(a,b)=>{const d=BigInt(a.n)*BigInt(b.d)-BigInt(b.n)*BigInt(a.d);return d<0n?-1:d>0n?1:0;};
+  const same=(a,b)=>a===null&&b===null||a!==null&&b!==null&&compare(a,b)===0;
+  const interval=(lo,hi,lc=false,hc=false)=>({lo,hi,lc:lo!==null&&lc,hc:hi!==null&&hc});
+  const normalize=parts=>{
+    const sorted=parts.filter(p=>p.lo===null||p.hi===null||compare(p.lo,p.hi)<0||compare(p.lo,p.hi)===0&&p.lc&&p.hc).sort((a,b)=>a.lo===null?b.lo===null?0:-1:b.lo===null?1:compare(a.lo,b.lo));
+    const out=[];for(const p of sorted){const old=out.at(-1);if(!old){out.push({...p});continue;}
+      if(old.hi===null||p.lo===null||compare(old.hi,p.lo)>0||compare(old.hi,p.lo)===0&&(old.hc||p.lc)){
+        if(same(old.lo,p.lo))old.lc=old.lc||p.lc;
+        if(old.hi!==null&&(p.hi===null||compare(p.hi,old.hi)>0)){old.hi=p.hi;old.hc=p.hc;}else if(same(old.hi,p.hi))old.hc=old.hc||p.hc;
+      }else out.push({...p});
+    }return out;
+  };
 function deriveRestrictions(tree,registry=coreRegistry,options={}){
   const algebra=new Algebra(options),variables=new Map(),conditions=[],seen=new Set();
   let pending=false,impossible=false;const unsupported=[],analysisRoots=[tree],scannedBounds=new Set([recordKey(tree)]);
@@ -12150,18 +12993,6 @@ function deriveRestrictions(tree,registry=coreRegistry,options={}){
     }
   }
   for(const root of analysisRoots)scanUnconditional(root);
-  const compare=(a,b)=>{const d=a.n*b.d-b.n*a.d;return d<0n?-1:d>0n?1:0;};
-  const same=(a,b)=>a===null&&b===null||a!==null&&b!==null&&compare(a,b)===0;
-  const interval=(lo,hi,lc=false,hc=false)=>({lo,hi,lc:lo!==null&&lc,hc:hi!==null&&hc});
-  const normalize=parts=>{
-    const sorted=parts.filter(p=>p.lo===null||p.hi===null||compare(p.lo,p.hi)<0||compare(p.lo,p.hi)===0&&p.lc&&p.hc).sort((a,b)=>a.lo===null?b.lo===null?0:-1:b.lo===null?1:compare(a.lo,b.lo));
-    const out=[];for(const p of sorted){const old=out.at(-1);if(!old){out.push({...p});continue;}
-      if(old.hi===null||p.lo===null||compare(old.hi,p.lo)>0||compare(old.hi,p.lo)===0&&(old.hc||p.lc)){
-        if(same(old.lo,p.lo))old.lc=old.lc||p.lc;
-        if(old.hi!==null&&(p.hi===null||compare(p.hi,old.hi)>0)){old.hi=p.hi;old.hc=p.hc;}else if(same(old.hi,p.hi))old.hc=old.hc||p.hc;
-      }else out.push({...p});
-    }return out;
-  };
   const intersect=(a,b)=>{
     const out=[];for(const x of a)for(const y of b){
       let lo,hi,lc,hc;
@@ -12481,7 +13312,7 @@ function accumulateDomains(reference,candidate,options={}){
 }
 
 return {
-  empty, merge, declarations, physicalRestrictions, absoluteRange,
+  normalizeIntervals:normalize, empty, merge, declarations, physicalRestrictions, absoluteRange,
   deriveRestrictions, solutionRangeMatch, constructionRestrictions, denominatorRestrictions, accumulateDomains,
   requirements, prove, proveCondition, membershipConditions, explain, primitiveConditions, conditionPredicate, numericPredicate
 };
@@ -13993,6 +14824,46 @@ function statementProofEngine(reference,candidate,options={}){
     return {status:value===null?'unknown':value?'true':'false',value};
   }
 
+  // Each logical branch gets its own requirements and conjunction. Only
+  // the source domain is shared. Never export the solved ranges to ambient.
+  function intervalProof(){
+    if(!valid||options.physical||symbols.size||explicit.length)return null;
+    const ids=new Set();
+    let order=false;
+    const supported=n=>{
+      if(!Array.isArray(n))return false;
+      const op=n[0];
+      if(op==='atom'){ids.add(n[1]);return JSON.parse(n[1])[0]==='var';}
+      if(op==='int'||op==='rat')return true;
+      if(['gt','lt','ge','le','neq'].includes(op))order=true;
+      return ['and','or','eq','neq','gt','ge','lt','le','real','add','sub','mul','neg','div','pow'].includes(op)&&n.slice(1).every(supported);
+    };
+    if(!supported(input)||!supported(output)||!order||ids.size!==1)return null;
+    const [id]=ids;
+    const project=claim=>{
+      const intervals=[];
+      let count=0;
+      for(const branch of logic.alternatives(claim)){
+        if(++count>limits.max_states)return null;
+        const constraints=branch.filter(atom=>atom[0]!=='real');
+        const result=workingDomain(ambient,required(branch,ambient),{conditions:constraints.flatMap(rows)});
+        if(!result.complete||result.components.some(c=>c.id!==id||c.integer)||
+           result.conditions.some(c=>!['solved','constant-true','constant-false'].includes(c.disposition)))return null;
+        if(!result.impossible)intervals.push(...(result.components[0]?.intervals||[{lo:null,hi:null,lc:false,hc:false}]));
+      }
+      return C.normalizeIntervals(intervals);
+    };
+    const left=project(input),right=project(output);
+    if(!left||!right)return null;
+    // Empty solution sets are represented by zero intervals. The ambient
+    // domain itself is still required to be nonempty by valid.
+    const form=intervals=>({...C.empty(),components:[{id,intervals}]});
+    const a=form(left),b=form(right);
+    const forward=includes(a,b),backward=includes(b,a);
+    if([forward,backward].some(result=>result.status==='unknown'))return null;
+    return {variable:id,left,right,forward:forward.ok,backward:backward.ok};
+  }
+
   function counterexample(from,to,meter){
     if(symbols.size||logic.identity(from)===logic.identity(to))return null;
     const atomIds=new Set(),constants=new Map();
@@ -14090,7 +14961,7 @@ function statementProofEngine(reference,candidate,options={}){
     ...(dimensionStatus.reason==='dimension-budget'&&{limit:'dimensions'}),input:from,output:to,trace:[],metrics:{}});
 
   return {input,output,scope,ambient,dimensionAnchor,dimensionStatus,limits,
-    closedTruth:()=>closedTruth(output),
+    intervalProof,closedTruth:()=>closedTruth(output),
     familyProof(){
       if(!valid||options.physical||symbols.size||explicit.length||inherited.conditions?.length)return null;
       const law=cat.transformations.statementLaws?.find(rule=>rule.family==='quadratic');
@@ -14137,13 +15008,27 @@ function compareStatementDirections(engine,options={}){
     const step=(input,output,reverse)=>({input,output,status:"established",reason:certificate.rule,trace:[{...certificate,reverse}],metrics:{states:2,transitions:1}});
     return {classification:"equivalent",equivalent:true,method:certificate.rule,scope:engine.scope,limits:engine.limits,forward:step(engine.input,engine.output,false),backward:step(engine.output,engine.input,true)};
   }
-  const forward=engine.direction(false,options),backward=engine.direction(true,options);
+  const intervals=engine.intervalProof();
+  // Keep the standalone rule trace if both directions are already proved.
+  let forward,backward;
+  if(!intervals||!options.statementMode){
+    forward=engine.direction(false,options);
+    backward=engine.direction(true,options);
+  }
+  if(intervals&&(options.statementMode||intervals.forward&&intervals.backward&&
+      (forward.status!=='established'||backward.status!=='established'))){
+    const inclusion=(input,output,from,to,ok)=>({input,output,status:ok?'established':'refuted',
+      reason:ok?'interval-inclusion':'interval-not-included',
+      trace:[{kind:'interval-inclusion',variable:intervals.variable,from,to,ok}],metrics:{states:2,transitions:1}});
+    forward=inclusion(engine.input,engine.output,intervals.left,intervals.right,intervals.forward);
+    backward=inclusion(engine.output,engine.input,intervals.right,intervals.left,intervals.backward);
+  }
   const both=forward.status==='established'&&backward.status==='established';
   const classification=both?'equivalent':
     forward.status==='established'?(backward.status==='refuted'?'forward-only':'forward-established'):
     backward.status==='established'?(forward.status==='refuted'?'backward-only':'backward-established'):
     forward.status==='refuted'||backward.status==='refuted'?'not-equivalent':'unconfirmed';
-  return {classification,equivalent:both,scope:engine.scope,limits:engine.limits,forward,backward,...(forms&&{solutionSets:forms})};
+  return {classification,equivalent:both,...(forward.trace?.[0]?.kind==='interval-inclusion'&&{method:'interval-normalization'}),scope:engine.scope,limits:engine.limits,forward,backward,...(forms&&{solutionSets:forms})};
 }
 
 function unavailableStatementProof(error){
@@ -14215,7 +15100,8 @@ function evaluateStatements(reference,candidate,target,options,choices){
   const refuted=[proof.forward,proof.backward].some(direction=>direction.status==='refuted');
   const status=proof.equivalent?'match':refuted?'different':'unknown';
   const trees={id:'trees',implemented:true,ok:proof.equivalent,status,mode:proof.method||'bidirectional-logic',
-    reason:proof.equivalent?(proof.method==='solution-set-normalization'?'Доказано совпадение точных множеств решений':'Доказаны оба направления следования'):
+    reason:proof.method==='interval-normalization'?(proof.equivalent?'Доказано взаимное включение интервалов':'Множества решений различаются по интервалам или границам'):
+      proof.equivalent?(proof.method==='solution-set-normalization'?'Доказано совпадение точных множеств решений':'Доказаны оба направления следования'):
       refuted?'Найден точный контрпример для одного из направлений':'Доказательство обоих направлений не завершено',
     proof};
   const correctDimensions=!!engine?.dimensionStatus.ok;
@@ -14608,6 +15494,7 @@ const createMatchinTasks = ({toAST,Editor, functions, variableSymbol, readNumber
   const atom = /^(?:\p{L}[\p{L}\p{M}\p{N}_]*|\d+)$/u;
   const types = Object.freeze({
     expression: 'выражение',
+    solution_set: 'множество решений',
     exact_number: 'точное число',
     positive_integer: 'положительное целое число'
   });
@@ -14639,7 +15526,8 @@ const createMatchinTasks = ({toAST,Editor, functions, variableSymbol, readNumber
   function pool(catalog){
     return [...catalog.tasks.filter(row=>row.category==='equations'),
       ...statementLaws.map(law=>({...law.task,category:'equations',name:law.title})),
-      ...catalog.tasks.filter(row=>row.category!=='equations')];
+      ...catalog.tasks.filter(row=>!['equations','expressions'].includes(row.category)),
+      ...catalog.tasks.filter(row=>row.category==='expressions')];
   }
 
   function select(catalog, {id, category, family, ids} = {}, random = Math.random) {
@@ -14746,6 +15634,11 @@ const createMatchinTasks = ({toAST,Editor, functions, variableSymbol, readNumber
   function generate(template, random = Math.random) {
     const substitutions = Object.fromEntries(Object.entries(template.parameters).map(([name, spec]) =>
       [name, sample(spec, random)]));
+    if(template.category==='inequalities'&&template.family==='quadratic'){
+      // Expand k(ux-p)(vx-r) with distinct rational roots p/u and r/v.
+      const {k,p,u,r,v}=substitutions;
+      Object.assign(substitutions,{a:k*u*v,b:-k*(p*v+r*u),c:k*p*r});
+    }
     const bind = formula => formula.replace(identifiers, (name, offset) => {
       if (!Object.hasOwn(substitutions, name)) return name;
       // Preserve whole function names at call sites.
@@ -14838,6 +15731,19 @@ const createMatchinTasks = ({toAST,Editor, functions, variableSymbol, readNumber
     const root = unwrap(tree);
     const hasHole = node => node.kind === 'hole' || node.children.some(hasHole);
     if (!root || hasHole(root)) return false;
+    if(goal.type==='solution_set'){
+      // Only test the shape here. The history owns semantic equivalence.
+      const isolated=n=>n?.[0]==='atom'&&JSON.parse(n[1])[0]==='var';
+      const literal=n=>n?.[0]==='int'||n?.[0]==='rat'||
+        n?.[0]==='neg'&&literal(n[1])||n?.[0]==='div'&&literal(n[1])&&literal(n[2]);
+      const solved=n=>{
+        if(n[0]?.startsWith('logic:'))return ['logic:group','logic:∧','logic:∨'].includes(n[0])&&n.slice(1).every(solved);
+        if(n[0]==='membership')return n[5]===1&&isolated(n[6])&&n.slice(7).every(literal);
+        return ['lt','gt','le','ge','neq','eq'].includes(n[0])&&
+          (isolated(n[1])&&literal(n[2])||isolated(n[2])&&literal(n[1]));
+      };
+      return solved(toAST(root));
+    }
     if (goal.requirements.includes('reduced_fraction') && !(fraction(root)?.d > 0n)) return false;
     const laws = catalogue(context)?.operatorLaws.properties;
     const match = (pattern, node) => {
@@ -18071,6 +18977,12 @@ const taskControls=(()=>{
     });
   }
   function displayGoal(field){
+    if(field.task.goal.type==='solution_set'){
+      const prompt={IN011:'Решите систему неравенств',IN012:'Решите совокупность неравенств'}[field.task.id]||'Решите неравенство';
+      field.taskGoal.append(el('span','task-instruction',prompt));
+      field.taskGoal.title='Запишите множество решений через границы или принадлежность';
+      return;
+    }
     const goal=field.task.goal,formula=staticFormula(field,goal.view,'goal-formula');
     for(const symbol of formula.querySelectorAll('mi'))if(symbol.textContent===goal.marker)symbol.textContent='?';
     formula.firstElementChild.setAttribute('aria-label',goal.structure);

@@ -1659,6 +1659,12 @@ const taskControls=(()=>{
     });
   }
   function displayGoal(field){
+    if(field.task.goal.type==='solution_set'){
+      const prompt={IN011:'Решите систему неравенств',IN012:'Решите совокупность неравенств'}[field.task.id]||'Решите неравенство';
+      field.taskGoal.append(el('span','task-instruction',prompt));
+      field.taskGoal.title='Запишите множество решений через границы или принадлежность';
+      return;
+    }
     const goal=field.task.goal,formula=staticFormula(field,goal.view,'goal-formula');
     for(const symbol of formula.querySelectorAll('mi'))if(symbol.textContent===goal.marker)symbol.textContent='?';
     formula.firstElementChild.setAttribute('aria-label',goal.structure);

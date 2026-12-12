@@ -71,7 +71,7 @@
   }
 
   await record('CATALOG-DECLARATIVE', async () => {
-    assert(catalog.task_count === 34 && catalog.tasks.length === 34, 'Число шаблонов');
+    assert(catalog.task_count === 46 && catalog.tasks.length === 46, 'Число шаблонов');
     for (const row of catalog.tasks) {
       same(Object.keys(row).sort(), ['category', 'family', 'goal', 'id', 'name', 'parameters', 'related_rules', 'structure'],
         'Посторонние поля в ' + row.id);
@@ -312,7 +312,19 @@
   }
 
   // Mathematical references live in the acceptance suite.
-  function solution(id, {a, b, c, d, x, y, m, n}) {
+  function solution(id, {a, b, c, d, x, y, m, n, p, u, r, v}) {
+    if(id.startsWith('IN')){
+      const index=Number(id.slice(2))-1;
+      const flip={'<':'>','>':'<','≥':'≤','≤':'≥','≠':'≠'};
+      const bound=(num,den)=>rational(num*Math.sign(den),Math.abs(den));
+      const linear=(a,b,c,op)=>x+(a<0?flip[op]:op)+bound(c-b,a);
+      const sign='><≥≤≠'[index%5];
+      if(index<5)return [linear(a,b,c,sign)];
+      if(index>=10)return [linear(a,b,c,'>')+(index===10?'∧':'∨')+linear(d,m,n,'≤')];
+      const op=a<0?flip[sign]:sign,lo=bound(p,u),hi=bound(r,v);
+      const outside=['>','≥'].includes(op);
+      return [x+flip[op]+lo+(outside?'∨':'∧')+x+op+hi];
+    }
     switch (id) {
       case 'EQ001': return [x + '=' + rational(c - b, a)];
       case 'EQ002': return [x + '=' + rational(d - b, a - c)];
@@ -396,6 +408,8 @@
     });
   }
   for (const [id,chain] of [
+    ['INEQUALITY',['-2*x+3>8','-2*x>5','x<-5/2']],
+    ['QUADRATIC-ORDER',['x^2-5*x+6≤0','(x-2)*(x-3)≤0','x≥2∧x≤3','x∈[2,3]']],
     ['LINEAR',['3*(x+2)-5=16','3*x+6-5=16','3*x+1=16','3*x=15','x=5']],
     ['QUADRATIC',['(x+5)^2=16','x+5=4∨x+5=-4','x=4-5∨x=-4-5','x=-1∨x=-9']],
     ['ABSOLUTE',['|x-5|=9','x-5=9∨x-5=-9','x=9+5∨x=-9+5','x=14∨x=-4']],

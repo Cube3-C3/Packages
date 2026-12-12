@@ -274,6 +274,46 @@ function statementProofEngine(reference,candidate,options={}){
     return {status:value===null?'unknown':value?'true':'false',value};
   }
 
+  // Each logical branch gets its own requirements and conjunction. Only
+  // the source domain is shared. Never export the solved ranges to ambient.
+  function intervalProof(){
+    if(!valid||options.physical||symbols.size||explicit.length)return null;
+    const ids=new Set();
+    let order=false;
+    const supported=n=>{
+      if(!Array.isArray(n))return false;
+      const op=n[0];
+      if(op==='atom'){ids.add(n[1]);return JSON.parse(n[1])[0]==='var';}
+      if(op==='int'||op==='rat')return true;
+      if(['gt','lt','ge','le','neq'].includes(op))order=true;
+      return ['and','or','eq','neq','gt','ge','lt','le','real','add','sub','mul','neg','div','pow'].includes(op)&&n.slice(1).every(supported);
+    };
+    if(!supported(input)||!supported(output)||!order||ids.size!==1)return null;
+    const [id]=ids;
+    const project=claim=>{
+      const intervals=[];
+      let count=0;
+      for(const branch of logic.alternatives(claim)){
+        if(++count>limits.max_states)return null;
+        const constraints=branch.filter(atom=>atom[0]!=='real');
+        const result=workingDomain(ambient,required(branch,ambient),{conditions:constraints.flatMap(rows)});
+        if(!result.complete||result.components.some(c=>c.id!==id||c.integer)||
+           result.conditions.some(c=>!['solved','constant-true','constant-false'].includes(c.disposition)))return null;
+        if(!result.impossible)intervals.push(...(result.components[0]?.intervals||[{lo:null,hi:null,lc:false,hc:false}]));
+      }
+      return C.normalizeIntervals(intervals);
+    };
+    const left=project(input),right=project(output);
+    if(!left||!right)return null;
+    // Empty solution sets are represented by zero intervals. The ambient
+    // domain itself is still required to be nonempty by valid.
+    const form=intervals=>({...C.empty(),components:[{id,intervals}]});
+    const a=form(left),b=form(right);
+    const forward=includes(a,b),backward=includes(b,a);
+    if([forward,backward].some(result=>result.status==='unknown'))return null;
+    return {variable:id,left,right,forward:forward.ok,backward:backward.ok};
+  }
+
   function counterexample(from,to,meter){
     if(symbols.size||logic.identity(from)===logic.identity(to))return null;
     const atomIds=new Set(),constants=new Map();
@@ -371,7 +411,7 @@ function statementProofEngine(reference,candidate,options={}){
     ...(dimensionStatus.reason==='dimension-budget'&&{limit:'dimensions'}),input:from,output:to,trace:[],metrics:{}});
 
   return {input,output,scope,ambient,dimensionAnchor,dimensionStatus,limits,
-    closedTruth:()=>closedTruth(output),
+    intervalProof,closedTruth:()=>closedTruth(output),
     familyProof(){
       if(!valid||options.physical||symbols.size||explicit.length||inherited.conditions?.length)return null;
       const law=cat.transformations.statementLaws?.find(rule=>rule.family==='quadratic');
@@ -418,13 +458,27 @@ function compareStatementDirections(engine,options={}){
     const step=(input,output,reverse)=>({input,output,status:"established",reason:certificate.rule,trace:[{...certificate,reverse}],metrics:{states:2,transitions:1}});
     return {classification:"equivalent",equivalent:true,method:certificate.rule,scope:engine.scope,limits:engine.limits,forward:step(engine.input,engine.output,false),backward:step(engine.output,engine.input,true)};
   }
-  const forward=engine.direction(false,options),backward=engine.direction(true,options);
+  const intervals=engine.intervalProof();
+  // Keep the standalone rule trace if both directions are already proved.
+  let forward,backward;
+  if(!intervals||!options.statementMode){
+    forward=engine.direction(false,options);
+    backward=engine.direction(true,options);
+  }
+  if(intervals&&(options.statementMode||intervals.forward&&intervals.backward&&
+      (forward.status!=='established'||backward.status!=='established'))){
+    const inclusion=(input,output,from,to,ok)=>({input,output,status:ok?'established':'refuted',
+      reason:ok?'interval-inclusion':'interval-not-included',
+      trace:[{kind:'interval-inclusion',variable:intervals.variable,from,to,ok}],metrics:{states:2,transitions:1}});
+    forward=inclusion(engine.input,engine.output,intervals.left,intervals.right,intervals.forward);
+    backward=inclusion(engine.output,engine.input,intervals.right,intervals.left,intervals.backward);
+  }
   const both=forward.status==='established'&&backward.status==='established';
   const classification=both?'equivalent':
     forward.status==='established'?(backward.status==='refuted'?'forward-only':'forward-established'):
     backward.status==='established'?(forward.status==='refuted'?'backward-only':'backward-established'):
     forward.status==='refuted'||backward.status==='refuted'?'not-equivalent':'unconfirmed';
-  return {classification,equivalent:both,scope:engine.scope,limits:engine.limits,forward,backward,...(forms&&{solutionSets:forms})};
+  return {classification,equivalent:both,...(forward.trace?.[0]?.kind==='interval-inclusion'&&{method:'interval-normalization'}),scope:engine.scope,limits:engine.limits,forward,backward,...(forms&&{solutionSets:forms})};
 }
 
 function unavailableStatementProof(error){

@@ -6,6 +6,7 @@ const createMatchinTasks = ({toAST,Editor, functions, variableSymbol, readNumber
   const atom = /^(?:\p{L}[\p{L}\p{M}\p{N}_]*|\d+)$/u;
   const types = Object.freeze({
     expression: 'выражение',
+    solution_set: 'множество решений',
     exact_number: 'точное число',
     positive_integer: 'положительное целое число'
   });
@@ -37,7 +38,8 @@ const createMatchinTasks = ({toAST,Editor, functions, variableSymbol, readNumber
   function pool(catalog){
     return [...catalog.tasks.filter(row=>row.category==='equations'),
       ...statementLaws.map(law=>({...law.task,category:'equations',name:law.title})),
-      ...catalog.tasks.filter(row=>row.category!=='equations')];
+      ...catalog.tasks.filter(row=>!['equations','expressions'].includes(row.category)),
+      ...catalog.tasks.filter(row=>row.category==='expressions')];
   }
 
   function select(catalog, {id, category, family, ids} = {}, random = Math.random) {
@@ -144,6 +146,11 @@ const createMatchinTasks = ({toAST,Editor, functions, variableSymbol, readNumber
   function generate(template, random = Math.random) {
     const substitutions = Object.fromEntries(Object.entries(template.parameters).map(([name, spec]) =>
       [name, sample(spec, random)]));
+    if(template.category==='inequalities'&&template.family==='quadratic'){
+      // Expand k(ux-p)(vx-r) with distinct rational roots p/u and r/v.
+      const {k,p,u,r,v}=substitutions;
+      Object.assign(substitutions,{a:k*u*v,b:-k*(p*v+r*u),c:k*p*r});
+    }
     const bind = formula => formula.replace(identifiers, (name, offset) => {
       if (!Object.hasOwn(substitutions, name)) return name;
       // Preserve whole function names at call sites.
@@ -236,6 +243,19 @@ const createMatchinTasks = ({toAST,Editor, functions, variableSymbol, readNumber
     const root = unwrap(tree);
     const hasHole = node => node.kind === 'hole' || node.children.some(hasHole);
     if (!root || hasHole(root)) return false;
+    if(goal.type==='solution_set'){
+      // Only test the shape here. The history owns semantic equivalence.
+      const isolated=n=>n?.[0]==='atom'&&JSON.parse(n[1])[0]==='var';
+      const literal=n=>n?.[0]==='int'||n?.[0]==='rat'||
+        n?.[0]==='neg'&&literal(n[1])||n?.[0]==='div'&&literal(n[1])&&literal(n[2]);
+      const solved=n=>{
+        if(n[0]?.startsWith('logic:'))return ['logic:group','logic:∧','logic:∨'].includes(n[0])&&n.slice(1).every(solved);
+        if(n[0]==='membership')return n[5]===1&&isolated(n[6])&&n.slice(7).every(literal);
+        return ['lt','gt','le','ge','neq','eq'].includes(n[0])&&
+          (isolated(n[1])&&literal(n[2])||isolated(n[2])&&literal(n[1]));
+      };
+      return solved(toAST(root));
+    }
     if (goal.requirements.includes('reduced_fraction') && !(fraction(root)?.d > 0n)) return false;
     const laws = catalogue(context)?.operatorLaws.properties;
     const match = (pattern, node) => {

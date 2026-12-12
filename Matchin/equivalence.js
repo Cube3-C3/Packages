@@ -42,7 +42,8 @@ function evaluateStatements(reference,candidate,target,options,choices){
   const refuted=[proof.forward,proof.backward].some(direction=>direction.status==='refuted');
   const status=proof.equivalent?'match':refuted?'different':'unknown';
   const trees={id:'trees',implemented:true,ok:proof.equivalent,status,mode:proof.method||'bidirectional-logic',
-    reason:proof.equivalent?(proof.method==='solution-set-normalization'?'Доказано совпадение точных множеств решений':'Доказаны оба направления следования'):
+    reason:proof.method==='interval-normalization'?(proof.equivalent?'Доказано взаимное включение интервалов':'Множества решений различаются по интервалам или границам'):
+      proof.equivalent?(proof.method==='solution-set-normalization'?'Доказано совпадение точных множеств решений':'Доказаны оба направления следования'):
       refuted?'Найден точный контрпример для одного из направлений':'Доказательство обоих направлений не завершено',
     proof};
   const correctDimensions=!!engine?.dimensionStatus.ok;
