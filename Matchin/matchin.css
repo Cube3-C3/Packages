@@ -1,22 +1,18 @@
 .choices{grid-column:2 / 4;display:flex;flex-wrap:wrap;gap:6px;padding:4px 10px 6px;max-height:18svh;overflow:auto;scrollbar-width:thin}.choices[hidden]{display:none}.choice{border:1px solid #a58b5a55;background:#302b23;color:#dfc291;border-radius:6px;padding:6px 9px;font:11px/1.4 var(--ui);cursor:pointer}.choice:hover,.choice:focus-visible{border-color:#e2bd75;outline:0}
 .history-start{position:relative;grid-column:3;grid-row:1;z-index:2;align-self:stretch;justify-self:stretch;width:30px;min-height:50px;margin:0;padding:0;border:0;border-left:1px solid #a6b69b24;border-radius:0 9px 9px 0;background:transparent;color:#a9c693;cursor:pointer;touch-action:manipulation}.history-start svg{display:block;width:21px;height:21px;margin:auto}.history-start:hover,.history-start:focus-visible{background:#b7c3a60a;color:#d2e2be;outline:0}.history-start:focus-visible{box-shadow:inset 0 0 0 1px #d2e2be55}.history-start[data-mode="operation"]{color:#dfb865}.history-start:disabled{opacity:.3;cursor:default}.history-start[hidden]{display:none}
 /* The history has no surface of its own: only content behind it is blurred. */
-.history-panel{position:absolute;left:50%;bottom:calc(100% + 4px);z-index:1;width:max-content;max-width:calc(100vw - 32px);transform:translateX(-50%);overflow:auto;padding:8px 12px 10px;border:0;border-radius:12px 12px 0 0;background:transparent;-webkit-backdrop-filter:blur(18px) saturate(115%);backdrop-filter:blur(18px) saturate(115%);box-shadow:none;scrollbar-width:thin;scrollbar-color:#a2b79350 transparent;touch-action:pan-x pan-y;overscroll-behavior:contain;animation:history-enter .13s ease-out}
+.history-panel{position:absolute;left:50%;bottom:0;z-index:0;width:max-content;max-width:calc(100vw - 32px);transform:translateX(-50%);overflow:auto;padding:8px 12px 10px;border:0;border-radius:12px 12px 0 0;background:transparent;box-shadow:none;scrollbar-width:thin;scrollbar-color:#a2b79350 transparent;touch-action:pan-x pan-y;overscroll-behavior:contain;padding-bottom:calc(var(--glass-depth) + 10px)}
 .history-panel[hidden]{display:none}.history-panel:focus{outline:none}.history-panel:focus-visible .history-formula{color:#e4e5de}
 /* Frosted edge when older entries sit below the clip — same glass language as the panel. */
 .history-rows{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;min-width:0;width:100%}.history-row{display:flex;align-items:center;flex:0 1 auto;width:max-content;max-width:100%;min-width:0;min-height:36px;padding:5px 2px}.history-row[data-kind="relation"]{flex-basis:100%;width:100%;justify-content:safe center}.history-equals{flex:none;margin-right:8px;color:#a9b69f;font:calc(var(--fs)*.64)/1.2 var(--math)}.history-row[data-kind="expression"] .history-formula{flex:none}.history-row[data-kind="relation"] .history-formula{flex:none}.history-formula{white-space:nowrap;font:calc(var(--fs)*.64)/1.2 var(--math);color:#cdd8c5}.history-formula math{font-family:var(--math);font-size:calc(var(--fs)*.64);color:inherit}.history-row:last-child .history-formula{color:#e0e7d9}.history-operations{display:flex;align-items:center;gap:8px;margin-left:14px;white-space:nowrap;color:#d6bb83;font:calc(var(--fs)*.64)/1.2 var(--math)}.history-operations math{font-family:var(--math);font-size:calc(var(--fs)*.64);color:inherit}.history-operation-divider{align-self:stretch;display:flex;align-items:center;color:#a9b69f}
-.field.history-recording{background:transparent;isolation:isolate}.field.history-recording::before{content:"";position:absolute;inset:0;z-index:0;border-radius:inherit;background:#1d2320ef;pointer-events:none}.field.history-recording>.grip,.field.history-recording>.math-viewport,.field.history-recording>.state,.field.history-recording>.choices{position:relative;z-index:1}
+.field.history-recording{background:transparent;isolation:isolate}.field.history-recording::before{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit;background:linear-gradient(165deg,#52675b45,#18211ed4);box-shadow:inset 0 1px #effff226;-webkit-backdrop-filter:blur(6px) saturate(140%);backdrop-filter:blur(6px) saturate(140%);pointer-events:none}.field.history-recording>.grip,.field.history-recording>.math-viewport,.field.history-recording>.state,.field.history-recording>.choices{position:relative;z-index:1}
 .field.history-open{z-index:2}.field.history-open .math-viewport{max-height:42svh}
 /* Soft top-edge veil on the main carriage: the curved edge looks downward and the history stays visually behind it. */
-.field.history-open::after{content:"";position:absolute;left:var(--history-veil-left,50%);top:0;width:var(--history-veil-width,100%);height:22px;z-index:4;transform:translateX(-50%);border-radius:0 0 10px 10px;pointer-events:none;opacity:0;background:linear-gradient(to bottom,rgba(212,220,208,.13),rgba(212,220,208,.045) 55%,transparent);box-shadow:inset 0 10px 14px -10px rgba(228,234,220,.17);transition:opacity .28s ease}
-.field.history-open[data-history-under="true"]::after{opacity:1}
-@media(prefers-reduced-motion:reduce){.field.history-open::after{transition:none}}
 .history-toggle{position:absolute;left:50%;bottom:calc(100% + 6px);z-index:3;display:flex;align-items:center;justify-content:center;width:38px;height:14px;transform:translateX(-50%);padding:0;border:0;border-radius:7px;background:#b7c3a60d;color:#bac9af9e;cursor:pointer;touch-action:manipulation}.history-toggle[hidden]{display:none}.history-toggle:hover{background:#b7c3a622;color:#d8e3ce}.history-toggle:focus-visible{outline:1px solid #b7c3a677;outline-offset:3px}.history-toggle svg{width:12px;height:8px;transition:transform .13s ease}.history-toggle[aria-expanded="false"] svg{transform:rotate(180deg)}
 .history-confirm{top:calc(100% + 6px);bottom:auto;color:#dfc291}.history-confirm:hover{color:#f0d4a3}/* The user-confirmed transition is marked by a quiet separator ABOVE its row. */
 .history-rows .history-row[data-manual-boundary="true"]{position:relative;flex-basis:100%;width:100%;justify-content:safe center;min-height:47px;margin-top:7px;padding-top:15px}
 .history-row[data-manual-boundary="true"]::before{content:"";position:absolute;top:3px;left:10%;right:10%;height:1px;background:linear-gradient(90deg,transparent,rgba(169,182,159,.24) 22%,rgba(169,182,159,.31) 50%,rgba(169,182,159,.24) 78%,transparent);pointer-events:none}
 
-@keyframes history-enter{from{opacity:0;transform:translateX(-50%) translateY(3px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
 @media(max-width:600px){.history-row{min-height:32px;padding:4px 1px}.history-panel{padding-inline:10px}}
 @media(prefers-reduced-motion:reduce){.history-panel{animation:none}}
 
@@ -76,7 +72,6 @@
 
 .task-archive:empty{display:none}
 .task-separator{height:1px;margin:6px 10%;background:#a9b69f55}
-.task-goal{position:sticky;bottom:0;padding:4px 6px;border-top:1px solid #a9b69f25;background:#1d2320;color:#aab8a6;text-align:center}
 .task-goal:empty{display:none}
 .history-panel{--history-fs:22px}
 .history-panel .formula{--fs:var(--history-fs);min-height:0;font:inherit}
@@ -86,11 +81,44 @@
 .history-operation.formula{--ink:#d6bb83}
 .goal-formula.formula{--ink:#aab8a6}
 @media(max-width:600px){.history-panel{--history-fs:18px}}
-.task-goal::before{content:"Цель";margin-right:8px;font:12px var(--ui)}
 .field.task-solved{border-color:#7ed490;box-shadow:0 0 0 2px #7ed49055}
-.task-solved .formula math,.task-solved .formula [data-motion-id],.task-solved .history-panel>.history-rows>.history-row:last-child .history-formula{color:#9fe9a9}
 .statement-reference{position:fixed;right:14px;top:12px;z-index:8;padding:8px 12px;border-radius:10px;background:var(--bg);color:var(--ink);max-width:90vw}.statement-reference summary{cursor:pointer}.statement-reference[open]{border:1px solid #72876d}.statement-reference :is(strong,small,button,div){display:block;margin:10px 0}.statement-reference div{font:20px var(--math)}.statement-reference button{cursor:pointer;background:#c3e6a3;border:0;border-radius:6px;padding:7px 12px}
 
 .history-row{flex-wrap:wrap}.history-formula .history-line{display:block;width:max-content;margin:2px 0}
 .history-formula .history-measure{position:absolute;visibility:hidden;pointer-events:none}
 .history-rows{justify-content:safe center}
+/* Only the strip behind the carriage extends below the reading area. */
+.history-panel{
+  --edge:calc(100% - var(--glass-depth));
+  --end:calc(var(--glass-left) + var(--glass-width));
+  clip-path:polygon(0 0,100% 0,100% var(--edge),var(--end) var(--edge),var(--end) 100%,var(--glass-left) 100%,var(--glass-left) var(--edge),0 var(--edge));
+  font:13px/1.4 var(--ui);
+  overflow-anchor:none;
+}
+.history-panel,.history-panel *{-webkit-user-select:text;user-select:text;cursor:text}
+.history-panel .formula{user-select:all;-webkit-user-select:all}
+.history-panel .formula *{user-select:inherit;-webkit-user-select:inherit}
+.history-panel ::selection{background:#638a78aa;color:#fff}
+.task-goal{
+  position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:center;
+  gap:10px;width:max-content;max-width:calc(100vw - 64px);margin:0 auto;padding:5px 8px;
+  color:#edce95;background:#202723;border-radius:7px;box-shadow:inset 0 -1px #e6c68832;
+}
+.task-instruction{font-weight:550;letter-spacing:.015em}
+.task-success{color:#92e5a9;white-space:nowrap}
+.history-panel .credited .formula,.history-panel .credited .formula math,.history-panel .credited [data-motion-id],.history-panel .credited .history-equals{--ink:#89dba1;color:#89dba1}
+.component-panel .component-title{color:#e1c08e;font:13px/1.4 var(--ui)}
+.component-panel .component-title:is(:hover,[aria-expanded=true]){color:#ffe0ac;background:#d6aa6121}
+@media(prefers-reduced-motion:no-preference){
+  .history-row,.task-goal,.history-operation{animation:history-write .36s ease-out both}
+  .task-goal+.history-rows>.history-row:first-child{animation-delay:.12s}
+  .task-success{animation:task-check .42s ease-out}
+  .field.task-solved{animation:task-glow .9s ease-out}
+}
+@keyframes history-write{from{clip-path:inset(-8px 100% -8px -8px)}to{clip-path:inset(-8px)}}
+@keyframes task-check{from{opacity:0;transform:translateY(4px)}}
+@keyframes task-glow{40%{box-shadow:0 0 0 5px #7ed49030,0 0 26px #7ed49055}}
+.task-archive :is(.task-goal,.history-row,.history-operation,.task-success){animation:none}
+@media(max-width:500px){
+  .task-goal{flex-wrap:wrap;gap:3px 8px;font-size:12px}
+}

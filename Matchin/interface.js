@@ -398,6 +398,18 @@ function staticFormula(field,view,className){
   const {dom}=presentation(field,view);
   dom.removeAttribute('aria-hidden');
   formula.append(dom);
+  formula.dataset.source=view.text;
+  if(view.entries?.some(token=>token.mixedJoin)){
+    // Only the system-owned join is a space. Preserve explicit sums and fences.
+    const entries=view.entries.map(t=>t.mixedJoin?{...t,char:' '}:
+      t.autoGroup?.kind==='mixed-number'?{...t,char:''}:t);
+    const mixed=field.editor.clipboardText.call({
+      tree:view.tree,registry:field.editor.registry,projection:()=>({entries,map:view.map})
+    },0,view.map.at(-1).end);
+    // Keep an explicit sum if a non-numeric fraction has no mixed-number spelling.
+    if([...mixed.matchAll(/\d+ \d+\/\d+(?![\d.,])/gu)].length===view.entries.filter(t=>t.mixedJoin).length)
+      formula.dataset.source=mixed;
+  }
   if(className==='history-formula'){
     formula.setAttribute('aria-label',view.text);
     historySources.set(formula,{view,dom});
@@ -749,15 +761,42 @@ function historyHasRelation(tree,equationOnly=false){
   if(tree.kind==='relation'&&(!equationOnly||(tree.operator||tree.meta?.comparison)==='='))return true;
   return (tree.children||tree.parts||[]).some(child=>historyHasRelation(child,equationOnly));
 }
+// Copy one source per formula, even when its visual layout repeats operators.
+function copyHistory(event){
+  const selection=getSelection();
+  if(!event.clipboardData||!selection.rangeCount||selection.isCollapsed)return;
+  const range=selection.getRangeAt(0),panel=event.currentTarget;
+  if(!panel.contains(range.commonAncestorContainer))return;
+  const whole=range.commonAncestorContainer;
+  const formula=(whole.parentElement?.closest('.formula')||whole.closest?.('.formula'));
+  if(formula){event.clipboardData.setData('text/plain',formula.dataset.source);event.preventDefault();return;}
+  const fragment=range.cloneContents();
+  if(!fragment.querySelector('.formula'))return;
+  for(const node of fragment.querySelectorAll('.formula'))node.replaceWith(node.dataset.source);
+  for(const line of fragment.querySelectorAll('.task-goal,.history-rows,.history-row[data-kind=relation]'))line.after('\n');
+  event.clipboardData.setData('text/plain',fragment.textContent.trim());
+  event.preventDefault();
+}
+
 function installTransformationHistory(field){
-  const {root,editor}=field,button=el('button','history-start'),panel=el('section','history-panel'),rows=el('div','history-rows'),toggle=el('button','history-toggle'),confirm=el('button','history-toggle history-confirm'),status=el('span','sr-only');
+  let panel=el('section','history-panel');
+  const {root,editor}=field,button=el('button','history-start'),rows=el('div','history-rows'),toggle=el('button','history-toggle'),confirm=el('button','history-toggle history-confirm'),status=el('span','sr-only');
   const captureSnapshot=v=>transformationRecords.snapshot(v,editor.clipboardText?.(0,v.text.length)??v.text);
   button.type='button';button.hidden=true;button.setAttribute('aria-label','Начать историю преобразований');button.setAttribute('aria-pressed','false');panel.hidden=true;panel.setAttribute('aria-label','История преобразований');panel.tabIndex=0;panel.id='history-panel-'+field.id;toggle.type='button';toggle.hidden=true;toggle.setAttribute('aria-controls',panel.id);toggle.innerHTML='<svg viewBox="0 0 12 8" aria-hidden="true"><path d="m2 6 4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>';status.setAttribute('role','status');status.setAttribute('aria-live','polite');panel.append(rows);root.append(button,panel,toggle,status);
   confirm.type='button';confirm.hidden=true;confirm.setAttribute('aria-label','Подтвердить преобразование и сохранить новый образец дерева');confirm.title='Подтвердить деревья: размерности, ОДЗ и числовые коэффициенты проверены';confirm.innerHTML='<svg viewBox="0 0 12 8" aria-hidden="true"><path d="m2 4 2.5 2.5L10 1" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>';root.append(confirm);
   field.historyStart=button;field.historyPanel=panel;field.historyRows=rows;field.historyToggle=toggle;field.historyConfirm=confirm;field.historyVisible=false;field.transformationHistory=null;
   if(field.task){
     field.taskArchive=el('div','task-archive');field.taskGoal=el('div','task-goal');
-    panel.prepend(field.taskArchive);panel.append(field.taskGoal);
+    panel.prepend(field.taskArchive,field.taskGoal);
+    field.continueHistory=previous=>{
+      const completed=el('div','completed-task'),separator=el('div','task-separator');
+      separator.setAttribute('role','separator');
+      completed.append(previous.taskGoal,previous.historyRows);
+      previous.taskArchive.append(completed,separator);
+      panel=field.historyPanel=previous.historyPanel;
+      field.taskArchive=previous.taskArchive;
+      panel.append(field.taskGoal,rows);
+    };
   }
   const pending=reason=>({accepted:false,fullyVerified:false,conditional:false,method:null,target:field.transformationHistory?.target||null,factors:['trees','solutionRanges','dimensionalClasses','numericIntegrity'].map(id=>({id,implemented:true,ok:false,status:'not-run',reason}))});
   const settled=v=>!!(v.text&&v.complete&&!v.rejection&&!v.pending&&!v.rollback&&!v.drafts.length);
@@ -817,14 +856,15 @@ function installTransformationHistory(field){
   let returnToLatest=false,renderedSession=null,renderedRevision=-1;
   field.layoutHistory=()=>{
     if(toggle.hidden)return;
-    const toggleHeight=toggle.offsetHeight||14;
     if(!panel.hidden){
       settleHistoryFormulas(panel,historyLayouts);
       const style=getComputedStyle(panel);
       const frameWidth=parseFloat(style.paddingLeft)+parseFloat(style.paddingRight);
       const limit=window.innerWidth-32;
-      panel.style.maxHeight=2*root.offsetHeight+'px';
-      let chain=0,natural=0;
+      const depth=field.root.clientHeight;
+      panel.style.setProperty('--glass-depth',depth+'px');
+      panel.style.maxHeight=3*depth+'px';
+      let chain=0,natural=0,group=null;
       for(const row of panel.querySelectorAll('.history-row')){
         const formula=row.querySelector('.history-formula'),source=historySources.get(formula);
         if(source&&source.viewport!==window.innerWidth){
@@ -837,27 +877,20 @@ function installTransformationHistory(field){
           const css=getComputedStyle(child);
           return sum+child.getBoundingClientRect().width+parseFloat(css.marginLeft)+parseFloat(css.marginRight);
         },4);
+        if(group!==row.parentNode){natural=Math.max(natural,chain);chain=0;group=row.parentNode;}
         const width=(source?.natural||0)+extra;
         if(row.dataset.kind==='relation'){natural=Math.max(natural,chain,width);chain=0;}
         else chain+=(chain?8:0)+width;
         const equals=row.querySelector('.history-equals');
         wrapHistoryFormula(formula,Math.max(1,limit-frameWidth-20-(equals?equals.offsetWidth+8:0)));
       }
-      panel.style.width=Math.max(1,Math.min(limit,Math.ceil(Math.max(natural,chain,field.taskGoal?.scrollWidth||0)+frameWidth+6)))+'px';
+      panel.style.width=Math.max(1,Math.min(limit,Math.ceil(Math.max(natural,chain,...[...panel.querySelectorAll('.task-goal')].map(goal=>goal.offsetWidth))+frameWidth+6)))+'px';
       settleHistoryFormulas(panel,historyLayouts);
       if(returnToLatest){panel.scrollTop=panel.scrollHeight;panel.scrollLeft=0;returnToLatest=false;}
-      const under=panel.scrollHeight>panel.clientHeight+2&&panel.scrollTop+panel.clientHeight<panel.scrollHeight-4;
-      root.dataset.historyUnder=under?'true':'false';
-    }else{
-      root.removeAttribute('data-history-under');
     }
-    const height=panel.hidden?0:panel.offsetHeight;
+    const height=panel.hidden?0:panel.offsetHeight-field.root.clientHeight;
     toggle.style.bottom='calc(100% + '+(height+6)+'px)';
   };
-  panel.addEventListener('scroll',()=>{
-    const distance=panel.scrollHeight-panel.clientHeight-panel.scrollTop;
-    root.dataset.historyUnder=String(!panel.hidden&&distance>4);
-  },{passive:true});
   const visibility=()=>{
     const session=field.transformationHistory,show=field.historyVisible;
     const deleting=!!session?.pendingDeletion;
@@ -866,7 +899,7 @@ function installTransformationHistory(field){
     button.hidden=!show||deleting||!field.taskRetry&&(field.taskCompleted||!!session&&!historyHasRelation(structure,true));toggle.hidden=!show||!session||deleting;
     confirm.hidden=!show||field.taskCompleted||!confirmable(session,view);
     panel.hidden=!show||!session||!!session.collapsed||deleting;
-    root.classList.toggle('history-recording',!!session);root.classList.toggle('history-open',!panel.hidden);if(panel.hidden)root.removeAttribute('data-history-under');
+    field.root.classList.toggle('history-recording',!!session);field.root.classList.toggle('history-open',!panel.hidden);
     if(session){const expanded=!session.collapsed;toggle.setAttribute('aria-expanded',String(expanded));toggle.setAttribute('aria-label',expanded?'Свернуть историю':'Раскрыть историю');toggle.title=expanded?'Свернуть историю':'Раскрыть историю';}
     if(opening)returnToLatest=true;
   };
@@ -884,13 +917,17 @@ function installTransformationHistory(field){
     if(!session){status.textContent=failed?.reason||'';if(!failed&&!v.rejection&&field.state){const message=v.complete?'Выражение подтверждено':'Ожидается завершение';field.state.className='state '+(v.complete?'complete':'wait');field.state.title=message;field.state.setAttribute('aria-label',message);field.input.setAttribute('aria-invalid','false');}return;}
     if(renderedSession!==session||renderedRevision!==(session.recordRevision||0)||rows.children.length!==session.entries.length){
       renderedSession=session;renderedRevision=session.recordRevision||0;
-      rows.replaceChildren();for(const [index,entry] of session.entries.entries()){
+      while(rows.children.length>session.entries.length)rows.lastElementChild.remove();
+      for(const [index,entry] of session.entries.entries()){
+        const previous=rows.children[index],operations=transformationRecords.active(entry);
+        if(previous?.snapshot===entry.snapshot&&previous.lastNotation===operations.at(-1)?.notation)continue;
         const row=el('div','history-row'),formula=staticFormula(field,entry.snapshot,'history-formula'),relation=historyHasRelation(entry.snapshot.tree);
         row.dataset.kind=relation?'relation':'expression';
         if(index&&!relation&&!historyHasRelation(session.entries[index-1].snapshot.tree)){
           const equals=el('span','history-equals','=');equals.setAttribute('aria-label','равно');row.append(equals);
         }
         row.setAttribute('aria-label',field.task&&index===0?'Исходная запись':'Запись '+(index+1));
+        if(!index&&field.task)formula.dataset.source=entry.snapshot.clipboard;
         formula.title=entry.snapshot.text;formula.firstElementChild.setAttribute('aria-label',entry.snapshot.text);row.append(formula);
         if(entry.proof?.userConfirmation){
           row.dataset.userConfirmed='true';
@@ -898,7 +935,11 @@ function installTransformationHistory(field){
           row.setAttribute('aria-label','Запись '+(index+1)+': подтверждена пользователем');
           if(index>0&&!session.entries[index-1]?.proof?.userConfirmation)row.dataset.manualBoundary='true';
         }
-        const operations=transformationRecords.active(entry);
+        row.snapshot=entry.snapshot;row.lastNotation=operations.at(-1)?.notation;
+        if(index||operations.length){
+          const verified=item=>item.proof.fullyVerified&&!item.proof.domainHistory?.narrowedThisStep;
+          if(verified(entry)&&operations.every(verified))row.classList.add('credited');
+        }
         if(operations.length){
           const annotations=el('div','history-operations'),divider=el('span','history-operation-divider','|');divider.setAttribute('aria-hidden','true');annotations.setAttribute('role','group');annotations.setAttribute('aria-label','Операции к обеим частям');annotations.append(divider);
           for(const operation of operations){
@@ -908,7 +949,8 @@ function installTransformationHistory(field){
           row.append(annotations);
         }
         // Keep assumptions in the proof; do not attach an icon to the history row.
-        rows.append(row);
+        if(previous)previous.replaceWith(row);
+        else rows.append(row);
       }
       returnToLatest=true;
     }
@@ -1015,7 +1057,7 @@ function installTransformationHistory(field){
     // accepted history snapshot once this admission request has completed.
     proofQueue.cancel(field);
     const attempt=starting={session:undefined},input=observed=observe(v),snapshot=field.task
-      ?transformationRecords.snapshot(v,field.task.structure.replace(/\s+/gu,''))
+      ?{...transformationRecords.snapshot(v,field.task.structure.replace(/\s+/gu,'')),clipboard:editor.clipboardText(0,v.text.length)}
       :captureSnapshot(v);
     setDecision(pending('Проверка исходной записи…'),true);field.setHistoryVisible(true);
     attempt.promise=requestProof('start',snapshot.expressionTree,true,()=>null).then(reply=>{
@@ -1045,6 +1087,7 @@ function installTransformationHistory(field){
   button.addEventListener('pointerdown',e=>e.preventDefault());button.addEventListener('click',()=>{if(button.dataset.mode==='task'){taskControls.start(undefined,Math.random,field);return;}if(field.transformationHistory&&!field.transformationHistory.pendingDeletion){field.toggleOperation();return;}field.focus();field.startTransformationHistory();field.paint();});
   toggle.addEventListener('pointerdown',e=>e.preventDefault());toggle.addEventListener('click',()=>field.toggleHistory());
   confirm.addEventListener('pointerdown',e=>e.preventDefault());confirm.addEventListener('click',()=>field.confirmTransformation());
+  panel.addEventListener('copy',copyHistory);
   // Let native wheel, touch, horizontal scrolling and keyboard navigation work.
   panel.addEventListener('pointerdown',e=>e.stopPropagation());
   installBothSidesOperation(field,button);draw();
@@ -1092,7 +1135,7 @@ function installComponentRestrictions(field){
   panel.dataset.field=String(field.id);if(field.task)panel.dataset.task=field.task.id;title.type='button';panel.append(title);
   // Номер — порядковый среди кареток, существующих сейчас на поле, а не счётчик создания.
   field.restrictionKind=field.restrictionKind||'Выражение ';
-  field.relabel=()=>{const at=fields.indexOf(field);if(at<0||field.removed)return;const label=field.restrictionKind+(at+1);if(title.textContent!==label)title.textContent=label;title.setAttribute('aria-label','Виды заданий · '+label);panel.setAttribute('aria-label',label);};
+  field.relabel=()=>{const at=fields.indexOf(field);if(at<0||field.removed)return;const label='Задания · '+field.restrictionKind.toLowerCase()+(at+1);if(title.textContent!==label)title.textContent=label;title.setAttribute('aria-label','Виды заданий · '+label);panel.setAttribute('aria-label',label);};
   field.relabel();if(field.physicsPanel)panel.append(field.physicsPanel);if(!field.staged)restrictionSections.append(panel);field.restrictionsPanel=panel;field.restrictionTitle=title;
   inputContext.install(field,title);
   field.refreshComponentRestrictions=v=>{
@@ -1104,7 +1147,9 @@ function installComponentRestrictions(field){
 }
 function createField(x,y,permanent=false,options={}){
   const owner=options.owner||null,modern=!owner&&!options.legacy;
-  const id=owner?'operation-'+owner.id:options.id??++serial,InputEditor=modern?FieldsEditor:Editor,editor=new InputEditor({registry:options.registry,fractionShells:modern}),root=el('section','field'),grip=el('button','grip'),viewport=el('div','math-viewport'),content=el('div','math-content'),formula=el('div','formula'),selection=el('div','selection-layer'),caret=el('div','math-caret'),composition=el('span','composition-preview'),input=el('textarea','input-proxy'),choices=el('div','choices'),state=el('span','state'),description=el('span','sr-only');
+  const id=owner?'operation-'+owner.id:options.id??++serial,InputEditor=modern?FieldsEditor:Editor,editor=new InputEditor({registry:options.registry,fractionShells:modern});
+  let root=el('section','field');
+  const grip=el('button','grip'),viewport=el('div','math-viewport'),content=el('div','math-content'),formula=el('div','formula'),selection=el('div','selection-layer'),caret=el('div','math-caret'),composition=el('span','composition-preview'),input=el('textarea','input-proxy'),choices=el('div','choices'),state=el('span','state'),description=el('span','sr-only');
   root.dataset.field=String(id);root.classList.toggle('dotchin-field',modern);if(options.task)root.dataset.task=options.task.id;root.setAttribute('aria-label',options.task?'Каретка задания':'Математическое поле '+id);grip.type='button';grip.tabIndex=-1;grip.setAttribute('aria-label','Переместить поле');grip.title='Переместить поле';grip.innerHTML='<svg viewBox="0 0 12 20" aria-hidden="true"><g fill="currentColor"><circle cx="3" cy="4" r="1.2"/><circle cx="9" cy="4" r="1.2"/><circle cx="3" cy="10" r="1.2"/><circle cx="9" cy="10" r="1.2"/><circle cx="3" cy="16" r="1.2"/><circle cx="9" cy="16" r="1.2"/></g></svg>';
   input.id='source-'+id;input.rows=1;input.spellcheck=false;input.setAttribute('autocapitalize','off');input.setAttribute('autocomplete','off');input.setAttribute('autocorrect','off');input.setAttribute('aria-label','Ввод выражения '+id);description.id='expression-'+id;input.setAttribute('aria-describedby',description.id);state.setAttribute('role','status');choices.setAttribute('role','group');choices.setAttribute('aria-label','Допустимые роли символа');
   const alternative=el('div','math-caret alternative');
@@ -1116,11 +1161,12 @@ function createField(x,y,permanent=false,options={}){
   const field={id,editor,root,grip,viewport,content,formula,selection,caret,composition,input,choices,state,description,permanent,task:options.task,staged:!!options.staged,autoODZ:true,x,y,anchor:0,head:0,pin:null,lastPoint:null,layout:null,units:[],syncing:false,composing:false,compositionBefore:null,removed:false,raf:0,preferredX:null,zones:[],owner,showEmptyTree:!!owner};if(!owner&&!field.staged)fields.push(field);
   const range=()=>[Math.min(field.anchor,field.head),Math.max(field.anchor,field.head)];
   const direction=()=>field.head<field.anchor?'backward':field.head>field.anchor?'forward':'none';
-  const paintSelection=modern?installSelectionActions(field,{
+  const makeSelection=()=>modern?installSelectionActions(field,{
     isActive:()=>active===field,
     isBusy:()=>field.taskCompleted||gesture?.field===field||drag?.field===field,
     bottomLimit:workspaceHeight
   }):(_,start,end)=>paintSymbolSelection(field,active===(owner||field)?start:0,active===(owner||field)?end:0,null);
+  let paintSelection=makeSelection();
   const updateSelection=v=>{
     const backward=v.selectionBackward??(field.head<field.anchor);
     field.anchor=backward?v.selectionEnd:v.caret;
@@ -1135,8 +1181,8 @@ function createField(x,y,permanent=false,options={}){
       const half=panel.offsetWidth/2,center=clamp(field.x+root.offsetWidth/2,half+8,window.innerWidth-half-8);
       const offset=center-field.x+'px';
       panel.style.left=offset;
-      root.style.setProperty('--history-veil-left',offset);
-      root.style.setProperty('--history-veil-width',panel.offsetWidth+'px');
+      panel.style.setProperty('--glass-left',(panel.offsetWidth/2-center+field.x+1)+'px');
+      panel.style.setProperty('--glass-width',root.clientWidth+'px');
     }if(field.operationSurface)field.operationSurface.layout=null;
   };
   field.paint=(reveal=false,v=null)=>{
@@ -1198,14 +1244,14 @@ function createField(x,y,permanent=false,options={}){
     const message=v.rejection?`Правка отклонена: ${v.rejection.reason}`:v.pending?'Выберите допустимую роль символа':v.rollback?'Незавершённая правка':v.complete?'Выражение подтверждено':'Ожидается завершение';state.className='state '+(v.rejection?'rejected':v.complete?'complete':'wait');state.title=message;state.setAttribute('aria-label',message);input.setAttribute('aria-invalid',String(!!v.rejection));if(owner)root.classList.toggle('rejected',!!v.rejection);
     if(!owner)hint.hidden=fields.length>1||fields.some(f=>f.editor.tokens.length);field.refreshTransformationUI?.();field.move(field.x,field.y);field.paint(false,v);if(!same)transitionVisuals(field,before,action);field.schedule(true);
   };
-  field.act=event=>{
+  field.act=(event,template=null)=>{
     if(field.removed||field.softDeleted||field.taskCompleted&&event.type!=='FOCUS')return;
     if(event.text!=null){const text=clean(event.text);if(event.text.length&&!text){field.paint();return;}event={...event,text};}
     const inserting=!!event.text,known=inserting?new Set(editor.tokens.map(t=>t.id)):null;
     try{
       if(event.type==='SPATIAL')field.preferredX??=field.lastPoint?.x??null;
       else field.preferredX=null;
-      let v=editor.dispatch(event);
+      let v=template?editor.replace(event.start,event.end,event.text,'PASTE',null,template):editor.dispatch(event);
       if(inserting&&modern&&!v.spatial&&!v.fractionAddress&&!v.rejection){
         const edge=v.fractionRoute.points.filter(a=>a.edge==='after'&&a.position===v.caret).at(-1);
         if(edge)v=editor.dispatch({type:'FRACTION_FOCUS',key:edge.key});
@@ -1245,12 +1291,18 @@ function createField(x,y,permanent=false,options={}){
     if(focused)field.processTransformation?.({type:'FOCUS'});
   };
   field.focus=()=>{if(field.removed||field.softDeleted)return;activate(owner||field);input.focus({preventScroll:true});field.paint(true);};
-  field.destroy=()=>{
+  field.destroy=(retain=false)=>{
     if(field.removed)return;field.removed=true;clearTimeout(field.taskTimer);field.invalidateProofs?.();if(field.raf){cancelAnimationFrame(field.raf);field.raf=0;}
     if(selectionListener)document.removeEventListener('selectionchange',selectionListener);
     if(gesture?.field===field)gesture=null;
-    root.remove();field.restrictionsPanel?.remove();const at=fields.indexOf(field);if(at>=0)fields.splice(at,1);
-    field.taskArchive?.replaceChildren();field.closeOperation?.(true);field.operationSurface?.destroy();field.operationEditor=null;field.operationPanel?.replaceChildren();field.lastSystemOperation=null;field.transformationHistory=null;field.historyRows?.replaceChildren();formula.replaceChildren();choices.replaceChildren();input.value='';composition.textContent='';field.units=[];field.pin=null;field.lastPoint=null;field.layout=null;field.compositionBefore=null;field.composing=false;
+    rootEvents.abort();
+    if(!retain){
+      root.remove();
+      field.taskArchive?.replaceChildren();
+      field.historyRows?.replaceChildren();
+    }
+    field.restrictionsPanel?.remove();const at=fields.indexOf(field);if(at>=0)fields.splice(at,1);
+    field.closeOperation?.(true);field.operationSurface?.destroy();field.operationEditor=null;field.operationPanel?.replaceChildren();field.lastSystemOperation=null;field.transformationHistory=null;formula.replaceChildren();choices.replaceChildren();input.value='';composition.textContent='';field.units=[];field.pin=null;field.lastPoint=null;field.layout=null;field.compositionBefore=null;field.composing=false;
     editor.dispose();field.editor=null;field.componentRestrictions=null;syncRestrictionsDock();if(active===field)active=null;
     hint.hidden=fields.some(f=>f.editor.view().text)||fields.length>1;
   };
@@ -1321,11 +1373,40 @@ function createField(x,y,permanent=false,options={}){
     field.act({type:'FOCUS',position:field.head,exit:true});if(active===field)active=null;root.classList.remove('active');field.setHistoryVisible?.(false);field.paint();
     if(!editor.tokens.length&&!permanent&&!field.transformationHistory?.entries.length)field.remove();
   });
-  if(!owner)root.addEventListener('focusout',e=>{
-    if(root.contains(e.relatedTarget)||field.restrictionsPanel?.contains(e.relatedTarget))return;
-    if(field.composing)blurAfterComposition=true;
-    else settleBlur();
-  });
+  const rootEvents=new AbortController();
+  const listen=(name,fn)=>root.addEventListener(name,fn,{signal:rootEvents.signal});
+  const bindRoot=()=>{
+    if(!owner)listen('focusout',e=>{
+      if(root.contains(e.relatedTarget)||field.restrictionsPanel?.contains(e.relatedTarget))return;
+      if(field.composing)blurAfterComposition=true;
+      else settleBlur();
+    });
+    // Restore reference input on the carriage margins. Controls keep their own actions.
+    listen('mousedown',e=>{if(!e.target.closest('button,select,.history-panel,.operation-panel'))e.preventDefault();});
+    listen('pointerdown',e=>{
+      if(e.button!==0||field.composing||field.removed||field.softDeleted||e.target.closest('button,select,.math-viewport,.history-panel')||(!owner&&e.target.closest('.operation-panel')))return;
+      e.preventDefault();field.focus();const r=rect(viewport),target=hit(field,clamp(e.clientX,r.left+1,r.right-1),clamp(e.clientY,r.top+1,r.bottom-1));
+      field.select(target.position,target.position,target.place);
+    });
+  };
+  bindRoot();
+  // Admission runs offscreen. Keep the mounted carriage and scroll surface alive.
+  field.mountTask=previous=>{
+    const staged=root;
+    if(previous.task)field.continueHistory(previous);
+    previous.destroy(true);
+    root=field.root=previous.root;
+    for(const node of [...root.children])if(node!==field.historyPanel)node.remove();
+    root.className=staged.className;
+    root.dataset.task=field.task.id;
+    root.setAttribute('aria-label',staged.getAttribute('aria-label'));
+    for(const child of [...staged.children]){
+      if(child.classList.contains('selection-actions')||previous.task&&child.classList.contains('history-panel'))continue;
+      root.append(child);
+    }
+    bindRoot();
+    paintSelection=makeSelection();
+  };
   input.addEventListener('beforeinput',e=>{
     if(field.composing||e.isComposing)return;
     const type=e.inputType||'';
@@ -1355,7 +1436,26 @@ function createField(x,y,permanent=false,options={}){
   });
   input.addEventListener('paste',e=>{
     if(field.composing||!e.clipboardData?.types.includes('text/plain'))return;
-    e.preventDefault();replace(e.clipboardData.getData('text/plain'),'PASTE');
+    e.preventDefault();
+    const text=e.clipboardData.getData('text/plain');
+    const matches=modern&&[...text.matchAll(/(?<![\d.,])(\d+) (\d+\/\d+)(?![\d.,])/gu)];
+    if(!matches?.length||text.length>editor.registry.limits.symbols||/[\r\n\t]/u.test(text))return replace(text,'PASTE');
+    // Build the fraction first, just as when the whole part is typed in front.
+    const tokens=[],append=value=>tokens.push(...Array.from(value,c=>editor.fresh(c,'PASTE')));
+    let offset=0;
+    for(const match of matches){
+      const fraction=new FieldsEditor({registry:editor.registry,fractionShells:true});
+      try{
+        const view=fraction.dispatch({type:'INSERT',text:match[2],origin:'PASTE'});
+        if(!view.complete||view.rejection)return replace(text,'PASTE');
+        append(text.slice(offset,match.index)+match[1]);
+        tokens.push({...editor.fresh('*','AUTO'),fractionJoin:true},...view.entries);
+        offset=match.index+match[0].length;
+      }finally{fraction.dispose();}
+    }
+    append(text.slice(offset));
+    const [start,end]=range();
+    field.act({type:'REPLACE',start,end,text:tokens.map(t=>t.char).join(''),origin:'PASTE'},tokens);
   });
   for(const name of ['copy','cut'])input.addEventListener(name,e=>{
     const [start,end]=range();
@@ -1426,13 +1526,6 @@ function createField(x,y,permanent=false,options={}){
     field.select(entries[a].start,entries[b].end,null,false);
   });
   viewport.addEventListener('scroll',()=>field.schedule());
-  // Restore reference input on the carriage margins. Controls keep their own actions.
-  root.addEventListener('mousedown',e=>{if(!e.target.closest('button,select,.history-panel,.operation-panel'))e.preventDefault();});
-  root.addEventListener('pointerdown',e=>{
-    if(e.button!==0||field.composing||field.removed||field.softDeleted||e.target.closest('button,select,.math-viewport,.history-panel')||(!owner&&e.target.closest('.operation-panel')))return;
-    e.preventDefault();field.focus();const r=rect(viewport),target=hit(field,clamp(e.clientX,r.left+1,r.right-1),clamp(e.clientY,r.top+1,r.bottom-1));
-    field.select(target.position,target.position,target.place);
-  });
   choices.addEventListener('pointerdown',e=>{if(e.target.closest('[data-choose]'))e.preventDefault();});
   choices.addEventListener('click',e=>{const b=e.target.closest('[data-choose]');if(!b)return;field.act({type:'CHOOSE',id:b.dataset.choose,law:b.dataset.law,owner:b.dataset.owner});field.focus();});
   grip.addEventListener('pointerdown',e=>{if(e.button!==0||drag||gesture||field.composing||field.operationComposing||field.softDeleted||field.removed)return;e.preventDefault();field.focus();drag={field,id:e.pointerId,px:e.clientX,py:e.clientY,x:field.x,y:field.y};root.classList.add('dragging');grip.setPointerCapture(e.pointerId);deletion.begin(e);});
@@ -1464,7 +1557,17 @@ const taskControls=(()=>{
     const goal=field.task.goal,formula=staticFormula(field,goal.view,'goal-formula');
     for(const symbol of formula.querySelectorAll('mi'))if(symbol.textContent===goal.marker)symbol.textContent='?';
     formula.firstElementChild.setAttribute('aria-label',goal.structure);
-    field.taskGoal.replaceChildren(formula);
+    const id=field.task.id;
+    const prompt=({
+      EX003:'Сократите дробь',EX004:'Приведите подобные слагаемые',
+      EX005:'Раскройте скобки',EX006:'Вынесите общий множитель',
+      EX007:'Раскройте скобки',EX008:'Раскройте скобки',
+      EX019:'Объедините логарифмы',EX020:'Объедините логарифмы',
+      EX021:'Внесите множитель под логарифм',EX022:'Перейдите к основанию 10',
+      V001:'Запишите систему по теореме Виета'
+    })[id]||(id.startsWith('EQ')?'Решите уравнение':goal.structure.trim()==='?'?'Найдите значение':'Упростите выражение');
+    formula.dataset.source=goal.structure;
+    field.taskGoal.append(el('span','task-instruction',prompt),' ',formula);
     field.taskGoal.title=tasks.describe(goal);
   }
   async function start(selection,random=Math.random,previous=null){
@@ -1502,16 +1605,9 @@ const taskControls=(()=>{
         }
         const focused=!previous||active===previous;
         const index=previous?fields.indexOf(previous):fields.length;
-        workspace.insertBefore(next.root,previous?.root||null);
         restrictionSections.insertBefore(next.restrictionsPanel,previous?.restrictionsPanel||null);
-        if(previous?.task){
-          next.taskArchive.append(...previous.taskArchive.children);
-          const completed=el('div','history-rows');
-          completed.append(...previous.historyRows.children);
-          const separator=el('div','task-separator');separator.setAttribute('role','separator');
-          next.taskArchive.append(completed,separator);
-        }
-        previous?.destroy();
+        if(previous)next.mountTask(previous);
+        else workspace.append(next.root);
         next.staged=false;fields.splice(index,0,next);
         lastError='';
         displayGoal(next);
@@ -1554,9 +1650,10 @@ const taskControls=(()=>{
       return;
     }
     field.taskCompleted=true;
-    field.taskDue=Date.now()+500;
+    field.taskDue=Date.now()+950;
     field.input.readOnly=true;
     field.root.classList.add('task-solved');
+    field.taskGoal.append(' ',el('span','task-success','Выполнено ✓'));
     field.taskNotice='Выполнено';
     resume(field);
   }
