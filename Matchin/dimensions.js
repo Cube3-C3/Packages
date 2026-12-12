@@ -1,9 +1,8 @@
 'use strict';
 
-// Dimension proof for the existing history pipeline. All inputs and outputs are
-// detached projections; the EDIT kernel and its scalar normalizer are unchanged.
-const createMatchinDimensions = ({physics:F, registry:measurementRegistry}) => {
-  const {rational:Q,rat,serialized}=F.arithmetic,{literal,variableSymbol}=F.structural;
+// Dimension proof over detached projections with exact scalar exponents.
+const createMatchinDimensions = ({physics:F, registry:measurementRegistry, readNumber}) => {
+  const {rational:Q,rat,serialized}=F.arithmetic,{variableSymbol}=F.structural;
   const ONE=Q(1n),ZERO=Q(0n),add=(a,b)=>Q(a.n*b.d+b.n*a.d,a.d*b.d),mul=(a,b)=>Q(a.n*b.n,a.d*b.d),neg=a=>Q(-a.n,a.d),div=(a,b)=>Q(a.n*b.d,a.d*b.n);
   const clone=value=>structuredClone(value),encoded=q=>String(serialized(q));
   const map=()=>new Map(),scaled=(a,p)=>new Map([...a].map(([k,v])=>[k,mul(v,p)]).filter(([,v])=>v.n));
@@ -112,7 +111,7 @@ const createMatchinDimensions = ({physics:F, registry:measurementRegistry}) => {
         if(unit?.dimension)return out(dimension(map(),new Map([['registry-dimension:'+unit.dimension,ONE]])));
         unsupported.push('Единица не определена в реестре');return out(dimension(),null);
       }
-      if(['number','integer'].includes(n.kind)){const v=literal(n);return out(dimension(),'scalar',{zero:!!v&&!v.n});}
+      if(['number','integer'].includes(n.kind)){const v=readNumber(n);return out(dimension(),'scalar',{zero:!!v&&!v.n});}
       if(n.kind==='expression'||n.kind==='dimension'){if(cs.length===1)return evaluate(cs[0]);unsupported.push('Незавершённый блок '+n.kind);return out(dimension(),null);}
       if(n.kind==='quantity'){const a=evaluate(cs[0]),b=evaluate(cs[1]);return out(sum(a.dim,b.dim),a.kind);}
       if(n.kind==='binod'){
@@ -128,7 +127,7 @@ const createMatchinDimensions = ({physics:F, registry:measurementRegistry}) => {
           return out(sum(a.dim,b.dim,op==='*'?ONE:Q(-1n)),kind);
         }
         if(op==='^'){
-          addConstraint(b.dim,n,'dimensionless-power');const p=literal(cs[1]);
+          addConstraint(b.dim,n,'dimensionless-power');const p=readNumber(cs[1]);
           if(a.kind&&!['scalar','complex'].includes(a.kind)&&(!p||p.n!==p.d))kinds.push({code:'math-operation-unspecified',node_id:n.id,message:'Степень '+a.kind+' требует уточнения операции'});
           if(p)return out(scale(a.dim,p),a.kind);
           addConstraint(a.dim,n,'dimensionless-base-for-symbolic-power');return out(dimension(),a.kind);
@@ -159,7 +158,7 @@ const createMatchinDimensions = ({physics:F, registry:measurementRegistry}) => {
       if(n.kind==='function'){
         const name=cs.find(c=>c.kind==='function_name')?.value,args=cs.find(c=>c.kind==='argument_list')?.children||[],ds=args.map(evaluate);
         if(['sqrt','root'].includes(name)&&args.length===(name==='sqrt'?1:2)){
-          const degree=name==='sqrt'?Q(2n):literal(args[1]);if(ds[1])addConstraint(ds[1].dim,n,'dimensionless-root-degree');
+          const degree=name==='sqrt'?Q(2n):readNumber(args[1]);if(ds[1])addConstraint(ds[1].dim,n,'dimensionless-root-degree');
           if(ds[0].kind&&!['scalar','complex'].includes(ds[0].kind))kinds.push({code:'math-operation-unspecified',node_id:n.id,message:'Корень нескалярной величины требует уточнения'});
           if(degree?.n)return out(scale(ds[0].dim,Q(degree.d,degree.n)),ds[0].kind);
           unsupported.push('Неизвестная или нулевая степень корня');return out(dimension(),null);

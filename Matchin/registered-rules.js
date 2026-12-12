@@ -92,6 +92,7 @@ const createMatchinRuleExecutor = ({catalogue, algebra, syntax, matcher, domain,
       try{const a=algebra(options);return fromAlgebra(a.tree(a.expression(fromAST(node))));}catch{return node;}
     }
     const logContractions = new Set(['L001','L002','L010','L011','L012','L018','L021']);
+    const scalarContexts = new Set(['add','sub','mul','div','pow','neg','abs']);
     const hasLog = node => Array.isArray(node) && (['ln','log'].includes(node[0]) || node.slice(1).some(hasLog));
     const establishedGuards = (rule,binding,context) => {
       const guards = rule.guards.map(guard => substitute(guard,binding));
@@ -147,26 +148,77 @@ const createMatchinRuleExecutor = ({catalogue, algebra, syntax, matcher, domain,
       });
       const tryMatch = (pattern,tree,binding=new Map()) => matches(pattern,tree,binding,{work:0,limited:false},context);
       const exactPower = automatic.find(rule => rule.id === 'L014');
+      const baseChange = cat.manual.find(rule => rule.id === 'L017' && rule.connection === 'equivalence');
       // A supplied exact exponent can witness L014 even when the argument is
-      // already evaluated. Test a single candidate power without factoring.
-      function evaluatePower(from,to) {
-        if (!exactPower || from.tree[0] !== 'log' || !numeric(to.tree)) return null;
-        const [binding] = tryMatch(exactPower.rhs,to.tree).flatMap(binding => tryMatch(exactPower.lhs[1],from.tree[1],binding));
+      // already evaluated. Match it locally and verify the whole expression.
+      function evaluatePower(from,to,path) {
+        if (!exactPower || from[0] !== 'log' || !numeric(to)) return null;
+        const [binding] = tryMatch(exactPower.rhs,to).flatMap(binding => tryMatch(exactPower.lhs[1],from[1],binding));
         if (!binding) return null;
-        const input = substitute(exactPower.lhs,binding);
-        if (fingerprint(input) !== fingerprint(from.tree)) return null;
+        const witness = substitute(exactPower.lhs,binding);
+        if (fingerprint(witness) !== fingerprint(from)) return null;
         const guards = establishedGuards(exactPower,binding,context);
         if (!guards) return null;
-        return {tree:to.tree,steps:[...from.steps,{rule:exactPower.id,orientation:'forward',path:[],input,output:to.tree,guards}]};
+        return {rule:exactPower.id,orientation:'forward',path,input:from,witness,output:to,guards};
       }
-      let a = logarithmicForm(left,context,directed), b = logarithmicForm(right,context,directed);
-      if (a && b) {
-        if (fingerprint(a.tree) !== fingerprint(b.tree)) {
-          a = evaluatePower(a,b) || a;
-          b = evaluatePower(b,a) || b;
+      function expandNumericQuotient(from,to,path) {
+        for (const binding of tryMatch(baseChange.lhs,from)) {
+          for (const bound of tryMatch(baseChange.rhs[2],to[2],binding)) {
+            const guards = establishedGuards(baseChange,bound,context);
+            if (!guards) continue;
+            const expanded = substitute(baseChange.rhs,bound);
+            const numerator = evaluatePower(expanded[1],to[1],[...path,1]);
+            if (!numerator) continue;
+            return {
+              tree:[expanded[0],numerator.output,expanded[2]],
+              steps:[{rule:baseChange.id,orientation:'forward',path,input:from,output:expanded,guards},numerator]
+            };
+          }
         }
-        if ((a.steps.length || b.steps.length) && fingerprint(a.tree) === fingerprint(b.tree)) return {left:a,right:b};
+        return null;
       }
+      function evaluateLocal(form,opposite) {
+        if (!exactPower) return form;
+        const steps = form.steps.slice();
+        const maxSteps = Math.min(24,cat.limits.max_depth,cat.limits.max_transitions,cat.limits.max_states-2);
+        let visited = 0;
+        function visit(from,to,path) {
+          if (!Array.isArray(from) || !Array.isArray(to) || !hasLog(from)) return from;
+          if (++visited > 160) throw Error('local-numeric-budget');
+          const evaluated = evaluatePower(from,to,path);
+          if (evaluated && steps.length < maxSteps) {
+            steps.push(evaluated);
+            return evaluated.output;
+          }
+          // A quotient supplies the new base through its unchanged denominator.
+          // Expand the registered change of base only with a local numeric witness.
+          if (baseChange && to[0] === 'div' && numeric(to[1])) {
+            if (from[0] === 'log' && steps.length+2 <= maxSteps) {
+              const next = expandNumericQuotient(from,to,path);
+              if (next) { steps.push(...next.steps); return next.tree; }
+            }
+            // Both written bases can be compared through the same logarithm.
+            if (from[0] === 'div' && steps.length+3 <= maxSteps) {
+              for (const binding of tryMatch(baseChange.rhs,from)) {
+                const guards = establishedGuards(baseChange,binding,context);
+                if (!guards) continue;
+                const original = substitute(baseChange.lhs,binding);
+                const next = expandNumericQuotient(original,to,path);
+                if (!next) continue;
+                steps.push({rule:baseChange.id,orientation:'reverse',path,input:from,output:original,guards},...next.steps);
+                return next.tree;
+              }
+            }
+          }
+          if (from[0] !== to[0] || from.length !== to.length || !scalarContexts.has(from[0])) return from;
+          return from.map((child,index) => index ? visit(child,to[index],[...path,index]) : child);
+        }
+        try { return {tree:visit(form.tree,opposite.tree,[]),steps}; }
+        catch { return form; }
+      }
+      const a = logarithmicForm(left,context,directed), b = logarithmicForm(right,context,directed);
+      const agree = (x,y) => (x.steps.length || y.steps.length) && fingerprint(x.tree) === fingerprint(y.tree);
+      if (a && b && agree(a,b)) return {left:a,right:b};
       // These explicit rules still require both endpoints. Try either endpoint
       // as their authored input, with exact arithmetic for the powered base.
       for (const rule of cat.manual.filter(rule => rule.family === 'logarithms' && rule.connection === 'equivalence')) {
@@ -185,6 +237,10 @@ const createMatchinRuleExecutor = ({catalogue, algebra, syntax, matcher, domain,
             }
           }
         }
+      }
+      if (a && b) {
+        const x = evaluateLocal(a,b), y = evaluateLocal(b,x);
+        if (agree(x,y)) return {left:x,right:y};
       }
       return null;
     }

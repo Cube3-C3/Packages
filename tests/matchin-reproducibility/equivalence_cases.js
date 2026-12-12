@@ -25,6 +25,24 @@
     });
   }
 
+  for (const [id,expression,expected] of [
+    ['DIMENSION-EXACT-POWER','x^(9-3)','6'],
+    ['DIMENSION-RATIONAL-POWER','x^((1+2)/2)','3/2'],
+    ['DIMENSION-EXACT-ROOT','root(x;1+2)','1/3']
+  ]) {
+    record(id,()=>{
+      const {model}=Matchin.physicsHistory.capture(logic.read(expression),{registry:Mathin.registry});
+      const exponents=Object.values(model.root.terms);
+      return {expression,model,...((model.unsupported.length||exponents.length!==1||exponents[0]!==expected)&&
+        {error:'Неверный размерностный показатель'})};
+    });
+  }
+  record('DIMENSION-SYMBOLIC-POWER',()=>{
+    const {model}=Matchin.physicsHistory.capture(logic.read('x^(n-3)'),{registry:Mathin.registry});
+    return {model,...(!model.constraints.some(c=>c.operation==='dimensionless-base-for-symbolic-power')&&
+      {error:'Символьный показатель обошёл требование к размерности основания'})};
+  });
+
   statements('SQ-TWO','x^2=4','x=2∨x=−2','equivalent');
   statements('SQ-ONE','x^2=4','x=2','backward-only',{
     check:proof=>proof.forward.counterexample.assignment.some(row=>row.value[1]==='-2')

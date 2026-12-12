@@ -16,7 +16,8 @@
   const domain = createMatchinDomain({coreRegistry, registry, expansion, algebra, syntax, catalogue, matcher});
   const mathRuntime = createMatchinRuleExecutor({catalogue, algebra: createAlgebra, syntax, matcher, domain, read: reader.read});
 
-  const dimensions = createMatchinDimensions({physics, registry});
+  const readNumber = node => syntax.numeric(syntax.toAST(node));
+  const dimensions = createMatchinDimensions({physics, registry, readNumber});
   const {capture, compare, inspect, project, resolve} = dimensions;
   const providers = registry.semanticProviders;
   registry.semanticProviders = {...providers, fis_data: Object.freeze({
@@ -35,7 +36,7 @@
   const createTasks = () => createMatchinTasks({
     Editor: core.fields.FieldsEditor, functions: core.fields.dotchinRegistry.functions,
     variableSymbol: physics.structural.variableSymbol, catalogue,
-    readNumber: node => syntax.numeric(syntax.toAST(node)),
+    readNumber,
     scalarRealSafe: (node, context) => matcher.scalarRealSafe(syntax.toAST(node), context)
   });
 

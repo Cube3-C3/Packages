@@ -10379,6 +10379,7 @@ const createMatchinRuleExecutor = ({catalogue, algebra, syntax, matcher, domain,
       try{const a=algebra(options);return fromAlgebra(a.tree(a.expression(fromAST(node))));}catch{return node;}
     }
     const logContractions = new Set(['L001','L002','L010','L011','L012','L018','L021']);
+    const scalarContexts = new Set(['add','sub','mul','div','pow','neg','abs']);
     const hasLog = node => Array.isArray(node) && (['ln','log'].includes(node[0]) || node.slice(1).some(hasLog));
     const establishedGuards = (rule,binding,context) => {
       const guards = rule.guards.map(guard => substitute(guard,binding));
@@ -10434,26 +10435,77 @@ const createMatchinRuleExecutor = ({catalogue, algebra, syntax, matcher, domain,
       });
       const tryMatch = (pattern,tree,binding=new Map()) => matches(pattern,tree,binding,{work:0,limited:false},context);
       const exactPower = automatic.find(rule => rule.id === 'L014');
+      const baseChange = cat.manual.find(rule => rule.id === 'L017' && rule.connection === 'equivalence');
       // A supplied exact exponent can witness L014 even when the argument is
-      // already evaluated. Test a single candidate power without factoring.
-      function evaluatePower(from,to) {
-        if (!exactPower || from.tree[0] !== 'log' || !numeric(to.tree)) return null;
-        const [binding] = tryMatch(exactPower.rhs,to.tree).flatMap(binding => tryMatch(exactPower.lhs[1],from.tree[1],binding));
+      // already evaluated. Match it locally and verify the whole expression.
+      function evaluatePower(from,to,path) {
+        if (!exactPower || from[0] !== 'log' || !numeric(to)) return null;
+        const [binding] = tryMatch(exactPower.rhs,to).flatMap(binding => tryMatch(exactPower.lhs[1],from[1],binding));
         if (!binding) return null;
-        const input = substitute(exactPower.lhs,binding);
-        if (fingerprint(input) !== fingerprint(from.tree)) return null;
+        const witness = substitute(exactPower.lhs,binding);
+        if (fingerprint(witness) !== fingerprint(from)) return null;
         const guards = establishedGuards(exactPower,binding,context);
         if (!guards) return null;
-        return {tree:to.tree,steps:[...from.steps,{rule:exactPower.id,orientation:'forward',path:[],input,output:to.tree,guards}]};
+        return {rule:exactPower.id,orientation:'forward',path,input:from,witness,output:to,guards};
       }
-      let a = logarithmicForm(left,context,directed), b = logarithmicForm(right,context,directed);
-      if (a && b) {
-        if (fingerprint(a.tree) !== fingerprint(b.tree)) {
-          a = evaluatePower(a,b) || a;
-          b = evaluatePower(b,a) || b;
+      function expandNumericQuotient(from,to,path) {
+        for (const binding of tryMatch(baseChange.lhs,from)) {
+          for (const bound of tryMatch(baseChange.rhs[2],to[2],binding)) {
+            const guards = establishedGuards(baseChange,bound,context);
+            if (!guards) continue;
+            const expanded = substitute(baseChange.rhs,bound);
+            const numerator = evaluatePower(expanded[1],to[1],[...path,1]);
+            if (!numerator) continue;
+            return {
+              tree:[expanded[0],numerator.output,expanded[2]],
+              steps:[{rule:baseChange.id,orientation:'forward',path,input:from,output:expanded,guards},numerator]
+            };
+          }
         }
-        if ((a.steps.length || b.steps.length) && fingerprint(a.tree) === fingerprint(b.tree)) return {left:a,right:b};
+        return null;
       }
+      function evaluateLocal(form,opposite) {
+        if (!exactPower) return form;
+        const steps = form.steps.slice();
+        const maxSteps = Math.min(24,cat.limits.max_depth,cat.limits.max_transitions,cat.limits.max_states-2);
+        let visited = 0;
+        function visit(from,to,path) {
+          if (!Array.isArray(from) || !Array.isArray(to) || !hasLog(from)) return from;
+          if (++visited > 160) throw Error('local-numeric-budget');
+          const evaluated = evaluatePower(from,to,path);
+          if (evaluated && steps.length < maxSteps) {
+            steps.push(evaluated);
+            return evaluated.output;
+          }
+          // A quotient supplies the new base through its unchanged denominator.
+          // Expand the registered change of base only with a local numeric witness.
+          if (baseChange && to[0] === 'div' && numeric(to[1])) {
+            if (from[0] === 'log' && steps.length+2 <= maxSteps) {
+              const next = expandNumericQuotient(from,to,path);
+              if (next) { steps.push(...next.steps); return next.tree; }
+            }
+            // Both written bases can be compared through the same logarithm.
+            if (from[0] === 'div' && steps.length+3 <= maxSteps) {
+              for (const binding of tryMatch(baseChange.rhs,from)) {
+                const guards = establishedGuards(baseChange,binding,context);
+                if (!guards) continue;
+                const original = substitute(baseChange.lhs,binding);
+                const next = expandNumericQuotient(original,to,path);
+                if (!next) continue;
+                steps.push({rule:baseChange.id,orientation:'reverse',path,input:from,output:original,guards},...next.steps);
+                return next.tree;
+              }
+            }
+          }
+          if (from[0] !== to[0] || from.length !== to.length || !scalarContexts.has(from[0])) return from;
+          return from.map((child,index) => index ? visit(child,to[index],[...path,index]) : child);
+        }
+        try { return {tree:visit(form.tree,opposite.tree,[]),steps}; }
+        catch { return form; }
+      }
+      const a = logarithmicForm(left,context,directed), b = logarithmicForm(right,context,directed);
+      const agree = (x,y) => (x.steps.length || y.steps.length) && fingerprint(x.tree) === fingerprint(y.tree);
+      if (a && b && agree(a,b)) return {left:a,right:b};
       // These explicit rules still require both endpoints. Try either endpoint
       // as their authored input, with exact arithmetic for the powered base.
       for (const rule of cat.manual.filter(rule => rule.family === 'logarithms' && rule.connection === 'equivalence')) {
@@ -10472,6 +10524,10 @@ const createMatchinRuleExecutor = ({catalogue, algebra, syntax, matcher, domain,
             }
           }
         }
+      }
+      if (a && b) {
+        const x = evaluateLocal(a,b), y = evaluateLocal(b,x);
+        if (agree(x,y)) return {left:x,right:y};
       }
       return null;
     }
@@ -11387,10 +11443,9 @@ return {
 </script>
 <script data-proof-runtime>'use strict';
 
-// Dimension proof for the existing history pipeline. All inputs and outputs are
-// detached projections; the EDIT kernel and its scalar normalizer are unchanged.
-const createMatchinDimensions = ({physics:F, registry:measurementRegistry}) => {
-  const {rational:Q,rat,serialized}=F.arithmetic,{literal,variableSymbol}=F.structural;
+// Dimension proof over detached projections with exact scalar exponents.
+const createMatchinDimensions = ({physics:F, registry:measurementRegistry, readNumber}) => {
+  const {rational:Q,rat,serialized}=F.arithmetic,{variableSymbol}=F.structural;
   const ONE=Q(1n),ZERO=Q(0n),add=(a,b)=>Q(a.n*b.d+b.n*a.d,a.d*b.d),mul=(a,b)=>Q(a.n*b.n,a.d*b.d),neg=a=>Q(-a.n,a.d),div=(a,b)=>Q(a.n*b.d,a.d*b.n);
   const clone=value=>structuredClone(value),encoded=q=>String(serialized(q));
   const map=()=>new Map(),scaled=(a,p)=>new Map([...a].map(([k,v])=>[k,mul(v,p)]).filter(([,v])=>v.n));
@@ -11499,7 +11554,7 @@ const createMatchinDimensions = ({physics:F, registry:measurementRegistry}) => {
         if(unit?.dimension)return out(dimension(map(),new Map([['registry-dimension:'+unit.dimension,ONE]])));
         unsupported.push('Единица не определена в реестре');return out(dimension(),null);
       }
-      if(['number','integer'].includes(n.kind)){const v=literal(n);return out(dimension(),'scalar',{zero:!!v&&!v.n});}
+      if(['number','integer'].includes(n.kind)){const v=readNumber(n);return out(dimension(),'scalar',{zero:!!v&&!v.n});}
       if(n.kind==='expression'||n.kind==='dimension'){if(cs.length===1)return evaluate(cs[0]);unsupported.push('Незавершённый блок '+n.kind);return out(dimension(),null);}
       if(n.kind==='quantity'){const a=evaluate(cs[0]),b=evaluate(cs[1]);return out(sum(a.dim,b.dim),a.kind);}
       if(n.kind==='binod'){
@@ -11515,7 +11570,7 @@ const createMatchinDimensions = ({physics:F, registry:measurementRegistry}) => {
           return out(sum(a.dim,b.dim,op==='*'?ONE:Q(-1n)),kind);
         }
         if(op==='^'){
-          addConstraint(b.dim,n,'dimensionless-power');const p=literal(cs[1]);
+          addConstraint(b.dim,n,'dimensionless-power');const p=readNumber(cs[1]);
           if(a.kind&&!['scalar','complex'].includes(a.kind)&&(!p||p.n!==p.d))kinds.push({code:'math-operation-unspecified',node_id:n.id,message:'Степень '+a.kind+' требует уточнения операции'});
           if(p)return out(scale(a.dim,p),a.kind);
           addConstraint(a.dim,n,'dimensionless-base-for-symbolic-power');return out(dimension(),a.kind);
@@ -11546,7 +11601,7 @@ const createMatchinDimensions = ({physics:F, registry:measurementRegistry}) => {
       if(n.kind==='function'){
         const name=cs.find(c=>c.kind==='function_name')?.value,args=cs.find(c=>c.kind==='argument_list')?.children||[],ds=args.map(evaluate);
         if(['sqrt','root'].includes(name)&&args.length===(name==='sqrt'?1:2)){
-          const degree=name==='sqrt'?Q(2n):literal(args[1]);if(ds[1])addConstraint(ds[1].dim,n,'dimensionless-root-degree');
+          const degree=name==='sqrt'?Q(2n):readNumber(args[1]);if(ds[1])addConstraint(ds[1].dim,n,'dimensionless-root-degree');
           if(ds[0].kind&&!['scalar','complex'].includes(ds[0].kind))kinds.push({code:'math-operation-unspecified',node_id:n.id,message:'Корень нескалярной величины требует уточнения'});
           if(degree?.n)return out(scale(ds[0].dim,Q(degree.d,degree.n)),ds[0].kind);
           unsupported.push('Неизвестная или нулевая степень корня');return out(dimension(),null);
@@ -16684,7 +16739,8 @@ createField(Math.max(20,window.innerWidth*.055),Math.max(40,window.innerHeight*.
   const domain = createMatchinDomain({coreRegistry, registry, expansion, algebra, syntax, catalogue, matcher});
   const mathRuntime = createMatchinRuleExecutor({catalogue, algebra: createAlgebra, syntax, matcher, domain, read: reader.read});
 
-  const dimensions = createMatchinDimensions({physics, registry});
+  const readNumber = node => syntax.numeric(syntax.toAST(node));
+  const dimensions = createMatchinDimensions({physics, registry, readNumber});
   const {capture, compare, inspect, project, resolve} = dimensions;
   const providers = registry.semanticProviders;
   registry.semanticProviders = {...providers, fis_data: Object.freeze({
@@ -16703,7 +16759,7 @@ createField(Math.max(20,window.innerWidth*.055),Math.max(40,window.innerHeight*.
   const createTasks = () => createMatchinTasks({
     Editor: core.fields.FieldsEditor, functions: core.fields.dotchinRegistry.functions,
     variableSymbol: physics.structural.variableSymbol, catalogue,
-    readNumber: node => syntax.numeric(syntax.toAST(node)),
+    readNumber,
     scalarRealSafe: (node, context) => matcher.scalarRealSafe(syntax.toAST(node), context)
   });
 

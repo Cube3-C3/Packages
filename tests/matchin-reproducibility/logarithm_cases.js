@@ -73,6 +73,9 @@
   positive('skip-two','log(5;2)+log(5;3)+log(5;4)','log(5;24)',['L010']);
   positive('skip-three','2*(log(5;2)+log(5;3))-log(5;4)','log(5;9)',['L010','L011','L012']);
   positive('skip-through-exact-value','2*log(3;3)+log(3;9)','4',['L010','L012','L014']);
+  positive('nested-exact-value','(1+log(2;8))/(2+log(2;6))','(1+3)/(2+log(2;6))',['L014']);
+  positive('nested-base-change','log(6;8)','3/log(2;6)',['L014','L017']);
+  positive('rebase-after-local-value','3/log(2;6)','log(10;8)/log(10;6)',['L014','L017']);
 
   for (const [id,left,right] of [
     ['invalid-factors','log(2;(-2)*(-3))','log(2;-2)+log(2;-3)'],
@@ -80,6 +83,10 @@
     ['non-positive-base','log(-2;4)','log(-2;2)+log(-2;2)'],
     ['zero-argument','log(5;0)','log(5;2)+log(5;0)'],
     ['false-equality','log(5;2)+log(5;3)','log(5;5)'],
+    ['wrong-nested-exponent','log(6;8)','4/log(2;6)'],
+    ['nested-zero-divisor','log(6;8)','3/log(2;1)'],
+    ['nested-invalid-base','log(6;8)','3/log(1;6)'],
+    ['nested-unproved-power','log(2;x)/(1+log(2;6))','3/(1+log(2;6))'],
     ['incomplete-conditions','log(a;b*c)','log(a;b)+log(a;c)'],
     ['dimensioned-symbol','log(2;l)+log(2;3)','log(2;3*l)'],
     ['lost-solution','(x+5)^2=16','x=-1'],
