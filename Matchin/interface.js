@@ -398,7 +398,101 @@ function staticFormula(field,view,className){
   const {dom}=presentation(field,view);
   dom.removeAttribute('aria-hidden');
   formula.append(dom);
+  if(className==='history-formula'){
+    formula.setAttribute('aria-label',view.text);
+    historySources.set(formula,{field,view,dom});
+  }
   return formula;
+}
+
+// History uses the same MathML as the editor. Only horizontal binary
+// sequences are split. Fractions, scripts and explicitly grouped blocks
+// keep their internal layout.
+const historySources=new WeakMap();
+
+function historySequence(view,dom){
+  const blocks=new Map([...nodes.walk(view.tree)].map(block=>[block.id,block]));
+  const tokens=new Map(view.map.map(token=>[token.id,token]));
+  const operators=new Map([['⇔',0],['⇒',0],['∨',1],['⊕',1],['∧',2],['&',2]]);
+  function split(element,kind){
+    const block=blocks.get(element.getAttribute('data-block'));
+    const token=tokens.get(element.getAttribute('data-unit')?.split(':')[1]);
+    if(element.localName==='mo'&&token){
+      if(token.role==='comparison'&&kind==='relation')return [{element,priority:3}];
+      if(token.role==='logical'&&kind==='collection')return [{element,priority:operators.get(token.char)??0}];
+      if(token.role==='operator'&&kind==='binod')return [{element,priority:['+','-','−','±'].includes(token.char)?4:5}];
+    }
+    if(element.localName!=='mrow'||!block||block.meta.grouped||
+        !['expression','binod','relation','collection'].includes(block.kind))return [{element}];
+    const children=[...element.children].map(child=>split(child,block.kind));
+    if(block.kind==='binod'&&(block.meta.implicit||block.meta.implicitGaps?.length)){
+      let operands=0;
+      return children.flatMap((parts,index)=>{
+        const child=element.children[index];
+        if(!blocks.has(child.getAttribute('data-block')))return parts;
+        const gap=operands++;
+        if(!gap||!block.meta.implicit&&!block.meta.implicitGaps.includes(gap))return parts;
+        const dot=math('mo');dot.textContent='·';
+        return [{element:dot,priority:5,implicit:true},...parts];
+      });
+    }
+    return children.flat();
+  }
+  return [...dom.children].flatMap(element=>split(element));
+}
+
+function wrapHistoryFormula(formula,width){
+  const source=historySources.get(formula);
+  if(!source||source.width===width)return;
+  source.width=width;
+  formula.replaceChildren(source.dom);
+  if(source.dom.getBoundingClientRect().width<=width)return;
+  const dom=source.view.states&&source.dom.querySelector('mtable[data-logic]')
+    ? presentDotchin(source.field,source.view,{linearCollections:true}).dom : source.dom;
+  const items=historySequence(source.view,dom),lines=[];
+  const measure=math('math',math('mrow'));
+  measure.setAttribute('displaystyle','true');
+  measure.setAttribute('aria-hidden','true');
+  measure.classList.add('history-line','history-measure');
+  formula.append(measure);
+  const probe=measure.firstElementChild;
+  let start=0,previous=null;
+  while(start<items.length){
+    probe.replaceChildren();
+    if(previous)probe.append(previous.element.cloneNode(true));
+    const candidates=[];
+    let overflow=false;
+    for(let i=start;i<items.length;i++){
+      const item=items[i],binary=item.priority!==undefined;
+      const glyph=item.element.cloneNode(true);
+      probe.append(glyph);
+      const fits=measure.getBoundingClientRect().width<=width;
+      if(item.implicit)glyph.remove();
+      if(binary&&i>start)candidates.push({i,priority:item.priority,fits});
+      if(!fits&&!item.implicit){overflow=true;if(candidates.length)break;}
+      if(overflow&&candidates.length)break;
+    }
+    const fitting=candidates.filter(point=>point.fits);
+    const chosen=overflow
+      ? fitting.slice(-3).reduce((best,point)=>!best||point.priority<=best.priority?point:best,null)??candidates[0]
+      : null;
+    const end=chosen?.i;
+    const line=math('math',math('mrow'));
+    line.setAttribute('displaystyle','true');
+    line.classList.add('history-line');
+    const row=line.firstElementChild;
+    if(previous)row.append(previous.element.cloneNode(true));
+    for(const item of items.slice(start,end===undefined?undefined:end+1)){
+      if(!item.implicit||item===items[end])row.append(item.element.cloneNode(true));
+    }
+    lines.push(line);
+    if(end===undefined)break;
+    previous=items[end];start=end+1;
+  }
+  measure.remove();
+  if(lines.length<2)return;
+  for(const line of lines)line.setAttribute('aria-hidden','true');
+  formula.replaceChildren(...lines);
 }
 
 function settleHistoryFormulas(panel,layouts){
@@ -714,33 +808,34 @@ function installTransformationHistory(field){
     field.historyTopInset=8;
     if(toggle.hidden)return;
     const toggleHeight=toggle.offsetHeight||14;
-    const phoneCap=390;
     if(!panel.hidden){
       settleHistoryFormulas(panel,historyLayouts);
-      // History sits fully above the main field, centered on it, capped at phone width.
-      const style=getComputedStyle(panel),frameWidth=parseFloat(style.paddingLeft)+parseFloat(style.paddingRight);
-      const limit=Math.max(1,Math.min(phoneCap,window.innerWidth-32));let chain=0,natural=0;
-      for(const row of rows.children){
-        const width=[...row.children].reduce((sum,child)=>{const css=getComputedStyle(child);return sum+Math.max(child.scrollWidth,child.getBoundingClientRect().width)+(parseFloat(css.marginLeft)||0)+(parseFloat(css.marginRight)||0);},4);
+      const style=getComputedStyle(panel);
+      const frameWidth=parseFloat(style.paddingLeft)+parseFloat(style.paddingRight);
+      const limit=Math.min(parseFloat(style.getPropertyValue('--history-max-width')),window.innerWidth-32);
+      const available=Math.max(40,workspaceHeight()-root.offsetHeight-toggleHeight-20);
+      panel.style.maxHeight=available+'px';
+      let chain=0,natural=0;
+      for(const row of panel.querySelectorAll('.history-row')){
+        const formula=row.querySelector('.history-formula'),source=historySources.get(formula);
+        if(source&&source.viewport!==window.innerWidth){
+          formula.replaceChildren(source.dom);
+          source.natural=source.dom.getBoundingClientRect().width;
+          source.viewport=window.innerWidth;
+          source.width=null;
+        }
+        const extra=[...row.children].filter(child=>child!==formula).reduce((sum,child)=>{
+          const css=getComputedStyle(child);
+          return sum+child.getBoundingClientRect().width+parseFloat(css.marginLeft)+parseFloat(css.marginRight);
+        },4);
+        const width=(source?.natural||0)+extra;
         if(row.dataset.kind==='relation'){natural=Math.max(natural,chain,width);chain=0;}
         else chain+=(chain?8:0)+width;
+        const equals=row.querySelector('.history-equals');
+        wrapHistoryFormula(formula,Math.max(1,limit-frameWidth-20-(equals?equals.offsetWidth+8:0)));
       }
-      panel.style.width=Math.min(limit,Math.max(120,Math.ceil(Math.max(natural,chain,field.taskGoal?.scrollWidth||0)+frameWidth)))+'px';
-      panel.style.left='50%';
-      panel.style.transform='translateX(-50%)';
-      // Veil on the main carriage matches history panel width and horizontal center.
-      root.style.setProperty('--history-veil-left','50%');
-      root.style.setProperty('--history-veil-width',panel.offsetWidth+'px');
-      const lines=[];
-      for(const row of rows.children){
-        const r=row.getBoundingClientRect(),last=lines.at(-1);
-        if(last&&r.top<last.bottom-.5){last.top=Math.min(last.top,r.top);last.bottom=Math.max(last.bottom,r.bottom);}
-        else lines.push({top:r.top,bottom:r.bottom});
-      }
-      const last=lines.slice(-3),height=last.length?last.at(-1).bottom-last[0].top:0;
-      const available=Math.max(40,workspaceHeight()-root.offsetHeight-toggleHeight-16);
-      const frame=Math.max(0,panel.offsetHeight-panel.clientHeight);
-      panel.style.maxHeight=Math.min(height+28+frame+(field.taskGoal?.offsetHeight||0),available)+'px';
+      panel.style.width=Math.max(1,Math.min(limit,Math.max(160,Math.ceil(Math.max(natural,chain,field.taskGoal?.scrollWidth||0)+frameWidth+6))))+'px';
+      settleHistoryFormulas(panel,historyLayouts);
       if(returnToLatest){panel.scrollTop=panel.scrollHeight;panel.scrollLeft=0;returnToLatest=false;}
       const under=panel.scrollHeight>panel.clientHeight+2&&panel.scrollTop+panel.clientHeight<panel.scrollHeight-4;
       root.dataset.historyUnder=under?'true':'false';
@@ -1028,7 +1123,13 @@ function createField(x,y,permanent=false,options={}){
     if(field.staged)return;
     const panel=field.historyPanel,visible=panel&&!panel.hidden,operation=field.operationPanel,side=operation&&!operation.hidden?operation.offsetWidth+8:0,bottom=field.historyConfirm&&!field.historyConfirm.hidden?field.historyConfirm.offsetHeight+6:0,height=Math.max(root.offsetHeight+bottom,operation&&!operation.hidden?operation.offsetHeight:0),maxY=Math.max(8,workspaceHeight()-height-8);let minY=8,width=root.offsetWidth+side;
     field.layoutHistory?.();minY=Math.min(maxY,field.historyTopInset||8);
-    field.x=clamp(left,8,Math.max(8,window.innerWidth-width-8));field.y=clamp(top,minY,maxY);root.style.left=field.x+'px';root.style.top=field.y+'px';if(visible){panel.style.left='50%';panel.style.transform='translateX(-50%)';}if(field.operationSurface)field.operationSurface.layout=null;
+    field.x=clamp(left,8,Math.max(8,window.innerWidth-width-8));field.y=clamp(top,minY,maxY);root.style.left=field.x+'px';root.style.top=field.y+'px';if(visible){
+      const half=panel.offsetWidth/2,center=clamp(field.x+root.offsetWidth/2,half+8,window.innerWidth-half-8);
+      const offset=center-field.x+'px';
+      panel.style.left=offset;
+      root.style.setProperty('--history-veil-left',offset);
+      root.style.setProperty('--history-veil-width',panel.offsetWidth+'px');
+    }if(field.operationSurface)field.operationSurface.layout=null;
   };
   field.paint=(reveal=false,v=null)=>{
     if(field.removed||field.softDeleted)return;
