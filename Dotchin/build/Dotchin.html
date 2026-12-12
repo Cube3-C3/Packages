@@ -4787,7 +4787,7 @@ function transitionVisuals(field,before,action){
 
 // A closed authored (a + b/c) is an additive group, not a new
 // arithmetic operation. The sole plus may be folded in its projection.
-function presentDotchin(field,v){
+function presentDotchin(field,v,{linearCollections=false}={}){
 function authoredMixedJoin(group,complete){
   if(group?.kind!=='expression'||!group.meta.grouped||!group.meta.closed||!complete(group))return null;
   const [open,sum,close]=group.parts;
@@ -5042,7 +5042,7 @@ if(ms.some(m=>m.draft))dom.classList.add('is-draft');
       }
       case 'collection':{
         const links=tokens('logical');
-        if(!links.length||links.some(t=>!['∧','&','∨'].includes(t.char)))return row(parts,n.id);
+        if(linearCollections||!links.length||links.some(t=>!['∧','&','∨'].includes(t.char)))return row(parts,n.id);
         // Keep source offsets across a line break. Conjunction binds tighter.
         function stack(items,ops){
           if(!ops.length)return node(items[0]);
