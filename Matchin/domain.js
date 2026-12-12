@@ -347,6 +347,18 @@ function integerIntervals(parts){
   }
   return out;
 }
+  const compare=(a,b)=>{const d=BigInt(a.n)*BigInt(b.d)-BigInt(b.n)*BigInt(a.d);return d<0n?-1:d>0n?1:0;};
+  const same=(a,b)=>a===null&&b===null||a!==null&&b!==null&&compare(a,b)===0;
+  const interval=(lo,hi,lc=false,hc=false)=>({lo,hi,lc:lo!==null&&lc,hc:hi!==null&&hc});
+  const normalize=parts=>{
+    const sorted=parts.filter(p=>p.lo===null||p.hi===null||compare(p.lo,p.hi)<0||compare(p.lo,p.hi)===0&&p.lc&&p.hc).sort((a,b)=>a.lo===null?b.lo===null?0:-1:b.lo===null?1:compare(a.lo,b.lo));
+    const out=[];for(const p of sorted){const old=out.at(-1);if(!old){out.push({...p});continue;}
+      if(old.hi===null||p.lo===null||compare(old.hi,p.lo)>0||compare(old.hi,p.lo)===0&&(old.hc||p.lc)){
+        if(same(old.lo,p.lo))old.lc=old.lc||p.lc;
+        if(old.hi!==null&&(p.hi===null||compare(p.hi,old.hi)>0)){old.hi=p.hi;old.hc=p.hc;}else if(same(old.hi,p.hi))old.hc=old.hc||p.hc;
+      }else out.push({...p});
+    }return out;
+  };
 function deriveRestrictions(tree,registry=coreRegistry,options={}){
   const algebra=new Algebra(options),variables=new Map(),conditions=[],seen=new Set();
   let pending=false,impossible=false;const unsupported=[],analysisRoots=[tree],scannedBounds=new Set([recordKey(tree)]);
@@ -473,18 +485,6 @@ function deriveRestrictions(tree,registry=coreRegistry,options={}){
     }
   }
   for(const root of analysisRoots)scanUnconditional(root);
-  const compare=(a,b)=>{const d=a.n*b.d-b.n*a.d;return d<0n?-1:d>0n?1:0;};
-  const same=(a,b)=>a===null&&b===null||a!==null&&b!==null&&compare(a,b)===0;
-  const interval=(lo,hi,lc=false,hc=false)=>({lo,hi,lc:lo!==null&&lc,hc:hi!==null&&hc});
-  const normalize=parts=>{
-    const sorted=parts.filter(p=>p.lo===null||p.hi===null||compare(p.lo,p.hi)<0||compare(p.lo,p.hi)===0&&p.lc&&p.hc).sort((a,b)=>a.lo===null?b.lo===null?0:-1:b.lo===null?1:compare(a.lo,b.lo));
-    const out=[];for(const p of sorted){const old=out.at(-1);if(!old){out.push({...p});continue;}
-      if(old.hi===null||p.lo===null||compare(old.hi,p.lo)>0||compare(old.hi,p.lo)===0&&(old.hc||p.lc)){
-        if(same(old.lo,p.lo))old.lc=old.lc||p.lc;
-        if(old.hi!==null&&(p.hi===null||compare(p.hi,old.hi)>0)){old.hi=p.hi;old.hc=p.hc;}else if(same(old.hi,p.hi))old.hc=old.hc||p.hc;
-      }else out.push({...p});
-    }return out;
-  };
   const intersect=(a,b)=>{
     const out=[];for(const x of a)for(const y of b){
       let lo,hi,lc,hc;
@@ -804,7 +804,7 @@ function accumulateDomains(reference,candidate,options={}){
 }
 
 return {
-  empty, merge, declarations, physicalRestrictions, absoluteRange,
+  normalizeIntervals:normalize, empty, merge, declarations, physicalRestrictions, absoluteRange,
   deriveRestrictions, solutionRangeMatch, constructionRestrictions, denominatorRestrictions, accumulateDomains,
   requirements, prove, proveCondition, membershipConditions, explain, primitiveConditions, conditionPredicate, numericPredicate
 };
