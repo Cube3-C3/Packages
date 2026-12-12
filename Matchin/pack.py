@@ -6,7 +6,7 @@ import re
 from pathlib import Path
 
 
-ASSET = rb'(?:\./|\.\./(?:Dotchin|math_data)/)[\w.-]+'
+ASSET = rb'(?:\./|\.\./(?:Dotchin|math_data|Fis_data/Ontology)/)[\w.-]+'
 LOCAL_ASSET = re.compile(
     rb'<link rel="stylesheet" href="(?P<style>' + ASSET + rb'\.css)">|'
     rb'<script(?P<proof> data-proof-runtime)? src="(?P<script>' + ASSET + rb'\.js)"></script>|'

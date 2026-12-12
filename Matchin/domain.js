@@ -26,6 +26,10 @@ const createMatchinDomain = ({coreRegistry, registry:measurementRegistry, expans
       const coefficient=selected.coefficient_value;
       const record={...clone(rule||{}),quantity_id:selected.quantity_id,role:selected.role,symbol:row.symbol,node_id:row.id,key:selected.key,assumed:!!row.assumed,
         dimension:clone(selected.dimension_vector),source:clone(selected.source),...(coefficient?{coefficient_value:clone(coefficient)}:{})};records.push(record);
+      if(selected.registeredValue&&node.kind==='variable'){
+        record.registeredValue=clone(selected.registeredValue);
+        record.componentId=variableInfo(node).id;
+      }
       if(coefficient?.exact)record.zero_limit=false;
       const relations=coefficient?.exact?[]:rule?.kind==='integer_nonnegative'?['integer','≥']:rule?.kind==='integer'?['integer']:rule?.kind==='nonnegative'?['≥']:['positive','positive_zero_limit'].includes(rule?.kind)?['>']:[];
       // This subject retains its identity: replacing it by its value here would
@@ -75,9 +79,45 @@ const createMatchinDomain = ({coreRegistry, registry:measurementRegistry, expans
     for(const component of result.components){
       const applicable=result.conditions.filter(c=>c.variables.includes(component.id)&&c.quantityConstraint),limits=applicable.filter(c=>c.quantityConstraint.zero_limit);
       component.quantityConstraints=applicable.map(c=>clone(c.quantityConstraint));
+      const constant=result.quantityConstraints.find(row=>row.registeredValue&&row.componentId===component.id);
+      if(constant){
+        component.registeredValue=clone(constant.registeredValue);
+        if(constant.registeredValue.kind==='complex'){
+          component.domain='ℂ';
+          result.unsupported.push({source:constant.quantity_id,reason:'Комплексная константа вне вещественной области'});
+          result.complete=false;
+        }
+      }
       if(limits.length)component.text+=' · 0⁺ — предел';
     }
     return result;
+  }
+
+  // ABS001 applies to each proposed value of a modulus. An empty
+  // negative branch must not silently disappear in a sign distribution.
+  function absoluteRange(tree,options){
+    const first=node=>node.distributed?first(node.children[0]):node;
+    const visit=(node,distributed=[])=>{
+      node=unwrap(node);
+      if(node?.kind==='collection'){
+        if(!node.distributed&&node.operator!=='∧'&&!node.grouped)return true;
+        if(node.distributed){
+          const [a,b]=node.children.map(first);
+          distributed=a.children.map((side,i)=>distributed[i]||recordKey(side)!==recordKey(b.children[i]));
+        }
+        return node.children.every(child=>visit(child,distributed));
+      }
+      if(node?.kind!=='relation'||node.operator!=='=')return true;
+      return node.children.every((side,index)=>{
+        const term=unwrap(side);
+        if(term.kind!=='unod'||term.operator!=='|')return true;
+        const value=toAST(node.children[1-index]),number=numeric(value);
+        if(number)return number.n>=0n;
+        if(!distributed[1-index])return true;
+        return prove(['nonnegative',value],options)===true;
+      });
+    };
+    return visit(tree);
   }
 
   // Conditions from the catalogue use the same domain projection as the editor.
@@ -743,7 +783,7 @@ function accumulateDomains(reference,candidate,options={}){
 }
 
 return {
-  empty, merge, declarations, physicalRestrictions,
+  empty, merge, declarations, physicalRestrictions, absoluteRange,
   deriveRestrictions, solutionRangeMatch, constructionRestrictions, denominatorRestrictions, accumulateDomains,
   requirements, prove, proveCondition, membershipConditions, explain, primitiveConditions, conditionPredicate, numericPredicate
 };

@@ -224,12 +224,410 @@
 @media(max-width:500px){
   .task-goal{flex-wrap:wrap;gap:3px 8px;font-size:12px}
 }
+.context-popover{width:min(398px,calc(100vw - 24px));max-height:min(65svh,560px)}
+.context-popover .context-label{position:sticky;top:-8px;z-index:1;background:#222929;padding:10px 8px;color:#c6d9cd;font-size:13px;border-bottom:1px solid #ffffff16}
+.task-class,.task-option,.task-disclosure{display:flex;align-items:center;gap:10px;color:#dce7dc;font:14px/1.35 var(--ui)}
+.task-class,.task-option{padding:0 9px;border-radius:6px}
+.task-class:hover,.task-option:hover{background:#62b7c51c}
+.task-option{cursor:pointer;padding-block:9px}
+.task-check{flex:none;accent-color:#91d6bb;width:16px;height:16px;cursor:pointer;margin:0}
+.task-disclosure{flex:1;background:none;border:0;text-align:left;cursor:pointer;padding:7px 0}
+.task-disclosure::after{content:'›';font:20px var(--ui);color:#89a89c}
+.task-disclosure[aria-expanded=true]::after{transform:rotate(90deg)}
+.task-count{display:block;color:#9daea7;font-size:11px}
+.task-example{margin-left:auto;font:16px var(--math);white-space:nowrap;color:#e5c597}
+.task-subclasses{margin:0 0 5px 16px;padding-left:9px;border-left:1px solid #8cc8b34d}
+.task-subclasses .task-option{font-size:13px;padding-block:6px}
 </style>
 </head>
 <body>
 <main id="workspace" aria-label="Рабочее поле">
   <span id="workspace-hint" class="workspace-hint">Двойное нажатие — новое поле</span>
 </main>
+<script type="application/json" id="role-ontology">{
+  "meta": {
+    "version": "0.4",
+    "description": "Онтология фильтрации v0.4. Корень — предмет (physics | mathematics). Верхняя панель модуля: subject → unit_sys → section. Боковая: abstraction (уровень абстракции: элемент / закономерность / конструкция) + side_filters. unit_sys появляется только при subject=physics. section зависит от предмета.",
+    "language_order": ["en", "ru"],
+    "structure": "subjects[id].{sections, unit_systems, abstraction_levels, side_filters}",
+    "placement": {
+      "top": ["subject", "unit_sys", "section"],
+      "side": ["abstraction", "kind", "invariance", "number_kind", "structure"]
+    },
+    "notes": [
+      "v0.4: card_type как корень снят. Тип сущности = abstraction_level.entity_kind (phys_quant | math_const | formulas | construction).",
+      "physics sections ≈ 10 верхних доменов domains.json (parent=null, кроме mathematics); match включает потомков.",
+      "mathematics sections: arithmetic, geometry, algebra, graphs — пока filter-only ids (до наполнения usages).",
+      "unit_sys: СИ = канон; CGS/natural = оверлей (коррективы шкал/констант). Фильтр НЕ ограничивает список — нетронутые величины остаются, показ в СИ.",
+      "construction — entity_kind=construction; компоненты = Componovka/components.json (pack.components); сборки = pack.constructs; layout Fis_runtime/construct_layout.js; паспорт construction_passport. Старый Constructions/physi_comps не используется."
+    ]
+  },
+
+  "subjects": [
+    {
+      "id": "physics",
+      "kind": "subject",
+      "label": ["Physics", "Физика"],
+      "feed_tags": [
+        {
+          "id": "mechanics",
+          "label": [
+            "Mechanics",
+            "Механика"
+          ],
+          "match_domains": [
+            "mechanics",
+            "kinematics",
+            "dynamics",
+            "statics",
+            "continuum_mechanics",
+            "fluid_mechanics",
+            "elasticity",
+            "oscillations_and_waves",
+            "oscillations",
+            "wave_physics",
+            "special_relativity"
+          ]
+        },
+        {
+          "id": "electromagnetism",
+          "label": [
+            "Electromagnetism",
+            "Электромагнетизм"
+          ],
+          "match_domains": [
+            "electromagnetism",
+            "electrostatics",
+            "magnetostatics",
+            "electrodynamics",
+            "circuit_theory"
+          ]
+        },
+        {
+          "id": "thermal",
+          "label": [
+            "Thermal processes",
+            "Теплопроцессы"
+          ],
+          "match_domains": [
+            "thermodynamics",
+            "heat_transfer",
+            "statistical_physics"
+          ]
+        },
+        {
+          "id": "optics",
+          "label": [
+            "Optics",
+            "Оптика"
+          ],
+          "match_domains": [
+            "optics",
+            "geometrical_optics",
+            "wave_optics"
+          ]
+        },
+        {
+          "id": "gravitation",
+          "label": [
+            "Gravitation",
+            "Гравитация"
+          ],
+          "match_domains": [
+            "gravitation",
+            "general_relativity",
+            "astronomy_astrophysics"
+          ]
+        },
+        {
+          "id": "quantum",
+          "label": [
+            "Quantum physics",
+            "Квантовая"
+          ],
+          "match_domains": [
+            "quantum_physics",
+            "quantum_mechanics",
+            "quantum_field_theory",
+            "photoelectric_effect",
+            "particle_physics"
+          ]
+        }
+      ],
+      "sections": [
+        {
+          "id": "mechanics",
+          "label": ["Mechanics", "Механика"],
+          "match_domains": [
+            "mechanics",
+            "kinematics",
+            "dynamics",
+            "statics",
+            "continuum_mechanics",
+            "fluid_mechanics",
+            "elasticity"
+          ]
+        },
+        {
+          "id": "thermodynamics",
+          "label": ["Thermodynamics", "Термодинамика"],
+          "match_domains": [
+            "thermodynamics",
+            "heat_transfer",
+            "statistical_physics"
+          ]
+        },
+        {
+          "id": "electromagnetism",
+          "label": ["Electromagnetism", "Электромагнетизм"],
+          "match_domains": [
+            "electromagnetism",
+            "electrostatics",
+            "magnetostatics",
+            "electrodynamics",
+            "circuit_theory"
+          ]
+        },
+        {
+          "id": "optics",
+          "label": ["Optics", "Оптика"],
+          "match_domains": [
+            "optics",
+            "geometrical_optics",
+            "wave_optics"
+          ]
+        },
+        {
+          "id": "oscillations_and_waves",
+          "label": ["Oscillations & waves", "Колебания и волны"],
+          "match_domains": [
+            "oscillations_and_waves",
+            "oscillations",
+            "wave_physics"
+          ]
+        },
+        {
+          "id": "relativity",
+          "label": ["Relativity", "Теория относительности"],
+          "match_domains": [
+            "relativity",
+            "special_relativity",
+            "general_relativity"
+          ]
+        },
+        {
+          "id": "quantum_physics",
+          "label": ["Quantum physics", "Квантовая физика"],
+          "match_domains": [
+            "quantum_physics",
+            "quantum_mechanics",
+            "quantum_field_theory",
+            "photoelectric_effect"
+          ]
+        },
+        {
+          "id": "particle_physics",
+          "label": ["Particle physics", "Физика частиц"],
+          "match_domains": ["particle_physics"]
+        },
+        {
+          "id": "astronomy_astrophysics",
+          "label": ["Astronomy / astrophysics", "Астрономия / астрофизика"],
+          "match_domains": ["astronomy_astrophysics"]
+        }
+      ],
+      "unit_systems": [
+        {
+          "value": "SI",
+          "label": ["SI", "СИ"],
+          "notes": "Канон: все величины и числа по умолчанию"
+        },
+        {
+          "value": "CGS",
+          "label": ["CGS", "СГС"],
+          "notes": "Оверлей: cm/g/s где есть шкалы group cgs; остальное без изменений (СИ)"
+        },
+        {
+          "value": "natural",
+          "label": ["Natural units", "Естественные единицы"],
+          "notes": "Оверлей: light-second и т.п. где покрыто group natural; остальное — СИ"
+        }
+      ],
+      "abstraction_levels": [
+        {
+          "id": "element",
+          "entity_kind": "phys_quant",
+          "label": ["Element", "Элемент"],
+          "notes": "Физическая величина / наблюдаемая"
+        },
+        {
+          "id": "law",
+          "entity_kind": "formulas",
+          "label": ["Law / regularity", "Закономерность"],
+          "notes": "Формула, закон, соотношение"
+        },
+        {
+          "id": "construction",
+          "entity_kind": "construction",
+          "label": ["Construction", "Конструкция"],
+          "notes": "Схемы, сборки, геометрические/экспериментальные конструкции (данные позже)"
+        }
+      ],
+      "side_filters": [
+        {
+          "id": "kind",
+          "label": ["Kind", "Род"],
+          "collect": "group",
+          "control": "select",
+          "applies_to": ["element"],
+          "notes": "Скаляр / вектор (вкл. псевдовектор) / комплексное",
+          "options": [
+            {
+              "value": "scalar",
+              "label": ["Scalar", "Скаляр"],
+              "match": { "any": [{ "math_kind_in": ["scalar"] }] }
+            },
+            {
+              "value": "vector",
+              "label": ["Vector", "Вектор"],
+              "match": {
+                "any": [{ "math_kind_in": ["vector", "pseudovector"] }]
+              }
+            },
+            {
+              "value": "complex",
+              "label": ["Complex", "Комплексное"],
+              "match": { "any": [{ "math_kind_in": ["complex"] }] }
+            }
+          ]
+        },
+        {
+          "id": "invariance",
+          "label": ["Invariance", "Инвариантность"],
+          "collect": "invariance",
+          "control": "select",
+          "applies_to": ["element"],
+          "notes": "quantity.invariance"
+        },
+        {
+          "id": "structure",
+          "label": ["Structure", "Структура"],
+          "collect": "structure_ref",
+          "control": "select",
+          "applies_to": ["law"],
+          "notes": "law.structure_ref → AST structures"
+        }
+      ]
+    },
+    {
+      "id": "mathematics",
+      "kind": "subject",
+      "label": ["Mathematics", "Математика"],
+      "sections": [
+        {
+          "id": "arithmetic",
+          "label": ["Arithmetic", "Арифметика"],
+          "match_domains": ["arithmetic", "mathematics"],
+          "notes": "Числа, константы, базовые операции; mathematics — общий fallback до детальной разметки"
+        },
+        {
+          "id": "geometry",
+          "label": ["Geometry", "Геометрия"],
+          "match_domains": ["geometry"]
+        },
+        {
+          "id": "algebra",
+          "label": ["Algebra", "Алгебра"],
+          "match_domains": ["algebra"]
+        },
+        {
+          "id": "graphs",
+          "label": ["Graphs / plots", "Графики"],
+          "match_domains": ["graphs"],
+          "notes": "Функции, кривые, визуализация"
+        }
+      ],
+      "unit_systems": [],
+      "abstraction_levels": [
+        {
+          "id": "element",
+          "entity_kind": "math_const",
+          "label": ["Element", "Элемент"],
+          "notes": "Математическая константа / числовой объект"
+        },
+        {
+          "id": "law",
+          "entity_kind": "formulas",
+          "label": ["Identity / relation", "Тождество / соотношение"],
+          "notes": "Математические тождества (не физические законы). Пока список пуст — физ. формулы исключены."
+        },
+        {
+          "id": "construction",
+          "entity_kind": "construction",
+          "label": ["Construction", "Конструкция"],
+          "notes": "Геометрические построения (не физ. конструкции). Пока список пуст — физ. C* исключены."
+        }
+      ],
+      "side_filters": [
+        {
+          "id": "number_kind",
+          "label": ["Number kind", "Тип числа"],
+          "collect": "group",
+          "control": "select",
+          "applies_to": ["element"],
+          "notes": "По math_kind",
+          "options": [
+            {
+              "value": "scalar_num",
+              "label": ["Scalar", "Скаляр"],
+              "match": { "any": [{ "math_kind_in": ["scalar"] }] }
+            },
+            {
+              "value": "complex_num",
+              "label": ["Complex", "Комплексное"],
+              "match": { "any": [{ "math_kind_in": ["complex"] }] }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+
+  "top_criteria": [
+    {
+      "id": "subject",
+      "label": ["Subject", "Предмет"],
+      "control": "select",
+      "source": "subjects",
+      "required": true
+    },
+    {
+      "id": "unit_sys",
+      "label": ["Unit system", "Система единиц"],
+      "control": "select",
+      "source": "subjects[].unit_systems",
+      "visible_when": { "subject": "physics" },
+      "notes": "Скрыт, если предмет ≠ physics или unit_systems пуст"
+    },
+    {
+      "id": "section",
+      "label": ["Section", "Раздел"],
+      "control": "select",
+      "source": "subjects[].sections",
+      "depends_on": "subject"
+    }
+  ],
+
+  "side_primary": {
+    "id": "abstraction",
+    "label": ["Abstraction", "Уровень"],
+    "control": "select",
+    "source": "subjects[].abstraction_levels",
+    "depends_on": "subject",
+    "notes": "Бывший «тип карточки»: элемент / закономерность / конструкция"
+  }
+}
+</script>
 <script type="application/json" id="task-catalog">{
   "schema_version": "0.1.0",
   "id": "matchin_task_catalog",
@@ -264,6 +662,181 @@
     {
       "id": "expressions",
       "name": "Выражения"
+    }
+  ],
+  "classes": [
+    {
+      "name": "Арифметика и дроби",
+      "example": "½ + ⅓",
+      "subclasses": [
+        {
+          "name": "Вычисления",
+          "ids": [
+            "EX001"
+          ]
+        },
+        {
+          "name": "Обыкновенные дроби",
+          "ids": [
+            "EX002",
+            "EX003"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Алгебраические выражения",
+      "example": "(a + b)²",
+      "subclasses": [
+        {
+          "name": "Приведение подобных слагаемых",
+          "ids": [
+            "EX004"
+          ]
+        },
+        {
+          "name": "Раскрытие скобок",
+          "ids": [
+            "EX005"
+          ]
+        },
+        {
+          "name": "Вынесение общего множителя",
+          "ids": [
+            "EX006"
+          ]
+        },
+        {
+          "name": "Квадрат суммы и разности",
+          "ids": [
+            "EX007",
+            "EX008"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Уравнения",
+      "example": "x² − 5x + 6 = 0",
+      "subclasses": [
+        {
+          "name": "Линейные",
+          "ids": [
+            "EQ001",
+            "EQ002",
+            "EQ003",
+            "EQ004"
+          ]
+        },
+        {
+          "name": "Рациональные",
+          "ids": [
+            "EQ005"
+          ]
+        },
+        {
+          "name": "Квадратные (частные случаи)",
+          "ids": [
+            "EQ006",
+            "EQ007"
+          ]
+        },
+        {
+          "name": "Теорема Виета",
+          "ids": [
+            "V001"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Степени",
+      "example": "x³ · x²",
+      "subclasses": [
+        {
+          "name": "Свойства степеней",
+          "ids": [
+            "EX009",
+            "EX010",
+            "EX011",
+            "EX012"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Корни",
+      "example": "√(x²)",
+      "subclasses": [
+        {
+          "name": "Вычисление и преобразование",
+          "ids": [
+            "EX013",
+            "EX014",
+            "EX015"
+          ]
+        },
+        {
+          "name": "Решение уравнений",
+          "ids": [
+            "EQ012"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Модули",
+      "example": "|x − 3| = 2",
+      "subclasses": [
+        {
+          "name": "Вычисление",
+          "ids": [
+            "EX016"
+          ]
+        },
+        {
+          "name": "Решение уравнений",
+          "ids": [
+            "EQ008",
+            "EQ009"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Логарифмы",
+      "example": "log₂ 8",
+      "subclasses": [
+        {
+          "name": "Вычисление и преобразование",
+          "ids": [
+            "EX018",
+            "EX019",
+            "EX020",
+            "EX021",
+            "EX022"
+          ]
+        },
+        {
+          "name": "Решение уравнений",
+          "ids": [
+            "EQ010",
+            "EQ011"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Тригонометрия",
+      "example": "sin²α + cos²α",
+      "subclasses": [
+        {
+          "name": "Тождества",
+          "ids": [
+            "EX017"
+          ]
+        }
+      ]
     }
   ],
   "task_count": 34,
@@ -9268,6 +9841,9 @@ const module_fis_data = (()=>{
     const domainRecords=[...domainMap].map(([id,row])=>({id,name:row.name,parent:row.parent,children:[...domainMap].filter(([,child])=>child.parent===id).map(([key])=>key),path:lineage(id)}));
     const domainScore=(record,context={})=>{
       const selected=(context.domains||[]).filter(id=>domainMap.has(id));if(!selected.length)return 0;
+      // The parent mathematics also contains geometry. In the combined
+      // arithmetic/algebra view only direct mathematics usages are common.
+      if(context.role==='arithmetic-algebra')return record.domains.some(key=>selected.includes(key))?3:0;
       const specific=selected.some(id=>(record.domains||[]).some(key=>lineage(key).includes(id)));
       if(specific)return 3;
       return selected.some(id=>!lineage(id).includes('mathematics'))&&record.domains?.includes('general')?1:0;
@@ -9306,7 +9882,11 @@ const module_fis_data = (()=>{
         const key=quantityKey(qid,u);if(usageKeys.has(key))throw Error('Повторный ключ употребления '+key);usageKeys.add(key);
         if(u.coefficient_value)module_registry_expansion.validate(u.coefficient_value.expression);
         const coefficient_value=u.coefficient_value||q.coefficient_value||null;
-        const record=freeze({kind:'quantity',key,coefficient_value,quantity_id:qid,name_id:u.name_id,role:u.role,symbol:u.symbol,name:u.name,domains:u.domains,
+        // Mathematical constants in the registry have value/exact rather than
+        // a dimensional coefficient expression. Keep estimates out of exact algebra.
+        const registeredValue=!coefficient_value&&q.value!=null&&quantityGroups.get(qid).includes('математическая константа')
+          ?{value:q.value,exact:q.exact,kind:q.math_kind[0]}:null;
+        const record=freeze({kind:'quantity',key,coefficient_value,registeredValue,quantity_id:qid,name_id:u.name_id,role:u.role,symbol:u.symbol,name:u.name,domains:u.domains,
           dimension:q.dimension,dimension_vector:parseDimension(q.dimension),math_kind:q.math_kind,constraint:constraintFor(qid,u.role),quantity_group:quantityGroups.get(qid),notes:u.notes||'',source});
         usages.push(record);index(symbols,quantitySymbol(u.symbol),record);
       }
@@ -9727,7 +10307,7 @@ function projectDotchin(root, registry = dotchinRegistry) {
     const priorities=registry.logicalPriority;
     const reduce=()=>{
       const token=operators.pop(),right=operands.pop(),left=operands.pop();
-      operands.push({...base,operator:n.meta.implicit?'∨':canonicalOperator(token.char),id:base.id+':'+token.id,operatorTokenId:token.id,children:[left,right]});
+      operands.push({...base,...(n.meta.implicit?{distributed:true}:{}),operator:n.meta.implicit?'∨':canonicalOperator(token.char),id:base.id+':'+token.id,operatorTokenId:token.id,children:[left,right]});
     };
     for(const part of n.parts){
       if(part?.role==='logical'){
@@ -11018,6 +11598,10 @@ const createMatchinDomain = ({coreRegistry, registry:measurementRegistry, expans
       const coefficient=selected.coefficient_value;
       const record={...clone(rule||{}),quantity_id:selected.quantity_id,role:selected.role,symbol:row.symbol,node_id:row.id,key:selected.key,assumed:!!row.assumed,
         dimension:clone(selected.dimension_vector),source:clone(selected.source),...(coefficient?{coefficient_value:clone(coefficient)}:{})};records.push(record);
+      if(selected.registeredValue&&node.kind==='variable'){
+        record.registeredValue=clone(selected.registeredValue);
+        record.componentId=variableInfo(node).id;
+      }
       if(coefficient?.exact)record.zero_limit=false;
       const relations=coefficient?.exact?[]:rule?.kind==='integer_nonnegative'?['integer','≥']:rule?.kind==='integer'?['integer']:rule?.kind==='nonnegative'?['≥']:['positive','positive_zero_limit'].includes(rule?.kind)?['>']:[];
       // This subject retains its identity: replacing it by its value here would
@@ -11067,9 +11651,45 @@ const createMatchinDomain = ({coreRegistry, registry:measurementRegistry, expans
     for(const component of result.components){
       const applicable=result.conditions.filter(c=>c.variables.includes(component.id)&&c.quantityConstraint),limits=applicable.filter(c=>c.quantityConstraint.zero_limit);
       component.quantityConstraints=applicable.map(c=>clone(c.quantityConstraint));
+      const constant=result.quantityConstraints.find(row=>row.registeredValue&&row.componentId===component.id);
+      if(constant){
+        component.registeredValue=clone(constant.registeredValue);
+        if(constant.registeredValue.kind==='complex'){
+          component.domain='ℂ';
+          result.unsupported.push({source:constant.quantity_id,reason:'Комплексная константа вне вещественной области'});
+          result.complete=false;
+        }
+      }
       if(limits.length)component.text+=' · 0⁺ — предел';
     }
     return result;
+  }
+
+  // ABS001 applies to each proposed value of a modulus. An empty
+  // negative branch must not silently disappear in a sign distribution.
+  function absoluteRange(tree,options){
+    const first=node=>node.distributed?first(node.children[0]):node;
+    const visit=(node,distributed=[])=>{
+      node=unwrap(node);
+      if(node?.kind==='collection'){
+        if(!node.distributed&&node.operator!=='∧'&&!node.grouped)return true;
+        if(node.distributed){
+          const [a,b]=node.children.map(first);
+          distributed=a.children.map((side,i)=>distributed[i]||recordKey(side)!==recordKey(b.children[i]));
+        }
+        return node.children.every(child=>visit(child,distributed));
+      }
+      if(node?.kind!=='relation'||node.operator!=='=')return true;
+      return node.children.every((side,index)=>{
+        const term=unwrap(side);
+        if(term.kind!=='unod'||term.operator!=='|')return true;
+        const value=toAST(node.children[1-index]),number=numeric(value);
+        if(number)return number.n>=0n;
+        if(!distributed[1-index])return true;
+        return prove(['nonnegative',value],options)===true;
+      });
+    };
+    return visit(tree);
   }
 
   // Conditions from the catalogue use the same domain projection as the editor.
@@ -11735,7 +12355,7 @@ function accumulateDomains(reference,candidate,options={}){
 }
 
 return {
-  empty, merge, declarations, physicalRestrictions,
+  empty, merge, declarations, physicalRestrictions, absoluteRange,
   deriveRestrictions, solutionRangeMatch, constructionRestrictions, denominatorRestrictions, accumulateDomains,
   requirements, prove, proveCondition, membershipConditions, explain, primitiveConditions, conditionPredicate, numericPredicate
 };
@@ -12564,7 +13184,7 @@ const numericIntegrity=(()=>{
   // sqrt/root/denominator domains are propagated by the existing registry
   // laws, including the empty set; an invalid radicand is not an exception.
   const truthDomain=(tree,rows,options={})=>{
-    const registry=options.registry||measurementRegistry,projection=expansion.scalar(tree,{...options,measurements:registry.measurements,rows}),t=unwrap(projection.tree),
+    const registry=options.registry||measurementRegistry,projection=expansion.scalar(tree,{...options,target:'SI',measurements:registry.measurements,rows}),t=unwrap(projection.tree),
       relation=t?.kind==='relation'&&relationOperators.has(t.operator)?t:null;
     const conditions=relation?[{expression:relation.children[0],relation:relation.operator,bound:relation.children[1],source:'relation-truth-set'}]:[];
     const algebra=new Algebra(options);
@@ -13457,6 +14077,9 @@ function evaluateStatements(reference,candidate,target,options,choices){
     status:proof.equivalent?'match':'unknown',
     reason:proof.equivalent?'Обе области решений совпадают в исходной ОДЗ':'Включение множеств решений не подтверждено в обоих направлениях',
     preparedReference:proof.scope?.domain, preparedCandidate:proof.scope?.domain};
+  if(proof.equivalent&&!C.absoluteRange(right,{...mathOptions,domain:inherited})){
+    Object.assign(ranges,{ok:false,status:'different',reason:'Каждое значение модуля должно быть неотрицательным (ABS001)'});
+  }
   const numeric=proof.equivalent&&physical?numericCheck.compare(H.project(reference,options.initialPhysics.rows).tree,right,{
     ...mathOptions,registeredConditions:engine.ambient,referenceRows:options.initialPhysics.rows,candidateRows:choices.rows
   }):{id:'numericIntegrity',implemented:true,ok:proof.equivalent,status:proof.equivalent?'match':'unknown',
@@ -13761,7 +14384,7 @@ function installMatchinProofWorker(core, dimensions, equivalence) {
     const registry = profile === 'fields' ? core.fields.dotchinRegistry : profile === 'legacy' ? core.registry : profile;
     const session = physics.createSession(physics.store, selections);
     options = {...options, registry, physicsSession: session};
-    let anchor = null;
+    let anchor = null, replayed = null;
     if (mode === 'start') {
       dimensions.resolve(candidate, {...options, complete: true});
       anchor = {
@@ -13770,8 +14393,25 @@ function installMatchinProofWorker(core, dimensions, equivalence) {
         initialDomain: equivalence.deriveRestrictions(candidate, registry)
       };
     } else if (realign) {
+      // A context change invalidates both the previous operand roles and the
+      // accumulated domain. Rebuild them in order, never mixing two contexts.
+      options = {registry, physicsSession:session, autoODZ:options.autoODZ,
+        solutionSets:options.solutionSets, target:options.target, initialDomain:options.initialDomain};
+      dimensions.resolve(reference, {...options, complete:true});
       anchor = captureAnchor(reference, options);
-      options = {...options, realignedSource: true};
+      options = {...options, ...anchor};
+      replayed = [];
+      for (const step of realign) {
+        const verdict = equivalence.evaluate(reference, step, options.target, options);
+        if (!verdict.accepted) {
+          const semantic = inspect(reference, candidate, options, complete);
+          return {anchor, proof:verdict, semantic, restrictions:restrictions(semantic, options, complete),
+            selections:session.selectionState()};
+        }
+        replayed.push(verdict);
+        options = {...options, previousTree:step, previousPhysics:verdict.semanticSnapshot,
+          preservedSemanticDomain:verdict.preservedSemanticDomain};
+      }
     }
     options = {...options, ...anchor};
     const semantic = inspect(reference, candidate, options, complete);
@@ -13781,7 +14421,7 @@ function installMatchinProofWorker(core, dimensions, equivalence) {
     // At admission the starting proof establishes the scope of the panel.
     const scope = proof?.accepted && mode === 'start' ? {...options, preservedSemanticDomain: proof.preservedSemanticDomain} : options;
     return {
-      anchor, proof, semantic, restrictions: restrictions(semantic, scope, complete),
+      anchor, replayed, proof, semantic, restrictions: restrictions(semantic, scope, complete),
       selections: session.selectionState()
     };
   }
@@ -13819,6 +14459,10 @@ const createMatchinTasks = ({toAST,Editor, functions, variableSymbol, readNumber
         new Set(catalog.tasks.map(row => row.id)).size !== catalog.task_count) {
       throw Error('Несовместимый каталог заданий');
     }
+    const registered=pool(catalog).map(row=>row.id);
+    const grouped=catalog.classes.flatMap(group=>group.subclasses.flatMap(part=>part.ids));
+    if(new Set(grouped).size!==registered.length||grouped.length!==registered.length||
+        registered.some(id=>!grouped.includes(id)))throw Error('Классификация не соответствует каталогу заданий');
     return catalog;
   }
 
@@ -13828,11 +14472,15 @@ const createMatchinTasks = ({toAST,Editor, functions, variableSymbol, readNumber
     return value;
   }
 
+  // Structural laws supply templates through their own registry.
+  function pool(catalog){
+    return [...catalog.tasks.filter(row=>row.category==='equations'),
+      ...statementLaws.map(law=>({...law.task,category:'equations',name:law.title})),
+      ...catalog.tasks.filter(row=>row.category!=='equations')];
+  }
+
   function select(catalog, {id, category, family, ids} = {}, random = Math.random) {
-    const law=statementLaws.find(row=>row.id===id||!id&&row.family===family);
-    if(law)return law.task;
-    const pool=ids?.length?[...catalog.tasks,...statementLaws.map(item=>item.task)]:catalog.tasks;
-    const candidates = pool.filter(row =>
+    const candidates = pool(catalog).filter(row =>
       (!ids?.length || ids.includes(row.id)) &&
       (!id || row.id === id) && (!category || row.category === category) && (!family || row.family === family));
     if (!candidates.length) throw Error('Шаблон задания не найден');
@@ -14063,7 +14711,7 @@ const createMatchinTasks = ({toAST,Editor, functions, variableSymbol, readNumber
     return hints.join(' · ');
   }
 
-  return {load, select, generate, complete, importTask, importFormula, matches, describe};
+  return {load, pool, select, generate, complete, importTask, importFormula, matches, describe};
 };
 </script>
 <script>'use strict';
@@ -16158,9 +16806,25 @@ const inputContext=(()=>{
     status.textContent=store.status==='loading'?'Загрузка справочников…':store.status==='stale'?'Каталоги GitHub недоступны. Используется загруженная версия.':store.status==='error'?'Справочники недоступны':'';
     status.hidden=!status.textContent;status.title=store.error||'';syncRestrictionsDock();
   };
-  const apply=(session,domain='')=>session.setContext({domains:physics.contextDomains(domain)});
+  const contexts=[
+    {id:'algebra',label:['','Арифметика и алгебра'],match_domains:['mathematics','algebra','arithmetic']},
+    {id:'geometry',label:['','Геометрия'],match_domains:['geometry','graphs']}
+  ];
+  const ontology=document.querySelector('#role-ontology');
+  const loaded=ontology.textContent.trim()?Promise.resolve(JSON.parse(ontology.textContent)):
+    fetch(ontology.dataset.src).then(response=>response.json());
+  loaded.then(data=>{
+    contexts.push(...data.subjects.find(subject=>subject.id==='physics').feed_tags);
+    for(const field of fields)field.refreshMenu?.();
+  }).catch(()=>{status.hidden=false;status.textContent='Не удалось загрузить разделы физики';});
+  const apply=(session,id='')=>{
+    const group=contexts.find(row=>row.id===id);
+    const domains=(group?.match_domains||(id?[id]:[])).filter(key=>store.catalogue?.domains.includes(key));
+    session.setContext({domains,role:id==='algebra'?'arithmetic-algebra':null});
+  };
   const setDomain=(field,value,{reset=false}={})=>{
-    field.physicsSession.resetSelections({includeExplicit:reset});apply(field.physicsSession,value||'');
+    field.contextId=value;
+    field.physicsSession.resetSelections({includeExplicit:reset});apply(field.physicsSession,value);
     field.invalidateProofs();
     if(field.transformationHistory)field.transformationHistory.needsRealign=true;
     field.refreshPhysicsUI?.();refreshMeasurementProjection(field,field.editor.view());field.processTransformation?.({type:'CHECK_HISTORY'});field.refreshTransformationUI?.();field.schedule();syncRestrictionsDock();
@@ -16195,28 +16859,70 @@ const inputContext=(()=>{
     const fill=()=>{
       autoCheck.checked=field.autoODZ!==false;
       list.replaceChildren();
-      const choices=taskControls.choices();
+      const roles=field.useRoleMenu();
+      panel.setAttribute('aria-label',(roles?'Контекст':'Виды заданий')+' для '+field.id);
+      if(roles){
+        caption.textContent='Контекст обозначений';
+        for(const group of contexts){
+          const option=el('button','context-option',group.label[1]);
+          option.type='button';option.dataset.domain=group.id;
+          option.setAttribute('role','menuitemradio');
+          option.setAttribute('aria-checked',String(group.id===field.contextId));
+          option.addEventListener('click',()=>{
+            setDomain(field,field.contextId===group.id?'':group.id);
+            hide();title.focus({preventScroll:true});
+          });
+          list.append(option);
+        }
+        return;
+      }
+      const selected=taskControls.selected,checks=[];
       const sync=()=>{
-        for(const option of list.children){
-          const id=option.dataset.task;
-          option.setAttribute('aria-checked',String(id?taskControls.selected.has(id):!taskControls.selected.size));
+        caption.textContent='Виды заданий · выбрано '+selected.size+' из '+taskControls.total;
+        for(const [box,ids] of checks){
+          const count=ids.filter(id=>selected.has(id)).length;
+          box.checked=count===ids.length;
+          box.indeterminate=count>0&&!box.checked;
         }
       };
-      for(const row of [{id:'',name:'Все задания'},...choices]){
-        const option=el('button','context-option',row.name);option.type='button';
-        option.dataset.task=row.id;
-        option.setAttribute('role','menuitemcheckbox');
-        option.addEventListener('click',()=>{
+      const checkbox=(name,ids)=>{
+        const box=el('input','task-check');box.type='checkbox';box.setAttribute('aria-label',name);
+        checks.push([box,ids]);
+        box.addEventListener('change',()=>{
           pinned=true;
-          if(!row.id)taskControls.selected.clear();
-          else if(taskControls.selected.has(row.id))taskControls.selected.delete(row.id);
-          else taskControls.selected.add(row.id);
+          for(const id of ids)if(box.checked)selected.add(id);else selected.delete(id);
           sync();
+          for(const f of fields){
+            f.refreshTransformationUI();
+            if(selected.size)taskControls.resume(f);
+          }
         });
-        list.append(option);
+        return box;
+      };
+      const option=(parent,name,ids)=>{
+        const label=el('label','task-option');
+        label.append(checkbox(name,ids),name);parent.append(label);
+      };
+      const groups=taskControls.catalog?.classes||[];
+      option(list,'Все задания',groups.flatMap(group=>group.subclasses.flatMap(sub=>sub.ids)));
+      for(const group of groups){
+        const ids=group.subclasses.flatMap(sub=>sub.ids);
+        const row=el('div','task-class'),button=el('button','task-disclosure');
+        const text=el('span','task-name',group.name),children=el('div','task-subclasses');
+        children.hidden=true;button.type='button';button.setAttribute('aria-expanded','false');
+        text.append(el('small','task-count',ids.length+' '+(ids.length===1?'шаблон':ids.length<5?'шаблона':'шаблонов')));
+        button.append(text,el('span','task-example',group.example));
+        button.addEventListener('click',()=>{
+          pinned=true;children.hidden=!children.hidden;
+          button.setAttribute('aria-expanded',String(!children.hidden));
+        });
+        row.append(checkbox(group.name,ids),button);
+        for(const sub of group.subclasses)option(children,sub.name,sub.ids);
+        list.append(row,children);
       }
       sync();
     };
+    field.refreshMenu=()=>{if(!panel.hidden)fill();};
     const open=({pin=false}={})=>{
       clearTimeout(closeTimer);
       if(panel.hidden){for(const f of fields)if(f!==field)f.closeContext?.();fill();panel.hidden=false;title.setAttribute('aria-expanded','true');place();}
@@ -16226,7 +16932,7 @@ const inputContext=(()=>{
     const scheduleClose=()=>{clearTimeout(openTimer);if(pinned)return;clearTimeout(closeTimer);closeTimer=setTimeout(()=>{if(!pinned&&!hoverTitle)hide();},260);};
     title.addEventListener('click',()=>{
       if(!panel.hidden&&pinned){hide();return;}
-      open({pin:true});(list.querySelector('[aria-checked=true]')||list.firstElementChild)?.focus({preventScroll:true});
+      open({pin:true});(list.querySelector('[aria-checked=true]')||list.querySelector('input,button'))?.focus({preventScroll:true});
     });
     title.addEventListener('pointerenter',e=>{
       hoverTitle=true;syncLinked();clearTimeout(closeTimer);
@@ -16240,7 +16946,7 @@ const inputContext=(()=>{
       e.stopPropagation();
       if(e.key==='Escape'){hide();title.focus({preventScroll:true});return;}
       if(e.key==='ArrowDown'||e.key==='ArrowUp'){
-        const items=[...list.querySelectorAll('.context-option')],at=items.indexOf(document.activeElement);if(!items.length)return;e.preventDefault();
+        const items=[...list.querySelectorAll('input,button')].filter(item=>item.offsetWidth),at=items.indexOf(document.activeElement);if(!items.length)return;e.preventDefault();
         items[(at+(e.key==='ArrowDown'?1:-1)+items.length)%items.length].focus({preventScroll:true});
       }
     });
@@ -16250,6 +16956,8 @@ const inputContext=(()=>{
   document.addEventListener('pointerdown',event=>{for(const field of fields)if(!field.restrictionsPanel?.contains(event.target))field.closeContext?.();},true);
   store.subscribe(refresh);refresh();return {apply,setDomain,install};
 })();
+const valueLabel=record=>typeof record.value==='number'
+    ?' ≈ '+String(record.value).replace('.',','):' = '+record.value;
 const domainDisplay=(()=>{
   const toggle=el('button','domain-toggle');
   toggle.type='button';toggle.setAttribute('aria-label','Показать компоненты списком');toggle.title='Показать компоненты списком';toggle.setAttribute('aria-pressed','false');toggle.setAttribute('aria-controls','component-sections');
@@ -16276,7 +16984,11 @@ const domainDisplay=(()=>{
     const text=component.intervals.map(part=>part.lo&&part.hi&&part.lc&&part.hc&&bound(part.lo)===bound(part.hi)?'{'+bound(part.lo)+'}':(part.lc&&part.lo?'[':'(')+(bound(part.lo)??'−∞')+'; '+(bound(part.hi)??'+∞')+(part.hc&&part.hi?']':')')).join(' ∪ ');
     return text;
   };
-  const notation=component=>component?symbol(component)+' ∈ '+intervalText(component):'…';
+  const notation=component=>{
+    if(!component)return '…';
+    if(component.registeredValue&&component.domain!=='∅')return symbol(component)+valueLabel(component.registeredValue);
+    return symbol(component)+' ∈ '+intervalText(component);
+  };
   const refresh=()=>{
     const list=restrictionsDock.dataset.domainView==='list';
     for(const field of fields){
@@ -16321,6 +17033,7 @@ function installPhysics(field){
     const v=field.editor.view(),row=session.inspect(v.expressionTree,field.editor.registry.measurements).find(r=>r.id===nodeId);if(!row||row.kind==='existing-unit')return;
     const matches=session.inspect(v.expressionTree,field.editor.registry.measurements).filter(r=>r.kind===row.kind&&r.symbol===row.symbol);
     for(const target of matches)session.select(v.expressionTree,target.id,key,field.editor.registry.measurements);
+    if(field.transformationHistory&&!field.task)field.transformationHistory.needsRealign=true;
     field.invalidateProofs();stamp=null;field.refreshPhysicsUI(v);activate(field);field.processTransformation?.({type:'CHECK_HISTORY'});field.refreshTransformationUI?.();field.schedule();
   };
   field.positionPhysicsChoices=()=>{};
@@ -16342,7 +17055,7 @@ function installPhysics(field){
         const ordinary=el('option','',row.kind==='compound'?'Произведение':'Переменная');ordinary.value='ordinary';select.append(ordinary);
         for(const record of row.candidates.filter(c=>c.kind==='quantity')){const option=el('option','',name(record));option.value=record.key;select.append(option);}
         select.value=row.selection?.kind==='quantity'?row.selection.key:'ordinary';select.title=row.symbol+' — '+(row.selection?.kind==='quantity'?name(row.selection):'переменная');select.dataset.assumed=String(!!row.assumed);
-        const control=el('label','meaning-control'),role=el('span','meaning-role',select.selectedOptions[0]?.textContent||'Переменная');role.setAttribute('aria-hidden','true');control.append(role,select);select.addEventListener('change',()=>choose(row.id,select.value));select.addEventListener('pointerdown',e=>e.stopPropagation());select.addEventListener('keydown',e=>e.stopPropagation());if(row.historical){const remembered=el('span','meaning-control',row.selection?name(row.selection):'Переменная');remembered.title='Компонент сохранён из истории';item.append(caption,remembered);}else item.append(caption,control);rows.append(item);
+        const control=el('label','meaning-control'),role=el('span','meaning-role',(select.selectedOptions[0]?.textContent||'Переменная')+(row.selection?.registeredValue?valueLabel(row.selection.registeredValue):''));role.setAttribute('aria-hidden','true');control.append(role,select);select.addEventListener('change',()=>choose(row.id,select.value));select.addEventListener('pointerdown',e=>e.stopPropagation());select.addEventListener('keydown',e=>e.stopPropagation());if(row.historical){const remembered=el('span','meaning-control',row.selection?name(row.selection):'Переменная');remembered.title='Компонент сохранён из истории';item.append(caption,remembered);}else item.append(caption,control);rows.append(item);
       }
       if(focusSymbol)[...rows.querySelectorAll('select')].find(n=>n.dataset.physicsSymbol===focusSymbol)?.focus({preventScroll:true});
     }
@@ -16424,13 +17137,15 @@ function installTransformationHistory(field){
     blocks:Object.fromEntries(Object.entries(editor.registry.blocks).map(([kind,block])=>[kind,{domainRules:block.domainRules}]))
   };
   const liveHistory=session=>!field.removed&&!field.softDeleted&&field.transformationHistory===session&&!session?.pendingDeletion;
+  const historySteps=session=>session.entries.flatMap(entry=>[entry,...transformationRecords.active(entry)]);
   const requestProof=(mode,candidate,complete,historyForJob,keep=()=>true)=>proofQueue.request(field,()=>{
     const session=historyForJob();
     if(session===undefined||!keep()||!liveHistory(session))return null;
     const previous=transformationRecords.latest(session);
     return {
       mode,profile,candidate,complete,reference:session?.entries[0].snapshot.expressionTree||candidate,
-      selections:field.physicsSession.selectionState(),realign:session?.needsRealign,
+      selections:field.physicsSession.selectionState(),
+      realign:session?.needsRealign?historySteps(session).map(step=>step.snapshot.expressionTree):null,
       options:{target:session?.target,initialDomain:session?.initialDomain,initialPhysics:session?.initialPhysics,
         initialSemanticDomain:session?.initialSemanticDomain,previousTree:previous?.snapshot.expressionTree,
         previousPhysics:previous?.proof.semanticSnapshot,preservedSemanticDomain:previous?.proof.preservedSemanticDomain,
@@ -16440,7 +17155,12 @@ function installTransformationHistory(field){
   const applyReply=(reply,session,input)=>{
     field.physicsSession.restoreSelections(reply.selections);
     if(session?.needsRealign&&reply.anchor){
-      Object.assign(session,reply.anchor);session.needsRealign=false;
+      Object.assign(session,reply.anchor);
+      if(reply.replayed){
+        historySteps(session).forEach((step,index)=>{step.proof=reply.replayed[index];});
+        session.needsRealign=false;
+        session.recordRevision++;
+      }
     }
     if(isCurrent(input)){
       field.proofPresentation={tree:input.tree,text:input.text,semantic:reply.semantic};
@@ -16521,7 +17241,12 @@ function installTransformationHistory(field){
       while(rows.children.length>session.entries.length)rows.lastElementChild.remove();
       for(const [index,entry] of session.entries.entries()){
         const previous=rows.children[index],operations=transformationRecords.active(entry);
-        if(previous?.snapshot===entry.snapshot&&previous.lastNotation===operations.at(-1)?.notation)continue;
+        const verified=item=>item.proof.fullyVerified&&!item.proof.domainHistory?.narrowedThisStep;
+        const credited=!!(index||operations.length)&&verified(entry)&&operations.every(verified);
+        if(previous?.snapshot===entry.snapshot&&previous.lastNotation===operations.at(-1)?.notation){
+          previous.classList.toggle('credited',credited);
+          continue;
+        }
         const row=el('div','history-row'),formula=staticFormula(field,entry.snapshot,'history-formula'),relation=historyHasRelation(entry.snapshot.tree);
         row.dataset.kind=relation?'relation':'expression';
         if(index&&!relation&&!historyHasRelation(session.entries[index-1].snapshot.tree)){
@@ -16537,10 +17262,7 @@ function installTransformationHistory(field){
           if(index>0&&!session.entries[index-1]?.proof?.userConfirmation)row.dataset.manualBoundary='true';
         }
         row.snapshot=entry.snapshot;row.lastNotation=operations.at(-1)?.notation;
-        if(index||operations.length){
-          const verified=item=>item.proof.fullyVerified&&!item.proof.domainHistory?.narrowedThisStep;
-          if(verified(entry)&&operations.every(verified))row.classList.add('credited');
-        }
+        row.classList.toggle('credited',credited);
         if(operations.length){
           const annotations=el('div','history-operations'),divider=el('span','history-operation-divider','|');divider.setAttribute('aria-hidden','true');annotations.setAttribute('role','group');annotations.setAttribute('aria-label','Операции к обеим частям');annotations.append(divider);
           for(const operation of operations){
@@ -16736,7 +17458,16 @@ function installComponentRestrictions(field){
   panel.dataset.field=String(field.id);if(field.task)panel.dataset.task=field.task.id;title.type='button';panel.append(title);
   // Номер — порядковый среди кареток, существующих сейчас на поле, а не счётчик создания.
   field.restrictionKind=field.restrictionKind||'Выражение ';
-  field.relabel=()=>{const at=fields.indexOf(field);if(at<0||field.removed)return;const label='Задания · '+field.restrictionKind.toLowerCase()+(at+1);if(title.textContent!==label)title.textContent=label;title.setAttribute('aria-label','Виды заданий · '+label);panel.setAttribute('aria-label',label);};
+  field.useRoleMenu=()=>!field.task&&!!(field.transformationHistory||field.editor.tokens.length);
+  field.relabel=()=>{
+    const at=fields.indexOf(field);if(at<0||field.removed)return;
+    const mode=field.useRoleMenu()?'Контекст':'Задания';
+    const label=mode+' · '+field.restrictionKind.toLowerCase()+(at+1);
+    if(title.textContent!==label){
+      title.textContent=label;title.setAttribute('aria-label',label);
+      panel.setAttribute('aria-label',label);field.refreshMenu?.();
+    }
+  };
   field.relabel();if(field.physicsPanel)panel.append(field.physicsPanel);if(!field.staged)restrictionSections.append(panel);field.restrictionsPanel=panel;field.restrictionTitle=title;
   inputContext.install(field,title);
   field.refreshComponentRestrictions=v=>{
@@ -17140,11 +17871,7 @@ function createField(x,y,permanent=false,options={}){
 const taskControls=(()=>{
   let catalog=null,lastError='';
   const selected=new Set();
-  const choices=()=>[
-    ...(catalog?.tasks||[]),
-    ...statementLaws.map(law=>({id:law.id,name:law.title}))
-  ];
-  const ready=()=>!!catalog&&!!physics.store.catalogue;
+  const ready=()=>!!catalog&&!!physics.store.catalogue&&selected.size>0;
   const report=(field,message)=>{
     lastError=message;
     if(field){field.taskNotice=message;field.refreshTransformationUI();}
@@ -17180,7 +17907,8 @@ const taskControls=(()=>{
         previous.editor.view().revision===revision&&!previous.editor.view().text);
     if(previous){previous.taskLaunching=true;previous.refreshTransformationUI();}
     try{
-      if(!ready())throw Error('Справочники заданий ещё недоступны');
+      if(!catalog||!physics.store.catalogue)throw Error('Справочники заданий ещё недоступны');
+      if(!selection&&!selected.size)return null;
       const row=tasks.select(catalog,selection||{ids:[...selected]},random);
       let error;
       for(let attempt=0;attempt<8&&canMount();attempt++){
@@ -17260,9 +17988,10 @@ const taskControls=(()=>{
   }
   tasks.load(document.querySelector('#task-catalog')).then(data=>{
     catalog=data;
-    for(const field of fields)field.refreshTransformationUI();
+    for(const row of tasks.pool(data))selected.add(row.id);
+    for(const field of fields){field.refreshMenu?.();field.refreshTransformationUI();}
   }).catch(error=>{lastError=error.message;});
-  return {start,resume,record,goalMatches,ready,choices,selected,get catalog(){return catalog;},get lastError(){return lastError;}};
+  return {start,resume,record,goalMatches,ready,selected,get total(){return catalog?tasks.pool(catalog).length:0;},get catalog(){return catalog;},get lastError(){return lastError;}};
 })();
 
 const free=e=>!e.composedPath().some(n=>n.classList?.contains('field'));

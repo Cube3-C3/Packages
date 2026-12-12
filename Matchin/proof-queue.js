@@ -132,7 +132,7 @@ function installMatchinProofWorker(core, dimensions, equivalence) {
     const registry = profile === 'fields' ? core.fields.dotchinRegistry : profile === 'legacy' ? core.registry : profile;
     const session = physics.createSession(physics.store, selections);
     options = {...options, registry, physicsSession: session};
-    let anchor = null;
+    let anchor = null, replayed = null;
     if (mode === 'start') {
       dimensions.resolve(candidate, {...options, complete: true});
       anchor = {
@@ -141,8 +141,25 @@ function installMatchinProofWorker(core, dimensions, equivalence) {
         initialDomain: equivalence.deriveRestrictions(candidate, registry)
       };
     } else if (realign) {
+      // A context change invalidates both the previous operand roles and the
+      // accumulated domain. Rebuild them in order, never mixing two contexts.
+      options = {registry, physicsSession:session, autoODZ:options.autoODZ,
+        solutionSets:options.solutionSets, target:options.target, initialDomain:options.initialDomain};
+      dimensions.resolve(reference, {...options, complete:true});
       anchor = captureAnchor(reference, options);
-      options = {...options, realignedSource: true};
+      options = {...options, ...anchor};
+      replayed = [];
+      for (const step of realign) {
+        const verdict = equivalence.evaluate(reference, step, options.target, options);
+        if (!verdict.accepted) {
+          const semantic = inspect(reference, candidate, options, complete);
+          return {anchor, proof:verdict, semantic, restrictions:restrictions(semantic, options, complete),
+            selections:session.selectionState()};
+        }
+        replayed.push(verdict);
+        options = {...options, previousTree:step, previousPhysics:verdict.semanticSnapshot,
+          preservedSemanticDomain:verdict.preservedSemanticDomain};
+      }
     }
     options = {...options, ...anchor};
     const semantic = inspect(reference, candidate, options, complete);
@@ -152,7 +169,7 @@ function installMatchinProofWorker(core, dimensions, equivalence) {
     // At admission the starting proof establishes the scope of the panel.
     const scope = proof?.accepted && mode === 'start' ? {...options, preservedSemanticDomain: proof.preservedSemanticDomain} : options;
     return {
-      anchor, proof, semantic, restrictions: restrictions(semantic, scope, complete),
+      anchor, replayed, proof, semantic, restrictions: restrictions(semantic, scope, complete),
       selections: session.selectionState()
     };
   }

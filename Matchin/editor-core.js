@@ -2130,6 +2130,9 @@ const module_fis_data = (()=>{
     const domainRecords=[...domainMap].map(([id,row])=>({id,name:row.name,parent:row.parent,children:[...domainMap].filter(([,child])=>child.parent===id).map(([key])=>key),path:lineage(id)}));
     const domainScore=(record,context={})=>{
       const selected=(context.domains||[]).filter(id=>domainMap.has(id));if(!selected.length)return 0;
+      // The parent mathematics also contains geometry. In the combined
+      // arithmetic/algebra view only direct mathematics usages are common.
+      if(context.role==='arithmetic-algebra')return record.domains.some(key=>selected.includes(key))?3:0;
       const specific=selected.some(id=>(record.domains||[]).some(key=>lineage(key).includes(id)));
       if(specific)return 3;
       return selected.some(id=>!lineage(id).includes('mathematics'))&&record.domains?.includes('general')?1:0;
@@ -2168,7 +2171,11 @@ const module_fis_data = (()=>{
         const key=quantityKey(qid,u);if(usageKeys.has(key))throw Error('Повторный ключ употребления '+key);usageKeys.add(key);
         if(u.coefficient_value)module_registry_expansion.validate(u.coefficient_value.expression);
         const coefficient_value=u.coefficient_value||q.coefficient_value||null;
-        const record=freeze({kind:'quantity',key,coefficient_value,quantity_id:qid,name_id:u.name_id,role:u.role,symbol:u.symbol,name:u.name,domains:u.domains,
+        // Mathematical constants in the registry have value/exact rather than
+        // a dimensional coefficient expression. Keep estimates out of exact algebra.
+        const registeredValue=!coefficient_value&&q.value!=null&&quantityGroups.get(qid).includes('математическая константа')
+          ?{value:q.value,exact:q.exact,kind:q.math_kind[0]}:null;
+        const record=freeze({kind:'quantity',key,coefficient_value,registeredValue,quantity_id:qid,name_id:u.name_id,role:u.role,symbol:u.symbol,name:u.name,domains:u.domains,
           dimension:q.dimension,dimension_vector:parseDimension(q.dimension),math_kind:q.math_kind,constraint:constraintFor(qid,u.role),quantity_group:quantityGroups.get(qid),notes:u.notes||'',source});
         usages.push(record);index(symbols,quantitySymbol(u.symbol),record);
       }
@@ -2589,7 +2596,7 @@ function projectDotchin(root, registry = dotchinRegistry) {
     const priorities=registry.logicalPriority;
     const reduce=()=>{
       const token=operators.pop(),right=operands.pop(),left=operands.pop();
-      operands.push({...base,operator:n.meta.implicit?'∨':canonicalOperator(token.char),id:base.id+':'+token.id,operatorTokenId:token.id,children:[left,right]});
+      operands.push({...base,...(n.meta.implicit?{distributed:true}:{}),operator:n.meta.implicit?'∨':canonicalOperator(token.char),id:base.id+':'+token.id,operatorTokenId:token.id,children:[left,right]});
     };
     for(const part of n.parts){
       if(part?.role==='logical'){
