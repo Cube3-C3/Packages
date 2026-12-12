@@ -6,10 +6,11 @@ import re
 from pathlib import Path
 
 
+ASSET = rb'(?:\./|\.\./Dotchin/)[\w.-]+'
 LOCAL_ASSET = re.compile(
-    rb'<link rel="stylesheet" href="\./(?P<style>[\w.-]+\.css)">|'
-    rb'<script(?P<proof> data-proof-runtime)? src="\./(?P<script>[\w.-]+\.js)"></script>|'
-    rb'<script type="application/json" id="(?P<id>[\w-]+)" data-src="\./(?P<data>[\w.-]+\.json)"></script>'
+    rb'<link rel="stylesheet" href="(?P<style>' + ASSET + rb'\.css)">|'
+    rb'<script(?P<proof> data-proof-runtime)? src="(?P<script>' + ASSET + rb'\.js)"></script>|'
+    rb'<script type="application/json" id="(?P<id>[\w-]+)" data-src="(?P<data>' + ASSET + rb'\.json)"></script>'
 )
 
 
@@ -19,19 +20,19 @@ def main():
     args = parser.parse_args()
     source = Path(__file__).resolve().parent
     html = (source / "index.html").read_bytes()
-    names = [match.group(match.lastgroup).decode("ascii") for match in LOCAL_ASSET.finditer(html)]
-    if not names or len(set(names)) != len(names):
+    assets = [(source / match.group(match.lastgroup).decode("ascii")).resolve()
+              for match in LOCAL_ASSET.finditer(html)]
+    if not assets or len(set(assets)) != len(assets):
         parser.error("Expected each local asset once in index.html.")
-    output = args.output.resolve()
-    if output.parent == source and output.name in {"index.html", "pack.py", *names}:
+    if args.output.resolve() in {source / "index.html", source / "pack.py", *assets}:
         parser.error("Choose an output path separate from the source files.")
 
     def inline(match):
-        filename = match.group(match.lastgroup).decode("ascii")
-        content = (source / filename).read_bytes()
+        asset = source / match.group(match.lastgroup).decode("ascii")
+        content = asset.read_bytes()
         tag = b"style" if match["style"] else b"script"
         if b"</" + tag in content.lower():
-            parser.error(f"{filename} contains a closing HTML tag that cannot be inlined.")
+            parser.error(f"{asset.name} contains a closing HTML tag that cannot be inlined.")
         if match["data"]:
             return b'<script type="application/json" id="' + match["id"] + b'">' + content + b"</script>"
         return b"<" + tag + (match["proof"] or b"") + b">" + content + b"</" + tag + b">"

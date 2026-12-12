@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise the same clipboard, degree-sign, and history cases on both sites."""
+"""Exercise the shared editor on both sites and in both standalone builds."""
 
 import argparse
 from functools import partial
@@ -30,6 +30,7 @@ def state(page):
             text:v.text,value:input.value,complete:v.complete,rejected:!!v.rejection,
             ids:v.map.map(m=>m.id),history:editor.history.length,
             spatial:v.spatial?.role,registration:v.expressionTree&&unit(v.expressionTree),
+            fractionEdge:v.fractionAddress?.edge,
             selection:[input.selectionStart,input.selectionEnd,input.selectionDirection],
             fractions:document.querySelectorAll('.formula mfrac').length,
             fences:document.querySelectorAll('.formula [data-fence]:not(.zone-fence)').length
@@ -142,6 +143,106 @@ def cross_site(page, source, target):
     assert page.locator(".formula msup mfrac").count() == 1
 
 
+def spatial_cases(page, path):
+    open_site(page, path)
+    field = page.locator("#workspace > .field").first
+    viewport = field.locator(":scope > .math-viewport")
+    caret = viewport.locator(".math-caret:not(.alternative)")
+    formula = viewport.locator(".formula")
+    key = page.keyboard.press
+
+    enter(page, "1/2")
+    fraction = formula.locator("mfrac").bounding_box()
+    page.mouse.click(fraction["x"] - 3, fraction["y"] + fraction["height"] / 2)
+    edges = ("before", "numerator-start", "numerator-end", "denominator-start", "denominator-end", "after")
+    assert caret.evaluate("caret => getComputedStyle(caret).width") == "1.5px"
+    for edge in edges:
+        assert state(page)["fractionEdge"] == caret.get_attribute("data-fraction-edge") == edge, (path, edge)
+        if edge != "after":
+            key("ArrowRight")
+    key("Backspace")
+    assert state(page)["fractionEdge"] == "denominator-end"
+    key("ArrowLeft")
+    before = state(page)
+    key("Backspace")
+    assert state(page)["text"] == "12"
+    key("Control+z")
+    assert state(page)["ids"] == before["ids"] and state(page)["fractionEdge"] == "denominator-start"
+
+    enter(page, "2/3")
+    key("Home")
+    page.keyboard.insert_text("1")
+    assert state(page)["text"] == "(1+((2)/(3)))"
+    assert formula.locator("[data-mixed-join]").count() == 1
+
+    enter(page, "root(8)")
+    assert formula.locator("mroot [data-default-degree]").count() == 1
+    hook = formula.locator('svg[data-enclosure-part="root-hook"]')
+    assert hook.count() == 1 and hook.bounding_box()["height"] > 0
+    key("Home")
+    key("ArrowUp")
+    assert state(page)["spatial"] == "degree"
+    page.keyboard.insert_text("3")
+    assert state(page)["text"] == "root(8;3)" and formula.locator("[data-default-degree]").count() == 0
+    key("Backspace")
+    assert state(page)["text"] == "root(8)" and formula.locator("[data-default-degree]").count() == 1
+    enter(page, "root(8;3)")
+    key("Home")
+    key("ArrowRight")
+    key("Backspace")
+    assert state(page)["text"] == "(8;3)" and not state(page)["complete"]
+    key("Control+z")
+    assert state(page)["complete"] and state(page)["text"] == "root(8;3)"
+
+    enter(page, "z")
+    for char in "_i,j":
+        page.keyboard.insert_text(char)
+    assert state(page)["text"] == "z_[i,j]" and state(page)["spatial"] == "indices"
+    assert formula.locator("msub .zone-fence").count() == 2
+    page.keyboard.insert_text("+")
+    assert state(page)["text"] == "z_[i,j]"
+    key("ArrowUp")
+    key("ArrowUp")
+    page.keyboard.insert_text("2")
+    assert state(page)["text"] == "z_[i,j]^2" and formula.locator("msubsup,msup").count() == 1
+
+
+def selection_cases(page, path):
+    open_site(page, path)
+    field = page.locator("#workspace > .field").first
+    formula = field.locator(":scope > .math-viewport .formula")
+
+    def button(action):
+        return field.locator(f'[data-selection-action="{action}"]')
+
+    for action, expected in (("group", "2(z+1)"), ("module", "2|z+1|")):
+        enter(page, "2z+1")
+        page.keyboard.press("End")
+        for _ in range(3):
+            page.keyboard.press("Shift+ArrowLeft")
+        before = state(page)
+        assert before["selection"] == [1, 4, "backward"]
+        button(action).hover()
+        selected = formula.locator(".selection-symbol")
+        assert selected.all_text_contents() == ["z", "+", "1"]
+        assert selected.first.evaluate("glyph => getComputedStyle(glyph).color") == "rgb(182, 210, 164)"
+        assert field.locator(":scope > .math-viewport .selection-layer > *").count() == 0
+        button(action).click()
+        assert state(page)["text"] == expected
+        page.keyboard.press("Control+z")
+        assert state(page)["ids"] == before["ids"] and state(page)["selection"] == before["selection"]
+
+    enter(page, "(z+1)")
+    page.keyboard.press("Control+a")
+    button("unwrap").hover()
+    assert formula.locator(".selection-symbol[data-fence]").count() == 2
+    button("unwrap").click()
+    assert state(page)["text"] == "z+1"
+    page.keyboard.press("Control+a")
+    button("delete").click()
+    assert state(page)["text"] == ""
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
@@ -160,8 +261,9 @@ def main():
             errors = []
             page.on("pageerror", lambda error: errors.append(str(error)))
             for path in paths:
-                local_cases(page, origin + path)
-                cases.append({"id": path, "status": "PASS"})
+                for name, run in (("input", local_cases), ("spatial", spatial_cases), ("selection", selection_cases)):
+                    run(page, origin + path)
+                    cases.append({"id": f"{path} {name}", "status": "PASS"})
             for source, target in ((paths[0], paths[2]), (paths[2], paths[0])):
                 cross_site(page, origin + source, origin + target)
                 cases.append({"id": f"{source} → {target}", "status": "PASS"})

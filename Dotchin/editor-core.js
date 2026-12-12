@@ -619,6 +619,8 @@ extractMaximalCandidate(f, t, context = {}, force = false) {
     // Previously formed operands to its left keep their places in the product.
     const tail = run.slice(-this.R.limits.name).map(x => x.token.char);
     const alias = tail.map((_, i) => tail.slice(i).join('')).find(value => resolveUnitAlias(value, this.R));
+    // Leave a full prefix such as ба or да available for the named unit.
+    if (alias && alias !== symbol && this.unitPrefix(symbol + nextLetter) && (!force || !t)) return false;
     if (!alias || nextLetter && this.unitPrefix(alias + nextLetter) ||
         !force && (functionMatch && functionCanGrow || functionContinuation || functionNames.some(name => name.startsWith(symbol + nextLetter)))) return false;
     const start = run.length - [...alias].length;
@@ -2533,6 +2535,7 @@ const editingEvents = new Set([
   'INSERT', 'REPLACE', 'DELETE', 'AUTO', 'FRACTION_DELETE', 'DELETE_SELECTION',
   'WRAP_SELECTION', 'UNWRAP_SELECTION', 'SPATIAL', 'ROOT_HORIZONTAL', 'ROOT_DEGREE_EXIT'
 ]);
+const isEditingEvent = type => editingEvents.has(type);
 
 class Editor {
   #editNavigation = null;
@@ -2548,7 +2551,7 @@ class Editor {
     this.install(new Assembler(registry));
   }
   fresh(char, origin, cause) { return {id: `s${++serial}`, char, origin, cause, createdAt: this.revision + 1}; }
-  snapshot() { return clone({confirmed:this.confirmed,tokens:this.tokens, caret:this.caret, selectionEnd:this.selectionEnd, patches:this.patches, spatial:this.spatial, fractionCursor:this.fractionCursor||null}); }
+  snapshot() { return clone({confirmed:this.confirmed,tokens:this.tokens, caret:this.caret, selectionEnd:this.selectionEnd, patches:this.patches, spatial:this.spatial, fractionCursor:this.fractionCursor||null, selectionBackward:this.selectionBackward}); }
   restore(s) {
     Object.assign(this, clone(s)); this.lastRejection = this.focusHint = null;
     this.install(this.assemble(this.tokens).builder);
@@ -2557,7 +2560,7 @@ class Editor {
     const {caret,selectionEnd,selectionBackward,spatial,fractionCursor,focusHint,lastAddress,addressOverflow} = this;
     return {caret,selectionEnd,selectionBackward,spatial,fractionCursor,focusHint,lastAddress,addressOverflow};
   }
-  #historyEntry(navigation) {
+  historyEntry(navigation = this.#navigation()) {
     // History retains the accepted assembly, including unfinished proposals
     // and lane ownership. Replaying text alone can settle a waiting name.
     const {top,stack,tokens,drafts,denied,revisions,blocked,replayRevisions,replayBudgetExhausted} = this.builder;
@@ -3706,7 +3709,7 @@ class Editor {
     return {position:slot.componentEnd,owner:slot.componentNode,role:'outside',relations:this.registry.comparison.join(''),close:close?.char||null};
   }
   dispatch(event) {
-    if(!editingEvents.has(event.type))return this.#execute(event);
+    if(!isEditingEvent(event.type))return this.#execute(event);
     const navigation=this.#navigation(), revision=this.revision, rejection=this.lastRejection;
     this.#editNavigation=navigation;
     try {
@@ -3765,7 +3768,7 @@ class Editor {
     if (type === 'CLEAR_REJECTION') { this.lastRejection = null; return this.view(); }
     if (type === 'UNDO' || type === 'REDO') {
       const [from,to] = type === 'UNDO' ? [this.history,this.future] : [this.future,this.history];
-      if (from.length) { to.push(this.#historyEntry(this.#navigation())); this.#restoreHistory(from.pop()); }
+      if (from.length) { to.push(this.historyEntry(this.#navigation())); this.#restoreHistory(from.pop()); }
       return this.view();
     }
     if (!['REPLACE','INSERT','AUTO','DELETE'].includes(type)) throw Error(`Unknown EDIT event ${type}`);
@@ -3958,8 +3961,8 @@ class Editor {
         return {...t,pairedWith:null,leftStart:list[0]?.id || src[to]?.id || t.id,leftGlyph:lost.char,missingDomainOpen:lost.id};
       }
       if (!t.leftStart && !t.rightStop) return t;
-      const left = old.map.find(m => m.id === t.leftStart);
-      const stop = old.map.find(m => m.id === t.rightStop);
+      const left = !spatialEdit?.preserveAnchors && old.map.find(m => m.id === t.leftStart);
+      const stop = !spatialEdit?.preserveAnchors && old.map.find(m => m.id === t.rightStop);
       const leftStart = left && start <= left.start && end > left.start
         ? list[0]?.id || old.map.find(m => m.start >= end && m.start <= old.map.find(x => x.id === t.id).start)?.id
         : t.leftStart;
@@ -4027,7 +4030,7 @@ class Editor {
     if (origin!=='AUTO') {
       const current=this.#navigation();
       const navigation=this.#editNavigation??(spatialEdit?current:{...current,caret:start,selectionEnd:end,selectionBackward:false});
-      this.record(this.#historyEntry(navigation));
+      this.record(this.historyEntry(navigation));
     }
     this.patches.push(patch);
     this.fractionCursor=null;
@@ -4501,5 +4504,5 @@ class Editor {
   }
 }
 
-return {Editor,Assembler,registry,argumentSlots,characters,nodeText,walk,resolveUnitAlias,normalizeDimension,isSymbolOffset};
+return {Editor,Assembler,registry,argumentSlots,characters,nodeText,walk,resolveUnitAlias,normalizeDimension,isSymbolOffset,isEditingEvent};
 })();

@@ -176,6 +176,47 @@
     assert(operations.length === 1 && operations[0].proof.fullyVerified, 'Операция не аннотирована');
   });
 
+  await record('FRACTION-SYSTEM-OPERATION-UNDO', async () => {
+    const field = await start('x/2=1/3');
+    const original = field.editor.view();
+    const ids = view => view.map.map(token => token.id);
+    const entry = field.transformationHistory.entries[0];
+    same(entry.snapshot.text, 'x/2=1/3', 'Служебные оболочки попали в историю');
+    same(field.historyRows.querySelectorAll('mfrac').length, 2, 'Потеряны дроби исходной записи');
+    const before = proofs().length;
+    assert(field.toggleOperation(), 'Мини-каретка операции недоступна');
+    field.operationSurface.act({type:'INSERT',text:'/2',origin:'PASTE'});
+    assert(field.applyBothSides(), field.lastSystemOperation?.reason || 'Не применено деление');
+    const divided = field.editor.view();
+    same(field.editor.clipboardText(0, divided.text.length), '(x/2)/2=(1/3)/2', 'Изменена область деления');
+    same(ids(divided).filter(id => ids(original).includes(id)), ids(original), 'Потеряны исходные символы');
+    await done(field);
+    same(proofs().length, before + 1, 'Отправлено несколько снимков одной операции');
+    assert(entry.operationCount === 1 && entry.operations[0].proof.fullyVerified, 'Расширение уравнения не доказано');
+    field.act({type:'UNDO'});
+    same(ids(field.editor.view()), ids(original), 'Undo не восстановил одну операцию');
+    same(entry.operationCount, 0, 'Undo не снял аннотацию');
+    field.act({type:'REDO'});
+    same(ids(field.editor.view()), ids(divided), 'Redo изменил структуру дробей');
+    same(entry.operationCount, 1, 'Redo не вернул аннотацию');
+    await done(field);
+  });
+
+  await record('RADICAL-AND-SELECTION-HISTORY', async () => {
+    const field = await start('root(8;3)=2');
+    assert(field.historyRows.querySelector('mroot') &&
+      field.historyRows.querySelector('[data-enclosure-part="root-hook"]').getBoundingClientRect().height > 0,
+      'Радикал не отрисован в истории');
+    edit(field, '2=2');
+    await done(field);
+    same(rows(field), ['root(8;3)=2','2=2'], 'Точный кубический корень не доказан');
+    field.act({type:'UNDO'});
+    field.select(0, 9);
+    field.act({type:'WRAP_SELECTION',kind:'group',start:0,end:9});
+    await done(field);
+    assert(rows(field).includes('(root(8;3))=2'), 'Группировка после Undo не вошла в историю');
+  });
+
   await record('EXPLICIT-CONTEXT-AND-LEGACY', async () => {
     const field = await start('x+1', {legacy:true});
     field.physics.setDomain('kinematics');

@@ -71,7 +71,8 @@ const createMatchinTasks = ({Editor, functions, variableSymbol, readNumber, cata
   function importFormula(editor, formula) {
     const text = formula.replace(/\s+/gu, '');
     const view = editor.dispatch({type: 'INSERT', position: 0, text, origin: 'PASTE'});
-    if (view.text !== text || !complete(view)) {
+    const source=view.map.filter(token=>!token.autoGroup?.mandatory).map(token=>token.char).join('');
+    if (source !== text || !complete(view)) {
       throw Error(view.rejection?.reason || view.pending?.reason || 'Формула не собрана целиком');
     }
     return view;
