@@ -2465,7 +2465,7 @@ const module_fis_data = (()=>{
             const k=['scalar','complex'].includes(a.math_kind)?a.math_kind:null;if(a.math_kind&&!k)unknown.add('Корень нескалярной величины требует уточнения');
             return value(a.vector?scaleVector(a.vector,rational(degree.d,degree.n)):null,k,{id:n.id});
           }
-          if(['sin','cos','tg','ctg','tan','cot','asin','acos','arcsin','arccos','ln','lg','log','exp'].includes(name)){
+          if(['sin','cos','tg','ctg','tan','cot','asin','acos','arcsin','arccos','log','exp'].includes(name)){
             const ds=args.map(evaluate);for(const d of ds){if(d.vector&&!dimensionless(d.vector))issue('dimensionful-function',n,'Функция '+name+' требует безразмерных аргументов');if(d.math_kind&&!['scalar','complex'].includes(d.math_kind))unknown.add('Аргумент '+name+' должен быть скалярным или комплексным');}
             return value(ds.length&&ds.every(d=>d.vector)?zero():null,ds.some(d=>d.math_kind==='complex')?'complex':'scalar',{id:n.id});
           }
@@ -2518,12 +2518,25 @@ const module_fis_data = (()=>{
 
 // Declarative math_data interpreter. All trees are detached semantic projections.
 // Remote JSON supplies identities and domain laws, never executable JavaScript.
+// One semantic argument-list convention for both input editors and the
+// rule reader: argument first, base second. Keep authored tokens untouched.
+function logarithmBlock(base,name,list){
+  const node=(kind,suffix,children,extra={})=>({kind,id:base.id+':'+suffix,children,...extra});
+  const number=value=>node('number','base-number',[node('integer','base-digits',[],{value})]);
+  const natural=name.value==='ln';
+  const radix=natural?node('function','base',[
+    node('function_name','base-name',[],{value:'exp'}),
+    node('argument_list','base-args',[number('1')])
+  ]):number('10');
+  return {...base,children:[{...name,value:'log'},{...list,children:[...list.children,radix]}]};
+}
+
 const module_fields_editor=(()=>{
 const {isNode,isToken}=module_0;
 // The input tree belongs to Dotchin. Matchin reads a detached semantic tree.
 const dotchinRegistry = {
   ...dotchin.registry,
-  indexBoundaryExit:true,
+  indexBoundaryExit:true,exponentCalls:true,
   integrations:dotchin.registry.integrations.map(rule=>rule.id==='binary.plus-minus'
     ? {...rule,allows:({frame})=>frame.frameKind!=='indices'} : rule),
   measurements: module_units.catalogue,
@@ -2585,8 +2598,7 @@ dotchinRegistry.blocks.function.domainRules = [
   ...dotchinRegistry.blocks.function.domainRules,
   {id:'log-argument-positive',when:{name:'log',arity:2},argument:0,relation:'>'},
   {id:'log-base-positive',when:{name:'log',arity:2},argument:1,relation:'>'},
-  {id:'log-base-not-one',when:{name:'log',arity:2},argument:1,relation:'≠',bound:1},
-  ...['ln','lg'].map(name=>({id:name+'-argument-positive',when:{name,arity:1},argument:0,relation:'>'}))
+  {id:'log-base-not-one',when:{name:'log',arity:2},argument:1,relation:'≠',bound:1}
 ];
 const canonicalOperator = glyph => ({'−':'-','×':'*','·':'*','÷':'/','&':'∧'}[glyph] ?? glyph);
 
@@ -2642,6 +2654,7 @@ function projectDotchin(root, registry = dotchinRegistry) {
       }
       case 'function': {
         const [name,list]=children();
+        if(['ln','lg'].includes(name?.value)&&list?.children.length===1)return logarithmBlock(base,name,list);
         // Dotchin displays and enters base first. Matchin's proof tree uses
         // argument first, including its registry compiler and ODZ rules.
         if (name?.value==='log'&&list?.children.length===2) list.children.reverse();
@@ -2829,7 +2842,12 @@ function buildExpressionTree(root,registry=module_measurements.registry) {
         return {...base,items:n.meta.items.map(item=>({id:item.id,
           value:item.ids.map(id=>tokens.get(id).char).join('')})),children:children()};
       }
-      case 'variable': case 'function': case 'argument_list':
+      case 'function': {
+        const [name,list]=children();
+        if(['ln','lg'].includes(name?.value)&&list?.children.length===1)return logarithmBlock(base,name,list);
+        return {...base,children:[name,list].filter(Boolean)};
+      }
+      case 'variable': case 'argument_list':
         return {...base,children:children()};
       default: throw Error(`Unsupported expression tree block ${n.kind}`);
     }

@@ -47,6 +47,55 @@
   Matchin.physicsHistory.compare = forbidden;
   Matchin.equivalence.accumulateDomains = forbidden;
 
+  await record('LOG-BLOCK-ALIASES',async()=>{
+    const field=Matchin.createField(100,320);
+    for(const [text,base] of [['ln(x)','exp'],['lg(x)','10']]){
+      edit(field,text);
+      const fn=field.editor.view().expressionTree.children[0];
+      const [name,list]=fn.children;
+      same([name.value,list.children.length],['log',2],'Ожидался общий блок логарифма');
+      const radix=list.children[1];
+      same(radix.children[0].value,base,'Неверное основание');
+      if(base==='exp')same(radix.children[1].children[0].children[0].value,'1','Основание не exp(1)');
+    }
+    for(const text of ['ln(0)','lg(-1)']){
+      edit(field,text);
+      assert(!await field.startTransformationHistory(),'Допущен неположительный аргумент '+text);
+    }
+    edit(field,'ln(e)');
+    assert(await field.startTransformationHistory(),'Символьный логарифм');
+    edit(field,'1');await done(field);
+    assert(!field.transformationHistory.lastResult.accepted,'Свободная e принята за число Эйлера');
+  });
+
+  for(const [left,right] of [
+    ['1','ln(e)'],['ln(e)','1'],['ln(e^3)','3'],['e^ln(3)','3'],['ln(2)','log(e;2)'],
+    ['ln(x)=2','x=e^2'],['x=e^2','ln(x)=2'],['lg(x)=2','x=100']
+  ])await record('LOG-ROLE '+left+' → '+right,async()=>{
+    const field=Matchin.createField(100,320);
+    field.physics.setDomain('algebra');
+    edit(field,left);
+    assert(await field.startTransformationHistory(),field.state.title);
+    edit(field,right);await done(field);
+    assert(field.transformationHistory.lastResult.fullyVerified,field.state.title);
+  });
+
+  for(const delayed of [false,true])await record(delayed?'SIGN-STALE-VERDICT':'SIGN-FAST-INPUT',async()=>{
+    const field=await start('|x|=x');
+    const before=proofs().length;
+    traffic.hold=delayed;
+    field.select(4,4);
+    const type=text=>field.act({type:'REPLACE',start:field.head,end:field.head,text,origin:'USER'});
+    type('+');
+    if(delayed)await until(()=>proofs().length>before,'Нет запроса для унарного плюса');
+    type('-');
+    traffic.release();
+    await done(field);
+    same(field.editor.view().text,'|x|=±x','Оператор не собран');
+    same(rows(field),['|x|=x'],'Зачтено устаревшее состояние знака');
+    assert(!field.transformationHistory.lastResult.accepted,'Зачтена неподтверждённая ветвь');
+  });
+
   await record('BATCH-PASTE-AND-FIFO', async () => {
     const field = await start('2*x+1=5');
     const before = proofs().length;

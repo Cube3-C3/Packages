@@ -865,7 +865,7 @@ function installTransformationHistory(field){
   }
   const pending=reason=>({accepted:false,fullyVerified:false,conditional:false,method:null,target:field.transformationHistory?.target||null,factors:['trees','solutionRanges','dimensionalClasses','numericIntegrity'].map(id=>({id,implemented:true,ok:false,status:'not-run',reason}))});
   const settled=v=>!!(v.text&&v.complete&&!v.rejection&&!v.pending&&!v.rollback&&!v.drafts.length);
-  let observed=null,decision=null,starting=null;
+  let observed=null,decision=null,starting=null,signTimer=null;
   const observe=v=>({tree:v.expressionTree,text:v.text,ready:settled(v),rejection:v.rejection,rollback:!!v.rollback});
   const sameView=(input,v)=>input&&input.tree===v.expressionTree&&input.text===v.text&&input.ready===settled(v)&&
     input.rejection===v.rejection&&input.rollback===!!v.rollback;
@@ -878,6 +878,7 @@ function installTransformationHistory(field){
   const confirmable=(session,v)=>!!session&&!session.pendingDeletion&&!field.removed&&!field.softDeleted&&!field.composing&&!field.operationComposing&&!field.taskCompleted&&
     !field.proofPending&&settled(v)&&sameView(observed,v)&&equivalence.canConfirmTrees(decision);
   field.invalidateProofs=()=>{
+    clearTimeout(signTimer);
     proofQueue.cancel(field);
     starting=observed=null;
     field.proofPresentation=null;
@@ -929,6 +930,8 @@ function installTransformationHistory(field){
   field.layoutHistory=()=>{
     if(toggle.hidden)return;
     if(!panel.hidden){
+      // Remember bottom alignment before the input changes the glass depth.
+      const pinned=panel.scrollHeight-panel.clientHeight-panel.scrollTop<=2;
       settleHistoryFormulas(panel,historyLayouts);
       const style=getComputedStyle(panel);
       const frameWidth=parseFloat(style.paddingLeft)+parseFloat(style.paddingRight);
@@ -958,7 +961,9 @@ function installTransformationHistory(field){
       }
       panel.style.width=Math.max(1,Math.min(limit,Math.ceil(Math.max(natural,chain,...[...panel.querySelectorAll('.task-goal')].map(goal=>goal.offsetWidth))+frameWidth+6)))+'px';
       settleHistoryFormulas(panel,historyLayouts);
-      if(returnToLatest){panel.scrollTop=panel.scrollHeight;panel.scrollLeft=0;returnToLatest=false;}
+      if(pinned||returnToLatest)panel.scrollTop=panel.scrollHeight;
+      if(returnToLatest)panel.scrollLeft=0;
+      returnToLatest=false;
     }
     const height=panel.hidden?0:panel.offsetHeight-field.root.clientHeight;
     toggle.style.bottom='calc(100% + '+(height+6)+'px)';
@@ -1023,6 +1028,17 @@ function installTransformationHistory(field){
           row.append(annotations);
         }
         // Keep assumptions in the proof; do not attach an icon to the history row.
+        if(credited&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+          row.classList.add('writing');
+          const end=event=>{
+            if(event.target!==row)return;
+            row.classList.remove('writing');
+            row.removeEventListener('animationend',end);
+            row.removeEventListener('animationcancel',end);
+          };
+          row.addEventListener('animationend',end);
+          row.addEventListener('animationcancel',end);
+        }
         if(previous)previous.replaceWith(row);
         else rows.append(row);
       }
@@ -1057,7 +1073,11 @@ function installTransformationHistory(field){
       else if((isEditingEvent(event.type)||['CHOOSE','SYSTEM_OPERATION'].includes(event.type))&&!v.rejection)session.suppressRecording=false;
     }
     if(event.type!=='CHECK_HISTORY'&&!undo&&sameView(observed,v))return;
+    if(observed?.wholeLine&&event.wholeLine)observed.submitted=true;
+    clearTimeout(signTimer);
     const input=observed=observe(v),start=starting;
+    input.wholeLine=event.wholeLine;
+    if(session&&isEditingEvent(event.type))returnToLatest=true;
     const canRecord=input.ready&&!session?.suppressRecording&&!suppression&&!(event.type==='FOCUS'&&previousRollback);
     const reason=v.rejection?'Правка отклонена редактором':!v.text?'Введите следующее преобразование':'Ожидание завершения выражения';
     setDecision(pending(input.ready?'Проверка эквивалентности…':reason),input.ready);
@@ -1072,12 +1092,14 @@ function installTransformationHistory(field){
       beforeTree:structuredClone(event.beforeTree),view:transformationRecords.snapshot(event.operationView),details:event.operation
     }:null;
     const history=()=>start?start.session:session;
-    const keep=()=>!!snapshot||isCurrent(input);
+    // Complete line submissions and operations are ordered steps. Single
+    // keystrokes are provisional until the exact input revision is verified.
+    const keep=()=>isCurrent(input)||!!snapshot&&!!(operation||input.submitted);
     draw();
-    requestProof(input.ready?'check':'inspect',candidate,input.ready,history,keep).then(reply=>{
+    const check=()=>requestProof(input.ready?'check':'inspect',candidate,input.ready,history,keep).then(reply=>{
       const currentHistory=history();
       if(!reply||!liveHistory(currentHistory))return;
-      if(!snapshot&&!isCurrent(input))return;
+      if(!keep())return;
       applyReply(reply,currentHistory,input);
       const result=reply.proof;
       if(result&&currentHistory){
@@ -1098,6 +1120,9 @@ function installTransformationHistory(field){
       if(isCurrent(input))setDecision(result||pending(reason));
       draw();
     }).catch(error=>reportFailure(input,error));
+    // A plus before an existing operand can still become ± on the next key.
+    if(snapshot&&event.text==='+'&&event.origin!=='PASTE')signTimer=setTimeout(check,220);
+    else check();
   };
   field.confirmTransformation=async()=>{
     const session=field.transformationHistory,v=editor.view();
@@ -1330,6 +1355,7 @@ function createField(x,y,permanent=false,options={}){
   field.act=(event,template=null)=>{
     if(field.removed||field.softDeleted||field.taskCompleted&&event.type!=='FOCUS')return;
     if(event.text!=null){const text=clean(event.text);if(event.text.length&&!text){field.paint();return;}event={...event,text};}
+    if(event.type==='REPLACE')event={...event,wholeLine:event.start===0&&event.end===editor.projection().text.length};
     const inserting=!!event.text,known=inserting?new Set(editor.tokens.map(t=>t.id)):null;
     try{
       if(event.type==='SPATIAL')field.preferredX??=field.lastPoint?.x??null;

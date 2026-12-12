@@ -91,9 +91,9 @@ const createMatchinRuleExecutor = ({catalogue, algebra, syntax, matcher, domain,
       if(Object.hasOwn(relations,node[0])||node[0]==='call')return node;
       try{const a=algebra(options);return fromAlgebra(a.tree(a.expression(fromAST(node))));}catch{return node;}
     }
-    const logContractions = new Set(['L001','L002','L010','L011','L012','L018','L021']);
+    const logContractions = new Set(['L010','L011','L012','L018']);
     const scalarContexts = new Set(['add','sub','mul','div','pow','neg','abs']);
-    const hasLog = node => Array.isArray(node) && (['ln','log'].includes(node[0]) || node.slice(1).some(hasLog));
+    const hasLog = node => Array.isArray(node) && (node[0]==='log' || node.slice(1).some(hasLog));
     const establishedGuards = (rule,binding,context) => {
       const guards = rule.guards.map(guard => substitute(guard,binding));
       return guards.every(guard => prove(guard,context) === true) ? guards : null;
@@ -111,7 +111,7 @@ const createMatchinRuleExecutor = ({catalogue, algebra, syntax, matcher, domain,
         let current = node.map((child,index) => index ? visit(child,[...path,index]) : child);
         // With a nonzero exact denominator, division is multiplication by a
         // rational. Keep symbolic quotients in their original representation.
-        if (current[0] === 'div' && ['ln','log'].includes(current[1][0])) {
+        if (current[0] === 'div' && current[1][0]==='log') {
           const divisor = numeric(current[2]);
           if (divisor?.n) {
             const reciprocal = matchinRationals.q(divisor.d,divisor.n);
@@ -219,6 +219,18 @@ const createMatchinRuleExecutor = ({catalogue, algebra, syntax, matcher, domain,
       const a = logarithmicForm(left,context,directed), b = logarithmicForm(right,context,directed);
       const agree = (x,y) => (x.steps.length || y.steps.length) && fingerprint(x.tree) === fingerprint(y.tree);
       if (a && b && agree(a,b)) return {left:a,right:b};
+      // Two different change-of-base quotients can share the same source.
+      // Check each denominator and base independently before comparing.
+      if(baseChange && left[0]==='div' && right[0]==='div'){
+        const collapse=input=>tryMatch(baseChange.rhs,input).flatMap(binding=>{
+          const guards=establishedGuards(baseChange,binding,context);
+          if(!guards)return [];
+          const tree=substitute(baseChange.lhs,binding);
+          return [{tree,steps:[{rule:baseChange.id,orientation:'reverse',path:[],input,output:tree,guards}]}];
+        });
+        const targets=collapse(right);
+        for(const x of collapse(left))for(const y of targets)if(agree(x,y))return {left:x,right:y};
+      }
       // These explicit rules still require both endpoints. Try either endpoint
       // as their authored input, with exact arithmetic for the powered base.
       for (const rule of cat.manual.filter(rule => rule.family === 'logarithms' && rule.connection === 'equivalence')) {

@@ -129,7 +129,13 @@ const createMatchinDomain = ({coreRegistry, registry:measurementRegistry, expans
       const relation={real:'real',rational:'rational',integer:'integer',nonzero:'≠',positive:'>',nonnegative:'≥',negative:'<',le:'≤',ge:'≥',lt:'<',gt:'>',eq:'=',neq:'≠'}[op];
       return relation?[condition(relation,b||zeroAST)]:null;
     }
+    const euler=n=>n?.[0]==='exp'&&key(n[1])===key(one);
     function numericPredicate(p){
+      if(euler(p[1])){
+        if(['positive','nonnegative','nonzero','real','defined'].includes(p[0]))return true;
+        const b=numeric(p[2]);
+        if(b&&b.n<=b.d)return ({eq:false,neq:true,gt:true,ge:true,le:false,lt:false})[p[0]]??null;
+      }
       const op=p[0],a=numeric(p[1]),b=p.length>2?numeric(p[2]):null;if(!a)return null;
       const sign=v=>v.n===0n?0:v.n>0n?1:-1,integer=a.d===1n;
       if(['real','rational','reduced_rational_exponent'].includes(op))return true;
@@ -206,7 +212,7 @@ const createMatchinDomain = ({coreRegistry, registry:measurementRegistry, expans
       if(op==='integer'||op==='rational')return conclude(null,{source:'membership'});
       if(['reduced_rational_exponent','even_denominator','odd_denominator','even','odd'].includes(op))return null;
       const atZero=numeric(p[2])?.n===0n,zeroPredicate={neq:'nonzero',gt:'positive',ge:'nonnegative',lt:'negative'}[op];if(atZero&&zeroPredicate)return again([zeroPredicate,a]);
-      if(op==='nonzero'&&a[0]==='ln'&&again(['positive',a[1]])===true&&again(['neq',a[1],one])===true)return true;
+      if(op==='nonzero'&&a[0]==='log'&&again(['positive',a[1]])===true&&again(['neq',a[1],one])===true&&again(['positive',a[2]])===true&&again(['neq',a[2],one])===true)return true;
       if(op==='nonzero'&&a[0]==='exp'&&again(['real',a[1]])===true)return true;
       if(a[0]==='neg'){
         if(op==='positive')return again(['negative',a[1]]);
@@ -381,12 +387,19 @@ function deriveRestrictions(tree,registry=coreRegistry,options={}){
     if(incomplete(right.tree)){pending=true;return;}
     if(!options.skipMathData&&relation!=='predicate')expression=constant(expression)||expression;
     const n=unwrap(expression),cs=n.children||[];
+    if((n.kind==='function'||n.kind==='variable')&&euler(toAST(n))&&right.value&&right.value.n<=right.value.d&&['>','≥','≠'].includes(relation))return;
     // Logarithms map zero comparisons to the argument's boundary at one.
     // Their positive-argument/base laws are still scanned on the real AST.
     if(right.value?.n===0n&&n.kind==='function'){
       const name=cs.find(c=>c.kind==='function_name')?.value,a=args(n);
-      if(name==='ln'&&a.length===1&&['≠','=','>','≥','<','≤'].includes(relation)){add(a[0],relation,source,1,quantityConstraint,registryConstraint);return;}
-      if(name==='log'&&a.length===2&&['=','≠'].includes(relation)){add(a[0],relation,source,1,quantityConstraint,registryConstraint);return;}
+      if(name==='log'&&a.length===2&&['≠','=','>','≥','<','≤'].includes(relation)){
+        const radix=value(a[1]),increasing=euler(toAST(a[1]))||radix&&radix.n>radix.d;
+        const decreasing=radix&&radix.n>0n&&radix.n<radix.d;
+        if(increasing||decreasing||['=','≠'].includes(relation)){
+          const reverse={'>':'<','≥':'≤','<':'>','≤':'≥'};
+          add(a[0],decreasing&&reverse[relation]||relation,source,1,quantityConstraint,registryConstraint);return;
+        }
+      }
     }
     // Zero-preserving operations transfer denominator restrictions to their
     // atomic factors without discarding the original nested domain laws.
@@ -562,6 +575,7 @@ function deriveRestrictions(tree,registry=coreRegistry,options={}){
     return [s<0&&abs(e.n)%2n===1n?-1:1];
   };
   const lnSigns=argument=>{
+    if(euler(toAST(argument)))return [1];
     const constant=exact(argument);if(constant)return constant.n>0n?[compare(constant,ONE)]:[];
     const ids=vars(argument);if(ids.length!==1)return signsAll;
     try{
@@ -590,7 +604,6 @@ function deriveRestrictions(tree,registry=coreRegistry,options={}){
       const name=cs.find(c=>c.kind==='function_name')?.value,a=args(n);
       if(name==='sqrt')return signs(a[0]).filter(s=>s>=0);
       if(name==='root'){const degree=exact(a[1]);return degree?.n?[...new Set(signs(a[0]).flatMap(s=>powerSigns(s,qi(degree))))]:signsAll;}
-      if(name==='ln')return lnSigns(a[0]);
       if(name==='log')return [...new Set(lnSigns(a[0]).flatMap(x=>lnSigns(a[1]).flatMap(b=>binarySigns('/',x,b))))];
       if(name==='exp')return [1];
     }
@@ -625,7 +638,6 @@ function deriveRestrictions(tree,registry=coreRegistry,options={}){
       const name=cs.find(c=>c.kind==='function_name')?.value,a=args(n);
       if(name==='sqrt')narrow(a[0],possible.filter(s=>s>=0));
       else if(name==='root'){const degree=exact(a[1]);if(degree?.n)narrow(a[0],signs(a[0]).filter(s=>powerSigns(s,qi(degree)).some(out=>possible.includes(out))));}
-      else if(name==='ln')narrowLogArgument(a[0],possible);
       else if(name==='log'){
         const pairs=lnSigns(a[0]).flatMap(x=>lnSigns(a[1]).filter(b=>binarySigns('/',x,b).some(s=>possible.includes(s))).map(b=>[x,b]));
         narrowLogArgument(a[0],[...new Set(pairs.map(p=>p[0]))]);narrowLogArgument(a[1],[...new Set(pairs.map(p=>p[1]))]);
@@ -724,7 +736,7 @@ function constructionRestrictions(tree,registry,options={}){
   const collect=(subject,root=subject)=>{
     const key=recordKey(root)+'|'+recordKey(subject);if(seen.has(key))return;seen.add(key);
     const conditions=subject?[{expression:structuredClone(subject),relation:'≠',source:'denominator',bound:{kind:'number',children:[{kind:'integer',value:'0',children:[]}]}}]:[];
-    const inherited=merge(options.inheritedRestrictions,options.initialDomain,options.originalDomain,{conditions});
+    const inherited=merge(options.inheritedRestrictions,options.initialSemanticDomain||options.initialDomain,options.originalDomain,{conditions});
     domains.push(physicalRestrictions(root,registry,{...options,inheritedRestrictions:inherited}));
   };
   const visit=n=>{
@@ -742,7 +754,7 @@ function constructionRestrictions(tree,registry,options={}){
       if(degree?.n<0n)collect(args[0],n);
       else if(!options.onlyDenominators&&degree?.n&&degree.n%2n===0n)collect(null,n);
     }
-    if(!options.onlyDenominators&&(n.kind==='unod'&&n.operator==='√'||n.kind==='function'&&['sqrt','ln','log'].includes(cs.find(c=>c.kind==='function_name')?.value)))collect(null,n);
+    if(!options.onlyDenominators&&(n.kind==='unod'&&n.operator==='√'||n.kind==='function'&&['sqrt','log'].includes(cs.find(c=>c.kind==='function_name')?.value)))collect(null,n);
     for(const child of cs)visit(child);
   };visit(tree);
   return {...merge(...domains),occurrenceCount:seen.size};
@@ -764,7 +776,16 @@ function accumulateDomains(reference,candidate,options={}){
   const accumulated=autoODZ?derive(reference,options.referenceRows,{inheritedRestrictions:merge(original,requirements)}):original;
   let ranges=compare(accumulated,current);
   const before=autoODZ?compare(original,accumulated):ranges;
-  const first=autoODZ?compare(options.firstDomain||original,accumulated):ranges;
+  // Spelling out a registered constant can introduce its own component.
+  // Its intrinsic range is already true even when the source used exp(1).
+  const initial=options.firstDomain||original;
+  const declarationsOnly=accumulated.conditions.filter(c=>
+    c.quantityConstraint?.role==='eulers_number'&&c.expression.valueSubject&&
+    !initial.conditions.some(existing=>existing.canonical===c.canonical));
+  const intrinsic=declarationsOnly.length?deriveRestrictions(unitTree(),registry,{
+    inheritedRestrictions:merge(initial,{conditions:declarationsOnly})
+  }):null;
+  const first=autoODZ?compare(intrinsic||initial,accumulated):ranges;
   const conditional=autoODZ&&!first.ok;
   // An empty or incomplete admitted domain cannot be used to prove arbitrary
   // steps vacuously. Other tree, dimensional and numeric checks remain intact.

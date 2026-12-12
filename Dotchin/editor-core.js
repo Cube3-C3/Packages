@@ -1874,7 +1874,26 @@ class Assembler {
     frame.replayDomainBoundary = source === 'REPLAY' && !!original.wasAccepted;
     frame.replayFence = (source === 'REPLAY' || t.spatialFence) && (opening && t.pairedWith === opening || frame.waitingClose === t.id) &&
       !context.strict?.has(t.id) && ['arguments', 'module', 'group', 'domain'].includes(frame.frameKind) ? t : null;
-    const address = this.address(); t.address = address; const offers = this.offers();
+    const address = this.address(); t.address = address; let offers = this.offers();
+    // In a power, defer joining letters until a registered call is present.
+    // Reassembly on '(' can then distinguish x^ln(y) from x^l times n.
+    const power=frame.last;
+    if(this.R.exponentCalls&&!frame.expecting&&power?.kind==='binod'&&power.meta.operator==='^'){
+      const variable=power.parts.at(-1);
+      if(variable?.kind==='variable'&&!variable.meta.indexed){
+        const base=variable.parts[0],tail=(t.char+(context.remaining||'')).match(/^([\p{L}]*?)\(/u);
+        if(tail&&signatureOf(this.R,nodeText(base)+tail[1])){
+          offers=[];
+          if(tail[1])this.offer(offers,'function.exponent-name',base,'name','имя функции',c=>this.R.alphabets.letter(c),
+            token=>this.fillLeaf(base,token,'name'));
+          else this.offer(offers,'variable.call',variable,'argument_list','(',c=>c==='(',token=>{
+            const failure=this.startCall(frame,variable,token);
+            if(!failure)this.frame.wrapper=frame.last=power;
+            return failure;
+          });
+        }
+      }
+    }
     frame.replayFence = null; frame.replayContinuation = null; frame.replayDomainBoundary = false;
     const separator = !continuation && source !== 'REPLAY' && source !== 'AUTO' && t.char === '(' &&
       !t.spatialCause?.explicitGroup && !frame.expecting && frame.frameKind === 'arguments' && this.complete(frame.root) &&

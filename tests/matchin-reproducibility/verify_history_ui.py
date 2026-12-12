@@ -103,6 +103,8 @@ def stream(page, url):
             getComputedStyle(last).animationName === 'history-write' &&
             getComputedStyle(last.querySelector('math')).color === 'rgb(137, 219, 161)';
     }""")
+    page.wait_for_function("!task.historyRows.lastChild.classList.contains('writing')")
+    assert page.evaluate("getComputedStyle(task.historyRows.lastChild.querySelector('math')).color !== 'rgb(137, 219, 161)'")
     enter(page, "y=3,75")
     expect(page.locator(".task-solved .task-success")).to_have_text("Выполнено ✓")
     assert page.evaluate("getComputedStyle(carriage).animationName") == "task-glow"
@@ -123,6 +125,13 @@ def stream(page, url):
         return panel.scrollHeight>panel.clientHeight && Math.abs(a.bottom-b.bottom)<=2 &&
             c.bottom>a.top && c.top<a.bottom && promptRow.getBoundingClientRect().top<=sourceRow.getBoundingClientRect().top;
     }""")
+    for text in ["1/2", "x", "root(8;3)", "x^2", "x"]:
+        enter(page, text)
+        page.wait_for_function("""() => {
+            const f=Matchin.fields[0], row=f.historyRows.lastElementChild;
+            return !f.proofPending && row.getBoundingClientRect().bottom<=f.root.getBoundingClientRect().top
+                && panel.scrollHeight-panel.clientHeight-panel.scrollTop<=2;
+        }""")
     page.set_viewport_size({"width":390,"height":844})
     page.wait_for_function("panel.getBoundingClientRect().right<=390")
     assert page.evaluate("panel.getBoundingClientRect().left>=0")

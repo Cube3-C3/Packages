@@ -51,14 +51,21 @@
     positive(`${id}-raw`,expanded,authored,[rule]);
     positive(`${id}-exact`,expanded,evaluated,[rule]);
   }
-  positive('ln-product','ln(2)+ln(3)','ln(6)',['L001']);
-  positive('ln-quotient','ln(12)-ln(8)','ln(3/2)',['L002']);
-  positive('ln-power','2*ln(3)','ln(9)',['L021']);
-  positive('ln-inverse','ln(exp(3))','3',['L003']);
+  positive('decimal-product','lg(2)+lg(5)','lg(10)',['L010']);
+  positive('decimal-power','lg(100)','2',['L014']);
+  positive('natural-exp-reverse','exp(ln(3))','3',['L015']);
+  positive('natural-identity','ln(exp(1))','1');
+  positive('natural-log-base','ln(3)','log(exp(1);3)');
+  positive('decimal-log-base','lg(3)','log(10;3)');
+  positive('ln-product','ln(2)+ln(3)','ln(6)',['L010']);
+  positive('ln-quotient','ln(12)-ln(8)','ln(3/2)',['L011']);
+  positive('ln-power','2*ln(3)','ln(9)',['L012']);
+  positive('ln-inverse','ln(exp(3))','3',['L014']);
   positive('base-power-raw','log(5^2;7)','log(5;7)/2');
   positive('base-power-exact','log(25;7)','log(5;7)/2',['L020']);
   positive('base-change','log(2;5)','log(10;5)/log(10;2)',['L017']);
-  positive('natural-base-change','log(2;5)','ln(5)/ln(2)',['L006']);
+  positive('natural-base-change','log(2;5)','ln(5)/ln(2)',['L017']);
+  positive('change-between-quotients','log(5;5)/log(5;3)','lg(5)/lg(3)',['L017']);
   positive('reciprocal-change','log(2;5)','1/log(5;2)',['L016']);
   positive('negative-exponent','(-2)*log(3;4)','log(3;1/16)',['L012']);
   positive('fractional-exponent','log(3;16)/2','log(3;4)',['L012']);
@@ -69,7 +76,7 @@
   positive('symbolic-power','x*log(a;b)','log(a;b^x)',['L012'],true);
   positive('symbolic-base-power','log(a;b)/x','log(a^x;b)',[],true);
   positive('symbolic-base-change','log(a;b)','log(10;b)/log(10;a)',['L017'],true);
-  positive('symbolic-ln-power','x*ln(b)','ln(b^x)',['L021'],true);
+  positive('symbolic-ln-power','x*ln(b)','ln(b^x)',['L012'],true);
   positive('skip-two','log(5;2)+log(5;3)+log(5;4)','log(5;24)',['L010']);
   positive('skip-three','2*(log(5;2)+log(5;3))-log(5;4)','log(5;9)',['L010','L011','L012']);
   positive('skip-through-exact-value','2*log(3;3)+log(3;9)','4',['L010','L012','L014']);

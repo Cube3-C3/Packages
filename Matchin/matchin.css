@@ -106,7 +106,7 @@
 }
 .task-instruction{font-weight:550;letter-spacing:.015em}
 .task-success{color:#92e5a9;white-space:nowrap}
-.history-panel .credited .formula,.history-panel .credited .formula math,.history-panel .credited [data-motion-id],.history-panel .credited .history-equals{--ink:#89dba1;color:#89dba1}
+.history-panel .credited.writing .formula,.history-panel .credited.writing .formula math,.history-panel .credited.writing [data-motion-id],.history-panel .credited.writing .history-equals{--ink:#89dba1;color:#89dba1}
 .component-panel .component-title{color:#e1c08e;font:13px/1.4 var(--ui)}
 .component-panel .component-title:is(:hover,[aria-expanded=true]){color:#ffe0ac;background:#d6aa6121}
 @media(prefers-reduced-motion:no-preference){
