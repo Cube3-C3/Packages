@@ -2511,6 +2511,9 @@ const {isNode,isToken}=module_0;
 // The input tree belongs to Dotchin. Matchin reads a detached semantic tree.
 const dotchinRegistry = {
   ...dotchin.registry,
+  indexBoundaryExit:true,
+  integrations:dotchin.registry.integrations.map(rule=>rule.id==='binary.plus-minus'
+    ? {...rule,allows:({frame})=>frame.frameKind!=='indices'} : rule),
   measurements: module_units.catalogue,
   logicalPriority:Object.freeze({'⇔':5,'⇒':10,'∨':20,'⊕':30,'∧':40,'&':40}),
   unitDefinitions: {
@@ -2581,7 +2584,7 @@ function projectDotchin(root, registry = dotchinRegistry) {
     const priorities=registry.logicalPriority;
     const reduce=()=>{
       const token=operators.pop(),right=operands.pop(),left=operands.pop();
-      operands.push({...base,operator:canonicalOperator(token.char),id:base.id+':'+token.id,operatorTokenId:token.id,children:[left,right]});
+      operands.push({...base,operator:n.meta.implicit?'∨':canonicalOperator(token.char),id:base.id+':'+token.id,operatorTokenId:token.id,children:[left,right]});
     };
     for(const part of n.parts){
       if(part?.role==='logical'){
@@ -2682,12 +2685,26 @@ class FieldsEditor extends dotchin.Editor {
     super({...options,registry:options.registry||dotchinRegistry});
     this.semanticTrees=new WeakMap();
   }
+  dispatch(event){
+    if(event.text?.includes?.('_')&&event.text.length>1)
+      event={...event,text:event.text.replace(/_([\p{L}\p{M}\p{N}]+)/gu,'_[$1]')};
+    return super.dispatch(event);
+  }
   get expressionTree() {
-    if (!this.semanticTrees.has(this.tree)) this.semanticTrees.set(this.tree,projectDotchin(this.tree,this.registry));
+    if (!this.semanticTrees.has(this.tree)){
+      // Only implicit alternatives change connective. Explicit systems stay conjunctive.
+      const count=this.tokens.filter(t=>t.char==='±').length;
+      const root=count&&count<=6?dotchin.distributeSigns(this.tree):this.tree;
+      this.semanticTrees.set(this.tree,projectDotchin(root,this.registry));
+    }
     return this.semanticTrees.get(this.tree);
   }
   view() {
-    return {...super.view(),expressionTree:this.expressionTree};
+    const view=super.view();
+    if(this.tokens.filter(t=>t.char==='±').length>6){
+      return {...view,complete:false,rejection:{reason:'Более 64 вариантов раскрытия ±'},expressionTree:this.expressionTree};
+    }
+    return {...view,expressionTree:this.expressionTree};
   }
   applyEdits(events,verify) {
     if (this.disposed||this.pending) return {ok:false,reason:'Редактор сейчас недоступен'};

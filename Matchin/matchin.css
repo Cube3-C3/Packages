@@ -89,3 +89,4 @@
 .task-goal::before{content:"Цель";margin-right:8px;font:12px var(--ui)}
 .field.task-solved{border-color:#7ed490;box-shadow:0 0 0 2px #7ed49055}
 .task-solved .formula math,.task-solved .formula [data-motion-id],.task-solved .history-panel>.history-rows>.history-row:last-child .history-formula{color:#9fe9a9}
+.statement-reference{position:fixed;right:14px;top:12px;z-index:8;padding:8px 12px;border-radius:10px;background:var(--bg);color:var(--ink);max-width:90vw}.statement-reference summary{cursor:pointer}.statement-reference[open]{border:1px solid #72876d}.statement-reference :is(strong,small,button,div){display:block;margin:10px 0}.statement-reference div{font:20px var(--math)}.statement-reference button{cursor:pointer;background:#c3e6a3;border:0;border-radius:6px;padding:7px 12px}

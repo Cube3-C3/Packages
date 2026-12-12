@@ -1276,20 +1276,7 @@ function bindFieldInput(field,range,moveKey,wordStep){
       e.preventDefault();deleteInput(e.key==='Backspace','symbol');return;
     }
     if(!command&&!e.altKey&&!e.shiftKey&&['ArrowUp','ArrowDown'].includes(e.key)){
-      const edge=editor.fractionAddress()?.edge;
-      if(field.formula.querySelector('[data-logic]')&&(!edge||['before','after'].includes(edge))&&!editor.spatial){
-        const links=editor.projection().map.filter(m=>m.role==='logical'&&['∧','&','∨'].includes(m.char));
-        const row=links.filter(m=>m.end<=field.head).length+(e.key==='ArrowUp'?-1:1);
-        if(row>=0&&row<=links.length){
-          const start=links[row-1]?.end??0,end=links[row]?.start??Infinity;
-          const x=field.preferredX??resolvePlace(field).x;
-          const places=measure(field).places.filter(p=>p.position>=start&&p.position<=end);
-          const target=places.sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0];
-          if(target){
-            e.preventDefault();field.select(target.position,target.position,target);field.preferredX=x;return;
-          }
-        }
-      }
+      if(moveCollectionRow(field,e))return;
       e.preventDefault();field.act({type:'SPATIAL',direction:e.key==='ArrowUp'?'up':'down',repeat:e.repeat});return;
     }
     if(moveKey(e))return;
@@ -1517,7 +1504,25 @@ globalThis.Dotchin={...dotchinCore,fields,createField};
 createField(Math.max(20,window.innerWidth*.055),Math.max(40,window.innerHeight*.16),true).focus();
 }
 
-return {startDotchin,el,math,clamp,rect,box,point,clean,isWord,nativeReplacement,visualSnapshot,transitionVisuals,
+function moveCollectionRow(field,e){
+  const {editor}=field;
+  const edge=editor.fractionAddress()?.edge;
+  if(field.formula.querySelector('[data-logic]')&&(!edge||['before','after'].includes(edge))&&!editor.spatial){
+    const links=editor.projection().map.filter(m=>m.role==='logical'&&['∧','&','∨'].includes(m.char));
+    const row=links.filter(m=>m.end<=field.head).length+(e.key==='ArrowUp'?-1:1);
+    if(row>=0&&row<=links.length){
+      const start=links[row-1]?.end??0,end=links[row]?.start??Infinity;
+      const x=field.preferredX??resolvePlace(field).x;
+      const places=measure(field).places.filter(p=>p.position>=start&&p.position<=end);
+      const target=places.sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0];
+      if(target){
+        e.preventDefault();field.select(target.position,target.position,target);field.preferredX=x;return true;
+      }
+    }
+  }
+  return false;
+}
+return {moveCollectionRow,startDotchin,el,math,clamp,rect,box,point,clean,isWord,nativeReplacement,visualSnapshot,transitionVisuals,
   presentDotchin,settleEnclosures,enclosureSnapshot,paintSymbolSelection,installSelectionActions,
   measure,resolvePlace,centre,caretPoint,alternateZonePoint,focusHintForPlace,drawCaret,hit,unitAt,verticalPeer,pinOf};
 })();

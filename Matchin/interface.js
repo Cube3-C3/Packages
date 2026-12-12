@@ -1287,6 +1287,7 @@ function createField(x,y,permanent=false,options={}){
       e.preventDefault();deleteInput(e.key==='Backspace','symbol');return;
     }
     if(modern&&!command&&!e.altKey&&!e.shiftKey&&['ArrowUp','ArrowDown'].includes(e.key)){
+      if(dotchinUI.moveCollectionRow(field,e))return;
       e.preventDefault();field.act({type:'SPATIAL',direction:e.key==='ArrowUp'?'up':'down',repeat:e.repeat});return;
     }
     if(moveKey(e))return;
@@ -1503,3 +1504,20 @@ globalThis.Mathin={...globalThis.Matchin,Editor:FieldsEditor,Assembler:dotchin.A
 physics.store.load();
 createField(Math.max(20,window.innerWidth*.055),Math.max(40,window.innerHeight*.16),true).focus();
 };
+
+// Structural rules share the task launcher and the active proof registry.
+function mountStatementReference(){
+  const panel=document.createElement('details'),heading=document.createElement('summary');
+  panel.className='statement-reference';heading.textContent='Закономерности';panel.append(heading);
+  for(const law of statementLaws){
+    const title=document.createElement('strong'),formula=document.createElement('div'),guards=document.createElement('small'),start=document.createElement('button');
+    title.textContent=law.title;
+    formula.textContent=(law.equation+' ⇔ '+law.system).replaceAll('_[1]','₁').replaceAll('_[2]','₂').replaceAll('*','·').replaceAll('^2','²').replaceAll('∧','  ∧  ');
+    guards.textContent=law.conditions.join(', ');
+    start.textContent='Начать задание';
+    start.onclick=async()=>{if(await window.Matchin.tasks.start({id:law.id}))panel.open=false;};
+    panel.append(title,formula,guards,start);
+  }
+  document.body.append(panel);
+}
+mountStatementReference();

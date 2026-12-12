@@ -1,6 +1,6 @@
 'use strict';
 
-const createMatchinStatementProof = ({registry:measurementRegistry, variableSymbol, catalogue, domain, dimensions:dimensionExecutor, treeMatch, mathRuntime, solutionSets}) => {
+const createMatchinStatementProof = ({registry:measurementRegistry, variableSymbol, catalogue, domain, dimensions:dimensionExecutor, treeMatch, algebra, syntax:scalarSyntax, mathRuntime, solutionSets}) => {
 const {deriveRestrictions,solutionRangeMatch}=domain;
 
 /* Bridge from compiled logical predicates to the existing algebra, domain
@@ -353,6 +353,11 @@ function statementProofEngine(reference,candidate,options={}){
     ...(dimensionStatus.reason==='dimension-budget'&&{limit:'dimensions'}),input:from,output:to,trace:[],metrics:{}});
 
   return {input,output,scope,ambient,dimensionAnchor,dimensionStatus,limits,
+    familyProof(){
+      if(!valid||options.physical||symbols.size||explicit.length||inherited.conditions?.length)return null;
+      const law=cat.transformations.statementLaws?.find(rule=>rule.family==='quadratic');
+      return law&&familyCertificate([options.familySource||reference,reference,candidate],scalarSyntax,algebra,law);
+    },
     solutionSets(store){
       if(!valid||!dimensionAnchor.ok)return null;
       return solutionSets(original,input,output,{
@@ -388,6 +393,11 @@ function compareStatementDirections(engine,options={}){
       backward.status==='established'?'backward-only':'not-equivalent';
     return {classification,equivalent,method:'solution-set-normalization',scope:engine.scope,limits:engine.limits,
       solutionSets:forms,forward,backward};
+  }
+  const certificate=engine.familyProof();
+  if(certificate){
+    const step=(input,output,reverse)=>({input,output,status:"established",reason:certificate.rule,trace:[{...certificate,reverse}],metrics:{states:2,transitions:1}});
+    return {classification:"equivalent",equivalent:true,method:certificate.rule,scope:engine.scope,limits:engine.limits,forward:step(engine.input,engine.output,false),backward:step(engine.output,engine.input,true)};
   }
   const forward=engine.direction(false,options),backward=engine.direction(true,options);
   const both=forward.status==='established'&&backward.status==='established';

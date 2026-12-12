@@ -316,7 +316,7 @@ const createMatchinRegistryReader = ({fields, dotchin, legacy, registry}, {toAST
     }
     if(!['add','mul'].every(op=>operatorLaws.properties[op]?.includes('associative')&&operatorLaws.properties[op]?.includes('commutative')))throw Error('Для скалярной алгебры не заданы AC-законы суммы и произведения');
     const scan=n=>{if(!Array.isArray(n))return;if(functionOps.has(n[0]))functions.add(n[0]);n.slice(1).forEach(scan);};for(const rule of compiled){scan(rule.lhs);scan(rule.rhs);rule.guards.forEach(scan);}
-    const transformations={meta:{id:'math_data.transformations',version:catalog.schema_version,default_number_domain:catalog.default_number_domain||'R'},rules:compiled,normalization_strategies:strategies,normalization_policy:{limits}};
+    const transformations={statementLaws,meta:{id:'math_data.transformations',version:catalog.schema_version,default_number_domain:catalog.default_number_domain||'R'},rules:compiled,normalization_strategies:strategies,normalization_policy:{limits}};
     const specificity=n=>typeof n==='string'&&n.startsWith('$')?0:Array.isArray(n)?1+n.slice(1).reduce((sum,child)=>sum+specificity(child),0):1;
     const automatic=compiled.filter(rule=>rule.mode==='normalize'&&rule.connection==='equivalence').sort((a,b)=>specificity(b.lhs)-specificity(a.lhs));
     return freeze({source,functions:[...functions],constraints:c,transformations,
