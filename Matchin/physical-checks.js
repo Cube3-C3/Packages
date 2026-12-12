@@ -422,7 +422,7 @@ const numericIntegrity=(()=>{
   // sqrt/root/denominator domains are propagated by the existing registry
   // laws, including the empty set; an invalid radicand is not an exception.
   const truthDomain=(tree,rows,options={})=>{
-    const registry=options.registry||measurementRegistry,projection=expansion.scalar(tree,{...options,measurements:registry.measurements,rows}),t=unwrap(projection.tree),
+    const registry=options.registry||measurementRegistry,projection=expansion.scalar(tree,{...options,target:'SI',measurements:registry.measurements,rows}),t=unwrap(projection.tree),
       relation=t?.kind==='relation'&&relationOperators.has(t.operator)?t:null;
     const conditions=relation?[{expression:relation.children[0],relation:relation.operator,bound:relation.children[1],source:'relation-truth-set'}]:[];
     const algebra=new Algebra(options);

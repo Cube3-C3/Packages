@@ -49,6 +49,9 @@ function evaluateStatements(reference,candidate,target,options,choices){
     status:proof.equivalent?'match':'unknown',
     reason:proof.equivalent?'Обе области решений совпадают в исходной ОДЗ':'Включение множеств решений не подтверждено в обоих направлениях',
     preparedReference:proof.scope?.domain, preparedCandidate:proof.scope?.domain};
+  if(proof.equivalent&&!C.absoluteRange(right,{...mathOptions,domain:inherited})){
+    Object.assign(ranges,{ok:false,status:'different',reason:'Каждое значение модуля должно быть неотрицательным (ABS001)'});
+  }
   const numeric=proof.equivalent&&physical?numericCheck.compare(H.project(reference,options.initialPhysics.rows).tree,right,{
     ...mathOptions,registeredConditions:engine.ambient,referenceRows:options.initialPhysics.rows,candidateRows:choices.rows
   }):{id:'numericIntegrity',implemented:true,ok:proof.equivalent,status:proof.equivalent?'match':'unknown',

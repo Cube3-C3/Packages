@@ -20,6 +20,10 @@ const createMatchinTasks = ({toAST,Editor, functions, variableSymbol, readNumber
         new Set(catalog.tasks.map(row => row.id)).size !== catalog.task_count) {
       throw Error('Несовместимый каталог заданий');
     }
+    const registered=pool(catalog).map(row=>row.id);
+    const grouped=catalog.classes.flatMap(group=>group.subclasses.flatMap(part=>part.ids));
+    if(new Set(grouped).size!==registered.length||grouped.length!==registered.length||
+        registered.some(id=>!grouped.includes(id)))throw Error('Классификация не соответствует каталогу заданий');
     return catalog;
   }
 
@@ -29,11 +33,15 @@ const createMatchinTasks = ({toAST,Editor, functions, variableSymbol, readNumber
     return value;
   }
 
+  // Structural laws supply templates through their own registry.
+  function pool(catalog){
+    return [...catalog.tasks.filter(row=>row.category==='equations'),
+      ...statementLaws.map(law=>({...law.task,category:'equations',name:law.title})),
+      ...catalog.tasks.filter(row=>row.category!=='equations')];
+  }
+
   function select(catalog, {id, category, family, ids} = {}, random = Math.random) {
-    const law=statementLaws.find(row=>row.id===id||!id&&row.family===family);
-    if(law)return law.task;
-    const pool=ids?.length?[...catalog.tasks,...statementLaws.map(item=>item.task)]:catalog.tasks;
-    const candidates = pool.filter(row =>
+    const candidates = pool(catalog).filter(row =>
       (!ids?.length || ids.includes(row.id)) &&
       (!id || row.id === id) && (!category || row.category === category) && (!family || row.family === family));
     if (!candidates.length) throw Error('Шаблон задания не найден');
@@ -264,5 +272,5 @@ const createMatchinTasks = ({toAST,Editor, functions, variableSymbol, readNumber
     return hints.join(' · ');
   }
 
-  return {load, select, generate, complete, importTask, importFormula, matches, describe};
+  return {load, pool, select, generate, complete, importTask, importFormula, matches, describe};
 };
