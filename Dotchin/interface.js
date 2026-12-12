@@ -337,7 +337,30 @@ if(ms.some(m=>m.draft))dom.classList.add('is-draft');
         if(n.meta.derived&&children.length===2&&operator.length){const values=children.map(c=>{const dom=child(c,n.id);if(c.kind==='binod'&&(c.meta.priority||0)<(n.meta.priority||0)){const l=fence('(','open'),r=fence(')','close');return math('mrow',l,dom,r);}return dom;});return math('mrow',values[0],glyph(operator),values[1]);}
         return row(parts,n.id);
       }
-      case 'relation':return math('mrow',child(children[0],n.id),glyph(tokens('comparison'),'mo',n.meta.comparison),child(children[1],n.id));
+      case 'collection':{
+        const links=tokens('logical');
+        if(!links.length||links.some(t=>!['∧','&','∨'].includes(t.char)))return row(parts,n.id);
+        // Keep source offsets across a line break. Conjunction binds tighter.
+        function stack(items,ops){
+          if(!ops.length)return node(items[0]);
+          const union=ops.some(t=>t.char==='∨'),rows=[],breaks=[];
+          let first=0;
+          for(let i=0;i<=ops.length;i++){
+            if(i<ops.length&&union&&ops[i].char!=='∨')continue;
+            rows.push(stack(items.slice(first,i+1),ops.slice(first,i)));
+            if(i<ops.length)breaks.push(ops[i]);
+            first=i+1;
+          }
+          const brace=math('mo');brace.textContent=union?'[':'{';
+          brace.setAttribute('stretchy','true');
+          const table=math('mtable',...rows.map(r=>math('mtr',math('mtd',r))));
+          table.setAttribute('data-logic',union?'∨':'∧');
+          breaks.forEach((op,i)=>syntax(rows[i+1],[op],'line-break',{inkDom:brace}));
+          return math('mrow',brace,table);
+        }
+        return math('mrow',glyph(tokens('open')),stack(children,links),glyph(tokens('close')));
+      }
+      case 'relation':return !n.meta.comparison?row(parts,n.id):math('mrow',child(children[0],n.id),glyph(tokens('comparison'),'mo',n.meta.comparison),child(children[1],n.id));
       case 'domain':{
         const out=n.meta.mode==='named'?glyph(tokens('name'),'mi',n.meta.set):row(parts,n.id);
         out.setAttribute('data-domain-mode',n.meta.mode);
@@ -616,6 +639,8 @@ function unitGeometry(u){
   }
   const r=rect(u.dom);if(!r.width&&!r.height)return null;
   const at=(x,box,el)=>({...point(x,box),el});
+  // The adjacent glyphs (or the draft hole) already supply both stops.
+  if(u.kind==='line-break')return null;
   if(u.kind==='fraction'||u.kind==='join'){
     const a=rect(u.before),b=rect(u.after),h=Math.max(4,Math.min(a.height,b.height)*.14);
     const paint=u.kind==='fraction'?box(r.left,(a.bottom+b.top)/2-h/2,r.width,h):box(Math.min(a.right,b.left)-2,b.top,5,Math.max(8,b.height));
@@ -748,7 +773,7 @@ function caretLine(node,formula){
   let n=node;
   while(n?.parentElement&&n.parentElement!==formula){
     const p=n.parentElement;
-    if(p.localName==='mfrac'||CARET_SCRIPTS.has(p.localName)&&p.firstElementChild!==n||
+    if(p.localName==='mtd'||p.localName==='mfrac'||CARET_SCRIPTS.has(p.localName)&&p.firstElementChild!==n||
        p.localName==='mover'&&p.firstElementChild!==n)break;
     n=p;
   }
@@ -1251,6 +1276,20 @@ function bindFieldInput(field,range,moveKey,wordStep){
       e.preventDefault();deleteInput(e.key==='Backspace','symbol');return;
     }
     if(!command&&!e.altKey&&!e.shiftKey&&['ArrowUp','ArrowDown'].includes(e.key)){
+      const edge=editor.fractionAddress()?.edge;
+      if(field.formula.querySelector('[data-logic]')&&(!edge||['before','after'].includes(edge))&&!editor.spatial){
+        const links=editor.projection().map.filter(m=>m.role==='logical'&&['∧','&','∨'].includes(m.char));
+        const row=links.filter(m=>m.end<=field.head).length+(e.key==='ArrowUp'?-1:1);
+        if(row>=0&&row<=links.length){
+          const start=links[row-1]?.end??0,end=links[row]?.start??Infinity;
+          const x=field.preferredX??resolvePlace(field).x;
+          const places=measure(field).places.filter(p=>p.position>=start&&p.position<=end);
+          const target=places.sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0];
+          if(target){
+            e.preventDefault();field.select(target.position,target.position,target);field.preferredX=x;return;
+          }
+        }
+      }
       e.preventDefault();field.act({type:'SPATIAL',direction:e.key==='ArrowUp'?'up':'down',repeat:e.repeat});return;
     }
     if(moveKey(e))return;
@@ -1338,6 +1377,7 @@ function createField(x,y,permanent=false){
       field.layout=null;
     }
     field.renderRevision=v.revision;field.renderComplete=v.complete;field.renderText=v.text;
+    if(!field.composing)composition.textContent=v.logicalDraft??'';
     root.classList.toggle('empty',!v.text);root.classList.toggle('waiting',!v.complete);description.textContent=v.text||'Пустое выражение';
     const message=v.rejection?`Правка отклонена: ${v.rejection.reason}`:v.rollback?'Незавершённая правка':v.complete?'Выражение подтверждено':'Ожидается завершение';state.className='state '+(v.rejection?'rejected':v.complete?'complete':'wait');state.title=message;state.setAttribute('aria-label',message);input.setAttribute('aria-invalid',String(!!v.rejection));
     updateWorkspaceHint();field.move(field.x,field.y);field.paint(false,v);if(!same)transitionVisuals(field,before,action);field.schedule(true);

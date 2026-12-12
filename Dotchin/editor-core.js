@@ -1123,6 +1123,12 @@ const contextIntegrations = [
     roles: ['prefix operator', 'prefix operator'], result: '±', law: 'unary.prefix', owner: 'unod',
     allows: ({ offers }) => offers.some(offer => offer.law === 'unary.prefix' &&
       offer.match('+') && offer.match('-')), reverse: { when: 'offer-unavailable' } },
+  { id: 'logic.comma-space', scale: 'symbol', source: [',', ' '], trigger: 'second-symbol',
+    roles: ['relation end','separator modifier'], result: '∧', law: 'collection.link', owner: 'collection',
+    provisional: true, reverse: { when: 'offer-unavailable', fallback: 'number.decimal' } },
+  { id: 'binary.plus-minus', scale: 'symbol', source: ['+', '-'], trigger: 'second-symbol',
+    roles: ['binary operator','alternative'], result: '±', law: 'binary.link', owner: 'binod',
+    allows: ({frame}) => frame.frameKind==='root' || !!frame.relation?.meta.comparison, reverse: { when: 'offer-unavailable' } },
   { id: 'arguments.comma-space', scale: 'symbol', source: [',', ' '], trigger: 'second-symbol',
     roles: ['decimal or argument separator', 'separator modifier'], result: ';', law: 'arguments.separator', owner: 'argument_list',
     allows: ({ offers }) => offers.some(offer => offer.match(',') &&
@@ -1180,7 +1186,7 @@ const registry = {
     collection: block('Коллекция', 'collection', ['relation…', 'logical…'], { min: 1 })
   },
   arithmetic: {
-    '+': { priority: 10, associativity: 'left' }, '-': { priority: 10, associativity: 'left' }, '−': { priority: 10, associativity: 'left' },
+    '±': { priority: 10, associativity: 'left' }, '+': { priority: 10, associativity: 'left' }, '-': { priority: 10, associativity: 'left' }, '−': { priority: 10, associativity: 'left' },
     '*': { priority: 20, associativity: 'left' }, '×': { priority: 20, associativity: 'left' }, '·': { priority: 20, associativity: 'left' },
     '/': { priority: 20, associativity: 'left' }, '÷': { priority: 20, associativity: 'left' },
     '^': { priority: 40, associativity: 'right' }
@@ -1192,6 +1198,7 @@ const registry = {
     ranges:{'(':[')',']'], '[':[']',')'], '{':['}']}
   },
   integrations: contextIntegrations,
+  logicalWords: { 'И':'∧', 'ИЛИ':'∨', AND:'∧', OR:'∨' },
   logical: ['∧', '∨', '⊕', '⇒', '⇔', '&'],
   decimal: [',', '.'],
   enclosures: {
@@ -3708,7 +3715,49 @@ class Editor {
     const close=p.map.find(t=>t.id===slot.close);
     return {position:slot.componentEnd,owner:slot.componentNode,role:'outside',relations:this.registry.comparison.join(''),close:close?.char||null};
   }
+  // The keyboard may deliver one letter at a time. Keep unfinished words
+  // outside the algebra and commit only canonical links to edit history.
+  logicalInput(event) {
+    const pending=this.logicalDraft,canExtend=this.extendConjunction;
+    this.extendConjunction=false;
+    this.logicalDraft=null;
+    if(pending && event.type==='DELETE' && event.direction!=='forward'){
+      if(pending.word.length)this.logicalDraft={...pending,word:pending.word.slice(0,-1)};
+      return null;
+    }
+    if(!['INSERT','REPLACE'].includes(event.type)||!event.text)return event;
+    const start=event.start??event.position??this.caret,end=event.end??event.position??this.selectionEnd;
+    const words=this.registry.logicalWords;
+    const text=event.text.replace(/ (или|и|and|or) */giu,(_,word)=>words[word.toUpperCase()]);
+    if(/^ и$/iu.test(event.text))this.extendConjunction=true;
+    if(start!==end)return {...event,text};
+    const left=this.projection().text.slice(0,start);
+    if(text===' '&&!left.endsWith(',')){
+      if(/[∧∨&]$/u.test(left))return null;
+      if(this.proposalsAt(start).some(p=>p.law==='collection.link')){
+        this.logicalDraft={word:'',start};
+        this.lastRejection=null;
+        return null;
+      }
+    }
+    if(pending?.start===start || (canExtend && left.endsWith('∧') && /^л/iu.test(text))){
+      const extend=pending?.extend||!pending;
+      const word=(pending?.word||'')+text;
+      const key=(extend?'И'+word:word).toUpperCase();
+      if(key==='И')this.extendConjunction=true;
+      if(Object.hasOwn(words,key))return {...event,start:start-Number(extend),end,text:words[key]};
+      if(Object.keys(words).some(w=>w.startsWith(key))){
+        this.logicalDraft={start,word,extend};
+        return null;
+      }
+      if(pending?.word)return {...event,text:pending.word+text};
+    }
+    return {...event,text};
+  }
   dispatch(event) {
+    event=this.logicalInput(event);
+    if(!event)return this.view();
+
     if(!isEditingEvent(event.type))return this.#execute(event);
     const navigation=this.#navigation(), revision=this.revision, rejection=this.lastRejection;
     this.#editNavigation=navigation;
@@ -4393,7 +4442,7 @@ class Editor {
       blocks:[...walk(this.tree)].map(n=>({id:n.id,kind:n.kind,state:this.builder.complete(n)?'chill':'draft'})),zones};
     const powerRedistributions = Array.from(walk(this.tree), redistributeQuantityPower).filter(Boolean);
     const spatial=this.spatialAddress(p), fractionRoute=this.fractionRoute(p);
-    return {...p,states,powerRedistributions,spatial,fractionShells:this.fractionShells,fractionRoute,fractionAddress:this.fractionAddress(p,fractionRoute),caretExit:this.spatialExit(spatial,this.caret,this.selectionEnd,p),simplifiedArguments:this.simplifiedArguments,addressOverflow:!!this.addressOverflow,metrics:{...this.metrics},potentialAddresses:zones.filter(z=>z.direction).flatMap(z=>{const id=z.causes[0], t=p.map.find(m=>m.id===id); return this.boundaries.draftPartners(t.char,this.boundaries.partnershipContext(this,t.start,{root:id})).filter(o=>o.side===t.role).map(o=>({id,scope:o.scope,level:o.level,law:o.law,requires:o.requires}));}),confirmed:this.confirmed,tree:this.tree,complete:this.complete,drafts:this.builder.drafts,obligations:zones,
+    return {...p,logicalDraft:this.logicalDraft?.word??null,semanticTree:distributeSigns(this.tree),states,powerRedistributions,spatial,fractionShells:this.fractionShells,fractionRoute,fractionAddress:this.fractionAddress(p,fractionRoute),caretExit:this.spatialExit(spatial,this.caret,this.selectionEnd,p),simplifiedArguments:this.simplifiedArguments,addressOverflow:!!this.addressOverflow,metrics:{...this.metrics},potentialAddresses:zones.filter(z=>z.direction).flatMap(z=>{const id=z.causes[0], t=p.map.find(m=>m.id===id); return this.boundaries.draftPartners(t.char,this.boundaries.partnershipContext(this,t.start,{root:id})).filter(o=>o.side===t.role).map(o=>({id,scope:o.scope,level:o.level,law:o.law,requires:o.requires}));}),confirmed:this.confirmed,tree:this.tree,complete:this.complete&&!this.logicalDraft,drafts:this.builder.drafts,obligations:zones,
       rollback:this.patches.findLast(p=>p.removed.length||p.disrupted.length)||null,rejection:this.lastRejection,
       caret:this.caret,selectionEnd:this.selectionEnd,selectionBackward:this.selectionEnd>this.caret&&!!this.selectionBackward,address:this.lastAddress,revision:this.revision,
       replay:{revisions:this.builder.replayRevisions||[],cap:this.builder.replayBudgetExhausted||false}};
@@ -4502,6 +4551,39 @@ class Editor {
       if (this.tokens.length <= beforeCount) break;
     }
   }
+}
+
+// Read-only logical projection. Share unchanged subtrees with the source.
+// A further ± is expanded only when the corresponding branch is read.
+function distributeSigns(n){
+  if(n.kind==='collection'){
+    return {...n,parts:n.parts.map(p=>isNode(p)?distributeSigns(p):p)};
+  }
+  if(n.kind!=='relation'||!n.meta.comparison)return n;
+  const sign=[...characters(n)].find(t=>t.char==='±'&&t.role==='operator');
+  if(!sign)return n;
+  const id='cases:'+sign.id;
+  const link={id:id+':and',owner:id,char:'∧',role:'logical',origin:'AUTO'};
+  function branch(op){
+    const replace=p=>{
+      if(!isNode(p))return p===sign?{...p,char:op,integration:undefined}:p;
+      const parts=p.parts.map(replace);
+      if(parts.every((part,i)=>part===p.parts[i]))return p;
+      if(p.kind==='unod'&&p.parts[0]===sign){
+        // Unary ±a means (0+a) and (0-a) at the same operand address.
+        const zeroId=id+':zero',integer=zeroId+':int';
+        const zero={id:zeroId,kind:'number',meta:{},parts:[{kind:'integer',id:integer,meta:{},
+          parts:[{id:integer+':0',owner:integer,char:'0',role:'digits',origin:'AUTO'}]}]};
+        return {...p,kind:'binod',meta:{operator:op,priority:10,derived:true},parts:[zero,...parts]};
+      }
+      const meta=p.kind==='binod'&&p.parts[1]===sign?{...p.meta,operator:op}:p.meta;
+      return {...p,meta,parts};
+    };
+    return distributeSigns(replace(n));
+  }
+  let parts;
+  return {kind:'collection',id,meta:{implicit:true,source:n.id},
+    get parts(){return parts??=[branch('+'),link,branch('-')];}};
 }
 
 return {Editor,Assembler,registry,argumentSlots,characters,nodeText,walk,resolveUnitAlias,normalizeDimension,isSymbolOffset,isEditingEvent};

@@ -98,6 +98,7 @@
 
 /* Selecting a complete radical includes its virtual degree, without adding a source token. */
 .formula.selection-active [data-default-degree].selection-symbol{opacity:1}
+.formula mtable[data-logic] > mtr > mtd{text-align:left;padding:.12em .18em}
 </style>
 </head>
 <body>
@@ -1229,6 +1230,12 @@ const contextIntegrations = [
     roles: ['prefix operator', 'prefix operator'], result: '±', law: 'unary.prefix', owner: 'unod',
     allows: ({ offers }) => offers.some(offer => offer.law === 'unary.prefix' &&
       offer.match('+') && offer.match('-')), reverse: { when: 'offer-unavailable' } },
+  { id: 'logic.comma-space', scale: 'symbol', source: [',', ' '], trigger: 'second-symbol',
+    roles: ['relation end','separator modifier'], result: '∧', law: 'collection.link', owner: 'collection',
+    provisional: true, reverse: { when: 'offer-unavailable', fallback: 'number.decimal' } },
+  { id: 'binary.plus-minus', scale: 'symbol', source: ['+', '-'], trigger: 'second-symbol',
+    roles: ['binary operator','alternative'], result: '±', law: 'binary.link', owner: 'binod',
+    allows: ({frame}) => frame.frameKind==='root' || !!frame.relation?.meta.comparison, reverse: { when: 'offer-unavailable' } },
   { id: 'arguments.comma-space', scale: 'symbol', source: [',', ' '], trigger: 'second-symbol',
     roles: ['decimal or argument separator', 'separator modifier'], result: ';', law: 'arguments.separator', owner: 'argument_list',
     allows: ({ offers }) => offers.some(offer => offer.match(',') &&
@@ -1286,7 +1293,7 @@ const registry = {
     collection: block('Коллекция', 'collection', ['relation…', 'logical…'], { min: 1 })
   },
   arithmetic: {
-    '+': { priority: 10, associativity: 'left' }, '-': { priority: 10, associativity: 'left' }, '−': { priority: 10, associativity: 'left' },
+    '±': { priority: 10, associativity: 'left' }, '+': { priority: 10, associativity: 'left' }, '-': { priority: 10, associativity: 'left' }, '−': { priority: 10, associativity: 'left' },
     '*': { priority: 20, associativity: 'left' }, '×': { priority: 20, associativity: 'left' }, '·': { priority: 20, associativity: 'left' },
     '/': { priority: 20, associativity: 'left' }, '÷': { priority: 20, associativity: 'left' },
     '^': { priority: 40, associativity: 'right' }
@@ -1298,6 +1305,7 @@ const registry = {
     ranges:{'(':[')',']'], '[':[']',')'], '{':['}']}
   },
   integrations: contextIntegrations,
+  logicalWords: { 'И':'∧', 'ИЛИ':'∨', AND:'∧', OR:'∨' },
   logical: ['∧', '∨', '⊕', '⇒', '⇔', '&'],
   decimal: [',', '.'],
   enclosures: {
@@ -3814,7 +3822,49 @@ class Editor {
     const close=p.map.find(t=>t.id===slot.close);
     return {position:slot.componentEnd,owner:slot.componentNode,role:'outside',relations:this.registry.comparison.join(''),close:close?.char||null};
   }
+  // The keyboard may deliver one letter at a time. Keep unfinished words
+  // outside the algebra and commit only canonical links to edit history.
+  logicalInput(event) {
+    const pending=this.logicalDraft,canExtend=this.extendConjunction;
+    this.extendConjunction=false;
+    this.logicalDraft=null;
+    if(pending && event.type==='DELETE' && event.direction!=='forward'){
+      if(pending.word.length)this.logicalDraft={...pending,word:pending.word.slice(0,-1)};
+      return null;
+    }
+    if(!['INSERT','REPLACE'].includes(event.type)||!event.text)return event;
+    const start=event.start??event.position??this.caret,end=event.end??event.position??this.selectionEnd;
+    const words=this.registry.logicalWords;
+    const text=event.text.replace(/ (или|и|and|or) */giu,(_,word)=>words[word.toUpperCase()]);
+    if(/^ и$/iu.test(event.text))this.extendConjunction=true;
+    if(start!==end)return {...event,text};
+    const left=this.projection().text.slice(0,start);
+    if(text===' '&&!left.endsWith(',')){
+      if(/[∧∨&]$/u.test(left))return null;
+      if(this.proposalsAt(start).some(p=>p.law==='collection.link')){
+        this.logicalDraft={word:'',start};
+        this.lastRejection=null;
+        return null;
+      }
+    }
+    if(pending?.start===start || (canExtend && left.endsWith('∧') && /^л/iu.test(text))){
+      const extend=pending?.extend||!pending;
+      const word=(pending?.word||'')+text;
+      const key=(extend?'И'+word:word).toUpperCase();
+      if(key==='И')this.extendConjunction=true;
+      if(Object.hasOwn(words,key))return {...event,start:start-Number(extend),end,text:words[key]};
+      if(Object.keys(words).some(w=>w.startsWith(key))){
+        this.logicalDraft={start,word,extend};
+        return null;
+      }
+      if(pending?.word)return {...event,text:pending.word+text};
+    }
+    return {...event,text};
+  }
   dispatch(event) {
+    event=this.logicalInput(event);
+    if(!event)return this.view();
+
     if(!isEditingEvent(event.type))return this.#execute(event);
     const navigation=this.#navigation(), revision=this.revision, rejection=this.lastRejection;
     this.#editNavigation=navigation;
@@ -4499,7 +4549,7 @@ class Editor {
       blocks:[...walk(this.tree)].map(n=>({id:n.id,kind:n.kind,state:this.builder.complete(n)?'chill':'draft'})),zones};
     const powerRedistributions = Array.from(walk(this.tree), redistributeQuantityPower).filter(Boolean);
     const spatial=this.spatialAddress(p), fractionRoute=this.fractionRoute(p);
-    return {...p,states,powerRedistributions,spatial,fractionShells:this.fractionShells,fractionRoute,fractionAddress:this.fractionAddress(p,fractionRoute),caretExit:this.spatialExit(spatial,this.caret,this.selectionEnd,p),simplifiedArguments:this.simplifiedArguments,addressOverflow:!!this.addressOverflow,metrics:{...this.metrics},potentialAddresses:zones.filter(z=>z.direction).flatMap(z=>{const id=z.causes[0], t=p.map.find(m=>m.id===id); return this.boundaries.draftPartners(t.char,this.boundaries.partnershipContext(this,t.start,{root:id})).filter(o=>o.side===t.role).map(o=>({id,scope:o.scope,level:o.level,law:o.law,requires:o.requires}));}),confirmed:this.confirmed,tree:this.tree,complete:this.complete,drafts:this.builder.drafts,obligations:zones,
+    return {...p,logicalDraft:this.logicalDraft?.word??null,semanticTree:distributeSigns(this.tree),states,powerRedistributions,spatial,fractionShells:this.fractionShells,fractionRoute,fractionAddress:this.fractionAddress(p,fractionRoute),caretExit:this.spatialExit(spatial,this.caret,this.selectionEnd,p),simplifiedArguments:this.simplifiedArguments,addressOverflow:!!this.addressOverflow,metrics:{...this.metrics},potentialAddresses:zones.filter(z=>z.direction).flatMap(z=>{const id=z.causes[0], t=p.map.find(m=>m.id===id); return this.boundaries.draftPartners(t.char,this.boundaries.partnershipContext(this,t.start,{root:id})).filter(o=>o.side===t.role).map(o=>({id,scope:o.scope,level:o.level,law:o.law,requires:o.requires}));}),confirmed:this.confirmed,tree:this.tree,complete:this.complete&&!this.logicalDraft,drafts:this.builder.drafts,obligations:zones,
       rollback:this.patches.findLast(p=>p.removed.length||p.disrupted.length)||null,rejection:this.lastRejection,
       caret:this.caret,selectionEnd:this.selectionEnd,selectionBackward:this.selectionEnd>this.caret&&!!this.selectionBackward,address:this.lastAddress,revision:this.revision,
       replay:{revisions:this.builder.replayRevisions||[],cap:this.builder.replayBudgetExhausted||false}};
@@ -4608,6 +4658,39 @@ class Editor {
       if (this.tokens.length <= beforeCount) break;
     }
   }
+}
+
+// Read-only logical projection. Share unchanged subtrees with the source.
+// A further ± is expanded only when the corresponding branch is read.
+function distributeSigns(n){
+  if(n.kind==='collection'){
+    return {...n,parts:n.parts.map(p=>isNode(p)?distributeSigns(p):p)};
+  }
+  if(n.kind!=='relation'||!n.meta.comparison)return n;
+  const sign=[...characters(n)].find(t=>t.char==='±'&&t.role==='operator');
+  if(!sign)return n;
+  const id='cases:'+sign.id;
+  const link={id:id+':and',owner:id,char:'∧',role:'logical',origin:'AUTO'};
+  function branch(op){
+    const replace=p=>{
+      if(!isNode(p))return p===sign?{...p,char:op,integration:undefined}:p;
+      const parts=p.parts.map(replace);
+      if(parts.every((part,i)=>part===p.parts[i]))return p;
+      if(p.kind==='unod'&&p.parts[0]===sign){
+        // Unary ±a means (0+a) and (0-a) at the same operand address.
+        const zeroId=id+':zero',integer=zeroId+':int';
+        const zero={id:zeroId,kind:'number',meta:{},parts:[{kind:'integer',id:integer,meta:{},
+          parts:[{id:integer+':0',owner:integer,char:'0',role:'digits',origin:'AUTO'}]}]};
+        return {...p,kind:'binod',meta:{operator:op,priority:10,derived:true},parts:[zero,...parts]};
+      }
+      const meta=p.kind==='binod'&&p.parts[1]===sign?{...p.meta,operator:op}:p.meta;
+      return {...p,meta,parts};
+    };
+    return distributeSigns(replace(n));
+  }
+  let parts;
+  return {kind:'collection',id,meta:{implicit:true,source:n.id},
+    get parts(){return parts??=[branch('+'),link,branch('-')];}};
 }
 
 return {Editor,Assembler,registry,argumentSlots,characters,nodeText,walk,resolveUnitAlias,normalizeDimension,isSymbolOffset,isEditingEvent};
@@ -4952,7 +5035,30 @@ if(ms.some(m=>m.draft))dom.classList.add('is-draft');
         if(n.meta.derived&&children.length===2&&operator.length){const values=children.map(c=>{const dom=child(c,n.id);if(c.kind==='binod'&&(c.meta.priority||0)<(n.meta.priority||0)){const l=fence('(','open'),r=fence(')','close');return math('mrow',l,dom,r);}return dom;});return math('mrow',values[0],glyph(operator),values[1]);}
         return row(parts,n.id);
       }
-      case 'relation':return math('mrow',child(children[0],n.id),glyph(tokens('comparison'),'mo',n.meta.comparison),child(children[1],n.id));
+      case 'collection':{
+        const links=tokens('logical');
+        if(!links.length||links.some(t=>!['∧','&','∨'].includes(t.char)))return row(parts,n.id);
+        // Keep source offsets across a line break. Conjunction binds tighter.
+        function stack(items,ops){
+          if(!ops.length)return node(items[0]);
+          const union=ops.some(t=>t.char==='∨'),rows=[],breaks=[];
+          let first=0;
+          for(let i=0;i<=ops.length;i++){
+            if(i<ops.length&&union&&ops[i].char!=='∨')continue;
+            rows.push(stack(items.slice(first,i+1),ops.slice(first,i)));
+            if(i<ops.length)breaks.push(ops[i]);
+            first=i+1;
+          }
+          const brace=math('mo');brace.textContent=union?'[':'{';
+          brace.setAttribute('stretchy','true');
+          const table=math('mtable',...rows.map(r=>math('mtr',math('mtd',r))));
+          table.setAttribute('data-logic',union?'∨':'∧');
+          breaks.forEach((op,i)=>syntax(rows[i+1],[op],'line-break',{inkDom:brace}));
+          return math('mrow',brace,table);
+        }
+        return math('mrow',glyph(tokens('open')),stack(children,links),glyph(tokens('close')));
+      }
+      case 'relation':return !n.meta.comparison?row(parts,n.id):math('mrow',child(children[0],n.id),glyph(tokens('comparison'),'mo',n.meta.comparison),child(children[1],n.id));
       case 'domain':{
         const out=n.meta.mode==='named'?glyph(tokens('name'),'mi',n.meta.set):row(parts,n.id);
         out.setAttribute('data-domain-mode',n.meta.mode);
@@ -5231,6 +5337,8 @@ function unitGeometry(u){
   }
   const r=rect(u.dom);if(!r.width&&!r.height)return null;
   const at=(x,box,el)=>({...point(x,box),el});
+  // The adjacent glyphs (or the draft hole) already supply both stops.
+  if(u.kind==='line-break')return null;
   if(u.kind==='fraction'||u.kind==='join'){
     const a=rect(u.before),b=rect(u.after),h=Math.max(4,Math.min(a.height,b.height)*.14);
     const paint=u.kind==='fraction'?box(r.left,(a.bottom+b.top)/2-h/2,r.width,h):box(Math.min(a.right,b.left)-2,b.top,5,Math.max(8,b.height));
@@ -5363,7 +5471,7 @@ function caretLine(node,formula){
   let n=node;
   while(n?.parentElement&&n.parentElement!==formula){
     const p=n.parentElement;
-    if(p.localName==='mfrac'||CARET_SCRIPTS.has(p.localName)&&p.firstElementChild!==n||
+    if(p.localName==='mtd'||p.localName==='mfrac'||CARET_SCRIPTS.has(p.localName)&&p.firstElementChild!==n||
        p.localName==='mover'&&p.firstElementChild!==n)break;
     n=p;
   }
@@ -5866,6 +5974,20 @@ function bindFieldInput(field,range,moveKey,wordStep){
       e.preventDefault();deleteInput(e.key==='Backspace','symbol');return;
     }
     if(!command&&!e.altKey&&!e.shiftKey&&['ArrowUp','ArrowDown'].includes(e.key)){
+      const edge=editor.fractionAddress()?.edge;
+      if(field.formula.querySelector('[data-logic]')&&(!edge||['before','after'].includes(edge))&&!editor.spatial){
+        const links=editor.projection().map.filter(m=>m.role==='logical'&&['∧','&','∨'].includes(m.char));
+        const row=links.filter(m=>m.end<=field.head).length+(e.key==='ArrowUp'?-1:1);
+        if(row>=0&&row<=links.length){
+          const start=links[row-1]?.end??0,end=links[row]?.start??Infinity;
+          const x=field.preferredX??resolvePlace(field).x;
+          const places=measure(field).places.filter(p=>p.position>=start&&p.position<=end);
+          const target=places.sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0];
+          if(target){
+            e.preventDefault();field.select(target.position,target.position,target);field.preferredX=x;return;
+          }
+        }
+      }
       e.preventDefault();field.act({type:'SPATIAL',direction:e.key==='ArrowUp'?'up':'down',repeat:e.repeat});return;
     }
     if(moveKey(e))return;
@@ -5953,6 +6075,7 @@ function createField(x,y,permanent=false){
       field.layout=null;
     }
     field.renderRevision=v.revision;field.renderComplete=v.complete;field.renderText=v.text;
+    if(!field.composing)composition.textContent=v.logicalDraft??'';
     root.classList.toggle('empty',!v.text);root.classList.toggle('waiting',!v.complete);description.textContent=v.text||'Пустое выражение';
     const message=v.rejection?`Правка отклонена: ${v.rejection.reason}`:v.rollback?'Незавершённая правка':v.complete?'Выражение подтверждено':'Ожидается завершение';state.className='state '+(v.rejection?'rejected':v.complete?'complete':'wait');state.title=message;state.setAttribute('aria-label',message);input.setAttribute('aria-invalid',String(!!v.rejection));
     updateWorkspaceHint();field.move(field.x,field.y);field.paint(false,v);if(!same)transitionVisuals(field,before,action);field.schedule(true);
