@@ -2351,8 +2351,10 @@ const module_fis_data = (()=>{
   const contextDomains=domain=>domain?[domain]:[];
   function createSession(store=defaultStore,selections=null){
     let bindings=new Map(),remembered=new Map(),context={domains:[]},contextRevision=0;
+    let educational=false;
     function restoreSelections(state){
       bindings=new Map(state.bindings);remembered=new Map(state.remembered);
+      educational=!!state.educational;
       context=state.context;contextRevision=state.contextRevision;
     }
     if(selections)restoreSelections(selections);
@@ -2379,7 +2381,8 @@ const module_fis_data = (()=>{
           }
           if(kind!=='compound'||quantities.length||units.length){
             const candidates=[...quantities,...units],signature=JSON.stringify([kind,canonicalSymbol(symbol)]),local=bindings.get(n.id);
-            const binding=kind==='existing-unit'?null:local?.signature===signature&&(local.origin!=='automatic'||local.context===contextKey())?local:remembered.get('user|'+signature)||remembered.get(contextKey()+'|'+signature),choice=binding?.key||null;
+            const binding=kind==='existing-unit'?null:local?.signature===signature&&(local.origin!=='automatic'||local.context===contextKey())?local:remembered.get('user|'+signature)||remembered.get(contextKey()+'|'+signature),choice=educational&&kind!=='existing-unit'&&(!binding||binding.origin==='automatic')
+              ?'ordinary':binding?.key||null;
             let selected=candidates.find(c=>c.key===choice)||null,resolution=binding?(binding.origin==='explicit'?'explicit':'selected'):'abstract';
             if(!choice&&kind==='existing-unit'&&units.length===1){selected=units[0];resolution='existing-unit';}
             if(!choice&&!selected&&kind!=='existing-unit'&&context.domains.length){
@@ -2387,6 +2390,7 @@ const module_fis_data = (()=>{
               if(matches.length===1){selected=matches[0];resolution='domain';}
             }
             out.push({id:n.id,block_id:n.blockId,kind,symbol,quantity_symbol,quantity_signature:JSON.stringify([kind,canonicalSymbol(quantity_symbol)]),signature,candidates,selection:selected,ordinary:choice==='ordinary',
+              taskScalar:educational&&choice==='ordinary',
               resolution,contextual:resolution==='domain',choice_origin:binding?.origin==='explicit'||binding?.origin==='remembered-user'?'user':binding?'automatic':null,
               assumed:!!selected&&!!binding?.assumed,assumption:selected&&binding?.assumption?copy(binding.assumption):null,
               stale:!!choice&&choice!=='ordinary'&&!selected,context:copy(context)});
@@ -2491,7 +2495,8 @@ const module_fis_data = (()=>{
         return inspect(tree,measurements);
       },
       snapshot(){return copy(Array.from(bindings));},
-      selectionState(){return {bindings:[...bindings],remembered:[...remembered],context,contextRevision};},
+      setEducational(value){educational=value;},
+      selectionState(){return {educational,bindings:[...bindings],remembered:[...remembered],context,contextRevision};},
       restoreSelections,
       analyze(tree,{complete=true,measurements}={}){
         if(!store.catalogue)return {status:'unavailable',occurrences:[],issues:[],unknowns:[],checks:[]};

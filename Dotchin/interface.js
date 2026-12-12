@@ -530,7 +530,8 @@ function paintEnclosureInk(field){
   }
 }
 function settleEnclosures(field,before=null){
-  const formula=field.formula,root=formula.querySelector('math');if(!root)return;
+  const formula=field.formula,roots=formula.querySelectorAll('math');if(!roots.length)return;
+  const root=formula;
   for(const o of field.enclosureInk||[])o.svg.remove();
   field.enclosureInk=[];
   for(const n of root.querySelectorAll('[data-fence]')){
@@ -584,7 +585,7 @@ function settleEnclosures(field,before=null){
       }
     }
   };
-  visit(root);
+  roots.forEach(visit);
   const origin=rect(formula),ns='http://www.w3.org/2000/svg';
   function draw(anchor,part,x,y,w,h,d){
     if(w<=0||h<=0)return;

@@ -49,8 +49,51 @@ with sync_playwright() as pw:
         while(field.proofPending&&Date.now()<deadline)await new Promise(r=>setTimeout(r,20));
       }
       const panel=field.historyPanel;
-      return field.historyRows.children.length===6 && panel.scrollHeight<=panel.clientHeight+1;
-    }"""), "six relations fit without scrolling"
+      field.move(50,550);
+      return field.historyRows.children.length===6 && panel.scrollHeight>panel.clientHeight
+        && panel.offsetHeight<=2*field.root.offsetHeight+1;
+    }"""), "compact history"
+    panel=page.locator(".history-panel")
+    compact=panel.bounding_box()["height"]
+    panel.evaluate("el=>el.scrollTop=0")
+    page.wait_for_function("h=>Matchin.fields[0].historyPanel.offsetHeight>h+5",arg=compact,timeout=3000)
+    panel.hover()
+    page.mouse.wheel(0,800)
+    page.wait_for_function("h=>Matchin.fields[0].historyPanel.offsetHeight<=h+1",arg=compact,timeout=3000)
+    assert page.evaluate("""()=>{
+      const f=Matchin.fields[0];
+      f.move(20,8);
+      return f.y===8 && f.historyPanel.getBoundingClientRect().top>=f.root.getBoundingClientRect().bottom;
+    }""")
+    page.reload()
+    page.wait_for_function("Matchin.physics.store.status === 'ready'")
+    assert page.evaluate("""async()=>{
+      const f=Matchin.fields[0],text=Array(12).fill('sqrt((x+1))').join('+');
+      f.act({type:'INSERT',text,origin:'PASTE'});
+      return await f.startTransformationHistory();
+    }""")
+    for width in [430,1100,430]:
+        page.set_viewport_size({"width":width,"height":800})
+        page.wait_for_timeout(150)
+        assert page.locator('.history-formula [data-enclosure-part="root-hook"]').count()==12
+        assert page.locator('.history-formula [data-enclosure-part="root-bar"]').count()==12
+        assert page.locator('.history-formula [data-enclosure-part="fence"]').count()==24
+    page.reload()
+    page.wait_for_function("Matchin.tasks.catalog && Matchin.physics.store.status === 'ready'")
+    assert page.evaluate("""async()=>{
+      const f=await Matchin.tasks.start({id:'EX003'},()=>.5);
+      const pairs=f.editor.view().entries.filter(t=>'()'.includes(t.char));
+      return pairs.length===6 && pairs.every(t=>t.origin==='AUTO'&&t.autoGroup?.mandatory);
+    }""")
+    page.reload()
+    page.wait_for_function("Matchin.tasks.catalog && Matchin.physics.store.status === 'ready'")
+    assert page.evaluate("""async()=>{
+      const f=await Matchin.tasks.start({id:'EQ001'},()=>.5);
+      f.physicsSession.setContext({domains:Matchin.physics.store.catalogue.domains.slice(0,1)});
+      f.act({type:'REPLACE',start:0,end:f.editor.view().text.length,text:'m+x=1',origin:'PASTE'});
+      const rows=f.physicsSession.inspect(f.editor.view().expressionTree);
+      return rows.length===2 && rows.every(r=>r.ordinary&&!r.selection);
+    }""")
     assert not errors, errors
     browser.close()
-print("PASS: binary continuations, viewport resizing, unchanged snapshots and six visible history rows")
+print("PASS: binary continuations, viewport resizing, unchanged snapshots and compact history, scroll, movement and radicals")

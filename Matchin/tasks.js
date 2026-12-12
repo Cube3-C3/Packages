@@ -1,6 +1,6 @@
 'use strict';
 
-const createMatchinTasks = ({Editor, functions, variableSymbol, readNumber, catalogue, scalarRealSafe}) => {
+const createMatchinTasks = ({toAST,Editor, functions, variableSymbol, readNumber, catalogue, scalarRealSafe}) => {
   const {gcd, q, sameQ} = matchinRationals;
   const identifiers = /[\p{L}\p{M}\p{N}_]+/gu;
   const atom = /^(?:\p{L}[\p{L}\p{M}\p{N}_]*|\d+)$/u;
@@ -69,6 +69,30 @@ const createMatchinTasks = ({Editor, functions, variableSymbol, readNumber, cata
 
   const complete = view => !!(view.complete && view.text && !view.rejection &&
     !view.pending && !view.rollback && !view.drafts.length);
+
+  // Check each omission with the same parser and algebra as the proof worker.
+  function importTask(editor,formula){
+    let text=formula.replace(/\s+/gu,'');
+    const parse=value=>{
+      const reader=new Editor({fractionShells:true});
+      try{
+        const view=reader.dispatch({type:'INSERT',text:value,origin:'PASTE'});
+        if(!complete(view))return null;
+        return JSON.stringify(toAST(view.expressionTree));
+      }finally{reader.dispose();}
+    };
+    const expected=parse(text);
+    if(!expected)throw Error('Не удалось прочитать условие задания');
+    for(let i=text.length-2;i>0;i--){
+      if(text[i]!=='*'||!/[\p{L}(]/u.test(text[i+1])||!/[\p{L}\d)]/u.test(text[i-1]))continue;
+      const shorter=text.slice(0,i)+text.slice(i+1);
+      if(parse(shorter)===expected)text=shorter;
+    }
+    const view=editor.dispatch({type:'INSERT',position:0,text,origin:'TASK'});
+    if(!complete(view)||JSON.stringify(toAST(view.expressionTree))!==expected)
+      throw Error('Изменилась структура условия');
+    return view;
+  }
 
   function importFormula(editor, formula) {
     const text = formula.replace(/\s+/gu, '');
@@ -238,5 +262,5 @@ const createMatchinTasks = ({Editor, functions, variableSymbol, readNumber, cata
     return hints.join(' · ');
   }
 
-  return {load, select, generate, complete, importFormula, matches, describe};
+  return {load, select, generate, complete, importTask, importFormula, matches, describe};
 };

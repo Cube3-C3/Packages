@@ -2744,6 +2744,13 @@ class Editor {
     };
     const promote=(n,op,kind)=>{
       const a=n?.parts?.[0],z=n?.parts?.at(-1);
+      if(op.origin==='TASK'&&a?.origin==='TASK'&&a.char==='('&&z?.pairedWith===a.id&&n.meta.grouped){
+        for(const [token,side] of [[a,'left'],[z,'right']]){
+          token.origin='AUTO';
+          token.autoGroup={kind,operator:op.id,id:a.id,side};
+        }
+        z.spatialFence=true;
+      }
       if(a?.autoGroup?.kind!==kind||a.autoGroup.operator!==op.id||z?.pairedWith!==a.id)return false;
       promoted.add(a.id);promoted.add(z.id);return true;
     };
@@ -5233,7 +5240,8 @@ function paintEnclosureInk(field){
   }
 }
 function settleEnclosures(field,before=null){
-  const formula=field.formula,root=formula.querySelector('math');if(!root)return;
+  const formula=field.formula,roots=formula.querySelectorAll('math');if(!roots.length)return;
+  const root=formula;
   for(const o of field.enclosureInk||[])o.svg.remove();
   field.enclosureInk=[];
   for(const n of root.querySelectorAll('[data-fence]')){
@@ -5287,7 +5295,7 @@ function settleEnclosures(field,before=null){
       }
     }
   };
-  visit(root);
+  roots.forEach(visit);
   const origin=rect(formula),ns='http://www.w3.org/2000/svg';
   function draw(anchor,part,x,y,w,h,d){
     if(w<=0||h<=0)return;

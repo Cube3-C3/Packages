@@ -400,7 +400,7 @@ function staticFormula(field,view,className){
   formula.append(dom);
   if(className==='history-formula'){
     formula.setAttribute('aria-label',view.text);
-    historySources.set(formula,{field,view,dom});
+    historySources.set(formula,{view,dom});
   }
   return formula;
 }
@@ -409,6 +409,7 @@ function staticFormula(field,view,className){
 // sequences are split. Fractions, scripts and explicitly grouped blocks
 // keep their internal layout.
 const historySources=new WeakMap();
+const historyLayouts=new WeakMap();
 
 function historySequence(view,dom){
   const blocks=new Map([...nodes.walk(view.tree)].map(block=>[block.id,block]));
@@ -448,7 +449,7 @@ function wrapHistoryFormula(formula,width){
   formula.replaceChildren(source.dom);
   if(source.dom.getBoundingClientRect().width<=width)return;
   const dom=source.view.states&&source.dom.querySelector('mtable[data-logic]')
-    ? presentDotchin(source.field,source.view,{linearCollections:true}).dom : source.dom;
+    ? presentDotchin(null,source.view,{linearCollections:true}).dom : source.dom;
   const items=historySequence(source.view,dom),lines=[];
   const measure=math('math',math('mrow'));
   measure.setAttribute('displaystyle','true');
@@ -499,7 +500,8 @@ function settleHistoryFormulas(panel,layouts){
   for(const formula of panel.querySelectorAll('.formula')){
     const layout=layouts.get(formula)||{formula};
     const size=()=>{const r=rect(formula);return r.width+' '+r.height;};
-    if(layout.size!==size()){
+    if(layout.dom!==formula.firstElementChild||layout.size!==size()||layout.enclosureInk?.some(item=>!item.svg.isConnected)){
+      layout.dom=formula.firstElementChild;
       settleEnclosures(layout);
       layout.size=size();
       layouts.set(formula,layout);
@@ -681,6 +683,7 @@ const domainDisplay=(()=>{
 })();
 function installPhysics(field){
   const session=field.editor.registry.semanticProviders?.fis_data?.createSession()||physics.createSession();inputContext.apply(session);
+  session.setEducational(!!field.task);
   const panel=el('div','physics-panel'),rows=el('div','physics-rows');panel.setAttribute('aria-label','Обозначения '+field.id);panel.append(rows);field.physicsSession=session;field.physicsPanel=panel;field.physicsRows=rows;
   const name=record=>Array.isArray(record.name)?record.name[1]||record.name[0]:record.name||'';
   const read=v=>{
@@ -802,10 +805,8 @@ function installTransformationHistory(field){
     setDecision(pending(error.message||'Ошибка фоновой проверки'));
     draw();
   };
-  const historyLayouts=new WeakMap();
-  let returnToLatest=false,renderedSession=null,renderedRevision=-1;
-  field.layoutHistory=()=>{
-    field.historyTopInset=8;
+  let expanded=false,returnToLatest=false,renderedSession=null,renderedRevision=-1;
+  field.layoutHistory=(top=field.y)=>{
     if(toggle.hidden)return;
     const toggleHeight=toggle.offsetHeight||14;
     if(!panel.hidden){
@@ -813,8 +814,14 @@ function installTransformationHistory(field){
       const style=getComputedStyle(panel);
       const frameWidth=parseFloat(style.paddingLeft)+parseFloat(style.paddingRight);
       const limit=Math.min(parseFloat(style.getPropertyValue('--history-max-width')),window.innerWidth-32);
-      const available=Math.max(40,workspaceHeight()-root.offsetHeight-toggleHeight-20);
-      panel.style.maxHeight=available+'px';
+      if(returnToLatest)expanded=false;
+      const above=top-toggleHeight-20;
+      const below=workspaceHeight()-top-root.offsetHeight-toggleHeight-20;
+      const compact=2*root.offsetHeight;
+      const down=above<compact&&below>above;
+      const available=Math.max(40,down?below:above);
+      panel.dataset.below=String(down);
+      panel.style.maxHeight=Math.min(available,expanded?Infinity:compact)+'px';
       let chain=0,natural=0;
       for(const row of panel.querySelectorAll('.history-row')){
         const formula=row.querySelector('.history-formula'),source=historySources.get(formula);
@@ -842,16 +849,40 @@ function installTransformationHistory(field){
     }else{
       root.removeAttribute('data-history-under');
     }
-    // Full stack above the field: no shared strip with the main contour.
-    const rise=panel.hidden?0:panel.offsetHeight;
-    toggle.style.bottom='calc(100% + '+(rise+6)+'px)';
-    field.historyTopInset=rise+6+toggleHeight+8;
+    const down=!panel.hidden&&panel.dataset.below==='true';
+    const offset='calc(100% + '+((panel.hidden?0:panel.offsetHeight)+6)+'px)';
+    toggle.style.bottom=down?'auto':offset;
+    toggle.style.top=down?offset:'auto';
   };
   panel.addEventListener('scroll',()=>{
     if(panel.hidden){root.removeAttribute('data-history-under');return;}
-    const under=panel.scrollHeight>panel.clientHeight+2&&panel.scrollTop+panel.clientHeight<panel.scrollHeight-4;
-    root.dataset.historyUnder=under?'true':'false';
+    const distance=panel.scrollHeight-panel.clientHeight-panel.scrollTop;
+    if(expanded&&panel.scrollHeight<=panel.clientHeight+4)return;
+    const browsing=distance>4;
+    if(expanded!==browsing){
+      expanded=browsing;
+      field.layoutHistory();
+      panel.scrollTop=expanded?Math.max(0,panel.scrollHeight-panel.clientHeight-distance):panel.scrollHeight;
+    }
+    root.dataset.historyUnder=String(expanded);
   },{passive:true});
+  // Opening the panel can expose the whole archive. A downward gesture
+  // then has no native scroll range, so handle the return explicitly.
+  const resumeLatest=()=>{
+    if(!expanded||panel.scrollHeight>panel.clientHeight+4)return;
+    expanded=false;
+    returnToLatest=true;
+    field.layoutHistory();
+  };
+  panel.addEventListener('wheel',event=>{if(event.deltaY>0)resumeLatest();},{passive:true});
+  let touchStart=0;
+  panel.addEventListener('touchstart',event=>{touchStart=event.touches[0].clientY;},{passive:true});
+  panel.addEventListener('touchmove',event=>{
+    if(event.touches[0].clientY<touchStart-10)resumeLatest();
+  },{passive:true});
+  panel.addEventListener('keydown',event=>{
+    if(['End','PageDown','ArrowDown'].includes(event.key))resumeLatest();
+  });
   const visibility=()=>{
     const session=field.transformationHistory,show=field.historyVisible;
     const deleting=!!session?.pendingDeletion;
@@ -1008,7 +1039,9 @@ function installTransformationHistory(field){
     // Subsequent edits may be queued immediately. They will read the first
     // accepted history snapshot once this admission request has completed.
     proofQueue.cancel(field);
-    const attempt=starting={session:undefined},input=observed=observe(v),snapshot=captureSnapshot(v);
+    const attempt=starting={session:undefined},input=observed=observe(v),snapshot=field.task
+      ?transformationRecords.snapshot(v,field.task.structure.replace(/\s+/gu,''))
+      :captureSnapshot(v);
     setDecision(pending('Проверка исходной записи…'),true);field.setHistoryVisible(true);
     attempt.promise=requestProof('start',snapshot.expressionTree,true,()=>null).then(reply=>{
       if(!reply||starting!==attempt||!liveHistory(null))return false;
@@ -1122,7 +1155,7 @@ function createField(x,y,permanent=false,options={}){
     if(owner){owner.move(owner.x,owner.y);return;}
     if(field.staged)return;
     const panel=field.historyPanel,visible=panel&&!panel.hidden,operation=field.operationPanel,side=operation&&!operation.hidden?operation.offsetWidth+8:0,bottom=field.historyConfirm&&!field.historyConfirm.hidden?field.historyConfirm.offsetHeight+6:0,height=Math.max(root.offsetHeight+bottom,operation&&!operation.hidden?operation.offsetHeight:0),maxY=Math.max(8,workspaceHeight()-height-8);let minY=8,width=root.offsetWidth+side;
-    field.layoutHistory?.();minY=Math.min(maxY,field.historyTopInset||8);
+    field.layoutHistory?.(clamp(top,8,maxY));
     field.x=clamp(left,8,Math.max(8,window.innerWidth-width-8));field.y=clamp(top,minY,maxY);root.style.left=field.x+'px';root.style.top=field.y+'px';if(visible){
       const half=panel.offsetWidth/2,center=clamp(field.x+root.offsetWidth/2,half+8,window.innerWidth-half-8);
       const offset=center-field.x+'px';
@@ -1473,7 +1506,7 @@ const taskControls=(()=>{
           next=createField(previous?.x??20,previous?.y??120,previous?.permanent,{
             id:previous?.id,task:tasks.generate(row,random),staged:true
           });
-          const view=tasks.importFormula(next.editor,next.task.structure);
+          const view=tasks.importTask(next.editor,next.task.structure);
           next.anchor=next.head=view.caret;
           const accepted=await next.startTransformationHistory();
           if(!canMount()){next.destroy();return null;}

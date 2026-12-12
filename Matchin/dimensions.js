@@ -88,7 +88,7 @@ const createMatchinDimensions = ({physics:F, registry:measurementRegistry, readN
       const cs=n.children||[];
       if(n.kind==='variable'){
         const spelling=variableSymbol(n),key='variable:'+JSON.stringify([spelling]);
-        if(measuredContext){
+        if(measuredContext&&!row?.taskScalar){
           // Measured expressions are physical statements: no unbound algebraic
           // letter acquires its dimension by solving the equation backwards.
           // The role must be resolved through fis_data (or chosen by the user).
