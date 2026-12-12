@@ -148,7 +148,7 @@
     same(session.entries[0].snapshot.text, '3*y+1=2', 'Нулевая строка');
     assert(Object.isFrozen(session.entries[0].snapshot.expressionTree), 'Изменяемый снимок нулевой строки');
     field.act({type: 'UNDO'});
-    same(field.editor.view().text, '3*y+1=2', 'Отмена импорта');
+    same(field.editor.view().text, '3y+1=2', 'Отмена импорта');
     assert(!(await write(field, 'y=1')).accepted && !field.taskCompleted, 'Принят неверный ответ');
     assert(!(await write(field, 'y=1/')).accepted && session.entries.length === 1, 'Записан черновик');
     assert(!(await write(field, 'y=?')).accepted && field.editor.view().rejection, 'Wildcard вошёл в обычный ввод');

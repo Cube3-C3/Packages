@@ -93,3 +93,6 @@
 
 .history-row{flex-wrap:wrap}.history-formula .history-line{display:block;width:max-content;margin:2px 0}
 .history-formula .history-measure{position:absolute;visibility:hidden;pointer-events:none}
+.history-rows{justify-content:safe center}
+.history-panel[data-below="true"]{top:calc(100% + 4px);bottom:auto;border-radius:0 0 12px 12px}
+.field:has(>.history-panel[data-below="true"])::after{top:auto;bottom:0}

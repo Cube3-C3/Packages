@@ -2637,6 +2637,13 @@ class Editor {
     };
     const promote=(n,op,kind)=>{
       const a=n?.parts?.[0],z=n?.parts?.at(-1);
+      if(op.origin==='TASK'&&a?.origin==='TASK'&&a.char==='('&&z?.pairedWith===a.id&&n.meta.grouped){
+        for(const [token,side] of [[a,'left'],[z,'right']]){
+          token.origin='AUTO';
+          token.autoGroup={kind,operator:op.id,id:a.id,side};
+        }
+        z.spatialFence=true;
+      }
       if(a?.autoGroup?.kind!==kind||a.autoGroup.operator!==op.id||z?.pairedWith!==a.id)return false;
       promoted.add(a.id);promoted.add(z.id);return true;
     };
