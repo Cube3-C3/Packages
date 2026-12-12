@@ -28,7 +28,7 @@ function evaluateStatements(reference,candidate,target,options,choices){
   if(experiment)mathOptions.solutionSetSource=previous===reference?left:H.project(reference,options.initialPhysics.rows).tree;
   let engine,proof;
   try{
-    engine=statementProofEngine(left,right,mathOptions);
+    engine=statementProofEngine(left,right,{...mathOptions,familySource:reference,physical});
     proof=compareStatementDirections(engine,mathOptions);
   }catch(error){
     proof=unavailableStatementProof(error);

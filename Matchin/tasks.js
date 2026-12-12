@@ -30,6 +30,8 @@ const createMatchinTasks = ({Editor, functions, variableSymbol, readNumber, cata
   }
 
   function select(catalog, {id, category, family} = {}, random = Math.random) {
+    const law=statementLaws.find(row=>row.id===id||!id&&row.family===family);
+    if(law)return law.task;
     const candidates = catalog.tasks.filter(row =>
       (!id || row.id === id) && (!category || row.category === category) && (!family || row.family === family));
     if (!candidates.length) throw Error('Шаблон задания не найден');

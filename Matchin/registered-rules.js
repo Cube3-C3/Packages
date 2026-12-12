@@ -402,3 +402,104 @@ const createMatchinRuleExecutor = ({catalogue, algebra, syntax, matcher, domain,
     });
     return {toAST,fromAST,requirements,constant,prove,proveCondition,compare,membershipConditions,explain,logic};
 };
+
+function familyCertificate(trees,syntax,algebra,law){
+  const Q=matchinRationals,{q,qa,qm,qn,qi,sameQ,ZERO}=Q;
+  const fail=()=>{throw Error('outside structural law');};
+  function address(t){
+    if(t[0]!=='atom')fail();
+    const [kind,name,index]=JSON.parse(t[1]);
+    if(kind!=='var'||!Array.isArray(index))fail();
+    return {name,key:JSON.stringify(index),indexed:!!index.length};
+  }
+  function scalar(t){
+    const value=syntax.numeric(t);
+    if(!value)fail();
+    return q(value.n,value.d);
+  }
+  // Rational + rational * sqrt(r), with a single shared real radicand.
+  function pairValues(values){
+    let r=null;
+    const add=([a,b],[c,d])=>[qa(a,c),qa(b,d)];
+    const mul=([a,b],[c,d])=>[qa(qm(a,c),qm(qm(b,d),r||ZERO)),qa(qm(a,d),qm(b,c))];
+    function read(t){
+      const [op,l,h]=t;
+      if(op==='neg')return read(l).map(qn);
+      if(op==='add'||op==='sub')return add(read(l),op==='sub'?read(h).map(qn):read(h));
+      if(op==='mul')return mul(read(l),read(h));
+      if(op==='div')return read(l).map(x=>qm(x,qi(scalar(h))));
+      const exact=syntax.numeric(t);
+      if(exact)return [exact,ZERO];
+      if(op!=='sqrt')fail();
+      const next=scalar(l);
+      if(next.n<0n||r&&!sameQ(next,r))fail();
+      r=next;
+      return [ZERO,Q.ONE];
+    }
+    const args=values.map(read);
+    return law.invariants.map(({operator})=>{
+      const [v,surd]=({add,mul})[operator](...args);
+      if(surd.n)fail();
+      return v;
+    });
+  }
+  function describe(tree){
+    const t=syntax.toAST(tree);
+    if(t[0]==='eq'){
+      // Reject variable denominators even if algebra could cancel them.
+      function polynomial(n){
+        if(n[0]==='atom'){if(address(n).indexed)fail();return;}
+        if(['int','rat'].includes(n[0]))return;
+        if(n[0]==='div'){qi(scalar(n[2]));return polynomial(n[1]);}
+        if(n[0]==='pow'&&n[2][0]==='int'&&['1','2'].includes(n[2][1]))return polynomial(n[1]);
+        if(!['add','sub','mul','neg'].includes(n[0]))fail();
+        n.slice(1).forEach(polynomial);
+      }
+      t.slice(1).forEach(polynomial);
+      const A=new algebra.Algebra({maxTerms:32,maxWork:5000});
+      const f=A.expression(syntax.fromAST(['sub',t[1],t[2]]));
+      if(A.atoms.size!==1||!A.isOne(f.d))fail();
+      const name=address(['atom',[...A.atoms.keys()][0]]).name;
+      const coefficients={a:ZERO,b:ZERO,c:ZERO};
+      for(const {powers,c} of f.p.values()){
+        const degree=powers[0]?.[1]||0;
+        if(degree>2)fail();
+        coefficients['cba'[degree]]=c;
+      }
+      if(!law.guards.every(([,test])=>test(coefficients,Q)))fail();
+      const values=law.invariants.map(({coefficient,negative})=>qm(negative?qn(coefficients[coefficient]):coefficients[coefficient],qi(coefficients.a)));
+      return {name,kind:'quadratic',values};
+    }
+    if(!['logic:∧','logic:∨'].includes(t[0])||t.length!==3)fail();
+    const rows=t.slice(1).map(row=>{
+      if(row[0]!=='eq')fail();
+      return syntax.numeric(row[1])?[row[2],row[1]]:row.slice(1);
+    });
+    if(rows.every(([lhs])=>lhs[0]==='atom')){
+      const [a,b]=rows.map(([lhs])=>address(lhs)),indexed=t[0]==='logic:∧';
+      if(a.name!==b.name||a.indexed!==indexed||b.indexed!==indexed||indexed&&a.key===b.key)fail();
+      return {name:a.name,keys:indexed?JSON.stringify([a.key,b.key].sort()):null,kind:indexed?'pair':'alternatives',values:pairValues(rows.map(row=>row[1]))};
+    }
+    if(t[0]!=='logic:∧')fail();
+    let name,keys;
+    const values=law.invariants.map(({operator})=>{
+      const [lhs,rhs]=rows.find(([lhs])=>lhs[0]===operator)||fail();
+      const [a,b]=lhs.slice(1).map(address);
+      const ids=JSON.stringify([a.key,b.key].sort());
+      if(!a.indexed||!b.indexed||a.key===b.key||a.name!==b.name||name&&name!==a.name||keys&&keys!==ids)fail();
+      name=a.name;keys=ids;
+      return scalar(rhs);
+    });
+    return {name,keys,kind:'system',values};
+  }
+  try{
+    const forms=trees.map(describe),[source,left,right]=forms;
+    if(new Set(forms.map(f=>f.keys).filter(Boolean)).size>1)return null;
+    // Standalone assignments to family members have no root semantics.
+    if(!forms.some(f=>['quadratic','system'].includes(f.kind)))return null;
+    if(left.kind===right.kind&&left.kind!=='pair')return null;
+    if(!forms.every(f=>f.name===source.name&&f.values.every((v,i)=>sameQ(v,source.values[i]))))return null;
+    return {rule:law.id,family:source.name,from:left.kind,to:right.kind,
+      invariants:source.values.map(v=>String(v.n)+'/'+String(v.d)),conditions:law.conditions};
+  }catch{return null;}
+}

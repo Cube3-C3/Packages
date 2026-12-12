@@ -3393,6 +3393,11 @@ class Editor {
       if(close){this.spatial=null;return this.focus(close.end);}
     }
     if(slot.role==='indices'){
+      if(this.registry.indexBoundaryExit && slot.present && start===end && start===slot.end &&
+          /^[+−*/^=<>≤≥≠∧∨)-]/u.test(text)){
+        const boundary=p.map.find(t=>t.id===slot.close);
+        if(boundary&&!p.map.some(t=>t.owner===boundary.owner&&t.char===',')){const token=this.fresh(text,origin,row.anchor);return this.replace(boundary.end,boundary.end,text,origin,null,[token],{leave:true,caretAnchor:token.id});}
+      }
       const open=p.map.find(t=>t.id===slot.open),close=p.map.find(t=>t.id===slot.close);
       if(start===end&&close&&text===close.char&&start===slot.end)
         return this.setSpatialAddress(this.spatialProfile(p),{...this.spatial,lane:'center'},'up');
@@ -4586,5 +4591,5 @@ function distributeSigns(n){
     get parts(){return parts??=[branch('+'),link,branch('-')];}};
 }
 
-return {Editor,Assembler,registry,argumentSlots,characters,nodeText,walk,resolveUnitAlias,normalizeDimension,isSymbolOffset,isEditingEvent};
+return {distributeSigns,Editor,Assembler,registry,argumentSlots,characters,nodeText,walk,resolveUnitAlias,normalizeDimension,isSymbolOffset,isEditingEvent};
 })();
