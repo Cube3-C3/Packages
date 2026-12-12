@@ -246,6 +246,34 @@ function statementProofEngine(reference,candidate,options={}){
     return {ok:true,mode:'registered-scalar-normalization',steps};
   }
 
+  // The model search and admission use the same three-valued connectives.
+  function exact(predicate,fallback=null){
+    const [op,a]=predicate;
+    if(op==='and'||op==='or'){
+      const states=predicate.slice(1).map(part=>exact(part,fallback));
+      if(op==='and')return states.includes(false)?false:states.every(x=>x===true)?true:null;
+      return states.includes(true)?true:states.every(x=>x===false)?false:null;
+    }
+    if(op==='not'){const result=exact(a,fallback);return result===null?null:!result;}
+    return syntax.exact(predicate)??fallback?.(predicate)??null;
+  }
+
+  function closedTruth(claim){
+    const open=n=>Array.isArray(n)&&(n[0]==='atom'||n.slice(1).some(open));
+    if(open(claim))return {status:'open'};
+    // No premises from the assertion itself. An unproved atom stays unknown.
+    const value=exact(claim,atom=>{
+      const known=makeContext([]);
+      if(proveAtom(atom,known).ok)return true;
+      if(atom[0]!=='eq'||known.status!=='ready'||!defined([atom],known).ok)return null;
+      const result=rt.compare(rt.fromAST(atom[1]),rt.fromAST(atom[2]),null,{
+        ...settings,initialDomain:known.domain,candidateDomain:known.domain
+      });
+      return result.ok?true:null;
+    });
+    return {status:value===null?'unknown':value?'true':'false',value};
+  }
+
   function counterexample(from,to,meter){
     if(symbols.size||logic.identity(from)===logic.identity(to))return null;
     const atomIds=new Set(),constants=new Map();
@@ -272,16 +300,6 @@ function statementProofEngine(reference,candidate,options={}){
     const values=[...constants.values()];
     const bind=(node,assignment)=>!Array.isArray(node)?node:node[0]==='atom'?
       assignment.get(node[1])||node:[node[0],...node.slice(1).map(child=>bind(child,assignment))];
-    function exact(predicate){
-      const [op,a]=predicate;
-      if(op==='and'||op==='or'){
-        const states=predicate.slice(1).map(exact);
-        if(op==='and')return states.includes(false)?false:states.every(x=>x===true)?true:null;
-        return states.includes(true)?true:states.every(x=>x===false)?false:null;
-      }
-      if(op==='not'){const result=exact(a);return result===null?null:!result;}
-      return syntax.exact(predicate)??null;
-    }
     const hypotheses=ambient.conditions.map(syntax.conditionPredicate);
     if(hypotheses.some(item=>!item))return null;
     const cap=Math.min(128,Math.floor(limits.max_transitions/8)),visited=new Set();
@@ -353,6 +371,7 @@ function statementProofEngine(reference,candidate,options={}){
     ...(dimensionStatus.reason==='dimension-budget'&&{limit:'dimensions'}),input:from,output:to,trace:[],metrics:{}});
 
   return {input,output,scope,ambient,dimensionAnchor,dimensionStatus,limits,
+    closedTruth:()=>closedTruth(output),
     familyProof(){
       if(!valid||options.physical||symbols.size||explicit.length||inherited.conditions?.length)return null;
       const law=cat.transformations.statementLaws?.find(rule=>rule.family==='quadratic');
