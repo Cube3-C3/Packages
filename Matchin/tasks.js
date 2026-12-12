@@ -29,10 +29,12 @@ const createMatchinTasks = ({toAST,Editor, functions, variableSymbol, readNumber
     return value;
   }
 
-  function select(catalog, {id, category, family} = {}, random = Math.random) {
+  function select(catalog, {id, category, family, ids} = {}, random = Math.random) {
     const law=statementLaws.find(row=>row.id===id||!id&&row.family===family);
     if(law)return law.task;
-    const candidates = catalog.tasks.filter(row =>
+    const pool=ids?.length?[...catalog.tasks,...statementLaws.map(item=>item.task)]:catalog.tasks;
+    const candidates = pool.filter(row =>
+      (!ids?.length || ids.includes(row.id)) &&
       (!id || row.id === id) && (!category || row.category === category) && (!family || row.family === family));
     if (!candidates.length) throw Error('Шаблон задания не найден');
     return candidates.length === 1 ? candidates[0] : candidates[Math.floor(draw(random) * candidates.length)];

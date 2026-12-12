@@ -103,7 +103,7 @@
 <style>.choices{grid-column:2 / 4;display:flex;flex-wrap:wrap;gap:6px;padding:4px 10px 6px;max-height:18svh;overflow:auto;scrollbar-width:thin}.choices[hidden]{display:none}.choice{border:1px solid #a58b5a55;background:#302b23;color:#dfc291;border-radius:6px;padding:6px 9px;font:11px/1.4 var(--ui);cursor:pointer}.choice:hover,.choice:focus-visible{border-color:#e2bd75;outline:0}
 .history-start{position:relative;grid-column:3;grid-row:1;z-index:2;align-self:stretch;justify-self:stretch;width:30px;min-height:50px;margin:0;padding:0;border:0;border-left:1px solid #a6b69b24;border-radius:0 9px 9px 0;background:transparent;color:#a9c693;cursor:pointer;touch-action:manipulation}.history-start svg{display:block;width:21px;height:21px;margin:auto}.history-start:hover,.history-start:focus-visible{background:#b7c3a60a;color:#d2e2be;outline:0}.history-start:focus-visible{box-shadow:inset 0 0 0 1px #d2e2be55}.history-start[data-mode="operation"]{color:#dfb865}.history-start:disabled{opacity:.3;cursor:default}.history-start[hidden]{display:none}
 /* The history has no surface of its own: only content behind it is blurred. */
-.history-panel{position:absolute;left:50%;bottom:calc(100% + 4px);z-index:1;width:max-content;--history-max-width:1024px;max-width:min(var(--history-max-width),calc(100vw - 32px));transform:translateX(-50%);overflow:auto;padding:8px 12px 10px;border:0;border-radius:12px 12px 0 0;background:transparent;-webkit-backdrop-filter:blur(18px) saturate(115%);backdrop-filter:blur(18px) saturate(115%);box-shadow:none;scrollbar-width:thin;scrollbar-color:#a2b79350 transparent;touch-action:pan-x pan-y;overscroll-behavior:contain;animation:history-enter .13s ease-out}
+.history-panel{position:absolute;left:50%;bottom:calc(100% + 4px);z-index:1;width:max-content;max-width:calc(100vw - 32px);transform:translateX(-50%);overflow:auto;padding:8px 12px 10px;border:0;border-radius:12px 12px 0 0;background:transparent;-webkit-backdrop-filter:blur(18px) saturate(115%);backdrop-filter:blur(18px) saturate(115%);box-shadow:none;scrollbar-width:thin;scrollbar-color:#a2b79350 transparent;touch-action:pan-x pan-y;overscroll-behavior:contain;animation:history-enter .13s ease-out}
 .history-panel[hidden]{display:none}.history-panel:focus{outline:none}.history-panel:focus-visible .history-formula{color:#e4e5de}
 /* Frosted edge when older entries sit below the clip — same glass language as the panel. */
 .history-rows{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;min-width:0;width:100%}.history-row{display:flex;align-items:center;flex:0 1 auto;width:max-content;max-width:100%;min-width:0;min-height:36px;padding:5px 2px}.history-row[data-kind="relation"]{flex-basis:100%;width:100%;justify-content:safe center}.history-equals{flex:none;margin-right:8px;color:#a9b69f;font:calc(var(--fs)*.64)/1.2 var(--math)}.history-row[data-kind="expression"] .history-formula{flex:none}.history-row[data-kind="relation"] .history-formula{flex:none}.history-formula{white-space:nowrap;font:calc(var(--fs)*.64)/1.2 var(--math);color:#cdd8c5}.history-formula math{font-family:var(--math);font-size:calc(var(--fs)*.64);color:inherit}.history-row:last-child .history-formula{color:#e0e7d9}.history-operations{display:flex;align-items:center;gap:8px;margin-left:14px;white-space:nowrap;color:#d6bb83;font:calc(var(--fs)*.64)/1.2 var(--math)}.history-operations math{font-family:var(--math);font-size:calc(var(--fs)*.64);color:inherit}.history-operation-divider{align-self:stretch;display:flex;align-items:center;color:#a9b69f}
@@ -196,8 +196,6 @@
 .history-row{flex-wrap:wrap}.history-formula .history-line{display:block;width:max-content;margin:2px 0}
 .history-formula .history-measure{position:absolute;visibility:hidden;pointer-events:none}
 .history-rows{justify-content:safe center}
-.history-panel[data-below="true"]{top:calc(100% + 4px);bottom:auto;border-radius:0 0 12px 12px}
-.field:has(>.history-panel[data-below="true"])::after{top:auto;bottom:0}
 </style>
 </head>
 <body>
@@ -5532,9 +5530,33 @@ class Editor {
     }
     return null;
   }
+  continueDenominator(operator,kind){
+    const address=this.fractionRoute().points.find(point=>
+      point.operator===operator&&point.edge==='denominator-end');
+    if(!address)return this.view();
+    this.focusFraction({key:address.key});
+    this.fractionCursor={...this.fractionCursor,continuation:kind};
+    return this.view();
+  }
   insertAtFraction(a,text,origin){
     const p=this.projection(),row=this.divisionProfile(p).rows.find(r=>r.id===a.operator);
     if(!row)return null;
+    const continuation=this.fractionCursor?.continuation;
+    if(continuation){
+      const matches=[...text].every(this.registry.alphabets[continuation]);
+      if(matches){
+        this.spatial={division:row.id,lane:'lower'};
+        this.fractionCursor=null;
+        const result=this.inputSpatial(text,origin,a.position,a.position);
+        return result.rejection?result:this.continueDenominator(row.id,continuation);
+      }
+      const outside=this.fractionRoute(p).points.find(point=>
+        point.operator===row.id&&point.edge==='after');
+      if(outside){
+        this.focusFraction({key:outside.key});
+        return this.insertAtFraction(outside,text,origin);
+      }
+    }
     if(a.role==='numerator'||a.role==='denominator'){
       this.spatial={division:row.id,lane:a.role==='numerator'?'upper':'lower'};
       this.fractionCursor=null;
@@ -6596,7 +6618,16 @@ class Editor {
       if(end!==this.caret){
         this.caret=this.selectionEnd=end;
         const after=this.fractionRoute(q).points.find(a=>a.edge==='after'&&a.position===end);
-        if(after)this.fractionCursor=after;
+        if(after){
+          const last=q.map.find(item=>item.id===token?.id);
+          const kind=['digit','letter'].find(name=>
+            last&&[...text].length===1&&this.registry.alphabets[name](text));
+          const denominator=this.fractionRoute(q).points.find(point=>
+            point.operator===after.operator&&point.edge==='denominator-end');
+          if(origin==='USER'&&kind&&denominator?.position===last.end)
+            return this.continueDenominator(after.operator,kind);
+          this.fractionCursor=after;
+        }
         this.lastAddress=this.addressAt(end);
       }
     }
@@ -13769,10 +13800,12 @@ const createMatchinTasks = ({toAST,Editor, functions, variableSymbol, readNumber
     return value;
   }
 
-  function select(catalog, {id, category, family} = {}, random = Math.random) {
+  function select(catalog, {id, category, family, ids} = {}, random = Math.random) {
     const law=statementLaws.find(row=>row.id===id||!id&&row.family===family);
     if(law)return law.task;
-    const candidates = catalog.tasks.filter(row =>
+    const pool=ids?.length?[...catalog.tasks,...statementLaws.map(item=>item.task)]:catalog.tasks;
+    const candidates = pool.filter(row =>
+      (!ids?.length || ids.includes(row.id)) &&
       (!id || row.id === id) && (!category || row.category === category) && (!family || row.family === family));
     if (!candidates.length) throw Error('Шаблон задания не найден');
     return candidates.length === 1 ? candidates[0] : candidates[Math.floor(draw(random) * candidates.length)];
@@ -16093,8 +16126,8 @@ const inputContext=(()=>{
     field.refreshPhysicsUI?.();refreshMeasurementProjection(field,field.editor.view());field.processTransformation?.({type:'CHECK_HISTORY'});field.refreshTransformationUI?.();field.schedule();syncRestrictionsDock();
   };
   const install=(field,title)=>{
-    const panel=el('div','context-popover'),caption=el('div','context-label','Раздел предмета'),list=el('div','context-options');
-    panel.hidden=true;panel.id='context-'+field.id;panel.setAttribute('role','group');panel.setAttribute('aria-label','Раздел предмета для '+field.id);list.setAttribute('role','menu');title.setAttribute('aria-controls',panel.id);title.setAttribute('aria-expanded','false');title.setAttribute('aria-haspopup','menu');
+    const panel=el('div','context-popover'),caption=el('div','context-label','Виды заданий'),list=el('div','context-options');
+    panel.hidden=true;panel.id='context-'+field.id;panel.setAttribute('role','group');panel.setAttribute('aria-label','Виды заданий для '+field.id);list.setAttribute('role','menu');title.setAttribute('aria-controls',panel.id);title.setAttribute('aria-expanded','false');title.setAttribute('aria-haspopup','menu');
     const autoLabel=el('label','auto-odz-control'),autoCheck=el('input'),autoText=el('span',null,'АвтоОДЗ · принимать новые конструктивные ограничения');
     autoCheck.type='checkbox';autoCheck.checked=field.autoODZ!==false;
     autoCheck.setAttribute('aria-label','АвтоОДЗ для каретки '+field.id);
@@ -16119,21 +16152,30 @@ const inputContext=(()=>{
       panel.style.left=Math.max(12,Math.min(t.left-dock.left,dock.width-w-12))+'px';
     };
     const hide=()=>{clearTimeout(openTimer);clearTimeout(closeTimer);pinned=false;panel.hidden=true;title.setAttribute('aria-expanded','false');syncLinked();syncRestrictionsDock();};
-    // Only pure algebra and the ~10 root physics sections from domains.json.
-    // Nested and mathematics paths stay out of the UI; the root filter already
-    // drives symbol→quantity ranking.
     const fill=()=>{
       autoCheck.checked=field.autoODZ!==false;
       list.replaceChildren();
-      const records=store.catalogue?.domainRecords||[];
-      const roots=records.filter(d=>!d.path.includes('mathematics')&&(d.parent==null||d.id==='general'));
-      const current=field.physicsSession?.context?.domains?.[0]||'',active=roots.some(r=>r.id===current)?current:'';
-      const add=(label,value)=>{
-        const option=el('button','context-option',label);option.type='button';option.dataset.domain=value;option.setAttribute('role','menuitemradio');option.setAttribute('aria-checked',String(value===active));
-        option.addEventListener('click',()=>{setDomain(field,value);hide();title.focus({preventScroll:true});});list.append(option);
+      const choices=taskControls.choices();
+      const sync=()=>{
+        for(const option of list.children){
+          const id=option.dataset.task;
+          option.setAttribute('aria-checked',String(id?taskControls.selected.has(id):!taskControls.selected.size));
+        }
       };
-      add('Чистая алгебра','');
-      for(const row of roots)add(row.name?.[1]||row.name?.[0]||row.id,row.id);
+      for(const row of [{id:'',name:'Все задания'},...choices]){
+        const option=el('button','context-option',row.name);option.type='button';
+        option.dataset.task=row.id;
+        option.setAttribute('role','menuitemcheckbox');
+        option.addEventListener('click',()=>{
+          pinned=true;
+          if(!row.id)taskControls.selected.clear();
+          else if(taskControls.selected.has(row.id))taskControls.selected.delete(row.id);
+          else taskControls.selected.add(row.id);
+          sync();
+        });
+        list.append(option);
+      }
+      sync();
     };
     const open=({pin=false}={})=>{
       clearTimeout(closeTimer);
@@ -16345,23 +16387,16 @@ function installTransformationHistory(field){
     setDecision(pending(error.message||'Ошибка фоновой проверки'));
     draw();
   };
-  let expanded=false,returnToLatest=false,renderedSession=null,renderedRevision=-1;
-  field.layoutHistory=(top=field.y)=>{
+  let returnToLatest=false,renderedSession=null,renderedRevision=-1;
+  field.layoutHistory=()=>{
     if(toggle.hidden)return;
     const toggleHeight=toggle.offsetHeight||14;
     if(!panel.hidden){
       settleHistoryFormulas(panel,historyLayouts);
       const style=getComputedStyle(panel);
       const frameWidth=parseFloat(style.paddingLeft)+parseFloat(style.paddingRight);
-      const limit=Math.min(parseFloat(style.getPropertyValue('--history-max-width')),window.innerWidth-32);
-      if(returnToLatest)expanded=false;
-      const above=top-toggleHeight-20;
-      const below=workspaceHeight()-top-root.offsetHeight-toggleHeight-20;
-      const compact=2*root.offsetHeight;
-      const down=above<compact&&below>above;
-      const available=Math.max(40,down?below:above);
-      panel.dataset.below=String(down);
-      panel.style.maxHeight=Math.min(available,expanded?Infinity:compact)+'px';
+      const limit=window.innerWidth-32;
+      panel.style.maxHeight=2*root.offsetHeight+'px';
       let chain=0,natural=0;
       for(const row of panel.querySelectorAll('.history-row')){
         const formula=row.querySelector('.history-formula'),source=historySources.get(formula);
@@ -16381,7 +16416,7 @@ function installTransformationHistory(field){
         const equals=row.querySelector('.history-equals');
         wrapHistoryFormula(formula,Math.max(1,limit-frameWidth-20-(equals?equals.offsetWidth+8:0)));
       }
-      panel.style.width=Math.max(1,Math.min(limit,Math.max(160,Math.ceil(Math.max(natural,chain,field.taskGoal?.scrollWidth||0)+frameWidth+6))))+'px';
+      panel.style.width=Math.max(1,Math.min(limit,Math.ceil(Math.max(natural,chain,field.taskGoal?.scrollWidth||0)+frameWidth+6)))+'px';
       settleHistoryFormulas(panel,historyLayouts);
       if(returnToLatest){panel.scrollTop=panel.scrollHeight;panel.scrollLeft=0;returnToLatest=false;}
       const under=panel.scrollHeight>panel.clientHeight+2&&panel.scrollTop+panel.clientHeight<panel.scrollHeight-4;
@@ -16389,40 +16424,13 @@ function installTransformationHistory(field){
     }else{
       root.removeAttribute('data-history-under');
     }
-    const down=!panel.hidden&&panel.dataset.below==='true';
-    const offset='calc(100% + '+((panel.hidden?0:panel.offsetHeight)+6)+'px)';
-    toggle.style.bottom=down?'auto':offset;
-    toggle.style.top=down?offset:'auto';
+    const height=panel.hidden?0:panel.offsetHeight;
+    toggle.style.bottom='calc(100% + '+(height+6)+'px)';
   };
   panel.addEventListener('scroll',()=>{
-    if(panel.hidden){root.removeAttribute('data-history-under');return;}
     const distance=panel.scrollHeight-panel.clientHeight-panel.scrollTop;
-    if(expanded&&panel.scrollHeight<=panel.clientHeight+4)return;
-    const browsing=distance>4;
-    if(expanded!==browsing){
-      expanded=browsing;
-      field.layoutHistory();
-      panel.scrollTop=expanded?Math.max(0,panel.scrollHeight-panel.clientHeight-distance):panel.scrollHeight;
-    }
-    root.dataset.historyUnder=String(expanded);
+    root.dataset.historyUnder=String(!panel.hidden&&distance>4);
   },{passive:true});
-  // Opening the panel can expose the whole archive. A downward gesture
-  // then has no native scroll range, so handle the return explicitly.
-  const resumeLatest=()=>{
-    if(!expanded||panel.scrollHeight>panel.clientHeight+4)return;
-    expanded=false;
-    returnToLatest=true;
-    field.layoutHistory();
-  };
-  panel.addEventListener('wheel',event=>{if(event.deltaY>0)resumeLatest();},{passive:true});
-  let touchStart=0;
-  panel.addEventListener('touchstart',event=>{touchStart=event.touches[0].clientY;},{passive:true});
-  panel.addEventListener('touchmove',event=>{
-    if(event.touches[0].clientY<touchStart-10)resumeLatest();
-  },{passive:true});
-  panel.addEventListener('keydown',event=>{
-    if(['End','PageDown','ArrowDown'].includes(event.key))resumeLatest();
-  });
   const visibility=()=>{
     const session=field.transformationHistory,show=field.historyVisible;
     const deleting=!!session?.pendingDeletion;
@@ -16657,7 +16665,7 @@ function installComponentRestrictions(field){
   panel.dataset.field=String(field.id);if(field.task)panel.dataset.task=field.task.id;title.type='button';panel.append(title);
   // Номер — порядковый среди кареток, существующих сейчас на поле, а не счётчик создания.
   field.restrictionKind=field.restrictionKind||'Выражение ';
-  field.relabel=()=>{const at=fields.indexOf(field);if(at<0||field.removed)return;const label=field.restrictionKind+(at+1);if(title.textContent!==label)title.textContent=label;title.setAttribute('aria-label','Раздел предмета: '+label);panel.setAttribute('aria-label',label);};
+  field.relabel=()=>{const at=fields.indexOf(field);if(at<0||field.removed)return;const label=field.restrictionKind+(at+1);if(title.textContent!==label)title.textContent=label;title.setAttribute('aria-label','Виды заданий · '+label);panel.setAttribute('aria-label',label);};
   field.relabel();if(field.physicsPanel)panel.append(field.physicsPanel);if(!field.staged)restrictionSections.append(panel);field.restrictionsPanel=panel;field.restrictionTitle=title;
   inputContext.install(field,title);
   field.refreshComponentRestrictions=v=>{
@@ -16695,7 +16703,7 @@ function createField(x,y,permanent=false,options={}){
     if(owner){owner.move(owner.x,owner.y);return;}
     if(field.staged)return;
     const panel=field.historyPanel,visible=panel&&!panel.hidden,operation=field.operationPanel,side=operation&&!operation.hidden?operation.offsetWidth+8:0,bottom=field.historyConfirm&&!field.historyConfirm.hidden?field.historyConfirm.offsetHeight+6:0,height=Math.max(root.offsetHeight+bottom,operation&&!operation.hidden?operation.offsetHeight:0),maxY=Math.max(8,workspaceHeight()-height-8);let minY=8,width=root.offsetWidth+side;
-    field.layoutHistory?.(clamp(top,8,maxY));
+    field.layoutHistory?.();
     field.x=clamp(left,8,Math.max(8,window.innerWidth-width-8));field.y=clamp(top,minY,maxY);root.style.left=field.x+'px';root.style.top=field.y+'px';if(visible){
       const half=panel.offsetWidth/2,center=clamp(field.x+root.offsetWidth/2,half+8,window.innerWidth-half-8);
       const offset=center-field.x+'px';
@@ -17010,6 +17018,11 @@ function createField(x,y,permanent=false,options={}){
 
 const taskControls=(()=>{
   let catalog=null,lastError='';
+  const selected=new Set();
+  const choices=()=>[
+    ...(catalog?.tasks||[]),
+    ...statementLaws.map(law=>({id:law.id,name:law.title}))
+  ];
   const ready=()=>!!catalog&&!!physics.store.catalogue;
   const report=(field,message)=>{
     lastError=message;
@@ -17037,7 +17050,7 @@ const taskControls=(()=>{
     if(previous){previous.taskLaunching=true;previous.refreshTransformationUI();}
     try{
       if(!ready())throw Error('Справочники заданий ещё недоступны');
-      const row=tasks.select(catalog,selection,random);
+      const row=tasks.select(catalog,selection||{ids:[...selected]},random);
       let error;
       for(let attempt=0;attempt<8&&canMount();attempt++){
         let next;
@@ -17124,7 +17137,7 @@ const taskControls=(()=>{
     catalog=data;
     for(const field of fields)field.refreshTransformationUI();
   }).catch(error=>{lastError=error.message;});
-  return {start,resume,record,goalMatches,ready,get catalog(){return catalog;},get lastError(){return lastError;}};
+  return {start,resume,record,goalMatches,ready,choices,selected,get catalog(){return catalog;},get lastError(){return lastError;}};
 })();
 
 const free=e=>!e.composedPath().some(n=>n.classList?.contains('field'));

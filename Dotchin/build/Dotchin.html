@@ -3163,9 +3163,33 @@ class Editor {
     }
     return null;
   }
+  continueDenominator(operator,kind){
+    const address=this.fractionRoute().points.find(point=>
+      point.operator===operator&&point.edge==='denominator-end');
+    if(!address)return this.view();
+    this.focusFraction({key:address.key});
+    this.fractionCursor={...this.fractionCursor,continuation:kind};
+    return this.view();
+  }
   insertAtFraction(a,text,origin){
     const p=this.projection(),row=this.divisionProfile(p).rows.find(r=>r.id===a.operator);
     if(!row)return null;
+    const continuation=this.fractionCursor?.continuation;
+    if(continuation){
+      const matches=[...text].every(this.registry.alphabets[continuation]);
+      if(matches){
+        this.spatial={division:row.id,lane:'lower'};
+        this.fractionCursor=null;
+        const result=this.inputSpatial(text,origin,a.position,a.position);
+        return result.rejection?result:this.continueDenominator(row.id,continuation);
+      }
+      const outside=this.fractionRoute(p).points.find(point=>
+        point.operator===row.id&&point.edge==='after');
+      if(outside){
+        this.focusFraction({key:outside.key});
+        return this.insertAtFraction(outside,text,origin);
+      }
+    }
     if(a.role==='numerator'||a.role==='denominator'){
       this.spatial={division:row.id,lane:a.role==='numerator'?'upper':'lower'};
       this.fractionCursor=null;
@@ -4227,7 +4251,16 @@ class Editor {
       if(end!==this.caret){
         this.caret=this.selectionEnd=end;
         const after=this.fractionRoute(q).points.find(a=>a.edge==='after'&&a.position===end);
-        if(after)this.fractionCursor=after;
+        if(after){
+          const last=q.map.find(item=>item.id===token?.id);
+          const kind=['digit','letter'].find(name=>
+            last&&[...text].length===1&&this.registry.alphabets[name](text));
+          const denominator=this.fractionRoute(q).points.find(point=>
+            point.operator===after.operator&&point.edge==='denominator-end');
+          if(origin==='USER'&&kind&&denominator?.position===last.end)
+            return this.continueDenominator(after.operator,kind);
+          this.fractionCursor=after;
+        }
         this.lastAddress=this.addressAt(end);
       }
     }
