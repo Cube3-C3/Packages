@@ -34,7 +34,7 @@
     registry, defaultCatalogue, dimensions, domain, algebra, physicalChecks, statementProof, mathRuntime
   });
   const createTasks = () => createMatchinTasks({
-    toAST:syntax.toAST,Editor: core.fields.FieldsEditor, functions: core.fields.dotchinRegistry.functions,
+    createAlgebra,toAST:syntax.toAST,Editor: core.fields.FieldsEditor, functions: core.fields.dotchinRegistry.functions,
     variableSymbol: physics.structural.variableSymbol, catalogue,
     readNumber,
     scalarRealSafe: (node, context) => matcher.scalarRealSafe(syntax.toAST(node), context)

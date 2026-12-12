@@ -24,39 +24,39 @@ def check(page, url):
     assert ev("""() => {
         const {catalog,select}=Matchin.tasks;
         const ids=catalog.classes.flatMap(c=>c.subclasses.flatMap(s=>s.ids));
-        const pool=Array.from({length:47},(_,i)=>select(catalog,{},()=>(i+.5)/47).id);
-        return new Set(ids).size===47 && ids.includes('V001') &&
+        const pool=Array.from({length:48},(_,i)=>select(catalog,{},()=>(i+.5)/48).id);
+        return new Set(ids).size===48 && ids.includes('V001') &&
             pool.sort().join()===ids.sort().join() &&
-            select(catalog,{ids:[]},()=>(12.5/47)).id==='V001';
+            select(catalog,{ids:[]},()=>(12.5/48)).id==='V001';
     }""")
     title = page.locator(".component-title")
     title.click()
     label = page.locator(".context-label")
-    expect(label).to_contain_text("47 из 47")
+    expect(label).to_contain_text("48 из 48")
     expect(page.locator('.task-disclosure[aria-expanded=false]')).to_have_count(9)
     expect(page.locator(".task-example")).to_have_count(9)
-    assert [int(t.split()[0]) for t in page.locator(".task-count").all_text_contents()] == [3,5,8,4,4,3,7,1,12]
+    assert [int(t.split()[0]) for t in page.locator(".task-count").all_text_contents()] == [4,5,8,4,4,3,7,1,12]
     page.get_by_role("checkbox", name="Все задания").uncheck()
-    expect(label).to_contain_text("0 из 47")
+    expect(label).to_contain_text("0 из 48")
     expect(page.locator(".history-start")).to_be_disabled()
     page.locator(".task-disclosure").nth(2).click()
     page.get_by_role("checkbox", name="Теорема Виета").check()
     group = page.get_by_role("checkbox", name="Уравнения", exact=True)
     assert group.evaluate("box=>box.indeterminate")
-    expect(label).to_contain_text("1 из 47")
+    expect(label).to_contain_text("1 из 48")
     trig = page.get_by_role("checkbox", name="Тригонометрия")
     trig.check()
-    expect(label).to_contain_text("2 из 47")
+    expect(label).to_contain_text("2 из 48")
     group.click()
-    expect(label).to_contain_text("9 из 47")
+    expect(label).to_contain_text("9 из 48")
     group.click()
-    expect(label).to_contain_text("1 из 47")
+    expect(label).to_contain_text("1 из 48")
     page.get_by_role("checkbox", name="Теорема Виета").check()
     ev("Math.random=()=>.1")
     page.locator(".history-start").click()
     expect(page.locator(".field[data-task=V001]")).to_be_visible()
     title.click()
-    expect(label).to_contain_text("2 из 47")
+    expect(label).to_contain_text("2 из 48")
     expect(page.locator(".task-class")).to_have_count(9)
 
     load()
@@ -129,7 +129,7 @@ def main():
                 page.set_default_timeout(10000)
                 check(page,f"http://127.0.0.1:{server.server_port}/Matchin/{path}")
                 assert not errors, errors
-                print(path, "PASS 47 templates, mixed selection, V001, 8 contexts, constants, history, modulus")
+                print(path, "PASS 48 templates, mixed selection, V001, 8 contexts, constants, history, modulus")
                 page.close()
             browser.close()
     finally:

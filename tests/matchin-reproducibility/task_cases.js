@@ -71,8 +71,8 @@
   }
 
   await record('CATALOG-DECLARATIVE', async () => {
-    assert(catalog.task_count === 46 && catalog.tasks.length === 46, 'Число шаблонов');
-    for (const row of catalog.tasks) {
+    assert(catalog.task_count === 44 && catalog.tasks.length === 44, 'Число шаблонов');
+    for (const row of [...catalog.tasks,...catalog.legacyFractions]) {
       same(Object.keys(row).sort(), ['category', 'family', 'goal', 'id', 'name', 'parameters', 'related_rules', 'structure'],
         'Посторонние поля в ' + row.id);
       assert(Object.keys(row.goal).every(key => ['structure', 'slots', 'requirements'].includes(key)), 'Поля цели');
@@ -82,7 +82,7 @@
       read(row.structure.replace(/\s+/gu, ''));
     }
     const row = tasks.select(catalog, {category: 'expressions', family: 'rational'}, () => .999);
-    assert(row.id === 'EX003', 'Отбор по категории и семейству');
+    assert(row.id === 'FR003', 'Отбор по категории и семейству');
     assert(tasks.select(catalog, {id: 'EQ010'}).category === 'equations', 'Отбор по ID');
     assert(tasks.select(catalog, {category: 'expressions'}, () => .999).id === 'EX022', 'Отбор по категории');
   });
@@ -371,7 +371,7 @@
     () => seeded(42), () => seeded(314159)];
   const verdict = proof => proof.statementProof?.classification ||
     (proof.fullyVerified ? proof.method : proof.factors.filter(factor => !factor.ok).map(factor => factor.id + '=' + factor.status).join(', '));
-  for (const row of catalog.tasks) {
+  for (const row of [...catalog.tasks,...catalog.legacyFractions]) {
     await record(row.id, async () => {
       const instances=[];
       for(const [index,makeRandom] of sources.entries()){
@@ -433,5 +433,5 @@
       return {chain,forward:verdict(forward),backward:verdict(backward)};
     });
   }
-  return {cases, templates: catalog.task_count, samples_per_template: sources.length};
+  return {cases, templates: catalog.task_count+catalog.legacyFractions.length, samples_per_template: sources.length};
 })()

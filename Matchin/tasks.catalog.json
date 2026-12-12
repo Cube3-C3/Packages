@@ -53,8 +53,19 @@
         {
           "name": "Обыкновенные дроби",
           "ids": [
-            "EX002",
-            "EX003"
+            "FR001"
+          ]
+        },
+        {
+          "name": "Смешанные дроби",
+          "ids": [
+            "FR002"
+          ]
+        },
+        {
+          "name": "Десятичные дроби",
+          "ids": [
+            "FR003"
           ]
         }
       ]
@@ -272,7 +283,7 @@
       ]
     }
   ],
-  "task_count": 46,
+  "task_count": 44,
   "tasks": [
     {
       "id": "EQ001",
@@ -926,95 +937,6 @@
         }
       },
       "related_rules": []
-    },
-    {
-      "id": "EX002",
-      "name": "Вычисление дробного выражения",
-      "category": "expressions",
-      "family": "rational",
-      "structure": "a/b + c/d",
-      "parameters": {
-        "a": {
-          "integer": [
-            1,
-            12
-          ]
-        },
-        "b": {
-          "integer": [
-            2,
-            9
-          ]
-        },
-        "c": {
-          "integer": [
-            1,
-            12
-          ]
-        },
-        "d": {
-          "integer": [
-            2,
-            9
-          ]
-        }
-      },
-      "goal": {
-        "structure": "?",
-        "slots": {
-          "?": {
-            "type": "exact_number"
-          }
-        }
-      },
-      "related_rules": [
-        "R007"
-      ]
-    },
-    {
-      "id": "EX003",
-      "name": "Сокращение числовой дроби",
-      "category": "expressions",
-      "family": "rational",
-      "structure": "(a*b)/(a*c)",
-      "parameters": {
-        "a": {
-          "integer": [
-            2,
-            9
-          ]
-        },
-        "b": {
-          "values": [
-            1,
-            3,
-            5,
-            7,
-            9
-          ]
-        },
-        "c": {
-          "values": [
-            2,
-            4,
-            8
-          ]
-        }
-      },
-      "goal": {
-        "structure": "?/?",
-        "slots": {
-          "?": {
-            "type": "positive_integer"
-          }
-        },
-        "requirements": [
-          "reduced_fraction"
-        ]
-      },
-      "related_rules": [
-        "R004"
-      ]
     },
     {
       "id": "EX004",
@@ -2539,5 +2461,286 @@
         "ORD007"
       ]
     }
-  ]
+  ],
+  "legacyFractions": [
+    {
+      "id": "EX002",
+      "name": "Вычисление дробного выражения",
+      "category": "expressions",
+      "family": "rational",
+      "structure": "a/b + c/d",
+      "parameters": {
+        "a": {
+          "integer": [
+            1,
+            12
+          ]
+        },
+        "b": {
+          "integer": [
+            2,
+            9
+          ]
+        },
+        "c": {
+          "integer": [
+            1,
+            12
+          ]
+        },
+        "d": {
+          "integer": [
+            2,
+            9
+          ]
+        }
+      },
+      "goal": {
+        "structure": "?",
+        "slots": {
+          "?": {
+            "type": "exact_number"
+          }
+        }
+      },
+      "related_rules": [
+        "R007"
+      ]
+    },
+    {
+      "id": "EX003",
+      "name": "Сокращение числовой дроби",
+      "category": "expressions",
+      "family": "rational",
+      "structure": "(a*b)/(a*c)",
+      "parameters": {
+        "a": {
+          "integer": [
+            2,
+            9
+          ]
+        },
+        "b": {
+          "values": [
+            1,
+            3,
+            5,
+            7,
+            9
+          ]
+        },
+        "c": {
+          "values": [
+            2,
+            4,
+            8
+          ]
+        }
+      },
+      "goal": {
+        "structure": "?/?",
+        "slots": {
+          "?": {
+            "type": "positive_integer"
+          }
+        },
+        "requirements": [
+          "reduced_fraction"
+        ]
+      },
+      "related_rules": [
+        "R004"
+      ]
+    }
+  ],
+  "fractions": {
+    "attempts": 24,
+    "mix": 0.3,
+    "forms": [
+      {
+        "id": "FR001",
+        "form": "ordinary",
+        "name": "Обыкновенные дроби",
+        "weight": 1,
+        "parameters": {
+          "sign": {
+            "values": [
+              1,
+              -1
+            ],
+            "weights": [
+              4,
+              1
+            ]
+          },
+          "n": {
+            "integer": [
+              1,
+              12
+            ]
+          },
+          "d": {
+            "integer": [
+              2,
+              9
+            ]
+          }
+        }
+      },
+      {
+        "id": "FR002",
+        "form": "mixed",
+        "name": "Смешанные дроби",
+        "weight": 1,
+        "parameters": {
+          "sign": {
+            "values": [
+              1,
+              -1
+            ],
+            "weights": [
+              4,
+              1
+            ]
+          },
+          "n": {
+            "integer": [
+              1,
+              12
+            ]
+          },
+          "d": {
+            "integer": [
+              2,
+              9
+            ]
+          },
+          "whole": {
+            "integer": [
+              1,
+              9
+            ]
+          }
+        }
+      },
+      {
+        "id": "FR003",
+        "form": "decimal",
+        "name": "Десятичные дроби",
+        "weight": 1,
+        "parameters": {
+          "sign": {
+            "values": [
+              1,
+              -1
+            ],
+            "weights": [
+              4,
+              1
+            ]
+          },
+          "whole": {
+            "integer": [
+              0,
+              9
+            ]
+          },
+          "places": {
+            "values": [
+              1,
+              2,
+              3
+            ],
+            "weights": [
+              1,
+              1,
+              1
+            ]
+          },
+          "digit": {
+            "integer": [
+              0,
+              9
+            ]
+          }
+        }
+      }
+    ],
+    "operations": [
+      {
+        "id": "add",
+        "symbol": "+",
+        "weight": 2,
+        "arity": 2,
+        "condition": "any"
+      },
+      {
+        "id": "subtract",
+        "symbol": "-",
+        "weight": 2,
+        "arity": 2,
+        "condition": "any"
+      },
+      {
+        "id": "multiply",
+        "symbol": "*",
+        "weight": 2,
+        "arity": 2,
+        "condition": "any"
+      },
+      {
+        "id": "divide",
+        "symbol": "/",
+        "weight": 2,
+        "arity": 2,
+        "condition": "nonzeroDivisors"
+      },
+      {
+        "id": "convert",
+        "symbol": "",
+        "weight": 2,
+        "arity": 1,
+        "condition": "differentForm"
+      },
+      {
+        "id": "reduce",
+        "symbol": "",
+        "weight": 1,
+        "arity": 1,
+        "condition": "reducible"
+      }
+    ],
+    "targets": [
+      {
+        "id": "reduced",
+        "weight": 3,
+        "prompt": "Запишите несократимую дробь"
+      },
+      {
+        "id": "improper",
+        "weight": 2,
+        "prompt": "Запишите неправильную несократимую дробь"
+      },
+      {
+        "id": "mixed",
+        "weight": 3,
+        "prompt": "Запишите смешанное число с несократимой дробной частью"
+      },
+      {
+        "id": "finite",
+        "weight": 3,
+        "prompt": "Запишите конечную десятичную дробь"
+      },
+      {
+        "id": "periodic",
+        "weight": 2,
+        "prompt": "Запишите периодическую десятичную дробь"
+      },
+      {
+        "id": "exact",
+        "weight": 4,
+        "prompt": "Найдите точное значение"
+      }
+    ]
+  }
 }

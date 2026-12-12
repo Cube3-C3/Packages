@@ -1,6 +1,6 @@
 'use strict';
 
-const createMatchinTasks = ({toAST,Editor, functions, variableSymbol, readNumber, catalogue, scalarRealSafe}) => {
+const createMatchinTasks = ({createAlgebra,toAST,Editor, functions, variableSymbol, readNumber, catalogue, scalarRealSafe}) => {
   const {gcd, q, sameQ} = matchinRationals;
   const identifiers = /[\p{L}\p{M}\p{N}_]+/gu;
   const atom = /^(?:\p{L}[\p{L}\p{M}\p{N}_]*|\d+)$/u;
@@ -39,15 +39,19 @@ const createMatchinTasks = ({toAST,Editor, functions, variableSymbol, readNumber
     return [...catalog.tasks.filter(row=>row.category==='equations'),
       ...statementLaws.map(law=>({...law.task,category:'equations',name:law.title})),
       ...catalog.tasks.filter(row=>!['equations','expressions'].includes(row.category)),
+      ...catalog.fractions.forms.map(f=>({...f,category:'expressions',family:'rational',profile:catalog.fractions,ids:[f.id]})),
       ...catalog.tasks.filter(row=>row.category==='expressions')];
   }
 
-  function select(catalog, {id, category, family, ids} = {}, random = Math.random) {
+  function select(catalog, {id, category, family, ids, profile} = {}, random = Math.random) {
+    const legacy=catalog.legacyFractions.find(row=>row.id===id);
+    if(legacy)return legacy;
     const candidates = pool(catalog).filter(row =>
       (!ids?.length || ids.includes(row.id)) &&
       (!id || row.id === id) && (!category || row.category === category) && (!family || row.family === family));
     if (!candidates.length) throw Error('Шаблон задания не найден');
-    return candidates.length === 1 ? candidates[0] : candidates[Math.floor(draw(random) * candidates.length)];
+    const selected=candidates.length === 1 ? candidates[0] : candidates[Math.floor(draw(random) * candidates.length)];
+    return selected.profile?{...selected,profile:profile||selected.profile,ids:candidates.filter(c=>c.profile).map(c=>c.id)}:selected;
   }
 
   function sample({integer, values, weights}, random) {
@@ -143,7 +147,145 @@ const createMatchinTasks = ({toAST,Editor, functions, variableSymbol, readNumber
     }
   }
 
+  // Composition policy is data. Arithmetic and admission use the same
+  // rational primitives and block reader as the rest of the task stream.
+  const {qa,qm,qn,qi,abs}=matchinRationals;
+  const combine={add:qa,subtract:(a,b)=>qa(a,qn(b)),multiply:qm,divide:(a,b)=>qm(a,qi(b))};
+  function pick(rows,random){
+    const values=rows.filter(row=>row.weight>0);
+    if(!values.length)throw Error('Нет допустимых вариантов с положительным весом');
+    return sample({values,weights:values.map(row=>row.weight)},random);
+  }
+  function operandInstance({form,parameters},random,reduce){
+    const get=name=>sample(parameters[name],random);
+    const sign=get('sign');
+    if(![1,-1].includes(sign))throw Error('Недопустимый знак');
+    const whole=form==='ordinary'?0:get('whole');
+    let body,value,params={sign,whole};
+    if(form==='decimal'){
+      const places=get('places');
+      if(![1,2,3].includes(places))throw Error('Недопустимая разрядность');
+      const digits=Array.from({length:places},()=>get('digit')).join('');
+      if(!/^\d+$/.test(digits)||digits.length!==places)throw Error('Недопустимые десятичные цифры');
+      Object.assign(params,{places,digits});
+      body=whole+','+digits;
+      value=q(BigInt(String(whole)+digits),10n**BigInt(places));
+    }else{
+      const options=spec=>{
+        const width=spec.values?.length??(spec.integer[1]-spec.integer[0]+1);
+        if(!Number.isSafeInteger(width)||width<1||width>512)throw Error('Диапазон перебора вне 1…512');
+        const values=spec.values||Array.from({length:spec.integer[1]-spec.integer[0]+1},(_,i)=>spec.integer[0]+i);
+        return values.map((value,i)=>({value,weight:spec.weights?.[i]??1}));
+      };
+      const pairs=[];
+      for(const a of options(parameters.n))for(const b of options(parameters.d)){
+        const n=a.value,d=b.value;
+        if(Number.isSafeInteger(n)&&Number.isSafeInteger(d)&&d>0&&n>=0&&(form!=='mixed'||n>0&&n<d)&&
+           (!reduce||gcd(BigInt(n),BigInt(d))>1n))pairs.push({n,d,weight:a.weight*b.weight});
+      }
+      const {n,d}=pick(pairs,random);
+      if(d<=0||n<0||form==='mixed'&&(!whole||!n||n>=d))throw Error('Недопустимая дробная часть');
+      Object.assign(params,{n,d});
+      body=(whole?whole+'+':'')+n+'/'+d;
+      value=q(BigInt(whole)*BigInt(d)+BigInt(n),BigInt(d));
+    }
+    const text=form==='decimal'?body:'('+body+')';
+    return {form,params,text:sign<0?'(-'+text+')':text,value:sign<0?qn(value):value};
+  }
+
+  function representations(value,limit){
+    const n=abs(value.n),d=value.d,whole=n/d,rest=n%d;
+    const sign=value.n<0n?'-':'';
+    const fraction=sign+n+'/'+d;
+    const result={exact:rest?fraction:String(value.n),reduced:fraction};
+    if(n>=d)result.improper=fraction;
+    if(whole&&rest)result.mixed=sign+'('+whole+'+'+rest+'/'+d+')';
+    if(rest){
+      const seen=new Map();
+      let digits='',r=rest;
+      while(r&&!seen.has(r)&&digits.length<2*limit){
+        seen.set(r,digits.length);
+        r*=10n;digits+=String(r/d);r%=d;
+      }
+      const prefix=sign+whole+',';
+      if(!r&&digits.length<=limit)result.finite=prefix+digits;
+      if(seen.has(r)){
+        const at=seen.get(r);
+        if(at<=limit&&digits.length-at<=limit)result.periodic=prefix+digits.slice(0,at)+'('+digits.slice(at)+')';
+      }
+    }
+    return result;
+  }
+
+  function plan(profile,ids,random,limit){
+    if(!(profile.mix>=0&&profile.mix<=1))throw Error('Вероятность смешивания вне диапазона');
+    const forms=profile.forms.filter(f=>ids.includes(f.id)&&f.weight>0);
+    const op=pick(profile.operations.filter(o=>o.condition!=='reducible'||forms.some(f=>f.form==='ordinary')),random);
+    const arithmetic=Object.hasOwn(combine,op.id);
+    if(!Number.isSafeInteger(op.arity)||(arithmetic?op.arity<2||op.arity>16:op.arity!==1))throw Error('Недопустимая арность');
+    const mixed=arithmetic&&forms.length>1&&draw(random)<profile.mix;
+    const first=pick(forms.filter(f=>op.condition!=='reducible'||f.form==='ordinary'),random);
+    const selected=Array.from({length:op.arity},(_,i)=>!mixed||!i?first:pick(forms.filter(f=>i>1||f!==first),random));
+    const operands=selected.map(f=>operandInstance(f,random,op.condition==='reducible'));
+    const {form,params}=operands[0];
+    if(op.condition==='reducible'&&gcd(BigInt(params.n),BigInt(params.d))===1n)throw Error('Дробь уже сокращена');
+    if(op.condition==='nonzeroDivisors'&&operands.slice(1).some(o=>!o.value.n))throw Error('Нулевой делитель');
+    const result=operands.map(o=>o.value).reduce(combine[op.id]||((a)=>a));
+    const examples=representations(result,limit);
+    const family={reduced:'ordinary',improper:'ordinary',mixed:'mixed',finite:'decimal',periodic:'decimal'};
+    const target=pick(profile.targets.filter(t=>Object.hasOwn(examples,t.id)&&
+      (arithmetic||op.condition==='reducible'&&t.id==='reduced'||
+        op.condition==='differentForm'&&family[t.id]&&family[t.id]!==form)),random);
+    return {structure:operands.map(o=>o.text).join(op.symbol),target,example:examples[target.id],result,
+      composition:{operation:op.id,mode:arithmetic?(mixed?'combined':'homogeneous'):'single',
+        operands:operands.map(({form,params})=>({form,params})),target:target.id}};
+  }
+
+  function compose(template,random){
+    const reader=new Editor({fractionShells:true});
+    const profile=template.profile;
+    let reason;
+    try{
+      for(let attempt=0;attempt<Math.min(profile.attempts,64);attempt++){
+        try{
+          const {structure,target,example,composition,result}=plan(profile,template.ids,random,reader.registry.limits.digits);
+          const goal={...compileGoal('?',{type:'exact_number'},[]),representation:target.id,prompt:target.prompt};
+          for(const [text,answer] of [[structure,false],[example,true]]){
+            const e=new Editor({fractionShells:true});
+            try{
+              const view=importTask(e,text);
+              if(matches(goal,view.expressionTree)!==answer)throw Error('Несовместимая форма записи '+text);
+              const algebra=createAlgebra();
+              const value=algebra.value(algebra.expression(view.expressionTree));
+              if(!value||!sameQ(value,result))throw Error('Структура изменила точное значение '+text);
+            }finally{e.dispose();}
+          }
+          const id=profile.forms.find(f=>f.form===composition.operands[0].form).id;
+          return {id,structure,goal,composition,substitutions:{}};
+        }catch(error){reason=error.message;}
+      }
+      throw Error('Не удалось составить дробное задание: '+reason);
+    }finally{reader.dispose();}
+  }
+
+  function representation(tree,type){
+    const [node]=signed(tree);
+    const f=fraction(node);
+    const reduced=!!f&&f.d>0n;
+    if(type==='reduced'||type==='improper')return reduced&&(type==='reduced'||abs(f.n)>=f.d);
+    if(type==='finite'||type==='periodic'){
+      const frac=node?.children?.find(c=>c.kind==='fractional');
+      return !!frac&&frac.children.some(c=>c.kind==='periodic')===(type==='periodic');
+    }
+    const proper=node?.operator==='+'&&fraction(unwrap(node.children[1]));
+    const mixed=!!node?.mixedNumber&&!!proper&&integerLiteral(node.children[0])>0n&&proper.n>0n&&proper.n<proper.d;
+    if(type==='mixed')return mixed;
+    const ratio=node?.operator==='/'&&integerLiteral(node.children[0])!==null&&!!integerLiteral(node.children[1]);
+    return type==='exact'&&(mixed||ratio||!!exactNumber(tree));
+  }
+
   function generate(template, random = Math.random) {
+    if(template.profile)return compose(template,random);
     const substitutions = Object.fromEntries(Object.entries(template.parameters).map(([name, spec]) =>
       [name, sample(spec, random)]));
     if(template.category==='inequalities'&&template.family==='quadratic'){
@@ -243,6 +385,7 @@ const createMatchinTasks = ({toAST,Editor, functions, variableSymbol, readNumber
     const root = unwrap(tree);
     const hasHole = node => node.kind === 'hole' || node.children.some(hasHole);
     if (!root || hasHole(root)) return false;
+    if(goal.representation)return representation(tree,goal.representation);
     if(goal.type==='solution_set'){
       // Only test the shape here. The history owns semantic equivalence.
       const isolated=n=>n?.[0]==='atom'&&JSON.parse(n[1])[0]==='var';
@@ -292,5 +435,5 @@ const createMatchinTasks = ({toAST,Editor, functions, variableSymbol, readNumber
     return hints.join(' · ');
   }
 
-  return {load, pool, select, generate, complete, importTask, importFormula, matches, describe};
+  return {plan, load, pool, select, generate, complete, importTask, importFormula, matches, describe};
 };

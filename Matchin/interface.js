@@ -1659,6 +1659,11 @@ const taskControls=(()=>{
     });
   }
   function displayGoal(field){
+    if(field.task.goal.prompt){
+      field.taskGoal.append(el('span','task-instruction',field.task.goal.prompt));
+      field.taskGoal.title=field.task.goal.prompt;
+      return;
+    }
     if(field.task.goal.type==='solution_set'){
       const prompt={IN011:'Решите систему неравенств',IN012:'Решите совокупность неравенств'}[field.task.id]||'Решите неравенство';
       field.taskGoal.append(el('span','task-instruction',prompt));
@@ -1713,7 +1718,7 @@ const taskControls=(()=>{
           next.editor.history.length=0;
           next.editor.future.length=0;
         }catch(failure){
-          next?.destroy();error=failure;continue;
+          next?.destroy();error=failure;if(row.profile&&!next)break;continue;
         }
         const focused=!previous||active===previous;
         const index=previous?fields.indexOf(previous):fields.length;
@@ -1802,7 +1807,7 @@ physics.store.subscribe(()=>{
   }
 });
 globalThis.Matchin={physics,physicsHistory,...legacy,implicitAdapters,registry:measurementRegistry,coreRegistry,units,expansion,extendRegistry:measurements.extendRegistry,fields,createField,equivalence,systemAutopilot,
-  tasks:{start:taskControls.start,generate:tasks.generate,select:tasks.select,matches:tasks.matches,get catalog(){return taskControls.catalog;},get lastError(){return taskControls.lastError;}},
+  tasks:{plan:tasks.plan,start:taskControls.start,generate:tasks.generate,select:tasks.select,matches:tasks.matches,get catalog(){return taskControls.catalog;},get lastError(){return taskControls.lastError;}},
   // Exact live verdict, without re-evaluating or changing the editor state.
   debugProof(fieldId=null){
     const field=fieldId===null?fields.find(f=>!f.removed):fields.find(f=>f.id===fieldId),history=field?.transformationHistory;

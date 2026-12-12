@@ -683,8 +683,19 @@
         {
           "name": "Обыкновенные дроби",
           "ids": [
-            "EX002",
-            "EX003"
+            "FR001"
+          ]
+        },
+        {
+          "name": "Смешанные дроби",
+          "ids": [
+            "FR002"
+          ]
+        },
+        {
+          "name": "Десятичные дроби",
+          "ids": [
+            "FR003"
           ]
         }
       ]
@@ -902,7 +913,7 @@
       ]
     }
   ],
-  "task_count": 46,
+  "task_count": 44,
   "tasks": [
     {
       "id": "EQ001",
@@ -1556,95 +1567,6 @@
         }
       },
       "related_rules": []
-    },
-    {
-      "id": "EX002",
-      "name": "Вычисление дробного выражения",
-      "category": "expressions",
-      "family": "rational",
-      "structure": "a/b + c/d",
-      "parameters": {
-        "a": {
-          "integer": [
-            1,
-            12
-          ]
-        },
-        "b": {
-          "integer": [
-            2,
-            9
-          ]
-        },
-        "c": {
-          "integer": [
-            1,
-            12
-          ]
-        },
-        "d": {
-          "integer": [
-            2,
-            9
-          ]
-        }
-      },
-      "goal": {
-        "structure": "?",
-        "slots": {
-          "?": {
-            "type": "exact_number"
-          }
-        }
-      },
-      "related_rules": [
-        "R007"
-      ]
-    },
-    {
-      "id": "EX003",
-      "name": "Сокращение числовой дроби",
-      "category": "expressions",
-      "family": "rational",
-      "structure": "(a*b)/(a*c)",
-      "parameters": {
-        "a": {
-          "integer": [
-            2,
-            9
-          ]
-        },
-        "b": {
-          "values": [
-            1,
-            3,
-            5,
-            7,
-            9
-          ]
-        },
-        "c": {
-          "values": [
-            2,
-            4,
-            8
-          ]
-        }
-      },
-      "goal": {
-        "structure": "?/?",
-        "slots": {
-          "?": {
-            "type": "positive_integer"
-          }
-        },
-        "requirements": [
-          "reduced_fraction"
-        ]
-      },
-      "related_rules": [
-        "R004"
-      ]
     },
     {
       "id": "EX004",
@@ -3169,7 +3091,288 @@
         "ORD007"
       ]
     }
-  ]
+  ],
+  "legacyFractions": [
+    {
+      "id": "EX002",
+      "name": "Вычисление дробного выражения",
+      "category": "expressions",
+      "family": "rational",
+      "structure": "a/b + c/d",
+      "parameters": {
+        "a": {
+          "integer": [
+            1,
+            12
+          ]
+        },
+        "b": {
+          "integer": [
+            2,
+            9
+          ]
+        },
+        "c": {
+          "integer": [
+            1,
+            12
+          ]
+        },
+        "d": {
+          "integer": [
+            2,
+            9
+          ]
+        }
+      },
+      "goal": {
+        "structure": "?",
+        "slots": {
+          "?": {
+            "type": "exact_number"
+          }
+        }
+      },
+      "related_rules": [
+        "R007"
+      ]
+    },
+    {
+      "id": "EX003",
+      "name": "Сокращение числовой дроби",
+      "category": "expressions",
+      "family": "rational",
+      "structure": "(a*b)/(a*c)",
+      "parameters": {
+        "a": {
+          "integer": [
+            2,
+            9
+          ]
+        },
+        "b": {
+          "values": [
+            1,
+            3,
+            5,
+            7,
+            9
+          ]
+        },
+        "c": {
+          "values": [
+            2,
+            4,
+            8
+          ]
+        }
+      },
+      "goal": {
+        "structure": "?/?",
+        "slots": {
+          "?": {
+            "type": "positive_integer"
+          }
+        },
+        "requirements": [
+          "reduced_fraction"
+        ]
+      },
+      "related_rules": [
+        "R004"
+      ]
+    }
+  ],
+  "fractions": {
+    "attempts": 24,
+    "mix": 0.3,
+    "forms": [
+      {
+        "id": "FR001",
+        "form": "ordinary",
+        "name": "Обыкновенные дроби",
+        "weight": 1,
+        "parameters": {
+          "sign": {
+            "values": [
+              1,
+              -1
+            ],
+            "weights": [
+              4,
+              1
+            ]
+          },
+          "n": {
+            "integer": [
+              1,
+              12
+            ]
+          },
+          "d": {
+            "integer": [
+              2,
+              9
+            ]
+          }
+        }
+      },
+      {
+        "id": "FR002",
+        "form": "mixed",
+        "name": "Смешанные дроби",
+        "weight": 1,
+        "parameters": {
+          "sign": {
+            "values": [
+              1,
+              -1
+            ],
+            "weights": [
+              4,
+              1
+            ]
+          },
+          "n": {
+            "integer": [
+              1,
+              12
+            ]
+          },
+          "d": {
+            "integer": [
+              2,
+              9
+            ]
+          },
+          "whole": {
+            "integer": [
+              1,
+              9
+            ]
+          }
+        }
+      },
+      {
+        "id": "FR003",
+        "form": "decimal",
+        "name": "Десятичные дроби",
+        "weight": 1,
+        "parameters": {
+          "sign": {
+            "values": [
+              1,
+              -1
+            ],
+            "weights": [
+              4,
+              1
+            ]
+          },
+          "whole": {
+            "integer": [
+              0,
+              9
+            ]
+          },
+          "places": {
+            "values": [
+              1,
+              2,
+              3
+            ],
+            "weights": [
+              1,
+              1,
+              1
+            ]
+          },
+          "digit": {
+            "integer": [
+              0,
+              9
+            ]
+          }
+        }
+      }
+    ],
+    "operations": [
+      {
+        "id": "add",
+        "symbol": "+",
+        "weight": 2,
+        "arity": 2,
+        "condition": "any"
+      },
+      {
+        "id": "subtract",
+        "symbol": "-",
+        "weight": 2,
+        "arity": 2,
+        "condition": "any"
+      },
+      {
+        "id": "multiply",
+        "symbol": "*",
+        "weight": 2,
+        "arity": 2,
+        "condition": "any"
+      },
+      {
+        "id": "divide",
+        "symbol": "/",
+        "weight": 2,
+        "arity": 2,
+        "condition": "nonzeroDivisors"
+      },
+      {
+        "id": "convert",
+        "symbol": "",
+        "weight": 2,
+        "arity": 1,
+        "condition": "differentForm"
+      },
+      {
+        "id": "reduce",
+        "symbol": "",
+        "weight": 1,
+        "arity": 1,
+        "condition": "reducible"
+      }
+    ],
+    "targets": [
+      {
+        "id": "reduced",
+        "weight": 3,
+        "prompt": "Запишите несократимую дробь"
+      },
+      {
+        "id": "improper",
+        "weight": 2,
+        "prompt": "Запишите неправильную несократимую дробь"
+      },
+      {
+        "id": "mixed",
+        "weight": 3,
+        "prompt": "Запишите смешанное число с несократимой дробной частью"
+      },
+      {
+        "id": "finite",
+        "weight": 3,
+        "prompt": "Запишите конечную десятичную дробь"
+      },
+      {
+        "id": "periodic",
+        "weight": 2,
+        "prompt": "Запишите периодическую десятичную дробь"
+      },
+      {
+        "id": "exact",
+        "weight": 4,
+        "prompt": "Найдите точное значение"
+      }
+    ]
+  }
 }
 </script>
 <script data-proof-runtime>const MatchinNumericInference = (() => {
@@ -11288,7 +11491,9 @@ function projectDotchin(root, registry = dotchinRegistry) {
           return visit(operands[0],unitExpression);
         if(registry.catalogueNegation&&n.parts.find(p=>p.role==='open')?.char===registry.catalogueNegation)
           return {...base,kind:'collection',operator:'¬',children:children()};
-        return {...base,grouped:!!n.meta.grouped,children:children()};
+        const parts=children();
+        if(n.meta.grouped&&parts[0]?.operator==='+'&&parts[0].children[1]?.operator==='/')parts[0].mixedNumber=true;
+        return {...base,grouped:!!n.meta.grouped,children:parts};
       case 'number':
         return {...base,decimal:local('decimal')||null,children:children()};
       case 'integer': case 'fractional': case 'periodic':
@@ -11433,7 +11638,9 @@ function buildExpressionTree(root,registry=module_measurements.registry) {
       case 'relation':
         return {...base,operator:n.meta.comparison,children:children()};
       case 'expression':
-        return {...base,grouped:!!n.meta.grouped,children:children()};
+        const parts=children();
+        if(n.meta.grouped&&parts[0]?.operator==='+'&&parts[0].children[1]?.operator==='/')parts[0].mixedNumber=true;
+        return {...base,grouped:!!n.meta.grouped,children:parts};
       case 'integer': case 'fractional': case 'periodic':
         return {...base,value:local(n,'digits'),children:children()};
       case 'variable_base': case 'function_name':
@@ -15488,7 +15695,7 @@ function installMatchinProofWorker(core, dimensions, equivalence) {
 </script>
 <script>'use strict';
 
-const createMatchinTasks = ({toAST,Editor, functions, variableSymbol, readNumber, catalogue, scalarRealSafe}) => {
+const createMatchinTasks = ({createAlgebra,toAST,Editor, functions, variableSymbol, readNumber, catalogue, scalarRealSafe}) => {
   const {gcd, q, sameQ} = matchinRationals;
   const identifiers = /[\p{L}\p{M}\p{N}_]+/gu;
   const atom = /^(?:\p{L}[\p{L}\p{M}\p{N}_]*|\d+)$/u;
@@ -15527,15 +15734,19 @@ const createMatchinTasks = ({toAST,Editor, functions, variableSymbol, readNumber
     return [...catalog.tasks.filter(row=>row.category==='equations'),
       ...statementLaws.map(law=>({...law.task,category:'equations',name:law.title})),
       ...catalog.tasks.filter(row=>!['equations','expressions'].includes(row.category)),
+      ...catalog.fractions.forms.map(f=>({...f,category:'expressions',family:'rational',profile:catalog.fractions,ids:[f.id]})),
       ...catalog.tasks.filter(row=>row.category==='expressions')];
   }
 
-  function select(catalog, {id, category, family, ids} = {}, random = Math.random) {
+  function select(catalog, {id, category, family, ids, profile} = {}, random = Math.random) {
+    const legacy=catalog.legacyFractions.find(row=>row.id===id);
+    if(legacy)return legacy;
     const candidates = pool(catalog).filter(row =>
       (!ids?.length || ids.includes(row.id)) &&
       (!id || row.id === id) && (!category || row.category === category) && (!family || row.family === family));
     if (!candidates.length) throw Error('Шаблон задания не найден');
-    return candidates.length === 1 ? candidates[0] : candidates[Math.floor(draw(random) * candidates.length)];
+    const selected=candidates.length === 1 ? candidates[0] : candidates[Math.floor(draw(random) * candidates.length)];
+    return selected.profile?{...selected,profile:profile||selected.profile,ids:candidates.filter(c=>c.profile).map(c=>c.id)}:selected;
   }
 
   function sample({integer, values, weights}, random) {
@@ -15631,7 +15842,145 @@ const createMatchinTasks = ({toAST,Editor, functions, variableSymbol, readNumber
     }
   }
 
+  // Composition policy is data. Arithmetic and admission use the same
+  // rational primitives and block reader as the rest of the task stream.
+  const {qa,qm,qn,qi,abs}=matchinRationals;
+  const combine={add:qa,subtract:(a,b)=>qa(a,qn(b)),multiply:qm,divide:(a,b)=>qm(a,qi(b))};
+  function pick(rows,random){
+    const values=rows.filter(row=>row.weight>0);
+    if(!values.length)throw Error('Нет допустимых вариантов с положительным весом');
+    return sample({values,weights:values.map(row=>row.weight)},random);
+  }
+  function operandInstance({form,parameters},random,reduce){
+    const get=name=>sample(parameters[name],random);
+    const sign=get('sign');
+    if(![1,-1].includes(sign))throw Error('Недопустимый знак');
+    const whole=form==='ordinary'?0:get('whole');
+    let body,value,params={sign,whole};
+    if(form==='decimal'){
+      const places=get('places');
+      if(![1,2,3].includes(places))throw Error('Недопустимая разрядность');
+      const digits=Array.from({length:places},()=>get('digit')).join('');
+      if(!/^\d+$/.test(digits)||digits.length!==places)throw Error('Недопустимые десятичные цифры');
+      Object.assign(params,{places,digits});
+      body=whole+','+digits;
+      value=q(BigInt(String(whole)+digits),10n**BigInt(places));
+    }else{
+      const options=spec=>{
+        const width=spec.values?.length??(spec.integer[1]-spec.integer[0]+1);
+        if(!Number.isSafeInteger(width)||width<1||width>512)throw Error('Диапазон перебора вне 1…512');
+        const values=spec.values||Array.from({length:spec.integer[1]-spec.integer[0]+1},(_,i)=>spec.integer[0]+i);
+        return values.map((value,i)=>({value,weight:spec.weights?.[i]??1}));
+      };
+      const pairs=[];
+      for(const a of options(parameters.n))for(const b of options(parameters.d)){
+        const n=a.value,d=b.value;
+        if(Number.isSafeInteger(n)&&Number.isSafeInteger(d)&&d>0&&n>=0&&(form!=='mixed'||n>0&&n<d)&&
+           (!reduce||gcd(BigInt(n),BigInt(d))>1n))pairs.push({n,d,weight:a.weight*b.weight});
+      }
+      const {n,d}=pick(pairs,random);
+      if(d<=0||n<0||form==='mixed'&&(!whole||!n||n>=d))throw Error('Недопустимая дробная часть');
+      Object.assign(params,{n,d});
+      body=(whole?whole+'+':'')+n+'/'+d;
+      value=q(BigInt(whole)*BigInt(d)+BigInt(n),BigInt(d));
+    }
+    const text=form==='decimal'?body:'('+body+')';
+    return {form,params,text:sign<0?'(-'+text+')':text,value:sign<0?qn(value):value};
+  }
+
+  function representations(value,limit){
+    const n=abs(value.n),d=value.d,whole=n/d,rest=n%d;
+    const sign=value.n<0n?'-':'';
+    const fraction=sign+n+'/'+d;
+    const result={exact:rest?fraction:String(value.n),reduced:fraction};
+    if(n>=d)result.improper=fraction;
+    if(whole&&rest)result.mixed=sign+'('+whole+'+'+rest+'/'+d+')';
+    if(rest){
+      const seen=new Map();
+      let digits='',r=rest;
+      while(r&&!seen.has(r)&&digits.length<2*limit){
+        seen.set(r,digits.length);
+        r*=10n;digits+=String(r/d);r%=d;
+      }
+      const prefix=sign+whole+',';
+      if(!r&&digits.length<=limit)result.finite=prefix+digits;
+      if(seen.has(r)){
+        const at=seen.get(r);
+        if(at<=limit&&digits.length-at<=limit)result.periodic=prefix+digits.slice(0,at)+'('+digits.slice(at)+')';
+      }
+    }
+    return result;
+  }
+
+  function plan(profile,ids,random,limit){
+    if(!(profile.mix>=0&&profile.mix<=1))throw Error('Вероятность смешивания вне диапазона');
+    const forms=profile.forms.filter(f=>ids.includes(f.id)&&f.weight>0);
+    const op=pick(profile.operations.filter(o=>o.condition!=='reducible'||forms.some(f=>f.form==='ordinary')),random);
+    const arithmetic=Object.hasOwn(combine,op.id);
+    if(!Number.isSafeInteger(op.arity)||(arithmetic?op.arity<2||op.arity>16:op.arity!==1))throw Error('Недопустимая арность');
+    const mixed=arithmetic&&forms.length>1&&draw(random)<profile.mix;
+    const first=pick(forms.filter(f=>op.condition!=='reducible'||f.form==='ordinary'),random);
+    const selected=Array.from({length:op.arity},(_,i)=>!mixed||!i?first:pick(forms.filter(f=>i>1||f!==first),random));
+    const operands=selected.map(f=>operandInstance(f,random,op.condition==='reducible'));
+    const {form,params}=operands[0];
+    if(op.condition==='reducible'&&gcd(BigInt(params.n),BigInt(params.d))===1n)throw Error('Дробь уже сокращена');
+    if(op.condition==='nonzeroDivisors'&&operands.slice(1).some(o=>!o.value.n))throw Error('Нулевой делитель');
+    const result=operands.map(o=>o.value).reduce(combine[op.id]||((a)=>a));
+    const examples=representations(result,limit);
+    const family={reduced:'ordinary',improper:'ordinary',mixed:'mixed',finite:'decimal',periodic:'decimal'};
+    const target=pick(profile.targets.filter(t=>Object.hasOwn(examples,t.id)&&
+      (arithmetic||op.condition==='reducible'&&t.id==='reduced'||
+        op.condition==='differentForm'&&family[t.id]&&family[t.id]!==form)),random);
+    return {structure:operands.map(o=>o.text).join(op.symbol),target,example:examples[target.id],result,
+      composition:{operation:op.id,mode:arithmetic?(mixed?'combined':'homogeneous'):'single',
+        operands:operands.map(({form,params})=>({form,params})),target:target.id}};
+  }
+
+  function compose(template,random){
+    const reader=new Editor({fractionShells:true});
+    const profile=template.profile;
+    let reason;
+    try{
+      for(let attempt=0;attempt<Math.min(profile.attempts,64);attempt++){
+        try{
+          const {structure,target,example,composition,result}=plan(profile,template.ids,random,reader.registry.limits.digits);
+          const goal={...compileGoal('?',{type:'exact_number'},[]),representation:target.id,prompt:target.prompt};
+          for(const [text,answer] of [[structure,false],[example,true]]){
+            const e=new Editor({fractionShells:true});
+            try{
+              const view=importTask(e,text);
+              if(matches(goal,view.expressionTree)!==answer)throw Error('Несовместимая форма записи '+text);
+              const algebra=createAlgebra();
+              const value=algebra.value(algebra.expression(view.expressionTree));
+              if(!value||!sameQ(value,result))throw Error('Структура изменила точное значение '+text);
+            }finally{e.dispose();}
+          }
+          const id=profile.forms.find(f=>f.form===composition.operands[0].form).id;
+          return {id,structure,goal,composition,substitutions:{}};
+        }catch(error){reason=error.message;}
+      }
+      throw Error('Не удалось составить дробное задание: '+reason);
+    }finally{reader.dispose();}
+  }
+
+  function representation(tree,type){
+    const [node]=signed(tree);
+    const f=fraction(node);
+    const reduced=!!f&&f.d>0n;
+    if(type==='reduced'||type==='improper')return reduced&&(type==='reduced'||abs(f.n)>=f.d);
+    if(type==='finite'||type==='periodic'){
+      const frac=node?.children?.find(c=>c.kind==='fractional');
+      return !!frac&&frac.children.some(c=>c.kind==='periodic')===(type==='periodic');
+    }
+    const proper=node?.operator==='+'&&fraction(unwrap(node.children[1]));
+    const mixed=!!node?.mixedNumber&&!!proper&&integerLiteral(node.children[0])>0n&&proper.n>0n&&proper.n<proper.d;
+    if(type==='mixed')return mixed;
+    const ratio=node?.operator==='/'&&integerLiteral(node.children[0])!==null&&!!integerLiteral(node.children[1]);
+    return type==='exact'&&(mixed||ratio||!!exactNumber(tree));
+  }
+
   function generate(template, random = Math.random) {
+    if(template.profile)return compose(template,random);
     const substitutions = Object.fromEntries(Object.entries(template.parameters).map(([name, spec]) =>
       [name, sample(spec, random)]));
     if(template.category==='inequalities'&&template.family==='quadratic'){
@@ -15731,6 +16080,7 @@ const createMatchinTasks = ({toAST,Editor, functions, variableSymbol, readNumber
     const root = unwrap(tree);
     const hasHole = node => node.kind === 'hole' || node.children.some(hasHole);
     if (!root || hasHole(root)) return false;
+    if(goal.representation)return representation(tree,goal.representation);
     if(goal.type==='solution_set'){
       // Only test the shape here. The history owns semantic equivalence.
       const isolated=n=>n?.[0]==='atom'&&JSON.parse(n[1])[0]==='var';
@@ -15780,7 +16130,7 @@ const createMatchinTasks = ({toAST,Editor, functions, variableSymbol, readNumber
     return hints.join(' · ');
   }
 
-  return {load, pool, select, generate, complete, importTask, importFormula, matches, describe};
+  return {plan, load, pool, select, generate, complete, importTask, importFormula, matches, describe};
 };
 </script>
 <script>'use strict';
@@ -18977,6 +19327,11 @@ const taskControls=(()=>{
     });
   }
   function displayGoal(field){
+    if(field.task.goal.prompt){
+      field.taskGoal.append(el('span','task-instruction',field.task.goal.prompt));
+      field.taskGoal.title=field.task.goal.prompt;
+      return;
+    }
     if(field.task.goal.type==='solution_set'){
       const prompt={IN011:'Решите систему неравенств',IN012:'Решите совокупность неравенств'}[field.task.id]||'Решите неравенство';
       field.taskGoal.append(el('span','task-instruction',prompt));
@@ -19031,7 +19386,7 @@ const taskControls=(()=>{
           next.editor.history.length=0;
           next.editor.future.length=0;
         }catch(failure){
-          next?.destroy();error=failure;continue;
+          next?.destroy();error=failure;if(row.profile&&!next)break;continue;
         }
         const focused=!previous||active===previous;
         const index=previous?fields.indexOf(previous):fields.length;
@@ -19120,7 +19475,7 @@ physics.store.subscribe(()=>{
   }
 });
 globalThis.Matchin={physics,physicsHistory,...legacy,implicitAdapters,registry:measurementRegistry,coreRegistry,units,expansion,extendRegistry:measurements.extendRegistry,fields,createField,equivalence,systemAutopilot,
-  tasks:{start:taskControls.start,generate:tasks.generate,select:tasks.select,matches:tasks.matches,get catalog(){return taskControls.catalog;},get lastError(){return taskControls.lastError;}},
+  tasks:{plan:tasks.plan,start:taskControls.start,generate:tasks.generate,select:tasks.select,matches:tasks.matches,get catalog(){return taskControls.catalog;},get lastError(){return taskControls.lastError;}},
   // Exact live verdict, without re-evaluating or changing the editor state.
   debugProof(fieldId=null){
     const field=fieldId===null?fields.find(f=>!f.removed):fields.find(f=>f.id===fieldId),history=field?.transformationHistory;
@@ -19200,7 +19555,7 @@ mountStatementReference();
     registry, defaultCatalogue, dimensions, domain, algebra, physicalChecks, statementProof, mathRuntime
   });
   const createTasks = () => createMatchinTasks({
-    toAST:syntax.toAST,Editor: core.fields.FieldsEditor, functions: core.fields.dotchinRegistry.functions,
+    createAlgebra,toAST:syntax.toAST,Editor: core.fields.FieldsEditor, functions: core.fields.dotchinRegistry.functions,
     variableSymbol: physics.structural.variableSymbol, catalogue,
     readNumber,
     scalarRealSafe: (node, context) => matcher.scalarRealSafe(syntax.toAST(node), context)
