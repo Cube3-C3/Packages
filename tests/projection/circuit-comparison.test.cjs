@@ -27,7 +27,7 @@ function runCircuitTests(html,catalog,blocks,usages){
  let now=1000,frames=[],opened=null;
  const code=html.slice(html.indexOf("const circuitKey="),html.indexOf("function bothSidesCard(row,post){"));
  const api=new Function('document','make','button','quantityIndex','performance','Event','requestAnimationFrame','renderFormula','activeForm','settle','details','history','openPost',
- "const t=(ru,en)=>ru,notationName=n=>n?.[1],filter={grade:'all'};"+html.slice(html.indexOf("function schoolUsageVisible("),html.indexOf("const rowDomains="))+code+"\nreturn {circuitPairs,collapseCircuitPairs,circuitSelector};")
+ "const t=(ru,en)=>ru,notationName=n=>n?.[1],filter={grade:'all'},gradeVisible=()=>true;"+html.slice(html.indexOf("function schoolUsageVisible("),html.indexOf("const rowDomains="))+code+"\nreturn {circuitPairs,collapseCircuitPairs,circuitSelector};")
  (doc,make,button,quantityIndex,{now:()=>now},class{constructor(type){this.type=type;}},fn=>frames.push(fn),(law,zone)=>zone.append(make('span',law.raw.expression)),()=>null,()=>{},()=>make('div'),()=>({}),(...a)=>opened=a);
  const pairs=api.circuitPairs(records);
  check(pairs.map(p=>p.symbol).join('')==='RIUGCLP','seven ordered quantities');
