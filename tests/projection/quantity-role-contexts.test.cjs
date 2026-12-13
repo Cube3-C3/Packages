@@ -49,6 +49,8 @@ env.search.value='';
 env.filter.grade='7';
 check(roles(voltage).join()==='S106','voltage only');
 check(!api.roleContextVisible(voltage,{usageId:'S032'}),'EMF hidden');
+check(!api.matches(voltage),'electricity topic starts in grade 8 despite next-grade role');
+env.filter.grade='8';
 check(api.title(voltage)==='напряжение','visible role used as title');
 check(!api.roleContextVisible(angle,{usageId:'S113'}),'phase hidden');
 check(api.gradeVisible(byId('Q036')),'optical power available');
