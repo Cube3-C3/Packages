@@ -21,7 +21,8 @@
  }
  // Hold compatibility constant to measure unequal target and parameter weights.
  const custom=structuredClone(P);
- custom.mix=1;
+ custom.mix=0;
+ custom.forms[2].parameters={sign:{values:[1]},whole:{values:[0]},places:{values:[1]},digit:{values:[2]}};
  custom.forms[0].parameters={sign:{values:[1]},n:{values:[1]},d:{values:[4]}};
  custom.operations=[custom.operations[0],custom.operations[2]];
 
@@ -30,8 +31,8 @@
  custom.targets[0].weight=1;custom.targets[1].weight=3;
  const counts={multiply:0,negative:0,finite:0};
  for(let i=0;i<10000;i++){
-   const {composition:c}=T.plan(custom,[ids[0]],rng,64);
-   check(c.mode==='homogeneous','single selection');
+   const {composition:c}=T.plan(custom,[ids[0],ids[2]],rng,64);
+   check(c.mode==='homogeneous','homogeneous profile');
    counts.multiply+=Number(c.operation==='multiply');
    counts.negative+=Number(c.operands[0].params.sign<0);
    counts.finite+=Number(c.target==='finite');
@@ -41,6 +42,15 @@
  const draw=(profile,available,n)=>T.generate({profile,ids:available,id:available[0]},seed(n));
  const eq=Matchin.equivalence;
  const read=text=>{const f=Matchin.createField(100,300);try{const v=f.editor.dispatch({type:'INSERT',text,origin:'PASTE'});check(v.complete&&!v.rejection,text);return v.expressionTree}finally{f.destroy()}};
+ const family={reduced:'ordinary',finite:'decimal',mixed:'mixed'};
+ for(let mask=1;mask<8;mask++){
+   const subset=ids.filter((_,i)=>mask&(1<<i));
+   const allowed=P.forms.filter(f=>subset.includes(f.id)).map(f=>f.form);
+   for(let i=1;i<=16;i++){
+     const c=draw(P,subset,i*937).composition;
+     check(allowed.includes(family[c.target])&&c.operands.every(o=>allowed.includes(o.form)),JSON.stringify(c));
+   }
+ }
  const seen=new Set();
  for(const op of P.operations){
    const profile={...P,operations:[op]};
@@ -95,7 +105,9 @@
    item.parameters.n={values:[n]};item.parameters.d={values:[d]};
    P.operations=P.operations.filter(o=>o.id===(n===4?'reduce':'convert'));
    P.targets=P.targets.filter(t=>t.id===target);
-   const f=await T.start({id:item.id},()=>0);
+   const dest=P.forms.find(f=>f.form===({finite:'decimal',mixed:'mixed',reduced:'ordinary'})[target]);
+   P.forms=[item,...P.forms.filter(f=>f!==item)];
+   const f=await T.start({ids:[item.id,dest.id]},()=>0);
    check(f,target+' '+T.lastError);
    await send(f,wrong);check(!f.taskCompleted&&!f.transformationHistory.lastResult.accepted,'wrong '+target);
    if(n===1&&d===4){await send(f,'2/8');check(!f.taskCompleted&&f.transformationHistory.lastResult.accepted,'wrong form')}

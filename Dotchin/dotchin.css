@@ -91,3 +91,17 @@
 /* Selecting a complete radical includes its virtual degree, without adding a source token. */
 .formula.selection-active [data-default-degree].selection-symbol{opacity:1}
 .formula mtable[data-logic] > mtr > mtd{text-align:left;padding:.12em .18em}
+
+.grip{touch-action:none}
+.grip.clear-armed{color:#ffb4aa;background:#542f2e;cursor:pointer}
+.grip.clear-armed svg{display:none}
+.grip.clear-armed::before{content:'×';font:24px/1 var(--ui)}
+.wrap-outline{position:absolute;pointer-events:none;z-index:5;color:#a6e6c6;border-inline:2px solid;box-sizing:border-box}
+.wrap-outline[data-kind=group]{border-radius:10px / 50%}
+.wrap-outline[data-kind=root]{border:0;border-top:2px solid}
+.wrap-outline svg{display:none}
+.wrap-outline[data-kind=root] svg{display:block;position:absolute;top:-2px;right:calc(100% - 1px);width:18px;height:calc(100% + 2px)}
+@media(prefers-reduced-motion:no-preference){
+ .wrap-outline:not([hidden]){animation:wrap-in .18s ease-out}
+ @keyframes wrap-in{from{opacity:0;transform:scale(1.12,1.3)}}
+}

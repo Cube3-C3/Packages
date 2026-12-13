@@ -120,7 +120,7 @@ const transformationRecords=(()=>{
 const workspace=document.querySelector('#workspace'),hint=document.querySelector('#workspace-hint');
 const fields=[];let active=null,serial=0,layer=0,gesture=null,drag=null,lastTap=null,touchCreatedUntil=0;
 const {el,math,clamp,rect,clean,isWord,nativeReplacement,visualSnapshot,transitionVisuals,presentDotchin,
-  settleEnclosures,enclosureSnapshot,paintSymbolSelection,installSelectionActions,
+  settleEnclosures,enclosureSnapshot,paintSymbolSelection,installSelectionActions,gripTaps,
   measure,resolvePlace,centre,caretPoint,alternateZonePoint,focusHintForPlace,drawCaret,hit,unitAt,verticalPeer,pinOf}=dotchinUI;
 
 const restrictionsDock=el('aside','components-dock'),restrictionsTitle=el('div','components-dock-title','Величины и ограничения'),restrictionSections=el('div','component-sections');
@@ -650,6 +650,7 @@ const inputContext=(()=>{
         });
         return box;
       };
+      field.syncTaskChecks=sync;
       const option=(parent,name,ids)=>{
         const label=el('label','task-option');
         label.append(checkbox(name,ids),name);parent.append(label);
@@ -981,7 +982,7 @@ function installTransformationHistory(field){
     if(opening)returnToLatest=true;
   };
   const draw=()=>{
-    const v=editor.view(),session=field.transformationHistory;visibility();field.refreshComponentRestrictions?.(v);
+    const v=editor.view(),session=field.transformationHistory;visibility();field.refreshTiles?.(v);field.refreshComponentRestrictions?.(v);
     const failed=decision?.factors.find(f=>!f.ok);
     const mode=field.taskRetry||!session&&!v.text?'task':session?'operation':'start';
     if(button.dataset.mode!==mode){button.dataset.mode=mode;button.innerHTML=mode!=='operation'?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 10 7-10 7Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6-6 6 6 6m6-12 6 6-6 6M3 12h18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';}
@@ -1285,7 +1286,14 @@ function createField(x,y,permanent=false,options={}){
     if(field.staged)return;
     const panel=field.historyPanel,visible=panel&&!panel.hidden,operation=field.operationPanel,side=operation&&!operation.hidden?operation.offsetWidth+8:0,bottom=field.historyConfirm&&!field.historyConfirm.hidden?field.historyConfirm.offsetHeight+6:0,height=Math.max(root.offsetHeight+bottom,operation&&!operation.hidden?operation.offsetHeight:0),maxY=Math.max(8,workspaceHeight()-height-8);let minY=8,width=root.offsetWidth+side;
     field.layoutHistory?.();
-    field.x=clamp(left,8,Math.max(8,window.innerWidth-width-8));field.y=clamp(top,minY,maxY);root.style.left=field.x+'px';root.style.top=field.y+'px';if(visible){
+    field.x=clamp(left,8,Math.max(8,window.innerWidth-width-8));field.y=clamp(top,minY,maxY);root.style.left=field.x+'px';root.style.top=field.y+'px';
+    if(field.tiles&&!field.tiles.hidden){
+      const above=field.y-20,below=workspaceHeight()-field.y-root.offsetHeight-20;
+      const flip=below<320&&above>below;
+      field.tiles.classList.toggle('above',flip);
+      field.tiles.style.maxHeight=Math.max(54,flip?above:below)+'px';
+    }
+    if(visible){
       const half=panel.offsetWidth/2,center=clamp(field.x+root.offsetWidth/2,half+8,window.innerWidth-half-8);
       const offset=center-field.x+'px';
       panel.style.left=offset;
@@ -1337,6 +1345,7 @@ function createField(x,y,permanent=false,options={}){
   field.render=(action,v=null)=>{
     if(field.removed||field.softDeleted)return;
     v??=editor.view();
+    if(field.renderRevision!==v.revision)taps.reset();
     const same=v.complete&&field.renderComplete&&v.revision===field.renderRevision&&v.text===field.renderText;
     const before=same?null:visualSnapshot(field),enclosuresBefore=same?null:enclosureSnapshot(field);
     if(!same){
@@ -1510,7 +1519,7 @@ function createField(x,y,permanent=false,options={}){
     root.dataset.task=field.task.id;
     root.setAttribute('aria-label',staged.getAttribute('aria-label'));
     for(const child of [...staged.children]){
-      if(child.classList.contains('selection-actions')||previous.task&&child.classList.contains('history-panel'))continue;
+      if(child.matches('.selection-actions,.wrap-outline')||previous.task&&child.classList.contains('history-panel'))continue;
       root.append(child);
     }
     bindRoot();
@@ -1637,12 +1646,51 @@ function createField(x,y,permanent=false,options={}){
   viewport.addEventListener('scroll',()=>field.schedule());
   choices.addEventListener('pointerdown',e=>{if(e.target.closest('[data-choose]'))e.preventDefault();});
   choices.addEventListener('click',e=>{const b=e.target.closest('[data-choose]');if(!b)return;field.act({type:'CHOOSE',id:b.dataset.choose,law:b.dataset.law,owner:b.dataset.owner});field.focus();});
-  grip.addEventListener('pointerdown',e=>{if(e.button!==0||drag||gesture||field.composing||field.operationComposing||field.softDeleted||field.removed)return;e.preventDefault();field.focus();drag={field,id:e.pointerId,px:e.clientX,py:e.clientY,x:field.x,y:field.y};root.classList.add('dragging');grip.setPointerCapture(e.pointerId);deletion.begin(e);});
+  const taps=gripTaps(field);
+  grip.addEventListener('pointerdown',e=>{if(e.button!==0||drag||gesture||field.composing||field.operationComposing||field.softDeleted||field.removed)return;e.preventDefault();field.focus();drag={...taps.begin(),field,id:e.pointerId,px:e.clientX,py:e.clientY,x:field.x,y:field.y};root.classList.add('dragging');grip.setPointerCapture(e.pointerId);deletion.begin(e);});
   grip.addEventListener('pointermove',e=>{if(drag?.field!==field||drag.id!==e.pointerId)return;e.preventDefault();deletion.move(e);});
-  grip.addEventListener('pointerup',e=>deletion.end(e));
+  grip.addEventListener('pointerup',e=>{
+    const tap=drag;
+    deletion.end(e);
+    if(tap?.field===field&&tap.id===e.pointerId)taps.finish(tap);
+  });
   grip.addEventListener('pointercancel',e=>deletion.end(e,true));
   grip.addEventListener('lostpointercapture',e=>deletion.end(e,true));
-  if(!owner){installPhysics(field);installTransformationHistory(field);installComponentRestrictions(field);}field.render();return field;
+  if(!owner){if(!field.task)installTiles(field);installPhysics(field);installTransformationHistory(field);installComponentRestrictions(field);}field.render();return field;
+}
+
+function installTiles(field){
+  const grid=el('div','task-tiles');
+  grid.setAttribute('role','group');
+  grid.setAttribute('aria-label','Темы заданий');
+  field.tiles=grid;
+  field.root.append(grid);
+  grid.addEventListener('pointerdown',e=>{e.stopPropagation();if(e.pointerType==='mouse')e.preventDefault();});
+  field.refreshTiles=v=>{
+    const {catalog,selected}=taskControls;
+    grid.hidden=!!(v.text||field.transformationHistory||!catalog||field.composing);
+    if(grid.hidden)return;
+    if(!grid.childElementCount)for(const {label,ids} of catalog.tiles){
+      const tile=el('button','task-tile',label);
+      tile.type='button';
+      tile.addEventListener('click',e=>{
+        e.stopPropagation();
+        const on=ids.every(id=>selected.has(id));
+        for(const id of ids)if(on)selected.delete(id);else selected.add(id);
+        for(const f of fields){
+          f.syncTaskChecks?.();
+          f.refreshTransformationUI?.();
+          if(selected.size)taskControls.resume(f);
+        }
+      });
+      grid.append(tile);
+    }
+    catalog.tiles.forEach(({ids},i)=>{
+      const count=ids.filter(id=>selected.has(id)).length;
+      grid.children[i].setAttribute('aria-pressed',count===ids.length?'true':count?'mixed':'false');
+      grid.children[i].disabled=!!field.taskLaunching;
+    });
+  };
 }
 
 const taskControls=(()=>{
@@ -1777,7 +1825,7 @@ const taskControls=(()=>{
   tasks.load(document.querySelector('#task-catalog')).then(data=>{
     catalog=data;
     for(const row of tasks.pool(data))selected.add(row.id);
-    for(const field of fields){field.refreshMenu?.();field.refreshTransformationUI();}
+    for(const field of fields){field.refreshMenu?.();field.refreshTransformationUI();field.move(field.x,field.y);}
   }).catch(error=>{lastError=error.message;});
   return {start,resume,record,goalMatches,ready,selected,get total(){return catalog?tasks.pool(catalog).length:0;},get catalog(){return catalog;},get lastError(){return lastError;}};
 })();

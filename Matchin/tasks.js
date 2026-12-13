@@ -212,7 +212,9 @@ const createMatchinTasks = ({createAlgebra,toAST,Editor, functions, variableSymb
   function plan(profile,ids,random,limit){
     if(!(profile.mix>=0&&profile.mix<=1))throw Error('Вероятность смешивания вне диапазона');
     const forms=profile.forms.filter(f=>ids.includes(f.id)&&f.weight>0);
-    const op=pick(profile.operations.filter(o=>o.condition!=='reducible'||forms.some(f=>f.form==='ordinary')),random);
+    const op=pick(profile.operations.filter(o=>
+      (o.condition!=='differentForm'||forms.length>1)&&
+      (o.condition!=='reducible'||forms.some(f=>f.form==='ordinary'))),random);
     const arithmetic=Object.hasOwn(combine,op.id);
     if(!Number.isSafeInteger(op.arity)||(arithmetic?op.arity<2||op.arity>16:op.arity!==1))throw Error('Недопустимая арность');
     const mixed=arithmetic&&forms.length>1&&draw(random)<profile.mix;
@@ -225,7 +227,7 @@ const createMatchinTasks = ({createAlgebra,toAST,Editor, functions, variableSymb
     const result=operands.map(o=>o.value).reduce(combine[op.id]||((a)=>a));
     const examples=representations(result,limit);
     const family={reduced:'ordinary',mixed:'mixed',finite:'decimal'};
-    const target=pick(profile.targets.filter(t=>Object.hasOwn(examples,t.id)&&
+    const target=pick(profile.targets.filter(t=>forms.some(f=>f.form===family[t.id])&&Object.hasOwn(examples,t.id)&&
       (arithmetic||op.condition==='reducible'&&t.id==='reduced'||
         op.condition==='differentForm'&&family[t.id]&&family[t.id]!==form)),random);
     return {structure:operands.map(o=>o.text).join(op.symbol),target,example:examples[target.id],result,

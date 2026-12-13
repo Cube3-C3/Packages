@@ -3658,9 +3658,9 @@ class Editor {
     return this.replace(plan.start,plan.end,replacement.map(t=>t.char).join(''),'USER',plan.owner,replacement,{caretAnchor:replacement.at(-1)?.id,leave:true,validate,rotate});
   }
   wrapSelection(start,end,kind) {
-    if(!['group','module'].includes(kind))return this.view();
+    if(!['group','module','root'].includes(kind))return this.view();
     const p=this.projection(),plan=this.selectionOperands(start,end,p);
-    if(!plan||kind==='module'&&plan.level==='logic')return this.view();
+    if(!plan||kind!=='group'&&plan.level==='logic')return this.view();
     const from=this.tokenIndex(plan.start,p.entries),to=this.tokenIndex(plan.end,p.entries),source=p.entries;
     const crossing=new Set();
     if(this.fractionShells){
@@ -3673,13 +3673,14 @@ class Editor {
     }
     const retain=t=>!t.autoGroup?.mandatory||!crossing.has(t.autoGroup.operator);
     const body=source.slice(from,to).filter(retain);
-    const open=kind==='group'?'(':'|',close=kind==='group'?')':'|';
+    const open=kind==='module'?'|':'(',close=kind==='module'?'|':')';
     const frame=pairedFrame(open,close,body,(char,side)=>{
       const t=this.fresh(char,'USER',plan.owner);
-      t.choice=kind+'.'+(side==='left'?(kind==='group'&&plan.implicit?'implicit-open':'open'):'close');
+      if(kind!=='root')t.choice=kind+'.'+(side==='left'?(kind==='group'&&plan.implicit?'implicit-open':'open'):'close');
       return t;
     });
     const first=frame[0],last=frame.at(-1);
+    if(kind==='root')frame.unshift(...Array.from('root',c=>this.fresh(c,'USER',plan.owner)));
     const combined=[...source.slice(0,from).filter(retain),...frame,...source.slice(to).filter(retain)];
     const semantic=t=>!this.fractionShells||!t.autoGroup?.mandatory;
     const expected=combined.filter(semantic).map(t=>t.id);
@@ -3688,7 +3689,7 @@ class Editor {
       if(actual.length!==expected.length||actual.some((t,i)=>t.id!==expected[i]))return false;
       const wrapped=[...walk(builder.top.root)].find(n=>n.parts.some(t=>t.id===first.id&&t.role==='open')&&n.parts.some(t=>t.id===last.id&&t.role==='close'));
       return !!wrapped&&builder.complete(wrapped)&&
-        (kind==='group'?wrapped.kind===(plan.level==='logic'?'collection':'expression')&&wrapped.meta.grouped:wrapped.kind==='unod'&&wrapped.meta.position==='circumfix');
+        (kind==='root'?wrapped.kind==='argument_list':kind==='group'?wrapped.kind===(plan.level==='logic'?'collection':'expression')&&wrapped.meta.grouped:wrapped.kind==='unod'&&wrapped.meta.position==='circumfix');
     };
     // Preserve original selection in Undo; insert a single paired transaction.
     if(crossing.size)return this.replace(0,p.text.length,combined.map(t=>t.char).join(''),'USER',plan.owner,combined,{caretAnchor:last.id,leave:true,validate});

@@ -146,7 +146,7 @@ if(ms.some(m=>m.draft))dom.classList.add('is-draft');
     const n=math('mspace');n.setAttribute('data-fence',text);n.setAttribute('data-fence-role',role);
     n.classList.add('fence-glyph');n.setAttribute('width','0.32em');n.setAttribute('height','0px');n.setAttribute('depth','0px');return n;
   };
-  const defaultDegree=()=>{const n=math('mn');n.textContent='2';n.setAttribute('opacity','0.4');n.setAttribute('data-default-degree','');return n;};
+  const defaultDegree=()=>{const n=math('mn');n.textContent='2';n.setAttribute('opacity','0');n.setAttribute('data-default-degree','');return n;};
   const radical=(body,degree=defaultDegree())=>{
     const probe=math('mspace');probe.setAttribute('width','0px');probe.setAttribute('height','0px');probe.setAttribute('depth','0px');probe.setAttribute('data-axis-probe','');
     const pad=math('mpadded',math('mrow',body,probe)),root=math(degree?'mroot':'msqrt',pad,...(degree?[degree]:[]));
@@ -980,18 +980,55 @@ function nativeReplacement(before,value,caret){
   return {start:old.slice(0,first).join('').length,end:old.slice(0,last).join('').length,text:next.slice(first,newLast).join('')};
 }
 
+// Only two separate taps on the same revision can erase the input.
+function gripTaps(field){
+  const {grip,editor}=field;
+  const label=grip.getAttribute('aria-label'),title=grip.title;
+  let armed=null,timer;
+  function reset(){
+    clearTimeout(timer);armed=null;grip.classList.remove('clear-armed');
+    grip.title=title;grip.setAttribute('aria-label',label||title);
+  }
+  function begin(){
+    const at=performance.now(),revision=editor.view().revision;
+    const deadline=armed?.revision===revision?armed.until:0;
+    reset();
+    return {at,revision,deadline};
+  }
+  function finish(tap){
+    const now=performance.now(),v=editor.view();
+    if(tap.moved||now-tap.at>320||tap.revision!==v.revision||!v.text||field.taskCompleted||field.removed||field.softDeleted)return;
+    if(now<tap.deadline){
+      field.act({type:'REPLACE',start:0,end:v.text.length,text:'',origin:'USER'});
+      field.focus();return;
+    }
+    armed={revision:v.revision,until:now+1000};
+    grip.classList.add('clear-armed');
+    grip.title='Коснитесь ещё раз, чтобы очистить поле';
+    grip.setAttribute('aria-label',grip.title);
+    timer=setTimeout(reset,1000);
+  }
+  return {begin,finish,reset};
+}
+
 function installSelectionActions(field,{isActive,isBusy,bottomLimit=()=>window.innerHeight}){
   const {root,viewport,input,editor}=field;
   const range=()=>[Math.min(field.anchor,field.head),Math.max(field.anchor,field.head)];
   // Overlay outside the scrolling MathML viewport: no layout or hit-test changes.
   const upper=el('div','selection-actions selection-actions-top'),lower=el('div','selection-actions selection-actions-bottom');
   const buttons={};
-  for(const [kind,label,title,parent] of [['delete','×','Удалить выделенное',upper],['unwrap','−( )','Снять границы группы',upper],['group','( )','Группировать скобками',lower],['module','| |','Группировать модулем',lower]]){
+  for(const [kind,label,title,parent] of [['delete','×','Удалить выделенное',upper],['unwrap','−( )','Снять границы группы',upper],['group','( )','Группировать скобками',lower],['module','| |','Группировать модулем',lower],['root','√','Взять квадратный корень',lower]]){
     const button=el('button','selection-action '+kind,label);button.type='button';button.title=title;button.setAttribute('aria-label',title);button.dataset.selectionAction=kind;
+    if(kind==='root')button.innerHTML='<svg width="20" height="18" viewBox="0 0 20 18" aria-hidden="true"><path d="M1 9h3l3 7 4-14h8" stroke="currentColor" fill="none" stroke-width="1.6"/></svg>';
     parent.append(button);buttons[kind]=button;
   }
   upper.hidden=lower.hidden=true;
   root.append(upper,lower);
+  const outline=el('span','wrap-outline');
+  outline.hidden=true;
+  outline.setAttribute('aria-hidden','true');
+  outline.innerHTML='<svg viewBox="0 0 18 32" preserveAspectRatio="none"><path d="M0 17h4l5 13L17 1h1" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>';
+  root.append(outline);
   const selectionBounds=(start,end)=>{
     const rs=measure(field).units.filter(u=>u.end>start&&u.start<end).map(u=>u.rect);
     if(!rs.length)return null;
@@ -1008,7 +1045,7 @@ function installSelectionActions(field,{isActive,isBusy,bottomLimit=()=>window.i
     buttons.group.disabled=!plan;
     buttons.unwrap.disabled=!field.selectionPlan.unwrap;
     buttons.unwrap.hidden=buttons.unwrap.disabled;
-    buttons.module.disabled=!plan||plan.level==='logic';
+    buttons.root.disabled=buttons.module.disabled=!plan||plan.level==='logic';
     lower.dataset.selectionLevel=plan?.level||'none';
     const rr=rect(root),vr=rect(viewport);
     // Keep both rows on the original selection centre, even on hover.
@@ -1040,11 +1077,22 @@ function installSelectionActions(field,{isActive,isBusy,bottomLimit=()=>window.i
   return (v,start,end,base)=>{
     paintActions(v,start,end,base);
     const preview=field.selectionPreview,plan=field.selectionPlan?.plan;
-    const narrowed=(preview==='group'||preview==='module')&&plan;
+    const narrowed=['group','module','root'].includes(preview)&&plan;
+    const box=narrowed&&selectionBounds(plan.start,plan.end);
+    outline.hidden=!box;
+    if(box){
+      const rr=rect(root);
+      outline.dataset.kind=preview;
+      Object.assign(outline.style,{
+        left:base.left+box.left-rr.left-root.clientLeft-6+'px',
+        top:base.top+box.top-rr.top-root.clientTop-3+'px',
+        width:box.right-box.left+12+'px',height:box.bottom-box.top+6+'px'
+      });
+    }
     const lo=narrowed?plan.start:start,hi=narrowed?plan.end:end;
     const unwrap=preview==='unwrap'?field.selectionPlan?.unwrap:null;
     const only=unwrap?new Set(['glyph:'+unwrap.open,'glyph:'+unwrap.close]):null;
-    paintSymbolSelection(field,isActive()?lo:0,isActive()?hi:0,preview,only);
+    paintSymbolSelection(field,isActive()&&!box?lo:0,isActive()&&!box?hi:0,preview,only);
   };
 }
 
@@ -1354,6 +1402,7 @@ function createField(x,y,permanent=false){
   field.render=(action,v=null)=>{
     if(field.removed||field.softDeleted)return;
     v??=editor.view();
+    if(field.renderRevision!==v.revision)taps.reset();
     // Complete expressions have no caret-dependent hole or draft projection.
     // Keep the settled MathML and its geometry on address-only events.
     const same=v.complete&&field.renderComplete&&v.revision===field.renderRevision&&v.text===field.renderText;
@@ -1477,9 +1526,14 @@ function createField(x,y,permanent=false){
     e.preventDefault();field.focus();const r=rect(viewport),target=hit(field,clamp(e.clientX,r.left+1,r.right-1),clamp(e.clientY,r.top+1,r.bottom-1));
     field.select(target.position,target.position,target.place);
   });
-  grip.addEventListener('pointerdown',e=>{if(e.button!==0||drag||gesture||field.composing||field.softDeleted||field.removed)return;e.preventDefault();field.focus();drag={field,id:e.pointerId,px:e.clientX,py:e.clientY,x:field.x,y:field.y};root.classList.add('dragging');grip.setPointerCapture(e.pointerId);deletion.begin(e);});
+  const taps=gripTaps(field);
+  grip.addEventListener('pointerdown',e=>{if(e.button!==0||drag||gesture||field.composing||field.softDeleted||field.removed)return;e.preventDefault();field.focus();drag={...taps.begin(),field,id:e.pointerId,px:e.clientX,py:e.clientY,x:field.x,y:field.y};root.classList.add('dragging');grip.setPointerCapture(e.pointerId);deletion.begin(e);});
   grip.addEventListener('pointermove',e=>{if(drag?.field!==field||drag.id!==e.pointerId)return;e.preventDefault();deletion.move(e);});
-  grip.addEventListener('pointerup',e=>deletion.end(e));
+  grip.addEventListener('pointerup',e=>{
+    const tap=drag;
+    deletion.end(e);
+    if(tap?.field===field&&tap.id===e.pointerId)taps.finish(tap);
+  });
   grip.addEventListener('pointercancel',e=>deletion.end(e,true));
   grip.addEventListener('lostpointercapture',e=>deletion.end(e,true));
   field.render();return field;
@@ -1524,7 +1578,7 @@ function moveCollectionRow(field,e){
   return false;
 }
 return {moveCollectionRow,startDotchin,el,math,clamp,rect,box,point,clean,isWord,nativeReplacement,visualSnapshot,transitionVisuals,
-  presentDotchin,settleEnclosures,enclosureSnapshot,paintSymbolSelection,installSelectionActions,
+  presentDotchin,settleEnclosures,enclosureSnapshot,paintSymbolSelection,installSelectionActions,gripTaps,
   measure,resolvePlace,centre,caretPoint,alternateZonePoint,focusHintForPlace,drawCaret,hit,unitAt,verticalPeer,pinOf};
 })();
 
