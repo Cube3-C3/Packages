@@ -1,0 +1,184 @@
+'use strict';
+
+// Run with Playwright and its Chromium, or set PROJECTION_CHROMIUM to a system binary.
+// The HTML and all catalog requests are served from this checkout.
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const { chromium } = require('playwright');
+
+const root = path.resolve(__dirname, '../..');
+const source = 'https://raw.githubusercontent.com/Cube3-C3/Packages/dev/';
+
+async function openFeed(browser, width, reducedMotion) {
+  const page = await browser.newPage({ viewport: { width, height: 844 }, reducedMotion });
+  page.setDefaultTimeout(5000);
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.route('https://projection.test/', route =>
+    route.fulfill({ path: path.join(root, 'Projection/index.html'), contentType: 'text/html' }));
+  await page.route(source + '**', route => route.fulfill({
+    path: path.join(root, route.request().url().slice(source.length)),
+    contentType: 'application/json',
+    headers: { 'Access-Control-Allow-Origin': '*' }
+  }));
+  await page.goto('https://projection.test/');
+  await page.waitForFunction(() => document.querySelector('#status').textContent.includes('11/11 JSON'));
+  return { page, errors };
+}
+
+async function search(page, query) {
+  if (!await page.isVisible('#search')) await page.click('#searchToggle');
+  await page.fill('#search', query);
+}
+
+async function checkResearchers(page) {
+  await search(page, 'Ньютон');
+  const result = page.locator('#researchers [data-person="newton"]');
+  assert.equal(await result.count(), 1);
+  await result.click();
+  assert.match(await page.textContent('#authorHead h1'), /Ньютон/);
+  await page.click('#backAuthor');
+
+  await search(page, 'P005');
+  await page.click('#feed [data-key="formulas:P005"] button.author-avatar');
+  assert.match(await page.textContent('#authorHead h1'), /Ньютон/);
+  await page.click('#backAuthor');
+
+  await search(page, 'P022');
+  const avatar = page.locator('#feed [data-key="formulas:P022"] .author-avatar');
+  await avatar.click();
+  assert.equal(await page.locator('#authorMenu .person-link').count(), 2);
+  await page.keyboard.press('Escape');
+  assert.equal(await avatar.getAttribute('aria-expanded'), 'false');
+  await page.click('#feed [data-key="formulas:P022"] .knowledge-title');
+  await page.click('.post-layer .author-avatar');
+  await page.click('#authorMenu [data-person="mendeleev"]');
+  await page.waitForSelector('.post-layer', { state: 'hidden' });
+  assert.match(await page.textContent('#authorHead h1'), /Менделеев/);
+  await page.click('#backAuthor');
+}
+
+async function checkQuantity(page) {
+  await page.click('#contextToggle');
+  await page.click('#contextSubjects [data-subject="arithmetic"]');
+  assert.equal(await page.getAttribute('#contextSubjects [data-subject="arithmetic"]', 'aria-pressed'), 'false');
+  await page.click('#gradeToggle');
+  await page.click('[data-context-choice="grade:7"]');
+  assert.match(await page.textContent('#gradeToggle'), /7 класс/);
+  await page.click('#contextToggle');
+  await search(page, 'Q008');
+  const tile = page.locator('#quantityShelf [data-key="quantities:Q008"]');
+  await tile.hover();
+  const usage = await tile.getAttribute('data-usage');
+  const wheel = () => tile.evaluate(element =>
+    element.dispatchEvent(new WheelEvent('wheel', { deltaY: 100, bubbles: true, cancelable: true })));
+  assert.equal(await wheel(), true);
+  await page.waitForSelector('.quantity-tile[data-rotatable]');
+  assert.equal(await wheel(), false);
+  assert.notEqual(await tile.getAttribute('data-usage'), usage);
+  const cycle = [usage];
+  for (let i = 0; i < 5; i++) {
+    cycle.push(await tile.getAttribute('data-usage'));
+    await tile.press('ArrowDown');
+  }
+  assert.deepEqual(cycle, ['S007', 'S009', 'S021', 'S022', 'S023', 'S007']);
+  const symbol = (await tile.getAttribute('aria-label')).split(' · ')[0];
+  await tile.click();
+  const selector = page.locator('.post-layer .quantity-selector');
+  assert.equal(await selector.getAttribute('data-role'), symbol);
+  const size = locator => locator.evaluate(el => getComputedStyle(el).fontSize);
+  const roleSize = await size(selector.locator('.role-symbol'));
+  const related = page.locator('.post-layer .related-law').first();
+  const formulaSize = await size(related.locator('.formula').first());
+  await related.locator('.related-open').click();
+  assert.equal(await size(page.locator('.post-layer .knowledge>.formula-zone .formula').first()), formulaSize);
+  await page.click('.post-back');
+  await selector.waitFor();
+  assert.equal(await selector.getAttribute('data-role'), symbol);
+  const law = await related.elementHandle();
+  const motion = await selector.evaluate(el => {
+    const role = el.querySelector('.role-wheel');
+    role.dispatchEvent(new WheelEvent('wheel', { deltaY: 120, bubbles: true, cancelable: true }));
+    return {
+      expected: !matchMedia('(prefers-reduced-motion: reduce)').matches,
+      actual: !!role.querySelector('.role-symbol').getAnimations().length
+    };
+  });
+  assert.equal(motion.actual, motion.expected);
+  assert.equal(await selector.getAttribute('data-role'), 'R');
+  assert.ok(await law.evaluate(el => el.isConnected));
+  await selector.locator('[data-chain="role"]').press('Enter');
+  const selected = selector.locator('.role-wheel .chain-option[aria-pressed=true]');
+  assert.equal(await size(selected.locator('.option-symbol')), roleSize);
+  await selected.click();
+  assert.equal(await selector.getAttribute('data-expanded'), '');
+  const unit = selector.locator('.unit-main');
+  const unitSize = await size(unit.locator('.wheel-value'));
+  await unit.hover();
+  await page.mouse.down();
+  await selector.locator('.unit-wheel.is-expanded').waitFor();
+  await page.mouse.up();
+  const unitOption = selector.locator('.unit-option[aria-pressed=true] .option-symbol');
+  assert.equal(await size(unitOption), unitSize);
+  await page.keyboard.press('Escape');
+  assert.equal(await selector.getAttribute('data-expanded'), '');
+  const role = selector.locator('.role-main');
+  await role.hover();
+  const box = await role.boundingBox();
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2 - 95, { steps: 4 });
+  await page.mouse.up();
+  await page.waitForSelector('.quantity-selector[data-role="d"]');
+  await page.click('#contextToggle');
+  await page.waitForSelector('.post-layer', { state: 'hidden' });
+}
+
+async function checkEquations(page) {
+  await page.click('#contextToggle');
+  await page.click('#gradeToggle');
+  await page.click('[data-context-choice="grade:all"]');
+  await page.click('#contextToggle');
+  await search(page, 'Действия над обеими частями');
+  const chain = page.locator('#feed .both-sides-chain.relation-chain');
+  const current = chain.locator('.both-sides-current');
+  const initial = await current.textContent();
+  await chain.press('ArrowDown');
+  assert.notEqual(await current.textContent(), initial);
+  await chain.press('Enter');
+  const expanded = page.locator('#feed .both-sides-expanded-row');
+  assert.equal(await expanded.count(), 5);
+  await expanded.first().locator('.relation-chain').click();
+  assert.equal(await current.textContent(), '>');
+
+  await search(page, 'Последовательное и параллельное соединение');
+  const track = page.locator('#feed .circuit-track');
+  const last = page.locator('#feed .circuit-quantity').last();
+  await last.click();
+  await page.waitForFunction(() => {
+    const track = document.querySelector('#feed .circuit-track');
+    return Math.abs(track.scrollWidth - track.scrollLeft - track.clientWidth) <= 1;
+  });
+  assert.equal(await last.getAttribute('aria-pressed'), 'true');
+  await track.press('ArrowLeft');
+  assert.equal(await last.getAttribute('aria-pressed'), 'false');
+}
+
+(async () => {
+  const browser = await chromium.launch({ executablePath: process.env.PROJECTION_CHROMIUM });
+  try {
+    for (const [width, motion] of [[390, 'no-preference'], [1024, 'reduce']]) {
+      const { page, errors } = await openFeed(browser, width, motion);
+      await checkResearchers(page);
+      await checkQuantity(page);
+      await checkEquations(page);
+      assert.deepEqual(errors, []);
+      await page.close();
+      console.log('PASS Projection navigation', width, motion);
+    }
+  } finally {
+    await browser.close();
+  }
+})().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});
