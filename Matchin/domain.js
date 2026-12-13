@@ -585,7 +585,17 @@ function deriveRestrictions(tree,registry=coreRegistry,options={}){
       return signsAll.filter((s,i)=>intersect(component.intervals,solutions[i]).length);
     }catch{return signsAll;}
   };
-  const signs=n=>{
+  // A single recursive narrow() can change the intervals between siblings.
+  // Cache only within this derivation and the current interval revision.
+  let signCache=new WeakMap(),revision=projectionChanges;
+  const signs=node=>{
+    const n=unwrap(node);
+    if(!n||options.referenceProjection)return computeSigns(n);
+    if(revision!==projectionChanges){signCache=new WeakMap();revision=projectionChanges;}
+    if(!signCache.has(n))signCache.set(n,computeSigns(n));
+    return signCache.get(n);
+  };
+  const computeSigns=n=>{
     n=unwrap(n);if(!n)return signsAll;const constant=exact(n);if(constant)return [compare(constant,ZERO)];
     const cs=n.children||[];
     if(n.kind==='variable')return componentSigns(variables.get(variableInfo(n).id));
@@ -644,7 +654,21 @@ function deriveRestrictions(tree,registry=coreRegistry,options={}){
       }
     }
   };
-  const projections=conditions.filter(c=>c.variables.length&&Object.hasOwn(relations,c.relation)&&!['invalid','unsupported'].includes(c.disposition)).map(condition=>({condition,expression:exact(condition.bound)?.n===0n?condition.expression:{kind:'binod',operator:'-',children:[condition.expression,condition.bound]},allowed:signsAll.filter(s=>accepts(s,condition.relation))}));
+  // solve() already intersected the only component with the exact truth
+  // set. Later intersections only shrink it. For total polynomials there
+  // is neither a second component nor an undefined branch to propagate.
+  const polynomial=node=>{
+    const n=unwrap(node);
+    if(['number','integer','variable'].includes(n?.kind))return true;
+    if(n?.kind==='unod'&&['+','-','−'].includes(n.operator))return polynomial(n.children[0]);
+    if(n?.kind!=='binod')return false;
+    const [a,b]=n.children;
+    if(n.operator==='^')return polynomial(a)&&unwrap(b).kind==='number'&&exact(b)?.d===1n&&exact(b).n>0n;
+    return ['+','-','*'].includes(n.operator)&&polynomial(a)&&polynomial(b);
+  };
+  const redundant=c=>!options.referenceProjection&&c.disposition==='solved'&&c.variables.length===1&&
+    polynomial(c.expression)&&polynomial(c.bound);
+  const projections=conditions.filter(c=>c.variables.length&&!redundant(c)&&Object.hasOwn(relations,c.relation)&&!['invalid','unsupported'].includes(c.disposition)).map(condition=>({condition,expression:exact(condition.bound)?.n===0n?condition.expression:{kind:'binod',operator:'-',children:[condition.expression,condition.bound]},allowed:signsAll.filter(s=>accepts(s,condition.relation))}));
   let projectionRounds=0,converged=false;
   for(;projectionRounds<Math.min(128,6*variables.size+conditions.length+1)&&!impossible;projectionRounds++){
     const before=projectionChanges;for(const p of projections)narrow(p.expression,p.allowed);

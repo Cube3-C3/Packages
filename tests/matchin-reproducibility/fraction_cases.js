@@ -2,6 +2,7 @@
  const T=Matchin.tasks,P=T.catalog.fractions,ids=P.forms.map(f=>f.id);
  const seed=n=>()=>((n=(Math.imul(n,1664525)+1013904223)>>>0)/4294967296);
  const check=(v,m)=>{if(!v)throw Error(m)};
+ check(P.targets.map(t=>t.id).sort().join()==='finite,mixed,reduced','three goals');
  const stats={},rng=seed(417);
  for(const mix of [0,.3,1]){
    const counts=[0,0,0,0],forms=[0,0,0];
@@ -21,19 +22,21 @@
  // Hold compatibility constant to measure unequal target and parameter weights.
  const custom=structuredClone(P);
  custom.mix=1;
- custom.operations=custom.operations.slice(0,2);
+ custom.forms[0].parameters={sign:{values:[1]},n:{values:[1]},d:{values:[4]}};
+ custom.operations=[custom.operations[0],custom.operations[2]];
+
  custom.operations[1].weight=6;
- custom.targets=custom.targets.filter(t=>['exact','reduced'].includes(t.id));
+ custom.targets=custom.targets.filter(t=>['finite','reduced'].includes(t.id));
  custom.targets[0].weight=1;custom.targets[1].weight=3;
- const counts={subtract:0,negative:0,exact:0};
+ const counts={multiply:0,negative:0,finite:0};
  for(let i=0;i<10000;i++){
    const {composition:c}=T.plan(custom,[ids[0]],rng,64);
    check(c.mode==='homogeneous','single selection');
-   counts.subtract+=Number(c.operation==='subtract');
+   counts.multiply+=Number(c.operation==='multiply');
    counts.negative+=Number(c.operands[0].params.sign<0);
-   counts.exact+=Number(c.target==='exact');
+   counts.finite+=Number(c.target==='finite');
  }
- check(Math.abs(counts.subtract-7500)<180&&Math.abs(counts.negative-2000)<180&&Math.abs(counts.exact-7500)<180,JSON.stringify(counts));
+ check(Math.abs(counts.multiply-7500)<180&&counts.negative===0&&Math.abs(counts.finite-7500)<180,JSON.stringify(counts));
  stats.weighted=counts;
  const draw=(profile,available,n)=>T.generate({profile,ids:available,id:available[0]},seed(n));
  const eq=Matchin.equivalence;
@@ -81,21 +84,21 @@
    for(let i=0;f.proofPending&&i<500;i++)await new Promise(r=>setTimeout(r,10));
  };
  for(const [form,n,d,target,answer,wrong] of [
-   ['ordinary',1,3,'periodic','0,(3)','0,333'],
+   ['ordinary',1,4,'finite','0,25','0,26'],
    ['ordinary',1,16,'finite','0,0625','0,0626'],
    ['ordinary',7,3,'mixed','(2+1/3)','(2+2/3)'],
-   ['mixed',1,2,'improper','3/2','5/2'],
+   ['mixed',1,2,'reduced','3/2','5/2'],
    ['ordinary',4,8,'reduced','1/2','1/3']
  ]){
    const backup=structuredClone(P);
    const item=P.forms.find(f=>f.form===form);
    item.parameters.n={values:[n]};item.parameters.d={values:[d]};
-   P.operations=P.operations.filter(o=>o.id===(target==='reduced'?'reduce':'convert'));
+   P.operations=P.operations.filter(o=>o.id===(n===4?'reduce':'convert'));
    P.targets=P.targets.filter(t=>t.id===target);
    const f=await T.start({id:item.id},()=>0);
    check(f,target+' '+T.lastError);
    await send(f,wrong);check(!f.taskCompleted&&!f.transformationHistory.lastResult.accepted,'wrong '+target);
-   if(target==='periodic'){await send(f,'2/6');check(!f.taskCompleted&&f.transformationHistory.lastResult.accepted,'wrong form')}
+   if(n===1&&d===4){await send(f,'2/8');check(!f.taskCompleted&&f.transformationHistory.lastResult.accepted,'wrong form')}
    await send(f,answer);check(f.taskCompleted,'finish '+target+' '+f.state.title);
    f.destroy();Object.assign(P,backup);
  }
