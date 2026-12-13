@@ -19,7 +19,7 @@ const filter={sort:'old'},subjects=new Set(['physics','arithmetic','algebra','ge
 const code=chunk('function toggleSubject(group)','let topicSignature=')+chunk('function setContextMenu(open)','function renderFilters()');
 const api=new Function('$','document','filter','subjects','topics','make','button',`let author='',view='feed',limit=50,renders=0;
  const t=(ru,en)=>ru,globalSubjects=()=>[['physics','Физика'],['arithmetic','Арифметика'],['algebra','Алгебра'],['geometry','Геометрия'],['logic','Логика']];
- function render(){renders++;renderContextMenu();}
+ function revealTopicBar(){} function render(){renders++;renderContextMenu();}
  ${code}
  return {setContextMenu,renderContextMenu,selectContextGrade,getLimit:()=>limit,getRenders:()=>renders};`)($,document,filter,subjects,topics,(tag,text)=>new Element(text),(text,handler)=>{const b=new Element(text);b.onclick=handler;return b;});
 api.setContextMenu(false);
@@ -53,7 +53,7 @@ $('searchPanel').hidden=true;$('search').value='';
 const navCode=chunk('function setContextMenu(open)','function selectContextGrade(grade)');
 const nav=new Function('$','filter','window','render','renderContextMenu','close','normalizeSearch',`
  let opened=null,afterClose=null,view='feed',author='',limit=36;
- function closePost(cb){afterClose=cb;close(cb);}
+ function closePost(cb){afterClose=cb;close(cb);} function revealTopicBar(){}
  ${navCode}
  return {activateC3,inMainFeed,setView(v,a=''){view=v;author=a;},open(depth){opened={depth};},finish(){opened=null;const cb=afterClose;afterClose=null;cb?.();},getView:()=>view,getLimit:()=>limit};
 `)($,navFilter,{scrollTo(){scrolls++;}},()=>feedRenders++,()=>menuRenders++,cb=>{closes++;callback=cb;},s=>String(s||'').trim());
