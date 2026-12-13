@@ -1,0 +1,172 @@
+{
+  "schema_version": "0.1.0",
+  "id": "knowledge_contexts",
+  "description": "Presentation and educational context only; references canonical mathematical rules, does not duplicate expressions or modify execution.",
+  "school_context": {
+    "system": "RU",
+    "status": "provisional",
+    "policy": "cumulative_min_grade",
+    "note": "Working initial exposure estimates; not yet validated against the official curriculum."
+  },
+  "posts": [
+    {
+      "id": "normalization",
+      "name": [
+        "Normalization",
+        "Нормализация"
+      ],
+      "description": [
+        "Remove structural redundancy while preserving mathematical value and original domain.",
+        "Устранение структурной избыточности с сохранением математического смысла и исходной ОДЗ."
+      ],
+      "preview_count": 2,
+      "preview": [
+        "A001",
+        "A009"
+      ],
+      "groups": [
+        {
+          "id": "neutral",
+          "name": [
+            "Neutral elements",
+            "Нейтральные элементы"
+          ],
+          "rules": [
+            {
+              "source": "transformations",
+              "id": "A001",
+              "min_grade": 5
+            },
+            {
+              "source": "transformations",
+              "id": "A003",
+              "min_grade": 5
+            },
+            {
+              "source": "transformations",
+              "id": "A007",
+              "min_grade": 5
+            },
+            {
+              "source": "transformations",
+              "id": "R001",
+              "min_grade": 5
+            },
+            {
+              "source": "transformations",
+              "id": "A015",
+              "min_grade": 7
+            }
+          ]
+        },
+        {
+          "id": "zero",
+          "name": [
+            "Collapse to zero",
+            "Свёртывание в ноль"
+          ],
+          "rules": [
+            {
+              "source": "transformations",
+              "id": "A004",
+              "min_grade": 5
+            },
+            {
+              "source": "transformations",
+              "id": "A005",
+              "min_grade": 6
+            },
+            {
+              "source": "transformations",
+              "id": "A009",
+              "min_grade": 5
+            },
+            {
+              "source": "transformations",
+              "id": "A011",
+              "min_grade": 6
+            },
+            {
+              "source": "transformations",
+              "id": "R002",
+              "min_grade": 5
+            },
+            {
+              "source": "transformations",
+              "id": "L008",
+              "min_grade": 11
+            }
+          ]
+        },
+        {
+          "id": "one",
+          "name": [
+            "Collapse to one",
+            "Свёртывание в единицу"
+          ],
+          "rules": [
+            {
+              "source": "transformations",
+              "id": "R003",
+              "min_grade": 5
+            },
+            {
+              "source": "transformations",
+              "id": "P001",
+              "min_grade": 7
+            },
+            {
+              "source": "transformations",
+              "id": "T005",
+              "min_grade": 10
+            },
+            {
+              "source": "transformations",
+              "id": "L009",
+              "min_grade": 11
+            }
+          ]
+        },
+        {
+          "id": "inverse",
+          "name": [
+            "Repeated and inverse operations",
+            "Повторные и обратные операции"
+          ],
+          "rules": [
+            {
+              "source": "transformations",
+              "id": "A006",
+              "min_grade": 6
+            },
+            {
+              "source": "transformations",
+              "id": "S001",
+              "min_grade": 8
+            },
+            {
+              "source": "transformations",
+              "id": "S002",
+              "min_grade": 8
+            },
+            {
+              "source": "transformations",
+              "id": "S006",
+              "min_grade": 6
+            },
+            {
+              "source": "transformations",
+              "id": "L014",
+              "min_grade": 11
+            },
+            {
+              "source": "transformations",
+              "id": "L015",
+              "min_grade": 11
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
