@@ -1,12 +1,25 @@
 {
   "meta": {
-    "version": "0.4",
+    "version": "0.5",
     "description": "Онтология фильтрации v0.4. Корень — предмет (physics | mathematics). Верхняя панель модуля: subject → unit_sys → section. Боковая: abstraction (уровень абстракции: элемент / закономерность / конструкция) + side_filters. unit_sys появляется только при subject=physics. section зависит от предмета.",
-    "language_order": ["en", "ru"],
+    "language_order": [
+      "en",
+      "ru"
+    ],
     "structure": "subjects[id].{sections, unit_systems, abstraction_levels, side_filters}",
     "placement": {
-      "top": ["subject", "unit_sys", "section"],
-      "side": ["abstraction", "kind", "invariance", "number_kind", "structure"]
+      "top": [
+        "subject",
+        "unit_sys",
+        "section"
+      ],
+      "side": [
+        "abstraction",
+        "kind",
+        "invariance",
+        "number_kind",
+        "structure"
+      ]
     },
     "notes": [
       "v0.4: card_type как корень снят. Тип сущности = abstraction_level.entity_kind (phys_quant | math_const | formulas | construction).",
@@ -16,12 +29,14 @@
       "construction — entity_kind=construction; компоненты = Componovka/components.json (pack.components); сборки = pack.constructs; layout Fis_runtime/construct_layout.js; паспорт construction_passport. Старый Constructions/physi_comps не используется."
     ]
   },
-
   "subjects": [
     {
       "id": "physics",
       "kind": "subject",
-      "label": ["Physics", "Физика"],
+      "label": [
+        "Physics",
+        "Физика"
+      ],
       "feed_tags": [
         {
           "id": "mechanics",
@@ -41,7 +56,8 @@
             "oscillations",
             "wave_physics",
             "special_relativity"
-          ]
+          ],
+          "min_grade": 7
         },
         {
           "id": "electromagnetism",
@@ -55,7 +71,8 @@
             "magnetostatics",
             "electrodynamics",
             "circuit_theory"
-          ]
+          ],
+          "min_grade": 8
         },
         {
           "id": "thermal",
@@ -67,7 +84,8 @@
             "thermodynamics",
             "heat_transfer",
             "statistical_physics"
-          ]
+          ],
+          "min_grade": 8
         },
         {
           "id": "optics",
@@ -79,7 +97,8 @@
             "optics",
             "geometrical_optics",
             "wave_optics"
-          ]
+          ],
+          "min_grade": 8
         },
         {
           "id": "gravitation",
@@ -91,7 +110,8 @@
             "gravitation",
             "general_relativity",
             "astronomy_astrophysics"
-          ]
+          ],
+          "min_grade": 9
         },
         {
           "id": "quantum",
@@ -105,13 +125,17 @@
             "quantum_field_theory",
             "photoelectric_effect",
             "particle_physics"
-          ]
+          ],
+          "min_grade": 11
         }
       ],
       "sections": [
         {
           "id": "mechanics",
-          "label": ["Mechanics", "Механика"],
+          "label": [
+            "Mechanics",
+            "Механика"
+          ],
           "match_domains": [
             "mechanics",
             "kinematics",
@@ -120,90 +144,136 @@
             "continuum_mechanics",
             "fluid_mechanics",
             "elasticity"
-          ]
+          ],
+          "min_grade": 7
         },
         {
           "id": "thermodynamics",
-          "label": ["Thermodynamics", "Термодинамика"],
+          "label": [
+            "Thermodynamics",
+            "Термодинамика"
+          ],
           "match_domains": [
             "thermodynamics",
             "heat_transfer",
             "statistical_physics"
-          ]
+          ],
+          "min_grade": 8
         },
         {
           "id": "electromagnetism",
-          "label": ["Electromagnetism", "Электромагнетизм"],
+          "label": [
+            "Electromagnetism",
+            "Электромагнетизм"
+          ],
           "match_domains": [
             "electromagnetism",
             "electrostatics",
             "magnetostatics",
             "electrodynamics",
             "circuit_theory"
-          ]
+          ],
+          "min_grade": 8
         },
         {
           "id": "optics",
-          "label": ["Optics", "Оптика"],
+          "label": [
+            "Optics",
+            "Оптика"
+          ],
           "match_domains": [
             "optics",
             "geometrical_optics",
             "wave_optics"
-          ]
+          ],
+          "min_grade": 8
         },
         {
           "id": "oscillations_and_waves",
-          "label": ["Oscillations & waves", "Колебания и волны"],
+          "label": [
+            "Oscillations & waves",
+            "Колебания и волны"
+          ],
           "match_domains": [
             "oscillations_and_waves",
             "oscillations",
             "wave_physics"
-          ]
+          ],
+          "min_grade": 9
         },
         {
           "id": "relativity",
-          "label": ["Relativity", "Теория относительности"],
+          "label": [
+            "Relativity",
+            "Теория относительности"
+          ],
           "match_domains": [
             "relativity",
             "special_relativity",
             "general_relativity"
-          ]
+          ],
+          "min_grade": 11
         },
         {
           "id": "quantum_physics",
-          "label": ["Quantum physics", "Квантовая физика"],
+          "label": [
+            "Quantum physics",
+            "Квантовая физика"
+          ],
           "match_domains": [
             "quantum_physics",
             "quantum_mechanics",
             "quantum_field_theory",
             "photoelectric_effect"
-          ]
+          ],
+          "min_grade": 11
         },
         {
           "id": "particle_physics",
-          "label": ["Particle physics", "Физика частиц"],
-          "match_domains": ["particle_physics"]
+          "label": [
+            "Particle physics",
+            "Физика частиц"
+          ],
+          "match_domains": [
+            "particle_physics"
+          ],
+          "min_grade": null
         },
         {
           "id": "astronomy_astrophysics",
-          "label": ["Astronomy / astrophysics", "Астрономия / астрофизика"],
-          "match_domains": ["astronomy_astrophysics"]
+          "label": [
+            "Astronomy / astrophysics",
+            "Астрономия / астрофизика"
+          ],
+          "match_domains": [
+            "astronomy_astrophysics"
+          ],
+          "min_grade": 11
         }
       ],
       "unit_systems": [
         {
           "value": "SI",
-          "label": ["SI", "СИ"],
+          "label": [
+            "SI",
+            "СИ"
+          ],
           "notes": "Канон: все величины и числа по умолчанию"
         },
         {
           "value": "CGS",
-          "label": ["CGS", "СГС"],
+          "label": [
+            "CGS",
+            "СГС"
+          ],
           "notes": "Оверлей: cm/g/s где есть шкалы group cgs; остальное без изменений (СИ)"
         },
         {
           "value": "natural",
-          "label": ["Natural units", "Естественные единицы"],
+          "label": [
+            "Natural units",
+            "Естественные единицы"
+          ],
           "notes": "Оверлей: light-second и т.п. где покрыто group natural; остальное — СИ"
         }
       ],
@@ -211,94 +281,179 @@
         {
           "id": "element",
           "entity_kind": "phys_quant",
-          "label": ["Element", "Элемент"],
+          "label": [
+            "Element",
+            "Элемент"
+          ],
           "notes": "Физическая величина / наблюдаемая"
         },
         {
           "id": "law",
           "entity_kind": "formulas",
-          "label": ["Law / regularity", "Закономерность"],
+          "label": [
+            "Law / regularity",
+            "Закономерность"
+          ],
           "notes": "Формула, закон, соотношение"
         },
         {
           "id": "construction",
           "entity_kind": "construction",
-          "label": ["Construction", "Конструкция"],
+          "label": [
+            "Construction",
+            "Конструкция"
+          ],
           "notes": "Схемы, сборки, геометрические/экспериментальные конструкции (данные позже)"
         }
       ],
       "side_filters": [
         {
           "id": "kind",
-          "label": ["Kind", "Род"],
+          "label": [
+            "Kind",
+            "Род"
+          ],
           "collect": "group",
           "control": "select",
-          "applies_to": ["element"],
+          "applies_to": [
+            "element"
+          ],
           "notes": "Скаляр / вектор (вкл. псевдовектор) / комплексное",
           "options": [
             {
               "value": "scalar",
-              "label": ["Scalar", "Скаляр"],
-              "match": { "any": [{ "math_kind_in": ["scalar"] }] }
+              "label": [
+                "Scalar",
+                "Скаляр"
+              ],
+              "match": {
+                "any": [
+                  {
+                    "math_kind_in": [
+                      "scalar"
+                    ]
+                  }
+                ]
+              }
             },
             {
               "value": "vector",
-              "label": ["Vector", "Вектор"],
+              "label": [
+                "Vector",
+                "Вектор"
+              ],
               "match": {
-                "any": [{ "math_kind_in": ["vector", "pseudovector"] }]
+                "any": [
+                  {
+                    "math_kind_in": [
+                      "vector",
+                      "pseudovector"
+                    ]
+                  }
+                ]
               }
             },
             {
               "value": "complex",
-              "label": ["Complex", "Комплексное"],
-              "match": { "any": [{ "math_kind_in": ["complex"] }] }
+              "label": [
+                "Complex",
+                "Комплексное"
+              ],
+              "match": {
+                "any": [
+                  {
+                    "math_kind_in": [
+                      "complex"
+                    ]
+                  }
+                ]
+              }
             }
           ]
         },
         {
           "id": "invariance",
-          "label": ["Invariance", "Инвариантность"],
+          "label": [
+            "Invariance",
+            "Инвариантность"
+          ],
           "collect": "invariance",
           "control": "select",
-          "applies_to": ["element"],
+          "applies_to": [
+            "element"
+          ],
           "notes": "quantity.invariance"
         },
         {
           "id": "structure",
-          "label": ["Structure", "Структура"],
+          "label": [
+            "Structure",
+            "Структура"
+          ],
           "collect": "structure_ref",
           "control": "select",
-          "applies_to": ["law"],
+          "applies_to": [
+            "law"
+          ],
           "notes": "law.structure_ref → AST structures"
         }
-      ]
+      ],
+      "min_grade": 7
     },
     {
       "id": "mathematics",
       "kind": "subject",
-      "label": ["Mathematics", "Математика"],
+      "label": [
+        "Mathematics",
+        "Математика"
+      ],
       "sections": [
         {
           "id": "arithmetic",
-          "label": ["Arithmetic", "Арифметика"],
-          "match_domains": ["arithmetic", "mathematics"],
-          "notes": "Числа, константы, базовые операции; mathematics — общий fallback до детальной разметки"
+          "label": [
+            "Arithmetic",
+            "Арифметика"
+          ],
+          "match_domains": [
+            "arithmetic",
+            "mathematics"
+          ],
+          "notes": "Числа, константы, базовые операции; mathematics — общий fallback до детальной разметки",
+          "min_grade": 5
         },
         {
           "id": "geometry",
-          "label": ["Geometry", "Геометрия"],
-          "match_domains": ["geometry"]
+          "label": [
+            "Geometry",
+            "Геометрия"
+          ],
+          "match_domains": [
+            "geometry"
+          ],
+          "min_grade": 7
         },
         {
           "id": "algebra",
-          "label": ["Algebra", "Алгебра"],
-          "match_domains": ["algebra"]
+          "label": [
+            "Algebra",
+            "Алгебра"
+          ],
+          "match_domains": [
+            "algebra"
+          ],
+          "min_grade": 7
         },
         {
           "id": "graphs",
-          "label": ["Graphs / plots", "Графики"],
-          "match_domains": ["graphs"],
-          "notes": "Функции, кривые, визуализация"
+          "label": [
+            "Graphs / plots",
+            "Графики"
+          ],
+          "match_domains": [
+            "graphs"
+          ],
+          "notes": "Функции, кривые, визуализация",
+          "min_grade": 7
         }
       ],
       "unit_systems": [],
@@ -306,78 +461,500 @@
         {
           "id": "element",
           "entity_kind": "math_const",
-          "label": ["Element", "Элемент"],
+          "label": [
+            "Element",
+            "Элемент"
+          ],
           "notes": "Математическая константа / числовой объект"
         },
         {
           "id": "law",
           "entity_kind": "formulas",
-          "label": ["Identity / relation", "Тождество / соотношение"],
+          "label": [
+            "Identity / relation",
+            "Тождество / соотношение"
+          ],
           "notes": "Математические тождества (не физические законы). Пока список пуст — физ. формулы исключены."
         },
         {
           "id": "construction",
           "entity_kind": "construction",
-          "label": ["Construction", "Конструкция"],
+          "label": [
+            "Construction",
+            "Конструкция"
+          ],
           "notes": "Геометрические построения (не физ. конструкции). Пока список пуст — физ. C* исключены."
         }
       ],
       "side_filters": [
         {
           "id": "number_kind",
-          "label": ["Number kind", "Тип числа"],
+          "label": [
+            "Number kind",
+            "Тип числа"
+          ],
           "collect": "group",
           "control": "select",
-          "applies_to": ["element"],
+          "applies_to": [
+            "element"
+          ],
           "notes": "По math_kind",
           "options": [
             {
               "value": "scalar_num",
-              "label": ["Scalar", "Скаляр"],
-              "match": { "any": [{ "math_kind_in": ["scalar"] }] }
+              "label": [
+                "Scalar",
+                "Скаляр"
+              ],
+              "match": {
+                "any": [
+                  {
+                    "math_kind_in": [
+                      "scalar"
+                    ]
+                  }
+                ]
+              }
             },
             {
               "value": "complex_num",
-              "label": ["Complex", "Комплексное"],
-              "match": { "any": [{ "math_kind_in": ["complex"] }] }
+              "label": [
+                "Complex",
+                "Комплексное"
+              ],
+              "match": {
+                "any": [
+                  {
+                    "math_kind_in": [
+                      "complex"
+                    ]
+                  }
+                ]
+              }
             }
           ]
         }
-      ]
+      ],
+      "min_grade": 5
     }
   ],
-
   "top_criteria": [
     {
       "id": "subject",
-      "label": ["Subject", "Предмет"],
+      "label": [
+        "Subject",
+        "Предмет"
+      ],
       "control": "select",
       "source": "subjects",
       "required": true
     },
     {
       "id": "unit_sys",
-      "label": ["Unit system", "Система единиц"],
+      "label": [
+        "Unit system",
+        "Система единиц"
+      ],
       "control": "select",
       "source": "subjects[].unit_systems",
-      "visible_when": { "subject": "physics" },
+      "visible_when": {
+        "subject": "physics"
+      },
       "notes": "Скрыт, если предмет ≠ physics или unit_systems пуст"
     },
     {
       "id": "section",
-      "label": ["Section", "Раздел"],
+      "label": [
+        "Section",
+        "Раздел"
+      ],
       "control": "select",
       "source": "subjects[].sections",
       "depends_on": "subject"
     }
   ],
-
   "side_primary": {
     "id": "abstraction",
-    "label": ["Abstraction", "Уровень"],
+    "label": [
+      "Abstraction",
+      "Уровень"
+    ],
     "control": "select",
     "source": "subjects[].abstraction_levels",
     "depends_on": "subject",
     "notes": "Бывший «тип карточки»: элемент / закономерность / конструкция"
+  },
+  "feed_context": {
+    "status": "provisional",
+    "system": "RU",
+    "policy": "strict_min_grade_for_navigation",
+    "note": "Предварительные контексты навигации; не нормативный учебный план. Для постов сохраняется горизонт следующего класса внутри доступных предметов/подтем.",
+    "groups": [
+      {
+        "id": "physics",
+        "label": [
+          "Physics",
+          "Физика"
+        ],
+        "min_grade": 7,
+        "topics_source": "physics.feed_tags"
+      },
+      {
+        "id": "arithmetic",
+        "label": [
+          "Arithmetic",
+          "Арифметика"
+        ],
+        "min_grade": 5,
+        "match_domains": [
+          "arithmetic",
+          "rational",
+          "mathematics",
+          "numeric_membership",
+          "equality",
+          "order"
+        ],
+        "topics": [
+          {
+            "id": "rational",
+            "min_grade": 5,
+            "label": [
+              "Fractions",
+              "Дроби"
+            ],
+            "match_domains": [
+              "rational"
+            ]
+          },
+          {
+            "id": "numeric_membership",
+            "min_grade": 5,
+            "label": [
+              "Number sets",
+              "Числовые множества"
+            ],
+            "match_domains": [
+              "numeric_membership"
+            ]
+          },
+          {
+            "id": "equality",
+            "min_grade": 5,
+            "label": [
+              "Equality",
+              "Равенства"
+            ],
+            "match_domains": [
+              "equality"
+            ]
+          },
+          {
+            "id": "order",
+            "min_grade": 5,
+            "label": [
+              "Order",
+              "Сравнение"
+            ],
+            "match_domains": [
+              "order"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "algebra",
+        "label": [
+          "Algebra",
+          "Алгебра"
+        ],
+        "min_grade": 7,
+        "match_domains": [
+          "algebra",
+          "powers",
+          "roots",
+          "absolute",
+          "trigonometry",
+          "logarithms",
+          "equations",
+          "inequalities"
+        ],
+        "topics": [
+          {
+            "id": "powers",
+            "min_grade": 7,
+            "label": [
+              "Powers",
+              "Степени"
+            ],
+            "match_domains": [
+              "powers"
+            ]
+          },
+          {
+            "id": "roots",
+            "min_grade": 8,
+            "label": [
+              "Roots",
+              "Корни"
+            ],
+            "match_domains": [
+              "roots"
+            ]
+          },
+          {
+            "id": "absolute",
+            "min_grade": 7,
+            "label": [
+              "Absolute value",
+              "Модуль"
+            ],
+            "match_domains": [
+              "absolute"
+            ]
+          },
+          {
+            "id": "trigonometry",
+            "min_grade": 10,
+            "label": [
+              "Trigonometry",
+              "Тригонометрия"
+            ],
+            "match_domains": [
+              "trigonometry"
+            ]
+          },
+          {
+            "id": "logarithms",
+            "min_grade": 11,
+            "label": [
+              "Logarithms",
+              "Логарифмы"
+            ],
+            "match_domains": [
+              "logarithms"
+            ]
+          },
+          {
+            "id": "equations",
+            "min_grade": 7,
+            "label": [
+              "Equations",
+              "Уравнения"
+            ],
+            "match_domains": [
+              "equations"
+            ]
+          },
+          {
+            "id": "inequalities",
+            "min_grade": 8,
+            "label": [
+              "Inequalities",
+              "Неравенства"
+            ],
+            "match_domains": [
+              "inequalities"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "geometry",
+        "label": [
+          "Geometry",
+          "Геометрия"
+        ],
+        "min_grade": 7,
+        "match_domains": [
+          "geometry",
+          "graphs"
+        ],
+        "topics": [
+          {
+            "id": "graphs",
+            "min_grade": 7,
+            "label": [
+              "Graphs",
+              "Графики"
+            ],
+            "match_domains": [
+              "graphs"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "logic",
+        "label": [
+          "Logic",
+          "Логика"
+        ],
+        "min_grade": 8,
+        "match_domains": [
+          "logic",
+          "equality",
+          "order",
+          "numeric_membership"
+        ],
+        "topics": [
+          {
+            "id": "logic",
+            "min_grade": 8,
+            "label": [
+              "Logical reasoning",
+              "Логический вывод"
+            ],
+            "match_domains": [
+              "logic"
+            ]
+          },
+          {
+            "id": "equality",
+            "min_grade": 8,
+            "label": [
+              "Equality",
+              "Равенства"
+            ],
+            "match_domains": [
+              "equality"
+            ]
+          },
+          {
+            "id": "order",
+            "min_grade": 8,
+            "label": [
+              "Order",
+              "Сравнение"
+            ],
+            "match_domains": [
+              "order"
+            ]
+          },
+          {
+            "id": "numeric_membership",
+            "min_grade": 8,
+            "label": [
+              "Number sets",
+              "Числовые множества"
+            ],
+            "match_domains": [
+              "numeric_membership"
+            ]
+          }
+        ]
+      }
+    ],
+    "ranking": {
+      "5": [
+        "arithmetic:rational",
+        "arithmetic:order",
+        "arithmetic:equality",
+        "arithmetic:numeric_membership"
+      ],
+      "6": [
+        "arithmetic:rational",
+        "arithmetic:numeric_membership",
+        "arithmetic:order",
+        "arithmetic:equality"
+      ],
+      "7": [
+        "algebra:equations",
+        "algebra:powers",
+        "physics:mechanics",
+        "algebra:absolute",
+        "geometry:graphs",
+        "arithmetic:rational",
+        "arithmetic:numeric_membership",
+        "arithmetic:equality",
+        "arithmetic:order"
+      ],
+      "8": [
+        "physics:thermal",
+        "physics:electromagnetism",
+        "algebra:roots",
+        "algebra:inequalities",
+        "algebra:equations",
+        "physics:optics",
+        "logic:logic",
+        "algebra:powers",
+        "physics:mechanics",
+        "logic:order",
+        "logic:equality",
+        "logic:numeric_membership",
+        "algebra:absolute",
+        "geometry:graphs",
+        "arithmetic:rational",
+        "arithmetic:numeric_membership",
+        "arithmetic:equality",
+        "arithmetic:order"
+      ],
+      "9": [
+        "physics:mechanics",
+        "physics:gravitation",
+        "algebra:inequalities",
+        "algebra:equations",
+        "algebra:roots",
+        "physics:electromagnetism",
+        "physics:optics",
+        "geometry:graphs",
+        "logic:logic",
+        "physics:thermal",
+        "algebra:powers",
+        "algebra:absolute",
+        "logic:order",
+        "logic:equality",
+        "logic:numeric_membership",
+        "arithmetic:rational",
+        "arithmetic:numeric_membership",
+        "arithmetic:equality",
+        "arithmetic:order"
+      ],
+      "10": [
+        "algebra:trigonometry",
+        "physics:mechanics",
+        "physics:thermal",
+        "physics:electromagnetism",
+        "algebra:powers",
+        "physics:gravitation",
+        "geometry:graphs",
+        "algebra:equations",
+        "algebra:inequalities",
+        "algebra:roots",
+        "logic:logic",
+        "physics:optics",
+        "algebra:absolute",
+        "logic:order",
+        "logic:equality",
+        "logic:numeric_membership",
+        "arithmetic:rational",
+        "arithmetic:numeric_membership",
+        "arithmetic:equality",
+        "arithmetic:order"
+      ],
+      "11": [
+        "algebra:logarithms",
+        "physics:electromagnetism",
+        "physics:optics",
+        "physics:quantum",
+        "algebra:trigonometry",
+        "physics:mechanics",
+        "physics:gravitation",
+        "physics:thermal",
+        "algebra:equations",
+        "algebra:inequalities",
+        "geometry:graphs",
+        "logic:logic",
+        "algebra:powers",
+        "algebra:roots",
+        "algebra:absolute",
+        "logic:order",
+        "logic:equality",
+        "logic:numeric_membership",
+        "arithmetic:rational",
+        "arithmetic:numeric_membership",
+        "arithmetic:equality",
+        "arithmetic:order"
+      ]
+    }
   }
 }
