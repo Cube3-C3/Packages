@@ -812,8 +812,8 @@
             "id": "equality",
             "min_grade": 8,
             "label": [
-              "Equality",
-              "Равенства"
+              "Equality properties",
+              "Свойства равенств"
             ],
             "match_domains": [
               "equality"
@@ -823,8 +823,8 @@
             "id": "order",
             "min_grade": 8,
             "label": [
-              "Order",
-              "Сравнение"
+              "Order properties",
+              "Свойства порядка"
             ],
             "match_domains": [
               "order"
@@ -834,8 +834,8 @@
             "id": "numeric_membership",
             "min_grade": 8,
             "label": [
-              "Number sets",
-              "Числовые множества"
+              "Set membership",
+              "Принадлежность множеству"
             ],
             "match_domains": [
               "numeric_membership"
