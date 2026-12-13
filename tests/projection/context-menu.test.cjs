@@ -46,5 +46,35 @@ check(!html.includes('let wheelLock=0')&&!html.includes('let pinch=null;'),'old 
 check(html.includes('id="contextToggle"')&&html.includes('id="topics"')&&html.includes('id="contextSubjects"'),'main context menu markup');
 check(!html.includes("group('subjects'")&&!html.includes("group('grade'"),'no duplicate filters in settings');
 check(html.includes("if(post)el.append(details(row,hist,context,f,post))"),'details only on open');
+// Exercise the real navigation helpers, including nested post close callbacks.
+const navFilter={grade:'7',sort:'relevance',author:'',type:'laws'};
+let scrolls=0,closes=0,menuRenders=0,feedRenders=0,callback=null;
+$('searchPanel').hidden=true;$('search').value='';
+const navCode=chunk('function setContextMenu(open)','function selectContextGrade(grade)');
+const nav=new Function('(/<script>([\s\S]*?)<\/script>/g))new Function(script[1]);
+console.log('PASS',checks,'C3 context menu checks; all scripts compile');
+,'filter','window','render','renderContextMenu','close','normalizeSearch',`
+ let opened=null,afterClose=null,view='feed',author='',limit=36;
+ function closePost(cb){afterClose=cb;close(cb);}
+ ${navCode}
+ return {activateC3,inMainFeed,setView(v,a=''){view=v;author=a;},open(depth){opened={depth};},finish(){opened=null;const cb=afterClose;afterClose=null;cb?.();},getView:()=>view,getLimit:()=>limit};
+`)($,navFilter,{scrollTo(){scrolls++;}},()=>feedRenders++,()=>menuRenders++,cb=>{closes++;callback=cb;},s=>String(s||'').trim());
+nav.activateC3();check(!$('contextMenu').hidden&&menuRenders===1,'C3 opens context on main feed');
+nav.activateC3();check($('contextMenu').hidden,'C3 toggles context closed');
+nav.setView('favorites');nav.activateC3();
+check(nav.getView()==='feed'&&$('contextMenu').hidden&&feedRenders===1&&scrolls===1,'C3 returns from favorites in one tap');
+check(navFilter.grade==='7'&&navFilter.sort==='relevance'&&navFilter.type==='laws','context preserved');
+nav.setView('feed','author-id');nav.activateC3();check(nav.inMainFeed()&&scrolls===2,'return from author');
+$('search').value='F';$('searchPanel').hidden=false;nav.activateC3();
+check($('search').value===''&&$('searchPanel').hidden&&nav.inMainFeed(),'return from search');
+const before=feedRenders;nav.open(3);nav.activateC3();nav.activateC3();
+check(closes===1&&typeof callback==='function','nested post closes once, duplicate tap ignored');
+nav.finish();check(nav.inMainFeed()&&feedRenders===before&&$('contextMenu').hidden,'post return preserves current feed and scroll');
+nav.setView('favorites');nav.open(2);nav.activateC3();nav.finish();
+check(nav.getView()==='feed'&&feedRenders===before+1,'nested favorite post returns to main feed');
+check(html.includes("window.history.go(cb?-opened.depth:-1)")&&html.includes("if(!opened||afterClose)return"),'history jumps to feed without intermediate post');
+check(html.includes('.dock{z-index:40}')&&html.includes("postLayer.setAttribute('aria-modal','false')"),'navigation available above posts');
+check(html.includes('backdrop-filter:blur(18px)')&&html.includes('background:rgba(32,32,32,.64)'),'translucent glass');
+check(html.includes('background:transparent;pointer-events:none')&&html.includes("document.addEventListener('pointerdown'"),'no blocking scrim; outside tap closes');
 for(const script of html.matchAll(/<script>([\s\S]*?)<\/script>/g))new Function(script[1]);
 console.log('PASS',checks,'C3 context menu checks; all scripts compile');
