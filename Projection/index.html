@@ -172,7 +172,7 @@
 .context-subjects[data-count='1']{grid-template-columns:1fr}
 .topic-bar{position:sticky;top:0;z-index:6;background:rgba(32,32,32,.94);padding:8px 0;transition:transform .18s ease,opacity .18s ease;transform:translateY(0)}
 .topic-bar.is-hidden{transform:translateY(-110%);opacity:0;pointer-events:none}
-.topic-bar:focus-within{transform:translateY(0);opacity:1;pointer-events:auto}
+.topic-bar:has(:focus-visible){transform:translateY(0);opacity:1;pointer-events:auto}
 @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.topic-bar{background:rgba(32,32,32,.76);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}}
 @media(prefers-reduced-motion:reduce){.topic-bar{transition:none}}
 .context-footer{display:flex;align-items:center;justify-content:center;position:relative;min-height:48px;border-top:1px solid var(--line);gap:8px}
@@ -2835,7 +2835,7 @@ const contextGroups=()=>feedOntology()?.groups||[];
 function groupVisible(id){const group=contextGroups().find(g=>g.id===id);return !!group&&strictSchoolVisible(group.min_grade);}
 const globalSubjects=()=>contextGroups().filter(g=>groupVisible(g.id)).map(g=>[g.id,label(g.label)]);
 function activeSubjectIds(){return [...subjects].filter(groupVisible);}
-const mathFamilies={arithmetic:['arithmetic','rational','mathematics'],algebra:['algebra','powers','roots','absolute','trigonometry','logarithms','equations','inequalities'],geometry:['geometry','graphs'],logic:['logic','equality','order','numeric_membership']};
+
 // A single relative-grade profile. Zero is the visibility boundary, not a decay over time.
 function classWeight(minGrade,profile){
  if(profile==='all')return 1;
