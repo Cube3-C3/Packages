@@ -197,22 +197,14 @@ const createMatchinTasks = ({createAlgebra,toAST,Editor, functions, variableSymb
     const n=abs(value.n),d=value.d,whole=n/d,rest=n%d;
     const sign=value.n<0n?'-':'';
     const fraction=sign+n+'/'+d;
-    const result={exact:rest?fraction:String(value.n),reduced:fraction};
-    if(n>=d)result.improper=fraction;
+    const result={reduced:fraction};
     if(whole&&rest)result.mixed=sign+'('+whole+'+'+rest+'/'+d+')';
     if(rest){
-      const seen=new Map();
       let digits='',r=rest;
-      while(r&&!seen.has(r)&&digits.length<2*limit){
-        seen.set(r,digits.length);
+      while(r&&digits.length<limit){
         r*=10n;digits+=String(r/d);r%=d;
       }
-      const prefix=sign+whole+',';
-      if(!r&&digits.length<=limit)result.finite=prefix+digits;
-      if(seen.has(r)){
-        const at=seen.get(r);
-        if(at<=limit&&digits.length-at<=limit)result.periodic=prefix+digits.slice(0,at)+'('+digits.slice(at)+')';
-      }
+      if(!r)result.finite=sign+whole+','+digits;
     }
     return result;
   }
@@ -232,7 +224,7 @@ const createMatchinTasks = ({createAlgebra,toAST,Editor, functions, variableSymb
     if(op.condition==='nonzeroDivisors'&&operands.slice(1).some(o=>!o.value.n))throw Error('Нулевой делитель');
     const result=operands.map(o=>o.value).reduce(combine[op.id]||((a)=>a));
     const examples=representations(result,limit);
-    const family={reduced:'ordinary',improper:'ordinary',mixed:'mixed',finite:'decimal',periodic:'decimal'};
+    const family={reduced:'ordinary',mixed:'mixed',finite:'decimal'};
     const target=pick(profile.targets.filter(t=>Object.hasOwn(examples,t.id)&&
       (arithmetic||op.condition==='reducible'&&t.id==='reduced'||
         op.condition==='differentForm'&&family[t.id]&&family[t.id]!==form)),random);

@@ -70,6 +70,8 @@
     const field=Matchin.createField(100,320);
     edit(field,text);
     assert(field.editor.view().complete,'Структура должна быть завершена');
+    await done(field);
+    same(field.historyStart.disabled,!expected,'Предварительный допуск '+text+' '+field.historyStart.title);
     const admitted=await field.startTransformationHistory();
     same(!!admitted,expected,field.state.title);
     if(!expected)assert(!rows(field)?.length,'Недоказанное утверждение записано');

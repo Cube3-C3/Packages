@@ -44,5 +44,28 @@
     const actual=tasks.matches({type:'solution_set'},e.logic.read(answer));
     cases.push({id:'goal '+answer,status:actual===ok?'PASS':'FAIL'});
   }
+  // Compare exact ranges, residual obligations and contradictions with
+  // the uncached full projection, including narrowing between siblings.
+  for(const expressions of [
+    ['x^2-5*x+6≤0'],['x^2-2*x+1>0'],['x^2+1<0'],['x^2≥0','x<1'],
+    ['x*y>0','x>0'],['x*y>0','y*z<0','z>0'],['x*y>0','x<0','y>0'],
+    ['x/y>0','y<0'],['x^2≤4','x*y>0','y>0']
+  ]){
+    const id='projection '+expressions.join(' ∧ ');
+    try{
+      const conditions=expressions.map(text=>{
+        let t=e.logic.read(text);
+        while(t.kind==='expression')t=t.children[0];
+        return {expression:t.children[0],bound:t.children[1],relation:t.operator,source:'comparison'};
+      });
+      const project=referenceProjection=>{
+        const {projection,...facts}=e.deriveRestrictions(e.logic.read('1'),Mathin.registry,
+          {referenceProjection,inheritedRestrictions:{conditions}});
+        return JSON.stringify(facts);
+      };
+      if(project(false)!==project(true))throw Error('Различие областей');
+      cases.push({id,status:'PASS'});
+    }catch(error){cases.push({id,status:'FAIL',error:error.message});}
+  }
   return {cases};
 })()

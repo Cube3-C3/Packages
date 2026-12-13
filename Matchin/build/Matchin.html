@@ -101,7 +101,7 @@
 .formula mtable[data-logic] > mtr > mtd{text-align:left;padding:.12em .18em}
 </style>
 <style>.choices{grid-column:2 / 4;display:flex;flex-wrap:wrap;gap:6px;padding:4px 10px 6px;max-height:18svh;overflow:auto;scrollbar-width:thin}.choices[hidden]{display:none}.choice{border:1px solid #a58b5a55;background:#302b23;color:#dfc291;border-radius:6px;padding:6px 9px;font:11px/1.4 var(--ui);cursor:pointer}.choice:hover,.choice:focus-visible{border-color:#e2bd75;outline:0}
-.history-start{position:relative;grid-column:3;grid-row:1;z-index:2;align-self:stretch;justify-self:stretch;width:30px;min-height:50px;margin:0;padding:0;border:0;border-left:1px solid #a6b69b24;border-radius:0 9px 9px 0;background:transparent;color:#a9c693;cursor:pointer;touch-action:manipulation}.history-start svg{display:block;width:21px;height:21px;margin:auto}.history-start:hover,.history-start:focus-visible{background:#b7c3a60a;color:#d2e2be;outline:0}.history-start:focus-visible{box-shadow:inset 0 0 0 1px #d2e2be55}.history-start[data-mode="operation"]{color:#dfb865}.history-start:disabled{opacity:.3;cursor:default}.history-start[hidden]{display:none}
+.history-start{position:relative;grid-column:3;grid-row:1;z-index:2;align-self:stretch;justify-self:stretch;width:30px;min-height:50px;margin:0;padding:0;border:0;border-left:1px solid #a6b69b24;border-radius:0 9px 9px 0;background:transparent;color:#a9c693;cursor:pointer;touch-action:manipulation}.history-start svg{display:block;width:21px;height:21px;margin:auto}.history-start:hover,.history-start:focus-visible{background:#b7c3a60a;color:#d2e2be;outline:0}.history-start:focus-visible{box-shadow:inset 0 0 0 1px #d2e2be55}.history-start[data-mode="operation"]{color:#dfb865}.history-start:disabled{color:#999;opacity:.55;cursor:default}.history-start[hidden]{display:none}
 /* The history has no surface of its own: only content behind it is blurred. */
 .history-panel{position:absolute;left:50%;bottom:0;z-index:0;width:max-content;max-width:calc(100vw - 32px);transform:translateX(-50%);overflow:auto;padding:8px 12px 10px;border:0;border-radius:12px 12px 0 0;background:transparent;box-shadow:none;scrollbar-width:thin;scrollbar-color:#a2b79350 transparent;touch-action:pan-x pan-y;overscroll-behavior:contain;padding-bottom:calc(var(--glass-depth) + 10px)}
 .history-panel[hidden]{display:none}.history-panel:focus{outline:none}.history-panel:focus-visible .history-formula{color:#e4e5de}
@@ -3199,20 +3199,20 @@
               -1
             ],
             "weights": [
-              4,
+              9,
               1
             ]
           },
           "n": {
             "integer": [
               1,
-              12
+              6
             ]
           },
           "d": {
             "integer": [
               2,
-              9
+              6
             ]
           }
         }
@@ -3229,26 +3229,26 @@
               -1
             ],
             "weights": [
-              4,
+              9,
               1
             ]
           },
           "n": {
             "integer": [
               1,
-              12
+              6
             ]
           },
           "d": {
             "integer": [
               2,
-              9
+              6
             ]
           },
           "whole": {
             "integer": [
               1,
-              9
+              4
             ]
           }
         }
@@ -3265,25 +3265,23 @@
               -1
             ],
             "weights": [
-              4,
+              9,
               1
             ]
           },
           "whole": {
             "integer": [
               0,
-              9
+              4
             ]
           },
           "places": {
             "values": [
               1,
-              2,
-              3
+              2
             ],
             "weights": [
-              1,
-              1,
+              4,
               1
             ]
           },
@@ -3344,12 +3342,7 @@
       {
         "id": "reduced",
         "weight": 3,
-        "prompt": "Запишите несократимую дробь"
-      },
-      {
-        "id": "improper",
-        "weight": 2,
-        "prompt": "Запишите неправильную несократимую дробь"
+        "prompt": "Запишите несократимую обыкновенную дробь"
       },
       {
         "id": "mixed",
@@ -3360,16 +3353,6 @@
         "id": "finite",
         "weight": 3,
         "prompt": "Запишите конечную десятичную дробь"
-      },
-      {
-        "id": "periodic",
-        "weight": 2,
-        "prompt": "Запишите периодическую десятичную дробь"
-      },
-      {
-        "id": "exact",
-        "weight": 4,
-        "prompt": "Найдите точное значение"
       }
     ]
   }
@@ -13300,7 +13283,17 @@ function deriveRestrictions(tree,registry=coreRegistry,options={}){
       return signsAll.filter((s,i)=>intersect(component.intervals,solutions[i]).length);
     }catch{return signsAll;}
   };
-  const signs=n=>{
+  // A single recursive narrow() can change the intervals between siblings.
+  // Cache only within this derivation and the current interval revision.
+  let signCache=new WeakMap(),revision=projectionChanges;
+  const signs=node=>{
+    const n=unwrap(node);
+    if(!n||options.referenceProjection)return computeSigns(n);
+    if(revision!==projectionChanges){signCache=new WeakMap();revision=projectionChanges;}
+    if(!signCache.has(n))signCache.set(n,computeSigns(n));
+    return signCache.get(n);
+  };
+  const computeSigns=n=>{
     n=unwrap(n);if(!n)return signsAll;const constant=exact(n);if(constant)return [compare(constant,ZERO)];
     const cs=n.children||[];
     if(n.kind==='variable')return componentSigns(variables.get(variableInfo(n).id));
@@ -13359,7 +13352,21 @@ function deriveRestrictions(tree,registry=coreRegistry,options={}){
       }
     }
   };
-  const projections=conditions.filter(c=>c.variables.length&&Object.hasOwn(relations,c.relation)&&!['invalid','unsupported'].includes(c.disposition)).map(condition=>({condition,expression:exact(condition.bound)?.n===0n?condition.expression:{kind:'binod',operator:'-',children:[condition.expression,condition.bound]},allowed:signsAll.filter(s=>accepts(s,condition.relation))}));
+  // solve() already intersected the only component with the exact truth
+  // set. Later intersections only shrink it. For total polynomials there
+  // is neither a second component nor an undefined branch to propagate.
+  const polynomial=node=>{
+    const n=unwrap(node);
+    if(['number','integer','variable'].includes(n?.kind))return true;
+    if(n?.kind==='unod'&&['+','-','−'].includes(n.operator))return polynomial(n.children[0]);
+    if(n?.kind!=='binod')return false;
+    const [a,b]=n.children;
+    if(n.operator==='^')return polynomial(a)&&unwrap(b).kind==='number'&&exact(b)?.d===1n&&exact(b).n>0n;
+    return ['+','-','*'].includes(n.operator)&&polynomial(a)&&polynomial(b);
+  };
+  const redundant=c=>!options.referenceProjection&&c.disposition==='solved'&&c.variables.length===1&&
+    polynomial(c.expression)&&polynomial(c.bound);
+  const projections=conditions.filter(c=>c.variables.length&&!redundant(c)&&Object.hasOwn(relations,c.relation)&&!['invalid','unsupported'].includes(c.disposition)).map(condition=>({condition,expression:exact(condition.bound)?.n===0n?condition.expression:{kind:'binod',operator:'-',children:[condition.expression,condition.bound]},allowed:signsAll.filter(s=>accepts(s,condition.relation))}));
   let projectionRounds=0,converged=false;
   for(;projectionRounds<Math.min(128,6*variables.size+conditions.length+1)&&!impossible;projectionRounds++){
     const before=projectionChanges;for(const p of projections)narrow(p.expression,p.allowed);
@@ -15672,7 +15679,7 @@ function installMatchinProofWorker(core, dimensions, equivalence) {
     options = {...options, ...anchor};
     const semantic = inspect(reference, candidate, options, complete);
     const proof = mode === 'inspect' ? null : equivalence.evaluate(
-      reference, candidate, options.target, {...options, admission: mode === 'start', confirmTreeReference: mode === 'confirm'}
+      reference, candidate, options.target, {...options, admission: mode === 'start' || (mode === 'check' && !options.initialPhysics), confirmTreeReference: mode === 'confirm'}
     );
     // At admission the starting proof establishes the scope of the panel.
     const scope = proof?.accepted && mode === 'start' ? {...options, preservedSemanticDomain: proof.preservedSemanticDomain} : options;
@@ -15892,22 +15899,14 @@ const createMatchinTasks = ({createAlgebra,toAST,Editor, functions, variableSymb
     const n=abs(value.n),d=value.d,whole=n/d,rest=n%d;
     const sign=value.n<0n?'-':'';
     const fraction=sign+n+'/'+d;
-    const result={exact:rest?fraction:String(value.n),reduced:fraction};
-    if(n>=d)result.improper=fraction;
+    const result={reduced:fraction};
     if(whole&&rest)result.mixed=sign+'('+whole+'+'+rest+'/'+d+')';
     if(rest){
-      const seen=new Map();
       let digits='',r=rest;
-      while(r&&!seen.has(r)&&digits.length<2*limit){
-        seen.set(r,digits.length);
+      while(r&&digits.length<limit){
         r*=10n;digits+=String(r/d);r%=d;
       }
-      const prefix=sign+whole+',';
-      if(!r&&digits.length<=limit)result.finite=prefix+digits;
-      if(seen.has(r)){
-        const at=seen.get(r);
-        if(at<=limit&&digits.length-at<=limit)result.periodic=prefix+digits.slice(0,at)+'('+digits.slice(at)+')';
-      }
+      if(!r)result.finite=sign+whole+','+digits;
     }
     return result;
   }
@@ -15927,7 +15926,7 @@ const createMatchinTasks = ({createAlgebra,toAST,Editor, functions, variableSymb
     if(op.condition==='nonzeroDivisors'&&operands.slice(1).some(o=>!o.value.n))throw Error('Нулевой делитель');
     const result=operands.map(o=>o.value).reduce(combine[op.id]||((a)=>a));
     const examples=representations(result,limit);
-    const family={reduced:'ordinary',improper:'ordinary',mixed:'mixed',finite:'decimal',periodic:'decimal'};
+    const family={reduced:'ordinary',mixed:'mixed',finite:'decimal'};
     const target=pick(profile.targets.filter(t=>Object.hasOwn(examples,t.id)&&
       (arithmetic||op.condition==='reducible'&&t.id==='reduced'||
         op.condition==='differentForm'&&family[t.id]&&family[t.id]!==form)),random);
@@ -18653,7 +18652,7 @@ function installTransformationHistory(field){
     const failed=decision?.factors.find(f=>!f.ok);
     const mode=field.taskRetry||!session&&!v.text?'task':session?'operation':'start';
     if(button.dataset.mode!==mode){button.dataset.mode=mode;button.innerHTML=mode!=='operation'?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 10 7-10 7Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6-6 6 6 6m6-12 6 6-6 6M3 12h18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';}
-    const equation=!!systemAutopilot.parts(editor);button.disabled=mode==='task'?!taskControls.ready()||!!v.pending||field.composing||field.taskLaunching:session?!!session.pendingDeletion||!equation||field.operationComposing:!settled(v)||field.composing||!!starting||!!failed&&failed.status!=='not-run';
+    const equation=!!systemAutopilot.parts(editor);button.disabled=mode==='task'?!taskControls.ready()||!!v.pending||field.composing||field.taskLaunching:session?!!session.pendingDeletion||!equation||field.operationComposing:!settled(v)||field.composing||field.proofPending||!!starting||!!failed&&failed.status!=='not-run';
     button.setAttribute('aria-pressed',String(!!session));button.setAttribute('aria-label',mode==='task'?'Начать случайное задание':session?(field.operationPanel&&!field.operationPanel.hidden?'Применить к обеим частям уравнения':'Операция к обеим частям уравнения'):'Старт истории');
     button.title=mode==='task'?(field.taskNotice||'Начать случайное задание'):session?(equation?'Операция к обеим частям уравнения':'Нужно завершённое уравнение с одним знаком ='):failed?failed.reason:button.disabled?'Завершите выражение, чтобы начать историю':'Старт истории';
     if(session)button.setAttribute('aria-controls','operation-panel-'+field.id);else button.removeAttribute('aria-controls');

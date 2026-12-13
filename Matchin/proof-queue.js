@@ -164,7 +164,7 @@ function installMatchinProofWorker(core, dimensions, equivalence) {
     options = {...options, ...anchor};
     const semantic = inspect(reference, candidate, options, complete);
     const proof = mode === 'inspect' ? null : equivalence.evaluate(
-      reference, candidate, options.target, {...options, admission: mode === 'start', confirmTreeReference: mode === 'confirm'}
+      reference, candidate, options.target, {...options, admission: mode === 'start' || (mode === 'check' && !options.initialPhysics), confirmTreeReference: mode === 'confirm'}
     );
     // At admission the starting proof establishes the scope of the panel.
     const scope = proof?.accepted && mode === 'start' ? {...options, preservedSemanticDomain: proof.preservedSemanticDomain} : options;
