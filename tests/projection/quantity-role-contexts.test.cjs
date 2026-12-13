@@ -1,0 +1,65 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+
+const root=path.resolve(__dirname,'../..');
+const read=p=>fs.readFileSync(path.join(root,p),'utf8');
+const readJson=p=>JSON.parse(read(p));
+const html=read('Projection/index.html');
+const catalogs={usages:readJson('Fis_data/usages.json'),quantities:readJson('Fis_data/physi_quant.json'),domains:readJson('Fis_data/domains.json'),filters:readJson('Fis_data/Ontology/filter_ontology.json'),knowledgeContexts:readJson('math_data/knowledge.contexts.json')};
+const chunk=(a,b)=>{const start=html.indexOf(a),end=html.indexOf(b,start);assert.ok(start>=0&&end>start,a);return html.slice(start,end);};
+const D=new Function(chunk('const ProjectionData = ','\n</script>')+'\nreturn ProjectionData;')();
+const rows=D.records(catalogs);
+const env={filter:{grade:'all',contentView:'general'},snapshot:{data:catalogs},subjects:new Set(['physics','arithmetic','algebra','geometry','logic']),topics:new Set(),view:'feed',author:'',state:{lang:'ru'},search:{value:''}};
+const code=chunk('const label=(s)','function matches(row)')+chunk('function matches(row)','const priority=')+chunk('function knowledgeKey(p)','function collapseKnowledgePosts(records)')+chunk('function quantityRoleChoices(row,context)','function appendRoleSymbol')+chunk('function quantityTileContext(row)','function quantityTile(entry)');
+const api=new Function('D','env','$','t',`let {filter,snapshot,subjects,topics,view,author,state}=env;let people={},favs=new Set();const matchesContentView=()=>true,bothSidesCase=()=>false,circuitMeta=()=>false;const bothSidesKey='',circuitKey='';${code}\nreturn {gradeVisible,gradeUsages,feedUsages,roleContextVisible,rowDomains,topicMatches,quantityRoleChoices,quantityTileContext,title,matches};`)(D,env,()=>env.search,(ru,en)=>ru);
+const usages=Object.values(catalogs.usages.usages).flat();
+assert.equal(usages.length,95);
+assert.equal(new Set(usages.map(u=>u.name_id)).size,usages.length);
+assert.ok(usages.every(u=>u.min_grade===null||Number.isInteger(u.min_grade)&&u.min_grade>=5&&u.min_grade<=11));
+assert.equal(rows.length,63);
+assert.equal(rows.flatMap(r=>r.usages).length,95);
+const expected={5:[10,6],6:[12,8],7:[26,19],8:[45,32],9:[56,36],10:[75,49],11:[84,56],all:[95,63]};
+const roles=row=>api.quantityRoleChoices(row).map(x=>x.usageId);
+const byId=id=>rows.find(r=>r.id===id);
+const length=byId('Q008'),voltage=byId('Q012'),angle=byId('Q043');
+let checks=5;
+const check=(condition,message)=>{assert.ok(condition,message);checks++;};
+for(const [g,[count,objects]] of Object.entries(expected)){
+ env.filter.grade=g;
+ check(rows.flatMap(r=>api.gradeUsages(r)).length===count,'role count '+g);
+ check(rows.filter(api.gradeVisible).length===objects,'quantity/constant count '+g);
+ for(const row of rows.filter(api.gradeVisible)){
+  check(roles(row).join()===api.gradeUsages(row).map(x=>x.name_id).join(),'role selector '+row.id+' '+g);
+  check(api.roleContextVisible(row,api.quantityTileContext(row)),'tile '+row.id+' '+g);
+ }
+}
+env.filter.grade='5';
+check(roles(length).join()==='S007,S021,S022','Q008 grade 5: length, radius, height');
+check(!api.roleContextVisible(length,{usageId:'S025'}),'amplitude hidden');
+check(!api.quantityRoleChoices(length,{symbol:'A',usageId:'S025',usageRole:'amplitude'}).some(u=>u.usageId==='S025'),'hidden incoming role cannot be reinserted');
+check(!api.gradeVisible(voltage),'voltage not yet visible');
+check(!api.rowDomains(length).has('oscillations_and_waves'),'hidden role domains');
+env.search.value='амплитуда';
+check(!api.matches(length),'search cannot find hidden role in aggregate notes');
+env.search.value='длина';
+check(api.matches(length),'visible role searchable');
+env.search.value='';
+env.filter.grade='8';
+check(roles(voltage).join()==='S106','voltage only');
+check(!api.roleContextVisible(voltage,{usageId:'S032'}),'EMF hidden');
+check(api.title(voltage)==='напряжение','visible role used as title');
+check(!api.roleContextVisible(angle,{usageId:'S113'}),'phase hidden');
+check(api.gradeVisible(byId('Q036')),'optical power available');
+env.filter.grade='9';
+check(roles(length).includes('S025')&&roles(length).includes('S026')&&!roles(length).includes('S102'),'oscillation roles vs path difference');
+env.search.value='амплитуда';
+check(api.matches(length)&&api.quantityTileContext(length).usageId==='S025','search selects available role');
+env.search.value='';
+env.filter.grade='11';
+check(!api.gradeVisible(byId('M010')),'outside school hidden');
+env.filter.grade='all';
+check(api.gradeVisible(byId('M010')),'all restores outside');
+for(const script of html.matchAll(/<script>([\s\S]*?)<\/script>/g))new Function(script[1]);
+console.log('PASS',checks,'role and grade checks; all inline scripts compile');
