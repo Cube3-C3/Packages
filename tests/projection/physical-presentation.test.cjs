@@ -1,0 +1,52 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const root=path.resolve(__dirname,'../..');
+const read=p=>fs.readFileSync(path.join(root,p),'utf8');
+const readJson=p=>JSON.parse(read(p));
+const html=read('Projection/index.html'),catalog=readJson('Fis_data/physi_formulas.catalog.json');
+const rows=catalog.formulas.map(raw=>({source:'formulas',id:raw.law_id,key:'formulas:'+raw.law_id,raw}));
+const filter={grade:'all',contentView:'general'};
+const code=html.slice(html.indexOf('const formsFor='),html.indexOf('function renderFormula('));
+const api=new Function('filter',code+'\nreturn {formsFor,schoolFormId,activeForm,matchesContentView,presentationText};')(filter);
+const mlEnd='return Object.freeze({registryFrom,normalize,compile,parts,render,settle});';
+const ML=new Function('const structuredClone=x=>JSON.parse(JSON.stringify(x));\n'+html.slice(html.indexOf('const MatchinML ='),html.indexOf(mlEnd)+mlEnd.length)+'\n})();return MatchinML;')();
+const registry=ML.registryFrom(readJson('math_data/block_registry.json'));
+let checks=0;const check=(v,m)=>{assert.ok(v,m);checks++;};
+const byId=id=>rows.find(r=>r.id===id);
+const expectedVector={P002:['delta',9],P003:['vector',9],P004:['vector',9],P005:['cartesian_vector',9],P006:['direction',11],P007:['dot',11],P011:['cross',null],P013:['direction',10],P014:['direction',9],P023:['vector',null],P024:['cross',null],P026:['dot',11]};
+const onlyVector=new Set(['P002','P003','P004','P005','P014']);
+const scalarOverrides={P018:'delta',P028:'delta',P010:'signed',P023:'magnitude',P026:'angle'};
+for(const r of rows){
+ const p=r.raw.school_presentation,expected=expectedVector[r.id];
+ check(!!p,'explicit profile '+r.id);
+ check(p.scalar_form===(onlyVector.has(r.id)?null:scalarOverrides[r.id]||'source'),'scalar reference '+r.id);
+ check(p.vector_form===(expected?.[0]||null)&&p.vector_min_grade===(expected?.[1]??null),'vector reference and threshold '+r.id);
+ for(const id of [p.scalar_form,p.vector_form].filter(Boolean)){
+  const form=api.formsFor(r).find(f=>f.id===id);
+  check(!!form,'resolves '+r.id+' '+id);
+  check(form.lines.length===1&&!['projection'].includes(form.representation)&&form.notation!=='expanded','one nonprojected line '+r.id+' '+id);
+  check(!!ML.compile(form.lines[0],registry,{physics:true,symbolic:true}),'actual formula compiles '+r.id+' '+id);
+ }
+ for(const g of ['5','6','7','8','9','10','11','all']){
+  filter.grade=g;
+  const should=expected&&(g==='all'||expected[1]!==null&&Number(g)>=expected[1])?expected[0]:p.scalar_form;
+  for(const view of ['general','scalar','expanded']){
+   filter.contentView=view;
+   check(api.schoolFormId(r)===should,'class selection '+r.id+' '+g);
+   check((api.activeForm(r,true,'axes')?.id||null)===should,'old form request cannot override '+r.id+' '+g);
+   check(api.matchesContentView(r)===!!should,'content view cannot override '+r.id+' '+g);
+  }
+ }
+}
+filter.grade='9';check(api.activeForm(byId('P013')).id==='source','Archimedes scalar in 9');
+filter.grade='10';check(api.activeForm(byId('P013')).id==='direction','Archimedes vector in 10');
+check(api.activeForm(byId('P007')).id==='source','kinetic energy scalar in 10');
+filter.grade='11';check(api.activeForm(byId('P007')).id==='dot','kinetic energy vector apparatus in 11');
+check(api.presentationText(byId('P007'),'conditions')[1].includes('вектор скорости'),'compatible vector condition');
+check(api.presentationText(byId('P013'),'name')[1]==='Сила Архимеда','vector title');
+check(api.activeForm(byId('P023')).id==='magnitude','Ampere magnitude in 11');
+filter.grade='all';check(api.activeForm(byId('P023')).id==='vector','cross product in all');
+check(api.activeForm(byId('P009')).id==='source','Ohm law stays compact');
+console.log('PASS',checks,'deterministic physical presentation checks');

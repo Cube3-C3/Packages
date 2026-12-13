@@ -11,11 +11,14 @@
     "verification": "OpenStax University Physics; reference_url per record"
   },
   "formula_count": 48,
+  "school_context": {"system":"RU","status":"provisional","policy":"minimum_grade","null_policy":"all_only","basis":"ФРП физика 7–9 и 10–11, базовый уровень, 2025; самостоятельная педагогическая оценка полной формулы, не максимум классов ролей."},
   "form_semantics": "expression is the canonical block input. forms.variants[].lines contains one complete block input per line. forms.default and forms.views select a variant id or source (expression). component_aliases maps rendered symbols to catalog component symbols.",
   "component_order": "Компоненты физических величин и зарегистрированных констант в порядке вхождений в expression; числовые коэффициенты и операторы не перечисляются. Суффикс _ после индекса или __ обозначает вектор; одиночный _ вводит индекс.",
   "formulas": [
     {
       "law_id": "P001",
+      "school_presentation": {"scalar_form":"source","vector_form":null,"vector_min_grade":null},
+      "min_grade": 7,
       "name": [
         "Speed in uniform motion",
         "Модуль скорости при равномерном движении"
@@ -113,6 +116,8 @@
     },
     {
       "law_id": "P002",
+      "school_presentation": {"scalar_form":null,"vector_form":"delta","vector_min_grade":9},
+      "min_grade": 9,
       "feed_priority": 3,
       "name": [
         "Average acceleration",
@@ -278,6 +283,8 @@
     },
     {
       "law_id": "P003",
+      "school_presentation": {"scalar_form":null,"vector_form":"vector","vector_min_grade":9,"vector_name":["Displacement in uniform motion","Перемещение при равномерном движении"],"vector_text":{"description":["Displacement equals constant velocity multiplied by elapsed time.","Перемещение равно произведению постоянной скорости на прошедшее время."],"conditions":["Constant velocity vector in one reference frame; Δt is elapsed time.","Постоянный вектор скорости в одной системе отсчёта; Δt — прошедшее время."]}},
+      "min_grade": 9,
       "name": [
         "Position in uniform rectilinear motion",
         "Координата при равномерном прямолинейном движении"
@@ -416,6 +423,8 @@
     },
     {
       "law_id": "P004",
+      "school_presentation": {"scalar_form":null,"vector_form":"vector","vector_min_grade":9,"vector_text":{"description":["Displacement in motion with constant acceleration; it is not generally distance travelled.","Перемещение при постоянном ускорении; в общем случае не равно пройденному пути."],"conditions":["Constant acceleration vector in one reference frame; Δt is elapsed time from the initial state.","Постоянный вектор ускорения в одной системе отсчёта; Δt — время от начального состояния."]}},
+      "min_grade": 9,
       "feed_priority": 5,
       "name": [
         "Displacement in uniformly accelerated motion",
@@ -583,6 +592,8 @@
     },
     {
       "law_id": "P005",
+      "school_presentation": {"scalar_form":null,"vector_form":"cartesian_vector","vector_min_grade":9},
+      "min_grade": 9,
       "feed_priority": 2,
       "name": [
         "Newton's second law",
@@ -714,6 +725,8 @@
     },
     {
       "law_id": "P006",
+      "school_presentation": {"scalar_form":"source","vector_form":"direction","vector_min_grade":11,"vector_name":["Newton's law of universal gravitation","Закон всемирного тяготения"],"vector_text":{"description":["Gravitational attraction of two masses, including direction.","Сила взаимного гравитационного притяжения двух тел с учётом направления."]}},
+      "min_grade": 9,
       "feed_priority": 0,
       "name": [
         "Newton's law of universal gravitation (magnitude)",
@@ -823,6 +836,8 @@
     },
     {
       "law_id": "P007",
+      "school_presentation": {"scalar_form":"source","vector_form":"dot","vector_min_grade":11,"vector_text":{"conditions":["Nonrelativistic motion; the dot product uses the velocity vector.","Нерелятивистское движение; в скалярном произведении используется вектор скорости."]}},
+      "min_grade": 9,
       "name": [
         "Translational kinetic energy",
         "Кинетическая энергия поступательного движения"
@@ -929,6 +944,8 @@
     },
     {
       "law_id": "P008",
+      "school_presentation": {"scalar_form":"source","vector_form":null,"vector_min_grade":null},
+      "min_grade": 9,
       "name": [
         "Elastic potential energy",
         "Потенциальная энергия упругой деформации"
@@ -991,6 +1008,8 @@
     },
     {
       "law_id": "P009",
+      "school_presentation": {"scalar_form":"source","vector_form":null,"vector_min_grade":null},
+      "min_grade": 8,
       "name": [
         "Ohm's law for a circuit section",
         "Закон Ома для участка цепи"
@@ -1100,6 +1119,8 @@
     },
     {
       "law_id": "P010",
+      "school_presentation": {"scalar_form":"signed","vector_form":null,"vector_min_grade":null},
+      "min_grade": 11,
       "name": [
         "Thin lens equation",
         "Формула тонкой линзы"
@@ -1248,6 +1269,8 @@
     },
     {
       "law_id": "P011",
+      "school_presentation": {"scalar_form":"source","vector_form":"cross","vector_min_grade":null,"vector_name":["Torque","Момент силы"],"vector_text":{"description":["Moment of force about a chosen point, including direction.","Момент силы относительно выбранной точки с учётом направления."]}},
+      "min_grade": 10,
       "name": [
         "Magnitude of torque",
         "Модуль момента силы"
@@ -1362,6 +1385,8 @@
     },
     {
       "law_id": "P012",
+      "school_presentation": {"scalar_form":"source","vector_form":null,"vector_min_grade":null},
+      "min_grade": 7,
       "name": [
         "Law of the lever",
         "Правило рычага"
@@ -1429,6 +1454,8 @@
     },
     {
       "law_id": "P013",
+      "school_presentation": {"scalar_form":"source","vector_form":"direction","vector_min_grade":10,"vector_name":["Archimedes' principle","Сила Архимеда"]},
+      "min_grade": 7,
       "name": [
         "Buoyant force magnitude (Archimedes' principle)",
         "Модуль силы Архимеда"
@@ -1540,6 +1567,8 @@
     },
     {
       "law_id": "P014",
+      "school_presentation": {"scalar_form":null,"vector_form":"direction","vector_min_grade":9,"vector_name":["Hooke's law","Закон Гука"]},
+      "min_grade": 9,
       "feed_priority": 6,
       "name": [
         "Hooke's law (force projection)",
@@ -1630,6 +1659,8 @@
     },
     {
       "law_id": "P015",
+      "school_presentation": {"scalar_form":"source","vector_form":null,"vector_min_grade":null},
+      "min_grade": 11,
       "feed_priority": 7,
       "name": [
         "Period of a simple pendulum (small-angle approximation)",
@@ -1708,6 +1739,8 @@
     },
     {
       "law_id": "P016",
+      "school_presentation": {"scalar_form":"source","vector_form":null,"vector_min_grade":null},
+      "min_grade": 11,
       "name": [
         "Period of a mass–spring oscillator",
         "Период пружинного маятника"
@@ -1782,6 +1815,8 @@
     },
     {
       "law_id": "P017",
+      "school_presentation": {"scalar_form":"source","vector_form":null,"vector_min_grade":null},
+      "min_grade": 11,
       "name": [
         "Simple harmonic motion",
         "Гармоническое колебание"
@@ -1848,6 +1883,8 @@
     },
     {
       "law_id": "P018",
+      "school_presentation": {"scalar_form":"delta","vector_form":null,"vector_min_grade":null},
+      "min_grade": 8,
       "name": [
         "Heat for a temperature change",
         "Количество теплоты при изменении температуры"
@@ -1967,6 +2004,8 @@
     },
     {
       "law_id": "P019",
+      "school_presentation": {"scalar_form":"source","vector_form":null,"vector_min_grade":null},
+      "min_grade": 8,
       "name": [
         "Heat absorbed during melting",
         "Количество теплоты при плавлении"
@@ -2028,6 +2067,8 @@
     },
     {
       "law_id": "P020",
+      "school_presentation": {"scalar_form":"source","vector_form":null,"vector_min_grade":null},
+      "min_grade": 8,
       "name": [
         "Heat absorbed during vaporization",
         "Количество теплоты при парообразовании"
@@ -2089,6 +2130,8 @@
     },
     {
       "law_id": "P021",
+      "school_presentation": {"scalar_form":"source","vector_form":null,"vector_min_grade":null},
+      "min_grade": 10,
       "name": [
         "Ideal-gas pressure from mean translational kinetic energy",
         "Давление идеального газа через среднюю кинетическую энергию"
@@ -2183,6 +2226,8 @@
     },
     {
       "law_id": "P022",
+      "school_presentation": {"scalar_form":"source","vector_form":null,"vector_min_grade":null},
+      "min_grade": 10,
       "name": [
         "Ideal gas law (Mendeleev–Clapeyron equation)",
         "Уравнение Менделеева–Клапейрона"
@@ -2308,6 +2353,8 @@
     },
     {
       "law_id": "P023",
+      "school_presentation": {"scalar_form":"magnitude","vector_form":"vector","vector_min_grade":null,"vector_name":["Magnetic force on a current-carrying wire","Сила Ампера"],"vector_text":{"description":["Magnetic force on a straight current-carrying segment, including direction.","Магнитная сила на прямолинейный участок проводника с током с учётом направления."]}},
+      "min_grade": 11,
       "name": [
         "Magnitude of magnetic force on a current-carrying wire",
         "Модуль силы Ампера"
@@ -2469,6 +2516,8 @@
     },
     {
       "law_id": "P024",
+      "school_presentation": {"scalar_form":"source","vector_form":"cross","vector_min_grade":null,"vector_name":["Magnetic Lorentz force","Магнитная составляющая силы Лоренца"],"vector_text":{"description":["Magnetic contribution to the Lorentz force on a moving charge, including direction.","Магнитная составляющая силы Лоренца, действующая на движущийся заряд, с учётом направления."]}},
+      "min_grade": 11,
       "name": [
         "Magnitude of the magnetic Lorentz force",
         "Модуль магнитной составляющей силы Лоренца"
@@ -2596,6 +2645,8 @@
     },
     {
       "law_id": "P025",
+      "school_presentation": {"scalar_form":"source","vector_form":null,"vector_min_grade":null},
+      "min_grade": 8,
       "name": [
         "Average electric current",
         "Средняя сила тока"
@@ -2700,6 +2751,8 @@
     },
     {
       "law_id": "P026",
+      "school_presentation": {"scalar_form":"angle","vector_form":"dot","vector_min_grade":11},
+      "min_grade": 11,
       "name": [
         "Magnetic flux through a plane surface",
         "Магнитный поток через плоскую поверхность"
@@ -2825,6 +2878,8 @@
     },
     {
       "law_id": "P027",
+      "school_presentation": {"scalar_form":"source","vector_form":null,"vector_min_grade":null},
+      "min_grade": 11,
       "name": [
         "Self-flux linkage of a linear inductor",
         "Собственное потокосцепление линейной катушки"
@@ -2887,6 +2942,8 @@
     },
     {
       "law_id": "P028",
+      "school_presentation": {"scalar_form":"delta","vector_form":null,"vector_min_grade":null},
+      "min_grade": 11,
       "name": [
         "Average induced EMF (Faraday's law)",
         "Средняя ЭДС индукции (закон Фарадея)"
@@ -3022,6 +3079,8 @@
     },
     {
       "law_id": "P029",
+      "school_presentation": {"scalar_form":"source","vector_form":null,"vector_min_grade":null},
+      "min_grade": 8,
       "name": [
         "Two resistors in parallel",
         "Параллельное соединение двух сопротивлений"
@@ -3115,6 +3174,8 @@
     },
     {
       "law_id": "P030",
+      "school_presentation": {"scalar_form":"source","vector_form":null,"vector_min_grade":null},
+      "min_grade": 8,
       "name": [
         "Two resistors in series",
         "Последовательное соединение двух сопротивлений"
@@ -3186,6 +3247,8 @@
     },
     {
       "law_id": "P031",
+      "school_presentation": {"scalar_form":"source","vector_form":null,"vector_min_grade":null},
+      "min_grade": 11,
       "name": [
         "Snell's law of refraction",
         "Закон преломления Снеллиуса"
@@ -3273,6 +3336,8 @@
     },
     {
       "law_id": "P032",
+      "school_presentation": {"scalar_form":"source","vector_form":null,"vector_min_grade":null},
+      "min_grade": 11,
       "name": [
         "Principal maxima of a diffraction grating",
         "Главные максимумы дифракционной решётки"
@@ -3349,6 +3414,8 @@
     },
     {
       "law_id": "P033",
+      "school_presentation": {"scalar_form":"source","vector_form":null,"vector_min_grade":null},
+      "min_grade": 11,
       "name": [
         "Constructive interference (path difference)",
         "Условие конструктивной интерференции"
@@ -3440,6 +3507,8 @@
     },
     {
       "law_id": "P034",
+      "school_presentation": {"scalar_form":"source","vector_form":null,"vector_min_grade":null},
+      "min_grade": 11,
       "name": [
         "Destructive interference (path difference)",
         "Условие деструктивной интерференции"
@@ -3531,6 +3600,8 @@
     },
     {
       "law_id": "P035",
+      "school_presentation": {"scalar_form":"source","vector_form":null,"vector_min_grade":null},
+      "min_grade": 11,
       "name": [
         "Photon energy",
         "Энергия фотона"
@@ -3604,6 +3675,8 @@
     },
     {
       "law_id": "P036",
+      "school_presentation": {"scalar_form":"source","vector_form":null,"vector_min_grade":null},
+      "min_grade": 11,
       "name": [
         "Einstein's photoelectric equation",
         "Уравнение фотоэффекта Эйнштейна"
@@ -3710,6 +3783,8 @@
     },
     {
       "law_id": "P037",
+      "school_presentation": {"scalar_form":"source","vector_form":null,"vector_min_grade":null},
+      "min_grade": 8,
       "name": [
         "Current in series",
         "Сила тока при последовательном соединении"
@@ -3770,6 +3845,8 @@
     },
     {
       "law_id": "P038",
+      "school_presentation": {"scalar_form":"source","vector_form":null,"vector_min_grade":null},
+      "min_grade": 8,
       "name": [
         "Current in parallel",
         "Сила тока при параллельном соединении"
@@ -3830,6 +3907,8 @@
     },
     {
       "law_id": "P039",
+      "school_presentation": {"scalar_form":"source","vector_form":null,"vector_min_grade":null},
+      "min_grade": 8,
       "name": [
         "Voltage in series",
         "Напряжение при последовательном соединении"
@@ -3890,6 +3969,8 @@
     },
     {
       "law_id": "P040",
+      "school_presentation": {"scalar_form":"source","vector_form":null,"vector_min_grade":null},
+      "min_grade": 8,
       "name": [
         "Voltage in parallel",
         "Напряжение при параллельном соединении"
@@ -3950,6 +4031,8 @@
     },
     {
       "law_id": "P041",
+      "school_presentation": {"scalar_form":"source","vector_form":null,"vector_min_grade":null},
+      "min_grade": null,
       "name": [
         "Conductance in series",
         "Проводимость при последовательном соединении"
@@ -4010,6 +4093,8 @@
     },
     {
       "law_id": "P042",
+      "school_presentation": {"scalar_form":"source","vector_form":null,"vector_min_grade":null},
+      "min_grade": null,
       "name": [
         "Conductance in parallel",
         "Проводимость при параллельном соединении"
@@ -4070,6 +4155,8 @@
     },
     {
       "law_id": "P043",
+      "school_presentation": {"scalar_form":"source","vector_form":null,"vector_min_grade":null},
+      "min_grade": 10,
       "name": [
         "Capacitance in series",
         "Ёмкость при последовательном соединении"
@@ -4130,6 +4217,8 @@
     },
     {
       "law_id": "P044",
+      "school_presentation": {"scalar_form":"source","vector_form":null,"vector_min_grade":null},
+      "min_grade": 10,
       "name": [
         "Capacitance in parallel",
         "Ёмкость при параллельном соединении"
@@ -4190,6 +4279,8 @@
     },
     {
       "law_id": "P045",
+      "school_presentation": {"scalar_form":"source","vector_form":null,"vector_min_grade":null},
+      "min_grade": 11,
       "name": [
         "Inductance in series",
         "Индуктивность при последовательном соединении"
@@ -4250,6 +4341,8 @@
     },
     {
       "law_id": "P046",
+      "school_presentation": {"scalar_form":"source","vector_form":null,"vector_min_grade":null},
+      "min_grade": 11,
       "name": [
         "Inductance in parallel",
         "Индуктивность при параллельном соединении"
@@ -4310,6 +4403,8 @@
     },
     {
       "law_id": "P047",
+      "school_presentation": {"scalar_form":"source","vector_form":null,"vector_min_grade":null},
+      "min_grade": 8,
       "name": [
         "Power in series",
         "Мощность при последовательном соединении"
@@ -4370,6 +4465,8 @@
     },
     {
       "law_id": "P048",
+      "school_presentation": {"scalar_form":"source","vector_form":null,"vector_min_grade":null},
+      "min_grade": 8,
       "name": [
         "Power in parallel",
         "Мощность при параллельном соединении"
