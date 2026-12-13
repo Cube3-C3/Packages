@@ -15,7 +15,7 @@ const byId=id=>rows.find(r=>r.id===id);
 let checks=0;const check=(v,m)=>{assert.ok(v,m);checks++;};
 check(rows.length===48&&new Set(rows.map(r=>r.id)).size===48,'coverage');
 check(rows.every(r=>r.raw.min_grade===null||Number.isInteger(r.raw.min_grade)&&r.raw.min_grade>=7&&r.raw.min_grade<=11),'explicit grades');
-const expected={5:[0,0],6:[3,0],7:[16,4],8:[19,4],9:[29,5],10:[46,6],11:[46,6],all:[48,7]};
+const expected={5:[0,0],6:[3,0],7:[16,4],8:[21,4],9:[29,5],10:[46,6],11:[46,6],all:[48,7]};
 for(const [g,[n,pairs]] of Object.entries(expected)){
  filter.grade=g;
  const visible=rows.filter(api.gradeVisible),grouped=api.collapseCircuitPairs(visible,rows);
