@@ -154,7 +154,10 @@
 }
 .formula .display-equality-chain{display:inline-flex;align-items:center;white-space:nowrap}
 .formula-lines .display-equality-chain{display:inline-flex;align-items:center;justify-content:center;gap:0;white-space:nowrap}
-.display-equality-chain .chain-equals{padding:0 .16em;font:inherit;color:inherit;flex:none}
+.display-equality-chain{--chain-fs:clamp(21px,5vw,32px)}
+.related-law .display-equality-chain{--chain-fs:clamp(20px,4.7vw,27px)}
+.circuit-row .display-equality-chain{--chain-fs:clamp(17px,4.6vw,30px)}
+.display-equality-chain .chain-equals{padding:0 .16em;font:var(--chain-fs)/1.2 Cambria Math,STIX Two Math,serif;color:inherit;flex:none}
 .display-equality-chain .matchin-line{flex:none}
 .post-shell{padding-bottom:115px}
 .context-subjects{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;margin:0 0 12px;align-items:center}
