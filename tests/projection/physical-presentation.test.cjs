@@ -15,15 +15,15 @@ const ML=new Function('const structuredClone=x=>JSON.parse(JSON.stringify(x));\n
 const registry=ML.registryFrom(readJson('math_data/block_registry.json'));
 let checks=0;const check=(v,m)=>{assert.ok(v,m);checks++;};
 const byId=id=>rows.find(r=>r.id===id);
-const expectedVector={P002:['delta',9],P003:['vector',9],P004:['vector',9],P005:['cartesian_vector',9],P006:['direction',11],P007:['dot',11],P011:['cross',null],P013:['direction',10],P014:['direction',9],P023:['vector',null],P024:['cross',null],P026:['dot',11]};
-const onlyVector=new Set(['P002','P003','P004','P005','P014']);
-const scalarOverrides={P018:'delta',P028:'delta',P010:'signed',P023:'magnitude',P026:'angle'};
+const expectedVector={P002:['delta',9],P003:['school_vector',10],P004:['school_vector',10],P005:['cartesian_vector',9],P006:['direction',11],P007:['dot',11],P011:['cross',null],P013:['direction',10],P014:['direction',9],P023:['vector',null],P024:['cross',null],P026:['dot',11]};
+const onlyVector=new Set(['P002','P005','P014']);
+const scalarOverrides={P004:'school_coordinate',P018:'delta',P028:'delta',P010:'signed',P023:'magnitude',P026:'angle'};
 for(const r of rows){
  const p=r.raw.school_presentation,expected=expectedVector[r.id];
  check(!!p,'explicit profile '+r.id);
  check(p.scalar_form===(onlyVector.has(r.id)?null:scalarOverrides[r.id]||'source'),'scalar reference '+r.id);
  check(p.vector_form===(expected?.[0]||null)&&p.vector_min_grade===(expected?.[1]??null),'vector reference and threshold '+r.id);
- for(const id of [p.scalar_form,p.vector_form].filter(Boolean)){
+ for(const id of [p.scalar_form,p.vector_form,p.extended_form].filter(Boolean)){
   const form=api.formsFor(r).find(f=>f.id===id);
   check(!!form,'resolves '+r.id+' '+id);
   check(form.lines.length===1&&!['projection'].includes(form.representation)&&form.notation!=='expanded','one nonprojected line '+r.id+' '+id);
@@ -31,7 +31,7 @@ for(const r of rows){
  }
  for(const g of ['5','6','7','8','9','10','11','all']){
   filter.grade=g;
-  const should=expected&&(g==='all'||expected[1]!==null&&Number(g)>=expected[1])?expected[0]:p.scalar_form;
+  const should=g==='all'&&['P003','P004'].includes(r.id)?'vector':expected&&(g==='all'||expected[1]!==null&&Number(g)>=expected[1])?expected[0]:p.scalar_form;
   for(const view of ['general','scalar','expanded']){
    filter.contentView=view;
    check(api.schoolFormId(r)===should,'class selection '+r.id+' '+g);
@@ -49,4 +49,12 @@ check(api.presentationText(byId('P013'),'name')[1]==='Сила Архимеда'
 check(api.activeForm(byId('P023')).id==='magnitude','Ampere magnitude in 11');
 filter.grade='all';check(api.activeForm(byId('P023')).id==='vector','cross product in all');
 check(api.activeForm(byId('P009')).id==='source','Ohm law stays compact');
+for(const id of ['P003','P004']){
+ const r=byId(id);
+ for(const g of ['8','9','10','11','all']){
+  filter.grade=g;const f=api.activeForm(r);
+  check(g==='all'?f.lines[0].includes('Δvec(r)'):!f.lines[0].includes('vec(r)'),'extended form only all '+id+' '+g);
+  if(g!=='all')check(ML.normalize(f.lines[0],true).startsWith(Number(g)>=10?'vec(x)=vec(x_[0])+':'x=x_[0]+'),'coordinate form '+id+' '+g);
+ }
+}
 console.log('PASS',checks,'deterministic physical presentation checks');

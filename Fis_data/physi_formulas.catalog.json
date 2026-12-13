@@ -283,7 +283,7 @@
     },
     {
       "law_id": "P003",
-      "school_presentation": {"scalar_form":null,"vector_form":"vector","vector_min_grade":9,"vector_name":["Displacement in uniform motion","Перемещение при равномерном движении"],"vector_text":{"description":["Displacement equals constant velocity multiplied by elapsed time.","Перемещение равно произведению постоянной скорости на прошедшее время."],"conditions":["Constant velocity vector in one reference frame; Δt is elapsed time.","Постоянный вектор скорости в одной системе отсчёта; Δt — прошедшее время."]}},
+      "school_presentation": {"scalar_form":"source","vector_form":"school_vector","vector_min_grade":10,"vector_name":["Position vector in uniform rectilinear motion","Координата при равномерном движении"],"vector_text":{"description":["Position vector along a fixed axis in a single reference frame.","Вектор положения вдоль фиксированной оси в одной системе отсчёта."],"conditions":["Constant velocity along the chosen axis; t is elapsed time from the initial state. vec(x) denotes the position vector along that axis.","Постоянная скорость вдоль выбранной оси; t — время от начального состояния. Вектор x — вектор положения вдоль этой оси."]},"extended_form":"vector","scalar_name":["Position in uniform rectilinear motion","Координата при равномерном прямолинейном движении"],"extended_name":["Displacement in uniform motion","Перемещение при равномерном движении"],"extended_text":{"description":["Displacement equals constant velocity multiplied by elapsed time.","Перемещение равно произведению постоянной скорости на прошедшее время."],"conditions":["Constant velocity vector in one reference frame; Δt is elapsed time.","Постоянный вектор скорости в одной системе отсчёта; Δt — прошедшее время."]}},
       "min_grade": 9,
       "name": [
         "Position in uniform rectilinear motion",
@@ -299,6 +299,7 @@
           "expanded": "states"
         },
         "variants": [
+          {"id":"school_vector","name":["School vector form","Школьная векторная запись"],"notation":"vector","representation":"vector","lines":["vec(x)=vec(x_[0])+vec(v)t"],"conditions":["Constant velocity along the chosen axis; t is elapsed time from the initial state. vec(x) denotes the position vector along that axis.","Постоянная скорость вдоль выбранной оси; t — время от начального состояния. Вектор x — вектор положения вдоль этой оси."]},
           {
             "id": "vector",
             "name": [
@@ -423,7 +424,7 @@
     },
     {
       "law_id": "P004",
-      "school_presentation": {"scalar_form":null,"vector_form":"vector","vector_min_grade":9,"vector_text":{"description":["Displacement in motion with constant acceleration; it is not generally distance travelled.","Перемещение при постоянном ускорении; в общем случае не равно пройденному пути."],"conditions":["Constant acceleration vector in one reference frame; Δt is elapsed time from the initial state.","Постоянный вектор ускорения в одной системе отсчёта; Δt — время от начального состояния."]}},
+      "school_presentation": {"scalar_form":"school_coordinate","vector_form":"school_vector","vector_min_grade":10,"vector_text":{"description":["Position vector along a fixed axis in a single reference frame.","Вектор положения вдоль фиксированной оси в одной системе отсчёта."],"conditions":["Constant acceleration along the chosen axis; t is elapsed time from the initial state. vec(x) denotes the position vector along that axis.","Постоянное ускорение вдоль выбранной оси; t — время от начального состояния. Вектор x — вектор положения вдоль этой оси."]},"extended_form":"vector","scalar_name":["Position in uniformly accelerated rectilinear motion","Координата при равноускоренном движении"],"scalar_text":{"description":["Position evolves quadratically in time for constant acceleration.","Координата квадратично зависит от времени при постоянном ускорении."]},"vector_name":["Position vector in uniformly accelerated rectilinear motion","Координата при равноускоренном движении"],"extended_name":["Displacement in uniformly accelerated motion","Перемещение при равноускоренном движении"],"extended_text":{"description":["Displacement in motion with constant acceleration; it is not generally distance travelled.","Перемещение при постоянном ускорении; в общем случае не равно пройденному пути."],"conditions":["Constant acceleration vector in one reference frame; Δt is elapsed time from the initial state.","Постоянный вектор ускорения в одной системе отсчёта; Δt — время от начального состояния."]}},
       "min_grade": 9,
       "feed_priority": 5,
       "name": [
@@ -440,6 +441,8 @@
           "expanded": "states"
         },
         "variants": [
+          {"id":"school_coordinate","name":["Coordinate form","Координатная запись"],"notation":"source","representation":"scalar","lines":["x=x_[0]+v_[0]t+(at^2)/(2)"],"conditions":["Constant acceleration projection; t measured from initial instant.","Постоянная проекция ускорения; t отсчитывается от начального момента."]},
+          {"id":"school_vector","name":["School vector form","Школьная векторная запись"],"notation":"vector","representation":"vector","lines":["vec(x)=vec(x_[0])+vec(v_[0])t+(vec(a)t^2)/(2)"],"conditions":["Constant acceleration along the chosen axis; t is elapsed time from the initial state. vec(x) denotes the position vector along that axis.","Постоянное ускорение вдоль выбранной оси; t — время от начального состояния. Вектор x — вектор положения вдоль этой оси."]},
           {
             "id": "vector",
             "name": [
