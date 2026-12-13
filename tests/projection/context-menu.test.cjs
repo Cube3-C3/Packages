@@ -51,9 +51,7 @@ const navFilter={grade:'7',sort:'relevance',author:'',type:'laws'};
 let scrolls=0,closes=0,menuRenders=0,feedRenders=0,callback=null;
 $('searchPanel').hidden=true;$('search').value='';
 const navCode=chunk('function setContextMenu(open)','function selectContextGrade(grade)');
-const nav=new Function('(/<script>([\s\S]*?)<\/script>/g))new Function(script[1]);
-console.log('PASS',checks,'C3 context menu checks; all scripts compile');
-,'filter','window','render','renderContextMenu','close','normalizeSearch',`
+const nav=new Function('$','filter','window','render','renderContextMenu','close','normalizeSearch',`
  let opened=null,afterClose=null,view='feed',author='',limit=36;
  function closePost(cb){afterClose=cb;close(cb);}
  ${navCode}
