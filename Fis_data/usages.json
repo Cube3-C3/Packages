@@ -1017,7 +1017,7 @@
         ],
         "role": "optical_power",
         "notes": "Оптическая сила линзы",
-        "min_grade": 11
+        "min_grade": 8
       }
     ],
     "Q037": [
