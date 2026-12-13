@@ -29,7 +29,7 @@ check(api.directlyExpressed(law('P037'),law('P037').raw.components[0]),'conjunct
 check(!api.directlyExpressed(law('P029'),law('P029').raw.components[0]),'reciprocal is not isolated quantity');
 check(api.directlyExpressed(law('P030'),law('P030').raw.components[0]),'isolated indexed resistance');
 check(api.directlyExpressed(law('P005'),law('P005').raw.components[0]),'vector lhs matches registered component');
-check(!api.directlyExpressed(law('P003'),law('P003').raw.components[0]),'selected vector form does not isolate canonical coordinate');
+check(api.directlyExpressed(law('P003'),law('P003').raw.components[0]),'school vector form isolates coordinate');
 check(api.directlyExpressed(law('P007'),law('P007').raw.components[0]),'vector apparatus scalar energy lhs');
 for(const g of ['5','6','7','8','9','10','11','all']){
  filter.grade=g;
