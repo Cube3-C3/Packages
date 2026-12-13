@@ -44,7 +44,7 @@ check(!api.rowDomains(length).has('oscillations_and_waves'),'hidden role domains
 env.search.value='амплитуда';
 check(!api.matches(length),'search cannot find hidden role in aggregate notes');
 env.search.value='длина';
-check(api.matches(length),'visible role searchable');
+check(!api.matches(length),'physics subject not in grade 5 even though length role is known');
 env.search.value='';
 env.filter.grade='7';
 check(roles(voltage).join()==='S106','voltage only');
@@ -55,7 +55,7 @@ check(api.gradeVisible(byId('Q036')),'optical power available');
 env.filter.grade='8';
 check(roles(length).includes('S025')&&roles(length).includes('S026')&&!roles(length).includes('S102'),'oscillation roles vs path difference');
 env.search.value='амплитуда';
-check(api.matches(length)&&api.quantityTileContext(length).usageId==='S025','search selects available role');
+check(!api.matches(length),'oscillations are beyond the grade 8 navigation context');
 env.search.value='';
 env.filter.grade='11';
 check(!api.gradeVisible(byId('M010')),'outside school hidden');
