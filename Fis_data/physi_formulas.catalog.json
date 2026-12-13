@@ -1645,7 +1645,7 @@
     },
     {
       "law_id": "P015",
-      "min_grade": 9,
+      "min_grade": 11,
       "feed_priority": 7,
       "name": [
         "Period of a simple pendulum (small-angle approximation)",
@@ -1724,7 +1724,7 @@
     },
     {
       "law_id": "P016",
-      "min_grade": 9,
+      "min_grade": 11,
       "name": [
         "Period of a mass–spring oscillator",
         "Период пружинного маятника"
@@ -1799,7 +1799,7 @@
     },
     {
       "law_id": "P017",
-      "min_grade": 10,
+      "min_grade": 11,
       "name": [
         "Simple harmonic motion",
         "Гармоническое колебание"
