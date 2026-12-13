@@ -3265,9 +3265,22 @@ try{if(!registry||row.source==='blocks')throw Error('no registry');if(approx){co
 function svgEl(tag,attrs){const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);return n;}
 // Directed edges are derived solely from catalog components (law -> quantity).
 let quantityIndex=new Map(),lawIndex=new Map(),reverseIndex=new Map();
-function indexKnowledge(){quantityIndex=new Map(rows.filter(r=>r.source==='quantities').map(r=>[r.id,r]));lawIndex=new Map(rows.filter(r=>r.source==='formulas').map(r=>[r.key,r]));reverseIndex=new Map();for(const law of lawIndex.values()){const byQuantity=new Map();for(const c of law.raw.components||[]){if(!quantityIndex.has(c.ref_id))continue;if(!byQuantity.has(c.ref_id))byQuantity.set(c.ref_id,[]);byQuantity.get(c.ref_id).push(c);}for(const [id,components] of byQuantity){const a=reverseIndex.get(id)||[];a.push({law,components,expressed:components.some(c=>directlyExpressed(law,c))});reverseIndex.set(id,a);}}}
+function indexKnowledge(){quantityIndex=new Map(rows.filter(r=>r.source==='quantities').map(r=>[r.id,r]));lawIndex=new Map(rows.filter(r=>r.source==='formulas').map(r=>[r.key,r]));reverseIndex=new Map();for(const law of lawIndex.values()){const byQuantity=new Map();for(const c of law.raw.components||[]){if(!quantityIndex.has(c.ref_id))continue;if(!byQuantity.has(c.ref_id))byQuantity.set(c.ref_id,[]);byQuantity.get(c.ref_id).push(c);}for(const [id,components] of byQuantity){const a=reverseIndex.get(id)||[];a.push({law,components});reverseIndex.set(id,a);}}}
 const symbolKey=s=>MatchinML.normalize(String(s??''),true);
-function directlyExpressed(law,c){const expr=String(law.raw.expression||'');const eq=expr.indexOf('=');if(eq<0||expr.indexOf('=',eq+1)!==-1)return false;return symbolKey(expr.slice(0,eq))===symbolKey(c.symbol);}
+// A component is expressed only when it occupies a complete left-hand side
+// in the selected presentation, not merely when it occurs somewhere on the left.
+function directlyExpressed(law,c,form=activeForm(law,true)){
+ if(!form)return false;
+ const strip=s=>symbolKey(s).replace(/^vec\((.*)\)$/u,'$1');
+ const aliases=new Map(Object.entries(form.component_aliases||{}).map(([k,v])=>[strip(k),Array.isArray(v)?v:[v]]));
+ return form.lines.some(line=>splitTopLogic(stripOuterGroup(line),'∧∨').some(atom=>{
+  const sides=splitTopLogic(stripOuterGroup(atom),'=');
+  if(sides.length!==2)return false;
+  const left=strip(stripOuterGroup(sides[0]));
+  const mapped=aliases.get(left);
+  return mapped?mapped.length===1&&strip(mapped[0])===strip(c.symbol):left===strip(c.symbol);
+ }));
+}
 const representationLabel=v=>state.lang==='en'?v:({scalar:'скаляр',vector:'вектор',magnitude:'модуль',projection:'проекция'}[v]||v||'');
 const roleNames={speed:'скорость (модуль)',path_length:'пройденный путь',elapsed_time:'прошедшее время',average_acceleration:'среднее ускорение',final_velocity:'конечная скорость',initial_velocity:'начальная скорость',final_time:'конечный момент времени',initial_time:'начальный момент времени',coordinate:'координата',initial_coordinate:'начальная координата',velocity_projection:'проекция скорости',initial_velocity_projection:'проекция начальной скорости',acceleration_projection:'проекция ускорения',net_external_force:'равнодействующая внешних сил',mass:'масса',acceleration:'ускорение',gravitational_force_magnitude:'модуль силы тяготения',gravitational_constant:'гравитационная постоянная',intercenter_distance:'расстояние между центрами',kinetic_energy:'кинетическая энергия',elastic_potential_energy:'потенциальная энергия упругой деформации',spring_constant:'жёсткость пружины',deformation_coordinate:'координата деформации',electric_current:'сила тока',voltage:'напряжение',resistance:'сопротивление',focal_length:'фокусное расстояние',object_distance:'расстояние до предмета',image_distance:'расстояние до изображения',torque_magnitude:'модуль момента силы',force_magnitude:'модуль силы',distance_to_application_point:'расстояние до точки приложения силы',angle_between_position_and_force:'угол между радиус-вектором и силой',perpendicular_lever_arm:'перпендикулярное плечо силы',buoyant_force_magnitude:'модуль выталкивающей силы',fluid_density:'плотность жидкости',free_fall_acceleration_magnitude:'модуль ускорения свободного падения',displaced_fluid_volume:'объём вытесненной жидкости',restoring_force_projection:'проекция возвращающей силы',signed_deformation:'деформация со знаком',period:'период',pi:'число π',pendulum_length:'длина маятника',oscillating_mass:'масса колеблющегося тела',displacement_from_equilibrium:'смещение от равновесия',amplitude:'амплитуда',angular_frequency:'циклическая частота',initial_phase:'начальная фаза',heat:'количество теплоты',specific_heat_capacity:'удельная теплоёмкость',final_temperature:'конечная температура',initial_temperature:'начальная температура',absorbed_heat:'поглощённая теплота',specific_latent_heat_of_fusion:'удельная теплота плавления',melted_mass:'масса расплавленного вещества',specific_latent_heat_of_vaporization:'удельная теплота парообразования',vaporized_mass:'масса испарившегося вещества',pressure:'давление',number_density:'концентрация частиц',mean_translational_kinetic_energy:'средняя кинетическая энергия поступательного движения',volume:'объём',gas_mass:'масса газа',molar_mass:'молярная масса',gas_constant:'газовая постоянная',absolute_temperature:'абсолютная температура',ampere_force_magnitude:'модуль силы Ампера',magnetic_induction_magnitude:'модуль магнитной индукции',current_magnitude:'модуль силы тока',conductor_length:'длина проводника',angle_between_current_and_field:'угол между током и полем',magnetic_lorentz_force_magnitude:'модуль магнитной силы Лоренца',signed_electric_charge:'электрический заряд со знаком',angle_between_velocity_and_field:'угол между скоростью и полем',average_electric_current:'средняя сила тока',net_transferred_charge:'перенесённый заряд',magnetic_flux:'магнитный поток',area:'площадь',angle_between_field_and_normal:'угол между полем и нормалью',self_flux_linkage:'собственное потокосцепление',inductance:'индуктивность',average_induced_emf:'средняя ЭДС индукции',final_flux_linkage:'конечное потокосцепление',initial_flux_linkage:'начальное потокосцепление',equivalent_resistance:'эквивалентное сопротивление',branch_resistance:'сопротивление ветви',series_resistance:'сопротивление участка',incident_refractive_index:'показатель преломления первой среды',refracted_refractive_index:'показатель преломления второй среды',incident_angle:'угол падения',refracted_angle:'угол преломления',grating_period:'период решётки',diffraction_angle:'угол дифракции',diffraction_order:'порядок дифракции',wavelength:'длина волны',signed_path_difference:'разность хода со знаком',interference_order:'порядок интерференции',photon_energy:'энергия фотона',planck_constant:'постоянная Планка',frequency:'частота',maximum_photoelectron_kinetic_energy:'максимальная кинетическая энергия фотоэлектрона',work_function:'работа выхода'};
 function roleLabel(q,c){const u=q?.usages?.find(u=>u.role===c.role);return u?notationName(u.name):state.lang==='ru'?(roleNames[c.role]||c.role||''):String(c.role||'').replaceAll('_',' ');}
@@ -3295,7 +3308,61 @@ function bindFormulaComponents(law,zone,form){const components=(law.raw.componen
  }
 }
 
-function relatedLaws(q,context){const section=make('section',null,'related-laws'),links=(reverseIndex.get(q.id)||[]).filter(edge=>gradeVisible(edge.law)&&edge.components.some(c=>roleContextVisible(q,usageContext(q,[c]))));section.append(make('h2',t('Связанные формулы','Related formulas')+' · '+links.length));if(!links.length){section.append(make('p',t('В каталоге пока нет формул с этой величиной.','No formulas with this quantity in the catalog yet.'),'caption'));return section;}const sameRole=edge=>context&&edge.components.some(c=>{const u=usageContext(q,[c]);return context.usageId?u.usageId===context.usageId:u.symbol===context.symbol;})?1:0;links.sort((a,b)=>Number(b.expressed)-Number(a.expressed)||sameRole(b)-sameRole(a)||a.law.key.localeCompare(b.law.key));for(const [expressed,heading] of [[true,t('Величина выражена','Quantity expressed')],[false,t('Другие формулы с величиной','Other formulas using the quantity')]]){const group=links.filter(x=>x.expressed===expressed);if(!group.length)continue;section.append(make('h3',heading));for(const edge of group){const {law,components}=edge,entry=make('div',null,'related-law');entry.dataset.law=law.key;entry.dataset.expressed=String(expressed);const zone=make('div',null,'formula-zone'),f=activeForm(law,true);renderMath(law,zone,{post:false,form:f});entry.append(zone);const b=button(title(law)+(context?.lawKey===law.key?t(' · исходная формула',' · origin formula'):''),()=>openPost(law,b,true,null,f?.id),'related-open');entry.append(b);entry.addEventListener('click',e=>{if(e.target.closest('button,a,[data-component-link],[data-component-container]')||getSelection()?.toString())return;openPost(law,entry,true,null,f?.id)});section.append(entry);}}return section;}
+// Every law is assigned to its best matching category exactly once.
+function relatedLawGroups(q,context,edges=reverseIndex.get(q.id)||[]){
+ const current=context||quantityTileContext(q);
+ const sameRole=u=>current.usageId?u.usageId===current.usageId:
+  u.symbol===current.symbol&&(!current.usageRole||u.usageRole===current.usageRole);
+ const groups=[[],[],[],[]];
+ for(const edge of edges){
+  const law=edge.law;
+  if(!gradeVisible(law))continue;
+  const form=activeForm(law,true);
+  if(!form)continue;
+  let rank=4;
+  for(const c of edge.components){
+   const u=usageContext(q,[c]);
+   if(!roleContextVisible(q,u))continue;
+   const candidate=(sameRole(u)?0:2)+(directlyExpressed(law,c,form)?0:1);
+   rank=Math.min(rank,candidate);
+  }
+  if(rank<4)groups[rank].push({...edge,form,rank});
+ }
+ return groups.map(group=>(filter.grade||'all')!=='all'&&filter.sort==='relevance'
+  ?weightedSequence(group,edge=>relevanceWeight(edge.law),edge=>edge.law.key)
+  :group.sort((a,b)=>compare(a.law,b.law)));
+}
+function relatedLaws(q,context){
+ const section=make('section',null,'related-laws'),groups=relatedLawGroups(q,context);
+ const headings=[
+  t('Текущее обозначение · выражена','Current notation · expressed'),
+  t('Текущее обозначение · входит в формулу','Current notation · in formula'),
+  t('Другие обозначения · выражена','Other notations · expressed'),
+  t('Другие обозначения · входят в формулу','Other notations · in formula')
+ ];
+ const count=groups.reduce((sum,g)=>sum+g.length,0);
+ section.append(make('h2',t('Связанные формулы','Related formulas')+' · '+count));
+ if(!count){section.append(make('p',t('В выбранном контексте нет связанных формул.','No related formulas in this context.'),'caption'));return section;}
+ for(const [rank,group] of groups.entries()){
+  if(!group.length)continue;
+  const category=make('section',null,'related-category');
+  category.dataset.relatedCategory=String(rank);
+  category.append(make('h3',headings[rank]));
+  for(const {law,form} of group){
+   const entry=make('div',null,'related-law');
+   entry.dataset.law=law.key;entry.dataset.expressed=String(rank%2===0);
+   entry.dataset.sameRole=String(rank<2);
+   const zone=make('div',null,'formula-zone');
+   renderMath(law,zone,{post:false,form});entry.append(zone);
+   const b=button(title(law)+(context?.lawKey===law.key?t(' · исходная формула',' · origin formula'):''),()=>openPost(law,b,true,null,form.id),'related-open');
+   entry.append(b);
+   entry.addEventListener('click',e=>{if(e.target.closest('button,a,[data-component-link],[data-component-container]')||getSelection()?.toString())return;openPost(law,entry,true,null,form.id)});
+   category.append(entry);
+  }
+  section.append(category);
+ }
+ return section;
+}
 
 function details(row,hist,context=null,form=null,post=false){const e=make('div',null,'details'),r=row.raw,restrictedRoles=row.source==='quantities'&&gradeUsages(row).length<(row.usages||[]).length,description=restrictedRoles?'':label(row.source==='formulas'?presentationText(row,'description',form||activeForm(row)):r.description)||r.notes,conditions=label(row.source==='formulas'?presentationText(row,'conditions',form||activeForm(row)):r.conditions);if(description)e.append(make('p',description));if(conditions&&!['formulas','transformations','inference'].includes(row.source))e.append(make('p',t('Условия: ','Conditions: ')+conditions));if(row.source==='quantities'&&r.dimension){e.append(make('p',t('Размерность: ','Dimension: ')+r.dimension));const u=unitFor(row,context?.usageRole);if(u?.law_id)e.append(make('p',t('Когерентная единица из формулы: ','Coherent unit from formula: ')+u.law_id,'caption'));const conversions=usConversions(row);if(conversions)e.append(conversions);}if(row.source==='formulas'&&r.components?.length){const d=make('details');d.append(make('summary',t('Компоненты · ','Components · ')+r.components.length));const list=make('ul');const seen=new Set();for(const c of r.components){const q=quantityIndex.get(c.ref_id);if(!q)continue;const ctx=usageContext(q,[c]),key=q.id+'|'+(ctx.usageId||ctx.symbol);if(!roleContextVisible(q,ctx)||seen.has(key))continue;seen.add(key);const item=make('li');item.append(post?button(ctx.symbol+' · '+contextTitle(q,ctx),()=>navigateComponent(row,[c],form||activeForm(row),ctx.symbol,item),'component-reference'):make('span',ctx.symbol+' · '+contextTitle(q,ctx)));if(q.subject==='physics'){const u=unitView(q,ctx.usageRole);if(u)item.append(u);}list.append(item);}d.firstElementChild.textContent=t('Компоненты · ','Components · ')+seen.size;d.append(list);e.append(d);}if(hist.h.notes||hist.credits.length){const d=make('details');d.append(make('summary',t('История знания','History of knowledge')));if(hist.h.notes)d.append(make('p',hist.h.notes));if(hist.date)d.append(make('p',dateText(hist.date)+' · '+hist.date.kind+(hist.date.review?' · '+hist.date.review:''),'caption'));for(const c of hist.credits){const p=make('p');p.append(button(personName(c.person_id),()=>post?closePost(()=>openAuthor(c.person_id)):openAuthor(c.person_id),'small-btn'),document.createTextNode(' · '+c.role+(c.year?' · '+c.year:'')));if(c.source_url&&/^https:\/\//.test(c.source_url)){const a=make('a',t('Источник','Source'));a.href=c.source_url;a.target='_blank';a.rel='noopener';p.append(document.createTextNode(' · '),a)}d.append(p);}for(const topic of hist.topics){const date=dateText(topic.date);d.append(make('p',label(topic.name)+(date?' · '+date:'')+' · '+t('исторический контекст, не дата формулы','historical context, not rule date'),'caption'));}for(const ev of hist.h.events||[])d.append(make('p',dateText(ev)+' · '+ev.kind,'caption'));e.append(d);}const f=form||activeForm(row);if(row.source==='formulas'){
  if(conditions)e.append(make('p',t('Условия: ','Conditions: ')+conditions));
