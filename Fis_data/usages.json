@@ -1,13 +1,20 @@
 {
   "meta": {
-    "version": "0.4",
+    "version": "0.5",
     "description": "Контекстные употребления обозначений. Группировка по quantity_id (как в старом symbols.json). name_id — стабильный ключ употребления. Имена и символы живут здесь; domains[] + role дают контекст.",
     "created": "2026-08-13",
     "language_order": [
       "en",
       "ru"
     ],
-    "notes": "Перестроен на группировку по id величины. symbols.json удалён. | v0.4: добавлены контексты Q045–Q047 и напряжение; уточнение скалярного r."
+    "notes": "Перестроен на группировку по id величины. symbols.json удалён. | v0.4: добавлены контексты Q045–Q047 и напряжение; уточнение скалярного r.",
+    "school_context": {
+      "system": "RU",
+      "status": "provisional",
+      "policy": "cumulative_min_grade",
+      "null_policy": "all_only",
+      "basis": "Projection/KNOWLEDGE_CONTEXTS_INVENTORY.md (ФРП 2025, thematic alignment; provisional role-level estimates, not an official grade assignment)"
+    }
   },
   "usages": {
     "Q001": [
@@ -26,7 +33,8 @@
           "continuum_mechanics"
         ],
         "role": "energy",
-        "notes": "Основное обозначение энергии"
+        "notes": "Основное обозначение энергии",
+        "min_grade": 7
       },
       {
         "name_id": "S012",
@@ -39,7 +47,8 @@
           "thermodynamics"
         ],
         "role": "internal_energy",
-        "notes": "Внутренняя энергия"
+        "notes": "Внутренняя энергия",
+        "min_grade": 8
       },
       {
         "name_id": "S013",
@@ -52,7 +61,8 @@
           "particle_physics"
         ],
         "role": "particle_energy",
-        "notes": "Энергия частицы"
+        "notes": "Энергия частицы",
+        "min_grade": null
       }
     ],
     "Q002": [
@@ -69,7 +79,8 @@
           "quantum_mechanics"
         ],
         "role": "momentum",
-        "notes": "Импульс"
+        "notes": "Импульс",
+        "min_grade": 9
       }
     ],
     "Q003": [
@@ -85,7 +96,8 @@
           "mechanics"
         ],
         "role": "mass",
-        "notes": "Масса"
+        "notes": "Масса",
+        "min_grade": 5
       }
     ],
     "Q004": [
@@ -101,7 +113,8 @@
           "dynamics"
         ],
         "role": "force",
-        "notes": "Основное обозначение силы"
+        "notes": "Основное обозначение силы",
+        "min_grade": 7
       }
     ],
     "Q005": [
@@ -117,7 +130,8 @@
           "kinematics"
         ],
         "role": "velocity",
-        "notes": "Скорость"
+        "notes": "Скорость",
+        "min_grade": 7
       },
       {
         "name_id": "S011",
@@ -131,7 +145,8 @@
           "kinematics"
         ],
         "role": "flow_velocity",
-        "notes": "Скорость потока."
+        "notes": "Скорость потока.",
+        "min_grade": null
       }
     ],
     "Q006": [
@@ -147,7 +162,8 @@
           "kinematics"
         ],
         "role": "acceleration",
-        "notes": "Ускорение"
+        "notes": "Ускорение",
+        "min_grade": 9
       },
       {
         "name_id": "S116",
@@ -166,7 +182,8 @@
         ],
         "role": "free_fall_acceleration",
         "representation": "magnitude",
-        "notes": "Ускорение свободного падения (модуль g ≈ 9.8 м/с² у поверхности Земли); в формулах маятника, Архимеда, потенциальной энергии."
+        "notes": "Ускорение свободного падения (модуль g ≈ 9.8 м/с² у поверхности Земли); в формулах маятника, Архимеда, потенциальной энергии.",
+        "min_grade": 7
       }
     ],
     "Q007": [
@@ -181,7 +198,8 @@
           "general"
         ],
         "role": "time",
-        "notes": "Время"
+        "notes": "Время",
+        "min_grade": 5
       },
       {
         "name_id": "S019",
@@ -194,7 +212,8 @@
           "oscillations_and_waves"
         ],
         "role": "period",
-        "notes": "Период"
+        "notes": "Период",
+        "min_grade": 9
       },
       {
         "name_id": "S107",
@@ -207,7 +226,8 @@
           "general"
         ],
         "role": "time",
-        "notes": "Альтернативное обозначение времени, в том числе длительности."
+        "notes": "Альтернативное обозначение времени, в том числе длительности.",
+        "min_grade": 5
       }
     ],
     "Q008": [
@@ -223,7 +243,8 @@
           "geometry"
         ],
         "role": "length",
-        "notes": "Длина"
+        "notes": "Длина",
+        "min_grade": 5
       },
       {
         "name_id": "S008",
@@ -237,7 +258,8 @@
           "kinematics"
         ],
         "role": "coordinate",
-        "notes": "Координата"
+        "notes": "Координата",
+        "min_grade": 9
       },
       {
         "name_id": "S009",
@@ -251,7 +273,8 @@
           "general"
         ],
         "role": "path_length",
-        "notes": "Путь"
+        "notes": "Путь",
+        "min_grade": 7
       },
       {
         "name_id": "S020",
@@ -266,7 +289,8 @@
           "dynamics"
         ],
         "role": "radial_distance",
-        "notes": "Скалярный модуль радиус-вектора, не сам вектор."
+        "notes": "Скалярный модуль радиус-вектора, не сам вектор.",
+        "min_grade": 9
       },
       {
         "name_id": "S021",
@@ -280,7 +304,8 @@
           "geometry"
         ],
         "role": "radius",
-        "notes": "Радиус"
+        "notes": "Радиус",
+        "min_grade": 5
       },
       {
         "name_id": "S022",
@@ -295,7 +320,8 @@
           "geometry"
         ],
         "role": "height",
-        "notes": "Высота"
+        "notes": "Высота",
+        "min_grade": 5
       },
       {
         "name_id": "S023",
@@ -310,7 +336,8 @@
           "geometrical_optics"
         ],
         "role": "distance",
-        "notes": "Расстояние"
+        "notes": "Расстояние",
+        "min_grade": 8
       },
       {
         "name_id": "S025",
@@ -323,7 +350,8 @@
           "oscillations_and_waves"
         ],
         "role": "amplitude",
-        "notes": "Амплитуда"
+        "notes": "Амплитуда",
+        "min_grade": 9
       },
       {
         "name_id": "S026",
@@ -337,7 +365,8 @@
           "wave_optics"
         ],
         "role": "wavelength",
-        "notes": "Длина волны"
+        "notes": "Длина волны",
+        "min_grade": 9
       },
       {
         "name_id": "S102",
@@ -352,7 +381,8 @@
           "oscillations_and_waves"
         ],
         "role": "path_difference",
-        "notes": "Оптическая разность хода; в интерференции Δ = kλ, Δ = (2k+1)λ/2"
+        "notes": "Оптическая разность хода; в интерференции Δ = kλ, Δ = (2k+1)λ/2",
+        "min_grade": 11
       },
       {
         "name_id": "S027",
@@ -366,7 +396,8 @@
           "geometrical_optics"
         ],
         "role": "focal_length",
-        "notes": "Фокусное расстояние"
+        "notes": "Фокусное расстояние",
+        "min_grade": 8
       },
       {
         "name_id": "S028",
@@ -380,7 +411,8 @@
           "geometrical_optics"
         ],
         "role": "image_distance",
-        "notes": "Расстояние до изображения"
+        "notes": "Расстояние до изображения",
+        "min_grade": 8
       }
     ],
     "Q009": [
@@ -396,7 +428,8 @@
           "dynamics"
         ],
         "role": "work",
-        "notes": "Работа"
+        "notes": "Работа",
+        "min_grade": 7
       },
       {
         "name_id": "S016",
@@ -410,7 +443,8 @@
           "circuit_theory"
         ],
         "role": "electrical_work",
-        "notes": "Работа тока"
+        "notes": "Работа тока",
+        "min_grade": 8
       },
       {
         "name_id": "S104",
@@ -423,7 +457,8 @@
           "photoelectric_effect"
         ],
         "role": "work_function",
-        "notes": "Минимальная положительная энергия удаления электрона из материала в вакуум; зависит от материала и состояния поверхности."
+        "notes": "Минимальная положительная энергия удаления электрона из материала в вакуум; зависит от материала и состояния поверхности.",
+        "min_grade": 11
       }
     ],
     "Q010": [
@@ -438,7 +473,8 @@
           "thermodynamics"
         ],
         "role": "heat",
-        "notes": "Количество теплоты"
+        "notes": "Количество теплоты",
+        "min_grade": 8
       }
     ],
     "Q011": [
@@ -455,7 +491,8 @@
           "circuit_theory"
         ],
         "role": "power",
-        "notes": "Мощность"
+        "notes": "Мощность",
+        "min_grade": 7
       },
       {
         "name_id": "S030",
@@ -469,7 +506,8 @@
           "dynamics"
         ],
         "role": "mechanical_power",
-        "notes": "Механическая мощность"
+        "notes": "Механическая мощность",
+        "min_grade": 7
       }
     ],
     "Q012": [
@@ -485,7 +523,8 @@
           "electromagnetism"
         ],
         "role": "emf",
-        "notes": "ЭДС"
+        "notes": "ЭДС",
+        "min_grade": 10
       },
       {
         "name_id": "S033",
@@ -498,7 +537,8 @@
           "electrostatics"
         ],
         "role": "potential_phi",
-        "notes": "Потенциал"
+        "notes": "Потенциал",
+        "min_grade": 10
       },
       {
         "name_id": "S106",
@@ -512,7 +552,8 @@
           "electrodynamics"
         ],
         "role": "voltage",
-        "notes": "Разность потенциалов на участке цепи в электростатическом или квазистационарном приближении."
+        "notes": "Разность потенциалов на участке цепи в электростатическом или квазистационарном приближении.",
+        "min_grade": 8
       }
     ],
     "Q013": [
@@ -528,7 +569,8 @@
           "mechanics"
         ],
         "role": "spring_constant",
-        "notes": "Жёсткость пружины"
+        "notes": "Жёсткость пружины",
+        "min_grade": 7
       }
     ],
     "Q014": [
@@ -544,7 +586,8 @@
           "dynamics"
         ],
         "role": "friction_coefficient",
-        "notes": "Коэффициент трения"
+        "notes": "Коэффициент трения",
+        "min_grade": 7
       }
     ],
     "Q015": [
@@ -560,7 +603,8 @@
           "geometrical_optics"
         ],
         "role": "refractive_index",
-        "notes": "Показатель преломления"
+        "notes": "Показатель преломления",
+        "min_grade": 8
       }
     ],
     "Q016": [
@@ -575,7 +619,8 @@
           "thermodynamics"
         ],
         "role": "specific_heat",
-        "notes": "Удельная теплоёмкость"
+        "notes": "Удельная теплоёмкость",
+        "min_grade": 8
       }
     ],
     "Q017": [
@@ -590,7 +635,8 @@
           "thermodynamics"
         ],
         "role": "latent_heat_fusion",
-        "notes": "Удельная теплота плавления"
+        "notes": "Удельная теплота плавления",
+        "min_grade": 8
       }
     ],
     "Q018": [
@@ -605,7 +651,8 @@
           "thermodynamics"
         ],
         "role": "latent_heat_vaporization",
-        "notes": "Удельная теплота парообразования"
+        "notes": "Удельная теплота парообразования",
+        "min_grade": 8
       }
     ],
     "Q019": [
@@ -621,7 +668,8 @@
           "electromagnetism"
         ],
         "role": "permittivity",
-        "notes": "Диэлектрическая проницаемость"
+        "notes": "Диэлектрическая проницаемость",
+        "min_grade": 10
       }
     ],
     "Q020": [
@@ -637,7 +685,8 @@
           "electromagnetism"
         ],
         "role": "permeability",
-        "notes": "Магнитная проницаемость"
+        "notes": "Магнитная проницаемость",
+        "min_grade": 11
       }
     ],
     "Q021": [
@@ -653,7 +702,8 @@
           "statistical_physics"
         ],
         "role": "molar_mass",
-        "notes": "Молярная масса"
+        "notes": "Молярная масса",
+        "min_grade": 10
       },
       {
         "name_id": "S047",
@@ -666,7 +716,8 @@
           "thermodynamics"
         ],
         "role": "molar_mass_alt",
-        "notes": "Часто M"
+        "notes": "Часто M",
+        "min_grade": 10
       }
     ],
     "Q022": [
@@ -682,7 +733,8 @@
           "general"
         ],
         "role": "particle_number",
-        "notes": "Число частиц / молекул"
+        "notes": "Число частиц / молекул",
+        "min_grade": 10
       }
     ],
     "Q023": [
@@ -698,7 +750,8 @@
           "continuum_mechanics"
         ],
         "role": "number_density",
-        "notes": "Концентрация частиц"
+        "notes": "Концентрация частиц",
+        "min_grade": 10
       }
     ],
     "Q024": [
@@ -714,7 +767,8 @@
           "general"
         ],
         "role": "amount_of_substance",
-        "notes": "Количество вещества (моль)"
+        "notes": "Количество вещества (моль)",
+        "min_grade": 10
       },
       {
         "name_id": "S051",
@@ -727,7 +781,8 @@
           "thermodynamics"
         ],
         "role": "amount_of_substance_alt",
-        "notes": "Иногда n"
+        "notes": "Иногда n",
+        "min_grade": 10
       }
     ],
     "Q025": [
@@ -743,7 +798,8 @@
           "general"
         ],
         "role": "density",
-        "notes": "Плотность"
+        "notes": "Плотность",
+        "min_grade": 7
       }
     ],
     "Q026": [
@@ -759,7 +815,8 @@
           "mechanics"
         ],
         "role": "torque",
-        "notes": "Момент силы"
+        "notes": "Момент силы",
+        "min_grade": 7
       },
       {
         "name_id": "S054",
@@ -773,7 +830,8 @@
           "mechanics"
         ],
         "role": "torque_tau",
-        "notes": "Часто τ"
+        "notes": "Часто τ",
+        "min_grade": 7
       }
     ],
     "Q027": [
@@ -790,7 +848,8 @@
           "thermodynamics"
         ],
         "role": "pressure",
-        "notes": "Давление"
+        "notes": "Давление",
+        "min_grade": 7
       }
     ],
     "Q028": [
@@ -808,7 +867,8 @@
           "geometry"
         ],
         "role": "volume",
-        "notes": "Объём"
+        "notes": "Объём",
+        "min_grade": 5
       }
     ],
     "Q029": [
@@ -823,7 +883,8 @@
           "thermodynamics"
         ],
         "role": "temperature",
-        "notes": "Абсолютная температура"
+        "notes": "Абсолютная температура",
+        "min_grade": 10
       },
       {
         "name_id": "S109",
@@ -836,7 +897,8 @@
           "thermodynamics"
         ],
         "role": "temperature_celsius",
-        "notes": "Температура по шкале Цельсия; T — абсолютная температура."
+        "notes": "Температура по шкале Цельсия; T — абсолютная температура.",
+        "min_grade": 6
       }
     ],
     "Q030": [
@@ -852,7 +914,8 @@
           "electromagnetism"
         ],
         "role": "electric_charge",
-        "notes": "Заряд"
+        "notes": "Заряд",
+        "min_grade": 8
       }
     ],
     "Q031": [
@@ -868,7 +931,8 @@
           "circuit_theory"
         ],
         "role": "electric_current",
-        "notes": "Сила тока"
+        "notes": "Сила тока",
+        "min_grade": 8
       }
     ],
     "Q032": [
@@ -884,7 +948,8 @@
           "electromagnetism"
         ],
         "role": "magnetic_induction",
-        "notes": "Магнитная индукция"
+        "notes": "Магнитная индукция",
+        "min_grade": 9
       }
     ],
     "Q033": [
@@ -900,7 +965,8 @@
           "electromagnetism"
         ],
         "role": "magnetic_flux",
-        "notes": "Магнитный поток"
+        "notes": "Магнитный поток",
+        "min_grade": 11
       }
     ],
     "Q034": [
@@ -916,7 +982,8 @@
           "circuit_theory"
         ],
         "role": "capacitance",
-        "notes": "Электрическая ёмкость"
+        "notes": "Электрическая ёмкость",
+        "min_grade": 10
       }
     ],
     "Q035": [
@@ -932,7 +999,8 @@
           "circuit_theory"
         ],
         "role": "inductance",
-        "notes": "Индуктивность"
+        "notes": "Индуктивность",
+        "min_grade": 11
       }
     ],
     "Q036": [
@@ -948,7 +1016,8 @@
           "geometrical_optics"
         ],
         "role": "optical_power",
-        "notes": "Оптическая сила линзы"
+        "notes": "Оптическая сила линзы",
+        "min_grade": 8
       }
     ],
     "Q037": [
@@ -964,7 +1033,8 @@
           "general"
         ],
         "role": "frequency",
-        "notes": "Частота"
+        "notes": "Частота",
+        "min_grade": 9
       },
       {
         "name_id": "S077",
@@ -977,7 +1047,8 @@
           "oscillations_and_waves"
         ],
         "role": "frequency_f",
-        "notes": "Часто используют f"
+        "notes": "Часто используют f",
+        "min_grade": 9
       }
     ],
     "Q038": [
@@ -993,7 +1064,8 @@
           "circuit_theory"
         ],
         "role": "resistance",
-        "notes": "Электрическое сопротивление"
+        "notes": "Электрическое сопротивление",
+        "min_grade": 8
       }
     ],
     "Q039": [
@@ -1009,7 +1081,8 @@
           "circuit_theory"
         ],
         "role": "conductance",
-        "notes": "Электрическая проводимость"
+        "notes": "Электрическая проводимость",
+        "min_grade": null
       }
     ],
     "Q040": [
@@ -1024,7 +1097,8 @@
           "electrodynamics"
         ],
         "role": "resistivity",
-        "notes": "Удельное электрическое сопротивление (не путать с плотностью)"
+        "notes": "Удельное электрическое сопротивление (не путать с плотностью)",
+        "min_grade": 8
       }
     ],
     "Q041": [
@@ -1039,7 +1113,8 @@
           "electrodynamics"
         ],
         "role": "conductivity",
-        "notes": "Удельная электропроводность"
+        "notes": "Удельная электропроводность",
+        "min_grade": null
       }
     ],
     "C001": [
@@ -1056,7 +1131,8 @@
           "general"
         ],
         "role": "speed_of_light",
-        "notes": "Скорость света"
+        "notes": "Скорость света",
+        "min_grade": 8
       }
     ],
     "C002": [
@@ -1071,7 +1147,8 @@
           "quantum_mechanics"
         ],
         "role": "planck_constant",
-        "notes": "Постоянная Планка"
+        "notes": "Постоянная Планка",
+        "min_grade": 11
       }
     ],
     "C003": [
@@ -1088,7 +1165,8 @@
           "mechanics"
         ],
         "role": "gravitational_constant",
-        "notes": "Гравитационная постоянная"
+        "notes": "Гравитационная постоянная",
+        "min_grade": 9
       }
     ],
     "C004": [
@@ -1104,7 +1182,8 @@
           "statistical_physics"
         ],
         "role": "gas_constant",
-        "notes": "Универсальная газовая постоянная"
+        "notes": "Универсальная газовая постоянная",
+        "min_grade": 10
       }
     ],
     "C005": [
@@ -1120,7 +1199,8 @@
           "thermodynamics"
         ],
         "role": "boltzmann_constant",
-        "notes": "Постоянная Больцмана"
+        "notes": "Постоянная Больцмана",
+        "min_grade": 10
       }
     ],
     "C006": [
@@ -1136,7 +1216,8 @@
           "electromagnetism"
         ],
         "role": "electric_constant",
-        "notes": "Электрическая постоянная"
+        "notes": "Электрическая постоянная",
+        "min_grade": 10
       }
     ],
     "C007": [
@@ -1152,7 +1233,8 @@
           "electromagnetism"
         ],
         "role": "magnetic_constant",
-        "notes": "Магнитная постоянная"
+        "notes": "Магнитная постоянная",
+        "min_grade": null
       }
     ],
     "M001": [
@@ -1167,7 +1249,8 @@
           "mathematics"
         ],
         "role": "pi",
-        "notes": "Пи; pi — текстовая запись при вводе."
+        "notes": "Пи; pi — текстовая запись при вводе.",
+        "min_grade": 6
       }
     ],
     "M002": [
@@ -1182,7 +1265,8 @@
           "mathematics"
         ],
         "role": "eulers_number",
-        "notes": "Число Эйлера"
+        "notes": "Число Эйлера",
+        "min_grade": 10
       }
     ],
     "M003": [
@@ -1197,7 +1281,8 @@
           "mathematics"
         ],
         "role": "golden_ratio",
-        "notes": "Золотое сечение; ϕ — вариант начертания φ."
+        "notes": "Золотое сечение; ϕ — вариант начертания φ.",
+        "min_grade": null
       }
     ],
     "M004": [
@@ -1212,7 +1297,8 @@
           "mathematics"
         ],
         "role": "euler_mascheroni",
-        "notes": "Постоянная Эйлера-Маскерони"
+        "notes": "Постоянная Эйлера-Маскерони",
+        "min_grade": null
       }
     ],
     "M009": [
@@ -1227,7 +1313,8 @@
           "mathematics"
         ],
         "role": "two_pi",
-        "notes": "Два пи"
+        "notes": "Два пи",
+        "min_grade": 10
       },
       {
         "name_id": "S098",
@@ -1240,7 +1327,8 @@
           "mathematics"
         ],
         "role": "tau",
-        "notes": "Тау = 2π"
+        "notes": "Тау = 2π",
+        "min_grade": null
       }
     ],
     "M010": [
@@ -1255,7 +1343,8 @@
           "mathematics"
         ],
         "role": "imaginary_unit",
-        "notes": "Мнимая единица"
+        "notes": "Мнимая единица",
+        "min_grade": null
       },
       {
         "name_id": "S100",
@@ -1269,7 +1358,8 @@
           "circuit_theory"
         ],
         "role": "imaginary_unit_j",
-        "notes": "Часто j вместо i"
+        "notes": "Часто j вместо i",
+        "min_grade": null
       }
     ],
     "Q042": [
@@ -1287,7 +1377,8 @@
           "geometry"
         ],
         "role": "area",
-        "notes": "Площадь контура/поверхности; в магнитном потоке Φ = B S cos α."
+        "notes": "Площадь контура/поверхности; в магнитном потоке Φ = B S cos α.",
+        "min_grade": 5
       }
     ],
     "Q043": [
@@ -1305,7 +1396,8 @@
           "wave_physics"
         ],
         "role": "angle",
-        "notes": "Угол между физическими направлениями или угол падения/дифракции."
+        "notes": "Угол между физическими направлениями или угол падения/дифракции.",
+        "min_grade": 5
       },
       {
         "name_id": "S112",
@@ -1318,7 +1410,8 @@
           "optics"
         ],
         "role": "refracted_angle",
-        "notes": "Угол преломлённого луча."
+        "notes": "Угол преломлённого луча.",
+        "min_grade": 8
       },
       {
         "name_id": "S113",
@@ -1333,7 +1426,8 @@
           "optics"
         ],
         "role": "phase",
-        "notes": "Фазовый угол гармонического колебания."
+        "notes": "Фазовый угол гармонического колебания.",
+        "min_grade": 10
       },
       {
         "name_id": "S108",
@@ -1350,7 +1444,8 @@
           "geometry"
         ],
         "role": "angle",
-        "notes": "Альтернативное обозначение угла."
+        "notes": "Альтернативное обозначение угла.",
+        "min_grade": 5
       }
     ],
     "C008": [
@@ -1367,7 +1462,8 @@
           "photoelectric_effect"
         ],
         "role": "elementary_charge",
-        "notes": "Модуль заряда электрона; в фотоэффекте e участвует в связи энергии и запирающего напряжения, а в силе Лоренца заряд частицы задаётся q."
+        "notes": "Модуль заряда электрона; в фотоэффекте e участвует в связи энергии и запирающего напряжения, а в силе Лоренца заряд частицы задаётся q.",
+        "min_grade": 8
       }
     ],
     "Q044": [
@@ -1383,7 +1479,8 @@
           "wave_physics"
         ],
         "role": "order",
-        "notes": "Порядок интерференционного максимума / дифракции; обычно целое k."
+        "notes": "Порядок интерференционного максимума / дифракции; обычно целое k.",
+        "min_grade": 11
       }
     ],
     "Q045": [
@@ -1399,7 +1496,8 @@
           "wave_physics"
         ],
         "role": "angular_frequency",
-        "notes": "ω = 2πν; рад/с."
+        "notes": "ω = 2πν; рад/с.",
+        "min_grade": 10
       }
     ],
     "Q047": [
@@ -1415,7 +1513,8 @@
           "electrodynamics"
         ],
         "role": "flux_linkage",
-        "notes": "Сумма ориентированных потоков через витки."
+        "notes": "Сумма ориентированных потоков через витки.",
+        "min_grade": 11
       }
     ],
     "Q048": [
@@ -1430,7 +1529,8 @@
           "electrostatics"
         ],
         "role": "relative_permittivity",
-        "notes": "Относительная диэлектрическая проницаемость: отношение абсолютной проницаемости среды к электрической постоянной вакуума, ε_r = ε/ε₀."
+        "notes": "Относительная диэлектрическая проницаемость: отношение абсолютной проницаемости среды к электрической постоянной вакуума, ε_r = ε/ε₀.",
+        "min_grade": 10
       }
     ],
     "Q049": [
@@ -1445,7 +1545,8 @@
           "magnetostatics"
         ],
         "role": "relative_permeability",
-        "notes": "Относительная магнитная проницаемость: отношение абсолютной проницаемости среды к магнитной постоянной вакуума, μ_r = μ/μ₀."
+        "notes": "Относительная магнитная проницаемость: отношение абсолютной проницаемости среды к магнитной постоянной вакуума, μ_r = μ/μ₀.",
+        "min_grade": 11
       }
     ],
     "C009": [
@@ -1460,7 +1561,8 @@
           "quantum_mechanics"
         ],
         "role": "reduced_planck",
-        "notes": "ℏ = h/(2π). Самостоятельная производная константа."
+        "notes": "ℏ = h/(2π). Самостоятельная производная константа.",
+        "min_grade": null
       }
     ]
   }
