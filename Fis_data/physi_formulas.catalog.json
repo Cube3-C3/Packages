@@ -11,11 +11,13 @@
     "verification": "OpenStax University Physics; reference_url per record"
   },
   "formula_count": 48,
+  "school_context": {"system":"RU","status":"provisional","policy":"minimum_grade","null_policy":"all_only","basis":"ФРП физика 7–9 и 10–11, базовый уровень, 2025; самостоятельная педагогическая оценка полной формулы, не максимум классов ролей."},
   "form_semantics": "expression is the canonical block input. forms.variants[].lines contains one complete block input per line. forms.default and forms.views select a variant id or source (expression). component_aliases maps rendered symbols to catalog component symbols.",
   "component_order": "Компоненты физических величин и зарегистрированных констант в порядке вхождений в expression; числовые коэффициенты и операторы не перечисляются. Суффикс _ после индекса или __ обозначает вектор; одиночный _ вводит индекс.",
   "formulas": [
     {
       "law_id": "P001",
+      "min_grade": 7,
       "name": [
         "Speed in uniform motion",
         "Модуль скорости при равномерном движении"
@@ -113,6 +115,7 @@
     },
     {
       "law_id": "P002",
+      "min_grade": 9,
       "feed_priority": 3,
       "name": [
         "Average acceleration",
@@ -278,6 +281,7 @@
     },
     {
       "law_id": "P003",
+      "min_grade": 9,
       "name": [
         "Position in uniform rectilinear motion",
         "Координата при равномерном прямолинейном движении"
@@ -416,6 +420,7 @@
     },
     {
       "law_id": "P004",
+      "min_grade": 9,
       "feed_priority": 5,
       "name": [
         "Displacement in uniformly accelerated motion",
@@ -583,6 +588,7 @@
     },
     {
       "law_id": "P005",
+      "min_grade": 9,
       "feed_priority": 2,
       "name": [
         "Newton's second law",
@@ -714,6 +720,7 @@
     },
     {
       "law_id": "P006",
+      "min_grade": 9,
       "feed_priority": 0,
       "name": [
         "Newton's law of universal gravitation (magnitude)",
@@ -823,6 +830,7 @@
     },
     {
       "law_id": "P007",
+      "min_grade": 9,
       "name": [
         "Translational kinetic energy",
         "Кинетическая энергия поступательного движения"
@@ -929,6 +937,7 @@
     },
     {
       "law_id": "P008",
+      "min_grade": 9,
       "name": [
         "Elastic potential energy",
         "Потенциальная энергия упругой деформации"
@@ -991,6 +1000,7 @@
     },
     {
       "law_id": "P009",
+      "min_grade": 8,
       "name": [
         "Ohm's law for a circuit section",
         "Закон Ома для участка цепи"
@@ -1100,6 +1110,7 @@
     },
     {
       "law_id": "P010",
+      "min_grade": 11,
       "name": [
         "Thin lens equation",
         "Формула тонкой линзы"
@@ -1248,6 +1259,7 @@
     },
     {
       "law_id": "P011",
+      "min_grade": 10,
       "name": [
         "Magnitude of torque",
         "Модуль момента силы"
@@ -1362,6 +1374,7 @@
     },
     {
       "law_id": "P012",
+      "min_grade": 7,
       "name": [
         "Law of the lever",
         "Правило рычага"
@@ -1429,6 +1442,7 @@
     },
     {
       "law_id": "P013",
+      "min_grade": 7,
       "name": [
         "Buoyant force magnitude (Archimedes' principle)",
         "Модуль силы Архимеда"
@@ -1540,6 +1554,7 @@
     },
     {
       "law_id": "P014",
+      "min_grade": 9,
       "feed_priority": 6,
       "name": [
         "Hooke's law (force projection)",
@@ -1630,6 +1645,7 @@
     },
     {
       "law_id": "P015",
+      "min_grade": 9,
       "feed_priority": 7,
       "name": [
         "Period of a simple pendulum (small-angle approximation)",
@@ -1708,6 +1724,7 @@
     },
     {
       "law_id": "P016",
+      "min_grade": 9,
       "name": [
         "Period of a mass–spring oscillator",
         "Период пружинного маятника"
@@ -1782,6 +1799,7 @@
     },
     {
       "law_id": "P017",
+      "min_grade": 10,
       "name": [
         "Simple harmonic motion",
         "Гармоническое колебание"
@@ -1848,6 +1866,7 @@
     },
     {
       "law_id": "P018",
+      "min_grade": 8,
       "name": [
         "Heat for a temperature change",
         "Количество теплоты при изменении температуры"
@@ -1967,6 +1986,7 @@
     },
     {
       "law_id": "P019",
+      "min_grade": 8,
       "name": [
         "Heat absorbed during melting",
         "Количество теплоты при плавлении"
@@ -2028,6 +2048,7 @@
     },
     {
       "law_id": "P020",
+      "min_grade": 8,
       "name": [
         "Heat absorbed during vaporization",
         "Количество теплоты при парообразовании"
@@ -2089,6 +2110,7 @@
     },
     {
       "law_id": "P021",
+      "min_grade": 10,
       "name": [
         "Ideal-gas pressure from mean translational kinetic energy",
         "Давление идеального газа через среднюю кинетическую энергию"
@@ -2183,6 +2205,7 @@
     },
     {
       "law_id": "P022",
+      "min_grade": 10,
       "name": [
         "Ideal gas law (Mendeleev–Clapeyron equation)",
         "Уравнение Менделеева–Клапейрона"
@@ -2308,6 +2331,7 @@
     },
     {
       "law_id": "P023",
+      "min_grade": 11,
       "name": [
         "Magnitude of magnetic force on a current-carrying wire",
         "Модуль силы Ампера"
@@ -2469,6 +2493,7 @@
     },
     {
       "law_id": "P024",
+      "min_grade": 11,
       "name": [
         "Magnitude of the magnetic Lorentz force",
         "Модуль магнитной составляющей силы Лоренца"
@@ -2596,6 +2621,7 @@
     },
     {
       "law_id": "P025",
+      "min_grade": 8,
       "name": [
         "Average electric current",
         "Средняя сила тока"
@@ -2700,6 +2726,7 @@
     },
     {
       "law_id": "P026",
+      "min_grade": 11,
       "name": [
         "Magnetic flux through a plane surface",
         "Магнитный поток через плоскую поверхность"
@@ -2825,6 +2852,7 @@
     },
     {
       "law_id": "P027",
+      "min_grade": 11,
       "name": [
         "Self-flux linkage of a linear inductor",
         "Собственное потокосцепление линейной катушки"
@@ -2887,6 +2915,7 @@
     },
     {
       "law_id": "P028",
+      "min_grade": 11,
       "name": [
         "Average induced EMF (Faraday's law)",
         "Средняя ЭДС индукции (закон Фарадея)"
@@ -3022,6 +3051,7 @@
     },
     {
       "law_id": "P029",
+      "min_grade": 8,
       "name": [
         "Two resistors in parallel",
         "Параллельное соединение двух сопротивлений"
@@ -3115,6 +3145,7 @@
     },
     {
       "law_id": "P030",
+      "min_grade": 8,
       "name": [
         "Two resistors in series",
         "Последовательное соединение двух сопротивлений"
@@ -3186,6 +3217,7 @@
     },
     {
       "law_id": "P031",
+      "min_grade": 11,
       "name": [
         "Snell's law of refraction",
         "Закон преломления Снеллиуса"
@@ -3273,6 +3305,7 @@
     },
     {
       "law_id": "P032",
+      "min_grade": 11,
       "name": [
         "Principal maxima of a diffraction grating",
         "Главные максимумы дифракционной решётки"
@@ -3349,6 +3382,7 @@
     },
     {
       "law_id": "P033",
+      "min_grade": 11,
       "name": [
         "Constructive interference (path difference)",
         "Условие конструктивной интерференции"
@@ -3440,6 +3474,7 @@
     },
     {
       "law_id": "P034",
+      "min_grade": 11,
       "name": [
         "Destructive interference (path difference)",
         "Условие деструктивной интерференции"
@@ -3531,6 +3566,7 @@
     },
     {
       "law_id": "P035",
+      "min_grade": 11,
       "name": [
         "Photon energy",
         "Энергия фотона"
@@ -3604,6 +3640,7 @@
     },
     {
       "law_id": "P036",
+      "min_grade": 11,
       "name": [
         "Einstein's photoelectric equation",
         "Уравнение фотоэффекта Эйнштейна"
@@ -3710,6 +3747,7 @@
     },
     {
       "law_id": "P037",
+      "min_grade": 8,
       "name": [
         "Current in series",
         "Сила тока при последовательном соединении"
@@ -3770,6 +3808,7 @@
     },
     {
       "law_id": "P038",
+      "min_grade": 8,
       "name": [
         "Current in parallel",
         "Сила тока при параллельном соединении"
@@ -3830,6 +3869,7 @@
     },
     {
       "law_id": "P039",
+      "min_grade": 8,
       "name": [
         "Voltage in series",
         "Напряжение при последовательном соединении"
@@ -3890,6 +3930,7 @@
     },
     {
       "law_id": "P040",
+      "min_grade": 8,
       "name": [
         "Voltage in parallel",
         "Напряжение при параллельном соединении"
@@ -3950,6 +3991,7 @@
     },
     {
       "law_id": "P041",
+      "min_grade": null,
       "name": [
         "Conductance in series",
         "Проводимость при последовательном соединении"
@@ -4010,6 +4052,7 @@
     },
     {
       "law_id": "P042",
+      "min_grade": null,
       "name": [
         "Conductance in parallel",
         "Проводимость при параллельном соединении"
@@ -4070,6 +4113,7 @@
     },
     {
       "law_id": "P043",
+      "min_grade": 10,
       "name": [
         "Capacitance in series",
         "Ёмкость при последовательном соединении"
@@ -4130,6 +4174,7 @@
     },
     {
       "law_id": "P044",
+      "min_grade": 10,
       "name": [
         "Capacitance in parallel",
         "Ёмкость при параллельном соединении"
@@ -4190,6 +4235,7 @@
     },
     {
       "law_id": "P045",
+      "min_grade": 11,
       "name": [
         "Inductance in series",
         "Индуктивность при последовательном соединении"
@@ -4250,6 +4296,7 @@
     },
     {
       "law_id": "P046",
+      "min_grade": 11,
       "name": [
         "Inductance in parallel",
         "Индуктивность при параллельном соединении"
@@ -4310,6 +4357,7 @@
     },
     {
       "law_id": "P047",
+      "min_grade": 8,
       "name": [
         "Power in series",
         "Мощность при последовательном соединении"
@@ -4370,6 +4418,7 @@
     },
     {
       "law_id": "P048",
+      "min_grade": 8,
       "name": [
         "Power in parallel",
         "Мощность при параллельном соединении"
