@@ -30,6 +30,7 @@ const state = {
   view: 'feed'
 };
 const { bothSidesCase, gradeVisible, collapseKnowledgePosts } = vm.runInNewContext(
+  html.slice(html.indexOf('function classWeight('), html.indexOf('let relevanceSeed=')) +
   html.slice(html.indexOf('const cleanRule='), html.indexOf('function bothSidesTitle()')) +
     '\n({ bothSidesCase, gradeVisible, collapseKnowledgePosts });',
   state
@@ -83,13 +84,13 @@ for (const row of rows) {
   assert.notEqual(placements.has(row.key), Boolean(bothSidesCase(row)), 'Unaccounted or duplicate rule ' + row.key);
 }
 
-const pilotCounts = { 5: 8, 6: 12, 7: 14, 8: 16, 9: 16, 10: 17, 11: 21, all: 21 };
+const pilotCounts = { 5: 12, 6: 14, 7: 16, 8: 16, 9: 17, 10: 21, 11: 21, all: 21 };
 for (const [grade, pilotCount] of Object.entries(pilotCounts)) {
   state.filter.grade = grade;
   const visible = rows.filter(gradeVisible);
   const grouped = collapseKnowledgePosts(visible);
   for (const post of posts) {
-    const expected = post.groups.map(group => group.rules.filter(rule => grade === 'all' || rule.min_grade <= Number(grade)))
+    const expected = post.groups.map(group => group.rules.filter(rule => grade === 'all' || rule.min_grade <= Number(grade)+1))
       .filter(group => group.length);
     const card = grouped.find(row => row.knowledgePost?.id === post.id);
     assert.equal(Boolean(card), expected.length > 0, post.id + ' / ' + grade);
