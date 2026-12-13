@@ -1,0 +1,45 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const root=path.resolve(__dirname,'../..');
+const read=p=>fs.readFileSync(path.join(root,p),'utf8');
+const readJson=p=>JSON.parse(read(p));
+const html=read('Projection/index.html'),catalog=readJson('Fis_data/physi_formulas.catalog.json');
+const rows=catalog.formulas.map(raw=>({source:'formulas',id:raw.law_id,key:'formulas:'+raw.law_id,raw}));
+const chunk=(a,b)=>{const start=html.indexOf(a),end=html.indexOf(b,start);assert.ok(start>=0&&end>start,a);return html.slice(start,end);};
+const filter={grade:'all'},snapshot={data:{knowledgeContexts:readJson('math_data/knowledge.contexts.json')}};
+const code=chunk('function classWeight(','let relevanceSeed=')+chunk('function knowledgeKey(p)','function collapseKnowledgePosts(records)')+chunk('const circuitKey=','function circuitTitle()');
+const api=new Function('filter','snapshot',code+'\nreturn {gradeVisible,relevanceWeight,circuitPairs,collapseCircuitPairs};')(filter,snapshot);
+const byId=id=>rows.find(r=>r.id===id);
+let checks=0;const check=(v,m)=>{assert.ok(v,m);checks++;};
+check(rows.length===48&&new Set(rows.map(r=>r.id)).size===48,'coverage');
+check(rows.every(r=>r.raw.min_grade===null||Number.isInteger(r.raw.min_grade)&&r.raw.min_grade>=7&&r.raw.min_grade<=11),'explicit grades');
+const expected={5:[0,0],6:[3,0],7:[16,4],8:[24,4],9:[29,5],10:[46,6],11:[46,6],all:[48,7]};
+for(const [g,[n,pairs]] of Object.entries(expected)){
+ filter.grade=g;
+ const visible=rows.filter(api.gradeVisible),grouped=api.collapseCircuitPairs(visible,rows);
+ const circuit=grouped.find(r=>r.circuitPairs);
+ check(visible.length===n,'law count '+g);
+ check((circuit?.circuitPairs.length||0)===pairs,'circuit pairs '+g);
+ const expanded=grouped.flatMap(r=>r.circuitPairs?r.circuitPairs.flatMap(p=>[p.series,p.parallel]):[r]);
+ check(expanded.length===n&&new Set(expanded.map(r=>r.key)).size===n,'all accessible laws once '+g);
+ check(expanded.every(api.gradeVisible),'no hidden law through composite '+g);
+ for(const r of rows)check(api.relevanceWeight(r)===(g==='all'?1:r.raw.min_grade===null||r.raw.min_grade>Number(g)+1?0:r.raw.min_grade===Number(g)+1?.15:2**(r.raw.min_grade-Number(g))),'weight '+g+' / '+r.id);
+ if(circuit){
+  check(api.relevanceWeight(circuit)===Math.max(...circuit.circuitPairs.flatMap(p=>[api.relevanceWeight(p.series),api.relevanceWeight(p.parallel)])),'group weight '+g);
+  const match=circuit.circuitPairs[0].series;
+  const search=api.collapseCircuitPairs([match],rows)[0];
+  check(search.circuitPairs.length===pairs&&search.circuitPairs.every(p=>api.gradeVisible(p.series)&&api.gradeVisible(p.parallel)),'search cannot restore hidden pairs '+g);
+ }
+}
+filter.grade='7';
+check(api.gradeVisible(byId('P012'))&&!api.gradeVisible(byId('P011')),'lever before general torque');
+check(api.gradeVisible(byId('P018')),'thermal law despite later absolute-temperature role');
+filter.grade='9';
+check(!api.gradeVisible(byId('P010'))&&!api.gradeVisible(byId('P017')),'full optics and oscillator equations beyond horizon');
+check(!api.gradeVisible(byId('P041')),'conductance outside school');
+filter.grade='all';
+check(api.gradeVisible(byId('P041')),'all restores conductance');
+for(const script of html.matchAll(/<script>([\s\S]*?)<\/script>/g))new Function(script[1]);
+console.log('PASS',checks,'physical law context checks');
