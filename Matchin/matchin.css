@@ -136,3 +136,22 @@
 .task-example{margin-left:auto;font:16px var(--math);white-space:nowrap;color:#e5c597}
 .task-subclasses{margin:0 0 5px 16px;padding-left:9px;border-left:1px solid #8cc8b34d}
 .task-subclasses .task-option{font-size:13px;padding-block:6px}
+
+.task-tiles{
+  position:absolute;top:calc(100% + 12px);left:-1px;right:-1px;
+  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px 7px;
+  max-height:60svh;overflow:auto;overscroll-behavior:contain
+}
+.task-tiles.above{top:auto;bottom:calc(100% + 12px)}
+.task-tiles[hidden]{display:none}
+.task-tile{
+  grid-column:span 2;min-height:54px;padding:8px 4px;overflow-wrap:anywhere;hyphens:auto;
+  border:1px solid #676969;border-radius:6px;background:#242525;color:#eee;
+  font:600 11px/1.35 var(--ui);text-wrap:balance;touch-action:manipulation;cursor:pointer
+}
+.task-tile:nth-child(10){grid-column:span 6}
+.task-tile:nth-child(n+11){grid-column:span 3}
+.task-tile[aria-pressed=true]{color:#8fdfba;border-color:#51b78b;background:#20392e}
+.task-tile[aria-pressed=mixed]{border-color:#51b78b;border-style:dashed;color:#8fdfba}
+.task-tile:focus-visible{outline:2px solid #c1e6d3;outline-offset:-4px}
+@media(hover:hover){.task-tile:hover{filter:brightness(1.2)}}

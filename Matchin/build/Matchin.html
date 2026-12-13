@@ -99,6 +99,20 @@
 /* Selecting a complete radical includes its virtual degree, without adding a source token. */
 .formula.selection-active [data-default-degree].selection-symbol{opacity:1}
 .formula mtable[data-logic] > mtr > mtd{text-align:left;padding:.12em .18em}
+
+.grip{touch-action:none}
+.grip.clear-armed{color:#ffb4aa;background:#542f2e;cursor:pointer}
+.grip.clear-armed svg{display:none}
+.grip.clear-armed::before{content:'×';font:24px/1 var(--ui)}
+.wrap-outline{position:absolute;pointer-events:none;z-index:5;color:#a6e6c6;border-inline:2px solid;box-sizing:border-box}
+.wrap-outline[data-kind=group]{border-radius:10px / 50%}
+.wrap-outline[data-kind=root]{border:0;border-top:2px solid}
+.wrap-outline svg{display:none}
+.wrap-outline[data-kind=root] svg{display:block;position:absolute;top:-2px;right:calc(100% - 1px);width:18px;height:calc(100% + 2px)}
+@media(prefers-reduced-motion:no-preference){
+ .wrap-outline:not([hidden]){animation:wrap-in .18s ease-out}
+ @keyframes wrap-in{from{opacity:0;transform:scale(1.12,1.3)}}
+}
 </style>
 <style>.choices{grid-column:2 / 4;display:flex;flex-wrap:wrap;gap:6px;padding:4px 10px 6px;max-height:18svh;overflow:auto;scrollbar-width:thin}.choices[hidden]{display:none}.choice{border:1px solid #a58b5a55;background:#302b23;color:#dfc291;border-radius:6px;padding:6px 9px;font:11px/1.4 var(--ui);cursor:pointer}.choice:hover,.choice:focus-visible{border-color:#e2bd75;outline:0}
 .history-start{position:relative;grid-column:3;grid-row:1;z-index:2;align-self:stretch;justify-self:stretch;width:30px;min-height:50px;margin:0;padding:0;border:0;border-left:1px solid #a6b69b24;border-radius:0 9px 9px 0;background:transparent;color:#a9c693;cursor:pointer;touch-action:manipulation}.history-start svg{display:block;width:21px;height:21px;margin:auto}.history-start:hover,.history-start:focus-visible{background:#b7c3a60a;color:#d2e2be;outline:0}.history-start:focus-visible{box-shadow:inset 0 0 0 1px #d2e2be55}.history-start[data-mode="operation"]{color:#dfb865}.history-start:disabled{color:#999;opacity:.55;cursor:default}.history-start[hidden]{display:none}
@@ -238,6 +252,25 @@
 .task-example{margin-left:auto;font:16px var(--math);white-space:nowrap;color:#e5c597}
 .task-subclasses{margin:0 0 5px 16px;padding-left:9px;border-left:1px solid #8cc8b34d}
 .task-subclasses .task-option{font-size:13px;padding-block:6px}
+
+.task-tiles{
+  position:absolute;top:calc(100% + 12px);left:-1px;right:-1px;
+  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px 7px;
+  max-height:60svh;overflow:auto;overscroll-behavior:contain
+}
+.task-tiles.above{top:auto;bottom:calc(100% + 12px)}
+.task-tiles[hidden]{display:none}
+.task-tile{
+  grid-column:span 2;min-height:54px;padding:8px 4px;overflow-wrap:anywhere;hyphens:auto;
+  border:1px solid #676969;border-radius:6px;background:#242525;color:#eee;
+  font:600 11px/1.35 var(--ui);text-wrap:balance;touch-action:manipulation;cursor:pointer
+}
+.task-tile:nth-child(10){grid-column:span 6}
+.task-tile:nth-child(n+11){grid-column:span 3}
+.task-tile[aria-pressed=true]{color:#8fdfba;border-color:#51b78b;background:#20392e}
+.task-tile[aria-pressed=mixed]{border-color:#51b78b;border-style:dashed;color:#8fdfba}
+.task-tile:focus-visible{outline:2px solid #c1e6d3;outline-offset:-4px}
+@media(hover:hover){.task-tile:hover{filter:brightness(1.2)}}
 </style>
 </head>
 <body>
@@ -668,6 +701,20 @@
       "id": "inequalities",
       "name": "Неравенства"
     }
+  ],
+  "tiles": [
+    {"label": "Обыкновенные дроби", "ids": ["FR001"]},
+    {"label": "Смешанные дроби", "ids": ["FR002"]},
+    {"label": "Десятичные дроби", "ids": ["FR003"]},
+    {"label": "Линейные уравнения", "ids": ["EQ001", "EQ002", "EQ003", "EQ004"]},
+    {"label": "Квадратные уравнения", "ids": ["EQ006", "EQ007", "V001"]},
+    {"label": "Неравенства", "ids": ["IN001", "IN002", "IN003", "IN004", "IN005", "IN006", "IN007", "IN008", "IN009", "IN010", "IN011", "IN012"]},
+    {"label": "Степени", "ids": ["EX009", "EX010", "EX011", "EX012"]},
+    {"label": "Корни", "ids": ["EX013", "EX014", "EX015", "EQ012"]},
+    {"label": "Модули", "ids": ["EX016", "EQ008", "EQ009"]},
+    {"label": "Алгебраические преобразования", "ids": ["EX004", "EX005", "EX006", "EX007", "EX008", "EX001", "EQ005"]},
+    {"label": "Логарифмы", "ids": ["EX018", "EX019", "EX020", "EX021", "EX022", "EQ010", "EQ011"]},
+    {"label": "Тригонометрия", "ids": ["EX017"]}
   ],
   "classes": [
     {
@@ -7750,9 +7797,9 @@ class Editor {
     return this.replace(plan.start,plan.end,replacement.map(t=>t.char).join(''),'USER',plan.owner,replacement,{caretAnchor:replacement.at(-1)?.id,leave:true,validate,rotate});
   }
   wrapSelection(start,end,kind) {
-    if(!['group','module'].includes(kind))return this.view();
+    if(!['group','module','root'].includes(kind))return this.view();
     const p=this.projection(),plan=this.selectionOperands(start,end,p);
-    if(!plan||kind==='module'&&plan.level==='logic')return this.view();
+    if(!plan||kind!=='group'&&plan.level==='logic')return this.view();
     const from=this.tokenIndex(plan.start,p.entries),to=this.tokenIndex(plan.end,p.entries),source=p.entries;
     const crossing=new Set();
     if(this.fractionShells){
@@ -7765,13 +7812,14 @@ class Editor {
     }
     const retain=t=>!t.autoGroup?.mandatory||!crossing.has(t.autoGroup.operator);
     const body=source.slice(from,to).filter(retain);
-    const open=kind==='group'?'(':'|',close=kind==='group'?')':'|';
+    const open=kind==='module'?'|':'(',close=kind==='module'?'|':')';
     const frame=pairedFrame(open,close,body,(char,side)=>{
       const t=this.fresh(char,'USER',plan.owner);
-      t.choice=kind+'.'+(side==='left'?(kind==='group'&&plan.implicit?'implicit-open':'open'):'close');
+      if(kind!=='root')t.choice=kind+'.'+(side==='left'?(kind==='group'&&plan.implicit?'implicit-open':'open'):'close');
       return t;
     });
     const first=frame[0],last=frame.at(-1);
+    if(kind==='root')frame.unshift(...Array.from('root',c=>this.fresh(c,'USER',plan.owner)));
     const combined=[...source.slice(0,from).filter(retain),...frame,...source.slice(to).filter(retain)];
     const semantic=t=>!this.fractionShells||!t.autoGroup?.mandatory;
     const expected=combined.filter(semantic).map(t=>t.id);
@@ -7780,7 +7828,7 @@ class Editor {
       if(actual.length!==expected.length||actual.some((t,i)=>t.id!==expected[i]))return false;
       const wrapped=[...walk(builder.top.root)].find(n=>n.parts.some(t=>t.id===first.id&&t.role==='open')&&n.parts.some(t=>t.id===last.id&&t.role==='close'));
       return !!wrapped&&builder.complete(wrapped)&&
-        (kind==='group'?wrapped.kind===(plan.level==='logic'?'collection':'expression')&&wrapped.meta.grouped:wrapped.kind==='unod'&&wrapped.meta.position==='circumfix');
+        (kind==='root'?wrapped.kind==='argument_list':kind==='group'?wrapped.kind===(plan.level==='logic'?'collection':'expression')&&wrapped.meta.grouped:wrapped.kind==='unod'&&wrapped.meta.position==='circumfix');
     };
     // Preserve original selection in Undo; insert a single paired transaction.
     if(crossing.size)return this.replace(0,p.text.length,combined.map(t=>t.char).join(''),'USER',plan.owner,combined,{caretAnchor:last.id,leave:true,validate});
@@ -15914,7 +15962,9 @@ const createMatchinTasks = ({createAlgebra,toAST,Editor, functions, variableSymb
   function plan(profile,ids,random,limit){
     if(!(profile.mix>=0&&profile.mix<=1))throw Error('Вероятность смешивания вне диапазона');
     const forms=profile.forms.filter(f=>ids.includes(f.id)&&f.weight>0);
-    const op=pick(profile.operations.filter(o=>o.condition!=='reducible'||forms.some(f=>f.form==='ordinary')),random);
+    const op=pick(profile.operations.filter(o=>
+      (o.condition!=='differentForm'||forms.length>1)&&
+      (o.condition!=='reducible'||forms.some(f=>f.form==='ordinary'))),random);
     const arithmetic=Object.hasOwn(combine,op.id);
     if(!Number.isSafeInteger(op.arity)||(arithmetic?op.arity<2||op.arity>16:op.arity!==1))throw Error('Недопустимая арность');
     const mixed=arithmetic&&forms.length>1&&draw(random)<profile.mix;
@@ -15927,7 +15977,7 @@ const createMatchinTasks = ({createAlgebra,toAST,Editor, functions, variableSymb
     const result=operands.map(o=>o.value).reduce(combine[op.id]||((a)=>a));
     const examples=representations(result,limit);
     const family={reduced:'ordinary',mixed:'mixed',finite:'decimal'};
-    const target=pick(profile.targets.filter(t=>Object.hasOwn(examples,t.id)&&
+    const target=pick(profile.targets.filter(t=>forms.some(f=>f.form===family[t.id])&&Object.hasOwn(examples,t.id)&&
       (arithmetic||op.condition==='reducible'&&t.id==='reduced'||
         op.condition==='differentForm'&&family[t.id]&&family[t.id]!==form)),random);
     return {structure:operands.map(o=>o.text).join(op.symbol),target,example:examples[target.id],result,
@@ -16280,7 +16330,7 @@ if(ms.some(m=>m.draft))dom.classList.add('is-draft');
     const n=math('mspace');n.setAttribute('data-fence',text);n.setAttribute('data-fence-role',role);
     n.classList.add('fence-glyph');n.setAttribute('width','0.32em');n.setAttribute('height','0px');n.setAttribute('depth','0px');return n;
   };
-  const defaultDegree=()=>{const n=math('mn');n.textContent='2';n.setAttribute('opacity','0.4');n.setAttribute('data-default-degree','');return n;};
+  const defaultDegree=()=>{const n=math('mn');n.textContent='2';n.setAttribute('opacity','0');n.setAttribute('data-default-degree','');return n;};
   const radical=(body,degree=defaultDegree())=>{
     const probe=math('mspace');probe.setAttribute('width','0px');probe.setAttribute('height','0px');probe.setAttribute('depth','0px');probe.setAttribute('data-axis-probe','');
     const pad=math('mpadded',math('mrow',body,probe)),root=math(degree?'mroot':'msqrt',pad,...(degree?[degree]:[]));
@@ -17114,18 +17164,55 @@ function nativeReplacement(before,value,caret){
   return {start:old.slice(0,first).join('').length,end:old.slice(0,last).join('').length,text:next.slice(first,newLast).join('')};
 }
 
+// Only two separate taps on the same revision can erase the input.
+function gripTaps(field){
+  const {grip,editor}=field;
+  const label=grip.getAttribute('aria-label'),title=grip.title;
+  let armed=null,timer;
+  function reset(){
+    clearTimeout(timer);armed=null;grip.classList.remove('clear-armed');
+    grip.title=title;grip.setAttribute('aria-label',label||title);
+  }
+  function begin(){
+    const at=performance.now(),revision=editor.view().revision;
+    const deadline=armed?.revision===revision?armed.until:0;
+    reset();
+    return {at,revision,deadline};
+  }
+  function finish(tap){
+    const now=performance.now(),v=editor.view();
+    if(tap.moved||now-tap.at>320||tap.revision!==v.revision||!v.text||field.taskCompleted||field.removed||field.softDeleted)return;
+    if(now<tap.deadline){
+      field.act({type:'REPLACE',start:0,end:v.text.length,text:'',origin:'USER'});
+      field.focus();return;
+    }
+    armed={revision:v.revision,until:now+1000};
+    grip.classList.add('clear-armed');
+    grip.title='Коснитесь ещё раз, чтобы очистить поле';
+    grip.setAttribute('aria-label',grip.title);
+    timer=setTimeout(reset,1000);
+  }
+  return {begin,finish,reset};
+}
+
 function installSelectionActions(field,{isActive,isBusy,bottomLimit=()=>window.innerHeight}){
   const {root,viewport,input,editor}=field;
   const range=()=>[Math.min(field.anchor,field.head),Math.max(field.anchor,field.head)];
   // Overlay outside the scrolling MathML viewport: no layout or hit-test changes.
   const upper=el('div','selection-actions selection-actions-top'),lower=el('div','selection-actions selection-actions-bottom');
   const buttons={};
-  for(const [kind,label,title,parent] of [['delete','×','Удалить выделенное',upper],['unwrap','−( )','Снять границы группы',upper],['group','( )','Группировать скобками',lower],['module','| |','Группировать модулем',lower]]){
+  for(const [kind,label,title,parent] of [['delete','×','Удалить выделенное',upper],['unwrap','−( )','Снять границы группы',upper],['group','( )','Группировать скобками',lower],['module','| |','Группировать модулем',lower],['root','√','Взять квадратный корень',lower]]){
     const button=el('button','selection-action '+kind,label);button.type='button';button.title=title;button.setAttribute('aria-label',title);button.dataset.selectionAction=kind;
+    if(kind==='root')button.innerHTML='<svg width="20" height="18" viewBox="0 0 20 18" aria-hidden="true"><path d="M1 9h3l3 7 4-14h8" stroke="currentColor" fill="none" stroke-width="1.6"/></svg>';
     parent.append(button);buttons[kind]=button;
   }
   upper.hidden=lower.hidden=true;
   root.append(upper,lower);
+  const outline=el('span','wrap-outline');
+  outline.hidden=true;
+  outline.setAttribute('aria-hidden','true');
+  outline.innerHTML='<svg viewBox="0 0 18 32" preserveAspectRatio="none"><path d="M0 17h4l5 13L17 1h1" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>';
+  root.append(outline);
   const selectionBounds=(start,end)=>{
     const rs=measure(field).units.filter(u=>u.end>start&&u.start<end).map(u=>u.rect);
     if(!rs.length)return null;
@@ -17142,7 +17229,7 @@ function installSelectionActions(field,{isActive,isBusy,bottomLimit=()=>window.i
     buttons.group.disabled=!plan;
     buttons.unwrap.disabled=!field.selectionPlan.unwrap;
     buttons.unwrap.hidden=buttons.unwrap.disabled;
-    buttons.module.disabled=!plan||plan.level==='logic';
+    buttons.root.disabled=buttons.module.disabled=!plan||plan.level==='logic';
     lower.dataset.selectionLevel=plan?.level||'none';
     const rr=rect(root),vr=rect(viewport);
     // Keep both rows on the original selection centre, even on hover.
@@ -17174,11 +17261,22 @@ function installSelectionActions(field,{isActive,isBusy,bottomLimit=()=>window.i
   return (v,start,end,base)=>{
     paintActions(v,start,end,base);
     const preview=field.selectionPreview,plan=field.selectionPlan?.plan;
-    const narrowed=(preview==='group'||preview==='module')&&plan;
+    const narrowed=['group','module','root'].includes(preview)&&plan;
+    const box=narrowed&&selectionBounds(plan.start,plan.end);
+    outline.hidden=!box;
+    if(box){
+      const rr=rect(root);
+      outline.dataset.kind=preview;
+      Object.assign(outline.style,{
+        left:base.left+box.left-rr.left-root.clientLeft-6+'px',
+        top:base.top+box.top-rr.top-root.clientTop-3+'px',
+        width:box.right-box.left+12+'px',height:box.bottom-box.top+6+'px'
+      });
+    }
     const lo=narrowed?plan.start:start,hi=narrowed?plan.end:end;
     const unwrap=preview==='unwrap'?field.selectionPlan?.unwrap:null;
     const only=unwrap?new Set(['glyph:'+unwrap.open,'glyph:'+unwrap.close]):null;
-    paintSymbolSelection(field,isActive()?lo:0,isActive()?hi:0,preview,only);
+    paintSymbolSelection(field,isActive()&&!box?lo:0,isActive()&&!box?hi:0,preview,only);
   };
 }
 
@@ -17488,6 +17586,7 @@ function createField(x,y,permanent=false){
   field.render=(action,v=null)=>{
     if(field.removed||field.softDeleted)return;
     v??=editor.view();
+    if(field.renderRevision!==v.revision)taps.reset();
     // Complete expressions have no caret-dependent hole or draft projection.
     // Keep the settled MathML and its geometry on address-only events.
     const same=v.complete&&field.renderComplete&&v.revision===field.renderRevision&&v.text===field.renderText;
@@ -17611,9 +17710,14 @@ function createField(x,y,permanent=false){
     e.preventDefault();field.focus();const r=rect(viewport),target=hit(field,clamp(e.clientX,r.left+1,r.right-1),clamp(e.clientY,r.top+1,r.bottom-1));
     field.select(target.position,target.position,target.place);
   });
-  grip.addEventListener('pointerdown',e=>{if(e.button!==0||drag||gesture||field.composing||field.softDeleted||field.removed)return;e.preventDefault();field.focus();drag={field,id:e.pointerId,px:e.clientX,py:e.clientY,x:field.x,y:field.y};root.classList.add('dragging');grip.setPointerCapture(e.pointerId);deletion.begin(e);});
+  const taps=gripTaps(field);
+  grip.addEventListener('pointerdown',e=>{if(e.button!==0||drag||gesture||field.composing||field.softDeleted||field.removed)return;e.preventDefault();field.focus();drag={...taps.begin(),field,id:e.pointerId,px:e.clientX,py:e.clientY,x:field.x,y:field.y};root.classList.add('dragging');grip.setPointerCapture(e.pointerId);deletion.begin(e);});
   grip.addEventListener('pointermove',e=>{if(drag?.field!==field||drag.id!==e.pointerId)return;e.preventDefault();deletion.move(e);});
-  grip.addEventListener('pointerup',e=>deletion.end(e));
+  grip.addEventListener('pointerup',e=>{
+    const tap=drag;
+    deletion.end(e);
+    if(tap?.field===field&&tap.id===e.pointerId)taps.finish(tap);
+  });
   grip.addEventListener('pointercancel',e=>deletion.end(e,true));
   grip.addEventListener('lostpointercapture',e=>deletion.end(e,true));
   field.render();return field;
@@ -17658,7 +17762,7 @@ function moveCollectionRow(field,e){
   return false;
 }
 return {moveCollectionRow,startDotchin,el,math,clamp,rect,box,point,clean,isWord,nativeReplacement,visualSnapshot,transitionVisuals,
-  presentDotchin,settleEnclosures,enclosureSnapshot,paintSymbolSelection,installSelectionActions,
+  presentDotchin,settleEnclosures,enclosureSnapshot,paintSymbolSelection,installSelectionActions,gripTaps,
   measure,resolvePlace,centre,caretPoint,alternateZonePoint,focusHintForPlace,drawCaret,hit,unitAt,verticalPeer,pinOf};
 })();
 
@@ -17787,7 +17891,7 @@ const transformationRecords=(()=>{
 const workspace=document.querySelector('#workspace'),hint=document.querySelector('#workspace-hint');
 const fields=[];let active=null,serial=0,layer=0,gesture=null,drag=null,lastTap=null,touchCreatedUntil=0;
 const {el,math,clamp,rect,clean,isWord,nativeReplacement,visualSnapshot,transitionVisuals,presentDotchin,
-  settleEnclosures,enclosureSnapshot,paintSymbolSelection,installSelectionActions,
+  settleEnclosures,enclosureSnapshot,paintSymbolSelection,installSelectionActions,gripTaps,
   measure,resolvePlace,centre,caretPoint,alternateZonePoint,focusHintForPlace,drawCaret,hit,unitAt,verticalPeer,pinOf}=dotchinUI;
 
 const restrictionsDock=el('aside','components-dock'),restrictionsTitle=el('div','components-dock-title','Величины и ограничения'),restrictionSections=el('div','component-sections');
@@ -18317,6 +18421,7 @@ const inputContext=(()=>{
         });
         return box;
       };
+      field.syncTaskChecks=sync;
       const option=(parent,name,ids)=>{
         const label=el('label','task-option');
         label.append(checkbox(name,ids),name);parent.append(label);
@@ -18648,7 +18753,7 @@ function installTransformationHistory(field){
     if(opening)returnToLatest=true;
   };
   const draw=()=>{
-    const v=editor.view(),session=field.transformationHistory;visibility();field.refreshComponentRestrictions?.(v);
+    const v=editor.view(),session=field.transformationHistory;visibility();field.refreshTiles?.(v);field.refreshComponentRestrictions?.(v);
     const failed=decision?.factors.find(f=>!f.ok);
     const mode=field.taskRetry||!session&&!v.text?'task':session?'operation':'start';
     if(button.dataset.mode!==mode){button.dataset.mode=mode;button.innerHTML=mode!=='operation'?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 10 7-10 7Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6-6 6 6 6m6-12 6 6-6 6M3 12h18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';}
@@ -18952,7 +19057,14 @@ function createField(x,y,permanent=false,options={}){
     if(field.staged)return;
     const panel=field.historyPanel,visible=panel&&!panel.hidden,operation=field.operationPanel,side=operation&&!operation.hidden?operation.offsetWidth+8:0,bottom=field.historyConfirm&&!field.historyConfirm.hidden?field.historyConfirm.offsetHeight+6:0,height=Math.max(root.offsetHeight+bottom,operation&&!operation.hidden?operation.offsetHeight:0),maxY=Math.max(8,workspaceHeight()-height-8);let minY=8,width=root.offsetWidth+side;
     field.layoutHistory?.();
-    field.x=clamp(left,8,Math.max(8,window.innerWidth-width-8));field.y=clamp(top,minY,maxY);root.style.left=field.x+'px';root.style.top=field.y+'px';if(visible){
+    field.x=clamp(left,8,Math.max(8,window.innerWidth-width-8));field.y=clamp(top,minY,maxY);root.style.left=field.x+'px';root.style.top=field.y+'px';
+    if(field.tiles&&!field.tiles.hidden){
+      const above=field.y-20,below=workspaceHeight()-field.y-root.offsetHeight-20;
+      const flip=below<320&&above>below;
+      field.tiles.classList.toggle('above',flip);
+      field.tiles.style.maxHeight=Math.max(54,flip?above:below)+'px';
+    }
+    if(visible){
       const half=panel.offsetWidth/2,center=clamp(field.x+root.offsetWidth/2,half+8,window.innerWidth-half-8);
       const offset=center-field.x+'px';
       panel.style.left=offset;
@@ -19004,6 +19116,7 @@ function createField(x,y,permanent=false,options={}){
   field.render=(action,v=null)=>{
     if(field.removed||field.softDeleted)return;
     v??=editor.view();
+    if(field.renderRevision!==v.revision)taps.reset();
     const same=v.complete&&field.renderComplete&&v.revision===field.renderRevision&&v.text===field.renderText;
     const before=same?null:visualSnapshot(field),enclosuresBefore=same?null:enclosureSnapshot(field);
     if(!same){
@@ -19177,7 +19290,7 @@ function createField(x,y,permanent=false,options={}){
     root.dataset.task=field.task.id;
     root.setAttribute('aria-label',staged.getAttribute('aria-label'));
     for(const child of [...staged.children]){
-      if(child.classList.contains('selection-actions')||previous.task&&child.classList.contains('history-panel'))continue;
+      if(child.matches('.selection-actions,.wrap-outline')||previous.task&&child.classList.contains('history-panel'))continue;
       root.append(child);
     }
     bindRoot();
@@ -19304,12 +19417,51 @@ function createField(x,y,permanent=false,options={}){
   viewport.addEventListener('scroll',()=>field.schedule());
   choices.addEventListener('pointerdown',e=>{if(e.target.closest('[data-choose]'))e.preventDefault();});
   choices.addEventListener('click',e=>{const b=e.target.closest('[data-choose]');if(!b)return;field.act({type:'CHOOSE',id:b.dataset.choose,law:b.dataset.law,owner:b.dataset.owner});field.focus();});
-  grip.addEventListener('pointerdown',e=>{if(e.button!==0||drag||gesture||field.composing||field.operationComposing||field.softDeleted||field.removed)return;e.preventDefault();field.focus();drag={field,id:e.pointerId,px:e.clientX,py:e.clientY,x:field.x,y:field.y};root.classList.add('dragging');grip.setPointerCapture(e.pointerId);deletion.begin(e);});
+  const taps=gripTaps(field);
+  grip.addEventListener('pointerdown',e=>{if(e.button!==0||drag||gesture||field.composing||field.operationComposing||field.softDeleted||field.removed)return;e.preventDefault();field.focus();drag={...taps.begin(),field,id:e.pointerId,px:e.clientX,py:e.clientY,x:field.x,y:field.y};root.classList.add('dragging');grip.setPointerCapture(e.pointerId);deletion.begin(e);});
   grip.addEventListener('pointermove',e=>{if(drag?.field!==field||drag.id!==e.pointerId)return;e.preventDefault();deletion.move(e);});
-  grip.addEventListener('pointerup',e=>deletion.end(e));
+  grip.addEventListener('pointerup',e=>{
+    const tap=drag;
+    deletion.end(e);
+    if(tap?.field===field&&tap.id===e.pointerId)taps.finish(tap);
+  });
   grip.addEventListener('pointercancel',e=>deletion.end(e,true));
   grip.addEventListener('lostpointercapture',e=>deletion.end(e,true));
-  if(!owner){installPhysics(field);installTransformationHistory(field);installComponentRestrictions(field);}field.render();return field;
+  if(!owner){if(!field.task)installTiles(field);installPhysics(field);installTransformationHistory(field);installComponentRestrictions(field);}field.render();return field;
+}
+
+function installTiles(field){
+  const grid=el('div','task-tiles');
+  grid.setAttribute('role','group');
+  grid.setAttribute('aria-label','Темы заданий');
+  field.tiles=grid;
+  field.root.append(grid);
+  grid.addEventListener('pointerdown',e=>{e.stopPropagation();if(e.pointerType==='mouse')e.preventDefault();});
+  field.refreshTiles=v=>{
+    const {catalog,selected}=taskControls;
+    grid.hidden=!!(v.text||field.transformationHistory||!catalog||field.composing);
+    if(grid.hidden)return;
+    if(!grid.childElementCount)for(const {label,ids} of catalog.tiles){
+      const tile=el('button','task-tile',label);
+      tile.type='button';
+      tile.addEventListener('click',e=>{
+        e.stopPropagation();
+        const on=ids.every(id=>selected.has(id));
+        for(const id of ids)if(on)selected.delete(id);else selected.add(id);
+        for(const f of fields){
+          f.syncTaskChecks?.();
+          f.refreshTransformationUI?.();
+          if(selected.size)taskControls.resume(f);
+        }
+      });
+      grid.append(tile);
+    }
+    catalog.tiles.forEach(({ids},i)=>{
+      const count=ids.filter(id=>selected.has(id)).length;
+      grid.children[i].setAttribute('aria-pressed',count===ids.length?'true':count?'mixed':'false');
+      grid.children[i].disabled=!!field.taskLaunching;
+    });
+  };
 }
 
 const taskControls=(()=>{
@@ -19444,7 +19596,7 @@ const taskControls=(()=>{
   tasks.load(document.querySelector('#task-catalog')).then(data=>{
     catalog=data;
     for(const row of tasks.pool(data))selected.add(row.id);
-    for(const field of fields){field.refreshMenu?.();field.refreshTransformationUI();}
+    for(const field of fields){field.refreshMenu?.();field.refreshTransformationUI();field.move(field.x,field.y);}
   }).catch(error=>{lastError=error.message;});
   return {start,resume,record,goalMatches,ready,selected,get total(){return catalog?tasks.pool(catalog).length:0;},get catalog(){return catalog;},get lastError(){return lastError;}};
 })();

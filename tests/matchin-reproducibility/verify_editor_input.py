@@ -215,7 +215,7 @@ def selection_cases(page, path):
     def button(action):
         return field.locator(f'[data-selection-action="{action}"]')
 
-    for action, expected in (("group", "2(z+1)"), ("module", "2|z+1|")):
+    for action, expected in (("group", "2(z+1)"), ("module", "2|z+1|"), ("root", "2root(z+1)")):
         enter(page, "2z+1")
         page.keyboard.press("End")
         for _ in range(3):
@@ -224,8 +224,9 @@ def selection_cases(page, path):
         assert before["selection"] == [1, 4, "backward"]
         button(action).hover()
         selected = formula.locator(".selection-symbol")
-        assert selected.all_text_contents() == ["z", "+", "1"]
-        assert selected.first.evaluate("glyph => getComputedStyle(glyph).color") == "rgb(182, 210, 164)"
+        assert selected.count() == 0
+        assert field.locator(f'.wrap-outline[data-kind="{action}"]').is_visible()
+        assert state(page)["ids"] == before["ids"]
         assert field.locator(":scope > .math-viewport .selection-layer > *").count() == 0
         button(action).click()
         assert state(page)["text"] == expected
