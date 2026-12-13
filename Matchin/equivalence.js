@@ -66,9 +66,9 @@ function evaluateStatements(reference,candidate,target,options,choices){
   // Reflexivity certifies equivalence, never the truth of an assertion.
   // A contradiction can still be the equivalent result of solving an open equation.
   if(engine&&proof.equivalent&&numeric.ok){
-    const truth=engine.closedTruth();
-    numeric.truth=truth;
     const admission=options.admission??(!options.previousTree&&recordKey(reference)===recordKey(candidate));
+    const truth=engine.closedTruth(admission);
+    numeric.truth=truth;
     if(admission&&['false','unknown'].includes(truth.status)){
       numeric.ok=false;
       numeric.status=truth.status==='false'?'different':'unknown';
@@ -91,6 +91,33 @@ function evaluateStatements(reference,candidate,target,options,choices){
       compatibleMeanings:[],assumptions:choices.assumptions};
   }
   return result;
+}
+
+// A system operation must be defined throughout the preserved source domain.
+// Multiplication and division also require a nonzero operand (reversibility).
+// Inspect a synthetic reciprocal only for its ODZ; never edit the user's tree.
+function checkOperationOperand(operand,operator,options={}){
+  const reject=reason=>({ok:false,reason});
+  if(!operand||!['+','-','*','/'].includes(operator))return reject('Некорректный операнд');
+  const registry=options.registry||measurementRegistry;
+  const settings={...options,registry};
+  const nonzero=operator==='*'||operator==='/';
+  try{
+    const one=mathRuntime.fromAST(['int','1']);
+    const source=options.domain||deriveRestrictions(options.reference||one,registry,settings);
+    if(source.pending||source.impossible||source.unsupported.length)return reject('Исходная ОДЗ не подтверждена');
+    const probe=nonzero?{kind:'binod',operator:'/',children:[one,operand]}:operand;
+    const required=deriveRestrictions(probe,registry,{...settings,domain:source});
+    if(required.pending||required.impossible||required.unsupported.length)
+      return reject(nonzero?'Операнд не определён или равен нулю':'Операнд не определён');
+    const inclusion=solutionRangeMatch(one,one,null,{...settings,initialDomain:source,candidateDomain:required});
+    if(!inclusion.ok)return reject(nonzero?'Операнд должен быть определён и ненулевым на исходной ОДЗ':'Операнд не определён на всей исходной ОДЗ');
+    // Keep an exact check as well: algebra must evaluate the original nested
+    // operands before cancellation can erase a zero divisor.
+    const value=algebra.normalizeScalar(operand,settings);
+    if(nonzero&&value&&value.n===0n)return reject('Нельзя умножать или делить обе части на ноль');
+    return {ok:true};
+  }catch(error){return reject(error.message||'Не удалось проверить операнд');}
 }
 
 const criteria={
@@ -237,6 +264,6 @@ function evaluate(reference,candidate,target=chooseTarget(reference),options={})
   return result;
 }
 
-return {evaluate,logic,canConfirmTrees,chooseTarget,criteria,recordKey,hasRecord,deriveRestrictions,mathRuntime,
+return {evaluate,logic,checkOperationOperand,canConfirmTrees,chooseTarget,criteria,recordKey,hasRecord,deriveRestrictions,mathRuntime,
   denominatorRestrictions,constructionRestrictions,accumulateDomains,physicalRestrictions};
 };

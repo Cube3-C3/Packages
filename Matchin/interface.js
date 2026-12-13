@@ -41,7 +41,7 @@ const systemAutopilot=(()=>{
     const operator=root.meta.operator,expression=root.parts[1],nodes=expression.parts.filter(isNode),node=nodes[0];
     if(!operator||nodes.length!==1)return {ok:false,reason:'Завершите операнд'};
     const operand=[...characters(expression)].map(t=>t.char).join('');
-    return {ok:true,operator,operand,kind:node.kind,grouped:!!expression.meta.grouped||!!node.meta.grouped,text:operator+operand,tree:structuredClone(expression),sourceTokenIds:v.map.map(m=>m.id),registryVersion:editor.registry.version};
+    return {ok:true,operator,operand,kind:node.kind,grouped:!!expression.meta.grouped||!!node.meta.grouped,text:operator+operand,tree:structuredClone(expression),semanticOperand:structuredClone(v.expressionTree?.children?.[0]),sourceTokenIds:v.map.map(m=>m.id),registryVersion:editor.registry.version};
   };
   const parse=(text,registry=measurementRegistry)=>{
     const editor=create(registry),input=String(text).replace(/\s/gu,'');
@@ -57,9 +57,12 @@ const systemAutopilot=(()=>{
     const spans=sides.map(side=>{const entries=[...characters(side)].map(t=>positions.get(t.id)).filter(Boolean);return entries.length?{id:side.id,start:entries[0].start,end:entries.at(-1).end}:null;});
     return spans.every(Boolean)?{left:spans[0],right:spans[1],view}:null;
   };
-  const apply=(editor,source)=>{
-    const operation=typeof source==='string'?parse(source,editor instanceof FieldsEditor?measurementRegistry:editor.registry):read(source);if(!operation.ok)return operation;
+  const apply=(editor,source,options={})=>{
+    const registry=editor instanceof FieldsEditor?measurementRegistry:editor.registry;
+    const operation=typeof source==='string'?parse(source,registry):read(source);if(!operation.ok)return operation;
     const pair=parts(editor);if(!pair)return {ok:false,reason:'Нужно завершённое уравнение с одним знаком ='};
+    const guard=equivalence.checkOperationOperand(operation.semanticOperand,operation.operator,{...options,registry,reference:pair.view.expressionTree});
+    if(!guard.ok)return guard;
     const protect=!operation.grouped&&(operation.kind==='unod'||operation.kind==='binod'&&['*','/'].includes(operation.operator));
     const suffix=operation.operator+(protect?'('+operation.operand+')':operation.operand),insert=(position,text)=>({type:'INSERT',position,text,origin:'SYSTEM'}),wrap=operation.operator==='*'||operation.operator==='/';
     const edits=wrap?[insert(pair.right.start,'('),insert(pair.right.end+1,')'+suffix),insert(pair.left.start,'('),insert(pair.left.end+1,')'+suffix)]:[insert(pair.right.end,suffix),insert(pair.left.end,suffix)];
@@ -1195,7 +1198,7 @@ function installTransformationHistory(field){
 function installBothSidesOperation(field,button){
   const panel=el('section','operation-panel');
   panel.hidden=true;panel.id='operation-panel-'+field.id;panel.setAttribute('aria-label','Операция к обеим частям уравнения');field.root.append(panel);field.operationPanel=panel;field.operationComposing=false;
-  const surface=createField(0,0,false,{owner:field,host:panel,registry:systemAutopilot.registryFor(field.editor instanceof FieldsEditor?measurementRegistry:field.editor.registry),onEnter:()=>field.applyBothSides(),onEscape:()=>{field.closeOperation();field.focus();},onEdit:()=>{panel.classList.remove('operation-error');}});
+  const surface=createField(0,0,false,{owner:field,host:panel,registry:systemAutopilot.registryFor(field.editor instanceof FieldsEditor?measurementRegistry:field.editor.registry),onEnter:()=>field.applyBothSides(),onEscape:()=>{field.closeOperation();field.focus();},onEdit:()=>{panel.classList.remove('operation-error');panel.removeAttribute('title');}});
   field.operationSurface=surface;field.operationInput=surface.input;field.operationEditor=surface.editor;
   surface.input.id='operation-input-'+field.id;surface.input.setAttribute('aria-label','Оператор и операнд');surface.input.removeAttribute('aria-describedby');
   field.closeOperation=(clear=false)=>{
@@ -1213,8 +1216,12 @@ function installBothSidesOperation(field,button){
     if(!surface.editor.view().text&&!surface.editor.view().rejection){field.closeOperation();field.focus();return true;}
     const parsed=systemAutopilot.read(surface.editor);if(!parsed.ok){panel.classList.add('operation-error');surface.input.setAttribute('aria-invalid','true');surface.focus();return false;}
     const beforeTree=field.editor.view().expressionTree,operationView=surface.editor.view();
-    const result=systemAutopilot.apply(field.editor,surface.editor);field.lastSystemOperation=result;
-    if(!result.ok){panel.classList.add('operation-error');surface.input.setAttribute('aria-invalid','true');surface.focus();return false;}
+    const session=field.transformationHistory,previous=transformationRecords.latest(session);
+    const result=systemAutopilot.apply(field.editor,surface.editor,{
+      domain:previous?.proof.preservedSemanticDomain||session.initialSemanticDomain||session.initialDomain,
+      physicsSession:field.physicsSession
+    });field.lastSystemOperation=result;
+    if(!result.ok){panel.classList.add('operation-error');panel.title=result.reason||'Операция недопустима';surface.input.setAttribute('aria-invalid','true');surface.focus();return false;}
     field.anchor=field.head=result.view.caret;field.pin=null;field.preferredX=null;
     field.render();field.processTransformation({type:'SYSTEM_OPERATION',origin:'SYSTEM',beforeTree,operationView,operation:result.operation});field.closeOperation(true);field.focus();return true;
   };
