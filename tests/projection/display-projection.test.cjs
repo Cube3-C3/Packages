@@ -1,4 +1,5 @@
 'use strict';
+require('./content-policy.fixture.cjs');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const root=path.resolve(__dirname,'../..'),read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const html=read('Projection/index.html'),catalog=JSON.parse(read('Fis_data/physi_formulas.catalog.json'));

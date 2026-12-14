@@ -1,4 +1,5 @@
 'use strict';
+require('./content-policy.fixture.cjs');
 const fs=require('node:fs');
 const path=require('node:path');
 

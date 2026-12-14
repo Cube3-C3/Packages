@@ -22,7 +22,7 @@ async function openFeed(browser, width, reducedMotion) {
     headers: { 'Access-Control-Allow-Origin': '*' }
   }));
   await page.goto('https://projection.test/');
-  await page.waitForFunction(() => document.querySelector('#status').textContent.includes('11/11 JSON'));
+  await page.waitForFunction(() => document.querySelector('#status').textContent.includes('12/12 JSON'));
   return { page, errors };
 }
 

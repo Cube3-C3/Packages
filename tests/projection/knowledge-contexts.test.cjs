@@ -25,6 +25,7 @@ const byKey = new Map(rows.map(row => [row.key, row]));
 assert.equal(byKey.size, rows.length, 'Unique rule IDs within each source');
 
 const state = {
+  ProjectionContentPolicy: require('./content-policy.fixture.cjs'),
   snapshot: { data: catalogs },
   filter: { grade: 'all' },
   view: 'feed'
