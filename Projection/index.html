@@ -3165,6 +3165,7 @@ function fromPost(action){
  action();
 }
 function activateC3(){
+ if(!ProjectionContentPolicy)return;
  if(opened||!inMainFeed()){fromPost(returnToMainFeed);return;}
  const open=$('contextMenu').hidden;setContextMenu(open);
  if(open)renderContextMenu();
