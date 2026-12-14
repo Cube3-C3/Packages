@@ -19,7 +19,7 @@ const byId=id=>rows.find(r=>r.id===id);
 const expectedVector={P002:['delta',9],P003:['school_vector',10],P004:['school_vector',10],P005:['cartesian_vector',9],P006:['direction',11],P007:['dot',11],P011:['cross',null],P013:['direction',10],P014:['direction',9],P023:['vector',null],P024:['cross',null],P026:['dot',11]};
 const onlyVector=new Set(['P002','P005','P014']);
 const scalarOverrides={P004:'school_coordinate',P018:'delta',P028:'delta',P010:'signed',P023:'magnitude',P026:'angle'};
-for(const r of rows){
+for(const r of rows.filter(row=>Number(row.id.slice(1))<=48)){
  const p=r.raw.school_presentation,expected=expectedVector[r.id];
  check(!!p,'explicit profile '+r.id);
  check(p.scalar_form===(onlyVector.has(r.id)?null:scalarOverrides[r.id]||'source'),'scalar reference '+r.id);

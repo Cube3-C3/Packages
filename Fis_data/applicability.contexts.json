@@ -34,7 +34,7 @@
     "interpolation": "Не экстраполировать автоматически; выбор соединения точек зависит от модели.",
     "sources": "Reference URLs support physical models, not the illustrative parameters or calculated sample rows."
   },
-  "record_count": 36,
+  "record_count": 73,
   "records": [
     {
       "context_id": "AP-P001",
@@ -186,8 +186,8 @@
             },
             {
               "x": 0.01,
-              "baseline": 0.00005,
-              "comparison": 0.00005000375031,
+              "baseline": 5e-05,
+              "comparison": 5.000375031e-05,
               "deviation_percent": -0.007500062669,
               "status": "defined"
             },
@@ -963,7 +963,7 @@
             },
             {
               "symbol": "b",
-              "value": 0.000043,
+              "value": 4.3e-05,
               "unit": "m^3/mol"
             }
           ],
@@ -1548,6 +1548,635 @@
           "notes": "Отсутствие эмиссии не равно нулевой энергии испущенного электрона."
         }
       ]
+    },
+    {
+      "context_id": "AP-P049",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P049"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "При постоянном ускорении скорость изменяется линейно со временем.",
+      "boundary": "Ускорение постоянно, время отсчитывается от начала движения. В одномерной записи берутся проекции со знаками.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-1/pages/3-key-equations"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P050",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P050"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Исключение времени связывает квадраты проекций скорости и перемещение.",
+      "boundary": "Ускорение постоянно. Перемещение берётся со знаком даже при смене направления движения.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-1/pages/3-key-equations"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P051",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P051"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Нормальная составляющая ускорения направлена к центру кривизны.",
+      "boundary": "Движение по окружности радиуса R > 0.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-1/pages/4-key-equations"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P052",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P052"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "За период точка проходит длину окружности.",
+      "boundary": "Равномерное вращение, R — расстояние до оси.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-1/pages/10-key-equations"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P053",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P053"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Импульс тела направлен вдоль его скорости.",
+      "boundary": "Нерелятивистское движение. Скалярная запись дана для модулей.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-1/pages/9-key-equations"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P054",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P054"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Импульс равнодействующей определяет изменение импульса тела.",
+      "boundary": "Инерциальная система, масса постоянна. Берутся проекции постоянной или средней за интервал равнодействующей.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-1/pages/9-key-equations"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P055",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P055"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "При нулевом внешнем импульсе полный импульс системы сохраняется.",
+      "boundary": "Два тела, суммарный внешний импульс равен нулю. Проекции скоростей до (v) и после (u) взяты в одной инерциальной системе.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-1/pages/9-key-equations"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P056",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P056"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Сила тяжести сообщает телу ускорение свободного падения.",
+      "boundary": "Локальное поле тяжести. Скалярная запись даёт модуль силы.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-1/pages/5-key-equations"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P057",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P057"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Ускорение убывает обратно пропорционально квадрату расстояния от центра.",
+      "boundary": "Вне сферически симметричного тела, вращением пренебрегают.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-1/pages/13-key-equations"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P058",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P058"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Сила трения скольжения препятствует относительному скольжению поверхностей.",
+      "boundary": "Сухое скольжение, коэффициент постоянен, N — модуль реакции опоры. Для трения покоя равенство в общем случае неверно.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-1/pages/6-key-equations"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P059",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P059"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Работу совершает составляющая силы вдоль перемещения.",
+      "boundary": "Сила постоянна, s — модуль перемещения, α — угол между силой и перемещением.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-1/pages/7-key-equations"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P060",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P060"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Средняя мощность показывает работу за единицу времени.",
+      "boundary": "Положительная длительность. A — работа за тот же интервал.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-1/pages/7-key-equations"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P061",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P061"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Мгновенная мощность характеризует скорость совершения работы.",
+      "boundary": "Берётся скорость точки приложения силы и угол между силой и скоростью.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-1/pages/7-key-equations"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P062",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P062"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "При подъёме тела его потенциальная энергия возрастает.",
+      "boundary": "Однородное поле тяжести. Высота h отсчитывается вверх от выбранного нулевого уровня.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-1/pages/8-key-equations"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P063",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P063"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Работа равнодействующей равна изменению кинетической энергии.",
+      "boundary": "Материальная точка постоянной массы в инерциальной системе.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-1/pages/7-key-equations"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P064",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P064"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Кинетическая и потенциальная энергия переходят друг в друга при неизменной сумме.",
+      "boundary": "Суммарная работа неконсервативных сил равна нулю, иного обмена энергией нет. Нулевой уровень общий.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-1/pages/8-key-equations"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P065",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P065"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "КПД показывает долю затраченной работы, ставшую полезной.",
+      "boundary": "Затраченная работа положительна, рассматривается один цикл без расхода запасённой энергии.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-1/pages/7-key-equations"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P066",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P066"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Плотность показывает массу единицы объёма.",
+      "boundary": "Объём положителен. Для неоднородного тела получается средняя плотность.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-1/pages/14-key-equations"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P067",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P067"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Давление характеризует нормальную нагрузку на поверхность.",
+      "boundary": "S > 0. Берётся нормальная составляющая силы. При неравномерной нагрузке получается среднее давление.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-1/pages/14-key-equations"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P068",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P068"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Давление увеличивается с глубиной.",
+      "boundary": "Покоящаяся жидкость, плотность и g постоянны. Глубина отсчитывается вниз от поверхности с абсолютным давлением p₀.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-1/pages/14-key-equations"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P069",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P069"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Приращение давления передаётся жидкостью обоим поршням.",
+      "boundary": "Идеальные поршни положительной площади на одной высоте. Берутся внешние нагрузки без трения.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-1/pages/14-key-equations"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P070",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P070"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "На одном уровне связной покоящейся жидкости давления одинаковы.",
+      "boundary": "Несмешивающиеся жидкости, высоты от границы раздела, давления над столбами равны. Капиллярность не учитывается.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-1/pages/14-key-equations"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P071",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P071"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Сохранение массы связывает скорости потока в разных сечениях.",
+      "boundary": "Стационарное течение без утечек, плотность постоянна. Берутся средние по сечению нормальные скорости.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-1/pages/14-key-equations"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P072",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P072"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Вдоль линии тока сохраняется сумма давления и объёмных плотностей кинетической и потенциальной энергий.",
+      "boundary": "Стационарное течение идеальной несжимаемой жидкости вдоль линии тока, без насосов и потерь. Высота направлена вверх.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-1/pages/14-key-equations"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P073",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P073"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Количество вещества связывает массу образца с числом заданных частиц.",
+      "boundary": "Указаны тип частиц и молярная масса M > 0. При использовании массы одной частицы частицы считаются одинаковыми.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-2/pages/2-key-equations"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P074",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P074"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Концентрация показывает число частиц в единице объёма.",
+      "boundary": "Объём положителен. Для неоднородной системы берётся средняя концентрация.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-2/pages/2-key-equations"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P075",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P075"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Средняя энергия поступательного движения молекулы пропорциональна абсолютной температуре.",
+      "boundary": "Классический идеальный газ в тепловом равновесии, три поступательные степени свободы.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-2/pages/2-key-equations"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P076",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P076"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Произведение давления и объёма пропорционально абсолютной температуре.",
+      "boundary": "Постоянное количество идеального газа, равновесные состояния, абсолютные давления и температуры положительны.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-2/pages/2-key-equations"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P077",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P077"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Внутренняя энергия равна суммарной энергии поступательного движения частиц.",
+      "boundary": "Классический одноатомный идеальный газ в равновесии. Учитывается тепловая часть энергии.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-2/pages/2-key-equations"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P078",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P078"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "При расширении газ передаёт энергию окружающим телам.",
+      "boundary": "Постоянное внешнее давление либо квазистатический изобарный процесс. Работа газа при расширении положительна.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-2/pages/3-key-equations"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P079",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P079"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Подведённая теплота идёт на изменение внутренней энергии и работу системы.",
+      "boundary": "Замкнутая система без изменения внешней кинетической и потенциальной энергий. Q положительно при подводе, A — работа системы.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-2/pages/3-key-equations"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P080",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P080"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "При полном сгорании выделенная теплота пропорциональна массе топлива.",
+      "boundary": "Полное сгорание в условиях определения q. Теплота выделения берётся по модулю.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-2/pages/1-key-equations"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P081",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P081"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Суммарные модули отданной и полученной теплоты равны.",
+      "boundary": "Теплоизолированная система без внешней работы. Учитываются все участники, включая сосуд.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-2/pages/1-key-equations"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P082",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P082"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Часть теплоты нагревателя превращается в полезную работу.",
+      "boundary": "Циклический двигатель. Q₁ > 0 от нагревателя и Q₂ холодильнику берутся по модулю.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-2/pages/4-key-equations"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P083",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P083"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Обратимый цикл даёт максимальный КПД между теми же резервуарами.",
+      "boundary": "Обратимый двигатель, абсолютные температуры T₁ > T₂ > 0.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-2/pages/4-key-equations"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P084",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P084"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Универсальная газовая постоянная переводит соотношение для одной частицы к одному молю.",
+      "boundary": "Согласованные единицы СИ.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-2/pages/2-key-equations"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P085",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P085"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Молярная масса равна массе одного моля заданных частиц.",
+      "boundary": "Одинаковые частицы либо средняя масса частицы данного состава.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-2/pages/2-key-equations"
+      },
+      "datasets": []
     }
   ]
 }

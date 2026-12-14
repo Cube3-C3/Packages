@@ -7,7 +7,8 @@ const root=path.resolve(__dirname,'../..');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const readJson=p=>JSON.parse(read(p));
 const html=read('Projection/index.html'),catalog=readJson('Fis_data/physi_formulas.catalog.json');
-const rows=catalog.formulas.map(raw=>({source:'formulas',id:raw.law_id,key:'formulas:'+raw.law_id,raw}));
+// Freeze the legacy grade distribution independently of new families.
+const rows=catalog.formulas.filter(law=>Number(law.law_id.slice(1))<=48).map(raw=>({source:'formulas',id:raw.law_id,key:'formulas:'+raw.law_id,raw}));
 const chunk=(a,b)=>{const start=html.indexOf(a),end=html.indexOf(b,start);assert.ok(start>=0&&end>start,a);return html.slice(start,end);};
 const filter={grade:'all'},snapshot={data:{knowledgeContexts:readJson('math_data/knowledge.contexts.json')}};
 const code=chunk('const formsFor=','function renderFormula(')+chunk('function classWeight(','let relevanceSeed=')+chunk('function knowledgeKey(p)','function collapseKnowledgePosts(records)')+chunk('const circuitKey=','function circuitTitle()');
