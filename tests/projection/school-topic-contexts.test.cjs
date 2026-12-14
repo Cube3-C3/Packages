@@ -1,4 +1,5 @@
 'use strict';
+require('./content-policy.fixture.cjs');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const root=path.resolve(__dirname,'../..'),read=p=>fs.readFileSync(path.join(root,p),'utf8'),json=p=>JSON.parse(read(p));
 const html=read('Projection/index.html'),catalogs={usages:json('Fis_data/usages.json'),quantities:json('Fis_data/physi_quant.json'),domains:json('Fis_data/domains.json'),filters:json('Fis_data/Ontology/filter_ontology.json'),knowledgeContexts:json('math_data/knowledge.contexts.json'),transformations:json('math_data/transformations.catalog.json'),inference:json('math_data/inference.catalog.json'),formulas:json('Fis_data/physi_formulas.catalog.json'),blocks:json('math_data/block_registry.json')};

@@ -1,4 +1,5 @@
 'use strict';
+require('./content-policy.fixture.cjs');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
@@ -57,6 +58,9 @@ const nav=new Function('$','filter','window','render','renderContextMenu','close
  ${navCode}
  return {activateC3,inMainFeed,setView(v,a=''){view=v;author=a;},open(depth){opened={depth};},finish(){opened=null;const cb=afterClose;afterClose=null;cb?.();},getView:()=>view,getLimit:()=>limit};
 `)($,navFilter,{scrollTo(){scrolls++;}},()=>feedRenders++,()=>menuRenders++,cb=>{closes++;callback=cb;},s=>String(s||'').trim());
+const loadedPolicy=globalThis.ProjectionContentPolicy;
+globalThis.ProjectionContentPolicy=undefined;
+try{nav.activateC3();check($('contextMenu').hidden&&menuRenders===0,'C3 waits for external policy');}finally{globalThis.ProjectionContentPolicy=loadedPolicy;}
 nav.activateC3();check(!$('contextMenu').hidden&&menuRenders===1,'C3 opens context on main feed');
 nav.activateC3();check($('contextMenu').hidden,'C3 toggles context closed');
 nav.setView('favorites');nav.activateC3();

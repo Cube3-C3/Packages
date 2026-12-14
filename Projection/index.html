@@ -262,6 +262,8 @@ button.author-avatar:hover,button.author-avatar[aria-expanded=true]{border-color
 <script>
 'use strict';
 // DATA CORE: only JSON loading, record selection and filters. MatchinML lives in a separate local slice.
+// Loaded from the same GitHub ref as the knowledge catalogs, never embedded as fallback data.
+let ProjectionContentPolicy;
 const ProjectionData = (() => {
   const REPO = 'Cube3-C3/Packages';
   const DEFAULT_REF = 'dev';
@@ -270,11 +272,12 @@ const ProjectionData = (() => {
     domains:'Fis_data/domains.json', formulas:'Fis_data/physi_formulas.catalog.json',
     filters:'Fis_data/Ontology/filter_ontology.json', presentation:'Fis_data/Ontology/presentation_ontology.json',
     blocks:'math_data/block_registry.json', transformations:'math_data/transformations.catalog.json',
-    inference:'math_data/inference.catalog.json', knowledgeContexts:'math_data/knowledge.contexts.json'
+    inference:'math_data/inference.catalog.json', knowledgeContexts:'math_data/knowledge.contexts.json',
+    contentPolicy:'Projection/content-policy.json'
   });
   // Compatibility with 0.5: algebra families were not explicitly listed in the ontology.
   // Inference families without declared domain remain accessible in the unfiltered section.
-  const legacyAlgebra = new Set(['powers','rational','roots','absolute','trigonometry','logarithms','equations','inequalities']);
+  const legacyAlgebra = () => new Set(ProjectionContentPolicy.legacy_algebra_families);
   const array = x => Array.isArray(x) ? x : [];
   const entries = x => x && typeof x === 'object' && !Array.isArray(x) ? Object.entries(x) : [];
   const pick = (x,lang='ru') => Array.isArray(x) ? String(x[lang==='ru'?1:0] ?? x[0] ?? '') : String(x ?? '');
@@ -287,14 +290,30 @@ const ProjectionData = (() => {
   const canonical = x => pick(x,'en');
   const ref = value => typeof value==='string' && /^[A-Za-z0-9._/-]+$/.test(value) && !value.split('/').some(s=>!s||s==='.'||s==='..') ? value : DEFAULT_REF;
   const urlFor = (branch,path) => 'https://raw.githubusercontent.com/'+REPO+'/'+ref(branch).split('/').map(encodeURIComponent).join('/')+'/'+path;
-  const checks = {quantities:d=>d.quantities && typeof d.quantities==='object', usages:d=>d.usages && typeof d.usages==='object', units:d=>d.units && typeof d.units==='object', domains:d=>d.domains && typeof d.domains==='object', formulas:d=>Array.isArray(d.formulas), filters:d=>Array.isArray(d.subjects)&&d.subjects.length>0, presentation:d=>d.tree&&typeof d.tree==='object', blocks:d=>d.blocks&&typeof d.blocks==='object', transformations:d=>Array.isArray(d.rules), inference:d=>Array.isArray(d.rules), knowledgeContexts:d=>Array.isArray(d.posts)};
+  function validContentPolicy(p){
+    const map=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+    const strings=x=>Array.isArray(x)&&x.every(v=>typeof v==='string'&&v.length>0);
+    const labels=x=>map(x)&&Object.values(x).every(v=>typeof v==='string');
+    const bilingual=x=>strings(x)&&x.length===2;
+    const integer=(n,min,max)=>Number.isInteger(n)&&n>=min&&n<=max;
+    const weight=n=>Number.isFinite(n)&&n>=0&&n<=1;
+    const order=(x,allowed)=>strings(x)&&x.length===allowed.length&&new Set(x).size===allowed.length&&x.every(v=>allowed.includes(v));
+    const s=p?.school,l=p?.law_forms,f=p?.feed,n=p?.numbers,a=p?.labels,c=p?.collections;
+    return p?.schema_version==='1.0.0'&&integer(s?.min_grade,1,20)&&integer(s?.max_grade,s.min_grade,20)&&integer(s?.future_horizon,0,20)&&weight(s.future_weight)&&weight(s.past_decay)&&s.past_decay>0&&weight(s.unclassified_weight)
+      &&order(l?.all_order,['extended','vector','scalar'])&&order(l?.school_order,['vector','scalar'])&&l.default_without_profile==='source'
+      &&map(f?.priority_overrides)&&Object.values(f.priority_overrides).every(Number.isFinite)&&Number.isFinite(f.default_law_priority)&&Number.isFinite(f.default_other_priority)
+      &&labels(a?.families_ru)&&labels(a?.roles_ru)&&labels(a?.representations_ru)&&labels(a?.unit_symbols_ru)&&Array.isArray(a?.related_law_groups)&&a.related_law_groups.length===4&&a.related_law_groups.every(bilingual)
+      &&strings(n?.irrational_ids)&&strings(n?.unknown_ids)&&strings(n?.approximate_ids)&&integer(n.compact_decimal_digits,1,5)&&integer(n.irrational_digits,n.compact_decimal_digits,5)&&Number.isFinite(n.scientific_min)&&n.scientific_min>0&&Number.isFinite(n.scientific_max)&&n.scientific_max>n.scientific_min&&integer(n.finite_decimal_limit,1,4096)&&integer(n.periodic_decimal_limit,1,4096)
+      &&labels(p.customary_metric_reference)&&bilingual(c?.both_sides?.title)&&order(c.both_sides.relation_order,['>','≥','=','≤','<'])&&order(c.both_sides.operation_order,['+','-','*','/'])&&bilingual(c?.series_parallel?.title)&&strings(p.legacy_algebra_families);
+  }
+  const checks = {quantities:d=>d.quantities && typeof d.quantities==='object', usages:d=>d.usages && typeof d.usages==='object', units:d=>d.units && typeof d.units==='object', domains:d=>d.domains && typeof d.domains==='object', formulas:d=>Array.isArray(d.formulas), filters:d=>Array.isArray(d.subjects)&&d.subjects.length>0, presentation:d=>d.tree&&typeof d.tree==='object', blocks:d=>d.blocks&&typeof d.blocks==='object', transformations:d=>Array.isArray(d.rules), inference:d=>Array.isArray(d.rules), knowledgeContexts:d=>Array.isArray(d.posts),contentPolicy:validContentPolicy};
   async function load(branch=DEFAULT_REF,fetcher=globalThis.fetch,previous=null){
     const data=Object.create(null), errors=Object.create(null);
     await Promise.all(Object.entries(FILES).map(async ([key,path])=>{
       try{const response=await fetcher(urlFor(branch,path),{cache:'no-cache'});if(!response.ok)throw Error('HTTP '+response.status);const json=await response.json();if(!json||!checks[key](json))throw Error('Неожиданная структура JSON');data[key]=json;}
       catch(e){errors[key]=String(e.message||e);}
     }));
-    if(!data.filters || (previous && Object.keys(previous.data).some(k=>!Object.hasOwn(data,k)))){
+    if(!data.filters || !data.contentPolicy || (previous && Object.keys(previous.data).some(k=>!Object.hasOwn(data,k)))){
       const error=Error(Object.entries(errors).map(([k,v])=>FILES[k]+': '+v).join('\n')||'Не удалось загрузить онтологию');error.errors=errors;throw error;
     }
     return {ref:ref(branch),data,errors,loadedAt:new Date().toISOString()};
@@ -323,7 +342,7 @@ const ProjectionData = (() => {
     const s=array(subjectOf(data,subject)?.sections).find(x=>x.id===section);if(!s)return new Set();
     const out=new Set([s.id,...array(s.match_domains)]);const registry=data.domains?.domains||{};
     const expand=()=>{let changed=false;for(const [id,d] of entries(registry)){if(out.has(d.parent)&&!out.has(id)){out.add(id);changed=true;}if(out.has(id))for(const child of array(d.children))if(!out.has(child)){out.add(child);changed=true;}}return changed;};while(expand()){}
-    if(subject==='mathematics'&&section==='algebra')for(const fam of legacyAlgebra)out.add(fam);
+    if(subject==='mathematics'&&section==='algebra')for(const fam of legacyAlgebra())out.add(fam);
     return out;
   }
   const domainsOf=raw=>[...array(raw.domains),...(raw.domain?[raw.domain]:[]),...(raw.family?[raw.family]:[])];
@@ -2819,9 +2838,12 @@ const formsFor=row=>row.source==='formulas'?[{
 function schoolFormId(row,grade=filter.grade||'all'){
  if(row.source!=='formulas')return null;
  const p=row.raw.school_presentation;
- if(!p)return 'source';
- if(grade==='all'&&p.extended_form)return p.extended_form;
- if(p.vector_form&&(grade==='all'||Number.isInteger(p.vector_min_grade)&&Number(grade)>=p.vector_min_grade))return p.vector_form;
+ const policy=ProjectionContentPolicy.law_forms;
+ if(!p)return policy.default_without_profile;
+ for(const mode of grade==='all'?policy.all_order:policy.school_order){
+  if(mode==='vector'&&grade!=='all'&&!(Number.isInteger(p.vector_min_grade)&&Number(grade)>=p.vector_min_grade))continue;
+  const id=p[mode+'_form'];if(id)return id;
+ }
  return p.scalar_form;
 }
 function activeForm(row,post=false,preferred=null){
@@ -2881,8 +2903,8 @@ function renderFormula(row,zone,form,post){
 }
 
 
-const label=(s)=>D.pick(s,state.lang);const notationName=(s)=>D.usageName(s,state.lang);const familyNames={arithmetic:'Арифметика',rational:'Дроби',powers:'Степени',roots:'Корни',absolute:'Модуль',trigonometry:'Тригонометрия',logarithms:'Логарифмы',equations:'Уравнения',inequalities:'Неравенства',equality:'Равенство',order:'Порядок',logic:'Логика',numeric_membership:'Числовые множества'};
-const familyName=k=>state.lang==='ru'?(familyNames[k]||k):k?.replaceAll('_',' ');
+const label=(s)=>D.pick(s,state.lang);const notationName=(s)=>D.usageName(s,state.lang);const familyNames=()=>ProjectionContentPolicy.labels.families_ru;
+const familyName=k=>state.lang==='ru'?(familyNames()[k]||k):k?.replaceAll('_',' ');
 function title(row){if(row.knowledgePost)return label(row.knowledgePost.name);if(row.circuitPairs)return circuitTitle();if(row.operationMembers)return bothSidesTitle();if(row.source==='unit-filter')return t('Единицы: ','Units: ')+row.unit.symbol;if(row.source==='collection')return t('Величины','Quantities');const r=row.raw;if(row.source==='quantities')return notationName(relevanceUsages(row,feedUsages(row))[0]?.name)||row.id;if(row.source==='blocks')return label(r.name)||row.id;if(row.source==='formulas')return label(presentationText(row,'name'))||row.id;return familyName(r.family)||row.id;}
 function category(row){return row.source==='formulas'?(label(snapshot.data.domains?.domains?.[row.raw.domain]?.name)||row.raw.domain):row.source==='quantities'?(row.id.startsWith('C')||row.id.startsWith('M')?t('Константа','Constant'):t('Величина','Quantity')):row.source==='blocks'?t('Математический блок','Math block'):t('Математика','Mathematics')+' · '+familyName(row.raw.family);}
 const personName=id=>label(people[id]?.name)||id;
@@ -2901,9 +2923,10 @@ function activeSubjectIds(){return [...subjects].filter(groupVisible);}
 function classWeight(minGrade,profile){
  if(profile==='all')return 1;
  const grade=Number(profile);
- if(!Number.isInteger(grade)||grade<5||grade>11||!Number.isInteger(minGrade)||minGrade<5||minGrade>11)return 0;
+ const p=ProjectionContentPolicy.school;
+ if(!Number.isInteger(grade)||grade<p.min_grade||grade>p.max_grade||!Number.isInteger(minGrade)||minGrade<p.min_grade||minGrade>p.max_grade)return 0;
  const d=minGrade-grade;
- return d>1?0:d===1?.15:Math.pow(.5,-d);
+ return d>p.future_horizon?0:d>0?p.future_weight:Math.pow(p.past_decay,-d);
 }
 let relevanceSeed=Math.floor(Math.random()*4294967296)>>>0;
 function relevanceActive(){return filter.sort==='relevance'&&(filter.grade||'all')!=='all'&&view==='feed'&&!author&&!normalizeSearch($('search').value);}
@@ -2997,8 +3020,8 @@ const s=normalizeSearch($('search').value);if(!s)return true;
  if(circuitMeta(row))fields.push(circuitTitle(),circuitMeta(row).symbol);
  for(const p of knowledgeRefs(row))fields.push(label(p.name),label(p.description),...p.groups.filter(g=>g.rules.some(r=>r.source===row.source&&r.id===row.id)).map(g=>label(g.name)));
  return fields.some(x=>normalizeSearch(x).includes(s));}
-const priority={'quantities:M002':1,'quantities:M001':4};
-function compare(a,b){if(filter.sort==='old'||filter.sort==='new'){const x=dateYear(history(a).date),y=dateYear(history(b).date);if(x===null&&y!==null)return 1;if(y===null&&x!==null)return -1;if(x!==null&&y!==null&&x!==y)return filter.sort==='old'?x-y:y-x;}if(filter.sort==='name')return title(a).localeCompare(title(b),state.lang);return (a.raw.feed_priority??priority[a.key]??(a.level==='law'?20:30))-(b.raw.feed_priority??priority[b.key]??(b.level==='law'?20:30))||a.key.localeCompare(b.key);}
+const priority=()=>ProjectionContentPolicy.feed.priority_overrides;
+function compare(a,b){if(filter.sort==='old'||filter.sort==='new'){const x=dateYear(history(a).date),y=dateYear(history(b).date);if(x===null&&y!==null)return 1;if(y===null&&x!==null)return -1;if(x!==null&&y!==null&&x!==y)return filter.sort==='old'?x-y:y-x;}if(filter.sort==='name')return title(a).localeCompare(title(b),state.lang);return (a.raw.feed_priority??priority()[a.key]??(a.level==='law'?ProjectionContentPolicy.feed.default_law_priority:ProjectionContentPolicy.feed.default_other_priority))-(b.raw.feed_priority??priority()[b.key]??(b.level==='law'?ProjectionContentPolicy.feed.default_law_priority:ProjectionContentPolicy.feed.default_other_priority))||a.key.localeCompare(b.key);}
 function openAuthor(id){
  dismissAuthors();
  fromPost(()=>{
@@ -3142,6 +3165,7 @@ function fromPost(action){
  action();
 }
 function activateC3(){
+ if(!ProjectionContentPolicy)return;
  if(opened||!inMainFeed()){fromPost(returnToMainFeed);return;}
  const open=$('contextMenu').hidden;setContextMenu(open);
  if(open)renderContextMenu();
@@ -3165,7 +3189,7 @@ function renderContextMenu(){
   b.setAttribute('aria-pressed',String(subjects.has(id)));if(!sameLayout)subjectBox.append(b);
  }
  const selected=filter.grade||'all';
- for(const id of ['all',...Array.from({length:7},(_,i)=>String(i+5))]){
+ for(const id of ['all',...Array.from({length:ProjectionContentPolicy.school.max_grade-ProjectionContentPolicy.school.min_grade+1},(_,i)=>String(i+ProjectionContentPolicy.school.min_grade))]){
   const b=button(id==='all'?t('Все','All'):id,()=>selectContextGrade(id),'context-grade');
   b.dataset.contextChoice='grade:'+id;b.setAttribute('aria-pressed',String(id===selected));
   b.setAttribute('aria-label',id==='all'?t('Все классы','All grades'):t(id+' класс','Grade '+id));gradeBox.append(b);
@@ -3204,8 +3228,8 @@ function bothSidesOperation(before,after){const a=cleanRule(before),b=cleanRule(
 
 // Relation and operation chains are a projection of registered rules, not a second catalog.
 const bothSidesKey='collection:both-sides';
-const relationSigns=['>','≥','=','≤','<'];
-const operationSigns=['+','-','*','/'];
+const relationSigns=()=>ProjectionContentPolicy.collections.both_sides.relation_order;
+const operationSigns=()=>ProjectionContentPolicy.collections.both_sides.operation_order;
 const relationFlip={'=':'=','>':'<','<':'>','≥':'≤','≤':'≥'};
 function bothSidesCase(row){
  if(!['transformations','inference'].includes(row.source))return null;
@@ -3218,7 +3242,7 @@ function bothSidesCase(row){
  const m=cleanRule(before).match(/^([a-z])([=<>≤≥])([a-z])$/u);if(!m)return null;
  const [,left,sign,right]=m, output=cleanRule(after);
  const condition=cleanRule(String(r.conditions||''));
- for(const op of operationSigns){
+ for(const op of operationSigns()){
   for(const end of new Set([sign,relationFlip[sign]])){
    if(output!==left+op+'t'+end+right+op+'t')continue;
    // Only the precise real-number equivalences used by this family are folded.
@@ -3259,12 +3283,12 @@ function relevanceWeight(row){
  if(row.source==='quantities')return Math.max(...feedUsages(row).map(u=>classWeight(u.min_grade,grade)),0);
  const refs=knowledgeRefs(row).flatMap(p=>p.groups.flatMap(g=>g.rules.filter(r=>r.source===row.source&&r.id===row.id)));
  // Existing unclassified content remains reachable; no invented grade.
- return refs.length?Math.max(...refs.map(r=>classWeight(r.min_grade,grade))):.1;
+ return refs.length?Math.max(...refs.map(r=>classWeight(r.min_grade,grade))):ProjectionContentPolicy.school.unclassified_weight;
 }
 function relevanceRows(records){return relevanceActive()?weightedSequence(records,relevanceWeight,r=>r.key):records;}
 function relevanceUsages(row,usages){return relevanceActive()?weightedSequence(usages,u=>classWeight(u.min_grade,filter.grade||'all'),u=>row.key+':'+u.name_id):usages;}
 function collapseKnowledgePosts(records){let out=records;for(const p of knowledgePosts()){if(view==='favorites'&&!favs.has(knowledgeKey(p)))continue;const byKey=new Map(out.map(r=>[r.key,r]));const groups=p.groups.map(g=>({...g,members:g.rules.map(r=>byKey.get(r.source+':'+r.id)).filter(Boolean)})).filter(g=>g.members.length);const members=groups.flatMap(g=>g.members);if(!members.length)continue;const keys=new Set(members.map(r=>r.key));const first=out.find(r=>keys.has(r.key));const grouped={...first,key:knowledgeKey(p),id:p.id,knowledgePost:p,knowledgeGroups:groups};out=out.flatMap(r=>r===first?[grouped]:keys.has(r.key)?[]:[r]);}return out;}
-function bothSidesTitle(){return t('Действия над обеими частями','Operations on both sides');}
+function bothSidesTitle(){return t(ProjectionContentPolicy.collections.both_sides.title[1],ProjectionContentPolicy.collections.both_sides.title[0]);}
 let bothSidesSelection={sign:'=',op:'+'};
 
 // Both chains use the same hold threshold as the quantity selector.
@@ -3365,13 +3389,13 @@ function wheelMotion(root,step,pitch){
  return {wheel,stop,sample,release,moving:()=>!!frame};
 }
 function bothSidesRows(members,sign,op,expandedSide){
- const pairs=expandedSide==='sign'?relationSigns.map(s=>[s,op]):expandedSide==='op'?operationSigns.map(o=>[sign,o]):[[sign,op]];
+ const pairs=expandedSide==='sign'?relationSigns().map(s=>[s,op]):expandedSide==='op'?operationSigns().map(o=>[sign,o]):[[sign,op]];
  return pairs.map(([s,o])=>({sign:s,op:o,variants:bothSidesVariants(members,s,o)})).filter(r=>r.variants.length);
 }
 function bothSidesSelector(row,post){
  const members=row.operationMembers;
- const signs=relationSigns.filter(s=>members.some(r=>bothSidesCase(r)?.sign===s));
- const opsFor=s=>operationSigns.filter(op=>bothSidesVariants(members,s,op).length);
+ const signs=relationSigns().filter(s=>members.some(r=>bothSidesCase(r)?.sign===s));
+ const opsFor=s=>operationSigns().filter(op=>bothSidesVariants(members,s,op).length);
  const root=make('section',null,'rule-projection both-sides-selector');
  const equation=make('div',null,'both-sides-equation'),result=make('div',null,'both-sides-results'),list=make('div',null,'both-sides-expanded');
  const relLabel=t('Знак сравнения','Comparison sign'),opLabel=t('Операция над обеими частями','Operation on both sides');
@@ -3544,7 +3568,7 @@ function collapseCircuitPairs(records,unfiltered=records){
  const row={...first,key:circuitKey,id:'series-parallel',circuitPairs:pairs,matchedPairs:[...matched]};
  return records.flatMap(r=>r===first?[row]:complete.has(r.key)?[]:[r]);
 }
-function circuitTitle(){return t('Последовательное и параллельное соединение','Series and parallel connections');}
+function circuitTitle(){return t(ProjectionContentPolicy.collections.series_parallel.title[1],ProjectionContentPolicy.collections.series_parallel.title[0]);}
 function circuitPairName(pair){
  const q=quantityIndex.get(pair.id),usage=q?.usages?.find(u=>u.symbol===pair.symbol);
  return notationName(usage?.name)||pair.symbol;
@@ -3707,45 +3731,45 @@ function unitFor(row,role){if(!unitEngine||!row?.raw?.dimension)return null;cons
 function unitView(row,role,resolved=null){const result=resolved||unitFor(row,role);if(!result)return null;const span=make('span',null,'unit-display');span.dataset.unitKind=result.kind;span.dataset.unitSystem=result.system||'SI';if(result.law_id)span.dataset.unitLaw=result.law_id;if(result.error){span.classList.add('unit-error');span.textContent=t('Единица не восстановлена','Unit recovery failed');span.title=result.error;return span;}const txt=ProjectionUnits.format(result,state.lang);span.setAttribute('aria-label',txt);const m=(tag,...children)=>{const n=document.createElementNS('http://www.w3.org/1998/Math/MathML',tag);n.append(...children);return n;};const atom=p=>{const sym=m('mi',D.pick(p.symbol,state.lang));sym.setAttribute('mathvariant','normal');return Math.abs(p.power)===1?sym:m('msup',sym,m('mn',String(Math.abs(p.power))));};const chain=ps=>m('mrow',...(ps.length?ps.flatMap((p,i)=>i?[m('mo','·'),atom(p)]:[atom(p)]):[m('mn','1')]));const num=result.parts.filter(p=>p.power>0),den=result.parts.filter(p=>p.power<0);const math=m('math',den.length?m('mfrac',chain(num),chain(den)):chain(num));math.setAttribute('displaystyle','true');span.append(math);if(result.fallback){span.append(make('span',t('СИ','SI'),'unit-system-note'));span.title=t('Нет шкал в выбранной системе; сохранены число и единица СИ','Selected system has no compatible scales; SI retained');}return span;}
 
 // Numeric typography is a projection only: no truncation or opacity enters data.
-const knownIrrational=new Set(['M001','M002','M003','M009']);
+const knownIrrational=id=>ProjectionContentPolicy.numbers.irrational_ids.includes(id);
 const decimalSeparator=()=>state.lang==='en'?'.':',';
 function numericSpan(integer,frac,kind,full,{exponent=null,onToggle=null}={}){
  const el=make('span',null,'numeric-projection');el.dataset.numberKind=kind;el.dataset.fullValue=full;el.title=full;
  if(kind==='irrational'){
    el.append(make('span',integer));if(frac)el.append(make('span',decimalSeparator()));
-   for(const [i,d] of [...frac.slice(0,5)].entries())el.append(make('span',d,i>=2?'fade-'+(i+1):''));
+   for(const [i,d] of [...frac.slice(0,ProjectionContentPolicy.numbers.irrational_digits)].entries())el.append(make('span',d,i>=ProjectionContentPolicy.numbers.compact_decimal_digits?'fade-'+(i+1):''));
    if(exponent!==null&&exponent!==0){const power=make('span',' · 10','numeric-power');power.append(make('sup',String(exponent).replace('-','−')));el.append(power);}
-   el.dataset.truncated=String(frac.length>5);el.title=t('Сохранённое приближение: ','Stored approximation: ')+full;el.setAttribute('aria-label',el.textContent+t(', бесконечная непериодическая запись',', infinite non-repeating decimal'));return el;
+   el.dataset.truncated=String(frac.length>ProjectionContentPolicy.numbers.irrational_digits);el.title=t('Сохранённое приближение: ','Stored approximation: ')+full;el.setAttribute('aria-label',el.textContent+t(', бесконечная непериодическая запись',', infinite non-repeating decimal'));return el;
  }
- const truncated=frac.length>2,expandable=truncated||['periodic','unknown'].includes(kind);let expanded=false;
+ const truncated=frac.length>ProjectionContentPolicy.numbers.compact_decimal_digits,expandable=truncated||['periodic','unknown'].includes(kind);let expanded=false;
  const value=make('span',null,'numeric-digits'),dots=expandable?button('…',e=>{e.preventDefault();e.stopPropagation();expanded=!expanded;draw();onToggle?.(expanded);},'numeric-ellipsis '+(kind==='periodic'?'periodic-ellipsis':kind==='finite'?'finite-ellipsis':'unknown-ellipsis')):null;
- function draw(){const exactRatio=expanded&&kind==='periodic'&&full.includes('/');value.textContent=exactRatio?full:integer+(frac?decimalSeparator()+(expanded?frac:frac.slice(0,2)):'');if(dots){dots.textContent=expanded&&kind==='finite'?'‹':expanded&&kind==='periodic'?'‹':'…';dots.setAttribute('aria-expanded',String(expanded));dots.setAttribute('aria-label',expanded?t('Свернуть число','Collapse number'):t('Раскрыть число','Expand number'));dots.title=expanded?t('Свернуть число','Collapse number'):t('Раскрыть число: ','Expand number: ')+full;}}
+ function draw(){const exactRatio=expanded&&kind==='periodic'&&full.includes('/');value.textContent=exactRatio?full:integer+(frac?decimalSeparator()+(expanded?frac:frac.slice(0,ProjectionContentPolicy.numbers.compact_decimal_digits)):'');if(dots){dots.textContent=expanded&&kind==='finite'?'‹':expanded&&kind==='periodic'?'‹':'…';dots.setAttribute('aria-expanded',String(expanded));dots.setAttribute('aria-label',expanded?t('Свернуть число','Collapse number'):t('Раскрыть число','Expand number'));dots.title=expanded?t('Свернуть число','Collapse number'):t('Раскрыть число: ','Expand number: ')+full;}}
  el.append(value);if(dots)el.append(dots);if(exponent!==null&&exponent!==0){const power=make('span',' · 10','numeric-power');power.append(make('sup',String(exponent).replace('-','−')));el.append(power);}draw();el.dataset.truncated=String(truncated);if(kind==='irrational'||kind==='unknown')el.title=t('Сохранённое приближение: ','Stored approximation: ')+full;return el;
 }
 function decimalFraction(value){const str=String(value),m=str.match(/^([+-]?)(\d+)(?:\.(\d+))?(?:e([+-]?\d+))?$/i);if(!m)throw Error('Not a finite decimal');const frac=m[3]||'',exp=Number(m[4]||0)-frac.length;let n=BigInt(m[2]+frac)*(m[1]==='-'?-1n:1n),d=1n;if(exp>=0)n*=10n**BigInt(exp);else d=10n**BigInt(-exp);return reduceFraction(n,d);}
 function reduceFraction(n,d){if(!d)throw Error('Zero denominator');if(d<0n){n=-n;d=-d;}let a=n<0n?-n:n,b=d;while(b){const x=a%b;a=b;b=x;}return {n:n/a,d:d/a};}
 function scaleFraction(s){if(s.exactScale){const r=reduceFraction(BigInt(s.exactScale.numerator),BigInt(s.exactScale.denominator));if(!(r.n>0n))throw Error('Invalid scale');return r;}return decimalFraction(s.factor);}
-function decimalExpansion(r){const {n,d}=reduceFraction(r.n,r.d),abs=n<0n?-n:n;let remaining=abs%d,frac='',q=d;while(q%2n===0n)q/=2n;while(q%5n===0n)q/=5n;const finite=q===1n;const integer=(n<0n?'−':'')+String(abs/d);for(let i=0;remaining&&i<(finite?512:12);i++){remaining*=10n;frac+=String(remaining/d);remaining%=d;}
+function decimalExpansion(r){const {n,d}=reduceFraction(r.n,r.d),abs=n<0n?-n:n;let remaining=abs%d,frac='',q=d;while(q%2n===0n)q/=2n;while(q%5n===0n)q/=5n;const finite=q===1n;const integer=(n<0n?'−':'')+String(abs/d);for(let i=0;remaining&&i<(finite?ProjectionContentPolicy.numbers.finite_decimal_limit:ProjectionContentPolicy.numbers.periodic_decimal_limit);i++){remaining*=10n;frac+=String(remaining/d);remaining%=d;}
  const exact=finite&&!remaining;return {integer,frac,kind:exact?'finite':'periodic',full:exact?integer+(frac?'.'+frac:''):String(n)+'/'+String(d)};
 }
 function localizedNumberString(s){return state.lang==='en'?s:s.replace('.',',');}
 const mathNode=(tag,...children)=>{const n=document.createElementNS('http://www.w3.org/1998/Math/MathML',tag);n.append(...children);return n;};
 function constantSymbol(symbol){const m=String(symbol).match(/^(.+?)([₀₁₂₃₄₅₆₇₈₉]+|_\[?[^\]]+\]?)$/u);const mi=x=>{const n=mathNode('mi',x);n.setAttribute('mathvariant','normal');return n;};let body;if(m){const index=m[2].replace(/^_\[?|\]$/g,'').replace(/[₀-₉]/g,c=>String('₀₁₂₃₄₅₆₇₈₉'.indexOf(c)));body=mathNode('msub',mi(m[1]),/^\d+$/.test(index)?mathNode('mn',index):mi(index));}else if(/^\d+[^\d]+$/.test(symbol)){const [_,n,x]=symbol.match(/^(\d+)(.+)$/);body=mathNode('mrow',mathNode('mn',n),mi(x));}else body=mi(symbol);const el=make('span',null,'constant-symbol');el.append(mathNode('math',body));return el;}
 // A declared SI unit is a fallback, not a replacement for a recovered unit.
-function declaredConstantUnit(raw){if(!raw.value_unit)return null;const span=make('span',null,'unit-display');span.dataset.unitSystem='SI';span.dataset.unitKind='declared';const localized={m:'м',s:'с',kg:'кг',J:'Дж',mol:'моль',K:'К',F:'Ф',H:'Гн',C:'Кл',A:'А',N:'Н',V:'В',Hz:'Гц'};for(const scale of Object.values(snapshot?.data.units?.units||{}).flat()){if(Array.isArray(scale.symbol)&&scale.symbol[0]&&scale.symbol[1])localized[scale.symbol[0]]=scale.symbol[1];}const text=String(raw.value_unit);const normalized=text.replace(/[⁻⁺⁰¹²³⁴⁵⁶⁷⁸⁹]+/gu,x=>'^'+x.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g,c=>String('⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c))).replace('⁻','-').replace('⁺','+')).replace(/\s+/g,'');const parts=[];let sign=1,valid=true;const tokens=normalized.split(/([·*/])/u);for(let i=0;i<tokens.length;i++){const tok=tokens[i];if(i%2){sign=tok==='/'?-1:sign;continue;}const m=tok.match(/^([\p{L}]+|1)(?:\^([+-]?\d+))?$/u);if(!m){valid=false;break;}const name=state.lang==='ru'?(localized[m[1]]||m[1]):m[1];parts.push({name,power:sign*Number(m[2]||1)});}const atom=p=>{const mi=mathNode('mi',p.name);mi.setAttribute('mathvariant','normal');return Math.abs(p.power)===1?mi:mathNode('msup',mi,mathNode('mn',String(Math.abs(p.power))));};const chain=ps=>mathNode('mrow',...(ps.length?ps.flatMap((p,i)=>i?[mathNode('mo','·'),atom(p)]:[atom(p)]):[mathNode('mn','1')]));let body;if(valid){const num=parts.filter(p=>p.power>0),den=parts.filter(p=>p.power<0);body=den.length?mathNode('mfrac',chain(num),chain(den)):chain(num);}else{body=mathNode('mtext',text);}const math=mathNode('math',body);math.setAttribute('displaystyle','true');span.append(math);span.setAttribute('aria-label',text);return span;}
+function declaredConstantUnit(raw){if(!raw.value_unit)return null;const span=make('span',null,'unit-display');span.dataset.unitSystem='SI';span.dataset.unitKind='declared';const localized={...ProjectionContentPolicy.labels.unit_symbols_ru};for(const scale of Object.values(snapshot?.data.units?.units||{}).flat()){if(Array.isArray(scale.symbol)&&scale.symbol[0]&&scale.symbol[1])localized[scale.symbol[0]]=scale.symbol[1];}const text=String(raw.value_unit);const normalized=text.replace(/[⁻⁺⁰¹²³⁴⁵⁶⁷⁸⁹]+/gu,x=>'^'+x.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g,c=>String('⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c))).replace('⁻','-').replace('⁺','+')).replace(/\s+/g,'');const parts=[];let sign=1,valid=true;const tokens=normalized.split(/([·*/])/u);for(let i=0;i<tokens.length;i++){const tok=tokens[i];if(i%2){sign=tok==='/'?-1:sign;continue;}const m=tok.match(/^([\p{L}]+|1)(?:\^([+-]?\d+))?$/u);if(!m){valid=false;break;}const name=state.lang==='ru'?(localized[m[1]]||m[1]):m[1];parts.push({name,power:sign*Number(m[2]||1)});}const atom=p=>{const mi=mathNode('mi',p.name);mi.setAttribute('mathvariant','normal');return Math.abs(p.power)===1?mi:mathNode('msup',mi,mathNode('mn',String(Math.abs(p.power))));};const chain=ps=>mathNode('mrow',...(ps.length?ps.flatMap((p,i)=>i?[mathNode('mo','·'),atom(p)]:[atom(p)]):[mathNode('mn','1')]));let body;if(valid){const num=parts.filter(p=>p.power>0),den=parts.filter(p=>p.power<0);body=den.length?mathNode('mfrac',chain(num),chain(den)):chain(num);}else{body=mathNode('mtext',text);}const math=mathNode('math',body);math.setAttribute('displaystyle','true');span.append(math);span.setAttribute('aria-label',text);return span;}
 function constantLine(row,context){const raw=row.raw;if(raw.value===undefined||raw.value===null)return null;const sym=context?.symbol||relevanceUsages(row,feedUsages(row))[0]?.symbol||row.id,line=make('span',null,'constant-line matchin-line');line.append(constantSymbol(sym));const relation=make('span','=','matchin-arrow');line.append(relation);let val=raw.value,unit=null;
  if(row.subject==='physics'){let result=null;try{result=unitFor(row,context?.usageRole);}catch{}if(result&&!result.error&&result.parts?.length&&Number.isFinite(result.factor)&&result.factor>0){val=result.factor===1?raw.value:unitEngine.convert(raw.value,result);unit=unitView(row,context?.usageRole,result);}else{unit=declaredConstantUnit(raw);if(unit&&filter.unit_sys!=='SI'){unit.append(make('span',t('СИ','SI'),'unit-system-note'));unit.title=t('Значение и ЕИ в СИ','Value and unit in SI');}}}
- if(typeof val==='number'&&Number.isFinite(val)){const irrational=raw.number_kind==='irrational'||knownIrrational.has(row.id),kind=irrational?'irrational':row.id==='M004'?'unknown':'finite';const scientific=val!==0&&(Math.abs(val)>=1000||Math.abs(val)<.1);const [mantissa,exp]=scientific?val.toExponential().split('e'):[String(val),'0'];const v=decimalExpansion(decimalFraction(mantissa)),exponent=Number(exp),intrinsicallyApprox=irrational||raw.exact===false||row.id==='C004';const setRelation=expanded=>{relation.textContent=intrinsicallyApprox||(!expanded&&v.frac.length>2)?'≈':'=';};setRelation(false);line.append(numericSpan(v.integer,v.frac,kind,localizedNumberString(String(val)),{exponent,onToggle:setRelation}));}else{try{line.append(MatchinML.render(String(val),registry,{symbolic:true}));}catch{line.append(make('span',String(val)));}}
+ if(typeof val==='number'&&Number.isFinite(val)){const irrational=raw.number_kind==='irrational'||knownIrrational(row.id),kind=irrational?'irrational':ProjectionContentPolicy.numbers.unknown_ids.includes(row.id)?'unknown':'finite';const scientific=val!==0&&(Math.abs(val)>=ProjectionContentPolicy.numbers.scientific_max||Math.abs(val)<ProjectionContentPolicy.numbers.scientific_min);const [mantissa,exp]=scientific?val.toExponential().split('e'):[String(val),'0'];const v=decimalExpansion(decimalFraction(mantissa)),exponent=Number(exp),intrinsicallyApprox=irrational||raw.exact===false||ProjectionContentPolicy.numbers.approximate_ids.includes(row.id);const setRelation=expanded=>{relation.textContent=intrinsicallyApprox||(!expanded&&v.frac.length>ProjectionContentPolicy.numbers.compact_decimal_digits)?'≈':'=';};setRelation(false);line.append(numericSpan(v.integer,v.frac,kind,localizedNumberString(String(val)),{exponent,onToggle:setRelation}));}else{try{line.append(MatchinML.render(String(val),registry,{symbolic:true}));}catch{line.append(make('span',String(val)));}}
  if(unit)line.append(unit);return line;
 }
-function usConversions(row){const U=snapshot?.data.units,ids=new Set(U?.groups?.us_customary?.scale_ids||[]);if(!ids.size||row.subject!=='physics'||row.source!=='quantities'||!['Q003','Q008','Q028','Q042'].includes(row.id))return null;
+function usConversions(row){const U=snapshot?.data.units,ids=new Set(U?.groups?.us_customary?.scale_ids||[]);if(!ids.size||row.subject!=='physics'||row.source!=='quantities'||!Object.hasOwn(ProjectionContentPolicy.customary_metric_reference,row.id))return null;
  const source=U.units?.[row.raw.dimension]||[],targets=source.filter(s=>ids.has(s.id)&&s.exactScale&&!s.offset);if(!targets.length)return null;
  const block=make('details',null,'scale-conversions');block.append(make('summary',t('Американские единицы','US customary units')+' · '+targets.length));
  // Display a familiar metric comparison scale for length/volume; it is not the canonical basis.
- const metricId={'Q003':'U005','Q008':'U004','Q028':'U041','Q042':'U013'}[row.id];
+ const metricId=ProjectionContentPolicy.customary_metric_reference[row.id];
  const metric=source.find(s=>s.id===metricId);if(!metric)return null;const baseSymbol=metric.symbol?label(metric.symbol):t('кг','kg');
  const base=scaleFraction(metric);
- for(const unit of targets){try{const u=scaleFraction(unit),forward=reduceFraction(u.n*base.d,u.d*base.n),inverse=reduceFraction(forward.d,forward.n),a=decimalExpansion(forward),b=decimalExpansion(inverse),sym=label(unit.symbol);const d=make('details',null,'scale-conversion-row');d.dataset.scaleId=unit.id;const summary=make('summary');const line=make('span',null,'scale-conversion-line');line.append(make('span','1 '+sym),make('span',a.frac.length>2?'≈':'='),numericSpan(a.integer,a.frac,a.kind,localizedNumberString(a.full)),make('span',baseSymbol));summary.append(line);d.append(summary);const full=make('div',null,'conversion-full');full.append(make('div',t('Точно: ','Exact: ')+'1 '+sym+' = '+localizedNumberString(a.full)+' '+baseSymbol));const back=make('div',null,'scale-conversion-line');back.append(make('span','1 '+baseSymbol),make('span',b.frac.length>2?'≈':'='),numericSpan(b.integer,b.frac,b.kind,localizedNumberString(b.full)),make('span',sym));full.append(back);if(b.kind==='periodic')full.append(make('div',t('Периодическая дробь; точное отношение: ','Repeating decimal; exact ratio: ')+b.full,'numeric-note'));else full.append(make('div',t('Точно: ','Exact: ')+localizedNumberString(b.full)+' '+sym,'numeric-note'));d.append(full);block.append(d);}catch{}}
+ for(const unit of targets){try{const u=scaleFraction(unit),forward=reduceFraction(u.n*base.d,u.d*base.n),inverse=reduceFraction(forward.d,forward.n),a=decimalExpansion(forward),b=decimalExpansion(inverse),sym=label(unit.symbol);const d=make('details',null,'scale-conversion-row');d.dataset.scaleId=unit.id;const summary=make('summary');const line=make('span',null,'scale-conversion-line');line.append(make('span','1 '+sym),make('span',a.frac.length>ProjectionContentPolicy.numbers.compact_decimal_digits?'≈':'='),numericSpan(a.integer,a.frac,a.kind,localizedNumberString(a.full)),make('span',baseSymbol));summary.append(line);d.append(summary);const full=make('div',null,'conversion-full');full.append(make('div',t('Точно: ','Exact: ')+'1 '+sym+' = '+localizedNumberString(a.full)+' '+baseSymbol));const back=make('div',null,'scale-conversion-line');back.append(make('span','1 '+baseSymbol),make('span',b.frac.length>ProjectionContentPolicy.numbers.compact_decimal_digits?'≈':'='),numericSpan(b.integer,b.frac,b.kind,localizedNumberString(b.full)),make('span',sym));full.append(back);if(b.kind==='periodic')full.append(make('div',t('Периодическая дробь; точное отношение: ','Repeating decimal; exact ratio: ')+b.full,'numeric-note'));else full.append(make('div',t('Точно: ','Exact: ')+localizedNumberString(b.full)+' '+sym,'numeric-note'));d.append(full);block.append(d);}catch{}}
  return block.childElementCount>1?block:null;
 }
 
@@ -3770,9 +3794,9 @@ function directlyExpressed(law,c,form=activeForm(law,true)){
   return mapped?mapped.length===1&&strip(mapped[0])===strip(c.symbol):left===strip(c.symbol);
  }));
 }
-const representationLabel=v=>state.lang==='en'?v:({scalar:'скаляр',vector:'вектор',magnitude:'модуль',projection:'проекция'}[v]||v||'');
-const roleNames={speed:'скорость (модуль)',path_length:'пройденный путь',elapsed_time:'прошедшее время',average_acceleration:'среднее ускорение',final_velocity:'конечная скорость',initial_velocity:'начальная скорость',final_time:'конечный момент времени',initial_time:'начальный момент времени',coordinate:'координата',initial_coordinate:'начальная координата',velocity_projection:'проекция скорости',initial_velocity_projection:'проекция начальной скорости',acceleration_projection:'проекция ускорения',net_external_force:'равнодействующая внешних сил',mass:'масса',acceleration:'ускорение',gravitational_force_magnitude:'модуль силы тяготения',gravitational_constant:'гравитационная постоянная',intercenter_distance:'расстояние между центрами',kinetic_energy:'кинетическая энергия',elastic_potential_energy:'потенциальная энергия упругой деформации',spring_constant:'жёсткость пружины',deformation_coordinate:'координата деформации',electric_current:'сила тока',voltage:'напряжение',resistance:'сопротивление',focal_length:'фокусное расстояние',object_distance:'расстояние до предмета',image_distance:'расстояние до изображения',torque_magnitude:'модуль момента силы',force_magnitude:'модуль силы',distance_to_application_point:'расстояние до точки приложения силы',angle_between_position_and_force:'угол между радиус-вектором и силой',perpendicular_lever_arm:'перпендикулярное плечо силы',buoyant_force_magnitude:'модуль выталкивающей силы',fluid_density:'плотность жидкости',free_fall_acceleration_magnitude:'модуль ускорения свободного падения',displaced_fluid_volume:'объём вытесненной жидкости',restoring_force_projection:'проекция возвращающей силы',signed_deformation:'деформация со знаком',period:'период',pi:'число π',pendulum_length:'длина маятника',oscillating_mass:'масса колеблющегося тела',displacement_from_equilibrium:'смещение от равновесия',amplitude:'амплитуда',angular_frequency:'циклическая частота',initial_phase:'начальная фаза',heat:'количество теплоты',specific_heat_capacity:'удельная теплоёмкость',final_temperature:'конечная температура',initial_temperature:'начальная температура',absorbed_heat:'поглощённая теплота',specific_latent_heat_of_fusion:'удельная теплота плавления',melted_mass:'масса расплавленного вещества',specific_latent_heat_of_vaporization:'удельная теплота парообразования',vaporized_mass:'масса испарившегося вещества',pressure:'давление',number_density:'концентрация частиц',mean_translational_kinetic_energy:'средняя кинетическая энергия поступательного движения',volume:'объём',gas_mass:'масса газа',molar_mass:'молярная масса',gas_constant:'газовая постоянная',absolute_temperature:'абсолютная температура',ampere_force_magnitude:'модуль силы Ампера',magnetic_induction_magnitude:'модуль магнитной индукции',current_magnitude:'модуль силы тока',conductor_length:'длина проводника',angle_between_current_and_field:'угол между током и полем',magnetic_lorentz_force_magnitude:'модуль магнитной силы Лоренца',signed_electric_charge:'электрический заряд со знаком',angle_between_velocity_and_field:'угол между скоростью и полем',average_electric_current:'средняя сила тока',net_transferred_charge:'перенесённый заряд',magnetic_flux:'магнитный поток',area:'площадь',angle_between_field_and_normal:'угол между полем и нормалью',self_flux_linkage:'собственное потокосцепление',inductance:'индуктивность',average_induced_emf:'средняя ЭДС индукции',final_flux_linkage:'конечное потокосцепление',initial_flux_linkage:'начальное потокосцепление',equivalent_resistance:'эквивалентное сопротивление',branch_resistance:'сопротивление ветви',series_resistance:'сопротивление участка',incident_refractive_index:'показатель преломления первой среды',refracted_refractive_index:'показатель преломления второй среды',incident_angle:'угол падения',refracted_angle:'угол преломления',grating_period:'период решётки',diffraction_angle:'угол дифракции',diffraction_order:'порядок дифракции',wavelength:'длина волны',signed_path_difference:'разность хода со знаком',interference_order:'порядок интерференции',photon_energy:'энергия фотона',planck_constant:'постоянная Планка',frequency:'частота',maximum_photoelectron_kinetic_energy:'максимальная кинетическая энергия фотоэлектрона',work_function:'работа выхода'};
-function roleLabel(q,c){const u=q?.usages?.find(u=>u.role===c.role);return u?notationName(u.name):state.lang==='ru'?(roleNames[c.role]||c.role||''):String(c.role||'').replaceAll('_',' ');}
+const representationLabel=v=>state.lang==='en'?v:(ProjectionContentPolicy.labels.representations_ru[v]||v||'');
+const roleNames=()=>ProjectionContentPolicy.labels.roles_ru;
+function roleLabel(q,c){const u=q?.usages?.find(u=>u.role===c.role);return u?notationName(u.name):state.lang==='ru'?(roleNames()[c.role]||c.role||''):String(c.role||'').replaceAll('_',' ');}
 const unvector=s=>String(s??'').replace(/^vec\((.*)\)$/u,'$1').replace(/_+$/u,'');
 const baseSymbol=s=>unvector(s).replace(/_.*$/u,'');
 function usageContext(q,components){const c=components[0],source=unvector(c?.symbol||'');const us=q.usages||[],matches=us.filter(u=>symbolKey(unvector(u.symbol))===symbolKey(source));const base=baseSymbol(source);const pool=matches.length?matches:us.filter(u=>symbolKey(unvector(u.symbol))===symbolKey(base));const usage=pool.find(u=>u.role===c?.role)||pool[0]||null;return {symbol:usage?.symbol||base||q.id,usageId:usage?.name_id||null,usageRole:usage?.role||null,name:usage?.name||null};}
@@ -3829,12 +3853,7 @@ function relatedLaws(q,context,previous=null){
   section.classList.add('reordered');
   for(const entry of previous.querySelectorAll('.related-law'))saved.set(entry.dataset.law,entry);
  }
- const headings=[
-  t('Текущее обозначение · выражена','Current notation · expressed'),
-  t('Текущее обозначение · входит в формулу','Current notation · in formula'),
-  t('Другие обозначения · выражена','Other notations · expressed'),
-  t('Другие обозначения · входят в формулу','Other notations · in formula')
- ];
+ const headings=ProjectionContentPolicy.labels.related_law_groups.map(([en,ru])=>t(ru,en));
  const count=groups.reduce((sum,g)=>sum+g.length,0);
  let ordinal=0;
  section.append(make('h2',t('Связанные формулы','Related formulas')+' · '+count));
@@ -4173,7 +4192,7 @@ function closePost(cb){if(!opened||afterClose)return;if(cb)afterClose=cb;const e
 window.addEventListener('popstate',e=>{const frame=frames.get(e.state?.projectionEntry);if(frame&&!afterClose)showFrame(frame);else if(frame&&afterClose){window.history.go(-frame.depth)}else restoreFeed()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&opened){e.preventDefault();closePost()}else if(e.key==='Escape'&&!$('contextMenu').hidden){e.preventDefault();setContextMenu(false);$('contextToggle').focus({preventScroll:true});}});
 
 let resizeTimer;window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>settle(opened?postContent:$('feed')),100)});document.fonts?.ready.then(()=>settle(opened?postContent:$('feed')));document.addEventListener('toggle',e=>{if(e.target.localName==='details'&&e.target.open&&e.target.querySelector('.formula'))settle(e.target)},true);
-async function refresh(){$('refresh').disabled=true;$('status').textContent=t('Загрузка…','Loading…');try{const next=await D.load(branch,globalThis.fetch,snapshot);snapshot=next;relevanceSeed=Math.floor(Math.random()*4294967296)>>>0;rows=D.records(next.data);if(rows.some(r=>favs.has(r.key)&&bothSidesCase(r))){for(const r of rows)if(bothSidesCase(r))favs.delete(r.key);favs.add(bothSidesKey);save('projection-feed-favorites-v1',[...favs]);}if(rows.some(r=>favs.has(r.key)&&circuitMeta(r))){for(const r of rows)if(circuitMeta(r))favs.delete(r.key);favs.add(circuitKey);save('projection-feed-favorites-v1',[...favs]);}indexKnowledge();people={};for(const d of Object.values(next.data))Object.assign(people,d.history_people||{});try{registry=MatchinML.registryFrom(next.data.blocks)}catch{registry=null}if(!unitSystemOptions().some(([v])=>v===filter.unit_sys))filter.unit_sys='SI';rebuildUnits();const valid=new Set(topicDefs(true).map(x=>x.key));topics=new Set([...topics].filter(x=>valid.has(x)));$('status').textContent=Object.keys(next.data).length+'/'+Object.keys(D.FILES).length+' JSON · '+branch+ (registry?' · MatchinML '+registry.version:' · MatchinML недоступен');$('files').replaceChildren();for(const [k,path] of Object.entries(D.FILES)){const p=make('p',(next.data[k]?'✓ ':'× ')+path+(next.errors[k]?' · '+next.errors[k]:''));$('files').append(p)}render()}catch(e){$('status').textContent=e.message;if(!snapshot){$('modeLabel').textContent=t('Не удалось загрузить данные','Data loading failed');$('feed').replaceChildren(make('p',t('Проверь подключение к GitHub и повтори загрузку.','Check GitHub connectivity and retry.'),'empty'),button(t('Повторить','Retry'),refresh,'small-btn'));}}finally{$('refresh').disabled=false}}
+async function refresh(){$('refresh').disabled=true;$('status').textContent=t('Загрузка…','Loading…');try{const next=await D.load(branch,globalThis.fetch,snapshot);ProjectionContentPolicy=next.data.contentPolicy;snapshot=next;relevanceSeed=Math.floor(Math.random()*4294967296)>>>0;rows=D.records(next.data);if(rows.some(r=>favs.has(r.key)&&bothSidesCase(r))){for(const r of rows)if(bothSidesCase(r))favs.delete(r.key);favs.add(bothSidesKey);save('projection-feed-favorites-v1',[...favs]);}if(rows.some(r=>favs.has(r.key)&&circuitMeta(r))){for(const r of rows)if(circuitMeta(r))favs.delete(r.key);favs.add(circuitKey);save('projection-feed-favorites-v1',[...favs]);}indexKnowledge();people={};for(const d of Object.values(next.data))Object.assign(people,d.history_people||{});try{registry=MatchinML.registryFrom(next.data.blocks)}catch{registry=null}if(!unitSystemOptions().some(([v])=>v===filter.unit_sys))filter.unit_sys='SI';rebuildUnits();const valid=new Set(topicDefs(true).map(x=>x.key));topics=new Set([...topics].filter(x=>valid.has(x)));$('status').textContent=Object.keys(next.data).length+'/'+Object.keys(D.FILES).length+' JSON · '+branch+ (registry?' · MatchinML '+registry.version:' · MatchinML недоступен');$('files').replaceChildren();for(const [k,path] of Object.entries(D.FILES)){const p=make('p',(next.data[k]?'✓ ':'× ')+path+(next.errors[k]?' · '+next.errors[k]:''));$('files').append(p)}render()}catch(e){$('status').textContent=e.message;if(!snapshot){$('modeLabel').textContent=t('Не удалось загрузить данные','Data loading failed');$('feed').replaceChildren(make('p',t('Проверь подключение к GitHub и повтори загрузку.','Check GitHub connectivity and retry.'),'empty'),button(t('Повторить','Retry'),refresh,'small-btn'));}}finally{$('refresh').disabled=false}}
 refresh();
 })();
 </script></body></html>
