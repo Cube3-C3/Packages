@@ -27,12 +27,29 @@ const dims=new Map(Object.values(quantities).flatMap(type=>Object.values(type).f
 const add=(a,b,k=1)=>a.map((v,i)=>v+k*b[i]);
 const scale=(v,k)=>v.map(x=>x*k);
 const label=x=>ML.normalize(x,true).replace(/^vec\((.*)\)$/u,'$1');
-const base=x=>label(x).split('_')[0];
 const ids=new Set(formulas.map(l=>l.law_id));
 assert.equal(ids.size,catalog.formula_count);
 assert.equal(formulas.length,ids.size);
 assert.equal(record_count,records.length);
 assert.equal(records.length,new Set(records.map(r=>r.context_id)).size);
+const positions=Object.entries({M:17,H:7,T:13,E:16,W:7,O:9})
+  .flatMap(([prefix,count])=>Array.from({length:count},(_,i)=>prefix+String(i+1).padStart(2,'0')));
+assert.deepEqual(formulas.flatMap(l=>l.review_positions||[]).sort(),positions.sort());
+assert.equal(ids.size,116);
+for(let n=1;n<=116;n++)assert.ok(ids.has('P'+String(n).padStart(3,'0')));
+for(const r of records){
+  const law=formulas.find(l=>l.law_id===r.target.id);
+  assert.ok(law,r.context_id);
+  for(const [id,guards] of Object.entries(r.form_constraints||{})){
+    const form=formsFor({source:'formulas',raw:law}).find(f=>f.id===id);
+    assert.ok(form,id);
+    const symbols=new Set(form.components.map(c=>c.symbol));
+    for(const g of guards){
+      assert.ok(['>','≥','≠'].includes(g.operator));
+      for(const operand of [g.left,g.right])assert.ok(operand==='0'||symbols.has(operand),r.context_id+'/'+id+' '+operand);
+    }
+  }
+}
 const errors=[];
 let lines=0,variants=0,relations=0;
 function checkLine(form,law,line,lineNo){
@@ -47,15 +64,11 @@ function checkLine(form,law,line,lineNo){
       // A standalone Δ is the path difference. A prefix Δ preserves dimensions.
       if(key==='Δ'&&!components.some(c=>c.symbol==='Δ'))return zero;
       tokens.push(key);
-      const aliases=form.component_aliases?.[key];
+      const aliases=!form.components&&form.component_aliases?.[key];
       const mapped=[].concat(aliases||key).map(label);
       const exact=components.find(c=>mapped.includes(label(c.symbol)));
       if(exact)return dims.get(exact.ref_id);
-      // Legacy variants predate explicit bindings. Resolve only unambiguous roots.
-      assert.ok(!form.components,key);
-      const candidates=new Set(components.filter(c=>base(c.symbol)===base(key)).map(c=>c.ref_id));
-      assert.equal(candidates.size,1,'binding '+key);
-      return dims.get([...candidates][0]);
+      assert.fail('Unbound variable '+key);
     }
     if(n.kind==='function'){
       const value=dimension(args.at(-1));
@@ -98,7 +111,11 @@ for(const law of formulas){
   for(const c of law.history.contributors||[])assert.ok(catalog.history_people[c.person_id],c.person_id);
   if(Number(id.slice(1))>48)assert.ok(records.some(r=>r.target.id===id),id);
   for(const form of all){
-    if(form.id!=='source')variants++;
+    if(form.id!=='source'){
+      variants++;
+      assert.ok(form.components?.length,id+' / '+form.id);
+      assert.ok(form.components.every(c=>c.usage_id),id+' / '+form.id);
+    }
     assert.ok(form.min_grade===null||Number.isInteger(form.min_grade)&&form.min_grade>=7&&form.min_grade<=11,id);
     for(const ref of [...law.related_laws||[],...form.derived_from||[]])assert.ok(ids.has(ref),ref);
     for(const [i,c] of (form.components||[]).entries()){
@@ -113,7 +130,12 @@ for(const law of formulas){
   for(const g of ['5','6','7','8','9','10','11','all']){
     filter.grade=g;
     const visible=availableForms(row);
-    if(g==='all')assert.ok(visible.length,id);
+    if(g==='all')assert.equal(visible.length,all.length,id);
+    for(const form of visible)assert.equal(activeForm(row,true,form).id,form.id,id);
+    if(g!=='all'&&visible.length){
+      const disabled=all.filter(f=>!visible.some(v=>v.id===f.id));
+      for(const form of disabled)assert.equal(activeForm(row,true,form).id,visible[0].id,id+' strict grade');
+    }
     for(const variant of visible.slice(1))assert.ok(g==='all'||variant.min_grade&&variant.min_grade<=Number(g),id);
     if(g!=='all'&&Number(id.slice(1))>48&&law.min_grade===Number(g)+1)
       assert.ok(visible.every(f=>f.representation!=='vector'),id);

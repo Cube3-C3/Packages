@@ -2522,8 +2522,35 @@ const module_fis_data = (()=>{
         return {...check(tree,occurrences),occurrences};
       }};
   }
+  // The school catalogue contains symbolic equations, not mixed measurement
+  // input. In particular m_[1] is a mass, never a metre with an index.
+  function readPhysicalForm(id,formId='source',catalogue=defaultStore.catalogue){
+    const law=catalogue?.physicalLaws.find(l=>l.law_id===id);
+    if(!law)throw Error('Unknown physical law '+id);
+    const form=formId==='source'?law:law.forms?.variants?.find(f=>f.id===formId);
+    if(!form)throw Error('Unknown form '+id+'/'+formId);
+    const {FieldsEditor,dotchinRegistry}=module_fields_editor;
+    const registry={...dotchinRegistry,units:{},unitPrefixes:{},unitDefinitions:{},
+      functions:{...dotchinRegistry.functions,vec:{arity:1},delta:{arity:1}}};
+    const lines=form===law?[law.expression]:form.lines;
+    const trees=lines.map(line=>{
+      // Resolve historical vector suffixes and indices before removing spaces.
+      const text=line.replace(/(\p{L}\p{M}*)_(\[[^\[\]]+\]|[\p{L}\p{M}]+|[0-9]+)?_/gu,
+        (_,base,index)=>'vec('+base+(index?'_'+index:'')+')')
+        .replace(/_([\p{L}\p{M}]+|[0-9]+)/gu,'_[$1]').replace(/\s+/gu,'');
+      // Preserve a finite change as a unary operation. A standalone Δ (path
+      // difference) remains a variable. No calculus identity is inferred.
+      const input=text.replace(/Δ(vec\([^)]+\)|\p{L}(?:_\[[^\]]+\])?)/gu,'delta($1)');
+      const view=new FieldsEditor({registry,cache:false}).dispatch({type:'INSERT',text:input,origin:'PASTE'});
+      if(!view.complete||view.rejection||view.drafts.length||view.rollback||view.pending)
+        throw Error(id+'/'+formId+' '+(view.rejection?.reason||'incomplete'));
+      return view.expressionTree;
+    });
+    return {law,form,trees,components:form.components||law.components,
+      applicability:catalogue.applicability.find(r=>r.target.kind==='formula'&&r.target.id===id)};
+  }
   register(module_measurements.registry);
-  return {SOURCE,DIMENSION_BASIS,contextDomains,parseDimension,formatDimension,canonicalSymbol,quantitySymbol,buildCatalogue,createStore,createSession,register,validRef,store:defaultStore,
+  return {SOURCE,readPhysicalForm,DIMENSION_BASIS,contextDomains,parseDimension,formatDimension,canonicalSymbol,quantitySymbol,buildCatalogue,createStore,createSession,register,validRef,store:defaultStore,
     structural:{variableSymbol,variableBase,compoundSymbol,compoundBase,literal},arithmetic:{rational,rat,serialized}};
 })();
 

@@ -1,0 +1,124 @@
+{
+  "schema_version": "1.0.0",
+  "scope": "Отдельный журнал ограничений. Строки samples не входят в исполняемый каталог.",
+  "checks": [
+    {
+      "kind": "integral",
+      "positions": [
+        "M06",
+        "M11",
+        "T08",
+        "E15"
+      ],
+      "samples": [
+        "Δvec(p)=∫vec(F)dt",
+        "A=∫vec(F)·dvec(r)",
+        "A=∫p dV",
+        "Q=∫I^2 R dt"
+      ],
+      "input": "blocked",
+      "display": "text_only",
+      "verification": "unsupported",
+      "reason": "Блочный ввод отклоняет знак ∫. Нет узла с пределами, интегрируемым выражением и переменной."
+    },
+    {
+      "kind": "derivative",
+      "positions": [
+        "M06",
+        "M13",
+        "H01",
+        "H02",
+        "E14",
+        "W06"
+      ],
+      "samples": [
+        "vec(F)=dvec(p)/dt",
+        "P=dA/dt",
+        "ρ=dm/dV",
+        "p=dF_n/dS",
+        "ε=-L dI/dt"
+      ],
+      "input": "ambiguous",
+      "display": "ordinary_quotient",
+      "verification": "unsupported",
+      "reason": "Буква d читается как переменная. Дробь из произведений не задаёт операцию дифференцирования."
+    },
+    {
+      "kind": "sum",
+      "positions": [
+        "M07",
+        "T11"
+      ],
+      "samples": [
+        "Σvec(p_до)=Σvec(p_после)",
+        "ΣQ_i=0"
+      ],
+      "input": "ambiguous",
+      "display": "letter",
+      "verification": "unsupported",
+      "reason": "Σ читается как отдельная переменная. Нет связывания индекса и множества суммирования.",
+      "alternatives": [
+        "P055/vector",
+        "P055/total",
+        "P081/signed",
+        "P081/heating"
+      ]
+    },
+    {
+      "kind": "constant_marker",
+      "positions": [
+        "M07",
+        "M16",
+        "H06",
+        "H07",
+        "T06"
+      ],
+      "samples": [
+        "pV/T=const"
+      ],
+      "input": "ambiguous",
+      "display": "letters",
+      "verification": "unsupported",
+      "reason": "const распадается на множители. Сохранение передано равенством двух состояний или явно обозначенным инвариантом."
+    },
+    {
+      "kind": "vector_calculus",
+      "positions": [
+        "M03",
+        "M04",
+        "M06",
+        "M11",
+        "E02",
+        "E06",
+        "W06"
+      ],
+      "samples": [
+        "Δvec(p)=vec(F) Δt",
+        "vec(v)=vec(ω)×vec(r)"
+      ],
+      "input": "symbolic_reference",
+      "display": "supported",
+      "verification": "no_general_rule",
+      "reason": "Зарегистрированный символьный ввод сохраняет векторы и изменения. Раскрытие Δ, ориентация осей и алгебра векторного произведения не следуют из скалярного доказательства."
+    },
+    {
+      "kind": "additional_law",
+      "positions": [
+        "E11",
+        "W03"
+      ],
+      "samples": [
+        "G=1/R ⇔ G=I/U",
+        "v=λν ⇔ λ=vT"
+      ],
+      "input": "separate_forms",
+      "display": "supported",
+      "verification": "not_established",
+      "reason": "Проверка двух записей без подстановки дополнительных соотношений не подтверждает переход. Нужны закон Ома либо связь частоты с периодом и ненулевые знаменатели.",
+      "requires": [
+        "P009",
+        "P102"
+      ]
+    }
+  ]
+}

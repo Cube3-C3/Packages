@@ -5,11 +5,6 @@ const { chromium } = require('playwright');
 const root = path.resolve(__dirname, '../..');
 const laws = require('../../Fis_data/physi_formulas.catalog.json').formulas;
 const usages = require('../../Fis_data/usages.json').usages;
-const html = require('node:fs').readFileSync(path.join(root,'Projection/index.html'),'utf8');
-const end='return Object.freeze({registryFrom,normalize,compile,parts,render,settle});';
-const ML=new Function(html.slice(html.indexOf('const MatchinML ='), html.indexOf(end)+end.length)+'\n})();return MatchinML;')();
-const normalized = Object.fromEntries(laws.flatMap(law => [law.expression,...(law.forms?.variants||[]).flatMap(f=>f.lines)])
-  .map(line=>[line,ML.normalize(line,true)]));
 const revision = 'a'.repeat(40);
 
 (async () => {
@@ -29,30 +24,56 @@ const revision = 'a'.repeat(40);
         return route.fulfill({ path: path.join(root,file), headers: {'Access-Control-Allow-Origin':'*'} });
       });
       await page.goto(local+'Matchin/'+entry+'?ref='+revision);
-      const result = await page.evaluate(async normalized => {
-        const {physics,Editor}=window.Mathin;
+      const result = await page.evaluate(async () => {
+        const {physics,equivalence}=window.Mathin;
         const cat=physics.store.status==='ready'?physics.store.catalogue:await physics.store.load();
         if (!cat) throw Error(physics.store.error);
         const missing = cat.usages.filter(u=>!cat.lookupSymbol(u.symbol).some(r=>r.key===u.key));
         const failures = [];
-        let total=0;
+        let total=0, vectors=0, deltas=0;
+        const normalize=s=>s.replace(/^vec\((.*)\)$/,'$1').replace(/_+$/,'').replace(/[\[\]]/g,'');
         for (const law of cat.physicalLaws) {
           for (const form of [{id:'source',lines:[law.expression]},...(law.forms?.variants||[])]) {
-            for (const line of form.lines) {
-              total++;
-              const editor = new Editor({cache:false});
-              try {
-                const view=editor.dispatch({type:'INSERT',text:normalized[line],origin:'PASTE'});
-                if (!view.complete||view.rejection||view.drafts.length||view.rollback||view.pending)
-                  failures.push([law.law_id,form.id,view.rejection?.reason||'incomplete']);
-              } catch(e) { failures.push([law.law_id,form.id,e.message]); }
+            const parsed=physics.readPhysicalForm(law.law_id,form.id);
+            if(!parsed.components?.length || parsed.trees.length!==form.lines.length ||
+               parsed.trees.some(tree=>!['collection','relation'].includes(tree?.kind)) ||
+               (Number(law.law_id.slice(1))>48&&!parsed.applicability) ||
+               (form.conditions&&parsed.form.conditions!==form.conditions))failures.push([law.law_id,form.id]);
+            const symbols=[];
+            function inspect(node){
+              if(node.kind==='function'){
+                if(node.children[0].value==='vec')vectors++;
+                if(node.children[0].value==='delta')deltas++;
+              }
+              if(node.kind==='variable'){
+                const [base,index]=node.children;
+                symbols.push(base.value+(index?'_'+index.items.map(i=>i.value).join(','):''));
+              }else node.children?.forEach(inspect);
             }
+            parsed.trees.forEach(inspect);
+            const expected=parsed.components.map(c=>normalize(c.symbol));
+            // The common LHS of a conjunction has one entry in the catalogue.
+            const actual=parsed.trees.some(t=>t.kind==='collection')?[...new Set(symbols)]:symbols;
+            if(actual.join('|')!==expected.join('|'))failures.push([law.law_id,form.id,'variable or index']);
+            total+=parsed.trees.length;
           }
         }
+        const attempts=[];
+        for(const [id,form] of [['P066','mass'],['P090','work'],['P096','ohmic'],['P102','period'],['P104','wavelength']]){
+          if (!cat.physicalLaws.some(l=>l.law_id===id))continue;
+          const tree=variant=>physics.readPhysicalForm(id,variant).trees[0];
+          const verdict=equivalence.evaluate(tree('source'),tree(form));
+          attempts.push([id,form,verdict.accepted,verdict.method]);
+        }
         return {count:cat.physicalLaws.length,roles:cat.usages.length,missing:missing.map(m=>m.key),
-          reference:cat.source.revision,proof:cat.coefficientIndex.entries_count,total,failures};
-      },normalized);
+          reference:cat.source.revision,proof:cat.coefficientIndex.entries_count,total,failures,attempts,vectors,deltas};
+      });
       console.log(entry, result.count, result.roles, result.proof, result.total, result.failures.length, result.failures.map(([id,form])=>id+'/'+form).join(' '));
+      console.log(result.attempts);
+      assert.equal(result.vectors,95);
+      assert.equal(result.deltas,60);
+      assert.deepEqual(result.attempts.filter(x=>x[2]).map(x=>x[0]),['P066','P090','P102']);
+      assert.deepEqual(result.failures,[]);
       assert.deepEqual(errors,[]);
       assert.equal(result.reference,revision);
       assert.equal(result.count,laws.length);

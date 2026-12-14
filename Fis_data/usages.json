@@ -976,6 +976,19 @@
         ],
         "role": "threshold_wavelength",
         "min_grade": 11
+      },
+      {
+        "name_id": "S211",
+        "symbol": "s",
+        "name": [
+          "displacement magnitude",
+          "модуль перемещения"
+        ],
+        "domains": [
+          "mechanics"
+        ],
+        "role": "displacement_magnitude",
+        "min_grade": 9
       }
     ],
     "Q009": [

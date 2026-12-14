@@ -11,11 +11,19 @@ const source = 'https://raw.githubusercontent.com/Cube3-C3/Packages/dev/';
 
 async function openFeed(browser, width, reducedMotion) {
   const page = await browser.newPage({ viewport: { width, height: 844 }, reducedMotion });
-  page.setDefaultTimeout(5000);
+  page.setDefaultTimeout(15000);
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
+  // Expose the private renderer only in this test document. The application
+  // remains a standalone file with no debug interface in production.
+  const sourceHtml = require('node:fs').readFileSync(path.join(root, 'Projection/index.html'),'utf8');
+  const body = sourceHtml.replace('\nrefresh();\n})();', `
+    window.rendererForTest = { availableForms, renderFormula, unitFor,
+      quantities:()=>quantityIndex, laws:()=>lawIndex };
+    refresh();
+  })();`);
   await page.route('https://projection.test/', route =>
-    route.fulfill({ path: path.join(root, 'Projection/index.html'), contentType: 'text/html' }));
+    route.fulfill({ body, contentType: 'text/html' }));
   await page.route(source + '**', route => route.fulfill({
     path: path.join(root, route.request().url().slice(source.length)),
     contentType: 'application/json',
@@ -29,6 +37,34 @@ async function openFeed(browser, width, reducedMotion) {
 async function search(page, query) {
   if (!await page.isVisible('#search')) await page.click('#searchToggle');
   await page.fill('#search', query);
+}
+
+async function checkCorpus(page) {
+  const result = await page.evaluate(() => {
+    const {laws, quantities, availableForms, renderFormula, unitFor} = window.rendererForTest;
+    let count = 0;
+    const missing = [];
+    for (const law of laws().values()) {
+      for (const form of availableForms(law)) {
+        const zone = document.createElement('div');
+        renderFormula(law, zone, form, true);
+        count++;
+        const links = [...zone.querySelectorAll('[data-component-link]')];
+        for (const c of form.components) {
+          if (!links.some(g => g.dataset.quantity === c.ref_id && (!c.usage_id || g.dataset.usage === c.usage_id)))
+            missing.push([law.id,form.id,c.symbol]);
+        }
+      }
+    }
+    for (const q of quantities().values()) {
+      if (q.subject !== 'physics') continue;
+      const result = unitFor(q, q.usages[0].role);
+      if (!result || result.error) missing.push([q.id, 'units']);
+    }
+    return {count, missing};
+  });
+  assert.equal(result.count, 347);
+  assert.deepEqual(result.missing, []);
 }
 
 async function checkVariants(page) {
@@ -187,6 +223,7 @@ async function checkEquations(page) {
   try {
     for (const [width, motion] of [[390, 'no-preference'], [1024, 'reduce']]) {
       const { page, errors } = await openFeed(browser, width, motion);
+      await checkCorpus(page);
       await checkVariants(page);
       await checkResearchers(page);
       await checkQuantity(page);

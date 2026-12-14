@@ -34,7 +34,7 @@
     "interpolation": "Не экстраполировать автоматически; выбор соединения точек зависит от модели.",
     "sources": "Reference URLs support physical models, not the illustrative parameters or calculated sample rows."
   },
-  "record_count": 73,
+  "record_count": 104,
   "records": [
     {
       "context_id": "AP-P001",
@@ -1051,7 +1051,40 @@
           ],
           "notes": "Условные параметры Ван-дер-Ваальса, не измерения и не паспорт конкретного газа; V_m>b. Сравнение моделей, а не точная реальная изотерма."
         }
-      ]
+      ],
+      "form_constraints": {
+        "particles": [
+          {
+            "left": "V",
+            "operator": ">",
+            "right": "0"
+          },
+          {
+            "left": "T",
+            "operator": ">",
+            "right": "0"
+          }
+        ],
+        "concentration": [
+          {
+            "left": "T",
+            "operator": ">",
+            "right": "0"
+          }
+        ],
+        "single": [
+          {
+            "left": "m_[0]",
+            "operator": ">",
+            "right": "0"
+          },
+          {
+            "left": "T",
+            "operator": ">",
+            "right": "0"
+          }
+        ]
+      }
     },
     {
       "context_id": "AP-P023",
@@ -1147,7 +1180,16 @@
       "evidence": {
         "basis": "editorial_summary_of_model_assumptions"
       },
-      "datasets": []
+      "datasets": [],
+      "form_constraints": {
+        "self_states": [
+          {
+            "left": "t_[2]",
+            "operator": ">",
+            "right": "t_[1]"
+          }
+        ]
+      }
     },
     {
       "context_id": "AP-P029",
@@ -1564,7 +1606,16 @@
         "basis": "editorial_summary_of_model_assumptions",
         "source_url": "https://openstax.org/books/university-physics-volume-1/pages/3-key-equations"
       },
-      "datasets": []
+      "datasets": [],
+      "form_constraints": {
+        "states": [
+          {
+            "left": "t_[2]",
+            "operator": ">",
+            "right": "t_[1]"
+          }
+        ]
+      }
     },
     {
       "context_id": "AP-P050",
@@ -1598,7 +1649,28 @@
         "basis": "editorial_summary_of_model_assumptions",
         "source_url": "https://openstax.org/books/university-physics-volume-1/pages/4-key-equations"
       },
-      "datasets": []
+      "datasets": [],
+      "form_constraints": {
+        "source": [
+          {
+            "left": "R",
+            "operator": ">",
+            "right": "0"
+          }
+        ],
+        "period": [
+          {
+            "left": "R",
+            "operator": ">",
+            "right": "0"
+          },
+          {
+            "left": "T",
+            "operator": ">",
+            "right": "0"
+          }
+        ]
+      }
     },
     {
       "context_id": "AP-P052",
@@ -1615,7 +1687,16 @@
         "basis": "editorial_summary_of_model_assumptions",
         "source_url": "https://openstax.org/books/university-physics-volume-1/pages/10-key-equations"
       },
-      "datasets": []
+      "datasets": [],
+      "form_constraints": {
+        "source": [
+          {
+            "left": "T",
+            "operator": ">",
+            "right": "0"
+          }
+        ]
+      }
     },
     {
       "context_id": "AP-P053",
@@ -1649,7 +1730,16 @@
         "basis": "editorial_summary_of_model_assumptions",
         "source_url": "https://openstax.org/books/university-physics-volume-1/pages/9-key-equations"
       },
-      "datasets": []
+      "datasets": [],
+      "form_constraints": {
+        "states": [
+          {
+            "left": "t_[2]",
+            "operator": ">",
+            "right": "t_[1]"
+          }
+        ]
+      }
     },
     {
       "context_id": "AP-P055",
@@ -1700,7 +1790,16 @@
         "basis": "editorial_summary_of_model_assumptions",
         "source_url": "https://openstax.org/books/university-physics-volume-1/pages/13-key-equations"
       },
-      "datasets": []
+      "datasets": [],
+      "form_constraints": {
+        "source": [
+          {
+            "left": "r",
+            "operator": ">",
+            "right": "0"
+          }
+        ]
+      }
     },
     {
       "context_id": "AP-P058",
@@ -1717,7 +1816,21 @@
         "basis": "editorial_summary_of_model_assumptions",
         "source_url": "https://openstax.org/books/university-physics-volume-1/pages/6-key-equations"
       },
-      "datasets": []
+      "datasets": [],
+      "form_constraints": {
+        "source": [
+          {
+            "left": "N",
+            "operator": "≥",
+            "right": "0"
+          },
+          {
+            "left": "μ",
+            "operator": "≥",
+            "right": "0"
+          }
+        ]
+      }
     },
     {
       "context_id": "AP-P059",
@@ -1751,7 +1864,23 @@
         "basis": "editorial_summary_of_model_assumptions",
         "source_url": "https://openstax.org/books/university-physics-volume-1/pages/7-key-equations"
       },
-      "datasets": []
+      "datasets": [],
+      "form_constraints": {
+        "source": [
+          {
+            "left": "t",
+            "operator": ">",
+            "right": "0"
+          }
+        ],
+        "states": [
+          {
+            "left": "t_[2]",
+            "operator": ">",
+            "right": "t_[1]"
+          }
+        ]
+      }
     },
     {
       "context_id": "AP-P061",
@@ -1836,7 +1965,23 @@
         "basis": "editorial_summary_of_model_assumptions",
         "source_url": "https://openstax.org/books/university-physics-volume-1/pages/7-key-equations"
       },
-      "datasets": []
+      "datasets": [],
+      "form_constraints": {
+        "source": [
+          {
+            "left": "A_[зат]",
+            "operator": ">",
+            "right": "0"
+          }
+        ],
+        "power": [
+          {
+            "left": "P_[зат]",
+            "operator": ">",
+            "right": "0"
+          }
+        ]
+      }
     },
     {
       "context_id": "AP-P066",
@@ -1853,7 +1998,23 @@
         "basis": "editorial_summary_of_model_assumptions",
         "source_url": "https://openstax.org/books/university-physics-volume-1/pages/14-key-equations"
       },
-      "datasets": []
+      "datasets": [],
+      "form_constraints": {
+        "source": [
+          {
+            "left": "V",
+            "operator": ">",
+            "right": "0"
+          }
+        ],
+        "volume": [
+          {
+            "left": "ρ",
+            "operator": ">",
+            "right": "0"
+          }
+        ]
+      }
     },
     {
       "context_id": "AP-P067",
@@ -1870,7 +2031,16 @@
         "basis": "editorial_summary_of_model_assumptions",
         "source_url": "https://openstax.org/books/university-physics-volume-1/pages/14-key-equations"
       },
-      "datasets": []
+      "datasets": [],
+      "form_constraints": {
+        "source": [
+          {
+            "left": "S",
+            "operator": ">",
+            "right": "0"
+          }
+        ]
+      }
     },
     {
       "context_id": "AP-P068",
@@ -1904,7 +2074,21 @@
         "basis": "editorial_summary_of_model_assumptions",
         "source_url": "https://openstax.org/books/university-physics-volume-1/pages/14-key-equations"
       },
-      "datasets": []
+      "datasets": [],
+      "form_constraints": {
+        "source": [
+          {
+            "left": "S_[1]",
+            "operator": ">",
+            "right": "0"
+          },
+          {
+            "left": "S_[2]",
+            "operator": ">",
+            "right": "0"
+          }
+        ]
+      }
     },
     {
       "context_id": "AP-P070",
@@ -1972,7 +2156,23 @@
         "basis": "editorial_summary_of_model_assumptions",
         "source_url": "https://openstax.org/books/university-physics-volume-2/pages/2-key-equations"
       },
-      "datasets": []
+      "datasets": [],
+      "form_constraints": {
+        "source": [
+          {
+            "left": "M",
+            "operator": ">",
+            "right": "0"
+          }
+        ],
+        "single": [
+          {
+            "left": "m_[0]",
+            "operator": ">",
+            "right": "0"
+          }
+        ]
+      }
     },
     {
       "context_id": "AP-P074",
@@ -1989,7 +2189,23 @@
         "basis": "editorial_summary_of_model_assumptions",
         "source_url": "https://openstax.org/books/university-physics-volume-2/pages/2-key-equations"
       },
-      "datasets": []
+      "datasets": [],
+      "form_constraints": {
+        "source": [
+          {
+            "left": "V",
+            "operator": ">",
+            "right": "0"
+          }
+        ],
+        "density": [
+          {
+            "left": "m_[0]",
+            "operator": ">",
+            "right": "0"
+          }
+        ]
+      }
     },
     {
       "context_id": "AP-P075",
@@ -2006,7 +2222,28 @@
         "basis": "editorial_summary_of_model_assumptions",
         "source_url": "https://openstax.org/books/university-physics-volume-2/pages/2-key-equations"
       },
-      "datasets": []
+      "datasets": [],
+      "form_constraints": {
+        "source": [
+          {
+            "left": "T",
+            "operator": ">",
+            "right": "0"
+          }
+        ],
+        "rms": [
+          {
+            "left": "T",
+            "operator": ">",
+            "right": "0"
+          },
+          {
+            "left": "m_[0]",
+            "operator": ">",
+            "right": "0"
+          }
+        ]
+      }
     },
     {
       "context_id": "AP-P076",
@@ -2023,7 +2260,21 @@
         "basis": "editorial_summary_of_model_assumptions",
         "source_url": "https://openstax.org/books/university-physics-volume-2/pages/2-key-equations"
       },
-      "datasets": []
+      "datasets": [],
+      "form_constraints": {
+        "source": [
+          {
+            "left": "T_[1]",
+            "operator": ">",
+            "right": "0"
+          },
+          {
+            "left": "T_[2]",
+            "operator": ">",
+            "right": "0"
+          }
+        ]
+      }
     },
     {
       "context_id": "AP-P077",
@@ -2040,7 +2291,16 @@
         "basis": "editorial_summary_of_model_assumptions",
         "source_url": "https://openstax.org/books/university-physics-volume-2/pages/2-key-equations"
       },
-      "datasets": []
+      "datasets": [],
+      "form_constraints": {
+        "source": [
+          {
+            "left": "T",
+            "operator": ">",
+            "right": "0"
+          }
+        ]
+      }
     },
     {
       "context_id": "AP-P078",
@@ -2091,7 +2351,23 @@
         "basis": "editorial_summary_of_model_assumptions",
         "source_url": "https://openstax.org/books/university-physics-volume-2/pages/1-key-equations"
       },
-      "datasets": []
+      "datasets": [],
+      "form_constraints": {
+        "mass": [
+          {
+            "left": "q",
+            "operator": ">",
+            "right": "0"
+          }
+        ],
+        "specific": [
+          {
+            "left": "m",
+            "operator": ">",
+            "right": "0"
+          }
+        ]
+      }
     },
     {
       "context_id": "AP-P081",
@@ -2125,7 +2401,21 @@
         "basis": "editorial_summary_of_model_assumptions",
         "source_url": "https://openstax.org/books/university-physics-volume-2/pages/4-key-equations"
       },
-      "datasets": []
+      "datasets": [],
+      "form_constraints": {
+        "source": [
+          {
+            "left": "Q_[1]",
+            "operator": ">",
+            "right": "0"
+          },
+          {
+            "left": "Q_[2]",
+            "operator": "≥",
+            "right": "0"
+          }
+        ]
+      }
     },
     {
       "context_id": "AP-P083",
@@ -2142,7 +2432,21 @@
         "basis": "editorial_summary_of_model_assumptions",
         "source_url": "https://openstax.org/books/university-physics-volume-2/pages/4-key-equations"
       },
-      "datasets": []
+      "datasets": [],
+      "form_constraints": {
+        "source": [
+          {
+            "left": "T_[1]",
+            "operator": ">",
+            "right": "T_[2]"
+          },
+          {
+            "left": "T_[2]",
+            "operator": ">",
+            "right": "0"
+          }
+        ]
+      }
     },
     {
       "context_id": "AP-P084",
@@ -2177,6 +2481,909 @@
         "source_url": "https://openstax.org/books/university-physics-volume-2/pages/2-key-equations"
       },
       "datasets": []
+    },
+    {
+      "context_id": "AP-P086",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P086"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Модуль силы пропорционален модулю произведения зарядов.",
+      "boundary": "Неподвижные точечные заряды в вакууме, r > 0. Одноимённые заряды отталкиваются.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-2/pages/5-key-equations"
+      },
+      "datasets": [],
+      "form_constraints": {
+        "source": [
+          {
+            "left": "r",
+            "operator": ">",
+            "right": "0"
+          }
+        ],
+        "medium": [
+          {
+            "left": "r",
+            "operator": ">",
+            "right": "0"
+          },
+          {
+            "left": "ε_[r]",
+            "operator": ">",
+            "right": "0"
+          }
+        ]
+      }
+    },
+    {
+      "context_id": "AP-P087",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P087"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Напряжённость определяет силу на единичный положительный пробный заряд.",
+      "boundary": "Ненулевой пробный заряд не изменяет поле. Скалярная запись дана для модулей.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-2/pages/5-key-equations"
+      },
+      "datasets": [],
+      "form_constraints": {
+        "source": [
+          {
+            "left": "q",
+            "operator": "≠",
+            "right": "0"
+          }
+        ],
+        "field": [
+          {
+            "left": "q",
+            "operator": "≠",
+            "right": "0"
+          }
+        ]
+      }
+    },
+    {
+      "context_id": "AP-P088",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P088"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Напряжённость поля точечного заряда убывает обратно пропорционально квадрату расстояния.",
+      "boundary": "Неподвижный источник в вакууме, r > 0.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-2/pages/5-key-equations"
+      },
+      "datasets": [],
+      "form_constraints": {
+        "source": [
+          {
+            "left": "r",
+            "operator": ">",
+            "right": "0"
+          }
+        ]
+      }
+    },
+    {
+      "context_id": "AP-P089",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P089"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Потенциал равен отношению потенциальной энергии заряда к его заряду.",
+      "boundary": "Электростатическое поле, выбран нулевой уровень, q ≠ 0.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-2/pages/7-key-equations"
+      },
+      "datasets": [],
+      "form_constraints": {
+        "source": [
+          {
+            "left": "q",
+            "operator": "≠",
+            "right": "0"
+          }
+        ],
+        "point": [
+          {
+            "left": "r",
+            "operator": ">",
+            "right": "0"
+          }
+        ]
+      }
+    },
+    {
+      "context_id": "AP-P090",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P090"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Напряжение показывает работу электрического поля при переносе единицы заряда.",
+      "boundary": "Направление переноса согласовано с напряжением, переносимый заряд ненулевой.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-2/pages/7-key-equations"
+      },
+      "datasets": [],
+      "form_constraints": {
+        "source": [
+          {
+            "left": "q",
+            "operator": "≠",
+            "right": "0"
+          }
+        ]
+      }
+    },
+    {
+      "context_id": "AP-P091",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P091"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Потенциал убывает линейно вдоль однородного поля.",
+      "boundary": "Однородное электростатическое поле перпендикулярно параллельным пластинам, расстояние d > 0.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-2/pages/7-key-equations"
+      },
+      "datasets": [],
+      "form_constraints": {
+        "source": [
+          {
+            "left": "d",
+            "operator": ">",
+            "right": "0"
+          }
+        ]
+      }
+    },
+    {
+      "context_id": "AP-P092",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P092"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Ёмкость связывает заряд обкладки с напряжением.",
+      "boundary": "Линейный конденсатор, напряжение ненулевое. Заряд и разность потенциалов отсчитываются от одной обкладки.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-2/pages/8-key-equations"
+      },
+      "datasets": [],
+      "form_constraints": {
+        "source": [
+          {
+            "left": "U",
+            "operator": "≠",
+            "right": "0"
+          }
+        ]
+      }
+    },
+    {
+      "context_id": "AP-P093",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P093"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Ёмкость растёт с площадью перекрытия и убывает с расстоянием между пластинами.",
+      "boundary": "Зазор d > 0 заполнен однородным линейным диэлектриком. Краевыми эффектами пренебрегают.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-2/pages/8-key-equations"
+      },
+      "datasets": [],
+      "form_constraints": {
+        "source": [
+          {
+            "left": "d",
+            "operator": ">",
+            "right": "0"
+          },
+          {
+            "left": "S",
+            "operator": ">",
+            "right": "0"
+          }
+        ]
+      }
+    },
+    {
+      "context_id": "AP-P094",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P094"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Энергия заряженного конденсатора сосредоточена в электрическом поле.",
+      "boundary": "Ёмкость постоянна и положительна. У разряженного конденсатора энергия принята равной нулю.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-2/pages/8-key-equations"
+      },
+      "datasets": [],
+      "form_constraints": {
+        "source": [
+          {
+            "left": "C",
+            "operator": ">",
+            "right": "0"
+          }
+        ]
+      }
+    },
+    {
+      "context_id": "AP-P095",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P095"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Сопротивление проводника растёт с длиной и убывает с площадью сечения.",
+      "boundary": "Однородный проводник постоянного положительного сечения при заданной температуре.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-2/pages/9-key-equations"
+      },
+      "datasets": [],
+      "form_constraints": {
+        "source": [
+          {
+            "left": "S",
+            "operator": ">",
+            "right": "0"
+          }
+        ],
+        "material": [
+          {
+            "left": "l",
+            "operator": ">",
+            "right": "0"
+          }
+        ]
+      }
+    },
+    {
+      "context_id": "AP-P096",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P096"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Проводимость участка обратна его сопротивлению.",
+      "boundary": "Конечное положительное сопротивление.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-2/pages/9-key-equations"
+      },
+      "datasets": [],
+      "form_constraints": {
+        "source": [
+          {
+            "left": "R",
+            "operator": ">",
+            "right": "0"
+          }
+        ],
+        "ohmic": [
+          {
+            "left": "U",
+            "operator": "≠",
+            "right": "0"
+          }
+        ]
+      }
+    },
+    {
+      "context_id": "AP-P097",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P097"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Удельная проводимость характеризует материал при заданных условиях.",
+      "boundary": "Изотропная линейная среда с конечным положительным удельным сопротивлением.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-2/pages/9-key-equations"
+      },
+      "datasets": [],
+      "form_constraints": {
+        "source": [
+          {
+            "left": "ρ",
+            "operator": ">",
+            "right": "0"
+          }
+        ]
+      }
+    },
+    {
+      "context_id": "AP-P098",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P098"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Ток переносит электрическую энергию к нагрузке.",
+      "boundary": "Постоянные ток и напряжение, ток направлен к положительному зажиму нагрузки, t > 0. Часть работы может переходить в другие виды энергии.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-2/pages/9-key-equations"
+      },
+      "datasets": [],
+      "form_constraints": {
+        "source": [
+          {
+            "left": "t",
+            "operator": ">",
+            "right": "0"
+          }
+        ],
+        "voltage": [
+          {
+            "left": "R",
+            "operator": ">",
+            "right": "0"
+          }
+        ]
+      }
+    },
+    {
+      "context_id": "AP-P099",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P099"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Произведение напряжения и тока даёт электрическую мощность.",
+      "boundary": "Постоянный ток либо мгновенные значения в один момент. Ток направлен к положительному зажиму нагрузки.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-2/pages/9-key-equations"
+      },
+      "datasets": [],
+      "form_constraints": {
+        "voltage": [
+          {
+            "left": "R",
+            "operator": ">",
+            "right": "0"
+          }
+        ]
+      }
+    },
+    {
+      "context_id": "AP-P100",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P100"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Электрическое сопротивление вызывает выделение теплоты.",
+      "boundary": "Постоянные ток и сопротивление, t > 0. Для равенства теплоты всей работе тока нагрузка должна быть чисто резистивной.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-2/pages/9-key-equations"
+      },
+      "datasets": [],
+      "form_constraints": {
+        "voltage": [
+          {
+            "left": "R",
+            "operator": ">",
+            "right": "0"
+          }
+        ]
+      }
+    },
+    {
+      "context_id": "AP-P101",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P101"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Внутреннее сопротивление ограничивает ток источника.",
+      "boundary": "Установившийся разряд линейного источника через омическую нагрузку, R ≥ 0, r > 0.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-2/pages/10-key-equations"
+      },
+      "datasets": [],
+      "form_constraints": {
+        "source": [
+          {
+            "left": "R",
+            "operator": "≥",
+            "right": "0"
+          },
+          {
+            "left": "r",
+            "operator": ">",
+            "right": "0"
+          }
+        ],
+        "short": [
+          {
+            "left": "r",
+            "operator": ">",
+            "right": "0"
+          }
+        ]
+      }
+    },
+    {
+      "context_id": "AP-P102",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P102"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Частота показывает число полных циклов в единицу времени.",
+      "boundary": "Периодический процесс с положительным периодом.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-1/pages/15-key-equations"
+      },
+      "datasets": [],
+      "form_constraints": {
+        "source": [
+          {
+            "left": "T",
+            "operator": ">",
+            "right": "0"
+          }
+        ],
+        "cycles": [
+          {
+            "left": "t",
+            "operator": ">",
+            "right": "0"
+          }
+        ],
+        "duration": [
+          {
+            "left": "N",
+            "operator": ">",
+            "right": "0"
+          }
+        ]
+      }
+    },
+    {
+      "context_id": "AP-P103",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P103"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "За полный цикл фаза возрастает на два пи радиан.",
+      "boundary": "Периодическое движение, фаза в радианах.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-1/pages/15-key-equations"
+      },
+      "datasets": [],
+      "form_constraints": {
+        "period": [
+          {
+            "left": "T",
+            "operator": ">",
+            "right": "0"
+          }
+        ]
+      }
+    },
+    {
+      "context_id": "AP-P104",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P104"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "За период фаза перемещается на одну длину волны.",
+      "boundary": "Монохроматическая бегущая волна в однородной среде. Берётся фазовая скорость.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-1/pages/16-key-equations"
+      },
+      "datasets": [],
+      "form_constraints": {
+        "frequency": [
+          {
+            "left": "ν",
+            "operator": ">",
+            "right": "0"
+          }
+        ]
+      }
+    },
+    {
+      "context_id": "AP-P105",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P105"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Энергия катушки с током запасена в магнитном поле.",
+      "boundary": "Линейная катушка постоянной индуктивности L > 0 без внешнего потока.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-2/pages/14-key-equations"
+      },
+      "datasets": [],
+      "form_constraints": {
+        "source": [
+          {
+            "left": "L",
+            "operator": ">",
+            "right": "0"
+          }
+        ]
+      }
+    },
+    {
+      "context_id": "AP-P106",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P106"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Индуктивность и ёмкость определяют период собственных колебаний контура.",
+      "boundary": "Идеальный линейный контур без потерь, L > 0 и C > 0.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-2/pages/14-key-equations"
+      },
+      "datasets": [],
+      "form_constraints": {
+        "source": [
+          {
+            "left": "L",
+            "operator": ">",
+            "right": "0"
+          },
+          {
+            "left": "C",
+            "operator": ">",
+            "right": "0"
+          }
+        ]
+      }
+    },
+    {
+      "context_id": "AP-P107",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P107"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Отношение напряжений равно отношению чисел витков обмоток.",
+      "boundary": "Установившийся синусоидальный режим. Связь полная, потерями и током намагничивания пренебрегают, действующие напряжения положительны.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-2/pages/15-key-equations"
+      },
+      "datasets": [],
+      "form_constraints": {
+        "source": [
+          {
+            "left": "N_[1]",
+            "operator": ">",
+            "right": "0"
+          },
+          {
+            "left": "N_[2]",
+            "operator": ">",
+            "right": "0"
+          },
+          {
+            "left": "U_[2]",
+            "operator": ">",
+            "right": "0"
+          }
+        ]
+      }
+    },
+    {
+      "context_id": "AP-P108",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P108"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Угол отражения равен углу падения.",
+      "boundary": "Зеркальное отражение. Лучи и нормаль лежат в одной плоскости. Оба угла отсчитываются от нормали.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-3/pages/1-key-equations"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P109",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P109"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Показатель преломления равен отношению скорости света в вакууме к фазовой скорости в среде.",
+      "boundary": "Прозрачная изотропная среда, заданная частота, v > 0.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-3/pages/1-key-equations"
+      },
+      "datasets": [],
+      "form_constraints": {
+        "source": [
+          {
+            "left": "v",
+            "operator": ">",
+            "right": "0"
+          }
+        ]
+      }
+    },
+    {
+      "context_id": "AP-P110",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P110"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Оптическая сила обратна фокусному расстоянию с учётом знака.",
+      "boundary": "Тонкая линза в воздухе, параксиальные лучи. Для собирающей линзы F > 0, для рассеивающей F < 0. F выражено в метрах.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-3/pages/2-key-equations"
+      },
+      "datasets": [],
+      "form_constraints": {
+        "source": [
+          {
+            "left": "F",
+            "operator": "≠",
+            "right": "0"
+          }
+        ]
+      }
+    },
+    {
+      "context_id": "AP-P111",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P111"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Увеличение связывает поперечные размеры изображения и предмета.",
+      "boundary": "Действительный предмет при d > 0. Для действительного изображения f > 0, для мнимого f < 0. Тонкая линза, параксиальные лучи.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-3/pages/2-key-equations"
+      },
+      "datasets": [],
+      "form_constraints": {
+        "source": [
+          {
+            "left": "d",
+            "operator": ">",
+            "right": "0"
+          }
+        ]
+      }
+    },
+    {
+      "context_id": "AP-P112",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P112"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "При предельном угле преломлённый луч идёт вдоль границы.",
+      "boundary": "Луч идёт из первой среды во вторую, n₁ > n₂ > 0. Угол падения отсчитывается от нормали.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-3/pages/1-key-equations"
+      },
+      "datasets": [],
+      "form_constraints": {
+        "source": [
+          {
+            "left": "n_[1]",
+            "operator": ">",
+            "right": "n_[2]"
+          },
+          {
+            "left": "n_[2]",
+            "operator": ">",
+            "right": "0"
+          }
+        ]
+      }
+    },
+    {
+      "context_id": "AP-P113",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P113"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Чем короче волна, тем больше модуль импульса фотона.",
+      "boundary": "Фотон в вакууме, λ > 0. Берётся модуль импульса.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-3/pages/6-key-equations"
+      },
+      "datasets": [],
+      "form_constraints": {
+        "source": [
+          {
+            "left": "λ",
+            "operator": ">",
+            "right": "0"
+          }
+        ]
+      }
+    },
+    {
+      "context_id": "AP-P114",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P114"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Длина волны частицы обратно пропорциональна модулю импульса.",
+      "boundary": "Частица с определённым ненулевым импульсом.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-3/pages/6-key-equations"
+      },
+      "datasets": [],
+      "form_constraints": {
+        "source": [
+          {
+            "left": "p",
+            "operator": ">",
+            "right": "0"
+          }
+        ],
+        "kinetic": [
+          {
+            "left": "m",
+            "operator": ">",
+            "right": "0"
+          },
+          {
+            "left": "E_[k]",
+            "operator": ">",
+            "right": "0"
+          }
+        ]
+      }
+    },
+    {
+      "context_id": "AP-P115",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P115"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "На пороге фотоэффекта энергия фотона равна работе выхода.",
+      "boundary": "Однофотонная эмиссия с данной поверхности. Работа выхода положительна.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-3/pages/6-key-equations"
+      },
+      "datasets": [],
+      "form_constraints": {
+        "source": [
+          {
+            "left": "A_[вых]",
+            "operator": ">",
+            "right": "0"
+          }
+        ]
+      }
+    },
+    {
+      "context_id": "AP-P116",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P116"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Инвариантная масса определяет энергию покоя.",
+      "boundary": "Система покоя тела или системы тел. Кинетическая энергия движения системы как целого сюда не входит.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-3/pages/5-key-equations"
+      },
+      "datasets": []
     }
-  ]
+  ],
+  "form_constraints_contract": {
+    "scope": "within named form only",
+    "semantics": "necessary conditions, not sufficient, not an automatic proof rule",
+    "operands": "component symbol or literal 0"
+  }
 }
