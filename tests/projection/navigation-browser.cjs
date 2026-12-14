@@ -77,11 +77,11 @@ async function checkQuantity(page) {
   assert.equal(await wheel(), false);
   assert.notEqual(await tile.getAttribute('data-usage'), usage);
   const cycle = [usage];
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 6; i++) {
     cycle.push(await tile.getAttribute('data-usage'));
     await tile.press('ArrowDown');
   }
-  assert.deepEqual(cycle, ['S007', 'S009', 'S021', 'S022', 'S023', 'S007']);
+  assert.deepEqual(cycle, ['S007', 'S009', 'S021', 'S022', 'S023', 'S174', 'S007']);
   const symbol = (await tile.getAttribute('aria-label')).split(' · ')[0];
   await tile.click();
   const selector = page.locator('.post-layer .quantity-selector');
@@ -128,7 +128,9 @@ async function checkQuantity(page) {
   await page.mouse.down();
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2 - 95, { steps: 4 });
   await page.mouse.up();
-  await page.waitForSelector('.quantity-selector[data-role="d"]');
+  await page.waitForSelector('.quantity-selector:is([data-role="d"],[data-role="h"])');
+  await page.waitForFunction(() => document.querySelector('.role-wheel .role-name').textContent.includes('глубина') ||
+    document.querySelector('.quantity-selector').dataset.role === 'd');
   await page.click('#contextToggle');
   await page.waitForSelector('.post-layer', { state: 'hidden' });
 }

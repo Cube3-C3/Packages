@@ -1,9 +1,9 @@
 {
   "meta": {
-    "version": "0.23",
+    "version": "0.24",
     "description": "prefixes + units[dim]→scales + groups. Display labels from scales (composed=prefix×root); base_components optional fallback only.",
     "created": "2026-08-16",
-    "updated": "2026-12-10",
+    "updated": "2026-12-14",
     "language_order": [
       "en",
       "ru"
@@ -263,7 +263,7 @@
         "micro",
         "микро"
       ],
-      "factor": 0.000001
+      "factor": 1e-06
     },
     {
       "symbol": [
@@ -274,7 +274,7 @@
         "nano",
         "нано"
       ],
-      "factor": 1e-9
+      "factor": 1e-09
     },
     {
       "symbol": [
@@ -400,6 +400,23 @@
           "phase"
         ],
         "notes": "1° = π/180 rad"
+      },
+      {
+        "id": "U059",
+        "name": [
+          "percent",
+          "процент"
+        ],
+        "symbol": [
+          "%",
+          "%"
+        ],
+        "factor": 0.01,
+        "prefixable": false,
+        "roles": [
+          "efficiency",
+          "heat_engine_efficiency"
+        ]
       }
     ],
     "[L]": [
@@ -844,6 +861,23 @@
         ],
         "factor": 1,
         "prefixable": true
+      },
+      {
+        "id": "U065",
+        "name": [
+          "radian per second",
+          "радиан в секунду"
+        ],
+        "symbol": [
+          "rad/s",
+          "рад/с"
+        ],
+        "factor": 1,
+        "prefixable": false,
+        "roles": [
+          "angular_velocity",
+          "angular_frequency"
+        ]
       }
     ],
     "[M L T^{-2}]": [
@@ -870,7 +904,7 @@
           "dyn",
           "дин"
         ],
-        "factor": 0.00001,
+        "factor": 1e-05,
         "prefixable": false
       }
     ],
@@ -904,7 +938,7 @@
           "erg",
           "эрг"
         ],
-        "factor": 1e-7,
+        "factor": 1e-07,
         "prefixable": false,
         "roles": [
           "energy",
@@ -1207,7 +1241,7 @@
           "fl oz",
           "жидк унц"
         ],
-        "factor": 0.0000295735295625,
+        "factor": 2.95735295625e-05,
         "exactScale": {
           "numerator": "295735295625",
           "denominator": "10000000000000000"
@@ -1217,6 +1251,124 @@
           "floz",
           "жунц"
         ]
+      }
+    ],
+    "[M L T^{-3} I^{-1}]": [
+      {
+        "id": "U056",
+        "name": [
+          "newton per coulomb",
+          "ньютон на кулон"
+        ],
+        "symbol": [
+          "N/C",
+          "Н/Кл"
+        ],
+        "factor": 1,
+        "prefixable": false
+      },
+      {
+        "id": "U057",
+        "name": [
+          "volt per metre",
+          "вольт на метр"
+        ],
+        "symbol": [
+          "V/m",
+          "В/м"
+        ],
+        "factor": 1,
+        "prefixable": false
+      }
+    ],
+    "[M L T^{-1}]": [
+      {
+        "id": "U058",
+        "name": [
+          "newton second",
+          "ньютон-секунда"
+        ],
+        "symbol": [
+          "N·s",
+          "Н·с"
+        ],
+        "factor": 1,
+        "prefixable": false
+      }
+    ],
+    "[L^2 T^{-2}]": [
+      {
+        "id": "U060",
+        "name": [
+          "joule per kilogram",
+          "джоуль на килограмм"
+        ],
+        "symbol": [
+          "J/kg",
+          "Дж/кг"
+        ],
+        "factor": 1,
+        "prefixable": false
+      }
+    ],
+    "[L^3 T^{-1}]": [
+      {
+        "id": "U061",
+        "name": [
+          "cubic metre per second",
+          "кубический метр в секунду"
+        ],
+        "symbol": [
+          "m³/s",
+          "м³/с"
+        ],
+        "factor": 1,
+        "prefixable": false
+      }
+    ],
+    "[M T^{-1}]": [
+      {
+        "id": "U062",
+        "name": [
+          "kilogram per second",
+          "килограмм в секунду"
+        ],
+        "symbol": [
+          "kg/s",
+          "кг/с"
+        ],
+        "factor": 1,
+        "prefixable": false
+      }
+    ],
+    "[N^{-1}]": [
+      {
+        "id": "U063",
+        "name": [
+          "reciprocal mole",
+          "обратный моль"
+        ],
+        "symbol": [
+          "mol⁻¹",
+          "моль⁻¹"
+        ],
+        "factor": 1,
+        "prefixable": false
+      }
+    ],
+    "[M L^3 T^{-4} I^{-2}]": [
+      {
+        "id": "U064",
+        "name": [
+          "Coulomb unit product",
+          "ньютон-квадратный метр на квадрат кулона"
+        ],
+        "symbol": [
+          "N·m²/C²",
+          "Н·м²/Кл²"
+        ],
+        "factor": 1,
+        "prefixable": false
       }
     ]
   },
