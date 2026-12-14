@@ -31,6 +31,23 @@ async function search(page, query) {
   await page.fill('#search', query);
 }
 
+async function checkVariants(page) {
+  await search(page, 'P022');
+  await page.click('#feed [data-key="formulas:P022"] .knowledge-title');
+  await page.click('.post-layer .law-variants summary');
+  await page.click('.post-layer .law-variants [data-form="particles"]');
+  const post=page.locator('.post-layer .knowledge');
+  await post.locator(':scope > .formula-zone [data-quantity="Q022"]').last().click();
+  await page.waitForSelector('.post-layer [data-key="quantities:Q022"]');
+  const reverse=page.locator('.post-layer [data-law="formulas:P022"]');
+  assert.equal(await reverse.count(),1);
+  assert.equal(await reverse.getAttribute('data-form'),'particles');
+  await reverse.locator('.related-open').click();
+  await post.locator(':scope > .formula-zone [data-quantity="C005"]').first().waitFor();
+  await page.click('#contextToggle');
+  await page.waitForSelector('.post-layer',{state:'hidden'});
+}
+
 async function checkResearchers(page) {
   await search(page, 'Ньютон');
   const result = page.locator('#researchers [data-person="newton"]');
@@ -170,6 +187,7 @@ async function checkEquations(page) {
   try {
     for (const [width, motion] of [[390, 'no-preference'], [1024, 'reduce']]) {
       const { page, errors } = await openFeed(browser, width, motion);
+      await checkVariants(page);
       await checkResearchers(page);
       await checkQuantity(page);
       await checkEquations(page);

@@ -16,6 +16,7 @@
     ],
     "school_order": [
       "vector",
+      "stage",
       "scalar"
     ],
     "default_without_profile": "source"

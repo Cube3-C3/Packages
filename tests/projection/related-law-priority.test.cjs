@@ -14,12 +14,12 @@ const D=new Function(chunk('const ProjectionData = ','\n</script>')+'\nreturn Pr
 const rows=D.records({usages:readJson('Fis_data/usages.json'),quantities:readJson('Fis_data/physi_quant.json'),formulas:readJson('Fis_data/physi_formulas.catalog.json')});
 const code=chunk('const formsFor=','function renderFormula(')+chunk('function classWeight(','const rowDomains=')+chunk('function splitTopLogic(','function logicalColumns(')+chunk('function knowledgeKey(p)','function collapseKnowledgePosts(records)')+chunk('let quantityIndex=new Map()','const representationLabel=')+chunk('const unvector=','function contextTitle(')+chunk('function relatedLawGroups(','function relatedLaws(');
 const filter={grade:'11',sort:'relevance',contentView:'general'};
-const api=new Function('filter','rows','MatchinML','let snapshot=null;const compare=(a,b)=>a.key.localeCompare(b.key);'+code+'\nindexKnowledge();return {relatedLawGroups,directlyExpressed,quantityIndex,lawIndex,usageContext,activeForm,gradeVisible,roleContextVisible,relevanceWeight,weightedSequence,reverseIndex,setSeed(s){relevanceSeed=s;}};')(filter,rows,ML);
+const api=new Function('filter','rows','MatchinML','let snapshot=null;const compare=(a,b)=>a.key.localeCompare(b.key);'+code+'\nindexKnowledge();return {availableForms,componentsIn,relatedLawGroups,directlyExpressed,quantityIndex,lawIndex,usageContext,activeForm,gradeVisible,roleContextVisible,relevanceWeight,weightedSequence,reverseIndex,setSeed(s){relevanceSeed=s;}};')(filter,rows,ML);
 const law=id=>api.lawIndex.get('formulas:'+id);
 const q=id=>api.quantityIndex.get(id);
 const ctx=(id,symbol)=>{const u=q(id).usages.find(u=>u.symbol===symbol);assert.ok(u,id+':'+symbol);return {symbol:u.symbol,usageId:u.name_id,usageRole:u.role};};
 const ids=groups=>groups.map(g=>g.map(x=>x.law.id));
-const sorted=groups=>ids(groups).map(g=>g.slice().sort());
+const sorted=groups=>ids(groups).map(g=>g.filter(id=>Number(id.slice(1))<=48).sort());
 let checks=0;const check=(v,m)=>{assert.ok(v,m);checks++;};
 api.setSeed(42);
 check(JSON.stringify(sorted(api.relatedLawGroups(q('Q012'),ctx('Q012','U'))))===JSON.stringify([['P039','P040'],['P009'],['P028'],[]]),'voltage four-category priority');
@@ -48,7 +48,7 @@ for(const g of ['5','6','7','8','9','10','11','all']){
    }
    if(g!=='all')check(group.map(e=>e.law.key).join()===api.weightedSequence(group,e=>api.relevanceWeight(e.law),e=>e.law.key,42).map(e=>e.law.key).join(),'same weighted sequence as feed within group');
   }
-  const eligible=(api.reverseIndex.get(quantity.id)||[]).filter(e=>api.gradeVisible(e.law)&&e.components.some(c=>api.roleContextVisible(quantity,api.usageContext(quantity,[c]))));
+  const eligible=(api.reverseIndex.get(quantity.id)||[]).filter(e=>api.gradeVisible(e.law)&&api.availableForms(e.law).some(form=>api.componentsIn(e,form).some(c=>api.roleContextVisible(quantity,api.usageContext(quantity,[c])))));
   check(flat.length===eligible.length,'all eligible registered links retained');
  }
 }

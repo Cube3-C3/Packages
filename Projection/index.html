@@ -300,7 +300,7 @@ const ProjectionData = (() => {
     const order=(x,allowed)=>strings(x)&&x.length===allowed.length&&new Set(x).size===allowed.length&&x.every(v=>allowed.includes(v));
     const s=p?.school,l=p?.law_forms,f=p?.feed,n=p?.numbers,a=p?.labels,c=p?.collections;
     return p?.schema_version==='1.0.0'&&integer(s?.min_grade,1,20)&&integer(s?.max_grade,s.min_grade,20)&&integer(s?.future_horizon,0,20)&&weight(s.future_weight)&&weight(s.past_decay)&&s.past_decay>0&&weight(s.unclassified_weight)
-      &&order(l?.all_order,['extended','vector','scalar'])&&order(l?.school_order,['vector','scalar'])&&l.default_without_profile==='source'
+      &&order(l?.all_order,['extended','vector','scalar'])&&(order(l?.school_order,['vector','scalar'])||order(l?.school_order,['vector','stage','scalar']))&&l.default_without_profile==='source'
       &&map(f?.priority_overrides)&&Object.values(f.priority_overrides).every(Number.isFinite)&&Number.isFinite(f.default_law_priority)&&Number.isFinite(f.default_other_priority)
       &&labels(a?.families_ru)&&labels(a?.roles_ru)&&labels(a?.representations_ru)&&labels(a?.unit_symbols_ru)&&Array.isArray(a?.related_law_groups)&&a.related_law_groups.length===4&&a.related_law_groups.every(bilingual)
       &&strings(n?.irrational_ids)&&strings(n?.unknown_ids)&&strings(n?.approximate_ids)&&integer(n.compact_decimal_digits,1,5)&&integer(n.irrational_digits,n.compact_decimal_digits,5)&&Number.isFinite(n.scientific_min)&&n.scientific_min>0&&Number.isFinite(n.scientific_max)&&n.scientific_max>n.scientific_min&&integer(n.finite_decimal_limit,1,4096)&&integer(n.periodic_decimal_limit,1,4096)
@@ -2831,7 +2831,8 @@ function make(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.
 const button=(text,handler,cls)=>{const b=make('button',text,cls);b.type='button';b.onclick=handler;return b};
 const formsFor=row=>row.source==='formulas'?[{
  id:'source',name:['Source','Исходная'],notation:'source',representation:row.raw.components?.[0]?.representation,
- lines:[row.raw.expression]
+ lines:[row.raw.expression],components:row.raw.components,
+ min_grade:row.raw.source_min_grade??row.raw.min_grade
 },...(row.raw.forms?.variants||[])]:[];
 // Physical laws have one deterministic presentation per educational profile.
 // Form eligibility uses the current class, not the next-class feed horizon.
@@ -2842,11 +2843,30 @@ function schoolFormId(row,grade=filter.grade||'all'){
  if(!p)return policy.default_without_profile;
  for(const mode of grade==='all'?policy.all_order:policy.school_order){
   if(mode==='vector'&&grade!=='all'&&!(Number.isInteger(p.vector_min_grade)&&Number(grade)>=p.vector_min_grade))continue;
+  if(mode==='stage'){
+   const eligible=(p.stages||[]).filter(s=>Number.isInteger(s.min_grade)&&s.min_grade<=Number(grade));
+   if(eligible.length)return eligible.sort((a,b)=>b.min_grade-a.min_grade)[0].form;
+   continue;
+  }
   const id=p[mode+'_form'];if(id)return id;
  }
  return p.scalar_form;
 }
+// Only an explicitly bound form can be opened from an alternative or reverse link.
+// The next-grade preview grants the default presentation alone.
+function availableForms(row){
+ const id=schoolFormId(row),forms=formsFor(row),primary=forms.find(f=>f.id===id);
+ if(!primary)return [];
+ const grade=filter.grade||'all';
+ const variants=forms.filter(f=>f.id!==id&&f.components?.length&&
+  (grade==='all'||Number.isInteger(f.min_grade)&&f.min_grade<=Number(grade)));
+ return [primary,...variants];
+}
 function activeForm(row,post=false,preferred=null){
+ if(post&&preferred){
+  const forms=availableForms(row);
+  return forms.find(f=>f.id===preferred)||forms[0];
+ }
  const id=schoolFormId(row);
  return formsFor(row).find(f=>f.id===id);
 }
@@ -3015,7 +3035,11 @@ const s=normalizeSearch($('search').value);if(!s)return true;
   row.raw.expression,row.raw.rewrite,row.raw.input,row.raw.output,
   ...hist.allCredits.map(c=>people[c.person_id]?.name||personName(c.person_id))];
  if(row.source==='quantities')fields.push(...feedUsages(row).flatMap(u=>[u.name,u.symbol,u.notes]));
- else fields.push(title(row),D.labelOf(row,state.lang),...(row.raw.components||[]).map(c=>c.symbol));
+ else fields.push(title(row),D.labelOf(row,state.lang),row.raw.domain,...(row.raw.components||[]).map(c=>c.symbol));
+ if(row.source==='formulas'){
+  fields.push(...availableForms(row).flatMap(f=>[...f.lines,...(f.components||[]).map(c=>c.symbol)]));
+  fields.push(...topicDefs().filter(d=>d.group==='physics'&&d.allowed.has(row.raw.domain)).map(d=>d.name));
+ }
  if(bothSidesCase(row))fields.push(bothSidesTitle(),t('уравнение неравенство сложение вычитание умножение деление','equation inequality addition subtraction multiplication division'));
  if(circuitMeta(row))fields.push(circuitTitle(),circuitMeta(row).symbol);
  for(const p of knowledgeRefs(row))fields.push(label(p.name),label(p.description),...p.groups.filter(g=>g.rules.some(r=>r.source===row.source&&r.id===row.id)).map(g=>label(g.name)));
@@ -3778,7 +3802,30 @@ try{if(!registry||row.source==='blocks')throw Error('no registry');if(approx){co
 function svgEl(tag,attrs){const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);return n;}
 // Directed edges are derived solely from catalog components (law -> quantity).
 let quantityIndex=new Map(),lawIndex=new Map(),reverseIndex=new Map();
-function indexKnowledge(){quantityIndex=new Map(rows.filter(r=>r.source==='quantities').map(r=>[r.id,r]));lawIndex=new Map(rows.filter(r=>r.source==='formulas').map(r=>[r.key,r]));reverseIndex=new Map();for(const law of lawIndex.values()){const byQuantity=new Map();for(const c of law.raw.components||[]){if(!quantityIndex.has(c.ref_id))continue;if(!byQuantity.has(c.ref_id))byQuantity.set(c.ref_id,[]);byQuantity.get(c.ref_id).push(c);}for(const [id,components] of byQuantity){const a=reverseIndex.get(id)||[];a.push({law,components});reverseIndex.set(id,a);}}}
+function indexKnowledge(){
+ quantityIndex=new Map(rows.filter(r=>r.source==='quantities').map(r=>[r.id,r]));
+ lawIndex=new Map(rows.filter(r=>r.source==='formulas').map(r=>[r.key,r]));
+ reverseIndex=new Map();
+ for(const law of lawIndex.values()){
+  const byQuantity=new Map();
+  for(const form of formsFor(law)){
+   for(const c of form.components||[]){
+    if(!quantityIndex.has(c.ref_id))continue;
+    if(!byQuantity.has(c.ref_id))byQuantity.set(c.ref_id,new Map());
+    const forms=byQuantity.get(c.ref_id);
+    if(!forms.has(form.id))forms.set(form.id,[]);
+    forms.get(form.id).push(c);
+   }
+  }
+  for(const [id,forms] of byQuantity){
+   if(!reverseIndex.has(id))reverseIndex.set(id,[]);
+   reverseIndex.get(id).push({law,forms});
+  }
+ }
+}
+function componentsIn(edge,form){
+ return edge.forms.get(form.components?form.id:'source')||[];
+}
 const symbolKey=s=>MatchinML.normalize(String(s??''),true);
 // A component is expressed only when it occupies a complete left-hand side
 // in the selected presentation, not merely when it occurs somewhere on the left.
@@ -3799,14 +3846,14 @@ const roleNames=()=>ProjectionContentPolicy.labels.roles_ru;
 function roleLabel(q,c){const u=q?.usages?.find(u=>u.role===c.role);return u?notationName(u.name):state.lang==='ru'?(roleNames()[c.role]||c.role||''):String(c.role||'').replaceAll('_',' ');}
 const unvector=s=>String(s??'').replace(/^vec\((.*)\)$/u,'$1').replace(/_+$/u,'');
 const baseSymbol=s=>unvector(s).replace(/_.*$/u,'');
-function usageContext(q,components){const c=components[0],source=unvector(c?.symbol||'');const us=q.usages||[],matches=us.filter(u=>symbolKey(unvector(u.symbol))===symbolKey(source));const base=baseSymbol(source);const pool=matches.length?matches:us.filter(u=>symbolKey(unvector(u.symbol))===symbolKey(base));const usage=pool.find(u=>u.role===c?.role)||pool[0]||null;return {symbol:usage?.symbol||base||q.id,usageId:usage?.name_id||null,usageRole:usage?.role||null,name:usage?.name||null};}
+function usageContext(q,components){const c=components[0],source=unvector(c?.symbol||'');const us=q.usages||[],matches=us.filter(u=>symbolKey(unvector(u.symbol))===symbolKey(source));const base=baseSymbol(source);const pool=matches.length?matches:us.filter(u=>symbolKey(unvector(u.symbol))===symbolKey(base));const usage=us.find(u=>u.name_id===c?.usage_id)||pool.find(u=>u.role===c?.role)||pool[0]||null;return {symbol:usage?.symbol||base||q.id,usageId:usage?.name_id||null,usageRole:usage?.role||null,name:usage?.name||null};}
 function contextTitle(q,context){return notationName(context?.name)||title(q);}
 function contextFor(law,components,form,q){return {lawKey:law.key,formId:form?.id||'source',...usageContext(q,components)};}
 function navigateComponent(law,components,form,symbol,origin){if(!opened||opened.key!==law.key)return;const q=quantityIndex.get(components[0]?.ref_id);if(!q||!components.every(c=>c.ref_id===q.id))return;const ctx=contextFor(law,components,form,q);openPost(q,origin,true,ctx);}
-function originContext(q,context){const box=make('section',null,'origin-context'),law=lawIndex.get(context.lawKey);box.append(make('p',t('Из формулы','From formula')));if(law){const b=button(title(law)+' · '+law.id,()=>openPost(law,b,true,null,context.formId));box.append(b);const f=activeForm(law,true);if(f&&f.id!=='source')box.append(make('p',label(f.name)));}return box;}
+function originContext(q,context){const box=make('section',null,'origin-context'),law=lawIndex.get(context.lawKey);box.append(make('p',t('Из формулы','From formula')));if(law){const b=button(title(law)+' · '+law.id,()=>openPost(law,b,true,null,context.formId));box.append(b);const f=activeForm(law,true,context.formId);if(f&&f.id!=='source')box.append(make('p',label(f.name)));}return box;}
 // Resolve the full catalog component first, but attach the action only to its base letter.
 function baseGlyph(el){if(!el)return null;if(el.localName==='mi')return el;if(['msub','msup','msubsup','mover','munder','munderover'].includes(el.localName))return baseGlyph(el.firstElementChild);return el.querySelector('mi');}
-function bindFormulaComponents(law,zone,form){const components=(law.raw.components||[]).filter(c=>quantityIndex.has(c.ref_id));if(!components.length)return;const used=new Set();
+function bindFormulaComponents(law,zone,form){const components=(form?.components||law.raw.components||[]).filter(c=>quantityIndex.has(c.ref_id));if(!components.length)return;const used=new Set();
  function candidates(symbol,relaxed=false){const key=symbolKey(symbol);const strip=x=>x.replace(/^vec\((.*)\)$/u,'$1');const exact=components.filter(c=>symbolKey(c.symbol)===key);if(exact.length||!relaxed)return exact;return components.filter(c=>strip(symbolKey(c.symbol))===strip(key));}
  function select(symbol,relaxed=false){const a=candidates(symbol,relaxed);if(!a.length)return null;const fresh=a.find(c=>!used.has(c));const c=fresh||(a.length===1?a[0]:null);if(!c)return null;used.add(c);return [c];}
  function bind(el,cs,symbol){if(!cs?.length||!cs.every(c=>c.ref_id===cs[0].ref_id))return false;const q=quantityIndex.get(cs[0].ref_id),context=usageContext(q,cs);const name=contextTitle(q,context);const glyph=el.localName==='span'?el:baseGlyph(el);if(!glyph)return false;if(el!==glyph)el.setAttribute('data-component-container','');glyph.setAttribute('data-component-link','');glyph.setAttribute('data-quantity',q.id);glyph.setAttribute('data-symbol',context.symbol);if(context.usageId)glyph.setAttribute('data-usage',context.usageId);glyph.setAttribute('aria-label',context.symbol+' · '+name);glyph.setAttribute('title',name+' · '+t('Открыть величину','Open quantity'));glyph.setAttribute('role','link');glyph.setAttribute('tabindex','0');const go=e=>{e.preventDefault();e.stopPropagation();navigateComponent(law,cs,form,symbol,glyph);};glyph.addEventListener('click',go);glyph.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){go(e)}});return true;}
@@ -3830,16 +3877,18 @@ function relatedLawGroups(q,context,edges=reverseIndex.get(q.id)||[]){
  for(const edge of edges){
   const law=edge.law;
   if(!gradeVisible(law))continue;
-  const form=activeForm(law,true);
-  if(!form)continue;
-  let rank=4;
-  for(const c of edge.components){
-   const u=usageContext(q,[c]);
-   if(!roleContextVisible(q,u))continue;
-   const candidate=(sameRole(u)?0:2)+(directlyExpressed(law,c,form)?0:1);
-   rank=Math.min(rank,candidate);
+  let best=null;
+  for(const form of availableForms(law)){
+   const components=componentsIn(edge,form);
+   for(const c of components){
+    const u=usageContext(q,[c]);
+    if(!roleContextVisible(q,u))continue;
+    const rank=(sameRole(u)?0:2)+(directlyExpressed(law,c,form)?0:1);
+    if(!best||rank<best.rank)best={law,components,form,rank};
+   }
+   if(best?.rank===0)break;
   }
-  if(rank<4)groups[rank].push({...edge,form,rank});
+  if(best)groups[best.rank].push(best);
  }
  return groups.map(group=>(filter.grade||'all')!=='all'&&filter.sort==='relevance'
   ?weightedSequence(group,edge=>relevanceWeight(edge.law),edge=>edge.law.key)
@@ -3851,7 +3900,7 @@ function relatedLaws(q,context,previous=null){
  const saved=new Map();
  if(previous){
   section.classList.add('reordered');
-  for(const entry of previous.querySelectorAll('.related-law'))saved.set(entry.dataset.law,entry);
+  for(const entry of previous.querySelectorAll('.related-law'))saved.set(entry.dataset.law+":"+entry.dataset.form,entry);
  }
  const headings=ProjectionContentPolicy.labels.related_law_groups.map(([en,ru])=>t(ru,en));
  const count=groups.reduce((sum,g)=>sum+g.length,0);
@@ -3864,11 +3913,11 @@ function relatedLaws(q,context,previous=null){
   category.dataset.relatedCategory=String(rank);
   category.append(make('h3',headings[rank]));
   for(const {law,form} of group){
-   let entry=saved.get(law.key);
+   let entry=saved.get(law.key+":"+form.id);
    if(!entry){
     entry=make('div',null,'related-law');
     entry.style.setProperty('--delay',Math.min(ordinal++,6)*38+'ms');
-    entry.dataset.law=law.key;
+    entry.dataset.law=law.key;entry.dataset.form=form.id;
     const zone=make('div',null,'formula-zone');
     renderMath(law,zone,{post:false,form});entry.append(zone);
     const b=button(title(law)+(context?.lawKey===law.key?t(' · исходная формула',' · origin formula'):''),()=>openPost(law,b,true,null,form.id),'related-open');
@@ -3884,8 +3933,22 @@ function relatedLaws(q,context,previous=null){
  return section;
 }
 
-function details(row,hist,context=null,form=null,post=false){const e=make('div',null,'details'),r=row.raw,restrictedRoles=row.source==='quantities'&&gradeUsages(row).length<(row.usages||[]).length,description=restrictedRoles?'':label(row.source==='formulas'?presentationText(row,'description',form||activeForm(row)):r.description)||r.notes,conditions=label(row.source==='formulas'?presentationText(row,'conditions',form||activeForm(row)):r.conditions);if(description)e.append(make('p',description));if(conditions&&!['formulas','transformations','inference'].includes(row.source))e.append(make('p',t('Условия: ','Conditions: ')+conditions));if(row.source==='quantities'&&r.dimension){e.append(make('p',t('Размерность: ','Dimension: ')+r.dimension));const u=unitFor(row,context?.usageRole);if(u?.law_id)e.append(make('p',t('Когерентная единица из формулы: ','Coherent unit from formula: ')+u.law_id,'caption'));const conversions=usConversions(row);if(conversions)e.append(conversions);}if(row.source==='formulas'&&r.components?.length){const d=make('details');d.append(make('summary',t('Компоненты · ','Components · ')+r.components.length));const list=make('ul');const seen=new Set();for(const c of r.components){const q=quantityIndex.get(c.ref_id);if(!q)continue;const ctx=usageContext(q,[c]),key=q.id+'|'+(ctx.usageId||ctx.symbol);if(seen.has(key))continue;seen.add(key);const item=make('li');item.append(post?button(ctx.symbol+' · '+contextTitle(q,ctx),()=>navigateComponent(row,[c],form||activeForm(row),ctx.symbol,item),'component-reference'):make('span',ctx.symbol+' · '+contextTitle(q,ctx)));if(q.subject==='physics'){const u=unitView(q,ctx.usageRole);if(u)item.append(u);}list.append(item);}d.firstElementChild.textContent=t('Компоненты · ','Components · ')+seen.size;d.append(list);e.append(d);}if(hist.h.notes||hist.credits.length){const d=make('details');d.append(make('summary',t('История знания','History of knowledge')));if(hist.h.notes)d.append(make('p',hist.h.notes));if(hist.date)d.append(make('p',dateText(hist.date)+' · '+hist.date.kind+(hist.date.review?' · '+hist.date.review:''),'caption'));for(const c of hist.credits){const p=make('p');p.append(button(personName(c.person_id),()=>openAuthor(c.person_id),'small-btn'),document.createTextNode(' · '+c.role+(c.year?' · '+c.year:'')));if(c.source_url&&/^https:\/\//.test(c.source_url)){const a=make('a',t('Источник','Source'));a.href=c.source_url;a.target='_blank';a.rel='noopener';p.append(document.createTextNode(' · '),a)}d.append(p);}for(const topic of hist.topics){const date=dateText(topic.date);d.append(make('p',label(topic.name)+(date?' · '+date:'')+' · '+t('исторический контекст, не дата формулы','historical context, not rule date'),'caption'));}for(const ev of hist.h.events||[])d.append(make('p',dateText(ev)+' · '+ev.kind,'caption'));e.append(d);}const f=form||activeForm(row);if(row.source==='formulas'){
+function details(row,hist,context=null,form=null,post=false){const e=make('div',null,'details'),r=row.raw,restrictedRoles=row.source==='quantities'&&gradeUsages(row).length<(row.usages||[]).length,description=restrictedRoles?'':label(row.source==='formulas'?presentationText(row,'description',form||activeForm(row)):r.description)||r.notes,conditions=label(row.source==='formulas'?presentationText(row,'conditions',form||activeForm(row)):r.conditions);if(description)e.append(make('p',description));if(conditions&&!['formulas','transformations','inference'].includes(row.source))e.append(make('p',t('Условия: ','Conditions: ')+conditions));if(row.source==='quantities'&&r.dimension){e.append(make('p',t('Размерность: ','Dimension: ')+r.dimension));const u=unitFor(row,context?.usageRole);if(u?.law_id)e.append(make('p',t('Когерентная единица из формулы: ','Coherent unit from formula: ')+u.law_id,'caption'));const conversions=usConversions(row);if(conversions)e.append(conversions);}const components=form?.components||r.components;if(row.source==='formulas'&&components?.length){const d=make('details');d.append(make('summary',t('Компоненты · ','Components · ')+components.length));const list=make('ul');const seen=new Set();for(const c of components){const q=quantityIndex.get(c.ref_id);if(!q)continue;const ctx=usageContext(q,[c]),key=q.id+'|'+(ctx.usageId||ctx.symbol);if(seen.has(key))continue;seen.add(key);const item=make('li');item.append(post?button(ctx.symbol+' · '+contextTitle(q,ctx),()=>navigateComponent(row,[c],form||activeForm(row),ctx.symbol,item),'component-reference'):make('span',ctx.symbol+' · '+contextTitle(q,ctx)));if(q.subject==='physics'){const u=unitView(q,ctx.usageRole);if(u)item.append(u);}list.append(item);}d.firstElementChild.textContent=t('Компоненты · ','Components · ')+seen.size;d.append(list);e.append(d);}if(hist.h.notes||hist.credits.length){const d=make('details');d.append(make('summary',t('История знания','History of knowledge')));if(hist.h.notes)d.append(make('p',hist.h.notes));if(hist.date)d.append(make('p',dateText(hist.date)+' · '+hist.date.kind+(hist.date.review?' · '+hist.date.review:''),'caption'));for(const c of hist.credits){const p=make('p');p.append(button(personName(c.person_id),()=>openAuthor(c.person_id),'small-btn'),document.createTextNode(' · '+c.role+(c.year?' · '+c.year:'')));if(c.source_url&&/^https:\/\//.test(c.source_url)){const a=make('a',t('Источник','Source'));a.href=c.source_url;a.target='_blank';a.rel='noopener';p.append(document.createTextNode(' · '),a)}d.append(p);}for(const topic of hist.topics){const date=dateText(topic.date);d.append(make('p',label(topic.name)+(date?' · '+date:'')+' · '+t('исторический контекст, не дата формулы','historical context, not rule date'),'caption'));}for(const ev of hist.h.events||[])d.append(make('p',dateText(ev)+' · '+ev.kind,'caption'));e.append(d);}const f=form||activeForm(row);if(row.source==='formulas'){
  if(conditions)e.append(make('p',t('Условия: ','Conditions: ')+conditions));
+ const alternatives=post?availableForms(row).filter(x=>x.id!==f?.id):[];
+ if(alternatives.length){
+  const more=make('details',null,'law-variants');
+  more.append(make('summary',t('Другие записи','Other forms')+' · '+alternatives.length));
+  for(const variant of alternatives){
+   const b=button(label(variant.name),()=>openPost(row,b,true,null,variant.id),'component-reference');
+   b.dataset.form=variant.id;
+   const zone=make('div',null,'formula-zone');
+   renderFormula(row,zone,variant,true);
+   more.append(b,zone);
+   if(variant.conditions)more.append(make('p',label(variant.conditions),'caption'));
+  }
+  e.append(more);
+ }
  const formConditions=label(f?.conditions);
  if(formConditions&&formConditions!==conditions)e.append(make('p',formConditions,'caption'));
 }const src=make('a',t('Запись в реестре','Registry record')+' · '+row.id);src.href='https://github.com/'+D.REPO+'/blob/'+branch+'/'+D.FILES[row.source];src.target='_blank';src.rel='noopener';e.append(src);if(row.source==='quantities')e.append(relatedLaws(row,context));return e;}
