@@ -1,6 +1,6 @@
 {
   "meta": {
-    "version": "0.14",
+    "version": "0.15",
     "description": "Хаб физических величин + математических констант. Имена и символы — в usages.json. Величина несёт dimension, math_kind, invariance. math_kind и invariance — [en, ru] (language_order). math_kind[0] ∈ {scalar, vector, pseudovector, complex} для математической валидации AST. category удалён (v0.12).",
     "created": "2026-08-13",
     "language_order": [
@@ -636,6 +636,149 @@
             "scalar",
             "скаляр"
           ]
+        },
+        {
+          "id": "Q050",
+          "dimension": "[M L T^{-3} I^{-1}]",
+          "invariance": [
+            "model dependent",
+            "зависит от модели"
+          ],
+          "notes": "Сила на единицу положительного пробного заряда в данной точке поля.",
+          "math_kind": [
+            "vector",
+            "вектор"
+          ]
+        },
+        {
+          "id": "Q051",
+          "dimension": "[M L T^{-1}]",
+          "invariance": [
+            "model dependent",
+            "зависит от модели"
+          ],
+          "notes": "Импульс силы за интервал времени. Для равнодействующей равен изменению импульса тела.",
+          "math_kind": [
+            "vector",
+            "вектор"
+          ]
+        },
+        {
+          "id": "Q052",
+          "dimension": "[1]",
+          "invariance": [
+            "model dependent",
+            "зависит от модели"
+          ],
+          "notes": "Доля подведённой энергии, перешедшая в полезную работу. Процент равен одной сотой.",
+          "math_kind": [
+            "scalar",
+            "скаляр"
+          ]
+        },
+        {
+          "id": "Q053",
+          "dimension": "[1]",
+          "invariance": [
+            "model dependent",
+            "зависит от модели"
+          ],
+          "notes": "Отношение поперечного размера изображения к размеру предмета с учётом ориентации.",
+          "math_kind": [
+            "scalar",
+            "скаляр"
+          ]
+        },
+        {
+          "id": "Q054",
+          "dimension": "[L^2 T^{-2}]",
+          "invariance": [
+            "model dependent",
+            "зависит от модели"
+          ],
+          "notes": "Теплота полного сгорания единицы массы топлива при заданных условиях.",
+          "math_kind": [
+            "scalar",
+            "скаляр"
+          ]
+        },
+        {
+          "id": "Q055",
+          "dimension": "[L^3 T^{-1}]",
+          "invariance": [
+            "model dependent",
+            "зависит от модели"
+          ],
+          "notes": "Объём, проходящий через поперечное сечение за единицу времени.",
+          "math_kind": [
+            "scalar",
+            "скаляр"
+          ]
+        },
+        {
+          "id": "Q056",
+          "dimension": "[M T^{-1}]",
+          "invariance": [
+            "model dependent",
+            "зависит от модели"
+          ],
+          "notes": "Масса, проходящая через поперечное сечение за единицу времени.",
+          "math_kind": [
+            "scalar",
+            "скаляр"
+          ]
+        },
+        {
+          "id": "Q057",
+          "dimension": "[1]",
+          "invariance": [
+            "model dependent",
+            "зависит от модели"
+          ],
+          "notes": "Отношение первичного напряжения к вторичному на холостом ходу.",
+          "math_kind": [
+            "scalar",
+            "скаляр"
+          ]
+        },
+        {
+          "id": "Q058",
+          "dimension": "[1]",
+          "invariance": [
+            "model dependent",
+            "зависит от модели"
+          ],
+          "notes": "Число повторяющихся элементов или полных циклов. Физические частицы учитываются отдельно в Q022.",
+          "math_kind": [
+            "scalar",
+            "скаляр"
+          ]
+        },
+        {
+          "id": "Q059",
+          "dimension": "[T^{-1}]",
+          "invariance": [
+            "model dependent",
+            "зависит от модели"
+          ],
+          "notes": "Угловая скорость вращения твёрдого тела. Направлена по оси вращения по правилу правой руки.",
+          "math_kind": [
+            "pseudovector",
+            "псевдовектор"
+          ]
+        },
+        {
+          "id": "Q060",
+          "dimension": "[1]",
+          "invariance": [
+            "model dependent",
+            "зависит от модели"
+          ],
+          "notes": "Единичный вектор, задающий направление.",
+          "math_kind": [
+            "vector",
+            "вектор"
+          ]
         }
       ],
       "фундаментальная константа": [
@@ -1003,7 +1146,7 @@
             "инвариантна"
           ],
           "notes": "Магнитная постоянная вакуума",
-          "value": 0.00000125663706212,
+          "value": 1.25663706212e-06,
           "value_unit": "H·m⁻¹",
           "exact": false,
           "notes_value": "μ₀ = 2·α·h/(e²·c) после переопределения SI 2019",
@@ -1156,6 +1299,60 @@
             "events": [],
             "review": "not_applicable"
           }
+        },
+        {
+          "id": "C010",
+          "dimension": "[N^{-1}]",
+          "si_unit": [
+            "reciprocal mole",
+            "обратный моль"
+          ],
+          "invariance": [
+            "invariant",
+            "инвариантна"
+          ],
+          "notes": "Постоянная Авогадро. Число элементарных объектов в одном моле закреплено в СИ с 2019 года.",
+          "value": 6.02214076e+23,
+          "value_unit": "mol⁻¹",
+          "exact": true,
+          "math_kind": [
+            "scalar",
+            "скаляр"
+          ],
+          "reference_url": "https://physics.nist.gov/cgi-bin/cuu/Value?na",
+          "coefficient_value": {
+            "expression": [
+              "integer",
+              "602214076000000000000000"
+            ],
+            "unit_system": "SI",
+            "exact": true,
+            "source": {
+              "edition": "SI 2019",
+              "url": "https://physics.nist.gov/cgi-bin/cuu/Value?na"
+            }
+          }
+        },
+        {
+          "id": "C011",
+          "dimension": "[M L^3 T^{-4} I^{-2}]",
+          "si_unit": [
+            "newton square metre per coulomb squared",
+            "ньютон на квадрат кулона, умноженный на квадрат метра"
+          ],
+          "invariance": [
+            "invariant",
+            "инвариантна"
+          ],
+          "notes": "Постоянная Кулона равна 1/(4πε₀). Численное приближение вычислено по C006 данного каталога.",
+          "value": 8987551792.261171,
+          "value_unit": "N·m²/C²",
+          "exact": false,
+          "math_kind": [
+            "scalar",
+            "скаляр"
+          ],
+          "reference_url": "https://physics.nist.gov/cgi-bin/cuu/Value?ep0"
         }
       ]
     },

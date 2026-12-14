@@ -16,12 +16,12 @@ const env={filter:{grade:'all',contentView:'general'},snapshot:{data:catalogs},s
 const code=chunk('const label=(s)','function matches(row)')+chunk('function matches(row)','const priority=')+chunk('function knowledgeKey(p)','function collapseKnowledgePosts(records)')+chunk('function quantityRoleChoices(row,context)','function appendRoleSymbol')+chunk('function quantityTileContext(row)','function quantityTile(entry)');
 const api=new Function('D','env','$','t',`let {filter,snapshot,subjects,topics,view,author,state}=env;let people={},favs=new Set();const matchesContentView=()=>true,bothSidesCase=()=>false,circuitMeta=()=>false;const bothSidesKey='',circuitKey='';${code}\nreturn {gradeVisible,gradeUsages,feedUsages,roleContextVisible,rowDomains,topicMatches,quantityRoleChoices,quantityTileContext,title,matches};`)(D,env,()=>env.search,(ru,en)=>ru);
 const usages=Object.values(catalogs.usages.usages).flat();
-assert.equal(usages.length,95);
+assert.equal(usages.length,189);
 assert.equal(new Set(usages.map(u=>u.name_id)).size,usages.length);
 assert.ok(usages.every(u=>u.min_grade===null||Number.isInteger(u.min_grade)&&u.min_grade>=5&&u.min_grade<=11));
-assert.equal(rows.length,63);
-assert.equal(rows.flatMap(r=>r.usages).length,95);
-const expected={5:[12,8],6:[26,19],7:[45,32],8:[56,36],9:[75,49],10:[84,56],11:[84,56],all:[95,63]};
+assert.equal(rows.length,76);
+assert.equal(rows.flatMap(r=>r.usages).length,189);
+const expected={5:[12,8],6:[44,20],7:[73,34],8:[108,40],9:[148,57],10:[173,66],11:[173,66],all:[189,76]};
 const roles=row=>api.quantityRoleChoices(row).map(x=>x.usageId);
 const byId=id=>rows.find(r=>r.id===id);
 const length=byId('Q008'),voltage=byId('Q012'),angle=byId('Q043');

@@ -1,6 +1,6 @@
 {
   "meta": {
-    "version": "0.5",
+    "version": "0.6",
     "description": "Контекстные употребления обозначений. Группировка по quantity_id (как в старом symbols.json). name_id — стабильный ключ употребления. Имена и символы живут здесь; domains[] + role дают контекст.",
     "created": "2026-08-13",
     "language_order": [
@@ -63,6 +63,110 @@
         "role": "particle_energy",
         "notes": "Энергия частицы",
         "min_grade": null
+      },
+      {
+        "name_id": "S135",
+        "symbol": "E_p",
+        "name": [
+          "potential energy",
+          "потенциальная энергия"
+        ],
+        "domains": [
+          "mechanics"
+        ],
+        "role": "potential_energy",
+        "min_grade": 7
+      },
+      {
+        "name_id": "S136",
+        "symbol": "E_k",
+        "name": [
+          "kinetic energy",
+          "кинетическая энергия"
+        ],
+        "domains": [
+          "mechanics"
+        ],
+        "role": "kinetic_energy",
+        "min_grade": 9
+      },
+      {
+        "name_id": "S137",
+        "symbol": "E_0",
+        "name": [
+          "rest energy",
+          "энергия покоя"
+        ],
+        "domains": [
+          "special_relativity"
+        ],
+        "role": "rest_energy",
+        "min_grade": 11
+      },
+      {
+        "name_id": "S138",
+        "symbol": "W",
+        "name": [
+          "electric field energy",
+          "энергия электрического поля"
+        ],
+        "domains": [
+          "electrostatics"
+        ],
+        "role": "electric_energy",
+        "min_grade": 10
+      },
+      {
+        "name_id": "S139",
+        "symbol": "W_p",
+        "name": [
+          "electric potential energy",
+          "потенциальная энергия заряда"
+        ],
+        "domains": [
+          "electrostatics"
+        ],
+        "role": "electric_potential_energy",
+        "min_grade": 10
+      },
+      {
+        "name_id": "S140",
+        "symbol": "W",
+        "name": [
+          "magnetic field energy",
+          "энергия магнитного поля"
+        ],
+        "domains": [
+          "electrodynamics"
+        ],
+        "role": "magnetic_energy",
+        "min_grade": 11
+      },
+      {
+        "name_id": "S141",
+        "symbol": "E_ср",
+        "name": [
+          "mean translational energy",
+          "средняя кинетическая энергия поступательного движения"
+        ],
+        "domains": [
+          "statistical_physics"
+        ],
+        "role": "mean_kinetic_energy",
+        "min_grade": 10
+      },
+      {
+        "name_id": "S142",
+        "symbol": "E",
+        "name": [
+          "photon energy",
+          "энергия фотона"
+        ],
+        "domains": [
+          "quantum_physics"
+        ],
+        "role": "photon_energy",
+        "min_grade": 11
       }
     ],
     "Q002": [
@@ -81,6 +185,19 @@
         "role": "momentum",
         "notes": "Импульс",
         "min_grade": 9
+      },
+      {
+        "name_id": "S143",
+        "symbol": "p",
+        "name": [
+          "photon momentum",
+          "импульс фотона"
+        ],
+        "domains": [
+          "quantum_physics"
+        ],
+        "role": "photon_momentum",
+        "min_grade": 11
       }
     ],
     "Q003": [
@@ -98,6 +215,45 @@
         "role": "mass",
         "notes": "Масса",
         "min_grade": 5
+      },
+      {
+        "name_id": "S144",
+        "symbol": "m_0",
+        "name": [
+          "particle mass",
+          "масса частицы"
+        ],
+        "domains": [
+          "statistical_physics"
+        ],
+        "role": "particle_mass",
+        "min_grade": 10
+      },
+      {
+        "name_id": "S145",
+        "symbol": "M",
+        "name": [
+          "mass of planet",
+          "масса планеты"
+        ],
+        "domains": [
+          "gravitation"
+        ],
+        "role": "planet_mass",
+        "min_grade": 9
+      },
+      {
+        "name_id": "S146",
+        "symbol": "m",
+        "name": [
+          "fuel mass",
+          "масса топлива"
+        ],
+        "domains": [
+          "thermodynamics"
+        ],
+        "role": "fuel_mass",
+        "min_grade": 8
       }
     ],
     "Q004": [
@@ -115,6 +271,99 @@
         "role": "force",
         "notes": "Основное обозначение силы",
         "min_grade": 7
+      },
+      {
+        "name_id": "S147",
+        "symbol": "N",
+        "name": [
+          "normal force",
+          "реакция опоры"
+        ],
+        "domains": [
+          "dynamics"
+        ],
+        "role": "normal_reaction",
+        "min_grade": 9
+      },
+      {
+        "name_id": "S148",
+        "symbol": "F_тр",
+        "name": [
+          "kinetic friction",
+          "сила трения скольжения"
+        ],
+        "domains": [
+          "dynamics"
+        ],
+        "role": "sliding_friction",
+        "min_grade": 9
+      },
+      {
+        "name_id": "S149",
+        "symbol": "F_т",
+        "name": [
+          "gravitational force",
+          "сила тяжести"
+        ],
+        "domains": [
+          "dynamics",
+          "gravitation"
+        ],
+        "role": "weight_force",
+        "min_grade": 7
+      },
+      {
+        "name_id": "S150",
+        "symbol": "F",
+        "name": [
+          "net force",
+          "равнодействующая"
+        ],
+        "domains": [
+          "dynamics"
+        ],
+        "role": "resultant_force",
+        "min_grade": 9
+      },
+      {
+        "name_id": "S151",
+        "symbol": "F",
+        "name": [
+          "Coulomb force",
+          "сила Кулона"
+        ],
+        "domains": [
+          "electrostatics"
+        ],
+        "role": "coulomb_force",
+        "min_grade": 10
+      },
+      {
+        "name_id": "S152",
+        "symbol": "F_n",
+        "name": [
+          "normal force",
+          "сила нормального давления"
+        ],
+        "domains": [
+          "mechanics",
+          "fluid_mechanics"
+        ],
+        "role": "normal_force",
+        "min_grade": 7
+      },
+      {
+        "name_id": "S153",
+        "symbol": "F",
+        "name": [
+          "electric force",
+          "сила электрического поля"
+        ],
+        "domains": [
+          "electrostatics"
+        ],
+        "role": "electric_force",
+        "min_grade": 10
       }
     ],
     "Q005": [
@@ -147,6 +396,136 @@
         "role": "flow_velocity",
         "notes": "Скорость потока.",
         "min_grade": null
+      },
+      {
+        "name_id": "S154",
+        "symbol": "v_0",
+        "name": [
+          "initial velocity",
+          "начальная скорость"
+        ],
+        "domains": [
+          "kinematics"
+        ],
+        "role": "initial_velocity",
+        "min_grade": 9
+      },
+      {
+        "name_id": "S155",
+        "symbol": "v_2",
+        "name": [
+          "final velocity",
+          "конечная скорость"
+        ],
+        "domains": [
+          "kinematics"
+        ],
+        "role": "final_velocity",
+        "min_grade": 9
+      },
+      {
+        "name_id": "S156",
+        "symbol": "v_отн",
+        "name": [
+          "relative velocity",
+          "относительная скорость"
+        ],
+        "domains": [
+          "kinematics"
+        ],
+        "role": "relative_velocity",
+        "min_grade": 9
+      },
+      {
+        "name_id": "S157",
+        "symbol": "v_ср",
+        "name": [
+          "average speed",
+          "средняя путевая скорость"
+        ],
+        "domains": [
+          "kinematics"
+        ],
+        "role": "average_speed",
+        "min_grade": 7
+      },
+      {
+        "name_id": "S158",
+        "symbol": "v_кв",
+        "name": [
+          "root mean square speed",
+          "среднеквадратичная скорость"
+        ],
+        "domains": [
+          "statistical_physics"
+        ],
+        "role": "rms_speed",
+        "min_grade": 10
+      },
+      {
+        "name_id": "S159",
+        "symbol": "v",
+        "name": [
+          "wave speed",
+          "скорость распространения волны"
+        ],
+        "domains": [
+          "oscillations_and_waves"
+        ],
+        "role": "wave_speed",
+        "min_grade": 9
+      },
+      {
+        "name_id": "S160",
+        "symbol": "v",
+        "name": [
+          "speed of light in medium",
+          "скорость света в среде"
+        ],
+        "domains": [
+          "geometrical_optics"
+        ],
+        "role": "light_speed",
+        "min_grade": 9
+      },
+      {
+        "name_id": "S161",
+        "symbol": "v",
+        "name": [
+          "flow speed",
+          "скорость течения"
+        ],
+        "domains": [
+          "fluid_mechanics"
+        ],
+        "role": "flow_speed",
+        "min_grade": null
+      },
+      {
+        "name_id": "S162",
+        "symbol": "v_x",
+        "name": [
+          "velocity component",
+          "проекция скорости"
+        ],
+        "domains": [
+          "kinematics"
+        ],
+        "role": "velocity_projection",
+        "min_grade": 9
+      },
+      {
+        "name_id": "S163",
+        "symbol": "u",
+        "name": [
+          "velocity after collision",
+          "скорость после взаимодействия"
+        ],
+        "domains": [
+          "dynamics"
+        ],
+        "role": "outgoing_velocity",
+        "min_grade": 9
       }
     ],
     "Q006": [
@@ -184,6 +563,32 @@
         "representation": "magnitude",
         "notes": "Ускорение свободного падения (модуль g ≈ 9.8 м/с² у поверхности Земли); в формулах маятника, Архимеда, потенциальной энергии.",
         "min_grade": 7
+      },
+      {
+        "name_id": "S164",
+        "symbol": "a_n",
+        "name": [
+          "centripetal acceleration",
+          "центростремительное ускорение"
+        ],
+        "domains": [
+          "kinematics"
+        ],
+        "role": "centripetal_acceleration",
+        "min_grade": 9
+      },
+      {
+        "name_id": "S165",
+        "symbol": "a_x",
+        "name": [
+          "acceleration component",
+          "проекция ускорения"
+        ],
+        "domains": [
+          "kinematics"
+        ],
+        "role": "acceleration_projection",
+        "min_grade": 9
       }
     ],
     "Q007": [
@@ -228,6 +633,47 @@
         "role": "time",
         "notes": "Альтернативное обозначение времени, в том числе длительности.",
         "min_grade": 5
+      },
+      {
+        "name_id": "S166",
+        "symbol": "t_1",
+        "name": [
+          "initial time",
+          "начальный момент"
+        ],
+        "domains": [
+          "kinematics"
+        ],
+        "role": "initial_time",
+        "min_grade": 9
+      },
+      {
+        "name_id": "S167",
+        "symbol": "t_2",
+        "name": [
+          "final time",
+          "конечный момент"
+        ],
+        "domains": [
+          "kinematics"
+        ],
+        "role": "final_time",
+        "min_grade": 9
+      },
+      {
+        "name_id": "S168",
+        "symbol": "t",
+        "name": [
+          "duration",
+          "длительность процесса"
+        ],
+        "domains": [
+          "mechanics",
+          "thermodynamics",
+          "circuit_theory"
+        ],
+        "role": "duration",
+        "min_grade": 7
       }
     ],
     "Q008": [
@@ -413,6 +859,123 @@
         "role": "image_distance",
         "notes": "Расстояние до изображения",
         "min_grade": 8
+      },
+      {
+        "name_id": "S169",
+        "symbol": "r",
+        "name": [
+          "displacement",
+          "перемещение"
+        ],
+        "domains": [
+          "kinematics"
+        ],
+        "role": "displacement",
+        "min_grade": 9
+      },
+      {
+        "name_id": "S170",
+        "symbol": "R",
+        "name": [
+          "orbital radius",
+          "радиус орбиты"
+        ],
+        "domains": [
+          "gravitation"
+        ],
+        "role": "orbital_radius",
+        "min_grade": 9
+      },
+      {
+        "name_id": "S171",
+        "symbol": "d",
+        "name": [
+          "plate separation",
+          "расстояние между обкладками"
+        ],
+        "domains": [
+          "electrostatics"
+        ],
+        "role": "plate_spacing",
+        "min_grade": 10
+      },
+      {
+        "name_id": "S172",
+        "symbol": "H",
+        "name": [
+          "image height",
+          "высота изображения"
+        ],
+        "domains": [
+          "geometrical_optics"
+        ],
+        "role": "image_height",
+        "min_grade": 11
+      },
+      {
+        "name_id": "S173",
+        "symbol": "h",
+        "name": [
+          "object height",
+          "высота предмета"
+        ],
+        "domains": [
+          "geometrical_optics"
+        ],
+        "role": "object_height",
+        "min_grade": 11
+      },
+      {
+        "name_id": "S174",
+        "symbol": "h",
+        "name": [
+          "depth",
+          "глубина"
+        ],
+        "domains": [
+          "fluid_mechanics"
+        ],
+        "role": "depth",
+        "min_grade": 7
+      },
+      {
+        "name_id": "S175",
+        "symbol": "r",
+        "name": [
+          "distance from charge",
+          "расстояние до заряда"
+        ],
+        "domains": [
+          "electrostatics"
+        ],
+        "role": "charge_distance",
+        "min_grade": 10
+      },
+      {
+        "name_id": "S176",
+        "symbol": "λ",
+        "name": [
+          "de Broglie wavelength",
+          "длина волны де Бройля"
+        ],
+        "domains": [
+          "quantum_physics"
+        ],
+        "role": "matter_wavelength",
+        "min_grade": 11
+      },
+      {
+        "name_id": "S210",
+        "symbol": "λ_макс",
+        "name": [
+          "threshold wavelength",
+          "пороговая длина волны"
+        ],
+        "domains": [
+          "quantum_physics"
+        ],
+        "role": "threshold_wavelength",
+        "min_grade": 11
       }
     ],
     "Q009": [
@@ -459,6 +1022,124 @@
         "role": "work_function",
         "notes": "Минимальная положительная энергия удаления электрона из материала в вакуум; зависит от материала и состояния поверхности.",
         "min_grade": 11
+      },
+      {
+        "name_id": "S177",
+        "symbol": "A",
+        "name": [
+          "work by gas",
+          "работа газа"
+        ],
+        "domains": [
+          "thermodynamics"
+        ],
+        "role": "gas_work",
+        "min_grade": 10
+      },
+      {
+        "name_id": "S178",
+        "symbol": "A_внеш",
+        "name": [
+          "work on gas",
+          "работа над газом"
+        ],
+        "domains": [
+          "thermodynamics"
+        ],
+        "role": "external_work",
+        "min_grade": 10
+      },
+      {
+        "name_id": "S179",
+        "symbol": "A",
+        "name": [
+          "work by field",
+          "работа электрического поля"
+        ],
+        "domains": [
+          "circuit_theory",
+          "electrostatics"
+        ],
+        "role": "field_work",
+        "min_grade": 8
+      },
+      {
+        "name_id": "S180",
+        "symbol": "A",
+        "name": [
+          "electrical work",
+          "работа тока"
+        ],
+        "domains": [
+          "circuit_theory"
+        ],
+        "role": "current_work",
+        "min_grade": 8
+      },
+      {
+        "name_id": "S181",
+        "symbol": "A_пол",
+        "name": [
+          "useful work",
+          "полезная работа"
+        ],
+        "domains": [
+          "mechanics"
+        ],
+        "role": "useful_work",
+        "min_grade": 7
+      },
+      {
+        "name_id": "S182",
+        "symbol": "A_зат",
+        "name": [
+          "input work",
+          "затраченная работа"
+        ],
+        "domains": [
+          "mechanics"
+        ],
+        "role": "input_work",
+        "min_grade": 7
+      },
+      {
+        "name_id": "S183",
+        "symbol": "A_пот",
+        "name": [
+          "lost work",
+          "потери работы"
+        ],
+        "domains": [
+          "mechanics"
+        ],
+        "role": "lost_work",
+        "min_grade": 7
+      },
+      {
+        "name_id": "S184",
+        "symbol": "A_т",
+        "name": [
+          "gravitational work",
+          "работа силы тяжести"
+        ],
+        "domains": [
+          "gravitation"
+        ],
+        "role": "gravity_work",
+        "min_grade": 9
+      },
+      {
+        "name_id": "S185",
+        "symbol": "A_рез",
+        "name": [
+          "net work",
+          "работа равнодействующей"
+        ],
+        "domains": [
+          "dynamics"
+        ],
+        "role": "net_work",
+        "min_grade": 9
       }
     ],
     "Q010": [
@@ -474,6 +1155,58 @@
         ],
         "role": "heat",
         "notes": "Количество теплоты",
+        "min_grade": 8
+      },
+      {
+        "name_id": "S186",
+        "symbol": "Q_пол",
+        "name": [
+          "absorbed heat",
+          "полученная теплота"
+        ],
+        "domains": [
+          "thermodynamics"
+        ],
+        "role": "absorbed_heat",
+        "min_grade": 8
+      },
+      {
+        "name_id": "S187",
+        "symbol": "Q_отд",
+        "name": [
+          "released heat",
+          "отданная теплота"
+        ],
+        "domains": [
+          "thermodynamics"
+        ],
+        "role": "released_heat",
+        "min_grade": 8
+      },
+      {
+        "name_id": "S188",
+        "symbol": "Q",
+        "name": [
+          "heat of combustion",
+          "теплота сгорания"
+        ],
+        "domains": [
+          "thermodynamics"
+        ],
+        "role": "combustion_heat",
+        "min_grade": 8
+      },
+      {
+        "name_id": "S189",
+        "symbol": "Q",
+        "name": [
+          "Joule heat",
+          "джоулева теплота"
+        ],
+        "domains": [
+          "circuit_theory"
+        ],
+        "role": "joule_heat",
         "min_grade": 8
       }
     ],
@@ -507,6 +1240,58 @@
         ],
         "role": "mechanical_power",
         "notes": "Механическая мощность",
+        "min_grade": 7
+      },
+      {
+        "name_id": "S190",
+        "symbol": "P_пол",
+        "name": [
+          "useful power",
+          "полезная мощность"
+        ],
+        "domains": [
+          "mechanics"
+        ],
+        "role": "useful_power",
+        "min_grade": 7
+      },
+      {
+        "name_id": "S191",
+        "symbol": "P_зат",
+        "name": [
+          "input power",
+          "затраченная мощность"
+        ],
+        "domains": [
+          "mechanics"
+        ],
+        "role": "input_power",
+        "min_grade": 7
+      },
+      {
+        "name_id": "S192",
+        "symbol": "P",
+        "name": [
+          "electric power",
+          "электрическая мощность"
+        ],
+        "domains": [
+          "circuit_theory"
+        ],
+        "role": "electric_power",
+        "min_grade": 8
+      },
+      {
+        "name_id": "S193",
+        "symbol": "P",
+        "name": [
+          "mechanical power",
+          "механическая мощность"
+        ],
+        "domains": [
+          "mechanics"
+        ],
+        "role": "mechanical_power",
         "min_grade": 7
       }
     ],
@@ -554,6 +1339,19 @@
         "role": "voltage",
         "notes": "Разность потенциалов на участке цепи в электростатическом или квазистационарном приближении.",
         "min_grade": 8
+      },
+      {
+        "name_id": "S194",
+        "symbol": "ε",
+        "name": [
+          "self induced emf",
+          "ЭДС самоиндукции"
+        ],
+        "domains": [
+          "electrodynamics"
+        ],
+        "role": "self_inductance_emf",
+        "min_grade": 11
       }
     ],
     "Q013": [
@@ -850,6 +1648,72 @@
         "role": "pressure",
         "notes": "Давление",
         "min_grade": 7
+      },
+      {
+        "name_id": "S195",
+        "symbol": "p",
+        "name": [
+          "absolute pressure",
+          "абсолютное давление"
+        ],
+        "domains": [
+          "fluid_mechanics",
+          "thermodynamics"
+        ],
+        "role": "absolute_pressure",
+        "min_grade": 7
+      },
+      {
+        "name_id": "S196",
+        "symbol": "p_изб",
+        "name": [
+          "gauge pressure",
+          "избыточное давление"
+        ],
+        "domains": [
+          "fluid_mechanics"
+        ],
+        "role": "gauge_pressure",
+        "min_grade": 7
+      },
+      {
+        "name_id": "S197",
+        "symbol": "p_0",
+        "name": [
+          "external pressure",
+          "внешнее давление"
+        ],
+        "domains": [
+          "fluid_mechanics"
+        ],
+        "role": "ambient_pressure",
+        "min_grade": 7
+      },
+      {
+        "name_id": "S198",
+        "symbol": "p_атм",
+        "name": [
+          "atmospheric pressure",
+          "атмосферное давление"
+        ],
+        "domains": [
+          "fluid_mechanics"
+        ],
+        "role": "atmospheric_pressure",
+        "min_grade": 7
+      },
+      {
+        "name_id": "S199",
+        "symbol": "p",
+        "name": [
+          "hydrostatic pressure",
+          "гидростатическое давление"
+        ],
+        "domains": [
+          "fluid_mechanics"
+        ],
+        "role": "hydrostatic_pressure",
+        "min_grade": 7
       }
     ],
     "Q028": [
@@ -933,6 +1797,45 @@
         "role": "electric_current",
         "notes": "Сила тока",
         "min_grade": 8
+      },
+      {
+        "name_id": "S203",
+        "symbol": "I_кз",
+        "name": [
+          "short circuit current",
+          "ток короткого замыкания"
+        ],
+        "domains": [
+          "circuit_theory"
+        ],
+        "role": "short_circuit_current",
+        "min_grade": 10
+      },
+      {
+        "name_id": "S204",
+        "symbol": "I_1",
+        "name": [
+          "primary current",
+          "первичный ток"
+        ],
+        "domains": [
+          "electrodynamics"
+        ],
+        "role": "primary_current",
+        "min_grade": 11
+      },
+      {
+        "name_id": "S205",
+        "symbol": "I_2",
+        "name": [
+          "secondary current",
+          "вторичный ток"
+        ],
+        "domains": [
+          "electrodynamics"
+        ],
+        "role": "secondary_current",
+        "min_grade": 11
       }
     ],
     "Q032": [
@@ -1049,6 +1952,19 @@
         "role": "frequency_f",
         "notes": "Часто используют f",
         "min_grade": 9
+      },
+      {
+        "name_id": "S209",
+        "symbol": "ν_мин",
+        "name": [
+          "threshold frequency",
+          "красная граница фотоэффекта"
+        ],
+        "domains": [
+          "quantum_physics"
+        ],
+        "role": "threshold_frequency",
+        "min_grade": 11
       }
     ],
     "Q038": [
@@ -1065,6 +1981,45 @@
         ],
         "role": "resistance",
         "notes": "Электрическое сопротивление",
+        "min_grade": 8
+      },
+      {
+        "name_id": "S200",
+        "symbol": "R",
+        "name": [
+          "external resistance",
+          "внешнее сопротивление"
+        ],
+        "domains": [
+          "circuit_theory"
+        ],
+        "role": "external_resistance",
+        "min_grade": 10
+      },
+      {
+        "name_id": "S201",
+        "symbol": "r",
+        "name": [
+          "internal resistance",
+          "внутреннее сопротивление"
+        ],
+        "domains": [
+          "circuit_theory"
+        ],
+        "role": "internal_resistance",
+        "min_grade": 10
+      },
+      {
+        "name_id": "S202",
+        "symbol": "R",
+        "name": [
+          "load resistance",
+          "сопротивление нагрузки"
+        ],
+        "domains": [
+          "circuit_theory"
+        ],
+        "role": "load_resistance",
         "min_grade": 8
       }
     ],
@@ -1201,6 +2156,19 @@
         "role": "boltzmann_constant",
         "notes": "Постоянная Больцмана",
         "min_grade": 10
+      },
+      {
+        "name_id": "S133",
+        "symbol": "k_B",
+        "name": [
+          "Boltzmann constant",
+          "постоянная Больцмана"
+        ],
+        "domains": [
+          "statistical_physics"
+        ],
+        "role": "boltzmann_constant",
+        "min_grade": 10
       }
     ],
     "C006": [
@@ -1217,6 +2185,19 @@
         ],
         "role": "electric_constant",
         "notes": "Электрическая постоянная",
+        "min_grade": 10
+      },
+      {
+        "name_id": "S134",
+        "symbol": "ε_0",
+        "name": [
+          "vacuum permittivity",
+          "электрическая постоянная"
+        ],
+        "domains": [
+          "electrostatics"
+        ],
+        "role": "vacuum_permittivity",
         "min_grade": 10
       }
     ],
@@ -1446,6 +2427,45 @@
         "role": "angle",
         "notes": "Альтернативное обозначение угла.",
         "min_grade": 5
+      },
+      {
+        "name_id": "S206",
+        "symbol": "α",
+        "name": [
+          "angle of incidence",
+          "угол падения"
+        ],
+        "domains": [
+          "geometrical_optics"
+        ],
+        "role": "incidence_angle",
+        "min_grade": 9
+      },
+      {
+        "name_id": "S207",
+        "symbol": "β",
+        "name": [
+          "angle of reflection",
+          "угол отражения"
+        ],
+        "domains": [
+          "geometrical_optics"
+        ],
+        "role": "reflection_angle",
+        "min_grade": 9
+      },
+      {
+        "name_id": "S208",
+        "symbol": "α_кр",
+        "name": [
+          "critical angle",
+          "предельный угол"
+        ],
+        "domains": [
+          "geometrical_optics"
+        ],
+        "role": "critical_angle",
+        "min_grade": 11
       }
     ],
     "C008": [
@@ -1563,6 +2583,241 @@
         "role": "reduced_planck",
         "notes": "ℏ = h/(2π). Самостоятельная производная константа.",
         "min_grade": null
+      }
+    ],
+    "Q050": [
+      {
+        "name_id": "S117",
+        "symbol": "E",
+        "name": [
+          "electric field strength",
+          "напряжённость электрического поля"
+        ],
+        "domains": [
+          "electrostatics"
+        ],
+        "role": "field_strength",
+        "min_grade": 10
+      }
+    ],
+    "Q051": [
+      {
+        "name_id": "S118",
+        "symbol": "J",
+        "name": [
+          "impulse of force",
+          "импульс силы"
+        ],
+        "domains": [
+          "dynamics"
+        ],
+        "role": "force_impulse",
+        "min_grade": 9
+      }
+    ],
+    "Q052": [
+      {
+        "name_id": "S119",
+        "symbol": "η",
+        "name": [
+          "efficiency",
+          "КПД механизма"
+        ],
+        "domains": [
+          "mechanics"
+        ],
+        "role": "efficiency",
+        "min_grade": 7
+      },
+      {
+        "name_id": "S120",
+        "symbol": "η",
+        "name": [
+          "thermal efficiency",
+          "КПД теплового двигателя"
+        ],
+        "domains": [
+          "thermodynamics"
+        ],
+        "role": "heat_engine_efficiency",
+        "min_grade": 10
+      }
+    ],
+    "Q053": [
+      {
+        "name_id": "S121",
+        "symbol": "Γ",
+        "name": [
+          "lateral magnification",
+          "линейное увеличение"
+        ],
+        "domains": [
+          "geometrical_optics"
+        ],
+        "role": "magnification",
+        "min_grade": 11
+      }
+    ],
+    "Q054": [
+      {
+        "name_id": "S122",
+        "symbol": "q",
+        "name": [
+          "specific heat of combustion",
+          "удельная теплота сгорания"
+        ],
+        "domains": [
+          "thermodynamics"
+        ],
+        "role": "heat_of_combustion",
+        "min_grade": 8
+      }
+    ],
+    "Q055": [
+      {
+        "name_id": "S123",
+        "symbol": "Q_V",
+        "name": [
+          "volume flow rate",
+          "объёмный расход"
+        ],
+        "domains": [
+          "fluid_mechanics"
+        ],
+        "role": "volume_flow",
+        "min_grade": null
+      }
+    ],
+    "Q056": [
+      {
+        "name_id": "S124",
+        "symbol": "Q_m",
+        "name": [
+          "mass flow rate",
+          "массовый расход"
+        ],
+        "domains": [
+          "fluid_mechanics"
+        ],
+        "role": "mass_flow",
+        "min_grade": null
+      }
+    ],
+    "Q057": [
+      {
+        "name_id": "S125",
+        "symbol": "k_т",
+        "name": [
+          "transformation ratio",
+          "коэффициент трансформации"
+        ],
+        "domains": [
+          "electrodynamics"
+        ],
+        "role": "turns_ratio",
+        "min_grade": 11
+      }
+    ],
+    "Q058": [
+      {
+        "name_id": "S126",
+        "symbol": "N",
+        "name": [
+          "number of turns",
+          "число витков"
+        ],
+        "domains": [
+          "electrodynamics"
+        ],
+        "role": "turn_count",
+        "min_grade": 11
+      },
+      {
+        "name_id": "S127",
+        "symbol": "N",
+        "name": [
+          "number of cycles",
+          "число полных колебаний"
+        ],
+        "domains": [
+          "oscillations_and_waves"
+        ],
+        "role": "cycle_count",
+        "min_grade": 9
+      }
+    ],
+    "Q059": [
+      {
+        "name_id": "S128",
+        "symbol": "ω",
+        "name": [
+          "angular velocity",
+          "угловая скорость"
+        ],
+        "domains": [
+          "kinematics"
+        ],
+        "role": "angular_velocity",
+        "min_grade": 10
+      }
+    ],
+    "Q060": [
+      {
+        "name_id": "S129",
+        "symbol": "e_r",
+        "name": [
+          "radial unit vector",
+          "радиальный единичный вектор"
+        ],
+        "domains": [
+          "gravitation",
+          "electrostatics"
+        ],
+        "role": "radial_direction",
+        "min_grade": null
+      },
+      {
+        "name_id": "S130",
+        "symbol": "e_v",
+        "name": [
+          "sliding direction",
+          "направление скольжения"
+        ],
+        "domains": [
+          "dynamics"
+        ],
+        "role": "sliding_direction",
+        "min_grade": null
+      }
+    ],
+    "C010": [
+      {
+        "name_id": "S131",
+        "symbol": "N_A",
+        "name": [
+          "Avogadro constant",
+          "постоянная Авогадро"
+        ],
+        "domains": [
+          "statistical_physics"
+        ],
+        "role": "avogadro_constant",
+        "min_grade": 10
+      }
+    ],
+    "C011": [
+      {
+        "name_id": "S132",
+        "symbol": "k_e",
+        "name": [
+          "Coulomb constant",
+          "электростатическая постоянная"
+        ],
+        "domains": [
+          "electrostatics"
+        ],
+        "role": "coulomb_constant",
+        "min_grade": 10
       }
     ]
   }
