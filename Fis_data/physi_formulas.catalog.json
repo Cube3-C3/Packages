@@ -22211,7 +22211,7 @@
             "representation": "scalar",
             "min_grade": 7,
             "lines": [
-              "P=2*a+b"
+              "P=2 a+b"
             ],
             "components": [
               {
@@ -22263,7 +22263,7 @@
             "representation": "scalar",
             "min_grade": 5,
             "lines": [
-              "P=3*a"
+              "P=3 a"
             ],
             "components": [
               {
@@ -22470,7 +22470,7 @@
         "Периметр прямоугольника и параллелограмма"
       ],
       "domain": "geometry",
-      "expression": "P=2*(a+b)",
+      "expression": "P=2 (a+b)",
       "forms": {
         "default": "source",
         "variants": [
@@ -22484,7 +22484,7 @@
             "representation": "scalar",
             "min_grade": 8,
             "lines": [
-              "P=2*(a+b)"
+              "P=2 (a+b)"
             ],
             "components": [
               {
@@ -22595,7 +22595,7 @@
         "Периметр квадрата и ромба"
       ],
       "domain": "geometry",
-      "expression": "P=4*a",
+      "expression": "P=4 a",
       "forms": {
         "default": "source",
         "variants": [
@@ -22609,7 +22609,7 @@
             "representation": "scalar",
             "min_grade": 8,
             "lines": [
-              "P=4*a"
+              "P=4 a"
             ],
             "components": [
               {
@@ -22696,7 +22696,7 @@
         "Периметр правильного многоугольника"
       ],
       "domain": "geometry",
-      "expression": "P=n*a",
+      "expression": "P=n a",
       "forms": {
         "default": "source",
         "variants": []
@@ -22897,7 +22897,7 @@
         "Площадь прямоугольника"
       ],
       "domain": "geometry",
-      "expression": "S=a*b",
+      "expression": "S=a b",
       "forms": {
         "default": "source",
         "variants": []
@@ -23070,7 +23070,7 @@
         "Площадь треугольника"
       ],
       "domain": "geometry",
-      "expression": "S=(a*h)/2",
+      "expression": "S=(a h)/2",
       "forms": {
         "default": "source",
         "variants": [
@@ -23084,7 +23084,7 @@
             "representation": "scalar",
             "min_grade": 8,
             "lines": [
-              "S=(a*b)/2"
+              "S=(a b)/2"
             ],
             "components": [
               {
@@ -23136,7 +23136,7 @@
             "representation": "scalar",
             "min_grade": 8,
             "lines": [
-              "S=(sqrt(3)*a^2)/4"
+              "S=(sqrt(3) a^2)/4"
             ],
             "components": [
               {
@@ -23176,7 +23176,7 @@
             "representation": "scalar",
             "min_grade": 9,
             "lines": [
-              "S=(a*b*sin(α))/2"
+              "S=(a b (sin(α)))/2"
             ],
             "components": [
               {
@@ -23240,7 +23240,7 @@
             "representation": "scalar",
             "min_grade": 9,
             "lines": [
-              "S=sqrt(p*(p−a)*(p−b)*(p−c))"
+              "S=sqrt(p (p−a) (p−b) (p−c))"
             ],
             "components": [
               {
@@ -23352,7 +23352,7 @@
             "representation": "scalar",
             "min_grade": 9,
             "lines": [
-              "S=p*r"
+              "S=p r"
             ],
             "components": [
               {
@@ -23404,7 +23404,7 @@
             "representation": "scalar",
             "min_grade": 9,
             "lines": [
-              "S=(a*b*c)/(4*R)"
+              "S=(a b c)/(4 R)"
             ],
             "components": [
               {
@@ -23539,7 +23539,7 @@
         "Площадь параллелограмма"
       ],
       "domain": "geometry",
-      "expression": "S=a*h",
+      "expression": "S=a h",
       "forms": {
         "default": "source",
         "variants": [
@@ -23553,7 +23553,7 @@
             "representation": "scalar",
             "min_grade": 9,
             "lines": [
-              "S=a*b*sin(α)"
+              "S=a b (sin(α))"
             ],
             "components": [
               {
@@ -23676,7 +23676,7 @@
         "Площадь ромба"
       ],
       "domain": "geometry",
-      "expression": "S=(d_[1]*d_[2])/2",
+      "expression": "S=(d_[1] d_[2])/2",
       "forms": {
         "default": "source",
         "variants": [
@@ -23690,7 +23690,7 @@
             "representation": "scalar",
             "min_grade": 8,
             "lines": [
-              "S=a*h"
+              "S=a h"
             ],
             "components": [
               {
@@ -23742,7 +23742,7 @@
             "representation": "scalar",
             "min_grade": 9,
             "lines": [
-              "S=a^2*sin(α)"
+              "S=a^2 sin(α)"
             ],
             "components": [
               {
@@ -23853,7 +23853,7 @@
         "Площадь трапеции"
       ],
       "domain": "geometry",
-      "expression": "S=((a+b)*h)/2",
+      "expression": "S=((a+b) h)/2",
       "forms": {
         "default": "source",
         "variants": [
@@ -23867,7 +23867,7 @@
             "representation": "scalar",
             "min_grade": 8,
             "lines": [
-              "S=m*h"
+              "S=m h"
             ],
             "components": [
               {
@@ -23982,7 +23982,7 @@
         "Площадь правильного многоугольника"
       ],
       "domain": "geometry",
-      "expression": "S=(P*r)/2",
+      "expression": "S=(P r)/2",
       "forms": {
         "default": "source",
         "variants": [
@@ -23996,7 +23996,7 @@
             "representation": "scalar",
             "min_grade": 10,
             "lines": [
-              "S=(n*a^2*cos(π/n))/(4*sin(π/n))"
+              "S=(n a^2 cos(π/n))/(4 sin(π/n))"
             ],
             "components": [
               {
@@ -24088,7 +24088,7 @@
             "representation": "scalar",
             "min_grade": 10,
             "lines": [
-              "S=(n*R^2*sin((2*π)/n))/2"
+              "S=(n R^2 sin((2 π)/n))/2"
             ],
             "components": [
               {
@@ -24215,7 +24215,7 @@
         "Площадь выпуклого четырёхугольника"
       ],
       "domain": "geometry",
-      "expression": "S=(d_[1]*d_[2]*sin(α))/2",
+      "expression": "S=(d_[1] d_[2] sin(α))/2",
       "forms": {
         "default": "source",
         "variants": []
@@ -24299,7 +24299,7 @@
         "Длина окружности"
       ],
       "domain": "geometry",
-      "expression": "P=2*π*R",
+      "expression": "P=2 π R",
       "forms": {
         "default": "source",
         "variants": [
@@ -24313,7 +24313,7 @@
             "representation": "scalar",
             "min_grade": 6,
             "lines": [
-              "P=π*d"
+              "P=π d"
             ],
             "components": [
               {
@@ -24420,7 +24420,7 @@
         "Площадь круга"
       ],
       "domain": "geometry",
-      "expression": "S=π*R^2",
+      "expression": "S=π R^2",
       "forms": {
         "default": "source",
         "variants": [
@@ -24434,7 +24434,7 @@
             "representation": "scalar",
             "min_grade": 6,
             "lines": [
-              "S=(π*d^2)/4"
+              "S=(π d^2)/4"
             ],
             "components": [
               {
@@ -24533,7 +24533,7 @@
         "Длина дуги окружности"
       ],
       "domain": "geometry",
-      "expression": "l=(π*R*α)/180",
+      "expression": "l=(π R α)/180",
       "forms": {
         "default": "source",
         "variants": [
@@ -24547,7 +24547,7 @@
             "representation": "scalar",
             "min_grade": 10,
             "lines": [
-              "l=R*α"
+              "l=R α"
             ],
             "components": [
               {
@@ -24666,7 +24666,7 @@
         "Площадь кругового сектора"
       ],
       "domain": "geometry",
-      "expression": "S=(π*R^2*α)/360",
+      "expression": "S=(π R^2 α)/360",
       "forms": {
         "default": "source",
         "variants": [
@@ -24680,7 +24680,7 @@
             "representation": "scalar",
             "min_grade": 10,
             "lines": [
-              "S=(R^2*α)/2"
+              "S=(R^2 α)/2"
             ],
             "components": [
               {
@@ -24728,7 +24728,7 @@
             "representation": "scalar",
             "min_grade": 9,
             "lines": [
-              "S=(R*l)/2"
+              "S=(R l)/2"
             ],
             "components": [
               {
@@ -24839,7 +24839,7 @@
         "Площадь кольца"
       ],
       "domain": "geometry",
-      "expression": "S=π*(R^2−r^2)",
+      "expression": "S=π (R^2−r^2)",
       "forms": {
         "default": "source",
         "variants": []
@@ -24919,7 +24919,7 @@
         "Площадь кругового сегмента"
       ],
       "domain": "geometry",
-      "expression": "S=(R^2*(α−sin(α)))/2",
+      "expression": "S=(R^2 (α−sin(α)))/2",
       "forms": {
         "default": "source",
         "variants": []
@@ -24999,7 +24999,7 @@
         "Площадь полной поверхности куба"
       ],
       "domain": "geometry",
-      "expression": "S=6*a^2",
+      "expression": "S=6 a^2",
       "forms": {
         "default": "source",
         "variants": []
@@ -25059,7 +25059,7 @@
         "Площадь боковой поверхности куба"
       ],
       "domain": "geometry",
-      "expression": "S_[бок]=4*a^2",
+      "expression": "S_[бок]=4 a^2",
       "forms": {
         "default": "source",
         "variants": []
@@ -25183,7 +25183,7 @@
         "Площадь полной поверхности прямоугольного параллелепипеда"
       ],
       "domain": "geometry",
-      "expression": "S=2*(a*b+b*c+a*c)",
+      "expression": "S=2 (a b+b c+a c)",
       "forms": {
         "default": "source",
         "variants": []
@@ -25303,7 +25303,7 @@
         "Площадь боковой поверхности прямоугольного параллелепипеда"
       ],
       "domain": "geometry",
-      "expression": "S_[бок]=2*(a+b)*h",
+      "expression": "S_[бок]=2 (a+b) h",
       "forms": {
         "default": "source",
         "variants": []
@@ -25387,7 +25387,7 @@
         "Объём прямоугольного параллелепипеда"
       ],
       "domain": "geometry",
-      "expression": "V=a*b*c",
+      "expression": "V=a b c",
       "forms": {
         "default": "source",
         "variants": []
@@ -25471,7 +25471,7 @@
         "Площадь боковой поверхности прямой призмы"
       ],
       "domain": "geometry",
-      "expression": "S_[бок]=P_[осн]*h",
+      "expression": "S_[бок]=P_[осн] h",
       "forms": {
         "default": "source",
         "variants": []
@@ -25543,7 +25543,7 @@
         "Площадь полной поверхности призмы"
       ],
       "domain": "geometry",
-      "expression": "S=S_[бок]+2*S_[осн]",
+      "expression": "S=S_[бок]+2 S_[осн]",
       "forms": {
         "default": "source",
         "variants": [
@@ -25557,7 +25557,7 @@
             "representation": "scalar",
             "min_grade": 10,
             "lines": [
-              "S=P_[осн]*h+2*S_[осн]"
+              "S=P_[осн] h+2 S_[осн]"
             ],
             "components": [
               {
@@ -25676,7 +25676,7 @@
         "Объём призмы"
       ],
       "domain": "geometry",
-      "expression": "V=S_[осн]*h",
+      "expression": "V=S_[осн] h",
       "forms": {
         "default": "source",
         "variants": []
@@ -25744,7 +25744,7 @@
         "Площадь боковой поверхности правильной пирамиды"
       ],
       "domain": "geometry",
-      "expression": "S_[бок]=(P_[осн]*l)/2",
+      "expression": "S_[бок]=(P_[осн] l)/2",
       "forms": {
         "default": "source",
         "variants": []
@@ -25834,7 +25834,7 @@
             "representation": "scalar",
             "min_grade": 10,
             "lines": [
-              "S=(P_[осн]*l)/2+S_[осн]"
+              "S=(P_[осн] l)/2+S_[осн]"
             ],
             "components": [
               {
@@ -25898,7 +25898,7 @@
             "representation": "scalar",
             "min_grade": 10,
             "lines": [
-              "S=sqrt(3)*a^2"
+              "S=sqrt(3) a^2"
             ],
             "components": [
               {
@@ -25997,7 +25997,7 @@
         "Объём пирамиды"
       ],
       "domain": "geometry",
-      "expression": "V=(S_[осн]*h)/3",
+      "expression": "V=(S_[осн] h)/3",
       "forms": {
         "default": "source",
         "variants": [
@@ -26011,7 +26011,7 @@
             "representation": "scalar",
             "min_grade": 11,
             "lines": [
-              "V=(sqrt(2)*a^3)/12"
+              "V=(sqrt(2) a^3)/12"
             ],
             "components": [
               {
@@ -26106,7 +26106,7 @@
         "Площадь боковой поверхности правильной усечённой пирамиды"
       ],
       "domain": "geometry",
-      "expression": "S_[бок]=((P_[1]+P_[2])*l)/2",
+      "expression": "S_[бок]=((P_[1]+P_[2]) l)/2",
       "forms": {
         "default": "source",
         "variants": []
@@ -26270,7 +26270,7 @@
         "Объём усечённой пирамиды"
       ],
       "domain": "geometry",
-      "expression": "V=(h*(S_[1]+sqrt(S_[1]*S_[2])+S_[2]))/3",
+      "expression": "V=(h (S_[1]+sqrt(S_[1] S_[2])+S_[2]))/3",
       "forms": {
         "default": "source",
         "variants": []
@@ -26358,7 +26358,7 @@
         "Площадь боковой поверхности цилиндра"
       ],
       "domain": "geometry",
-      "expression": "S_[бок]=2*π*R*h",
+      "expression": "S_[бок]=2 π R h",
       "forms": {
         "default": "source",
         "variants": []
@@ -26434,7 +26434,7 @@
         "Площадь полной поверхности цилиндра"
       ],
       "domain": "geometry",
-      "expression": "S=2*π*R*(R+h)",
+      "expression": "S=2 π R (R+h)",
       "forms": {
         "default": "source",
         "variants": []
@@ -26514,7 +26514,7 @@
         "Объём цилиндра"
       ],
       "domain": "geometry",
-      "expression": "V=π*R^2*h",
+      "expression": "V=π R^2 h",
       "forms": {
         "default": "source",
         "variants": []
@@ -26586,7 +26586,7 @@
         "Площадь боковой поверхности конуса"
       ],
       "domain": "geometry",
-      "expression": "S_[бок]=π*R*l",
+      "expression": "S_[бок]=π R l",
       "forms": {
         "default": "source",
         "variants": []
@@ -26666,7 +26666,7 @@
         "Площадь полной поверхности конуса"
       ],
       "domain": "geometry",
-      "expression": "S=π*R*(R+l)",
+      "expression": "S=π R (R+l)",
       "forms": {
         "default": "source",
         "variants": []
@@ -26750,7 +26750,7 @@
         "Объём конуса"
       ],
       "domain": "geometry",
-      "expression": "V=(π*R^2*h)/3",
+      "expression": "V=(π R^2 h)/3",
       "forms": {
         "default": "source",
         "variants": []
@@ -26822,7 +26822,7 @@
         "Площадь боковой поверхности усечённого конуса"
       ],
       "domain": "geometry",
-      "expression": "S_[бок]=π*(R+r)*l",
+      "expression": "S_[бок]=π (R+r) l",
       "forms": {
         "default": "source",
         "variants": []
@@ -26910,7 +26910,7 @@
         "Площадь полной поверхности усечённого конуса"
       ],
       "domain": "geometry",
-      "expression": "S=π*((R+r)*l+R^2+r^2)",
+      "expression": "S=π ((R+r) l+R^2+r^2)",
       "forms": {
         "default": "source",
         "variants": []
@@ -27010,7 +27010,7 @@
         "Объём усечённого конуса"
       ],
       "domain": "geometry",
-      "expression": "V=(π*h*(R^2+R*r+r^2))/3",
+      "expression": "V=(π h (R^2+R r+r^2))/3",
       "forms": {
         "default": "source",
         "variants": []
@@ -27106,7 +27106,7 @@
         "Площадь сферы"
       ],
       "domain": "geometry",
-      "expression": "S=4*π*R^2",
+      "expression": "S=4 π R^2",
       "forms": {
         "default": "source",
         "variants": []
@@ -27170,7 +27170,7 @@
         "Объём шара"
       ],
       "domain": "geometry",
-      "expression": "V=(4*π*R^3)/3",
+      "expression": "V=(4 π R^3)/3",
       "forms": {
         "default": "source",
         "variants": []
