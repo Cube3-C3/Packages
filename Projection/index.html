@@ -2962,7 +2962,7 @@ function weightedSequence(items,weight,key,seed=relevanceSeed){
  .filter(x=>Number.isFinite(x.rank)).sort((a,b)=>a.rank-b.rank||a.id.localeCompare(b.id)).map(x=>x.item);
 }
 function schoolUsageVisible(usage,grade=filter.grade||'all'){return classWeight(usage.min_grade,grade)>0;}
-function gradeUsages(row){return (row.usages||[]).filter(u=>schoolUsageVisible(u));}
+function gradeUsages(row){return (row.usages||[]).filter(u=>schoolUsageVisible(u)).map(u=>u.domain_min_grade?{...u,domains:u.domains.filter(d=>classWeight(u.domain_min_grade[d],filter.grade||'all')>0)}:u);}
 function roleContextVisible(row,context){if((filter.grade||'all')==='all')return true;return gradeUsages(row).some(u=>context?.usageId?u.name_id===context.usageId:u.symbol===context?.symbol&&u.role===context?.usageRole);}
 const rowDomains=row=>new Set(row.source==='quantities'?gradeUsages(row).flatMap(u=>u.domains||[]):[row.raw.domain,row.raw.family,...(row.raw.domains||[])] .filter(Boolean));
 function domainClosure(ids){const registry=snapshot.data.domains?.domains||{},out=new Set(ids);let changed=true;while(changed){changed=false;for(const [id,d] of Object.entries(registry)){if(out.has(d.parent)&&!out.has(id)){out.add(id);changed=true;}if(out.has(id))for(const child of d.children||[])if(!out.has(child)){out.add(child);changed=true;}}}return out;}
@@ -3034,7 +3034,7 @@ const s=normalizeSearch($('search').value);if(!s)return true;
  const fields=[category(row),row.id,...(restrictedRoles?[]:[row.raw.name,row.raw.description,row.raw.conditions,row.raw.notes]),
   row.source==='formulas'?null:row.raw.expression,row.raw.rewrite,row.raw.input,row.raw.output,
   ...hist.allCredits.map(c=>people[c.person_id]?.name||personName(c.person_id))];
- if(row.source==='quantities')fields.push(...feedUsages(row).flatMap(u=>[u.name,u.symbol,u.notes]));
+ if(row.source==='quantities')fields.push(...feedUsages(row).flatMap(u=>[u.name,u.symbol,u.notes,...(u.aliases||[])]));
  else fields.push(title(row),D.labelOf(row,state.lang),row.raw.domain);
  if(row.source==='formulas'){
   fields.push(...availableForms(row).flatMap(f=>[...f.lines,f.name,...(f.components||[]).map(c=>c.symbol)]));
@@ -3843,7 +3843,7 @@ function directlyExpressed(law,c,form=activeForm(law,true)){
 }
 const representationLabel=v=>state.lang==='en'?v:(ProjectionContentPolicy.labels.representations_ru[v]||v||'');
 const roleNames=()=>ProjectionContentPolicy.labels.roles_ru;
-function roleLabel(q,c){const u=q?.usages?.find(u=>u.role===c.role);return u?notationName(u.name):state.lang==='ru'?(roleNames()[c.role]||c.role||''):String(c.role||'').replaceAll('_',' ');}
+function roleLabel(q,c){if(c.context_name)return notationName(c.context_name);const u=q?.usages?.find(u=>u.role===c.role);return u?notationName(u.name):state.lang==='ru'?(roleNames()[c.role]||c.role||''):String(c.role||'').replaceAll('_',' ');}
 const unvector=s=>String(s??'').replace(/^vec\((.*)\)$/u,'$1').replace(/_+$/u,'');
 const baseSymbol=s=>unvector(s).replace(/_.*$/u,'');
 function usageContext(q,components){const c=components[0],source=unvector(c?.symbol||'');const us=q.usages||[],matches=us.filter(u=>symbolKey(unvector(u.symbol))===symbolKey(source));const base=baseSymbol(source);const pool=matches.length?matches:us.filter(u=>symbolKey(unvector(u.symbol))===symbolKey(base));const usage=us.find(u=>u.name_id===c?.usage_id)||pool.find(u=>u.role===c?.role)||pool[0]||null;return {symbol:usage?.symbol||base||q.id,usageId:usage?.name_id||null,usageRole:usage?.role||null,name:usage?.name||null};}
@@ -3933,7 +3933,7 @@ function relatedLaws(q,context,previous=null){
  return section;
 }
 
-function details(row,hist,context=null,form=null,post=false){const e=make('div',null,'details'),r=row.raw,restrictedRoles=row.source==='quantities'&&gradeUsages(row).length<(row.usages||[]).length,description=restrictedRoles?'':label(row.source==='formulas'?presentationText(row,'description',form||activeForm(row)):r.description)||r.notes,conditions=label(row.source==='formulas'?presentationText(row,'conditions',form||activeForm(row)):r.conditions);if(description)e.append(make('p',description));if(conditions&&!['formulas','transformations','inference'].includes(row.source))e.append(make('p',t('Условия: ','Conditions: ')+conditions));if(row.source==='quantities'&&r.dimension){e.append(make('p',t('Размерность: ','Dimension: ')+r.dimension));const u=unitFor(row,context?.usageRole);if(u?.law_id)e.append(make('p',t('Когерентная единица из формулы: ','Coherent unit from formula: ')+u.law_id,'caption'));const conversions=usConversions(row);if(conversions)e.append(conversions);}const components=form?.components||r.components;if(row.source==='formulas'&&components?.length){const d=make('details');d.append(make('summary',t('Компоненты · ','Components · ')+components.length));const list=make('ul');const seen=new Set();for(const c of components){const q=quantityIndex.get(c.ref_id);if(!q)continue;const ctx=usageContext(q,[c]),key=q.id+'|'+(ctx.usageId||ctx.symbol);if(seen.has(key))continue;seen.add(key);const item=make('li');item.append(post?button(ctx.symbol+' · '+contextTitle(q,ctx),()=>navigateComponent(row,[c],form||activeForm(row),ctx.symbol,item),'component-reference'):make('span',ctx.symbol+' · '+contextTitle(q,ctx)));if(q.subject==='physics'){const u=unitView(q,ctx.usageRole);if(u)item.append(u);}list.append(item);}d.firstElementChild.textContent=t('Компоненты · ','Components · ')+seen.size;d.append(list);e.append(d);}if(hist.h.notes||hist.credits.length){const d=make('details');d.append(make('summary',t('История знания','History of knowledge')));if(hist.h.notes)d.append(make('p',hist.h.notes));if(hist.date)d.append(make('p',dateText(hist.date)+' · '+hist.date.kind+(hist.date.review?' · '+hist.date.review:''),'caption'));for(const c of hist.credits){const p=make('p');p.append(button(personName(c.person_id),()=>openAuthor(c.person_id),'small-btn'),document.createTextNode(' · '+c.role+(c.year?' · '+c.year:'')));if(c.source_url&&/^https:\/\//.test(c.source_url)){const a=make('a',t('Источник','Source'));a.href=c.source_url;a.target='_blank';a.rel='noopener';p.append(document.createTextNode(' · '),a)}d.append(p);}for(const topic of hist.topics){const date=dateText(topic.date);d.append(make('p',label(topic.name)+(date?' · '+date:'')+' · '+t('исторический контекст, не дата формулы','historical context, not rule date'),'caption'));}for(const ev of hist.h.events||[])d.append(make('p',dateText(ev)+' · '+ev.kind,'caption'));e.append(d);}const f=form||activeForm(row);if(row.source==='formulas'){
+function details(row,hist,context=null,form=null,post=false){const e=make('div',null,'details'),r=row.raw,restrictedRoles=row.source==='quantities'&&gradeUsages(row).length<(row.usages||[]).length,description=restrictedRoles?'':label(row.source==='formulas'?presentationText(row,'description',form||activeForm(row)):r.description)||r.notes,conditions=label(row.source==='formulas'?presentationText(row,'conditions',form||activeForm(row)):r.conditions);if(description)e.append(make('p',description));if(conditions&&!['formulas','transformations','inference'].includes(row.source))e.append(make('p',t('Условия: ','Conditions: ')+conditions));if(row.source==='quantities'&&r.dimension){e.append(make('p',t('Размерность: ','Dimension: ')+r.dimension));const u=unitFor(row,context?.usageRole);if(u?.law_id)e.append(make('p',t('Когерентная единица из формулы: ','Coherent unit from formula: ')+u.law_id,'caption'));const conversions=usConversions(row);if(conversions)e.append(conversions);}const components=form?.components||r.components;if(row.source==='formulas'&&components?.length){const d=make('details');d.append(make('summary',t('Компоненты · ','Components · ')+components.length));const list=make('ul');const seen=new Set();for(const c of components){const q=quantityIndex.get(c.ref_id);if(!q)continue;const ctx=usageContext(q,[c]),key=q.id+'|'+c.symbol+'|'+c.role;if(seen.has(key))continue;seen.add(key);const item=make('li');const display=unvector(c.symbol)||ctx.symbol,componentName=c.context_name?notationName(c.context_name):roleLabel(q,c);item.append(post?button(display+' · '+componentName,()=>navigateComponent(row,[c],form||activeForm(row),display,item),'component-reference'):make('span',display+' · '+componentName));if(q.subject==='physics'){const u=unitView(q,ctx.usageRole);if(u)item.append(u);}list.append(item);}d.firstElementChild.textContent=t('Компоненты · ','Components · ')+seen.size;d.append(list);e.append(d);}if(hist.h.notes||hist.credits.length){const d=make('details');d.append(make('summary',t('История знания','History of knowledge')));if(hist.h.notes)d.append(make('p',hist.h.notes));if(hist.date)d.append(make('p',dateText(hist.date)+' · '+hist.date.kind+(hist.date.review?' · '+hist.date.review:''),'caption'));for(const c of hist.credits){const p=make('p');p.append(button(personName(c.person_id),()=>openAuthor(c.person_id),'small-btn'),document.createTextNode(' · '+c.role+(c.year?' · '+c.year:'')));if(c.source_url&&/^https:\/\//.test(c.source_url)){const a=make('a',t('Источник','Source'));a.href=c.source_url;a.target='_blank';a.rel='noopener';p.append(document.createTextNode(' · '),a)}d.append(p);}for(const topic of hist.topics){const date=dateText(topic.date);d.append(make('p',label(topic.name)+(date?' · '+date:'')+' · '+t('исторический контекст, не дата формулы','historical context, not rule date'),'caption'));}for(const ev of hist.h.events||[])d.append(make('p',dateText(ev)+' · '+ev.kind,'caption'));e.append(d);}const f=form||activeForm(row);if(row.source==='formulas'){
  if(f?.id!=='source')e.append(make('p',label(f.name),'caption'));
  if(conditions&&f?.condition_scope!=='replace')e.append(make('p',t('Условия: ','Conditions: ')+conditions));
  const formConditions=label(f?.conditions);
@@ -3967,17 +3967,7 @@ function registeredUnits(row){const U=snapshot?.data.units,dim=dimensionKey(row.
  return entries.filter(x=>dim!=='[]'||!x.roles?.length||x.roles.some(r=>roles.has(r))).map(x=>({id:x.id,symbol:resolveLabel(x,'symbol'),name:resolveLabel(x,'name'),dimension:row.raw.dimension,registered:true})).filter(x=>x.symbol);
 }
 function unitChoices(row,ctx){const list=registeredUnits(row),res=unitFor(row,ctx?.usageRole);if(res&&!res.error&&res.parts){const sym=ProjectionUnits.format(res,state.lang),id=res.parts.length===1&&res.parts[0].power===1?res.parts[0].key:null;const preferred=list.find(x=>x.id===id)||list.find(x=>x.symbol===sym);if(preferred)return [preferred,...list.filter(x=>x!==preferred)];if(sym)return [{id:'derived:'+dimensionKey(row.raw.dimension)+':'+sym,symbol:sym,name:t('Расчётная единица','Derived unit'),dimension:row.raw.dimension,registered:false},...list];}return list;}
-// Group presentation only. Role identity, grade and law links remain intact.
-function notationChoices(usages,selectedId=null){
- const groups=new Map();
- for(const u of usages){
-  const key=u.notation_id||u.notationId||u.name_id||u.usageId||u.symbol;
-  const id=u.name_id||u.usageId,previous=groups.get(key);
-  if(!previous||selectedId&&id===selectedId||(!selectedId||(previous.name_id||previous.usageId)!==selectedId)&&((previous.index_tokens||previous.indexTokens||[]).length>(u.index_tokens||u.indexTokens||[]).length))groups.set(key,u);
- }
- return [...groups.values()];
-}
-function quantityRoleChoices(row,context){const ctx=context||quantityTileContext(row);const list=gradeUsages(row).map(u=>({symbol:u.symbol,usageId:u.name_id||null,usageRole:u.role||null,name:u.name||null,notationId:u.notation_id||null,indexTokens:u.index_tokens||[]}));if(((filter.grade||'all')==='all'||ctx.lawKey)&&!list.some(u=>ctx.usageId?u.usageId===ctx.usageId:u.symbol===ctx.symbol&&u.usageRole===ctx.usageRole))list.unshift({symbol:ctx.symbol||row.id,usageId:ctx.usageId||null,usageRole:ctx.usageRole||null,name:ctx.name||null,notationId:ctx.notationId||row.usages.find(u=>u.name_id===ctx.usageId)?.notation_id||null,indexTokens:ctx.indexTokens||row.usages.find(u=>u.name_id===ctx.usageId)?.index_tokens||[]});return list;}
+function quantityRoleChoices(row,context){const ctx=context||quantityTileContext(row);const list=gradeUsages(row).map(u=>({symbol:u.symbol,usageId:u.name_id||null,usageRole:u.role||null,name:u.name||null}));if(((filter.grade||'all')==='all'||ctx.lawKey)&&!list.some(u=>ctx.usageId?u.usageId===ctx.usageId:u.symbol===ctx.symbol&&u.usageRole===ctx.usageRole))list.unshift({symbol:ctx.symbol||row.id,usageId:ctx.usageId||null,usageRole:ctx.usageRole||null,name:ctx.name||null});return list;}
 function appendRoleSymbol(parent,symbol){const [base,...tail]=String(symbol||'').split('_');parent.append(document.createTextNode(base));if(tail.join('_'))parent.append(make('sub',tail.join('_').replace(/^\[|\]$/g,'')));}
 function unitFilterPage(row){const page=make('section',null,'unit-filter-page');page.dataset.key=row.key;const u=row.unit;page.append(make('h1',t('Единицы: ','Units: ')+'['+u.symbol+']'),make('p',u.name+' · '+u.dimension,'caption'),make('p',t('Совместимые величины и формулы с их участием. Единица не подставляется в формулы.','Compatible quantities and formulas involving them. Units are not substituted into formulas.'),'caption'));const quantities=rows.filter(q=>isQuantity(q)&&gradeVisible(q)&&feedUsages(q).length&&unitChoices(q,quantityTileContext(q)).some(x=>x.id===u.id)).sort((a,b)=>a.key.localeCompare(b.key));const ids=new Set(quantities.map(q=>q.id));page.append(make('h2',t('Величины','Quantities')+' · '+quantities.length));const grid=make('div',null,'quantity-grid');grid.append(...quantities.map(q=>quantityTile({row:q,context:{...quantityTileContext(q),unitId:u.id}})));page.append(grid);const laws=rows.filter(r=>r.source==='formulas'&&gradeVisible(r)&&(r.raw.components||[]).some(c=>ids.has(c.ref_id))).sort(compare);page.append(make('h2',t('Формулы','Formulas')+' · '+laws.length));for(const law of laws){const f=activeForm(law,true),b=button(null,()=>openPost(law,b,true,null,f?.id),'unit-filter-law'),zone=make('div',null,'formula-zone');renderMath(law,zone,{post:false,form:f});b.append(zone,make('span',title(law)));page.append(b);}return page;}
 function quantitySelector(row,context,article,hist){let ctx={...(context||quantityTileContext(row))};const roles=quantityRoleChoices(row,ctx);let ri=roles.findIndex(u=>ctx.usageId?u.usageId===ctx.usageId:u.symbol===ctx.symbol&&u.usageRole===ctx.usageRole);if(ri<0)ri=0;let units=unitChoices(row,ctx),ui=Math.max(0,units.findIndex(u=>u.id===ctx.unitId));let expandedSide=null;const root=make('section',null,'quantity-selector');root.setAttribute('aria-label',t('Обозначение и единица величины','Quantity notation and unit'));const center=make('div',null,'quantity-center'),roleWheel=make('div',null,'wheel-column role-wheel'),unitWheel=make('div',null,'wheel-column unit-wheel');roleWheel.dataset.wheel='role';unitWheel.dataset.wheel='unit';
@@ -3988,13 +3978,12 @@ function quantitySelector(row,context,article,hist){let ctx={...(context||quanti
  const short=(symbol,name,limit)=>[...String(symbol||'')].length>limit?(name||symbol):symbol||'';
  function value(el,v,role,active=false){el.replaceChildren();if(!v)return;const sym=short(v.symbol,role?notationName(v.name):v.name,role?9:10),span=make('span',null,'wheel-value'+(role&&active?' role-symbol':''));if(role&&sym===v.symbol)appendRoleSymbol(span,sym);else span.textContent=!role&&active?'['+sym+']':sym;el.append(span);el.title=role?notationName(v.name):v.name;return span;}
  let displayedRole,displayedUnit;
- function roleNeighbor(delta){const choices=notationChoices(roles,roles[ri]?.usageId);const i=choices.indexOf(roles[ri]);return roles.indexOf(choices[i+delta]);}
  function renderHeader(){
   const r=roles[ri],u=units[ui];
-  root.dataset.role=r.symbol;root.dataset.notation=r.notationId||'';root.dataset.unit=u?.id||'';root.dataset.expanded=expandedSide||'';
+  root.dataset.role=r.symbol;root.dataset.unit=u?.id||'';root.dataset.expanded=expandedSide||'';
   if(displayedRole!==r){
    displayedRole=r;
-   value(rolePrev,roles[roleNeighbor(-1)],true);value(roleNext,roles[roleNeighbor(1)],true);
+   value(rolePrev,roles[ri-1],true);value(roleNext,roles[ri+1],true);
    value(roleMain,r,true,true);
    roleMain.append(make('span','– '+(notationName(r.name)||title(row)),'role-name'));
   }
@@ -4032,7 +4021,7 @@ function quantitySelector(row,context,article,hist){let ctx={...(context||quanti
   changeChain(root,()=>{expandedSide=expandedSide===side?null:side;renderHeader();});
   if(expandedSide)root.querySelector('.chain-option[aria-pressed=true]')?.focus({preventScroll:true});
  }
- function select(side,index,duration=230,direction=null){
+ function select(side,index,duration=230){
   const current=side==='role'?ri:ui;
   if(index===current){renderHeader();return;}
   if(side==='role'){
@@ -4057,13 +4046,13 @@ function quantitySelector(row,context,article,hist){let ctx={...(context||quanti
   if(opened?.node===article)opened.context={...ctx};
   renderHeader();
   const slots=side==='role'?[rolePrev,roleMain,roleNext]:[unitPrev,unitMain,unitNext];
-  rollSlots(slots,direction??Math.sign(index-current),duration);
+  rollSlots(slots,index-current,duration);
  }
  function step(side,delta,duration=230){
   if(expandedSide){toggle(expandedSide);return true;}
-  const index=side==='role'?roleNeighbor(delta):ui+delta,items=side==='role'?roles:units;
+  const index=(side==='role'?ri:ui)+delta,items=side==='role'?roles:units;
   if(index<0||index>=items.length)return false;
-  select(side,index,duration,delta);return true;
+  select(side,index,duration);return true;
  }
  const pitch=43,motion=wheelMotion(root,step,pitch),pointers=new Set();
  let gesture=null,blocked=false,suppressUntil=0,timer=null,watching=false;
@@ -4134,8 +4123,8 @@ function settle(el){for(const ink of el.querySelectorAll('.enclosure-ink,.compon
 function isQuantity(row){return row.source==='quantities'&&row.id.startsWith('Q');}
 function quantityTileContext(row){
  const usages=feedUsages(row),query=normalizeSearch($('search').value);
- const found=query&&usages.find(u=>[u.symbol,u.name,u.notes].some(value=>normalizeSearch(value).includes(query)));
- const u=found||relevanceUsages(row,notationChoices(usages))[0]||notationChoices(gradeUsages(row))[0];
+ const found=query&&usages.find(u=>[u.symbol,u.name,u.notes,...(u.aliases||[])].some(value=>normalizeSearch(value).includes(query)));
+ const u=found||relevanceUsages(row,usages)[0]||gradeUsages(row)[0];
  return {symbol:u?.symbol||row.id,usageId:u?.name_id||null,usageRole:u?.role||null,name:u?.name||null};
 }
 function quantityTile(entry){
@@ -4145,7 +4134,7 @@ function quantityTile(entry){
  function paint(direction=0){
   const ctx=entry.context,name=contextTitle(row,ctx);
   tile.setAttribute('aria-label',ctx.symbol+' · '+name);
-  tile.dataset.usage=ctx.usageId||'';tile.dataset.notation=row.usages.find(u=>u.name_id===ctx.usageId)?.notation_id||'';tile.title=name;
+  tile.dataset.usage=ctx.usageId||'';tile.title=name;
   const symbol=make('span',null,'tile-symbol'),caption=make('span',name,'tile-name');
   try{symbol.append(MatchinML.render(ctx.symbol,registry,{physics:true,symbolic:true}));}
   catch{symbol.textContent=ctx.symbol;}
@@ -4156,15 +4145,14 @@ function quantityTile(entry){
   enterPanel(caption,0,direction*5);
  }
  paint();
- if(notationChoices(row.usages).length<2)return tile;
+ if(row.usages.length<2)return tile;
  let timer,choices=[];
  const motion=wheelMotion(tile,(_,direction)=>turn(direction),28);
  function disarm(){
   clearTimeout(timer);motion.stop();choices=[];delete tile.dataset.rotatable;
  }
  function turn(direction){
-  const selected=row.usages.find(u=>u.name_id===entry.context.usageId);
-  const index=choices.findIndex(u=>u.name_id===entry.context.usageId||selected?.notation_id&&u.notation_id===selected.notation_id);
+  const index=choices.findIndex(u=>u.name_id===entry.context.usageId);
   if(choices.length<2||index<0)return false;
   const u=choices[(index+direction+choices.length)%choices.length];
   entry.context={...entry.context,symbol:u.symbol,usageId:u.name_id,usageRole:u.role,name:u.name};
@@ -4174,7 +4162,7 @@ function quantityTile(entry){
   if(e.pointerType==='touch'||e.buttons)return;
   timer=setTimeout(()=>{
    if(!tile.isConnected||!tile.matches(':hover'))return;
-   choices=notationChoices(feedUsages(row),entry.context.usageId);
+   choices=feedUsages(row);
    if(choices.length>1)tile.dataset.rotatable='';
   },500);
  });
@@ -4188,7 +4176,7 @@ function quantityTile(entry){
  },{passive:false});
  tile.addEventListener('keydown',e=>{
   if(!['ArrowUp','ArrowDown'].includes(e.key))return;
-  choices=notationChoices(feedUsages(row),entry.context.usageId);
+  choices=feedUsages(row);
   if(choices.length<2)return;
   e.preventDefault();motion.stop();turn(e.key==='ArrowDown'?1:-1);
  });

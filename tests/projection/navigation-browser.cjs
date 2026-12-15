@@ -183,9 +183,8 @@ async function checkQuantity(page) {
   await page.mouse.up();
   await page.waitForSelector('.quantity-selector:is([data-role="d"],[data-role="h"])');
   await selector.locator('[data-chain="role"]').press('Enter');
-  await selector.locator('.role-wheel .chain-option').filter({hasText:'глубина'}).click();
-  assert.equal(await selector.getAttribute('data-role'), 'h');
-  assert.match(await selector.locator('.role-name').textContent(), /глубина/);
+  assert.equal(await selector.locator('.role-wheel .chain-option').filter({hasText:'глубина'}).count(),0);
+  await page.keyboard.press('Escape');
   await page.click('#contextToggle');
   await page.waitForSelector('.post-layer', { state: 'hidden' });
 }
