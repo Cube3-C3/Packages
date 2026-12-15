@@ -14,6 +14,13 @@ const code=chunk('function classWeight(','let relevanceSeed=')+chunk('const form
 const api=new Function('snapshot','filter','view','favs',code+'\nreturn {gradeVisible,activeForm,collapseKnowledgePosts};')(snapshot,filter,'feed',new Set());
 const posts=contexts.posts.filter(p=>p.groups.some(g=>g.rules.some(r=>r.source==='formulas')));
 assert.deepEqual(posts.map(p=>p.id),['conservation-laws','efficiency','quantity-of-heat']);
+assert.deepEqual(posts.map(p=>p.groups.flatMap(g=>g.rules.map(r=>r.id))),[
+ ['P012','P069','P070','P055','P064','P081','P079','P071','P072'],
+ ['P065','P082','P083'],
+ ['P018','P019','P020','P080']
+]);
+assert.equal(posts[0].name[1],'Законы сохранения и равновесия');
+assert.equal(posts[2].name[1],'Теплопередача');
 const seen=new Set();
 for(const p of posts){
  const ids=p.groups.flatMap(g=>g.rules.map(r=>r.id));
@@ -24,11 +31,22 @@ for(const p of posts){
   assert.ok(row,key);assert.equal(r.min_grade,row.raw.min_grade);assert.ok(!seen.has(key),key);assert.ok(!row.raw.comparison,key);seen.add(key);
  }
 }
-assert.equal(seen.size,12);
+assert.equal(seen.size,16);
+assert.ok(!seen.has('formulas:P100'),'Joule heating remains standalone');
 let checks=0;
 for(const grade of ['5','6','7','8','9','10','11','all']){
  filter.grade=grade;
  const visible=rows.filter(api.gradeVisible),out=api.collapseKnowledgePosts(visible);
+ const heatPost=out.find(r=>r.knowledgePost?.id==='quantity-of-heat');
+ const conservation=out.find(r=>r.knowledgePost?.id==='conservation-laws');
+ const conserved=conservation?.knowledgeGroups.flatMap(g=>g.members.map(r=>r.id))||[];
+ assert.equal(conserved.includes('P071'),grade==='all');
+ assert.equal(conserved.includes('P072'),grade==='all');
+ if(grade==='7'){
+  assert.deepEqual(conserved,['P012','P069','P070','P081']);
+  assert.ok(heatPost);
+ }
+ if(visible.some(r=>r.id==='P100'))assert.ok(out.some(r=>r.key==='formulas:P100'));
  const flat=out.flatMap(r=>r.knowledgeGroups?r.knowledgeGroups.flatMap(g=>g.members):[r]);
  assert.deepEqual(flat.map(r=>r.key).sort(),visible.map(r=>r.key).sort(),'No lost or repeated formula at '+grade);
  for(const p of posts){
