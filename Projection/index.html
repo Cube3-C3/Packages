@@ -336,7 +336,7 @@ const ProjectionData = (() => {
       const subject=type==='математическая константа'?'mathematics':type==='физическая величина'?'physics':null;
       if(subject)add('quantities',q.id,subject,'element',q,{type,status,usages:array(usageMap[q.id])});
     }
-    for(const law of array(data.formulas?.formulas))add('formulas',law.law_id??law.id,'physics','law',law);
+    for(const law of array(data.formulas?.formulas))add('formulas',law.law_id??law.id,law.domain==='geometry'?'mathematics':'physics','law',law);
     const externalBlocks=data.blocks?.dotchin_profile?.blocks;
     if(externalBlocks && typeof externalBlocks==='object'){
       const metadata=new Map(array(data.blocks?.components).map(c=>[c.id,c]));
@@ -2979,6 +2979,7 @@ const rowDomains=row=>new Set(row.source==='quantities'?gradeUsages(row).flatMap
 function domainClosure(ids){const registry=snapshot.data.domains?.domains||{},out=new Set(ids);let changed=true;while(changed){changed=false;for(const [id,d] of Object.entries(registry)){if(out.has(d.parent)&&!out.has(id)){out.add(id);changed=true;}if(out.has(id))for(const child of d.children||[])if(!out.has(child)){out.add(child);changed=true;}}}return out;}
 function belongs(row,group){
  if(group==='physics')return row.subject==='physics';
+ if(row.source==='quantities'&&group==='geometry')return [...rowDomains(row)].some(d=>domainClosure(['geometry','graphs']).has(d));
  if(row.subject!=='mathematics')return false;
  if(row.source==='blocks'){
   if(['integer','fractional','periodic','number','unod','binod'].includes(row.id))return group==='arithmetic';
@@ -3029,7 +3030,14 @@ function selectedTopicDefs(){return topicDefs().filter(x=>subjects.has(x.group)&
 function schoolTopicMatches(row,selected=true,domains=rowDomains(row)){
  const defs=selected?selectedTopicDefs():[];
  const groups=selected?activeSubjectIds():contextGroups().filter(g=>groupVisible(g.id)).map(g=>g.id);
- return groups.some(group=>belongs(row,group)&&groupDomainMatch(group,domains,defs.filter(x=>x.group===group)));
+ return groups.some(group=>{
+  if(row.source==='quantities'){
+   const geometry=domainClosure(['geometry','graphs']);
+   if(group==='geometry'&&![...domains].some(d=>geometry.has(d)))return false;
+   if(group==='physics'&&domains.size&&[...domains].every(d=>geometry.has(d)))return false;
+  }
+  return belongs(row,group)&&groupDomainMatch(group,domains,defs.filter(x=>x.group===group));
+ });
 }
 function topicMatches(row){return schoolTopicMatches(row,true);}
 const normalizeSearch=value=>String(value??'').normalize('NFC').trim().toLocaleLowerCase();
