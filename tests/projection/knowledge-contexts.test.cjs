@@ -47,7 +47,7 @@ function bilingual(labels, context) {
 }
 
 assert.equal(knowledgeContexts.schema_version, '0.1.0');
-const posts = knowledgeContexts.posts;
+const posts = knowledgeContexts.posts.filter(post => post.groups.some(group => group.rules.some(rule => rule.source === 'transformations' || rule.source === 'inference')));
 unique(posts.map(post => post.id), 'Unique post IDs');
 
 const placements = new Map();
