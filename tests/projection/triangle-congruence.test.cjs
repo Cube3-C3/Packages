@@ -20,11 +20,11 @@ for(const grade of ['5','6','7','8','9','10','11','all']){
 }
 assert.ok(assembled);
 function mock(tag,text=null,cls=''){
- return {tag,textContent:text,cls,dataset:{},attrs:{},children:[],events:{},classList:{add(){}},append(...children){this.children.push(...children);},replaceChildren(...children){this.children=children;},setAttribute(k,v){this.attrs[k]=String(v);},addEventListener(k,fn){this.events[k]=fn;}};
+ return {tag,textContent:text,cls,dataset:{},attrs:{},children:[],events:{},classList:{add(){}},append(...children){for(const node of children){node.remove();node.parent=this;this.children.push(node);}},remove(){if(this.parent){const p=this.parent;p.children.splice(p.children.indexOf(this),1);this.parent=null;}},insertBefore(node,before){node.remove();node.parent=this;this.children.splice(before?this.children.indexOf(before):this.children.length,0,node);},replaceChildren(...children){for(const node of [...this.children])node.remove();this.append(...children);},setAttribute(k,v){this.attrs[k]=String(v);},addEventListener(k,fn){this.events[k]=fn;}};
 }
 const make=(tag,text,cls)=>mock(tag,text,cls),button=(text,action,cls)=>Object.assign(mock('button',text,cls),{click:action});
 const label=s=>Array.isArray(s)?s[1]:s;
-const api=new Function('document','make','button','label','t',chunk('function geometryPremises(','function knowledgeCard(')+'return {triangleConfiguration,triangleConclusion,geometryPremises,geometrySceneModel,geometryAnglePath,geometryScene,geometryPostContent};')({createElementNS:(ns,tag)=>mock(tag)},make,button,label,(ru,en)=>ru);
+const api=new Function('document','make','button','label','t',chunk('function geometryPremises(','function knowledgeCard(')+'return {triangleConfiguration,triangleMorph,triangleConclusion,geometryPremises,geometrySceneModel,geometryAnglePath,geometryScene,geometryPostContent};')({createElementNS:(ns,tag)=>mock(tag)},make,button,label,(ru,en)=>ru);
 const objects=new Map(scene.objects.map(o=>[o.id,o]));
 assert.equal(objects.size,12);
 const expected=[['AB','AC','angle-A'],['AB','angle-A','angle-B'],['AB','BC','AC'],['angle-A','AB','AC'],['angle-A','AB','angle-B'],['angle-A','AB','angle-C'],['angle-A','BC','angle-B'],['angle-A','BC','AB'],['AC']];
@@ -110,3 +110,45 @@ for(const type of Object.keys(scene.configurations)){
  for(const key in expected)assert.ok(Math.abs(counts[key]/N-expected[key])<.02,key);
  console.log(type,N,counts);
 }
+
+let morphCount=0,maxError=0;
+for(const type of Object.keys(scene.configurations)){
+ for(let seed=0;seed<1000;seed++){
+  const a=api.triangleConfiguration(scene,type,seed),b=api.triangleConfiguration(scene,type,seed+1);
+  assert.equal(api.triangleMorph(scene,a,b,0),a);assert.equal(api.triangleMorph(scene,a,b,1),b);
+  for(const time of [.1,.25,.49,.5,.51,.75,.9]){
+   const m=api.triangleMorph(scene,a,b,time);
+   const sides=ids=>{
+    const [a,b,c]=ids.map(id=>m.points[id]);
+    assert.ok(Math.abs((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]))>1);
+    return [distance(a,b),distance(a,c),distance(b,c)];
+   };
+   const [x,y]=scene.triangles.map(sides);
+   maxError=Math.max(maxError,...x.map((v,i)=>Math.abs(v-y[i])));
+   for(let i=0;i<3;i++)assert.ok(near(x[i],y[i]));
+   if(type==='right')assert.ok(near(x[0]**2+x[1]**2,x[2]**2));
+   if(type==='equilateral')assert.ok(near(x[0],x[1])&&near(x[1],x[2]));
+   assert.equal(m.names,time<.5?a.names:b.names);
+   for(const id in m.points){const [x,y]=m.points[id].map((v,k)=>v+m.offsets[id][k]);assert.ok(x>=10&&x<=380&&y>=-2&&y<=172);}
+   morphCount++;
+  }
+ }
+}
+const initial=api.triangleConfiguration(scene,'general',0),next=api.triangleConfiguration(scene,'general',1);
+const figure=api.geometryScene(scene,initial,rules[0]),svg=figure.children[0];
+const segmentNodes=()=>svg.children.slice(0,2).flatMap(g=>g.children.filter(n=>n.tag==='line'&&n.attrs['data-object']));
+const vertices=()=>svg.children.slice(0,2).flatMap(g=>g.children.filter(n=>n.attrs['data-vertex']));
+const segments=segmentNodes(),labels=vertices(),coordinates=()=>segmentNodes().map(n=>['x1','y1','x2','y2'].map(k=>n.attrs[k]));
+const start=coordinates();
+api.geometryScene(scene,initial,rules[1],figure);
+assert.equal(figure.children[0],svg);assert.deepEqual(coordinates(),start);
+segmentNodes().forEach((n,i)=>assert.equal(n,segments[i]));
+vertices().forEach((n,i)=>assert.equal(n,labels[i]));
+api.geometryScene(scene,api.triangleMorph(scene,initial,next,.3),rules[1],figure);
+assert.notDeepEqual(coordinates(),start);
+api.geometryScene(scene,next,rules[1],figure);
+assert.equal(figure.children[0],svg);
+segmentNodes().forEach((n,i)=>assert.equal(n,segments[i]));
+vertices().forEach((n,i)=>assert.equal(n,labels[i]));
+assert.deepEqual(vertices().map(n=>n.textContent),scene.vertices.map(v=>next.names[v.id]));
+console.log('PASS',morphCount,'intermediate states; max side difference',maxError,'; persistent SVG/segments/labels');
