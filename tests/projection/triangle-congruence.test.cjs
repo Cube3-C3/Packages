@@ -24,7 +24,7 @@ function mock(tag,text=null,cls=''){
 }
 const make=(tag,text,cls)=>mock(tag,text,cls),button=(text,action,cls)=>Object.assign(mock('button',text,cls),{click:action});
 const label=s=>Array.isArray(s)?s[1]:s;
-const api=new Function('document','make','button','label','t',chunk('function geometryPremises(','function knowledgeCard(')+'return {geometryPremises,geometrySceneModel,geometryAnglePath,geometryScene,geometryPostContent};')({createElementNS:(ns,tag)=>mock(tag)},make,button,label,(ru,en)=>ru);
+const api=new Function('document','make','button','label','t',chunk('function geometryPremises(','function knowledgeCard(')+'return {triangleConfiguration,triangleConclusion,geometryPremises,geometrySceneModel,geometryAnglePath,geometryScene,geometryPostContent};')({createElementNS:(ns,tag)=>mock(tag)},make,button,label,(ru,en)=>ru);
 const objects=new Map(scene.objects.map(o=>[o.id,o]));
 assert.equal(objects.size,12);
 const expected=[['AB','AC','angle-A'],['AB','angle-A','angle-B'],['AB','BC','AC'],['angle-A','AB','AC'],['angle-A','AB','angle-B'],['angle-A','AB','angle-C'],['angle-A','BC','angle-B'],['angle-A','BC','AB'],['AC']];
@@ -45,30 +45,68 @@ for(const [i,rule] of rules.entries()){
  if(rule.configuration==='equilateral')assert.ok(near(d(A,B),d(A,C))&&near(d(B,C),d(A,C)));
  for(const o of scene.objects.filter(o=>o.kind==='angle'))assert.ok(!api.geometryAnglePath(o.points.map(id=>m.points[id]),16,m.rightAngles.has(o.id)).includes('NaN'));
 }
-const art=mock('article');api.geometryPostContent(art,assembled,true,mock('div'));
-const figure=art.children.find(n=>n.tag==='figure'),svg=figure.children[0];
-assert.equal(figure.dataset.case,'TC001');
-const controls=art.children.filter(n=>n.tag==='section').flatMap(n=>n.children.filter(n=>n.tag==='button'));
-assert.equal(controls.length,9);
-assert.equal(controls[0].attrs['aria-pressed'],'true');
-function checkDrawing(rule){
- assert.equal(figure.dataset.case,rule.id);assert.equal(figure.dataset.configuration,rule.configuration);
- assert.equal(figure.children[0],svg,'one persistent SVG');
- const selected=new Set(rule.givens.flatMap(g=>g.objects));
- const actual=new Set(svg.children.filter(n=>n.attrs['data-mark-for']).map(n=>n.attrs['data-mark-for']));
- assert.deepEqual([...actual].sort(),[...selected].sort());
+const N=10000;
+const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+for(const type of Object.keys(scene.configurations)){
+ const counts={ABC:0,KLM:0,DEF:0,cw:0,mirror:0,low:0,medium:0,high:0};
+ let previous;
+ for(let seed=0;seed<N;seed++){
+  const layout=api.triangleConfiguration(scene,type,seed);
+  const {points,names,offsets,clockwise,reflected,scale,rotations}=layout;
+  assert.ok(!layout.fallback&&scale>=.85&&scale<=1.2&&rotations.every(x=>Math.abs(x)<=18));
+  assert.notDeepEqual(points,previous);
+  previous=points;
+  if(seed<100)assert.deepEqual(layout,api.triangleConfiguration(scene,type,seed));
+  const letters=names.A+names.B+names.C;
+  counts[letters]++;
+  for(const id of scene.triangles[0])assert.equal(names[id+'2'],names[id]+'′');
+  for(const id in points){
+   const [x,y]=points[id].map((p,i)=>p+offsets[id][i]);
+   assert.ok(x>=10&&x<=380&&y>=-2&&y<=172);
+  }
+  function measure(ids){
+   const [a,b,c]=ids.map(id=>points[id]);
+   const cw=(b[0]-a[0])*(c[1]-a[1])>(c[0]-a[0])*(b[1]-a[1]);
+   const sides=[distance(a,b),distance(a,c),distance(b,c)];
+   const angles=sides.map((x,i)=>{
+    const y=sides[(i+1)%3],z=sides[(i+2)%3];
+    return Math.acos((y*y+z*z-x*x)/(2*y*z))*180/Math.PI;
+   });
+   return {cw,sides,angles};
+  }
+  const [a,b]=scene.triangles.map(measure);
+  assert.equal(a.cw,clockwise);assert.equal(a.cw!==b.cw,reflected);
+  counts.cw+=+a.cw;counts.mirror+=+(a.cw!==b.cw);
+  for(const key of ['sides','angles'])a[key].forEach((v,i)=>assert.ok(near(v,b[key][i])));
+  assert.ok(Math.min(...a.angles)>=25-1e-8);
+  const max=Math.max(...a.angles);
+  if(type==='general')counts[max<85?'low':max>95?'medium':'high']++;
+  if(type==='right'){
+   assert.ok(near(a.angles[2],90));
+   const ratio=a.sides[1]/a.sides[0];
+   assert.ok(ratio>=1&&ratio<=2);
+   counts[ratio<1.2?'low':ratio<1.6?'medium':'high']++;
+  }
+  if(type==='equilateral')assert.ok(a.angles.every(x=>near(x,60)));
+  if(seed>=100)continue;
+  for(const rule of rules.filter(r=>r.configuration===type)){
+   const fig=api.geometryScene(scene,layout,rule),groups=fig.children[0].children.slice(0,2);
+   const nodes=groups.flatMap(g=>g.children);
+   assert.deepEqual(nodes.filter(n=>n.tag==='text').map(n=>n.textContent),scene.vertices.map(v=>names[v.id]));
+   const selected=new Set(rule.givens.flatMap(g=>g.objects));
+   assert.deepEqual(new Set(nodes.map(n=>n.attrs['data-mark-for']).filter(Boolean)),selected);
+   const equations=api.geometryPremises(scene,rule,names);
+   rule.givens.forEach((g,i)=>g.objects.forEach(id=>{
+    const obj=objects.get(id);
+    assert.ok(equations[i].includes(obj.kind==='angle'?'∠'+names[obj.points[1]]:obj.points.map(p=>names[p]).join('')));
+    assert.ok(nodes.some(n=>n.attrs['data-mark-for']===id&&n.attrs.class.includes('scene-mark-'+(i+1))));
+   }));
+   if(letters==='ABC')assert.equal(api.triangleConclusion(scene,names),rule.conclusion);
+  }
+ }
+ const expected={ABC:.4,KLM:.3,DEF:.3,cw:.5,mirror:.25};
+ if(type==='general')Object.assign(expected,{low:.45,medium:.35,high:.20});
+ if(type==='right')Object.assign(expected,{low:.3,medium:.45,high:.25});
+ for(const key in expected)assert.ok(Math.abs(counts[key]/N-expected[key])<.02,key);
+ console.log(type,N,counts);
 }
-checkDrawing(rules[0]);
-for(const [i,node] of controls.entries()){
- node.events.pointerenter({pointerType:'mouse'});checkDrawing(rules[i]);
- node.events.pointerleave({pointerType:'mouse'});checkDrawing(rules[0]);
- node.events.focus();checkDrawing(rules[i]);node.events.blur();checkDrawing(rules[0]);
-}
-controls[7].click();checkDrawing(rules[7]);assert.equal(controls[7].attrs['aria-pressed'],'true');
-controls[8].events.pointerenter({pointerType:'touch'});checkDrawing(rules[7]);
-controls[8].click();checkDrawing(rules[8]);assert.equal(controls[8].attrs['aria-pressed'],'true');
-controls[0].events.pointerenter({pointerType:'mouse'});checkDrawing(rules[0]);controls[0].events.pointerleave({pointerType:'mouse'});checkDrawing(rules[8]);
-const preview=mock('article');api.geometryPostContent(preview,assembled,false,mock('div'));
-assert.equal(preview.children[0].tag,'figure');assert.equal(preview.children[0].dataset.configuration,'general');assert.equal(preview.children[0].dataset.case,'');
-assert.equal(preview.children[0].children[0].children.filter(n=>n.attrs.class==='scene-segment').length,6);
-console.log('PASS triangle congruence: 9 criteria, 3 configurations, grade visibility, shared givens, hover/focus/tap and preview');

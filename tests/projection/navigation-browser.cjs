@@ -10,7 +10,7 @@ const root = path.resolve(__dirname, '../..');
 const source = 'https://raw.githubusercontent.com/Cube3-C3/Packages/dev/';
 
 async function openFeed(browser, width, reducedMotion) {
-  const page = await browser.newPage({ viewport: { width, height: 844 }, reducedMotion });
+  const page = await browser.newPage({ viewport: { width, height: 844 }, hasTouch: width===390, reducedMotion });
   page.setDefaultTimeout(15000);
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -226,21 +226,86 @@ async function checkTriangleCongruence(page) {
   assert.equal(await tile.locator('.geometry-scene svg').count(),1);
   await tile.locator('.knowledge-title').click();
   const post=page.locator('.post-layer [data-key="knowledge-post:triangle-congruence"]');
-  const scene=post.locator('.geometry-scene');
-  assert.equal(await scene.getAttribute('data-case'),'TC001');
-  const svg=await scene.locator('svg').elementHandle();
-  assert.equal(await post.locator('.geometry-criterion').count(),9);
-  const right=post.locator('[data-geometry-rule="TC008"]');
-  await right.scrollIntoViewIfNeeded();
-  await right.hover();
-  assert.equal(await scene.getAttribute('data-configuration'),'right');
-  assert.equal(await scene.locator('[data-mark-for="BC"]').count(),2);
-  await right.click();
-  const equilateral=post.locator('[data-geometry-rule="TC009"]');
-  await equilateral.click();
-  assert.equal(await scene.getAttribute('data-configuration'),'equilateral');
-  assert.equal(await equilateral.getAttribute('aria-pressed'),'true');
-  assert.ok(await svg.evaluate(el=>el.isConnected));
+  const stage=post.locator('.triangle-stage'),scene=stage.locator('.triangle-page:last-child figure');
+  const snapshot=loc=>loc.locator('svg[role=img]').evaluate(el=>el.outerHTML);
+  const seed=async()=>Number(await scene.getAttribute('data-seed'));
+  const check=async i=>{
+    const id='TC00'+i;
+    assert.equal(await scene.getAttribute('data-case'),id);
+    assert.equal(await post.locator('[aria-pressed=true].geometry-criterion').getAttribute('data-geometry-rule'),id);
+  };
+  await check(1);
+  assert.equal(await snapshot(scene),await snapshot(tile));
+  const initial=await seed(),first=await snapshot(scene);
+  const buttons=post.locator('.geometry-criterion'),nav=post.locator('.triangle-nav');
+  assert.deepEqual(await buttons.allTextContents(),['1','2','3','1','2','3','4','5','1']);
+  await page.waitForTimeout(360);
+  const box=await nav.boundingBox();
+  const cdp=await page.context().newCDPSession(page);
+  async function listenerCount(){
+    const {result}=await cdp.send('Runtime.evaluate',{expression:"document.querySelector('.triangle-stage')"});
+    const {listeners}=await cdp.send('DOMDebugger.getEventListeners',{objectId:result.objectId,depth:-1});
+    await cdp.send('Runtime.releaseObject',{objectId:result.objectId});
+    return listeners.length;
+  }
+  const before=await listenerCount();
+  assert.ok(before>0);
+  if(process.env.TRIANGLE_SCREENSHOT)await page.screenshot({path:'/tmp/triangle'+page.viewportSize().width+'.png'});
+  assert.ok(box.y+box.height<=page.viewportSize().height);
+  for(let i=1;i<=9;i++){
+    await page.keyboard.press('ArrowRight');
+    await check(i%9+1);
+    assert.equal(await seed(),initial);
+  }
+  for(let i=9;i>=1;i--){
+    await buttons.nth(i-1).click();
+    await check(i);
+    if(i===8)assert.equal(await scene.locator('[data-mark-for=BC]').count(),2);
+  }
+  await page.keyboard.press('ArrowDown');
+  const durations=await stage.evaluate(el=>el.getAnimations({subtree:true}).map(a=>a.effect.getTiming().duration));
+  assert.deepEqual(durations,page.viewportSize().width===390?[280,280]:[]);
+  const second=await snapshot(scene);
+  assert.notEqual(second,first);
+  await page.keyboard.press('ArrowUp');
+  assert.equal(await snapshot(scene),first);
+  const {x,y,width,height}=await stage.boundingBox(),cx=x+width/2,cy=y+height/2;
+  if(page.viewportSize().width===390){
+
+    async function swipe(dx,dy){
+      const touch=(type,i)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:i==null?[]:[{x:cx+dx*i,y:cy+dy*i}]});
+      await touch('touchStart',0);
+      for(let i=1;i<=5;i++)await touch('touchMove',i/5);
+      await touch('touchEnd');
+    }
+    await swipe(-120,-75);await check(2);assert.equal(await seed(),initial);
+    await swipe(110,40);await check(1);
+    await swipe(55,-135);await check(1);assert.equal(await snapshot(scene),second);
+    await swipe(-55,135);await check(1);assert.equal(await snapshot(scene),first);
+    assert.equal(await page.locator('.post-layer').evaluate(el=>el.scrollTop),0);
+  }else{
+    await page.mouse.move(cx,cy);await page.mouse.down();
+    await page.mouse.move(cx-100,cy+50,{steps:6});await page.mouse.up();
+    await check(2);
+    await page.mouse.wheel(0,100);await page.mouse.wheel(0,80);
+    await page.waitForTimeout(210);await check(2);assert.equal(await seed(),(initial+1)>>>0);
+    await page.mouse.wheel(-120,0);await page.waitForTimeout(70);await check(1);
+    assert.equal(await snapshot(scene),second);
+  }
+  await stage.evaluate(el=>{
+    for(let i=0;i<200;i++)el.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true}));
+  });
+  await page.waitForTimeout(380);
+  assert.equal(await stage.locator('svg').count(),1);
+  assert.equal(await seed(),(initial+200+(page.viewportSize().width===390?0:1))>>>0);
+  assert.deepEqual(await nav.boundingBox(),box);
+  assert.equal(await listenerCount(),before);
+  const latest=await snapshot(scene);
+  await page.click('.post-back');
+  await page.waitForSelector('.post-layer',{state:'hidden'});
+  assert.equal(await snapshot(tile),latest);
+  await tile.locator('.knowledge-title').click();
+  assert.equal(await snapshot(scene),latest);
   await page.click('.post-back');
   await page.waitForSelector('.post-layer',{state:'hidden'});
 }
@@ -250,11 +315,13 @@ async function checkTriangleCongruence(page) {
   try {
     for (const [width, motion] of [[390, 'no-preference'], [1024, 'reduce']]) {
       const { page, errors } = await openFeed(browser, width, motion);
-      await checkCorpus(page);
-      await checkVariants(page);
-      await checkResearchers(page);
-      await checkQuantity(page);
-      await checkEquations(page);
+      if(!process.argv.includes('--triangles')){
+        await checkCorpus(page);
+        await checkVariants(page);
+        await checkResearchers(page);
+        await checkQuantity(page);
+        await checkEquations(page);
+      }
       await checkTriangleCongruence(page);
       assert.deepEqual(errors, []);
       await page.close();
