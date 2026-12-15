@@ -3693,6 +3693,18 @@ function circuitCard(row,post){
  return el;
 }
 
+// A knowledge post references existing rows; use each row's normal projection.
+function knowledgeMemberProjection(member){
+ if(member.source!=='formulas')return ruleProjection(member);
+ const zone=make('div',null,'knowledge-context-formula');
+ renderMath(member,zone,{post:false,form:activeForm(member)});
+ return zone;
+}
+function knowledgeMemberConditions(member){
+ if(member.source!=='formulas')return member.raw.conditions?[member.raw.conditions]:[];
+ const form=activeForm(member),base=presentationText(member,'conditions',form),extra=form?.conditions;
+ return [form?.condition_scope==='replace'?null:base,extra].filter(Boolean).filter((v,i,a)=>a.findIndex(x=>JSON.stringify(x)===JSON.stringify(v))===i);
+}
 function knowledgeCard(row,post){
  const p=row.knowledgePost,el=make('article',null,'knowledge knowledge-context-card');el.dataset.key=row.key;
  const top=make('div',null,'card-head'),heart=button(null,()=>{
@@ -3706,12 +3718,12 @@ function knowledgeCard(row,post){
  if(post){
   el.append(bottom,make('p',label(p.description),'caption'));
   for(const g of row.knowledgeGroups){const section=make('section',null,'knowledge-context-section');section.append(make('h2',label(g.name)));
-   for(const member of g.members){const line=make('div',null,'knowledge-context-rule');line.append(ruleProjection(member));if(member.raw.conditions)line.append(make('p',t('Условия: ','Conditions: ')+label(member.raw.conditions),'caption'));const link=button(member.id,()=>openPost(member,link),'component-reference');line.append(link);section.append(line);}el.append(section);
+   for(const member of g.members){const line=make('div',null,'knowledge-context-rule');line.append(knowledgeMemberProjection(member));for(const condition of knowledgeMemberConditions(member))line.append(make('p',t('Условия: ','Conditions: ')+label(condition),'caption'));const link=button(member.source==='formulas'?title(member):member.id,()=>openPost(member,link),'component-reference');line.append(link);section.append(line);}el.append(section);
   }
  }else{
   const ordered=relevanceActive()?relevanceRows(members):[...(p.preview||[]).map(id=>members.find(m=>m.id===id)).filter(Boolean),...members];
   const preview=ordered.filter((m,i,a)=>a.findIndex(v=>v.key===m.key)===i).slice(0,p.preview_count||2);
-  const zone=make('div',null,'formula-zone');for(const m of preview)zone.append(ruleProjection(m));el.append(zone,bottom);
+  const zone=make('div',null,'formula-zone');for(const m of preview)zone.append(knowledgeMemberProjection(m));el.append(zone,bottom);
   el.dataset.openable='';el.addEventListener('click',e=>{if(e.target.closest('button,a,input,select,summary,details')||getSelection()?.toString())return;openPost(row,el);});
  }
  return el;

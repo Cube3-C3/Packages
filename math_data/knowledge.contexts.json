@@ -1,7 +1,7 @@
 {
   "schema_version": "0.1.0",
   "id": "knowledge_contexts",
-  "description": "Presentation and educational context only; references canonical mathematical rules, does not duplicate expressions or modify execution.",
+  "description": "Presentation and educational context only; references canonical mathematical rules and physical laws, does not duplicate expressions or modify execution.",
   "school_context": {
     "system": "RU",
     "status": "provisional",
@@ -191,11 +191,31 @@
             "Принадлежность и включение"
           ],
           "rules": [
-            {"source": "inference", "id": "NUM004", "min_grade": 5},
-            {"source": "inference", "id": "NUM005", "min_grade": 5},
-            {"source": "inference", "id": "NUM001", "min_grade": 6},
-            {"source": "inference", "id": "NUM002", "min_grade": 7},
-            {"source": "inference", "id": "NUM003", "min_grade": 8}
+            {
+              "source": "inference",
+              "id": "NUM004",
+              "min_grade": 5
+            },
+            {
+              "source": "inference",
+              "id": "NUM005",
+              "min_grade": 5
+            },
+            {
+              "source": "inference",
+              "id": "NUM001",
+              "min_grade": 6
+            },
+            {
+              "source": "inference",
+              "id": "NUM002",
+              "min_grade": 7
+            },
+            {
+              "source": "inference",
+              "id": "NUM003",
+              "min_grade": 8
+            }
           ]
         },
         {
@@ -205,17 +225,61 @@
             "Суммы, разности и произведения"
           ],
           "rules": [
-            {"source": "inference", "id": "NUM010", "min_grade": 5},
-            {"source": "inference", "id": "NUM011", "min_grade": 5},
-            {"source": "inference", "id": "NUM020", "min_grade": 6},
-            {"source": "inference", "id": "NUM021", "min_grade": 6},
-            {"source": "inference", "id": "NUM022", "min_grade": 6},
-            {"source": "inference", "id": "NUM030", "min_grade": 7},
-            {"source": "inference", "id": "NUM031", "min_grade": 7},
-            {"source": "inference", "id": "NUM032", "min_grade": 7},
-            {"source": "inference", "id": "NUM040", "min_grade": 9},
-            {"source": "inference", "id": "NUM041", "min_grade": 9},
-            {"source": "inference", "id": "NUM042", "min_grade": 9}
+            {
+              "source": "inference",
+              "id": "NUM010",
+              "min_grade": 5
+            },
+            {
+              "source": "inference",
+              "id": "NUM011",
+              "min_grade": 5
+            },
+            {
+              "source": "inference",
+              "id": "NUM020",
+              "min_grade": 6
+            },
+            {
+              "source": "inference",
+              "id": "NUM021",
+              "min_grade": 6
+            },
+            {
+              "source": "inference",
+              "id": "NUM022",
+              "min_grade": 6
+            },
+            {
+              "source": "inference",
+              "id": "NUM030",
+              "min_grade": 7
+            },
+            {
+              "source": "inference",
+              "id": "NUM031",
+              "min_grade": 7
+            },
+            {
+              "source": "inference",
+              "id": "NUM032",
+              "min_grade": 7
+            },
+            {
+              "source": "inference",
+              "id": "NUM040",
+              "min_grade": 9
+            },
+            {
+              "source": "inference",
+              "id": "NUM041",
+              "min_grade": 9
+            },
+            {
+              "source": "inference",
+              "id": "NUM042",
+              "min_grade": 9
+            }
           ]
         },
         {
@@ -225,8 +289,16 @@
             "Частные"
           ],
           "rules": [
-            {"source": "inference", "id": "NUM033", "min_grade": 7},
-            {"source": "inference", "id": "NUM043", "min_grade": 9}
+            {
+              "source": "inference",
+              "id": "NUM033",
+              "min_grade": 7
+            },
+            {
+              "source": "inference",
+              "id": "NUM043",
+              "min_grade": 9
+            }
           ]
         },
         {
@@ -236,12 +308,36 @@
             "Противоположные числа и модули"
           ],
           "rules": [
-            {"source": "inference", "id": "NUM024", "min_grade": 6},
-            {"source": "inference", "id": "NUM025", "min_grade": 6},
-            {"source": "inference", "id": "NUM034", "min_grade": 7},
-            {"source": "inference", "id": "NUM035", "min_grade": 7},
-            {"source": "inference", "id": "NUM044", "min_grade": 9},
-            {"source": "inference", "id": "NUM045", "min_grade": 9}
+            {
+              "source": "inference",
+              "id": "NUM024",
+              "min_grade": 6
+            },
+            {
+              "source": "inference",
+              "id": "NUM025",
+              "min_grade": 6
+            },
+            {
+              "source": "inference",
+              "id": "NUM034",
+              "min_grade": 7
+            },
+            {
+              "source": "inference",
+              "id": "NUM035",
+              "min_grade": 7
+            },
+            {
+              "source": "inference",
+              "id": "NUM044",
+              "min_grade": 9
+            },
+            {
+              "source": "inference",
+              "id": "NUM045",
+              "min_grade": 9
+            }
           ]
         }
       ]
@@ -269,7 +365,11 @@
             "Вычитание и противоположное число"
           ],
           "rules": [
-            {"source": "transformations", "id": "A012", "min_grade": 6}
+            {
+              "source": "transformations",
+              "id": "A012",
+              "min_grade": 6
+            }
           ]
         },
         {
@@ -279,7 +379,11 @@
             "Знак произведения"
           ],
           "rules": [
-            {"source": "transformations", "id": "A013", "min_grade": 6}
+            {
+              "source": "transformations",
+              "id": "A013",
+              "min_grade": 6
+            }
           ]
         }
       ]
@@ -307,7 +411,11 @@
             "Общие множители"
           ],
           "rules": [
-            {"source": "transformations", "id": "R004", "min_grade": 5}
+            {
+              "source": "transformations",
+              "id": "R004",
+              "min_grade": 5
+            }
           ]
         },
         {
@@ -317,9 +425,21 @@
             "Сложение и вычитание"
           ],
           "rules": [
-            {"source": "transformations", "id": "R005", "min_grade": 5},
-            {"source": "transformations", "id": "R006", "min_grade": 5},
-            {"source": "transformations", "id": "R007", "min_grade": 6}
+            {
+              "source": "transformations",
+              "id": "R005",
+              "min_grade": 5
+            },
+            {
+              "source": "transformations",
+              "id": "R006",
+              "min_grade": 5
+            },
+            {
+              "source": "transformations",
+              "id": "R007",
+              "min_grade": 6
+            }
           ]
         },
         {
@@ -329,8 +449,16 @@
             "Умножение и деление"
           ],
           "rules": [
-            {"source": "transformations", "id": "R008", "min_grade": 5},
-            {"source": "transformations", "id": "R009", "min_grade": 6}
+            {
+              "source": "transformations",
+              "id": "R008",
+              "min_grade": 5
+            },
+            {
+              "source": "transformations",
+              "id": "R009",
+              "min_grade": 6
+            }
           ]
         }
       ]
@@ -358,9 +486,21 @@
             "Операции с показателями"
           ],
           "rules": [
-            {"source": "transformations", "id": "P003", "min_grade": 8},
-            {"source": "transformations", "id": "P004", "min_grade": 8},
-            {"source": "transformations", "id": "P005", "min_grade": 8}
+            {
+              "source": "transformations",
+              "id": "P003",
+              "min_grade": 8
+            },
+            {
+              "source": "transformations",
+              "id": "P004",
+              "min_grade": 8
+            },
+            {
+              "source": "transformations",
+              "id": "P005",
+              "min_grade": 8
+            }
           ]
         },
         {
@@ -370,9 +510,21 @@
             "Степени произведений и частных"
           ],
           "rules": [
-            {"source": "transformations", "id": "P006", "min_grade": 7},
-            {"source": "transformations", "id": "P007", "min_grade": 7},
-            {"source": "transformations", "id": "P008", "min_grade": 7}
+            {
+              "source": "transformations",
+              "id": "P006",
+              "min_grade": 7
+            },
+            {
+              "source": "transformations",
+              "id": "P007",
+              "min_grade": 7
+            },
+            {
+              "source": "transformations",
+              "id": "P008",
+              "min_grade": 7
+            }
           ]
         },
         {
@@ -382,7 +534,11 @@
             "Отрицательные показатели"
           ],
           "rules": [
-            {"source": "transformations", "id": "P002", "min_grade": 8}
+            {
+              "source": "transformations",
+              "id": "P002",
+              "min_grade": 8
+            }
           ]
         },
         {
@@ -392,15 +548,51 @@
             "Принадлежность степени числовому множеству"
           ],
           "rules": [
-            {"source": "inference", "id": "NUM050", "min_grade": 5},
-            {"source": "inference", "id": "NUM051", "min_grade": 7},
-            {"source": "inference", "id": "NUM052", "min_grade": 7},
-            {"source": "inference", "id": "NUM053", "min_grade": 8},
-            {"source": "inference", "id": "NUM054", "min_grade": 8},
-            {"source": "inference", "id": "NUM055", "min_grade": 8},
-            {"source": "inference", "id": "NUM057", "min_grade": 8},
-            {"source": "inference", "id": "NUM058", "min_grade": 8},
-            {"source": "inference", "id": "NUM059", "min_grade": 8}
+            {
+              "source": "inference",
+              "id": "NUM050",
+              "min_grade": 5
+            },
+            {
+              "source": "inference",
+              "id": "NUM051",
+              "min_grade": 7
+            },
+            {
+              "source": "inference",
+              "id": "NUM052",
+              "min_grade": 7
+            },
+            {
+              "source": "inference",
+              "id": "NUM053",
+              "min_grade": 8
+            },
+            {
+              "source": "inference",
+              "id": "NUM054",
+              "min_grade": 8
+            },
+            {
+              "source": "inference",
+              "id": "NUM055",
+              "min_grade": 8
+            },
+            {
+              "source": "inference",
+              "id": "NUM057",
+              "min_grade": 8
+            },
+            {
+              "source": "inference",
+              "id": "NUM058",
+              "min_grade": 8
+            },
+            {
+              "source": "inference",
+              "id": "NUM059",
+              "min_grade": 8
+            }
           ]
         }
       ]
@@ -428,8 +620,16 @@
             "Корни произведений и частных"
           ],
           "rules": [
-            {"source": "transformations", "id": "S003", "min_grade": 8},
-            {"source": "transformations", "id": "S004", "min_grade": 8}
+            {
+              "source": "transformations",
+              "id": "S003",
+              "min_grade": 8
+            },
+            {
+              "source": "transformations",
+              "id": "S004",
+              "min_grade": 8
+            }
           ]
         },
         {
@@ -439,7 +639,11 @@
             "Уравнение с квадратом"
           ],
           "rules": [
-            {"source": "inference", "id": "POW002", "min_grade": 8}
+            {
+              "source": "inference",
+              "id": "POW002",
+              "min_grade": 8
+            }
           ]
         }
       ]
@@ -467,8 +671,16 @@
             "Знак и симметрия"
           ],
           "rules": [
-            {"source": "transformations", "id": "S005", "min_grade": 6},
-            {"source": "transformations", "id": "S007", "min_grade": 7}
+            {
+              "source": "transformations",
+              "id": "S005",
+              "min_grade": 6
+            },
+            {
+              "source": "transformations",
+              "id": "S007",
+              "min_grade": 7
+            }
           ]
         },
         {
@@ -478,7 +690,11 @@
             "Модуль произведения"
           ],
           "rules": [
-            {"source": "transformations", "id": "S008", "min_grade": 6}
+            {
+              "source": "transformations",
+              "id": "S008",
+              "min_grade": 6
+            }
           ]
         },
         {
@@ -488,7 +704,11 @@
             "Две ветви решения"
           ],
           "rules": [
-            {"source": "inference", "id": "ABS002", "min_grade": 7}
+            {
+              "source": "inference",
+              "id": "ABS002",
+              "min_grade": 7
+            }
           ]
         }
       ]
@@ -516,10 +736,26 @@
             "Симметрия и обратные сравнения"
           ],
           "rules": [
-            {"source": "transformations", "id": "E001", "min_grade": 5},
-            {"source": "inference", "id": "EQ001", "min_grade": 5},
-            {"source": "inference", "id": "ORD005", "min_grade": 5},
-            {"source": "inference", "id": "ORD006", "min_grade": 8}
+            {
+              "source": "transformations",
+              "id": "E001",
+              "min_grade": 5
+            },
+            {
+              "source": "inference",
+              "id": "EQ001",
+              "min_grade": 5
+            },
+            {
+              "source": "inference",
+              "id": "ORD005",
+              "min_grade": 5
+            },
+            {
+              "source": "inference",
+              "id": "ORD006",
+              "min_grade": 8
+            }
           ]
         },
         {
@@ -529,11 +765,31 @@
             "Транзитивность"
           ],
           "rules": [
-            {"source": "inference", "id": "EQ002", "min_grade": 5},
-            {"source": "inference", "id": "ORD001", "min_grade": 5},
-            {"source": "inference", "id": "ORD002", "min_grade": 8},
-            {"source": "inference", "id": "ORD003", "min_grade": 8},
-            {"source": "inference", "id": "ORD004", "min_grade": 8}
+            {
+              "source": "inference",
+              "id": "EQ002",
+              "min_grade": 5
+            },
+            {
+              "source": "inference",
+              "id": "ORD001",
+              "min_grade": 5
+            },
+            {
+              "source": "inference",
+              "id": "ORD002",
+              "min_grade": 8
+            },
+            {
+              "source": "inference",
+              "id": "ORD003",
+              "min_grade": 8
+            },
+            {
+              "source": "inference",
+              "id": "ORD004",
+              "min_grade": 8
+            }
           ]
         },
         {
@@ -543,8 +799,16 @@
             "Подстановка равных"
           ],
           "rules": [
-            {"source": "inference", "id": "EQ003", "min_grade": 7},
-            {"source": "inference", "id": "EQ004", "min_grade": 7}
+            {
+              "source": "inference",
+              "id": "EQ003",
+              "min_grade": 7
+            },
+            {
+              "source": "inference",
+              "id": "EQ004",
+              "min_grade": 7
+            }
           ]
         },
         {
@@ -554,8 +818,16 @@
             "Выделение компонента уравнения"
           ],
           "rules": [
-            {"source": "transformations", "id": "E005", "min_grade": 7},
-            {"source": "transformations", "id": "E006", "min_grade": 8}
+            {
+              "source": "transformations",
+              "id": "E005",
+              "min_grade": 7
+            },
+            {
+              "source": "transformations",
+              "id": "E006",
+              "min_grade": 8
+            }
           ]
         }
       ]
@@ -583,9 +855,21 @@
             "Отрицание отношений"
           ],
           "rules": [
-            {"source": "inference", "id": "NEG001", "min_grade": 8},
-            {"source": "inference", "id": "NEG002", "min_grade": 8},
-            {"source": "inference", "id": "NEG003", "min_grade": 8}
+            {
+              "source": "inference",
+              "id": "NEG001",
+              "min_grade": 8
+            },
+            {
+              "source": "inference",
+              "id": "NEG002",
+              "min_grade": 8
+            },
+            {
+              "source": "inference",
+              "id": "NEG003",
+              "min_grade": 8
+            }
           ]
         },
         {
@@ -595,8 +879,16 @@
             "Альтернативы в порядке действительных чисел"
           ],
           "rules": [
-            {"source": "inference", "id": "ORD007", "min_grade": 8},
-            {"source": "inference", "id": "ORD008", "min_grade": 8}
+            {
+              "source": "inference",
+              "id": "ORD007",
+              "min_grade": 8
+            },
+            {
+              "source": "inference",
+              "id": "ORD008",
+              "min_grade": 8
+            }
           ]
         }
       ]
@@ -624,8 +916,16 @@
             "Чётность и нечётность"
           ],
           "rules": [
-            {"source": "transformations", "id": "T001", "min_grade": 10},
-            {"source": "transformations", "id": "T002", "min_grade": 10}
+            {
+              "source": "transformations",
+              "id": "T001",
+              "min_grade": 10
+            },
+            {
+              "source": "transformations",
+              "id": "T002",
+              "min_grade": 10
+            }
           ]
         },
         {
@@ -635,8 +935,16 @@
             "Тангенс и котангенс"
           ],
           "rules": [
-            {"source": "transformations", "id": "T003", "min_grade": 10},
-            {"source": "transformations", "id": "T004", "min_grade": 10}
+            {
+              "source": "transformations",
+              "id": "T003",
+              "min_grade": 10
+            },
+            {
+              "source": "transformations",
+              "id": "T004",
+              "min_grade": 10
+            }
           ]
         }
       ]
@@ -664,12 +972,36 @@
             "Действия с аргументами"
           ],
           "rules": [
-            {"source": "transformations", "id": "L007", "min_grade": 11},
-            {"source": "transformations", "id": "L010", "min_grade": 11},
-            {"source": "transformations", "id": "L011", "min_grade": 11},
-            {"source": "transformations", "id": "L012", "min_grade": 11},
-            {"source": "transformations", "id": "L013", "min_grade": 11},
-            {"source": "transformations", "id": "L018", "min_grade": 11}
+            {
+              "source": "transformations",
+              "id": "L007",
+              "min_grade": 11
+            },
+            {
+              "source": "transformations",
+              "id": "L010",
+              "min_grade": 11
+            },
+            {
+              "source": "transformations",
+              "id": "L011",
+              "min_grade": 11
+            },
+            {
+              "source": "transformations",
+              "id": "L012",
+              "min_grade": 11
+            },
+            {
+              "source": "transformations",
+              "id": "L013",
+              "min_grade": 11
+            },
+            {
+              "source": "transformations",
+              "id": "L018",
+              "min_grade": 11
+            }
           ]
         },
         {
@@ -679,10 +1011,26 @@
             "Преобразования основания"
           ],
           "rules": [
-            {"source": "transformations", "id": "L016", "min_grade": 11},
-            {"source": "transformations", "id": "L017", "min_grade": 11},
-            {"source": "transformations", "id": "L019", "min_grade": 11},
-            {"source": "transformations", "id": "L020", "min_grade": 11}
+            {
+              "source": "transformations",
+              "id": "L016",
+              "min_grade": 11
+            },
+            {
+              "source": "transformations",
+              "id": "L017",
+              "min_grade": 11
+            },
+            {
+              "source": "transformations",
+              "id": "L019",
+              "min_grade": 11
+            },
+            {
+              "source": "transformations",
+              "id": "L020",
+              "min_grade": 11
+            }
           ]
         },
         {
@@ -692,9 +1040,21 @@
             "Равносильные уравнения и неравенства"
           ],
           "rules": [
-            {"source": "inference", "id": "LOG001", "min_grade": 11},
-            {"source": "inference", "id": "LOG002", "min_grade": 11},
-            {"source": "inference", "id": "LOG003", "min_grade": 11}
+            {
+              "source": "inference",
+              "id": "LOG001",
+              "min_grade": 11
+            },
+            {
+              "source": "inference",
+              "id": "LOG002",
+              "min_grade": 11
+            },
+            {
+              "source": "inference",
+              "id": "LOG003",
+              "min_grade": 11
+            }
           ]
         }
       ]
@@ -722,8 +1082,16 @@
             "Квадраты двучленов"
           ],
           "rules": [
-            {"source": "transformations", "id": "P009", "min_grade": 7},
-            {"source": "transformations", "id": "P010", "min_grade": 7}
+            {
+              "source": "transformations",
+              "id": "P009",
+              "min_grade": 7
+            },
+            {
+              "source": "transformations",
+              "id": "P010",
+              "min_grade": 7
+            }
           ]
         }
       ]
@@ -751,8 +1119,16 @@
             "Неотрицательные результаты"
           ],
           "rules": [
-            {"source": "inference", "id": "ABS001", "min_grade": 7},
-            {"source": "inference", "id": "POW001", "min_grade": 8}
+            {
+              "source": "inference",
+              "id": "ABS001",
+              "min_grade": 7
+            },
+            {
+              "source": "inference",
+              "id": "POW001",
+              "min_grade": 8
+            }
           ]
         },
         {
@@ -762,7 +1138,197 @@
             "Ненулевые результаты"
           ],
           "rules": [
-            {"source": "inference", "id": "NUM056", "min_grade": 8}
+            {
+              "source": "inference",
+              "id": "NUM056",
+              "min_grade": 8
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "conservation-laws",
+      "name": [
+        "Conservation laws",
+        "Законы сохранения"
+      ],
+      "description": [
+        "Momentum and mechanical energy are conserved under the stated conditions; the first law of thermodynamics expresses energy balance including heat and work.",
+        "Импульс и механическая энергия сохраняются при соответствующих условиях. Первый закон термодинамики выражает баланс энергии с учётом теплоты и работы."
+      ],
+      "preview_count": 2,
+      "preview": [
+        "P055",
+        "P064"
+      ],
+      "groups": [
+        {
+          "id": "mechanics",
+          "name": [
+            "Mechanics",
+            "Механика"
+          ],
+          "rules": [
+            {
+              "source": "formulas",
+              "id": "P055",
+              "min_grade": 9
+            },
+            {
+              "source": "formulas",
+              "id": "P064",
+              "min_grade": 9
+            }
+          ]
+        },
+        {
+          "id": "thermal-energy",
+          "name": [
+            "Energy balance in thermodynamics",
+            "Баланс энергии в термодинамике"
+          ],
+          "rules": [
+            {
+              "source": "formulas",
+              "id": "P079",
+              "min_grade": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "efficiency",
+      "name": [
+        "Efficiency",
+        "КПД"
+      ],
+      "description": [
+        "The useful fraction of supplied energy or work; for heat engines, account for rejected heat and the reversible upper limit.",
+        "Доля полезной работы или энергии в затраченной. Для тепловых двигателей учитываются отданная теплота и предел обратимого цикла."
+      ],
+      "preview_count": 2,
+      "preview": [
+        "P065",
+        "P082"
+      ],
+      "groups": [
+        {
+          "id": "mechanical",
+          "name": [
+            "Mechanical efficiency",
+            "Механический КПД"
+          ],
+          "rules": [
+            {
+              "source": "formulas",
+              "id": "P065",
+              "min_grade": 7
+            }
+          ]
+        },
+        {
+          "id": "thermal",
+          "name": [
+            "Heat engines",
+            "Тепловые двигатели"
+          ],
+          "rules": [
+            {
+              "source": "formulas",
+              "id": "P082",
+              "min_grade": 10
+            },
+            {
+              "source": "formulas",
+              "id": "P083",
+              "min_grade": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quantity-of-heat",
+      "name": [
+        "Quantity of heat",
+        "Количество теплоты"
+      ],
+      "description": [
+        "Compare heat transferred during temperature changes, phase transitions, combustion and resistive heating, then account for all participants in a thermal balance.",
+        "Количество теплоты при изменении температуры, фазовых переходах, сгорании и резистивном нагреве; учёт всех участников при тепловом балансе."
+      ],
+      "preview_count": 2,
+      "preview": [
+        "P018",
+        "P019"
+      ],
+      "groups": [
+        {
+          "id": "temperature",
+          "name": [
+            "Temperature change",
+            "Изменение температуры"
+          ],
+          "rules": [
+            {
+              "source": "formulas",
+              "id": "P018",
+              "min_grade": 8
+            }
+          ]
+        },
+        {
+          "id": "phase-transitions",
+          "name": [
+            "Phase transitions",
+            "Фазовые переходы"
+          ],
+          "rules": [
+            {
+              "source": "formulas",
+              "id": "P019",
+              "min_grade": 8
+            },
+            {
+              "source": "formulas",
+              "id": "P020",
+              "min_grade": 8
+            }
+          ]
+        },
+        {
+          "id": "released-heat",
+          "name": [
+            "Combustion and resistive heating",
+            "Сгорание и нагрев током"
+          ],
+          "rules": [
+            {
+              "source": "formulas",
+              "id": "P080",
+              "min_grade": 8
+            },
+            {
+              "source": "formulas",
+              "id": "P100",
+              "min_grade": 8
+            }
+          ]
+        },
+        {
+          "id": "balance",
+          "name": [
+            "Heat balance",
+            "Тепловой баланс"
+          ],
+          "rules": [
+            {
+              "source": "formulas",
+              "id": "P081",
+              "min_grade": 8
+            }
           ]
         }
       ]
