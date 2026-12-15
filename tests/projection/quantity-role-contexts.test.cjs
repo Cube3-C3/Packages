@@ -11,7 +11,7 @@ const html=read('Projection/index.html');
 const catalogs={usages:readJson('Fis_data/usages.json'),quantities:readJson('Fis_data/physi_quant.json'),domains:readJson('Fis_data/domains.json'),filters:readJson('Fis_data/Ontology/filter_ontology.json'),knowledgeContexts:readJson('math_data/knowledge.contexts.json')};
 const chunk=(a,b)=>{const start=html.indexOf(a),end=html.indexOf(b,start);assert.ok(start>=0&&end>start,a);return html.slice(start,end);};
 const D=new Function(chunk('const ProjectionData = ','\n</script>')+'\nreturn ProjectionData;')();
-const rows=D.records(catalogs);
+const rows=D.records(catalogs).filter(r=>r.source==='quantities');
 const env={filter:{grade:'all',contentView:'general'},snapshot:{data:catalogs},subjects:new Set(['physics','arithmetic','algebra','geometry','logic']),topics:new Set(),view:'feed',author:'',state:{lang:'ru'},search:{value:''}};
 const code=chunk('const label=(s)','function matches(row)')+chunk('function matches(row)','const priority=')+chunk('function knowledgeKey(p)','function collapseKnowledgePosts(records)')+chunk('function quantityRoleChoices(row,context)','function appendRoleSymbol')+chunk('function quantityTileContext(row)','const TILE_DWELL_MS=');
 const api=new Function('D','env','$','t',`let {filter,snapshot,subjects,topics,view,author,state}=env;let people={},favs=new Set();const matchesContentView=()=>true,bothSidesCase=()=>false,circuitMeta=()=>false;const bothSidesKey='',circuitKey='';${code}\nreturn {gradeVisible,gradeUsages,feedUsages,roleContextVisible,rowDomains,topicMatches,quantityRoleChoices,quantityTileContext,title,matches};`)(D,env,()=>env.search,(ru,en)=>ru);
