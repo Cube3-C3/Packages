@@ -13,7 +13,7 @@ const chunk=(a,b)=>{const start=html.indexOf(a),end=html.indexOf(b,start);assert
 const D=new Function(chunk('const ProjectionData = ','\n</script>')+'\nreturn ProjectionData;')();
 const rows=D.records(catalogs);
 const env={filter:{grade:'all',contentView:'general'},snapshot:{data:catalogs},subjects:new Set(['physics','arithmetic','algebra','geometry','logic']),topics:new Set(),view:'feed',author:'',state:{lang:'ru'},search:{value:''}};
-const code=chunk('const label=(s)','function matches(row)')+chunk('function matches(row)','const priority=')+chunk('function knowledgeKey(p)','function collapseKnowledgePosts(records)')+chunk('function quantityRoleChoices(row,context)','function appendRoleSymbol')+chunk('function quantityTileContext(row)','function quantityTile(entry)');
+const code=chunk('const label=(s)','function matches(row)')+chunk('function matches(row)','const priority=')+chunk('function knowledgeKey(p)','function collapseKnowledgePosts(records)')+chunk('function notationChoices(','function appendRoleSymbol')+chunk('function quantityTileContext(row)','function quantityTile(entry)');
 const api=new Function('D','env','$','t',`let {filter,snapshot,subjects,topics,view,author,state}=env;let people={},favs=new Set();const matchesContentView=()=>true,bothSidesCase=()=>false,circuitMeta=()=>false;const bothSidesKey='',circuitKey='';${code}\nreturn {gradeVisible,gradeUsages,feedUsages,roleContextVisible,rowDomains,topicMatches,quantityRoleChoices,quantityTileContext,title,matches};`)(D,env,()=>env.search,(ru,en)=>ru);
 const usages=Object.values(catalogs.usages.usages).flat();
 assert.equal(usages.length,190);

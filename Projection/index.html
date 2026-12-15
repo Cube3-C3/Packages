@@ -3977,7 +3977,7 @@ function notationChoices(usages,selectedId=null){
  }
  return [...groups.values()];
 }
-function quantityRoleChoices(row,context){const ctx=context||quantityTileContext(row);const list=gradeUsages(row).map(u=>({symbol:u.symbol,usageId:u.name_id||null,usageRole:u.role||null,name:u.name||null,notationId:u.notation_id||null,indexTokens:u.index_tokens||[]}));if(((filter.grade||'all')==='all'||ctx.lawKey)&&!list.some(u=>ctx.usageId?u.usageId===ctx.usageId:u.symbol===ctx.symbol&&u.usageRole===ctx.usageRole))list.unshift({symbol:ctx.symbol||row.id,usageId:ctx.usageId||null,usageRole:ctx.usageRole||null,name:ctx.name||null,notationId:ctx.notationId||null,indexTokens:ctx.indexTokens||[]});return list;}
+function quantityRoleChoices(row,context){const ctx=context||quantityTileContext(row);const list=gradeUsages(row).map(u=>({symbol:u.symbol,usageId:u.name_id||null,usageRole:u.role||null,name:u.name||null,notationId:u.notation_id||null,indexTokens:u.index_tokens||[]}));if(((filter.grade||'all')==='all'||ctx.lawKey)&&!list.some(u=>ctx.usageId?u.usageId===ctx.usageId:u.symbol===ctx.symbol&&u.usageRole===ctx.usageRole))list.unshift({symbol:ctx.symbol||row.id,usageId:ctx.usageId||null,usageRole:ctx.usageRole||null,name:ctx.name||null,notationId:ctx.notationId||row.usages.find(u=>u.name_id===ctx.usageId)?.notation_id||null,indexTokens:ctx.indexTokens||row.usages.find(u=>u.name_id===ctx.usageId)?.index_tokens||[]});return list;}
 function appendRoleSymbol(parent,symbol){const [base,...tail]=String(symbol||'').split('_');parent.append(document.createTextNode(base));if(tail.join('_'))parent.append(make('sub',tail.join('_').replace(/^\[|\]$/g,'')));}
 function unitFilterPage(row){const page=make('section',null,'unit-filter-page');page.dataset.key=row.key;const u=row.unit;page.append(make('h1',t('Единицы: ','Units: ')+'['+u.symbol+']'),make('p',u.name+' · '+u.dimension,'caption'),make('p',t('Совместимые величины и формулы с их участием. Единица не подставляется в формулы.','Compatible quantities and formulas involving them. Units are not substituted into formulas.'),'caption'));const quantities=rows.filter(q=>isQuantity(q)&&gradeVisible(q)&&feedUsages(q).length&&unitChoices(q,quantityTileContext(q)).some(x=>x.id===u.id)).sort((a,b)=>a.key.localeCompare(b.key));const ids=new Set(quantities.map(q=>q.id));page.append(make('h2',t('Величины','Quantities')+' · '+quantities.length));const grid=make('div',null,'quantity-grid');grid.append(...quantities.map(q=>quantityTile({row:q,context:{...quantityTileContext(q),unitId:u.id}})));page.append(grid);const laws=rows.filter(r=>r.source==='formulas'&&gradeVisible(r)&&(r.raw.components||[]).some(c=>ids.has(c.ref_id))).sort(compare);page.append(make('h2',t('Формулы','Formulas')+' · '+laws.length));for(const law of laws){const f=activeForm(law,true),b=button(null,()=>openPost(law,b,true,null,f?.id),'unit-filter-law'),zone=make('div',null,'formula-zone');renderMath(law,zone,{post:false,form:f});b.append(zone,make('span',title(law)));page.append(b);}return page;}
 function quantitySelector(row,context,article,hist){let ctx={...(context||quantityTileContext(row))};const roles=quantityRoleChoices(row,ctx);let ri=roles.findIndex(u=>ctx.usageId?u.usageId===ctx.usageId:u.symbol===ctx.symbol&&u.usageRole===ctx.usageRole);if(ri<0)ri=0;let units=unitChoices(row,ctx),ui=Math.max(0,units.findIndex(u=>u.id===ctx.unitId));let expandedSide=null;const root=make('section',null,'quantity-selector');root.setAttribute('aria-label',t('Обозначение и единица величины','Quantity notation and unit'));const center=make('div',null,'quantity-center'),roleWheel=make('div',null,'wheel-column role-wheel'),unitWheel=make('div',null,'wheel-column unit-wheel');roleWheel.dataset.wheel='role';unitWheel.dataset.wheel='unit';
@@ -3991,7 +3991,7 @@ function quantitySelector(row,context,article,hist){let ctx={...(context||quanti
  function roleNeighbor(delta){const choices=notationChoices(roles,roles[ri]?.usageId);const i=choices.indexOf(roles[ri]);return roles.indexOf(choices[i+delta]);}
  function renderHeader(){
   const r=roles[ri],u=units[ui];
-  root.dataset.role=r.symbol;root.dataset.unit=u?.id||'';root.dataset.expanded=expandedSide||'';
+  root.dataset.role=r.symbol;root.dataset.notation=r.notationId||'';root.dataset.unit=u?.id||'';root.dataset.expanded=expandedSide||'';
   if(displayedRole!==r){
    displayedRole=r;
    value(rolePrev,roles[roleNeighbor(-1)],true);value(roleNext,roles[roleNeighbor(1)],true);
@@ -4032,7 +4032,7 @@ function quantitySelector(row,context,article,hist){let ctx={...(context||quanti
   changeChain(root,()=>{expandedSide=expandedSide===side?null:side;renderHeader();});
   if(expandedSide)root.querySelector('.chain-option[aria-pressed=true]')?.focus({preventScroll:true});
  }
- function select(side,index,duration=230){
+ function select(side,index,duration=230,direction=null){
   const current=side==='role'?ri:ui;
   if(index===current){renderHeader();return;}
   if(side==='role'){
@@ -4057,13 +4057,13 @@ function quantitySelector(row,context,article,hist){let ctx={...(context||quanti
   if(opened?.node===article)opened.context={...ctx};
   renderHeader();
   const slots=side==='role'?[rolePrev,roleMain,roleNext]:[unitPrev,unitMain,unitNext];
-  rollSlots(slots,Math.sign(index-current),duration);
+  rollSlots(slots,direction??Math.sign(index-current),duration);
  }
  function step(side,delta,duration=230){
   if(expandedSide){toggle(expandedSide);return true;}
   const index=side==='role'?roleNeighbor(delta):ui+delta,items=side==='role'?roles:units;
   if(index<0||index>=items.length)return false;
-  select(side,index,duration);return true;
+  select(side,index,duration,delta);return true;
  }
  const pitch=43,motion=wheelMotion(root,step,pitch),pointers=new Set();
  let gesture=null,blocked=false,suppressUntil=0,timer=null,watching=false;
@@ -4145,7 +4145,7 @@ function quantityTile(entry){
  function paint(direction=0){
   const ctx=entry.context,name=contextTitle(row,ctx);
   tile.setAttribute('aria-label',ctx.symbol+' · '+name);
-  tile.dataset.usage=ctx.usageId||'';tile.title=name;
+  tile.dataset.usage=ctx.usageId||'';tile.dataset.notation=row.usages.find(u=>u.name_id===ctx.usageId)?.notation_id||'';tile.title=name;
   const symbol=make('span',null,'tile-symbol'),caption=make('span',name,'tile-name');
   try{symbol.append(MatchinML.render(ctx.symbol,registry,{physics:true,symbolic:true}));}
   catch{symbol.textContent=ctx.symbol;}

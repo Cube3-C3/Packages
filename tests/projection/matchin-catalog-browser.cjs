@@ -29,6 +29,10 @@ const revision = 'a'.repeat(40);
         const cat=physics.store.status==='ready'?physics.store.catalogue:await physics.store.load();
         if (!cat) throw Error(physics.store.error);
         const missing = cat.usages.filter(u=>!cat.lookupSymbol(u.symbol).some(r=>r.key===u.key));
+        const groups=cat.lookupNotation('v');
+        const groupedKeys=groups.flatMap(g=>g.roles.map(r=>r.key));
+        if(groupedKeys.length!==cat.lookupSymbol('v').length||new Set(groupedKeys).size!==groupedKeys.length)throw Error('Notation grouping lost roles');
+        if(groups.filter(g=>g.family?.quantity_id==='Q005').length!==1)throw Error('Velocity notation not grouped');
         const failures = [];
         let total=0, vectors=0, deltas=0;
         const normalize=s=>s.replace(/^vec\((.*)\)$/,'$1').replace(/_+$/,'').replace(/[\[\]]/g,'');
@@ -65,7 +69,7 @@ const revision = 'a'.repeat(40);
           const verdict=equivalence.evaluate(tree('source'),tree(form));
           attempts.push([id,form,verdict.accepted,verdict.method]);
         }
-        return {count:cat.physicalLaws.length,roles:cat.usages.length,missing:missing.map(m=>m.key),
+        return {count:cat.physicalLaws.length,roles:cat.usages.length,notations:cat.notationFamilies.length,missing:missing.map(m=>m.key),
           reference:cat.source.revision,proof:cat.coefficientIndex.entries_count,total,failures,attempts,vectors,deltas};
       });
       console.log(entry, result.count, result.roles, result.proof, result.total, result.failures.length, result.failures.map(([id,form])=>id+'/'+form).join(' '));
@@ -78,6 +82,7 @@ const revision = 'a'.repeat(40);
       assert.equal(result.reference,revision);
       assert.equal(result.count,laws.length);
       assert.equal(result.roles,Object.values(usages).flat().length);
+      assert.equal(result.notations,112);
       assert.deepEqual(result.missing,[]);
       assert.equal(result.total,laws.reduce((n,law)=>n+1+(law.forms?.variants||[]).flatMap(f=>f.lines).length,0));
       await page.close();
