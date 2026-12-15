@@ -10,7 +10,7 @@ const root = path.resolve(__dirname, '../..');
 const source = 'https://raw.githubusercontent.com/Cube3-C3/Packages/dev/';
 
 async function openFeed(browser, width, reducedMotion) {
-  const page = await browser.newPage({ viewport: { width, height: 844 }, hasTouch: width===390, reducedMotion });
+  const page = await browser.newPage({ viewport: { width, height: 844 }, reducedMotion });
   page.setDefaultTimeout(15000);
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -271,7 +271,7 @@ async function checkTriangleCongruence(page) {
   assert.equal(await snapshot(scene),first);
   const {x,y,width,height}=await stage.boundingBox(),cx=x+width/2,cy=y+height/2;
   if(page.viewportSize().width===390){
-
+    await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});
     async function swipe(dx,dy){
       const touch=(type,i)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:i==null?[]:[{x:cx+dx*i,y:cy+dy*i}]});
       await touch('touchStart',0);
