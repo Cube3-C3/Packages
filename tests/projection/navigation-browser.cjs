@@ -268,6 +268,8 @@ async function checkTriangleCongruence(page) {
   const stage=post.locator('.triangle-stage'),scene=stage.locator('.triangle-page:last-child figure');
   const snapshot=loc=>loc.locator('svg[role=img]').evaluate(el=>el.outerHTML);
   const seed=async()=>Number(await scene.getAttribute('data-seed'));
+  const settled=()=>page.waitForFunction(()=>!document.querySelector('.triangle-stage')?.dataset.morphing);
+  const coords=()=>scene.locator('line[data-object]').evaluateAll(nodes=>nodes.map(n=>['x1','y1','x2','y2'].map(k=>n.getAttribute(k))));
   const check=async i=>{
     const id='TC00'+i;
     assert.equal(await scene.getAttribute('data-case'),id);
@@ -275,7 +277,20 @@ async function checkTriangleCongruence(page) {
   };
   await check(1);
   assert.equal(await snapshot(scene),await snapshot(tile));
-  const initial=await seed(),first=await snapshot(scene);
+  const initial=await seed(),first=await snapshot(scene),initialCoords=await coords();
+  const originalSVG=await scene.locator('svg').elementHandle();
+  const originalEdge=await scene.locator('[data-object=AB]').elementHandle();
+  const glyph=stage.locator('.geometry-conclusion [data-vertex-token=A]');
+  const originalGlyph=await glyph.elementHandle();
+  const originalOperator=await stage.locator('.geometry-conclusion .geometry-operator').first().elementHandle();
+  const checkNotation=()=>stage.evaluate(el=>{
+    const names=Object.fromEntries([...el.querySelectorAll('svg [data-vertex]')].map(n=>[n.dataset.vertex,n.textContent]));
+    const tokens=[...el.querySelectorAll('[data-vertex-token]')];
+    return tokens.length>6&&tokens.every(n=>n.textContent===names[n.dataset.vertexToken]);
+  });
+  assert.ok(await checkNotation());
+  await page.keyboard.press('ArrowRight');await check(2);assert.deepEqual(await coords(),initialCoords);
+  await page.keyboard.press('ArrowLeft');await check(1);
   const buttons=post.locator('.geometry-criterion'),nav=post.locator('.triangle-nav');
   assert.deepEqual(await buttons.allTextContents(),['1','2','3','1','2','3','4','5','1']);
   await page.waitForTimeout(360);
@@ -302,12 +317,30 @@ async function checkTriangleCongruence(page) {
     if(i===8)assert.equal(await scene.locator('[data-mark-for=BC]').count(),2);
   }
   await page.keyboard.press('ArrowDown');
-  const durations=await stage.evaluate(el=>el.getAnimations({subtree:true}).map(a=>a.effect.getTiming().duration));
-  assert.deepEqual(durations,page.viewportSize().width===390?[280,280]:[]);
+  if(page.viewportSize().width===390){
+    assert.equal(await stage.getAttribute('data-morphing'),'true');
+    await page.waitForFunction(before=>{const el=document.querySelector('.triangle-stage [data-object=AB]');return ['x1','y1','x2','y2'].some((k,i)=>el.getAttribute(k)!==before[i]);},initialCoords[0]);
+  }
+  await settled();assert.equal(await originalSVG.evaluate(el=>el.isConnected),true);assert.equal(await originalEdge.evaluate(el=>el.isConnected),true);
+  assert.equal(await originalGlyph.evaluate(el=>el.isConnected),true);assert.equal(await originalOperator.evaluate(el=>el.isConnected),true);assert.ok(await checkNotation());
   const second=await snapshot(scene);
   assert.notEqual(second,first);
-  await page.keyboard.press('ArrowUp');
-  assert.equal(await snapshot(scene),first);
+  // Check a guaranteed name-changing step (or fail after a bounded search), then return to this position.
+  const initialNotation=await stage.locator('.geometry-conclusion').textContent();
+  const operatorPositions=()=>stage.locator('.geometry-operator').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return [r.x,r.y];}));
+  const anchors=await operatorPositions();
+  let renamed=false,steps=0;
+  for(;steps<24&&!renamed;){
+    await page.keyboard.press('ArrowDown');steps++;
+    await settled();assert.ok(await checkNotation());
+    assert.deepEqual(await operatorPositions(),anchors);
+    renamed=(await stage.locator('.geometry-conclusion').textContent())!==initialNotation;
+  }
+  assert.ok(renamed);
+  for(let i=0;i<steps;i++){await page.keyboard.press('ArrowUp');await settled();}
+  assert.equal(await snapshot(scene),second);
+  await page.keyboard.press('ArrowUp');await settled();
+  assert.equal(await snapshot(scene),first);assert.ok(await checkNotation());
   const {x,y,width,height}=await stage.boundingBox(),cx=x+width/2,cy=y+height/2;
   if(page.viewportSize().width===390){
     await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});
@@ -319,8 +352,8 @@ async function checkTriangleCongruence(page) {
     }
     await swipe(-120,-75);await check(2);assert.equal(await seed(),initial);
     await swipe(110,40);await check(1);
-    await swipe(55,-135);await check(1);assert.equal(await snapshot(scene),second);
-    await swipe(-55,135);await check(1);assert.equal(await snapshot(scene),first);
+    await swipe(55,-135);await check(1);await settled();assert.equal(await snapshot(scene),second);
+    await swipe(-55,135);await check(1);await settled();assert.equal(await snapshot(scene),first);
     assert.equal(await page.locator('.post-layer').evaluate(el=>el.scrollTop),0);
   }else{
     await page.mouse.move(cx,cy);await page.mouse.down();
@@ -334,11 +367,11 @@ async function checkTriangleCongruence(page) {
   await stage.evaluate(el=>{
     for(let i=0;i<200;i++)el.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true}));
   });
-  await page.waitForTimeout(380);
+  await settled();
   assert.equal(await stage.locator('svg').count(),1);
   assert.equal(await seed(),(initial+200+(page.viewportSize().width===390?0:1))>>>0);
   assert.deepEqual(await nav.boundingBox(),box);
-  assert.equal(await listenerCount(),before);
+  assert.equal(await listenerCount(),before);assert.ok(await checkNotation());
   const latest=await snapshot(scene);
   await page.click('.post-back');
   await page.waitForSelector('.post-layer',{state:'hidden'});

@@ -40,3 +40,11 @@ node --test tests/projection/*.test.cjs
 Сенсорный ввод эмулируется через протокол Chromium. Физические телефоны и Safari не проверялись. Серия событий колеса с паузами до 170 мс считается одним жестом.
 
 В общей серии тестов Projection на исходной dev и в этой ветке прошли 18 из 21 файлов. Совпадают три сбоя — context-menu (в тестовом окружении отсутствует setSettings), physical-law-contexts (coverage), school-topic-contexts (subjects 5).
+
+
+### Live morph (follow-up)
+Vertical navigation interpolates intrinsic triangle shape and rigid placement in a persistent SVG (340 ms), with synchronized rolling vertex labels and mathematical notation. A reflection briefly fades the affected copy at the orientation switch to avoid a degenerate triangle. Horizontal navigation changes emphasis without moving vertices within the same family; changing families selects the correct geometry immediately. Reduced motion commits the target directly. Interruptions settle the previous target before advancing, and closing preserves the target configuration.
+
+Notation follow-up: each occurrence of a vertex has a stable DOM token linked to the scene object ID. Equation rows, equality/angle signs and the conclusion remain in place while the old glyph rolls out and the new glyph rolls in. All occurrences and SVG labels share the same morph phase; headings update only on a criterion change. Same-name steps do not animate glyphs. The visible roll is centered within the 340 ms morph.
+
+Fixed-width glyph cells keep equality and angle operators stationary even when different fonts give A/K/D different advance widths. Isolated Chromium verification at 390 px confirmed shared glyph opacity/translation, stable DOM identity, and zero operator position shift for ABC → KLM → DEF → ABC. The complete app Playwright suite has not been run in this environment.

@@ -292,7 +292,11 @@ body:has(.post-layer:not([hidden]) .triangle-stage) .dock{display:none}
 }
 .triangle-page .geometry-scene svg{max-width:none;max-height:100%;height:100%;min-height:0}
 .geometry-premises{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;font:clamp(17px,4.6vw,23px)/1.4 Cambria Math,serif}
-.geometry-premises span{white-space:nowrap;color:var(--mark)}
+.geometry-premises>span{white-space:nowrap;color:var(--mark)}
+.geometry-notation{white-space:nowrap}
+.geometry-glyph{display:inline-block;text-align:center;width:.82em;color:inherit}
+.geometry-glyph[data-primed=true]{width:1.08em}
+.geometry-operator{color:inherit}
 .geometry-conclusion{font:clamp(21px,5vw,28px)/1.35 Cambria Math,serif}
 .triangle-hint{text-align:center;color:var(--muted);font-size:13px;padding:10px;white-space:pre}
 .triangle-nav{display:grid;grid-template-columns:3fr 5fr minmax(0,2.7fr);gap:1.5%;border-top:1px solid var(--line);padding-top:12px}
@@ -3792,17 +3796,87 @@ function knowledgeMemberConditions(member){
  return [form?.condition_scope==='replace'?null:base,extra].filter(Boolean).filter((v,i,a)=>a.findIndex(x=>JSON.stringify(x)===JSON.stringify(v))===i);
 }
 // Scene data describes the geometric objects; a rule's givens are the sole source of both equations and highlights.
-function geometryPremises(scene,rule,names){
+// The same semantic vertex tokens drive static notation, live formulas and SVG labels.
+function geometryNotationTokens(scene,rule){
  const objects=new Map(scene.objects.map(o=>[o.id,o]));
+ const literal=text=>({text}),vertex=id=>({vertex:id});
  function notation(id){
   const o=objects.get(id);
-  if(!names)return o.label;
-  return o.kind==='angle'?'∠'+names[o.points[1]]:o.points.map(key=>names[key]).join('');
+  return o.kind==='angle'?[literal('∠'),vertex(o.points[1])]:o.points.map(vertex);
  }
- return rule.givens.map(g=>[...g.objects.map(notation),...(g.value?[g.value]:[])].join(' = '));
+ function join(parts,separator){return parts.flatMap((part,i)=>i?[literal(separator),...part]:part);}
+ const premises=rule.givens.map(g=>({
+  key:JSON.stringify([g.objects,g.value||'']),
+  tokens:join([...g.objects.map(notation),...(g.value?[[literal(g.value)]]:[])],' = ')
+ }));
+ return {premises,conclusion:[literal('⇒ '),...join(scene.triangles.map(ids=>[literal('△'),...ids.map(vertex)]),' '+scene.relation.text+' ')]};
+}
+function geometryTokenText(tokens,names){return tokens.map(t=>t.vertex?names[t.vertex]:t.text).join('');}
+function geometryPremises(scene,rule,names){
+ if(!names)names=Object.fromEntries(scene.vertices.map(v=>[v.id,v.label]));
+ return geometryNotationTokens(scene,rule).premises.map(p=>geometryTokenText(p.tokens,names));
 }
 function triangleConclusion(scene,names){
  return scene.triangles.map(ids=>'△'+ids.map(id=>names[id]).join('')).join(' '+scene.relation.text+' ');
+}
+// The outgoing and incoming glyph share a single timeline. Only the glyph moves,
+// never its equation, punctuation, or the surrounding description.
+function geometryGlyphPhase(node,phase){
+ if(!node.style)return;
+ if(!phase){
+  node.style.removeProperty('translate');node.style.removeProperty('opacity');
+  if(!node.getAttribute('style'))node.removeAttribute('style');
+  return;
+ }
+ const {offset,opacity}=phase;
+ node.style.translate='0 '+offset.toFixed(3)+'em';
+ node.style.opacity=String(opacity);
+}
+function geometryRollPhase(t,direction){
+ if(t<=.25||t>=.75)return null;
+ const p=(t-.25)/.5, incoming=p>=.5,progress=incoming?(p-.5)*2:p*2;
+ return {offset:direction*.85*(incoming?1-progress:-progress),opacity:incoming?progress:1-progress};
+}
+function geometryNotationView(scene,premises,conclusion){
+ const rows=new Map();
+ let active=[],lastRule=null,conclusionView=null;
+ function build(root,tokens,names){
+  const glyphs=[];
+  for(const token of tokens){
+   if(token.vertex){
+    const node=make('span',names[token.vertex],'geometry-glyph');
+    node.dataset.vertexToken=token.vertex;
+    if(names[token.vertex].endsWith('′'))node.dataset.primed='true';
+    root.append(node);glyphs.push({node,id:token.vertex});
+   }else root.append(make('span',token.text,'geometry-operator'));
+  }
+  return {root,glyphs};
+ }
+ function update(view,names,phase,changing){
+  for(const {node,id} of view.glyphs){
+   if(node.textContent!==names[id])node.textContent=names[id];
+   geometryGlyphPhase(node,changing?.has(id)?phase:null);
+  }
+ }
+ return {
+  paint(rule,names,phase=null,changing=null){
+   if(lastRule!==rule.id){
+    const spec=geometryNotationTokens(scene,rule);
+    active=spec.premises.map((p,i)=>{
+     let view=rows.get(p.key);
+     if(!view){view=build(make('span',null,'geometry-notation'),p.tokens,names);rows.set(p.key,view);}
+     view.root.className='geometry-notation scene-mark-'+(i+1);
+     return view;
+    });
+    const wanted=new Set(active.map(v=>v.root));
+    for(const node of [...premises.children])if(!wanted.has(node))node.remove();
+    active.forEach(({root},i)=>{if(premises.children[i]!==root)premises.insertBefore(root,premises.children[i]||null);});
+    if(!conclusionView)conclusionView=build(conclusion,spec.conclusion,names);
+    lastRule=rule.id;
+   }
+   for(const view of [...active,conclusionView])update(view,names,phase,changing);
+  }
+ };
 }
 // Mulberry32. Each history position has its own stream, independent of the selected rule.
 function triangleConfiguration(scene,type,seed){
@@ -3867,6 +3941,33 @@ function triangleConfiguration(scene,type,seed){
   .map(([id,[x,y]])=>[id,[x,y+(seed%2?2:-2)]]));
  return {points,offsets,names,seed,fallback:true};
 }
+// Interpolate one intrinsic shape and place two congruent copies in their own frames.
+function triangleMorph(scene,from,to,t){
+ if(t<=0)return from;if(t>=1)return to;
+ const mix=(a,b)=>a+(b-a)*t;
+ function frame(layout,ids){
+  const [a,b,c]=ids.map(id=>layout.points[id]),dx=c[0]-a[0],dy=c[1]-a[1],length=Math.hypot(dx,dy),ux=dx/length,uy=dy/length;
+  const bx=b[0]-a[0],by=b[1]-a[1],height=ux*by-uy*bx;
+  return {length,x:(ux*bx+uy*by)/length,y:Math.abs(height)/length,sign:Math.sign(height),angle:Math.atan2(dy,dx),
+   center:[0,1].map(k=>(Math.min(a[k],b[k],c[k])+Math.max(a[k],b[k],c[k]))/2)};
+ }
+ const a=frame(from,scene.triangles[0]),b=frame(to,scene.triangles[0]);
+ const length=mix(a.length,b.length),x=mix(a.x,b.x),y=mix(a.y,b.y),points={},offsets={},opacity=[];
+ scene.triangles.forEach((ids,i)=>{
+  const p=frame(from,ids),q=frame(to,ids),flip=p.sign!==q.sign,sign=t<.5?p.sign:q.sign;
+  const angle=p.angle+Math.atan2(Math.sin(q.angle-p.angle),Math.cos(q.angle-p.angle))*t,cos=Math.cos(angle),sin=Math.sin(angle);
+  const coords=[[0,0],[length*x,length*y*sign],[length,0]].map(([x,y])=>[x*cos-y*sin,x*sin+y*cos]);
+  const center=p.center.map((v,k)=>mix(v,q.center[k])-(Math.min(...coords.map(z=>z[k]))+Math.max(...coords.map(z=>z[k])))/2);
+  ids.forEach((id,j)=>{
+   const p=coords[j],delta=[0,0];points[id]=p.map((v,k)=>v+center[k]);
+   for(const q of coords)if(q!==p){const d=Math.hypot(p[0]-q[0],p[1]-q[1]);for(let k=0;k<2;k++)delta[k]+=(p[k]-q[k])/d;}
+   offsets[id]=delta.map(v=>16*v/Math.hypot(...delta));
+  });
+  // A reflection cannot be continuous in the plane without degeneracy.
+  opacity.push(flip?Math.min(1,Math.abs(t-.5)/.17):1);
+ });
+ return {points,offsets,names:t<.5?from.names:to.names,opacity};
+}
 function geometrySceneModel(scene,rule=null){
  const configuration=rule?.configuration||scene.default_configuration;
  const cfg=scene.configurations[configuration];
@@ -3888,8 +3989,29 @@ function geometryAnglePath(points,r,right=false){
  const sweep=u[0]*w[1]-u[1]*w[0]>0?1:0;
  return 'M '+a.join(' ')+' A '+r+' '+r+' 0 0 '+sweep+' '+b.join(' ');
 }
-function geometryScene(scene,layout,rule){
- const root=make('figure',null,'geometry-scene'),svg=geometrySvg('svg',{viewBox:scene.view_box.join(' '),role:'img','aria-label':label(rule.name)+' · '+triangleConclusion(scene,layout.names),preserveAspectRatio:'xMidYMid meet'});
+function geometryScene(scene,layout,rule,root=null,phase=null,changing=null){
+ if(!root){
+  root=make('figure',null,'geometry-scene');
+  const svg=geometrySvg('svg',{viewBox:scene.view_box.join(' '),role:'img',preserveAspectRatio:'xMidYMid meet'});
+  const groups=scene.triangles.map(()=>geometrySvg('g'));svg.append(...groups);root.append(svg);
+  root.geometryNodes={svg,groups,nodes:new Map()};
+ }
+ const {svg,groups,nodes}=root.geometryNodes,seen=new Set(),counts=new Map(),orders=new Map();
+ const description=label(rule.name)+' · '+triangleConclusion(scene,layout.names);
+ if(root.geometryLabel!==description){svg.setAttribute('aria-label',description);root.geometryLabel=description;}
+ function emit(parent,tag,attrs,text=null){
+  const base=tag+'|'+(attrs['data-object']||attrs['data-mark-for']||attrs['data-vertex']||'relation');
+  const i=counts.get(base)||0;counts.set(base,i+1);const key=base+'|'+i;seen.add(key);
+  let node=nodes.get(key);
+  if(!node){node=geometrySvg(tag,attrs,text);nodes.set(key,node);parent.append(node);}
+  else{
+   for(const [k,v] of Object.entries(attrs))node.setAttribute(k,String(v));
+   if(text!==null&&node.textContent!==text)node.textContent=text;
+  }
+  if(attrs['data-vertex'])geometryGlyphPhase(node,changing?.has(attrs['data-vertex'])?phase:null);
+  if(!orders.has(parent))orders.set(parent,[]);orders.get(parent).push(node);
+  return node;
+ }
  const model=geometrySceneModel(scene,rule);
  model.points=layout.points;
  root.dataset.case=rule.id;root.dataset.configuration=model.configuration;
@@ -3897,32 +4019,32 @@ function geometryScene(scene,layout,rule){
   const [a,b]=o.points.map(id=>model.points[id]);return Math.hypot(a[0]-b[0],a[1]-b[1]);
  }));
  const radius=Math.min(1,shortest/78);
- const groups=scene.triangles.map(()=>geometrySvg('g'));
  const groupFor=id=>groups[scene.triangles.findIndex(ids=>ids.includes(id))];
- svg.append(...groups);
+ groups.forEach((g,i)=>g.setAttribute('opacity',String(layout.opacity?.[i]??1)));
  for(const o of scene.objects){
   const parts=groupFor(o.points[0]);
   const points=o.points.map(id=>model.points[id]),mark=model.marks.get(o.id),cls=mark?' scene-mark-'+mark:'';
   if(o.kind==='segment'){
    const [a,b]=points;
-   parts.append(geometrySvg('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],class:'scene-segment'+(mark?' scene-highlight'+cls:''),'data-object':o.id}));
+   emit(parts,'line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],class:'scene-segment'+(mark?' scene-highlight'+cls:''),'data-object':o.id});
    if(mark){const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy),ux=dx/d,uy=dy/d,nx=-uy,ny=ux;
-    for(let k=0;k<mark;k++){const shift=(k-(mark-1)/2)*6,x=(a[0]+b[0])/2+ux*shift,y=(a[1]+b[1])/2+uy*shift;parts.append(geometrySvg('line',{x1:x-nx*6,y1:y-ny*6,x2:x+nx*6,y2:y+ny*6,class:'scene-mark'+cls,'data-mark-for':o.id}));}
+    for(let k=0;k<mark;k++){const shift=(k-(mark-1)/2)*6,x=(a[0]+b[0])/2+ux*shift,y=(a[1]+b[1])/2+uy*shift;emit(parts,'line',{x1:x-nx*6,y1:y-ny*6,x2:x+nx*6,y2:y+ny*6,class:'scene-mark'+cls,'data-mark-for':o.id});}
    }
   }else if(o.kind==='angle'&&(mark||model.rightAngles.has(o.id))){
    const right=model.rightAngles.has(o.id),count=right?1:(mark||1);
-   for(let i=0;i<count;i++)parts.append(geometrySvg('path',{d:geometryAnglePath(points,(right?12:14+5*i)*radius,right),class:'scene-mark'+(cls||' scene-mark-1'),'data-object':o.id,'data-mark-for':o.id}));
+   for(let i=0;i<count;i++)emit(parts,'path',{d:geometryAnglePath(points,(right?12:14+5*i)*radius,right),class:'scene-mark'+(cls||' scene-mark-1'),'data-object':o.id,'data-mark-for':o.id});
   }
  }
- for(const v of scene.vertices){const p=model.points[v.id];groupFor(v.id).append(geometrySvg('text',{x:p[0]+layout.offsets[v.id][0],y:p[1]+layout.offsets[v.id][1]},layout.names[v.id]));}
- if(scene.relation)svg.append(geometrySvg('text',{x:scene.relation.x,y:scene.relation.y,class:'scene-relation'},scene.relation.text));
- root.append(svg);return root;
+ for(const v of scene.vertices){const p=model.points[v.id];emit(groupFor(v.id),'text',{x:p[0]+layout.offsets[v.id][0],y:p[1]+layout.offsets[v.id][1],'data-vertex':v.id},layout.names[v.id]);}
+ if(scene.relation)emit(svg,'text',{x:scene.relation.x,y:scene.relation.y,class:'scene-relation'},scene.relation.text);
+ for(const [key,node] of nodes)if(!seen.has(key)){node.remove();nodes.delete(key);}
+ for(const parent of groups){const order=orders.get(parent)||[];order.forEach((node,i)=>{if(parent.children[i]!==node)parent.insertBefore(node,parent.children[i]||null);});}
+ return root;
 }
 // Axis lock belongs to a pointer or a wheel burst, never to the next gesture.
 function bindSceneNavigation(stage,move){
  let drag=null;
  const axis=(x,y)=>Math.abs(x)>Math.abs(y)?'x':'y';
- const translate=(a,d)=>a==='x'?'translateX('+d+')':'translateY('+d+')';
  stage.addEventListener('pointerdown',e=>{
   if(drag||!e.isPrimary||e.button!==0)return;
   stage.setPointerCapture(e.pointerId);
@@ -3934,15 +4056,12 @@ function bindSceneNavigation(stage,move){
   if(!drag.axis&&Math.max(Math.abs(x),Math.abs(y))<9)return;
   drag.axis??=axis(x,y);
   drag.distance=drag.axis==='x'?x:y;
-  if(motionEnabled(stage))stage.lastElementChild.style.transform=translate(drag.axis,Math.max(-90,Math.min(90,drag.distance*.55))+'px');
+
  });
  function finish(e){
   if(drag?.id!==e.pointerId)return;
   const {axis:a,distance}=drag;drag=null;
-  const page=stage.lastElementChild,from=page.style.transform;
-  page.style.transform='';
-  if(e.type==='pointerup'&&Math.abs(distance)>=34&&move(a,-Math.sign(distance),from))return;
-  if(from&&motionEnabled(stage))page.animate([{transform:from},{transform:'none'}],{duration:150});
+  if(e.type==='pointerup'&&a&&Math.abs(distance)>=34)move(a,-Math.sign(distance));
  }
  for(const event of ['pointerup','pointercancel','lostpointercapture'])stage.addEventListener(event,finish);
  let last=-Infinity,total=0,locked,spent;
@@ -3975,7 +4094,7 @@ function geometryPostContent(el,row,post,bottom){
   const layout=triangleConfiguration(scene,rule.configuration,seed);
   const figure=geometryScene(scene,layout,rule);
   figure.dataset.seed=seed;
-  return {rule,figure,names:layout.names};
+  return {rule,figure,names:layout.names,layout};
  }
  if(!post){el.append(draw().figure,bottom);return;}
  const stage=make('div',null,'triangle-stage'),nav=make('nav',null,'triangle-nav');
@@ -3995,37 +4114,58 @@ function geometryPostContent(el,row,post,bottom){
   }
   group.append(strip,make('span',titles[i]));nav.append(group);
  });
- function renderPage(){
-  const {figure,rule,names}=draw();
-  const page=make('section',null,'triangle-page');
-  const premises=make('div',null,'geometry-premises');
-  geometryPremises(scene,rule,names).forEach((eq,i)=>premises.append(make('span',eq,'scene-mark-'+(i+1))));
-  page.append(make('h2',label(rule.name)),figure,premises,make('div','⇒ '+triangleConclusion(scene,names),'geometry-conclusion'));
-  tiles.forEach((tile,i)=>tile.setAttribute('aria-pressed',String(i===cursor.index)));
-  return page;
+ const first=draw(),figure=first.figure,page=make('section',null,'triangle-page');
+ const heading=make('h2',label(first.rule.name)),premises=make('div',null,'geometry-premises'),conclusion=make('div',null,'geometry-conclusion');
+ page.append(heading,figure,premises,conclusion);stage.append(page);
+ let layout=first.layout,rule=first.rule,frame=0,pending=null;
+ const notation=geometryNotationView(scene,premises,conclusion);
+ function writeNotation(r,names,phase=null,changing=null){
+  const title=label(r.name);if(heading.textContent!==title)heading.textContent=title;
+  notation.paint(r,names,phase,changing);
  }
- function move(axis,delta,from=''){
+ function paint(r,l,phase=null,changing=null){geometryScene(scene,l,r,figure,phase,changing);}
+ function finish(){
+  if(frame){cancelAnimationFrame(frame);frame=0;}
+  if(pending){
+   layout=pending.layout;rule=pending.rule;
+   paint(rule,layout);writeNotation(rule,layout.names);pending=null;
+  }
+  delete stage.dataset.morphing;
+ }
+ function move(axis,delta){
   if(!delta||axis==='y'&&cursor.position+delta<0)return false;
+  finish();
   if(axis==='x')cursor.index=(cursor.index+delta+rules.length)%rules.length;
   else cursor.position+=delta;
-  const old=stage.lastElementChild,next=renderPage();
-  for(const page of stage.children)page.getAnimations().forEach(animation=>animation.cancel());
-  stage.replaceChildren(next);
-  if(motionEnabled(stage)){
-   old.setAttribute('aria-hidden','true');
-   stage.prepend(old);
-   const shift=axis==='x'?'translateX':'translateY',sign=Math.sign(delta);
-   const options={duration:axis==='x'?250:280,easing:'cubic-bezier(.22,.7,.25,1)'};
-   old.animate([{transform:from||'none'},{transform:shift+'('+(-100*sign)+'%)'}],options).onfinish=()=>old.remove();
-   next.animate([{transform:shift+'('+(100*sign)+'%)'},{transform:'none'}],options);
+  const seed=(cursor.seed+cursor.position)>>>0,next=rules[cursor.index],target=triangleConfiguration(scene,next.configuration,seed);
+  figure.dataset.seed=seed;
+  tiles.forEach((tile,i)=>tile.setAttribute('aria-pressed',String(i===cursor.index)));
+  if(axis==='x'||!motionEnabled(stage)){
+   // Within a family, the same seed means the same layout: only emphasis changes.
+   // Crossing families requires the corresponding valid geometry.
+   layout=target;rule=next;paint(rule,layout);writeNotation(rule,layout.names);return true;
   }
+  const startLayout=layout,direction=Math.sign(delta);
+  pending={layout:target,rule:next};stage.dataset.morphing='true';
+  let started=null;
+  const changing=new Set(Object.keys(target.names).filter(id=>target.names[id]!==startLayout.names[id]));
+  function tick(now){
+   if(started===null)started=now;
+   const raw=Math.min(1,(now-started)/340),t=raw*raw*(3-2*raw);
+   const current=triangleMorph(scene,startLayout,target,t),phase=geometryRollPhase(t,direction);
+   paint(next,current,phase,changing);
+   writeNotation(next,current.names,phase,changing);
+   if(raw<1)frame=requestAnimationFrame(tick);
+   else{frame=0;layout=target;rule=next;pending=null;delete stage.dataset.morphing;}
+  }
+  frame=requestAnimationFrame(tick);
   return true;
  }
- stage.append(renderPage());
+ writeNotation(rule,layout.names);tiles.forEach((tile,i)=>tile.setAttribute('aria-pressed',String(i===cursor.index)));
  bindSceneNavigation(stage,move);
  el.navigateScene=move;
  el.saveScene=()=>{
-  Object.assign(triangleSession,cursor);
+  finish();Object.assign(triangleSession,cursor);
   const preview=document.querySelector('#feed [data-key="knowledge-post:triangle-congruence"] .geometry-scene');
   if(preview)preview.replaceWith(draw().figure);
  };
