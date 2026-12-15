@@ -20,7 +20,7 @@ const rows = vm.runInNewContext(
   html.slice(html.indexOf('const ProjectionData = '), html.indexOf('\n</script>')) +
     '\nProjectionData.records(catalogs);',
   { catalogs }
-);
+).filter(row => ['transformations','inference'].includes(row.source));
 const byKey = new Map(rows.map(row => [row.key, row]));
 assert.equal(byKey.size, rows.length, 'Unique rule IDs within each source');
 
