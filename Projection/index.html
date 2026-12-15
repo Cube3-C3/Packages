@@ -3867,6 +3867,33 @@ function triangleConfiguration(scene,type,seed){
   .map(([id,[x,y]])=>[id,[x,y+(seed%2?2:-2)]]));
  return {points,offsets,names,seed,fallback:true};
 }
+// Interpolate one intrinsic shape and place two congruent copies in their own frames.
+function triangleMorph(scene,from,to,t){
+ if(t<=0)return from;if(t>=1)return to;
+ const mix=(a,b)=>a+(b-a)*t;
+ function frame(layout,ids){
+  const [a,b,c]=ids.map(id=>layout.points[id]),dx=c[0]-a[0],dy=c[1]-a[1],length=Math.hypot(dx,dy),ux=dx/length,uy=dy/length;
+  const bx=b[0]-a[0],by=b[1]-a[1],height=ux*by-uy*bx;
+  return {length,x:(ux*bx+uy*by)/length,y:Math.abs(height)/length,sign:Math.sign(height),angle:Math.atan2(dy,dx),
+   center:[0,1].map(k=>(Math.min(a[k],b[k],c[k])+Math.max(a[k],b[k],c[k]))/2)};
+ }
+ const a=frame(from,scene.triangles[0]),b=frame(to,scene.triangles[0]);
+ const length=mix(a.length,b.length),x=mix(a.x,b.x),y=mix(a.y,b.y),points={},offsets={},opacity=[];
+ scene.triangles.forEach((ids,i)=>{
+  const p=frame(from,ids),q=frame(to,ids),flip=p.sign!==q.sign,sign=t<.5?p.sign:q.sign;
+  const angle=p.angle+Math.atan2(Math.sin(q.angle-p.angle),Math.cos(q.angle-p.angle))*t,cos=Math.cos(angle),sin=Math.sin(angle);
+  const coords=[[0,0],[length*x,length*y*sign],[length,0]].map(([x,y])=>[x*cos-y*sin,x*sin+y*cos]);
+  const center=p.center.map((v,k)=>mix(v,q.center[k])-(Math.min(...coords.map(z=>z[k]))+Math.max(...coords.map(z=>z[k])))/2);
+  ids.forEach((id,j)=>{
+   const p=coords[j],delta=[0,0];points[id]=p.map((v,k)=>v+center[k]);
+   for(const q of coords)if(q!==p){const d=Math.hypot(p[0]-q[0],p[1]-q[1]);for(let k=0;k<2;k++)delta[k]+=(p[k]-q[k])/d;}
+   offsets[id]=delta.map(v=>16*v/Math.hypot(...delta));
+  });
+  // A reflection cannot be continuous in the plane without degeneracy.
+  opacity.push(flip?Math.min(1,Math.abs(t-.5)/.17):1);
+ });
+ return {points,offsets,names:t<.5?from.names:to.names,opacity};
+}
 function geometrySceneModel(scene,rule=null){
  const configuration=rule?.configuration||scene.default_configuration;
  const cfg=scene.configurations[configuration];
@@ -3888,8 +3915,30 @@ function geometryAnglePath(points,r,right=false){
  const sweep=u[0]*w[1]-u[1]*w[0]>0?1:0;
  return 'M '+a.join(' ')+' A '+r+' '+r+' 0 0 '+sweep+' '+b.join(' ');
 }
-function geometryScene(scene,layout,rule){
- const root=make('figure',null,'geometry-scene'),svg=geometrySvg('svg',{viewBox:scene.view_box.join(' '),role:'img','aria-label':label(rule.name)+' · '+triangleConclusion(scene,layout.names),preserveAspectRatio:'xMidYMid meet'});
+function geometryScene(scene,layout,rule,root=null,roll=0){
+ if(!root){
+  root=make('figure',null,'geometry-scene');
+  const svg=geometrySvg('svg',{viewBox:scene.view_box.join(' '),role:'img',preserveAspectRatio:'xMidYMid meet'});
+  const groups=scene.triangles.map(()=>geometrySvg('g'));svg.append(...groups);root.append(svg);
+  root.geometryNodes={svg,groups,nodes:new Map()};
+ }
+ const {svg,groups,nodes}=root.geometryNodes,seen=new Set(),counts=new Map();
+ const description=label(rule.name)+' · '+triangleConclusion(scene,layout.names);
+ if(root.geometryLabel!==description){svg.setAttribute('aria-label',description);root.geometryLabel=description;}
+ function emit(parent,tag,attrs,text=null){
+  const base=tag+'|'+(attrs['data-object']||attrs['data-mark-for']||attrs['data-vertex']||'relation');
+  const i=counts.get(base)||0;counts.set(base,i+1);const key=base+'|'+i;seen.add(key);
+  let node=nodes.get(key);
+  if(!node){node=geometrySvg(tag,attrs,text);nodes.set(key,node);parent.append(node);}
+  else{
+   for(const [k,v] of Object.entries(attrs))node.setAttribute(k,String(v));
+   if(text!==null&&node.textContent!==text){
+    node.textContent=text;
+    if(roll&&motionEnabled(node))node.animate([{opacity:0,translate:'0 '+(roll*12)+'px'},{opacity:1,translate:'0 0'}],{duration:160,easing:'ease-out'});
+   }
+  }
+  return node;
+ }
  const model=geometrySceneModel(scene,rule);
  model.points=layout.points;
  root.dataset.case=rule.id;root.dataset.configuration=model.configuration;
@@ -3897,32 +3946,31 @@ function geometryScene(scene,layout,rule){
   const [a,b]=o.points.map(id=>model.points[id]);return Math.hypot(a[0]-b[0],a[1]-b[1]);
  }));
  const radius=Math.min(1,shortest/78);
- const groups=scene.triangles.map(()=>geometrySvg('g'));
  const groupFor=id=>groups[scene.triangles.findIndex(ids=>ids.includes(id))];
- svg.append(...groups);
+ groups.forEach((g,i)=>g.setAttribute('opacity',String(layout.opacity?.[i]??1)));
  for(const o of scene.objects){
   const parts=groupFor(o.points[0]);
   const points=o.points.map(id=>model.points[id]),mark=model.marks.get(o.id),cls=mark?' scene-mark-'+mark:'';
   if(o.kind==='segment'){
    const [a,b]=points;
-   parts.append(geometrySvg('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],class:'scene-segment'+(mark?' scene-highlight'+cls:''),'data-object':o.id}));
+   emit(parts,'line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],class:'scene-segment'+(mark?' scene-highlight'+cls:''),'data-object':o.id});
    if(mark){const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy),ux=dx/d,uy=dy/d,nx=-uy,ny=ux;
-    for(let k=0;k<mark;k++){const shift=(k-(mark-1)/2)*6,x=(a[0]+b[0])/2+ux*shift,y=(a[1]+b[1])/2+uy*shift;parts.append(geometrySvg('line',{x1:x-nx*6,y1:y-ny*6,x2:x+nx*6,y2:y+ny*6,class:'scene-mark'+cls,'data-mark-for':o.id}));}
+    for(let k=0;k<mark;k++){const shift=(k-(mark-1)/2)*6,x=(a[0]+b[0])/2+ux*shift,y=(a[1]+b[1])/2+uy*shift;emit(parts,'line',{x1:x-nx*6,y1:y-ny*6,x2:x+nx*6,y2:y+ny*6,class:'scene-mark'+cls,'data-mark-for':o.id});}
    }
   }else if(o.kind==='angle'&&(mark||model.rightAngles.has(o.id))){
    const right=model.rightAngles.has(o.id),count=right?1:(mark||1);
-   for(let i=0;i<count;i++)parts.append(geometrySvg('path',{d:geometryAnglePath(points,(right?12:14+5*i)*radius,right),class:'scene-mark'+(cls||' scene-mark-1'),'data-object':o.id,'data-mark-for':o.id}));
+   for(let i=0;i<count;i++)emit(parts,'path',{d:geometryAnglePath(points,(right?12:14+5*i)*radius,right),class:'scene-mark'+(cls||' scene-mark-1'),'data-object':o.id,'data-mark-for':o.id});
   }
  }
- for(const v of scene.vertices){const p=model.points[v.id];groupFor(v.id).append(geometrySvg('text',{x:p[0]+layout.offsets[v.id][0],y:p[1]+layout.offsets[v.id][1]},layout.names[v.id]));}
- if(scene.relation)svg.append(geometrySvg('text',{x:scene.relation.x,y:scene.relation.y,class:'scene-relation'},scene.relation.text));
- root.append(svg);return root;
+ for(const v of scene.vertices){const p=model.points[v.id];emit(groupFor(v.id),'text',{x:p[0]+layout.offsets[v.id][0],y:p[1]+layout.offsets[v.id][1],'data-vertex':v.id},layout.names[v.id]);}
+ if(scene.relation)emit(svg,'text',{x:scene.relation.x,y:scene.relation.y,class:'scene-relation'},scene.relation.text);
+ for(const [key,node] of nodes)if(!seen.has(key)){node.remove();nodes.delete(key);}
+ return root;
 }
 // Axis lock belongs to a pointer or a wheel burst, never to the next gesture.
 function bindSceneNavigation(stage,move){
  let drag=null;
  const axis=(x,y)=>Math.abs(x)>Math.abs(y)?'x':'y';
- const translate=(a,d)=>a==='x'?'translateX('+d+')':'translateY('+d+')';
  stage.addEventListener('pointerdown',e=>{
   if(drag||!e.isPrimary||e.button!==0)return;
   stage.setPointerCapture(e.pointerId);
@@ -3934,15 +3982,12 @@ function bindSceneNavigation(stage,move){
   if(!drag.axis&&Math.max(Math.abs(x),Math.abs(y))<9)return;
   drag.axis??=axis(x,y);
   drag.distance=drag.axis==='x'?x:y;
-  if(motionEnabled(stage))stage.lastElementChild.style.transform=translate(drag.axis,Math.max(-90,Math.min(90,drag.distance*.55))+'px');
+
  });
  function finish(e){
   if(drag?.id!==e.pointerId)return;
   const {axis:a,distance}=drag;drag=null;
-  const page=stage.lastElementChild,from=page.style.transform;
-  page.style.transform='';
-  if(e.type==='pointerup'&&Math.abs(distance)>=34&&move(a,-Math.sign(distance),from))return;
-  if(from&&motionEnabled(stage))page.animate([{transform:from},{transform:'none'}],{duration:150});
+  if(e.type==='pointerup'&&a&&Math.abs(distance)>=34)move(a,-Math.sign(distance));
  }
  for(const event of ['pointerup','pointercancel','lostpointercapture'])stage.addEventListener(event,finish);
  let last=-Infinity,total=0,locked,spent;
@@ -3975,7 +4020,7 @@ function geometryPostContent(el,row,post,bottom){
   const layout=triangleConfiguration(scene,rule.configuration,seed);
   const figure=geometryScene(scene,layout,rule);
   figure.dataset.seed=seed;
-  return {rule,figure,names:layout.names};
+  return {rule,figure,names:layout.names,layout};
  }
  if(!post){el.append(draw().figure,bottom);return;}
  const stage=make('div',null,'triangle-stage'),nav=make('nav',null,'triangle-nav');
@@ -3995,37 +4040,59 @@ function geometryPostContent(el,row,post,bottom){
   }
   group.append(strip,make('span',titles[i]));nav.append(group);
  });
- function renderPage(){
-  const {figure,rule,names}=draw();
-  const page=make('section',null,'triangle-page');
-  const premises=make('div',null,'geometry-premises');
-  geometryPremises(scene,rule,names).forEach((eq,i)=>premises.append(make('span',eq,'scene-mark-'+(i+1))));
-  page.append(make('h2',label(rule.name)),figure,premises,make('div','⇒ '+triangleConclusion(scene,names),'geometry-conclusion'));
-  tiles.forEach((tile,i)=>tile.setAttribute('aria-pressed',String(i===cursor.index)));
-  return page;
+ const first=draw(),figure=first.figure,page=make('section',null,'triangle-page');
+ const heading=make('h2',label(first.rule.name)),premises=make('div',null,'geometry-premises'),conclusion=make('div',null,'geometry-conclusion');
+ page.append(heading,figure,premises,conclusion);stage.append(page);
+ let layout=first.layout,rule=first.rule,frame=0,pending=null;
+ function writeNotation(r,names,roll=0){
+  heading.textContent=label(r.name);
+  const equations=geometryPremises(scene,r,names);
+  premises.replaceChildren(...equations.map((eq,i)=>make('span',eq,'scene-mark-'+(i+1))));
+  conclusion.textContent='⇒ '+triangleConclusion(scene,names);
+  if(roll){for(const node of [...premises.children,conclusion])enterPanel(node,0,roll*12);}
  }
- function move(axis,delta,from=''){
+ function paint(r,l,roll=0){geometryScene(scene,l,r,figure,roll);}
+ function finish(){
+  if(frame){cancelAnimationFrame(frame);frame=0;}
+  if(pending){
+   layout=pending.layout;rule=pending.rule;
+   paint(rule,layout);writeNotation(rule,layout.names);pending=null;
+  }
+  delete stage.dataset.morphing;
+ }
+ function move(axis,delta){
   if(!delta||axis==='y'&&cursor.position+delta<0)return false;
+  finish();
   if(axis==='x')cursor.index=(cursor.index+delta+rules.length)%rules.length;
   else cursor.position+=delta;
-  const old=stage.lastElementChild,next=renderPage();
-  for(const page of stage.children)page.getAnimations().forEach(animation=>animation.cancel());
-  stage.replaceChildren(next);
-  if(motionEnabled(stage)){
-   old.setAttribute('aria-hidden','true');
-   stage.prepend(old);
-   const shift=axis==='x'?'translateX':'translateY',sign=Math.sign(delta);
-   const options={duration:axis==='x'?250:280,easing:'cubic-bezier(.22,.7,.25,1)'};
-   old.animate([{transform:from||'none'},{transform:shift+'('+(-100*sign)+'%)'}],options).onfinish=()=>old.remove();
-   next.animate([{transform:shift+'('+(100*sign)+'%)'},{transform:'none'}],options);
+  const seed=(cursor.seed+cursor.position)>>>0,next=rules[cursor.index],target=triangleConfiguration(scene,next.configuration,seed);
+  figure.dataset.seed=seed;
+  tiles.forEach((tile,i)=>tile.setAttribute('aria-pressed',String(i===cursor.index)));
+  if(axis==='x'||!motionEnabled(stage)){
+   // Within a family, the same seed means the same layout: only emphasis changes.
+   // Crossing families requires the corresponding valid geometry.
+   layout=target;rule=next;paint(rule,layout);writeNotation(rule,layout.names);return true;
   }
+  const startLayout=layout,direction=Math.sign(delta);
+  pending={layout:target,rule:next};stage.dataset.morphing='true';
+  let started=null,namesRolled=false;
+  function tick(now){
+   if(started===null)started=now;
+   const raw=Math.min(1,(now-started)/340),t=raw*raw*(3-2*raw);
+   const roll=!namesRolled&&t>=.5&&Object.keys(target.names).some(k=>target.names[k]!==startLayout.names[k])?direction:0;
+   if(t>=.5&&!namesRolled){namesRolled=true;if(roll)writeNotation(next,target.names,roll);}
+   paint(next,triangleMorph(scene,startLayout,target,t),roll);
+   if(raw<1)frame=requestAnimationFrame(tick);
+   else{frame=0;layout=target;rule=next;pending=null;delete stage.dataset.morphing;}
+  }
+  frame=requestAnimationFrame(tick);
   return true;
  }
- stage.append(renderPage());
+ writeNotation(rule,layout.names);tiles.forEach((tile,i)=>tile.setAttribute('aria-pressed',String(i===cursor.index)));
  bindSceneNavigation(stage,move);
  el.navigateScene=move;
  el.saveScene=()=>{
-  Object.assign(triangleSession,cursor);
+  finish();Object.assign(triangleSession,cursor);
   const preview=document.querySelector('#feed [data-key="knowledge-post:triangle-congruence"] .geometry-scene');
   if(preview)preview.replaceWith(draw().figure);
  };
