@@ -24,7 +24,7 @@ function mock(tag,text=null,cls=''){
 }
 const make=(tag,text,cls)=>mock(tag,text,cls),button=(text,action,cls)=>Object.assign(mock('button',text,cls),{click:action});
 const label=s=>Array.isArray(s)?s[1]:s;
-const api=new Function('document','make','button','label','t',chunk('function geometryPremises(','function knowledgeCard(')+'return {triangleConfiguration,triangleMorph,triangleConclusion,geometryPremises,geometrySceneModel,geometryAnglePath,geometryScene,geometryPostContent};')({createElementNS:(ns,tag)=>mock(tag)},make,button,label,(ru,en)=>ru);
+const api=new Function('document','make','button','label','t',chunk('function geometryNotationTokens(','function knowledgeCard(')+'return {triangleConfiguration,triangleMorph,triangleConclusion,geometryPremises,geometrySceneModel,geometryAnglePath,geometryScene,geometryPostContent,geometryNotationView,geometryRollPhase};')({createElementNS:(ns,tag)=>mock(tag)},make,button,label,(ru,en)=>ru);
 const objects=new Map(scene.objects.map(o=>[o.id,o]));
 assert.equal(objects.size,12);
 const expected=[['AB','AC','angle-A'],['AB','angle-A','angle-B'],['AB','BC','AC'],['angle-A','AB','AC'],['angle-A','AB','angle-B'],['angle-A','AB','angle-C'],['angle-A','BC','angle-B'],['angle-A','BC','AB'],['AC']];
@@ -152,3 +152,33 @@ segmentNodes().forEach((n,i)=>assert.equal(n,segments[i]));
 vertices().forEach((n,i)=>assert.equal(n,labels[i]));
 assert.deepEqual(vertices().map(n=>n.textContent),scene.vertices.map(v=>next.names[v.id]));
 console.log('PASS',morphCount,'intermediate states; max side difference',maxError,'; persistent SVG/segments/labels');
+
+const glyphRows=()=>mock('div'),joined=node=>(node.textContent||'')+node.children.map(joined).join('');
+const descendants=node=>node.children.flatMap(n=>[n,...descendants(n)]);
+let notationCases=0;
+for(const rule of rules){
+ const premises=glyphRows(),conclusion=glyphRows(),view=api.geometryNotationView(scene,premises,conclusion);
+ const namesFor=letters=>Object.fromEntries(scene.triangles.flatMap((ids,i)=>ids.map((id,j)=>[id,letters[j]+(i?'′':'')])));
+ const a=namesFor('ABC'),k=namesFor('KLM'),d=namesFor('DEF');
+ view.paint(rule,a);
+ const original=descendants(premises).concat(descendants(conclusion));
+ for(const names of [k,d,a]){
+  view.paint(rule,names);
+  assert.deepEqual(premises.children.map(joined),api.geometryPremises(scene,rule,names));
+  assert.equal(joined(conclusion),'⇒ '+api.triangleConclusion(scene,names));
+  const nodes=descendants(premises).concat(descendants(conclusion));
+  assert.equal(nodes.length,original.length);
+  nodes.forEach((node,i)=>{
+   assert.equal(node,original[i]);
+   if(node.dataset.vertexToken)assert.equal(node.textContent,names[node.dataset.vertexToken]);
+  });
+  notationCases++;
+ }
+}
+for(const direction of [-1,1]){
+ const out=api.geometryRollPhase(.375,direction),mid=api.geometryRollPhase(.5,direction),incoming=api.geometryRollPhase(.625,direction);
+ assert.ok(out.offset*direction<0&&incoming.offset*direction>0);
+ assert.equal(out.opacity,.5);assert.equal(mid.opacity,0);assert.equal(incoming.opacity,.5);
+ assert.equal(api.geometryRollPhase(.25,direction),null);assert.equal(api.geometryRollPhase(.75,direction),null);
+}
+console.log('PASS',notationCases,'notation transitions; persistent equation rows, operators and vertex glyphs');
