@@ -1150,24 +1150,57 @@
     {
       "id": "conservation-laws",
       "name": [
-        "Conservation laws",
-        "Законы сохранения"
+        "Conservation laws and equilibrium",
+        "Законы сохранения и равновесия"
       ],
       "description": [
-        "Momentum and mechanical energy are conserved under the stated conditions; the first law of thermodynamics expresses energy balance including heat and work.",
-        "Импульс и механическая энергия сохраняются при соответствующих условиях. Первый закон термодинамики выражает баланс энергии с учётом теплоты и работы."
+        "Conservation of momentum, mass flow and energy, energy balances and equilibrium conditions for levers and fluids. Equilibrium relations are not independent conservation laws.",
+        "Сохранение импульса, массы в потоке и энергии, энергетические балансы и условия равновесия рычага и жидкостей. Условия равновесия не являются самостоятельными законами сохранения."
       ],
       "preview_count": 2,
       "preview": [
-        "P055",
-        "P064"
+        "P012",
+        "P055"
       ],
       "groups": [
         {
+          "id": "mechanical-equilibrium",
+          "name": [
+            "Mechanical equilibrium",
+            "Механическое равновесие"
+          ],
+          "rules": [
+            {
+              "source": "formulas",
+              "id": "P012",
+              "min_grade": 7
+            }
+          ]
+        },
+        {
+          "id": "hydrostatic-equilibrium",
+          "name": [
+            "Hydrostatic equilibrium and pressure transmission",
+            "Гидростатическое равновесие и передача давления"
+          ],
+          "rules": [
+            {
+              "source": "formulas",
+              "id": "P069",
+              "min_grade": 7
+            },
+            {
+              "source": "formulas",
+              "id": "P070",
+              "min_grade": 7
+            }
+          ]
+        },
+        {
           "id": "mechanics",
           "name": [
-            "Mechanics",
-            "Механика"
+            "Momentum and mechanical energy",
+            "Импульс и механическая энергия"
           ],
           "rules": [
             {
@@ -1191,8 +1224,32 @@
           "rules": [
             {
               "source": "formulas",
+              "id": "P081",
+              "min_grade": 8
+            },
+            {
+              "source": "formulas",
               "id": "P079",
               "min_grade": 10
+            }
+          ]
+        },
+        {
+          "id": "fluid-flow",
+          "name": [
+            "Mass and energy conservation in fluid flow",
+            "Сохранение массы и энергии в потоке"
+          ],
+          "rules": [
+            {
+              "source": "formulas",
+              "id": "P071",
+              "min_grade": null
+            },
+            {
+              "source": "formulas",
+              "id": "P072",
+              "min_grade": null
             }
           ]
         }
@@ -1252,12 +1309,12 @@
     {
       "id": "quantity-of-heat",
       "name": [
-        "Quantity of heat",
-        "Количество теплоты"
+        "Heat transfer and release",
+        "Теплопередача"
       ],
       "description": [
-        "Compare heat transferred during temperature changes, phase transitions, combustion and resistive heating, then account for all participants in a thermal balance.",
-        "Количество теплоты при изменении температуры, фазовых переходах, сгорании и резистивном нагреве; учёт всех участников при тепловом балансе."
+        "Heat exchanged during heating or cooling, melting or crystallization, vaporization or condensation, and heat released during fuel combustion. These relations quantify heat exchange or release rather than its rate.",
+        "Количество теплоты при нагревании и охлаждении, плавлении и кристаллизации, парообразовании и конденсации, а также при сгорании топлива. Формулы определяют количество теплоты, а не скорость теплопередачи."
       ],
       "preview_count": 2,
       "preview": [
@@ -1301,32 +1358,13 @@
         {
           "id": "released-heat",
           "name": [
-            "Combustion and resistive heating",
-            "Сгорание и нагрев током"
+            "Fuel combustion",
+            "Сгорание топлива"
           ],
           "rules": [
             {
               "source": "formulas",
               "id": "P080",
-              "min_grade": 8
-            },
-            {
-              "source": "formulas",
-              "id": "P100",
-              "min_grade": 8
-            }
-          ]
-        },
-        {
-          "id": "balance",
-          "name": [
-            "Heat balance",
-            "Тепловой баланс"
-          ],
-          "rules": [
-            {
-              "source": "formulas",
-              "id": "P081",
               "min_grade": 8
             }
           ]
