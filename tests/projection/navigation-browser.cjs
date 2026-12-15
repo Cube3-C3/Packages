@@ -104,9 +104,12 @@ async function checkResearchers(page) {
   await page.keyboard.press('Escape');
   assert.equal(await avatar.getAttribute('aria-expanded'), 'false');
   await page.click('#feed [data-key="formulas:P022"] .knowledge-title');
-  await page.click('.post-layer .author-avatar');
-  await page.click('#authorMenu [data-person="mendeleev"]');
+  assert.equal(await page.locator('.post-layer .author-avatar,.post-layer .authors').count(),0);
+  assert.ok(await page.locator('.post-layer .knowledge-title').isVisible());
+  await page.click('.post-back');
   await page.waitForSelector('.post-layer', { state: 'hidden' });
+  await avatar.click();
+  await page.click('#authorMenu [data-person="mendeleev"]');
   assert.match(await page.textContent('#authorHead h1'), /Менделеев/);
   await page.click('#backAuthor');
 }
@@ -121,20 +124,17 @@ async function checkQuantity(page) {
   await page.click('#contextToggle');
   await search(page, 'Q008');
   const tile = page.locator('#quantityShelf [data-key="quantities:Q008"]');
-  await tile.hover();
   const usage = await tile.getAttribute('data-usage');
-  const wheel = () => tile.evaluate(element =>
-    element.dispatchEvent(new WheelEvent('wheel', { deltaY: 100, bubbles: true, cancelable: true })));
-  assert.equal(await wheel(), true);
-  await page.waitForSelector('.quantity-tile[data-rotatable]');
-  assert.equal(await wheel(), false);
-  assert.notEqual(await tile.getAttribute('data-usage'), usage);
-  const cycle = [usage];
-  for (let i = 0; i < 6; i++) {
+  await tile.hover();
+  await page.waitForFunction(initial => document.querySelector('#quantityShelf [data-key="quantities:Q008"]').dataset.usage!==initial,usage);
+  await page.mouse.move(1,1);
+  for(let i=0;i<5 && await tile.getAttribute('data-usage')!=='S007';i++)await tile.press('ArrowDown');
+  const cycle = [];
+  for(let i=0;i<6;i++){
     cycle.push(await tile.getAttribute('data-usage'));
     await tile.press('ArrowDown');
   }
-  assert.deepEqual(cycle, ['S007', 'S009', 'S021', 'S022', 'S023', 'S174', 'S007']);
+  assert.deepEqual(cycle,['S007','S009','S021','S022','S023','S007']);
   const symbol = (await tile.getAttribute('aria-label')).split(' · ')[0];
   await tile.click();
   const selector = page.locator('.post-layer .quantity-selector');
@@ -182,8 +182,9 @@ async function checkQuantity(page) {
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2 - 95, { steps: 4 });
   await page.mouse.up();
   await page.waitForSelector('.quantity-selector:is([data-role="d"],[data-role="h"])');
-  await page.waitForFunction(() => document.querySelector('.role-wheel .role-name').textContent.includes('глубина') ||
-    document.querySelector('.quantity-selector').dataset.role === 'd');
+  await selector.locator('[data-chain="role"]').press('Enter');
+  assert.equal(await selector.locator('.role-wheel .chain-option').filter({hasText:'глубина'}).count(),0);
+  await page.keyboard.press('Escape');
   await page.click('#contextToggle');
   await page.waitForSelector('.post-layer', { state: 'hidden' });
 }
