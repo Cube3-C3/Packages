@@ -774,8 +774,8 @@
             "id": "measurements",
             "min_grade": 5,
             "label": [
-              "Geometric quantities",
-              "Геометрические величины"
+              "Figures and quantities",
+              "Фигуры и величины"
             ],
             "match_domains": [
               "geometry"
