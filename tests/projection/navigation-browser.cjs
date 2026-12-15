@@ -63,7 +63,7 @@ async function checkCorpus(page) {
     }
     return {count, missing};
   });
-  assert.equal(result.count, 347);
+  assert.equal(result.count, 424);
   assert.deepEqual(result.missing, []);
 }
 
@@ -128,13 +128,13 @@ async function checkQuantity(page) {
   await tile.hover();
   await page.waitForFunction(initial => document.querySelector('#quantityShelf [data-key="quantities:Q008"]').dataset.usage!==initial,usage);
   await page.mouse.move(1,1);
-  for(let i=0;i<5 && await tile.getAttribute('data-usage')!=='S007';i++)await tile.press('ArrowDown');
+  for(let i=0;i<6 && await tile.getAttribute('data-usage')!=='S007';i++)await tile.press('ArrowDown');
   const cycle = [];
-  for(let i=0;i<6;i++){
+  for(let i=0;i<7;i++){
     cycle.push(await tile.getAttribute('data-usage'));
     await tile.press('ArrowDown');
   }
-  assert.deepEqual(cycle,['S007','S009','S021','S022','S023','S007']);
+  assert.deepEqual(cycle,['S007','S009','S021','S022','S023','S202','S007']);
   const symbol = (await tile.getAttribute('aria-label')).split(' · ')[0];
   await tile.click();
   const selector = page.locator('.post-layer .quantity-selector');
