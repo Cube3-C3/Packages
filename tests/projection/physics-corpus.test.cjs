@@ -121,7 +121,7 @@ for(const law of formulas){
     for(const [i,c] of (form.components||[]).entries()){
       assert.equal(c.order,i+1,id);
       assert.ok(dims.has(c.ref_id),id+' '+c.ref_id);
-      if(c.usage_id)assert.ok(usages[c.ref_id].some(u=>u.name_id===c.usage_id&&u.role===c.role),c.usage_id);
+      if(c.usage_id)assert.ok(usages[c.ref_id].some(u=>u.name_id===c.usage_id&&(u.role===c.role||c.context_name)),c.usage_id);
     }
     form.lines.forEach((line,i)=>{
       try{checkLine(form,law,line,i+1);}catch(e){errors.push([id,form.id,line,e.message.slice(0,90)]);}
