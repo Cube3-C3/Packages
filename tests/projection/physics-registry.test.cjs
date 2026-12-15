@@ -23,5 +23,5 @@ assert.equal(byId.get('C011').exact,false);
 assert.equal(byId.get('C011').value,1/(4*Math.PI*byId.get('C006').value));
 assert.deepEqual(units['[1]'].find(u=>u.symbol[0]==='%').roles,['efficiency','heat_engine_efficiency']);
 assert.equal(byId.get('Q059').math_kind[0],'pseudovector');
-assert.deepEqual(usages.Q058.map(u=>u.role),['turn_count','cycle_count']);
+assert.deepEqual(usages.Q058.map(u=>u.role),['count']);
 console.log('PASS',entries.length,'objects',scales.length,'units');
