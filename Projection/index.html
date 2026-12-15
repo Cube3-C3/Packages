@@ -2974,9 +2974,23 @@ function equalityChain(line){
  // Keep the original relation and its AST; only project each operand separately.
  return [pairs[0][0],...pairs.map(p=>p[1])];
 }
-function renderPhysicalLine(line){
+// Geometry uses conventional juxtaposition. Keep the executable source and
+// MathML operator identity; change only the visible multiplication glyph.
+function geometryProductNotation(rendered){
+ for(const op of rendered.querySelectorAll('mo')){
+  if(!['·','×','*'].includes(op.textContent))continue;
+  op.textContent='\u2062'; // MathML InvisibleTimes
+  op.setAttribute('lspace','0');
+  op.setAttribute('rspace','0');
+ }
+ return rendered;
+}
+function renderPhysicalLine(line,implicitProduct=false){
  const chain=equalityChain(line);
- const draw=part=>MatchinML.render(part,registry,{physics:true,symbolic:true});
+ const draw=part=>{
+  const rendered=MatchinML.render(part,registry,{physics:true,symbolic:true});
+  return implicitProduct?geometryProductNotation(rendered):rendered;
+ };
  if(!chain)return draw(line);
  const group=make('span',null,'display-equality-chain');group.setAttribute('aria-label',chain.join(' = '));
  chain.forEach((part,i)=>{
@@ -2989,7 +3003,7 @@ function renderFormula(row,zone,form,post){
  if(!form)return;const lines=form.lines;
  const group=make('div',null,'formula-lines');
  try{
-  for(const line of lines)group.append(renderPhysicalLine(line));
+  for(const line of lines)group.append(renderPhysicalLine(line,row.raw.domain==='geometry'));
  }catch(error){
   zone.append(make('p',t('Ошибка блочного ввода','Block input error'),'caption'));
   zone.title=error.message;
