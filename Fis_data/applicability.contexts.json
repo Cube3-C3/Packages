@@ -34,7 +34,7 @@
     "interpolation": "Не экстраполировать автоматически; выбор соединения точек зависит от модели.",
     "sources": "Reference URLs support physical models, not the illustrative parameters or calculated sample rows."
   },
-  "record_count": 104,
+  "record_count": 153,
   "records": [
     {
       "context_id": "AP-P001",
@@ -186,8 +186,8 @@
             },
             {
               "x": 0.01,
-              "baseline": 5e-05,
-              "comparison": 5.000375031e-05,
+              "baseline": 0.00005,
+              "comparison": 0.00005000375031,
               "deviation_percent": -0.007500062669,
               "status": "defined"
             },
@@ -963,7 +963,7 @@
             },
             {
               "symbol": "b",
-              "value": 4.3e-05,
+              "value": 0.000043,
               "unit": "m^3/mol"
             }
           ],
@@ -3377,6 +3377,839 @@
       "evidence": {
         "basis": "editorial_summary_of_model_assumptions",
         "source_url": "https://openstax.org/books/university-physics-volume-3/pages/5-key-equations"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-G001",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "G001"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Периметр треугольника",
+      "boundary": "Невырожденный треугольник; a, b и c — стороны, удовлетворяющие неравенствам треугольника.",
+      "evidence": {
+        "basis": "editorial_summary_of_geometric_assumptions",
+        "source_url": "https://openstax.org/books/prealgebra-2e/pages/c-geometric-formulas"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-G002",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "G002"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Периметр четырёхугольника",
+      "boundary": "Простой четырёхугольник; a, b, c, d — длины четырёх сторон.",
+      "evidence": {
+        "basis": "editorial_summary_of_geometric_assumptions",
+        "source_url": "https://openstax.org/books/prealgebra-2e/pages/c-geometric-formulas"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-G003",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "G003"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Периметр прямоугольника и параллелограмма",
+      "boundary": "Прямоугольник; a и b — смежные стороны.",
+      "evidence": {
+        "basis": "editorial_summary_of_geometric_assumptions",
+        "source_url": "https://openstax.org/books/prealgebra-2e/pages/c-geometric-formulas"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-G004",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "G004"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Периметр квадрата и ромба",
+      "boundary": "Квадрат; a — сторона.",
+      "evidence": {
+        "basis": "editorial_summary_of_geometric_assumptions",
+        "source_url": "https://openstax.org/books/prealgebra-2e/pages/c-geometric-formulas"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-G005",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "G005"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Периметр правильного многоугольника",
+      "boundary": "Правильный n-угольник, n — целое число не меньше 3, a — сторона.",
+      "evidence": {
+        "basis": "editorial_summary_of_geometric_assumptions",
+        "source_url": "https://mathworld.wolfram.com/RegularPolygon.html"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-G006",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "G006"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Полупериметр треугольника",
+      "boundary": "Невырожденный треугольник; a, b и c — стороны, удовлетворяющие неравенствам треугольника.",
+      "evidence": {
+        "basis": "editorial_summary_of_geometric_assumptions",
+        "source_url": "https://mathworld.wolfram.com/TriangleArea.html"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-G007",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "G007"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Площадь прямоугольника",
+      "boundary": "Прямоугольник; a и b — смежные стороны.",
+      "evidence": {
+        "basis": "editorial_summary_of_geometric_assumptions",
+        "source_url": "https://openstax.org/books/prealgebra-2e/pages/c-geometric-formulas"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-G008",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "G008"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Площадь квадрата",
+      "boundary": "Квадрат; a — сторона.",
+      "evidence": {
+        "basis": "editorial_summary_of_geometric_assumptions",
+        "source_url": "https://openstax.org/books/prealgebra-2e/pages/c-geometric-formulas"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-G009",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "G009"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Площадь треугольника",
+      "boundary": "Невырожденный треугольник; h — высота, перпендикулярная стороне a.",
+      "evidence": {
+        "basis": "editorial_summary_of_geometric_assumptions",
+        "source_url": "https://mathworld.wolfram.com/TriangleArea.html"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-G010",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "G010"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Площадь параллелограмма",
+      "boundary": "h — высота, перпендикулярная стороне a.",
+      "evidence": {
+        "basis": "editorial_summary_of_geometric_assumptions",
+        "source_url": "https://mathworld.wolfram.com/Area.html"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-G011",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "G011"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Площадь ромба",
+      "boundary": "d₁ и d₂ — диагонали ромба.",
+      "evidence": {
+        "basis": "editorial_summary_of_geometric_assumptions",
+        "source_url": "https://mathworld.wolfram.com/Area.html"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-G012",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "G012"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Площадь трапеции",
+      "boundary": "Невырожденная трапеция; a и b — параллельные основания, h — перпендикулярная высота.",
+      "evidence": {
+        "basis": "editorial_summary_of_geometric_assumptions",
+        "source_url": "https://mathworld.wolfram.com/Area.html"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-G013",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "G013"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Площадь правильного многоугольника",
+      "boundary": "Правильный многоугольник; P — периметр, r — апофема (радиус вписанной окружности).",
+      "evidence": {
+        "basis": "editorial_summary_of_geometric_assumptions",
+        "source_url": "https://mathworld.wolfram.com/RegularPolygon.html"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-G014",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "G014"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Площадь выпуклого четырёхугольника",
+      "boundary": "Выпуклый четырёхугольник; d₁, d₂ — диагонали, α — угол между ними, в аргументе синуса — радианная мера.",
+      "evidence": {
+        "basis": "editorial_summary_of_geometric_assumptions",
+        "source_url": "https://mathworld.wolfram.com/Area.html"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-G015",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "G015"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Длина окружности",
+      "boundary": "Окружность или круг радиуса R > 0.",
+      "evidence": {
+        "basis": "editorial_summary_of_geometric_assumptions",
+        "source_url": "https://openstax.org/books/prealgebra-2e/pages/c-geometric-formulas"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-G016",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "G016"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Площадь круга",
+      "boundary": "Окружность или круг радиуса R > 0.",
+      "evidence": {
+        "basis": "editorial_summary_of_geometric_assumptions",
+        "source_url": "https://openstax.org/books/prealgebra-2e/pages/c-geometric-formulas"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-G017",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "G017"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Длина дуги окружности",
+      "boundary": "R > 0; α — числовая величина центрального угла в градусах, 0 < α ≤ 360.",
+      "evidence": {
+        "basis": "editorial_summary_of_geometric_assumptions",
+        "source_url": "https://mathworld.wolfram.com/CircularArc.html"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-G018",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "G018"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Площадь кругового сектора",
+      "boundary": "R > 0; α — числовая величина центрального угла в градусах, 0 < α ≤ 360.",
+      "evidence": {
+        "basis": "editorial_summary_of_geometric_assumptions",
+        "source_url": "https://mathworld.wolfram.com/CircularSector.html"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-G019",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "G019"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Площадь кольца",
+      "boundary": "Две концентрические окружности, R > r > 0; R — внешний радиус, r — внутренний.",
+      "evidence": {
+        "basis": "editorial_summary_of_geometric_assumptions",
+        "source_url": "https://mathworld.wolfram.com/Area.html"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-G020",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "G020"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Площадь кругового сегмента",
+      "boundary": "R > 0; α — числовая величина центрального угла в радианах, 0 < α ≤ 2π.",
+      "evidence": {
+        "basis": "editorial_summary_of_geometric_assumptions",
+        "source_url": "https://mathworld.wolfram.com/CircularSegment.html"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-G021",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "G021"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Площадь полной поверхности куба",
+      "boundary": "Куб с ребром a > 0.",
+      "evidence": {
+        "basis": "editorial_summary_of_geometric_assumptions",
+        "source_url": "https://openstax.org/books/prealgebra-2e/pages/c-geometric-formulas"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-G022",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "G022"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Площадь боковой поверхности куба",
+      "boundary": "Две противоположные грани куба выбраны основаниями.",
+      "evidence": {
+        "basis": "editorial_summary_of_geometric_assumptions",
+        "source_url": "https://mathworld.wolfram.com/SurfaceArea.html"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-G023",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "G023"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Объём куба",
+      "boundary": "Куб с ребром a > 0.",
+      "evidence": {
+        "basis": "editorial_summary_of_geometric_assumptions",
+        "source_url": "https://openstax.org/books/prealgebra-2e/pages/c-geometric-formulas"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-G024",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "G024"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Площадь полной поверхности прямоугольного параллелепипеда",
+      "boundary": "Прямоугольный параллелепипед с положительными взаимно перпендикулярными рёбрами a, b, c.",
+      "evidence": {
+        "basis": "editorial_summary_of_geometric_assumptions",
+        "source_url": "https://openstax.org/books/prealgebra-2e/pages/c-geometric-formulas"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-G025",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "G025"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Площадь боковой поверхности прямоугольного параллелепипеда",
+      "boundary": "Основание — прямоугольник со сторонами a, b; h — перпендикулярная высота.",
+      "evidence": {
+        "basis": "editorial_summary_of_geometric_assumptions",
+        "source_url": "https://mathworld.wolfram.com/SurfaceArea.html"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-G026",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "G026"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Объём прямоугольного параллелепипеда",
+      "boundary": "Прямоугольный параллелепипед с положительными взаимно перпендикулярными рёбрами a, b, c.",
+      "evidence": {
+        "basis": "editorial_summary_of_geometric_assumptions",
+        "source_url": "https://openstax.org/books/prealgebra-2e/pages/c-geometric-formulas"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-G027",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "G027"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Площадь боковой поверхности прямой призмы",
+      "boundary": "Прямая призма; h — высота, P — периметр одного основания.",
+      "evidence": {
+        "basis": "editorial_summary_of_geometric_assumptions",
+        "source_url": "https://mathworld.wolfram.com/Prism.html"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-G028",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "G028"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Площадь полной поверхности призмы",
+      "boundary": "Призма с положительной площадью основания и перпендикулярной высотой h.",
+      "evidence": {
+        "basis": "editorial_summary_of_geometric_assumptions",
+        "source_url": "https://mathworld.wolfram.com/Prism.html"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-G029",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "G029"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Объём призмы",
+      "boundary": "Призма с положительной площадью основания и перпендикулярной высотой h.",
+      "evidence": {
+        "basis": "editorial_summary_of_geometric_assumptions",
+        "source_url": "https://mathworld.wolfram.com/Prism.html"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-G030",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "G030"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Площадь боковой поверхности правильной пирамиды",
+      "boundary": "Правильная пирамида; l — апофема боковой грани.",
+      "evidence": {
+        "basis": "editorial_summary_of_geometric_assumptions",
+        "source_url": "https://mathworld.wolfram.com/Pyramid.html"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-G031",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "G031"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Площадь полной поверхности пирамиды",
+      "boundary": "Пирамида с положительной площадью основания и перпендикулярной высотой h.",
+      "evidence": {
+        "basis": "editorial_summary_of_geometric_assumptions",
+        "source_url": "https://mathworld.wolfram.com/Pyramid.html"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-G032",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "G032"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Объём пирамиды",
+      "boundary": "Пирамида с положительной площадью основания и перпендикулярной высотой h.",
+      "evidence": {
+        "basis": "editorial_summary_of_geometric_assumptions",
+        "source_url": "https://mathworld.wolfram.com/Pyramid.html"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-G033",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "G033"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Площадь боковой поверхности правильной усечённой пирамиды",
+      "boundary": "Усечённая правильная пирамида; l — общая апофема, P₁ и P₂ — периметры оснований.",
+      "evidence": {
+        "basis": "editorial_summary_of_geometric_assumptions",
+        "source_url": "https://mathworld.wolfram.com/PyramidalFrustum.html"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-G034",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "G034"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Площадь полной поверхности усечённой пирамиды",
+      "boundary": "Усечённая пирамида с параллельными подобными основаниями; h — перпендикулярная высота.",
+      "evidence": {
+        "basis": "editorial_summary_of_geometric_assumptions",
+        "source_url": "https://mathworld.wolfram.com/PyramidalFrustum.html"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-G035",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "G035"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Объём усечённой пирамиды",
+      "boundary": "Усечённая пирамида с параллельными подобными основаниями; h — перпендикулярная высота.",
+      "evidence": {
+        "basis": "editorial_summary_of_geometric_assumptions",
+        "source_url": "https://mathworld.wolfram.com/PyramidalFrustum.html"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-G036",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "G036"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Площадь боковой поверхности цилиндра",
+      "boundary": "Прямой круговой цилиндр; R > 0 — радиус основания, h > 0 — высота.",
+      "evidence": {
+        "basis": "editorial_summary_of_geometric_assumptions",
+        "source_url": "https://mathworld.wolfram.com/SurfaceArea.html"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-G037",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "G037"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Площадь полной поверхности цилиндра",
+      "boundary": "Прямой круговой цилиндр; R > 0 — радиус основания, h > 0 — высота.",
+      "evidence": {
+        "basis": "editorial_summary_of_geometric_assumptions",
+        "source_url": "https://openstax.org/books/prealgebra-2e/pages/c-geometric-formulas"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-G038",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "G038"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Объём цилиндра",
+      "boundary": "Прямой круговой цилиндр; R > 0 — радиус основания, h > 0 — высота.",
+      "evidence": {
+        "basis": "editorial_summary_of_geometric_assumptions",
+        "source_url": "https://mathworld.wolfram.com/Volume.html"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-G039",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "G039"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Площадь боковой поверхности конуса",
+      "boundary": "Прямой круговой конус; R > 0 — радиус основания, h > 0 — высота, l — образующая.",
+      "evidence": {
+        "basis": "editorial_summary_of_geometric_assumptions",
+        "source_url": "https://mathworld.wolfram.com/SurfaceArea.html"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-G040",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "G040"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Площадь полной поверхности конуса",
+      "boundary": "Прямой круговой конус; R > 0 — радиус основания, h > 0 — высота, l — образующая.",
+      "evidence": {
+        "basis": "editorial_summary_of_geometric_assumptions",
+        "source_url": "https://mathworld.wolfram.com/SurfaceArea.html"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-G041",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "G041"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Объём конуса",
+      "boundary": "Прямой круговой конус; R > 0 — радиус основания, h > 0 — высота, l — образующая.",
+      "evidence": {
+        "basis": "editorial_summary_of_geometric_assumptions",
+        "source_url": "https://mathworld.wolfram.com/Volume.html"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-G042",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "G042"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Площадь боковой поверхности усечённого конуса",
+      "boundary": "Прямой круговой усечённый конус; R > r > 0 — радиусы оснований, h > 0 — высота, l — образующая.",
+      "evidence": {
+        "basis": "editorial_summary_of_geometric_assumptions",
+        "source_url": "https://mathworld.wolfram.com/ConicalFrustum.html"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-G043",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "G043"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Площадь полной поверхности усечённого конуса",
+      "boundary": "Прямой круговой усечённый конус; R > r > 0 — радиусы оснований, h > 0 — высота, l — образующая.",
+      "evidence": {
+        "basis": "editorial_summary_of_geometric_assumptions",
+        "source_url": "https://mathworld.wolfram.com/ConicalFrustum.html"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-G044",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "G044"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Объём усечённого конуса",
+      "boundary": "Прямой круговой усечённый конус; R > r > 0 — радиусы оснований, h > 0 — высота, l — образующая.",
+      "evidence": {
+        "basis": "editorial_summary_of_geometric_assumptions",
+        "source_url": "https://mathworld.wolfram.com/ConicalFrustum.html"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-G045",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "G045"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Площадь сферы",
+      "boundary": "Сфера или шар радиуса R > 0.",
+      "evidence": {
+        "basis": "editorial_summary_of_geometric_assumptions",
+        "source_url": "https://mathworld.wolfram.com/SurfaceArea.html"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-G046",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "G046"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Объём шара",
+      "boundary": "Сфера или шар радиуса R > 0.",
+      "evidence": {
+        "basis": "editorial_summary_of_geometric_assumptions",
+        "source_url": "https://mathworld.wolfram.com/Volume.html"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-G047",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "G047"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Отношение периметров подобных фигур",
+      "boundary": "Невырожденные подобные фигуры; l₁ и l₂ — соответствующие положительные длины.",
+      "evidence": {
+        "basis": "editorial_summary_of_geometric_assumptions",
+        "source_url": "https://www.consultant.ru/document/cons_doc_LAW_544692/7c18be0786617f28c987daac01ec5d8d3a371dc0/"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-G048",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "G048"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Отношение площадей подобных фигур",
+      "boundary": "Невырожденные подобные фигуры; l₁ и l₂ — соответствующие положительные длины.",
+      "evidence": {
+        "basis": "editorial_summary_of_geometric_assumptions",
+        "source_url": "https://www.consultant.ru/document/cons_doc_LAW_544692/7c18be0786617f28c987daac01ec5d8d3a371dc0/"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-G049",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "G049"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Отношение объёмов подобных тел",
+      "boundary": "Невырожденные подобные фигуры; l₁ и l₂ — соответствующие положительные длины.",
+      "evidence": {
+        "basis": "editorial_summary_of_geometric_assumptions",
+        "source_url": "https://www.consultant.ru/document/cons_doc_LAW_544692/7c18be0786617f28c987daac01ec5d8d3a371dc0/"
       },
       "datasets": []
     }

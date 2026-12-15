@@ -82,7 +82,7 @@ const revision = 'a'.repeat(40);
       assert.equal(result.reference,revision);
       assert.equal(result.count,laws.length);
       assert.equal(result.roles,Object.values(usages).flat().length);
-      assert.equal(result.roles,112);
+      assert.equal(result.roles,113);
       assert.deepEqual(result.missing,[]);
       assert.equal(result.total,laws.reduce((n,law)=>n+1+(law.forms?.variants||[]).flatMap(f=>f.lines).length,0));
       await page.close();

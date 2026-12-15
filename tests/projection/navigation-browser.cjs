@@ -63,7 +63,7 @@ async function checkCorpus(page) {
     }
     return {count, missing};
   });
-  assert.equal(result.count, 347);
+  assert.equal(result.count, 424);
   assert.deepEqual(result.missing, []);
 }
 
@@ -128,13 +128,13 @@ async function checkQuantity(page) {
   await tile.hover();
   await page.waitForFunction(initial => document.querySelector('#quantityShelf [data-key="quantities:Q008"]').dataset.usage!==initial,usage);
   await page.mouse.move(1,1);
-  for(let i=0;i<5 && await tile.getAttribute('data-usage')!=='S007';i++)await tile.press('ArrowDown');
+  for(let i=0;i<6 && await tile.getAttribute('data-usage')!=='S007';i++)await tile.press('ArrowDown');
   const cycle = [];
-  for(let i=0;i<6;i++){
+  for(let i=0;i<7;i++){
     cycle.push(await tile.getAttribute('data-usage'));
     await tile.press('ArrowDown');
   }
-  assert.deepEqual(cycle,['S007','S009','S021','S022','S023','S007']);
+  assert.deepEqual(cycle,['S007','S009','S021','S022','S023','S202','S007']);
   const symbol = (await tile.getAttribute('aria-label')).split(' · ')[0];
   await tile.click();
   const selector = page.locator('.post-layer .quantity-selector');
@@ -219,6 +219,32 @@ async function checkEquations(page) {
   assert.equal(await last.getAttribute('aria-pressed'), 'false');
 }
 
+async function checkTriangleCongruence(page) {
+  await search(page, 'Равенство треугольников');
+  const tile=page.locator('#feed [data-key="knowledge-post:triangle-congruence"]');
+  assert.equal(await tile.count(),1);
+  assert.equal(await tile.locator('.geometry-scene svg').count(),1);
+  await tile.locator('.knowledge-title').click();
+  const post=page.locator('.post-layer [data-key="knowledge-post:triangle-congruence"]');
+  const scene=post.locator('.geometry-scene');
+  assert.equal(await scene.getAttribute('data-case'),'TC001');
+  const svg=await scene.locator('svg').elementHandle();
+  assert.equal(await post.locator('.geometry-criterion').count(),9);
+  const right=post.locator('[data-geometry-rule="TC008"]');
+  await right.scrollIntoViewIfNeeded();
+  await right.hover();
+  assert.equal(await scene.getAttribute('data-configuration'),'right');
+  assert.equal(await scene.locator('[data-mark-for="BC"]').count(),2);
+  await right.click();
+  const equilateral=post.locator('[data-geometry-rule="TC009"]');
+  await equilateral.click();
+  assert.equal(await scene.getAttribute('data-configuration'),'equilateral');
+  assert.equal(await equilateral.getAttribute('aria-pressed'),'true');
+  assert.ok(await svg.evaluate(el=>el.isConnected));
+  await page.click('.post-back');
+  await page.waitForSelector('.post-layer',{state:'hidden'});
+}
+
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.PROJECTION_CHROMIUM });
   try {
@@ -229,6 +255,7 @@ async function checkEquations(page) {
       await checkResearchers(page);
       await checkQuantity(page);
       await checkEquations(page);
+      await checkTriangleCongruence(page);
       assert.deepEqual(errors, []);
       await page.close();
       console.log('PASS Projection navigation', width, motion);

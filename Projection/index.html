@@ -258,6 +258,32 @@ button.author-avatar:hover,button.author-avatar[aria-expanded=true]{border-color
 .quantity-tile[data-rotatable]{cursor:pointer}
 html{overscroll-behavior-y:contain}
 .pull-status{position:fixed;top:max(64px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:7;pointer-events:none;max-width:calc(100% - 36px);padding:7px 14px;border:1px solid var(--line);border-radius:20px;background:var(--panel);color:var(--text);font-size:12px;box-shadow:0 4px 16px #0006;text-align:center}
+
+/* One declarative geometric scene per knowledge post. */
+.geometry-scene{margin:0;padding:8px 10px 4px;display:grid;justify-items:center;gap:4px;min-width:0;background:var(--panel)}
+.geometry-scene svg{width:100%;height:auto;max-width:560px;max-height:178px;display:block;overflow:visible}
+.geometry-scene .scene-segment{stroke:#159c99;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round;fill:none;transition:opacity .15s,stroke .15s}
+.geometry-scene[data-case]:not([data-case=""]) .scene-segment:not(.scene-highlight){opacity:.42}
+.geometry-scene .scene-highlight{stroke:var(--mark);opacity:1;stroke-width:5}
+.geometry-scene .scene-mark{stroke:var(--mark);stroke-width:2.4;stroke-linecap:round;fill:none}
+.geometry-scene .scene-mark-1{--mark:var(--cyan)}.geometry-scene .scene-mark-2{--mark:var(--purple)}.geometry-scene .scene-mark-3{--mark:#edc16f}
+.geometry-scene text{fill:var(--text);font:16px system-ui,sans-serif;text-anchor:middle;dominant-baseline:middle}
+.geometry-scene .scene-relation{font-size:23px}
+.geometry-scene .scene-caption{font-size:12px;color:var(--muted);text-align:center;min-height:1.5em;margin:0}
+.geometry-criterion{width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:10px 9px;border-radius:8px;text-align:left;min-height:44px}
+.geometry-criterion[data-active=true]{background:#34c1d814;box-shadow:inset 2px 0 var(--cyan)}
+.geometry-criterion[aria-pressed=true] .geometry-criterion-name{color:var(--cyan)}
+.geometry-criterion-name{font-weight:600;font-size:14px}
+.geometry-premises{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;font:clamp(16px,4.4vw,20px)/1.4 Cambria Math,serif}
+.geometry-premises span{white-space:nowrap}
+.geometry-conclusion{font:18px/1.35 Cambria Math,serif;color:var(--muted)}
+.post-layer .geometry-scene-card{overflow:visible}
+.post-layer .geometry-scene{position:sticky;top:66px;z-index:1;background:var(--bg);border-bottom:1px solid var(--line);padding-block:7px}
+.post-layer .geometry-scene svg{max-height:min(205px,29vh)}
+.post-layer .geometry-scene-card .knowledge-context-section{margin:1rem 0}
+.geometry-scene-card .geometry-group-condition{margin:3px 8px;color:var(--muted);font-size:12px}
+@media(max-height:460px){.post-layer .geometry-scene{position:static}}
+@media(prefers-reduced-motion:reduce){.geometry-scene .scene-segment{transition:none}}
 </style></head><body><main class="app"><header id="topicBar" class="topic-bar"><div class="topic-controls"><div id="topics" class="topics" role="group" aria-label="Темы выбранных предметов" tabindex="0"></div><button id="menu" aria-controls="settings" aria-expanded="false" aria-label="Дополнительные настройки">•••</button></div><section class="panel" id="settings" hidden><div class="filter-grid" id="filters"></div><div class="settings-actions"><button id="reset">Сбросить фильтры</button><button id="refresh">Обновить данные</button><button id="language">EN</button></div><details class="source-status"><summary>Источники и состояние загрузки</summary><p id="status" role="status"></p><div id="files"></div></details></section></header><div id="pullStatus" class="pull-status" role="status" aria-live="polite" hidden></div>
 <section class="panel" id="searchPanel" hidden><div class="search-row"><input id="search" type="search" placeholder="Формула, величина, исследователь…" aria-label="Поиск знаний"><button id="clearSearch">Сброс</button></div></section>
 
@@ -336,7 +362,7 @@ const ProjectionData = (() => {
       const subject=type==='математическая константа'?'mathematics':type==='физическая величина'?'physics':null;
       if(subject)add('quantities',q.id,subject,'element',q,{type,status,usages:array(usageMap[q.id])});
     }
-    for(const law of array(data.formulas?.formulas))add('formulas',law.law_id??law.id,'physics','law',law);
+    for(const law of array(data.formulas?.formulas))add('formulas',law.law_id??law.id,law.domain==='geometry'?'mathematics':'physics','law',law);
     const externalBlocks=data.blocks?.dotchin_profile?.blocks;
     if(externalBlocks && typeof externalBlocks==='object'){
       const metadata=new Map(array(data.blocks?.components).map(c=>[c.id,c]));
@@ -346,6 +372,7 @@ const ProjectionData = (() => {
       }
     }else for(const block of array(data.blocks?.components))add('blocks',block.id,'mathematics','element',block,{definition:data.blocks?.blocks?.[block.id]});
     for(const source of ['transformations','inference'])for(const rule of array(data[source]?.rules))add(source,rule.rule_id??rule.id,'mathematics','law',rule);
+    for(const rule of array(data.knowledgeContexts?.geometry_rules))add('geometry',rule.id,'mathematics','law',rule);
     return rows;
   }
   const subjectOf=(data,id)=>array(data.filters?.subjects).find(x=>x.id===id);
@@ -2936,8 +2963,8 @@ function renderFormula(row,zone,form,post){
 
 const label=(s)=>D.pick(s,state.lang);const notationName=(s)=>D.usageName(s,state.lang);const familyNames=()=>ProjectionContentPolicy.labels.families_ru;
 const familyName=k=>state.lang==='ru'?(familyNames()[k]||k):k?.replaceAll('_',' ');
-function title(row){if(row.knowledgePost)return label(row.knowledgePost.name);if(row.circuitPairs)return circuitTitle();if(row.operationMembers)return bothSidesTitle();if(row.source==='unit-filter')return t('Единицы: ','Units: ')+row.unit.symbol;if(row.source==='collection')return t('Величины','Quantities');const r=row.raw;if(row.source==='quantities')return notationName(relevanceUsages(row,feedUsages(row))[0]?.name)||row.id;if(row.source==='blocks')return label(r.name)||row.id;if(row.source==='formulas')return label(presentationText(row,'name'))||row.id;return familyName(r.family)||row.id;}
-function category(row){return row.source==='formulas'?(label(snapshot.data.domains?.domains?.[row.raw.domain]?.name)||row.raw.domain):row.source==='quantities'?(row.id.startsWith('C')||row.id.startsWith('M')?t('Константа','Constant'):t('Величина','Quantity')):row.source==='blocks'?t('Математический блок','Math block'):t('Математика','Mathematics')+' · '+familyName(row.raw.family);}
+function title(row){if(row.knowledgePost)return label(row.knowledgePost.name);if(row.circuitPairs)return circuitTitle();if(row.operationMembers)return bothSidesTitle();if(row.source==='unit-filter')return t('Единицы: ','Units: ')+row.unit.symbol;if(row.source==='collection')return t('Величины','Quantities');const r=row.raw;if(row.source==='quantities')return notationName(relevanceUsages(row,feedUsages(row))[0]?.name)||row.id;if(row.source==='blocks')return label(r.name)||row.id;if(row.source==='formulas')return label(presentationText(row,'name'))||row.id;if(row.source==='geometry')return label(r.name)||row.id;return familyName(r.family)||row.id;}
+function category(row){return ['formulas','geometry'].includes(row.source)?(label(snapshot.data.domains?.domains?.[row.raw.domain]?.name)||row.raw.domain):row.source==='quantities'?(row.id.startsWith('C')||row.id.startsWith('M')?t('Константа','Constant'):t('Величина','Quantity')):row.source==='blocks'?t('Математический блок','Math block'):t('Математика','Mathematics')+' · '+familyName(row.raw.family);}
 const personName=id=>label(people[id]?.name)||id;
 function history(row){const h=row.raw.history||{},direct=h.contributors||[],ts=(h.topic_ids||[]).map(id=>snapshot.data[row.source]?.history_topics?.[id]).filter(Boolean);let credits=direct.length?direct:ts.flatMap(x=>x.contributors||[]);credits=credits.filter((x,i,a)=>a.findIndex(y=>y.person_id===x.person_id)===i);const allCredits=[...direct,...ts.flatMap(x=>x.contributors||[])].filter((x,i,a)=>a.findIndex(y=>y.person_id===x.person_id)===i);return {h,direct,topics:ts,credits,allCredits,date:h.date?.precision&&h.date.precision!=='unknown'?h.date:null,context:!direct.length&&credits.length>0};}
 const roman=n=>{const a=[[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']];let s='';for(const [v,c] of a)while(n>=v){n-=v;s+=c;}return s;};
@@ -2979,6 +3006,7 @@ const rowDomains=row=>new Set(row.source==='quantities'?gradeUsages(row).flatMap
 function domainClosure(ids){const registry=snapshot.data.domains?.domains||{},out=new Set(ids);let changed=true;while(changed){changed=false;for(const [id,d] of Object.entries(registry)){if(out.has(d.parent)&&!out.has(id)){out.add(id);changed=true;}if(out.has(id))for(const child of d.children||[])if(!out.has(child)){out.add(child);changed=true;}}}return out;}
 function belongs(row,group){
  if(group==='physics')return row.subject==='physics';
+ if(row.source==='quantities'&&group==='geometry')return [...rowDomains(row)].some(d=>domainClosure(['geometry','graphs']).has(d));
  if(row.subject!=='mathematics')return false;
  if(row.source==='blocks'){
   if(['integer','fractional','periodic','number','unod','binod'].includes(row.id))return group==='arithmetic';
@@ -3029,7 +3057,14 @@ function selectedTopicDefs(){return topicDefs().filter(x=>subjects.has(x.group)&
 function schoolTopicMatches(row,selected=true,domains=rowDomains(row)){
  const defs=selected?selectedTopicDefs():[];
  const groups=selected?activeSubjectIds():contextGroups().filter(g=>groupVisible(g.id)).map(g=>g.id);
- return groups.some(group=>belongs(row,group)&&groupDomainMatch(group,domains,defs.filter(x=>x.group===group)));
+ return groups.some(group=>{
+  if(row.source==='quantities'){
+   const geometry=domainClosure(['geometry','graphs']);
+   if(group==='geometry'&&![...domains].some(d=>geometry.has(d)))return false;
+   if(group==='physics'&&domains.size&&[...domains].every(d=>geometry.has(d)))return false;
+  }
+  return belongs(row,group)&&groupDomainMatch(group,domains,defs.filter(x=>x.group===group));
+ });
 }
 function topicMatches(row){return schoolTopicMatches(row,true);}
 const normalizeSearch=value=>String(value??'').normalize('NFC').trim().toLocaleLowerCase();
@@ -3710,6 +3745,7 @@ function circuitCard(row,post){
 
 // A knowledge post references existing rows; use each row's normal projection.
 function knowledgeMemberProjection(member){
+ if(member.source==='geometry')return make('div',member.raw.conclusion,'geometry-conclusion');
  if(member.source!=='formulas')return ruleProjection(member);
  const zone=make('div',null,'knowledge-context-formula');
  renderMath(member,zone,{post:false,form:activeForm(member)});
@@ -3719,6 +3755,96 @@ function knowledgeMemberConditions(member){
  if(member.source!=='formulas')return member.raw.conditions?[member.raw.conditions]:[];
  const form=activeForm(member),base=presentationText(member,'conditions',form),extra=form?.conditions;
  return [form?.condition_scope==='replace'?null:base,extra].filter(Boolean).filter((v,i,a)=>a.findIndex(x=>JSON.stringify(x)===JSON.stringify(v))===i);
+}
+// Scene data describes the geometric objects; a rule's givens are the sole source of both equations and highlights.
+function geometryPremises(scene,rule){
+ const objects=new Map(scene.objects.map(o=>[o.id,o]));
+ return rule.givens.map(g=>[...g.objects.map(id=>objects.get(id).label),...(g.value?[g.value]:[])].join(' = '));
+}
+function geometrySceneModel(scene,rule=null){
+ const configuration=rule?.configuration||scene.default_configuration;
+ const cfg=scene.configurations[configuration];
+ if(!cfg)throw Error('Unknown geometry configuration '+configuration);
+ const marks=new Map();
+ (rule?.givens||[]).forEach((g,i)=>g.objects.forEach(id=>marks.set(id,i+1)));
+ return {configuration,points:cfg.points,rightAngles:new Set(cfg.right_angles||[]),marks};
+}
+const geoSvgNS='http://www.w3.org/2000/svg';
+function geometrySvg(tag,attrs={},text=null){
+ const node=document.createElementNS(geoSvgNS,tag);
+ for(const [k,v] of Object.entries(attrs))node.setAttribute(k,String(v));
+ if(text!==null)node.textContent=text;return node;
+}
+function geometryAnglePath(points,r,right=false){
+ const [p,v,q]=points,unit=a=>{const x=a[0]-v[0],y=a[1]-v[1],d=Math.hypot(x,y);return [x/d,y/d];},u=unit(p),w=unit(q);
+ const a=[v[0]+u[0]*r,v[1]+u[1]*r],b=[v[0]+w[0]*r,v[1]+w[1]*r];
+ if(right){const k=[v[0]+(u[0]+w[0])*r,v[1]+(u[1]+w[1])*r];return 'M '+a.join(' ')+' L '+k.join(' ')+' L '+b.join(' ');}
+ const sweep=u[0]*w[1]-u[1]*w[0]>0?1:0;
+ return 'M '+a.join(' ')+' A '+r+' '+r+' 0 0 '+sweep+' '+b.join(' ');
+}
+function geometryScene(scene){
+ const root=make('figure',null,'geometry-scene'),svg=geometrySvg('svg',{viewBox:scene.view_box.join(' '),role:'img','aria-label':label(scene.name),preserveAspectRatio:'xMidYMid meet'}),caption=make('figcaption',null,'scene-caption');
+ root.append(svg,caption);let activeId;
+ function show(rule=null){
+  const id=rule?.id||'';if(activeId===id)return;activeId=id;
+  const model=geometrySceneModel(scene,rule);root.dataset.case=id;root.dataset.configuration=model.configuration;
+  svg.setAttribute('aria-label',[label(scene.name),rule?label(rule.name):''].filter(Boolean).join(' · '));
+  const parts=[];
+  for(const o of scene.objects){
+   const points=o.points.map(id=>model.points[id]),mark=model.marks.get(o.id),cls=mark?' scene-mark-'+mark:'';
+   if(o.kind==='segment'){
+    const [a,b]=points;
+    parts.push(geometrySvg('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],class:'scene-segment'+(mark?' scene-highlight'+cls:''),'data-object':o.id}));
+    if(mark){const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy),ux=dx/d,uy=dy/d,nx=-uy,ny=ux;
+     for(let k=0;k<mark;k++){const shift=(k-(mark-1)/2)*6,x=(a[0]+b[0])/2+ux*shift,y=(a[1]+b[1])/2+uy*shift;parts.push(geometrySvg('line',{x1:x-nx*6,y1:y-ny*6,x2:x+nx*6,y2:y+ny*6,class:'scene-mark'+cls,'data-mark-for':o.id}));}
+    }
+   }else if(o.kind==='angle'&&(mark||model.rightAngles.has(o.id))){
+    const right=model.rightAngles.has(o.id),count=right?1:(mark||1);
+    for(let i=0;i<count;i++)parts.push(geometrySvg('path',{d:geometryAnglePath(points,right?14:16+5*i,right),class:'scene-mark'+(cls||' scene-mark-1'),'data-object':o.id,'data-mark-for':o.id}));
+   }
+  }
+  for(const v of scene.vertices){const p=model.points[v.id];parts.push(geometrySvg('text',{x:p[0]+v.offset[0],y:p[1]+v.offset[1]},v.label));}
+  if(scene.relation)parts.push(geometrySvg('text',{x:scene.relation.x,y:scene.relation.y,class:'scene-relation'},scene.relation.text));
+  svg.replaceChildren(...parts);caption.textContent=rule?label(rule.name):t('Соответствующие вершины и стороны','Corresponding vertices and sides');
+ }
+ show();return {root,show};
+}
+function geometryPostContent(el,row,post,bottom){
+ const p=row.knowledgePost,scene=geometryScene(p.scene);
+ el.classList.add('geometry-scene-card');
+ if(!post){el.append(scene.root,bottom);return;}
+ el.append(bottom,make('p',label(p.description),'caption'),scene.root);
+ const controls=[];let selected=null,active=null;
+ function activate(entry){
+  if(!entry||active===entry)return;active=entry;
+  scene.show(entry.rule);for(const item of controls)item.node.dataset.active=String(item===entry);
+ }
+ function select(entry){
+  selected=entry;for(const item of controls)item.node.setAttribute('aria-pressed',String(item===entry));activate(entry);
+ }
+ for(const g of row.knowledgeGroups){
+  const section=make('section',null,'knowledge-context-section');section.append(make('h2',label(g.name)));
+  const shared=g.members[0]?.raw.conditions;
+  const common=shared&&g.members.every(m=>JSON.stringify(m.raw.conditions)===JSON.stringify(shared));
+  if(common)section.append(make('p',label(shared),'geometry-group-condition'));
+  for(const m of g.members){
+   const rule=m.raw,entry={rule,node:null};const node=button(null,()=>select(entry),'geometry-criterion');entry.node=node;controls.push(entry);
+   node.dataset.geometryRule=rule.id;node.setAttribute('aria-pressed','false');
+   node.append(make('span',label(rule.name),'geometry-criterion-name'));
+   if(!common&&rule.conditions)node.append(make('span',label(rule.conditions),'caption'));
+   const premises=make('span',null,'geometry-premises');
+   const equations=geometryPremises(p.scene,rule);
+   for(const [i,equation] of equations.entries())premises.append(make('span',equation+(i<equations.length-1?';':'')));
+   node.append(premises,make('span','⇒ '+rule.conclusion,'geometry-conclusion'));
+   node.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')activate(entry);});
+   node.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')activate(selected);});
+   node.addEventListener('focus',()=>activate(entry));
+   node.addEventListener('blur',()=>activate(selected));
+   section.append(node);
+  }
+  el.append(section);
+ }
+ if(controls.length)select(controls[0]);
 }
 function knowledgeCard(row,post){
  const p=row.knowledgePost,el=make('article',null,'knowledge knowledge-context-card');el.dataset.key=row.key;
@@ -3730,6 +3856,11 @@ function knowledgeCard(row,post){
  const members=row.knowledgeGroups.flatMap(g=>g.members);
  const bottom=make('div',null,'card-bottom'),heading=post?make('h1',label(p.name),'knowledge-title'):button(label(p.name),()=>openPost(row,el),'knowledge-title');
  if(!post)heading.setAttribute('aria-haspopup','dialog');bottom.append(heading);
+ if(p.scene){
+  geometryPostContent(el,row,post,bottom);
+  if(!post){el.dataset.openable='';el.addEventListener('click',e=>{if(e.target.closest('button,a,input,select,summary,details')||getSelection()?.toString())return;openPost(row,el);});}
+  return el;
+ }
  if(post){
   el.append(bottom,make('p',label(p.description),'caption'));
   for(const g of row.knowledgeGroups){const section=make('section',null,'knowledge-context-section');section.append(make('h2',label(g.name)));

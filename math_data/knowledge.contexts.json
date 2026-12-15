@@ -1370,6 +1370,682 @@
           ]
         }
       ]
+    },
+    {
+      "id": "triangle-congruence",
+      "name": [
+        "Triangle congruence",
+        "Равенство треугольников"
+      ],
+      "description": [
+        "Congruent triangles coincide under a rigid motion. Select a criterion to see the corresponding sufficient elements. In the special cases the triangle type is already given.",
+        "Равные треугольники совмещаются движением. Выберите признак: на чертеже выделятся соответствующие элементы, достаточные для равенства. В частных случаях тип треугольника уже известен."
+      ],
+      "preview_count": 1,
+      "preview": [
+        "TC001"
+      ],
+      "scene": {
+        "schema_version": "1.0",
+        "view_box": [
+          0,
+          0,
+          390,
+          170
+        ],
+        "name": [
+          "Congruent triangles ABC and A′B′C′",
+          "Равные треугольники ABC и A′B′C′"
+        ],
+        "objects": [
+          {
+            "id": "AB",
+            "kind": "segment",
+            "points": [
+              "A",
+              "B"
+            ],
+            "label": "AB"
+          },
+          {
+            "id": "BC",
+            "kind": "segment",
+            "points": [
+              "B",
+              "C"
+            ],
+            "label": "BC"
+          },
+          {
+            "id": "AC",
+            "kind": "segment",
+            "points": [
+              "A",
+              "C"
+            ],
+            "label": "AC"
+          },
+          {
+            "id": "angle-A",
+            "kind": "angle",
+            "points": [
+              "B",
+              "A",
+              "C"
+            ],
+            "label": "∠A"
+          },
+          {
+            "id": "angle-B",
+            "kind": "angle",
+            "points": [
+              "A",
+              "B",
+              "C"
+            ],
+            "label": "∠B"
+          },
+          {
+            "id": "angle-C",
+            "kind": "angle",
+            "points": [
+              "A",
+              "C",
+              "B"
+            ],
+            "label": "∠C"
+          },
+          {
+            "id": "AB2",
+            "kind": "segment",
+            "points": [
+              "A2",
+              "B2"
+            ],
+            "label": "A′B′"
+          },
+          {
+            "id": "BC2",
+            "kind": "segment",
+            "points": [
+              "B2",
+              "C2"
+            ],
+            "label": "B′C′"
+          },
+          {
+            "id": "AC2",
+            "kind": "segment",
+            "points": [
+              "A2",
+              "C2"
+            ],
+            "label": "A′C′"
+          },
+          {
+            "id": "angle-A2",
+            "kind": "angle",
+            "points": [
+              "B2",
+              "A2",
+              "C2"
+            ],
+            "label": "∠A′"
+          },
+          {
+            "id": "angle-B2",
+            "kind": "angle",
+            "points": [
+              "A2",
+              "B2",
+              "C2"
+            ],
+            "label": "∠B′"
+          },
+          {
+            "id": "angle-C2",
+            "kind": "angle",
+            "points": [
+              "A2",
+              "C2",
+              "B2"
+            ],
+            "label": "∠C′"
+          }
+        ],
+        "vertices": [
+          {
+            "id": "A",
+            "label": "A",
+            "offset": [
+              -11,
+              16
+            ]
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "offset": [
+              0,
+              -11
+            ]
+          },
+          {
+            "id": "C",
+            "label": "C",
+            "offset": [
+              11,
+              16
+            ]
+          },
+          {
+            "id": "A2",
+            "label": "A′",
+            "offset": [
+              -11,
+              16
+            ]
+          },
+          {
+            "id": "B2",
+            "label": "B′",
+            "offset": [
+              0,
+              -11
+            ]
+          },
+          {
+            "id": "C2",
+            "label": "C′",
+            "offset": [
+              11,
+              16
+            ]
+          }
+        ],
+        "configurations": {
+          "general": {
+            "points": {
+              "A": [
+                28,
+                141
+              ],
+              "B": [
+                77,
+                32
+              ],
+              "C": [
+                163,
+                141
+              ],
+              "A2": [
+                228,
+                141
+              ],
+              "B2": [
+                277,
+                32
+              ],
+              "C2": [
+                363,
+                141
+              ]
+            },
+            "right_angles": []
+          },
+          "right": {
+            "points": {
+              "A": [
+                30,
+                141
+              ],
+              "B": [
+                30,
+                35
+              ],
+              "C": [
+                159,
+                141
+              ],
+              "A2": [
+                230,
+                141
+              ],
+              "B2": [
+                230,
+                35
+              ],
+              "C2": [
+                359,
+                141
+              ]
+            },
+            "right_angles": [
+              "angle-A",
+              "angle-A2"
+            ]
+          },
+          "equilateral": {
+            "points": {
+              "A": [
+                32,
+                141
+              ],
+              "B": [
+                95,
+                31.88079912316074
+              ],
+              "C": [
+                158,
+                141
+              ],
+              "A2": [
+                232,
+                141
+              ],
+              "B2": [
+                295,
+                31.88079912316074
+              ],
+              "C2": [
+                358,
+                141
+              ]
+            },
+            "right_angles": []
+          }
+        },
+        "default_configuration": "general",
+        "relation": {
+          "text": "=",
+          "x": 195,
+          "y": 88
+        }
+      },
+      "groups": [
+        {
+          "id": "general",
+          "name": [
+            "General criteria",
+            "Основные признаки"
+          ],
+          "rules": [
+            {
+              "source": "geometry",
+              "id": "TC001",
+              "min_grade": 7
+            },
+            {
+              "source": "geometry",
+              "id": "TC002",
+              "min_grade": 7
+            },
+            {
+              "source": "geometry",
+              "id": "TC003",
+              "min_grade": 7
+            }
+          ]
+        },
+        {
+          "id": "right",
+          "name": [
+            "Right triangles",
+            "Прямоугольные треугольники"
+          ],
+          "rules": [
+            {
+              "source": "geometry",
+              "id": "TC004",
+              "min_grade": 7
+            },
+            {
+              "source": "geometry",
+              "id": "TC005",
+              "min_grade": 7
+            },
+            {
+              "source": "geometry",
+              "id": "TC006",
+              "min_grade": 7
+            },
+            {
+              "source": "geometry",
+              "id": "TC007",
+              "min_grade": 7
+            },
+            {
+              "source": "geometry",
+              "id": "TC008",
+              "min_grade": 7
+            }
+          ]
+        },
+        {
+          "id": "equilateral",
+          "name": [
+            "Equilateral triangles",
+            "Равносторонние треугольники"
+          ],
+          "rules": [
+            {
+              "source": "geometry",
+              "id": "TC009",
+              "min_grade": 7
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "geometry_rules": [
+    {
+      "id": "TC001",
+      "name": [
+        "Two sides and the included angle",
+        "По двум сторонам и углу между ними"
+      ],
+      "domain": "geometry",
+      "min_grade": 7,
+      "configuration": "general",
+      "givens": [
+        {
+          "objects": [
+            "AB",
+            "AB2"
+          ]
+        },
+        {
+          "objects": [
+            "AC",
+            "AC2"
+          ]
+        },
+        {
+          "objects": [
+            "angle-A",
+            "angle-A2"
+          ]
+        }
+      ],
+      "conditions": [
+        "Nondegenerate triangles; corresponding vertices are ordered A↔A′, B↔B′, C↔C′.",
+        "Невырожденные треугольники; соответствие вершин A↔A′, B↔B′, C↔C′."
+      ],
+      "conclusion": "△ABC = △A′B′C′"
+    },
+    {
+      "id": "TC002",
+      "name": [
+        "A side and two adjacent angles",
+        "По стороне и двум прилежащим к ней углам"
+      ],
+      "domain": "geometry",
+      "min_grade": 7,
+      "configuration": "general",
+      "givens": [
+        {
+          "objects": [
+            "AB",
+            "AB2"
+          ]
+        },
+        {
+          "objects": [
+            "angle-A",
+            "angle-A2"
+          ]
+        },
+        {
+          "objects": [
+            "angle-B",
+            "angle-B2"
+          ]
+        }
+      ],
+      "conditions": [
+        "Nondegenerate triangles; corresponding vertices are ordered A↔A′, B↔B′, C↔C′.",
+        "Невырожденные треугольники; соответствие вершин A↔A′, B↔B′, C↔C′."
+      ],
+      "conclusion": "△ABC = △A′B′C′"
+    },
+    {
+      "id": "TC003",
+      "name": [
+        "Three sides",
+        "По трём сторонам"
+      ],
+      "domain": "geometry",
+      "min_grade": 7,
+      "configuration": "general",
+      "givens": [
+        {
+          "objects": [
+            "AB",
+            "AB2"
+          ]
+        },
+        {
+          "objects": [
+            "BC",
+            "BC2"
+          ]
+        },
+        {
+          "objects": [
+            "AC",
+            "AC2"
+          ]
+        }
+      ],
+      "conditions": [
+        "Nondegenerate triangles; corresponding vertices are ordered A↔A′, B↔B′, C↔C′.",
+        "Невырожденные треугольники; соответствие вершин A↔A′, B↔B′, C↔C′."
+      ],
+      "conclusion": "△ABC = △A′B′C′"
+    },
+    {
+      "id": "TC004",
+      "name": [
+        "Two legs",
+        "По двум катетам"
+      ],
+      "domain": "geometry",
+      "min_grade": 7,
+      "configuration": "right",
+      "givens": [
+        {
+          "objects": [
+            "angle-A",
+            "angle-A2"
+          ],
+          "value": "90°"
+        },
+        {
+          "objects": [
+            "AB",
+            "AB2"
+          ]
+        },
+        {
+          "objects": [
+            "AC",
+            "AC2"
+          ]
+        }
+      ],
+      "conditions": [
+        "Both triangles are right-angled at A and A′.",
+        "Оба треугольника прямоугольные: ∠A = ∠A′ = 90°."
+      ],
+      "conclusion": "△ABC = △A′B′C′"
+    },
+    {
+      "id": "TC005",
+      "name": [
+        "A leg and the adjacent acute angle",
+        "По катету и прилежащему острому углу"
+      ],
+      "domain": "geometry",
+      "min_grade": 7,
+      "configuration": "right",
+      "givens": [
+        {
+          "objects": [
+            "angle-A",
+            "angle-A2"
+          ],
+          "value": "90°"
+        },
+        {
+          "objects": [
+            "AB",
+            "AB2"
+          ]
+        },
+        {
+          "objects": [
+            "angle-B",
+            "angle-B2"
+          ]
+        }
+      ],
+      "conditions": [
+        "Both triangles are right-angled at A and A′.",
+        "Оба треугольника прямоугольные: ∠A = ∠A′ = 90°."
+      ],
+      "conclusion": "△ABC = △A′B′C′"
+    },
+    {
+      "id": "TC006",
+      "name": [
+        "A leg and the opposite acute angle",
+        "По катету и противолежащему острому углу"
+      ],
+      "domain": "geometry",
+      "min_grade": 7,
+      "configuration": "right",
+      "givens": [
+        {
+          "objects": [
+            "angle-A",
+            "angle-A2"
+          ],
+          "value": "90°"
+        },
+        {
+          "objects": [
+            "AB",
+            "AB2"
+          ]
+        },
+        {
+          "objects": [
+            "angle-C",
+            "angle-C2"
+          ]
+        }
+      ],
+      "conditions": [
+        "Both triangles are right-angled at A and A′.",
+        "Оба треугольника прямоугольные: ∠A = ∠A′ = 90°."
+      ],
+      "conclusion": "△ABC = △A′B′C′"
+    },
+    {
+      "id": "TC007",
+      "name": [
+        "The hypotenuse and an acute angle",
+        "По гипотенузе и острому углу"
+      ],
+      "domain": "geometry",
+      "min_grade": 7,
+      "configuration": "right",
+      "givens": [
+        {
+          "objects": [
+            "angle-A",
+            "angle-A2"
+          ],
+          "value": "90°"
+        },
+        {
+          "objects": [
+            "BC",
+            "BC2"
+          ]
+        },
+        {
+          "objects": [
+            "angle-B",
+            "angle-B2"
+          ]
+        }
+      ],
+      "conditions": [
+        "Both triangles are right-angled at A and A′.",
+        "Оба треугольника прямоугольные: ∠A = ∠A′ = 90°."
+      ],
+      "conclusion": "△ABC = △A′B′C′"
+    },
+    {
+      "id": "TC008",
+      "name": [
+        "The hypotenuse and a leg",
+        "По гипотенузе и катету"
+      ],
+      "domain": "geometry",
+      "min_grade": 7,
+      "configuration": "right",
+      "givens": [
+        {
+          "objects": [
+            "angle-A",
+            "angle-A2"
+          ],
+          "value": "90°"
+        },
+        {
+          "objects": [
+            "BC",
+            "BC2"
+          ]
+        },
+        {
+          "objects": [
+            "AB",
+            "AB2"
+          ]
+        }
+      ],
+      "conditions": [
+        "Both triangles are right-angled at A and A′.",
+        "Оба треугольника прямоугольные: ∠A = ∠A′ = 90°."
+      ],
+      "conclusion": "△ABC = △A′B′C′"
+    },
+    {
+      "id": "TC009",
+      "name": [
+        "A side of each equilateral triangle",
+        "По одной стороне равносторонних треугольников"
+      ],
+      "domain": "geometry",
+      "min_grade": 7,
+      "configuration": "equilateral",
+      "givens": [
+        {
+          "objects": [
+            "AC",
+            "AC2"
+          ]
+        }
+      ],
+      "conditions": [
+        "Both triangles are equilateral.",
+        "Оба треугольника равносторонние."
+      ],
+      "conclusion": "△ABC = △A′B′C′"
     }
   ]
 }

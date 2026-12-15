@@ -1,22 +1,22 @@
 {
   "schema_version": "1.2.0",
   "id": "physi_formula_catalog",
-  "description": "Каталог целых физических формул: двуязычные названия, физический смысл и условия применимости [en, ru], домен и упорядоченные компоненты. representation различает scalar, projection, magnitude, vector. Не содержит AST или исполнительных правил.",
+  "description": "Общий каталог физических и геометрических формул: двуязычные названия, смысл, условия применимости, домен и упорядоченные компоненты. Не содержит AST или исполнительных правил.",
   "source": {
     "component_references": [
       "Fis_data/physi_quant.json",
       "Fis_data/usages.json"
     ],
     "domain_registry": "Fis_data/domains.json",
-    "verification": "OpenStax University Physics; reference_url per record"
+    "verification": "OpenStax University Physics; reference_url per record; geometry: OpenStax Prealgebra and MathWorld, reference_url per record"
   },
-  "formula_count": 116,
+  "formula_count": 165,
   "school_context": {
     "system": "RU",
     "status": "provisional",
     "policy": "minimum_grade",
     "null_policy": "all_only",
-    "basis": "ФРП физика 7–9 и 10–11, базовый уровень, 2025; самостоятельная педагогическая оценка полной формулы, не максимум классов ролей."
+    "basis": "ФРП физика 7–9 и 10–11, базовый уровень, 2025; самостоятельная педагогическая оценка полной формулы, не максимум классов ролей. Геометрия: ФРП математики 5–11, тематическая педагогическая оценка, включая отдельные дополнительные школьные формулы."
   },
   "form_semantics": "expression is the canonical block input. forms.variants[].lines contains one complete block input per line. forms.default and forms.views select a variant id or source (expression). component_aliases maps rendered symbols to catalog component symbols.",
   "component_order": "Компоненты физических величин и зарегистрированных констант в порядке вхождений в expression; числовые коэффициенты и операторы не перечисляются. Суффикс _ после индекса или __ обозначает вектор; одиночный _ вводит индекс.",
@@ -22180,6 +22180,5312 @@
           "ref_id": "C001",
           "representation": "scalar",
           "usage_id": "S066"
+        }
+      ]
+    },
+    {
+      "law_id": "G001",
+      "school_presentation": {
+        "scalar_form": "source",
+        "vector_form": null,
+        "vector_min_grade": null
+      },
+      "min_grade": 5,
+      "level": "school",
+      "name": [
+        "Triangle perimeter",
+        "Периметр треугольника"
+      ],
+      "domain": "geometry",
+      "expression": "P=a+b+c",
+      "forms": {
+        "default": "source",
+        "variants": [
+          {
+            "id": "isosceles",
+            "name": [
+              "Isosceles triangle",
+              "Равнобедренный треугольник"
+            ],
+            "notation": "source",
+            "representation": "scalar",
+            "min_grade": 7,
+            "lines": [
+              "P=2*a+b"
+            ],
+            "components": [
+              {
+                "order": 1,
+                "symbol": "P",
+                "role": "perimeter",
+                "ref_id": "Q008",
+                "representation": "scalar",
+                "usage_id": "S202"
+              },
+              {
+                "order": 2,
+                "symbol": "a",
+                "role": "side_length",
+                "ref_id": "Q008",
+                "representation": "scalar",
+                "usage_id": "S007",
+                "context_name": [
+                  "side length",
+                  "длина стороны"
+                ]
+              },
+              {
+                "order": 3,
+                "symbol": "b",
+                "role": "base_side",
+                "ref_id": "Q008",
+                "representation": "scalar",
+                "usage_id": "S007",
+                "context_name": [
+                  "base length",
+                  "длина основания"
+                ]
+              }
+            ],
+            "conditions": [
+              "a is a leg, b is the base; 0 < b < 2a.",
+              "a — боковая сторона, b — основание; 0 < b < 2a."
+            ],
+            "condition_scope": "replace"
+          },
+          {
+            "id": "equilateral",
+            "name": [
+              "Equilateral triangle",
+              "Равносторонний треугольник"
+            ],
+            "notation": "source",
+            "representation": "scalar",
+            "min_grade": 5,
+            "lines": [
+              "P=3*a"
+            ],
+            "components": [
+              {
+                "order": 1,
+                "symbol": "P",
+                "role": "perimeter",
+                "ref_id": "Q008",
+                "representation": "scalar",
+                "usage_id": "S202"
+              },
+              {
+                "order": 2,
+                "symbol": "a",
+                "role": "side_length",
+                "ref_id": "Q008",
+                "representation": "scalar",
+                "usage_id": "S007",
+                "context_name": [
+                  "side length",
+                  "длина стороны"
+                ]
+              }
+            ],
+            "conditions": [
+              "An equilateral triangle; a is its side.",
+              "Равносторонний треугольник; a — сторона."
+            ],
+            "condition_scope": "replace"
+          }
+        ]
+      },
+      "description": [
+        "Metric relation for the stated geometric figure.",
+        "Метрическое соотношение для указанной геометрической фигуры."
+      ],
+      "conditions": [
+        "A nondegenerate triangle; a, b and c are side lengths satisfying the triangle inequalities.",
+        "Невырожденный треугольник; a, b и c — стороны, удовлетворяющие неравенствам треугольника."
+      ],
+      "reference_url": "https://openstax.org/books/prealgebra-2e/pages/c-geometric-formulas",
+      "history": {
+        "kind": "mathematical_relation",
+        "contributors": [],
+        "review": "not_applicable",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        }
+      },
+      "components": [
+        {
+          "order": 1,
+          "symbol": "P",
+          "role": "perimeter",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S202"
+        },
+        {
+          "order": 2,
+          "symbol": "a",
+          "role": "side_length",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S007",
+          "context_name": [
+            "side length",
+            "длина стороны"
+          ]
+        },
+        {
+          "order": 3,
+          "symbol": "b",
+          "role": "side_length",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S007",
+          "context_name": [
+            "side length",
+            "длина стороны"
+          ]
+        },
+        {
+          "order": 4,
+          "symbol": "c",
+          "role": "side_length",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S007",
+          "context_name": [
+            "side length",
+            "длина стороны"
+          ]
+        }
+      ]
+    },
+    {
+      "law_id": "G002",
+      "school_presentation": {
+        "scalar_form": "source",
+        "vector_form": null,
+        "vector_min_grade": null
+      },
+      "min_grade": 5,
+      "level": "school",
+      "name": [
+        "Quadrilateral perimeter",
+        "Периметр четырёхугольника"
+      ],
+      "domain": "geometry",
+      "expression": "P=a+b+c+d",
+      "forms": {
+        "default": "source",
+        "variants": []
+      },
+      "description": [
+        "Metric relation for the stated geometric figure.",
+        "Метрическое соотношение для указанной геометрической фигуры."
+      ],
+      "conditions": [
+        "A simple quadrilateral; a, b, c, d are its four side lengths.",
+        "Простой четырёхугольник; a, b, c, d — длины четырёх сторон."
+      ],
+      "reference_url": "https://openstax.org/books/prealgebra-2e/pages/c-geometric-formulas",
+      "history": {
+        "kind": "mathematical_relation",
+        "contributors": [],
+        "review": "not_applicable",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        }
+      },
+      "components": [
+        {
+          "order": 1,
+          "symbol": "P",
+          "role": "perimeter",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S202"
+        },
+        {
+          "order": 2,
+          "symbol": "a",
+          "role": "side_length",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S007",
+          "context_name": [
+            "side length",
+            "длина стороны"
+          ]
+        },
+        {
+          "order": 3,
+          "symbol": "b",
+          "role": "side_length",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S007",
+          "context_name": [
+            "side length",
+            "длина стороны"
+          ]
+        },
+        {
+          "order": 4,
+          "symbol": "c",
+          "role": "side_length",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S007",
+          "context_name": [
+            "side length",
+            "длина стороны"
+          ]
+        },
+        {
+          "order": 5,
+          "symbol": "d",
+          "role": "side_length",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S007",
+          "context_name": [
+            "side length",
+            "длина стороны"
+          ]
+        }
+      ]
+    },
+    {
+      "law_id": "G003",
+      "school_presentation": {
+        "scalar_form": "source",
+        "vector_form": null,
+        "vector_min_grade": null
+      },
+      "min_grade": 5,
+      "level": "school",
+      "name": [
+        "Rectangle and parallelogram perimeter",
+        "Периметр прямоугольника и параллелограмма"
+      ],
+      "domain": "geometry",
+      "expression": "P=2*(a+b)",
+      "forms": {
+        "default": "source",
+        "variants": [
+          {
+            "id": "parallelogram",
+            "name": [
+              "Parallelogram",
+              "Параллелограмм"
+            ],
+            "notation": "source",
+            "representation": "scalar",
+            "min_grade": 8,
+            "lines": [
+              "P=2*(a+b)"
+            ],
+            "components": [
+              {
+                "order": 1,
+                "symbol": "P",
+                "role": "perimeter",
+                "ref_id": "Q008",
+                "representation": "scalar",
+                "usage_id": "S202"
+              },
+              {
+                "order": 2,
+                "symbol": "a",
+                "role": "side_length",
+                "ref_id": "Q008",
+                "representation": "scalar",
+                "usage_id": "S007",
+                "context_name": [
+                  "side length",
+                  "длина стороны"
+                ]
+              },
+              {
+                "order": 3,
+                "symbol": "b",
+                "role": "side_length",
+                "ref_id": "Q008",
+                "representation": "scalar",
+                "usage_id": "S007",
+                "context_name": [
+                  "side length",
+                  "длина стороны"
+                ]
+              }
+            ],
+            "conditions": [
+              "A nondegenerate parallelogram; a and b are adjacent sides.",
+              "Невырожденный параллелограмм; a и b — смежные стороны."
+            ],
+            "condition_scope": "replace"
+          }
+        ]
+      },
+      "description": [
+        "Metric relation for the stated geometric figure.",
+        "Метрическое соотношение для указанной геометрической фигуры."
+      ],
+      "conditions": [
+        "A rectangle; a and b are adjacent sides.",
+        "Прямоугольник; a и b — смежные стороны."
+      ],
+      "reference_url": "https://openstax.org/books/prealgebra-2e/pages/c-geometric-formulas",
+      "history": {
+        "kind": "mathematical_relation",
+        "contributors": [],
+        "review": "not_applicable",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        }
+      },
+      "components": [
+        {
+          "order": 1,
+          "symbol": "P",
+          "role": "perimeter",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S202"
+        },
+        {
+          "order": 2,
+          "symbol": "a",
+          "role": "side_length",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S007",
+          "context_name": [
+            "side length",
+            "длина стороны"
+          ]
+        },
+        {
+          "order": 3,
+          "symbol": "b",
+          "role": "side_length",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S007",
+          "context_name": [
+            "side length",
+            "длина стороны"
+          ]
+        }
+      ]
+    },
+    {
+      "law_id": "G004",
+      "school_presentation": {
+        "scalar_form": "source",
+        "vector_form": null,
+        "vector_min_grade": null
+      },
+      "min_grade": 5,
+      "level": "school",
+      "name": [
+        "Square and rhombus perimeter",
+        "Периметр квадрата и ромба"
+      ],
+      "domain": "geometry",
+      "expression": "P=4*a",
+      "forms": {
+        "default": "source",
+        "variants": [
+          {
+            "id": "rhombus",
+            "name": [
+              "Rhombus",
+              "Ромб"
+            ],
+            "notation": "source",
+            "representation": "scalar",
+            "min_grade": 8,
+            "lines": [
+              "P=4*a"
+            ],
+            "components": [
+              {
+                "order": 1,
+                "symbol": "P",
+                "role": "perimeter",
+                "ref_id": "Q008",
+                "representation": "scalar",
+                "usage_id": "S202"
+              },
+              {
+                "order": 2,
+                "symbol": "a",
+                "role": "side_length",
+                "ref_id": "Q008",
+                "representation": "scalar",
+                "usage_id": "S007",
+                "context_name": [
+                  "side length",
+                  "длина стороны"
+                ]
+              }
+            ],
+            "conditions": [
+              "A nondegenerate rhombus; a is its side.",
+              "Невырожденный ромб; a — сторона."
+            ],
+            "condition_scope": "replace"
+          }
+        ]
+      },
+      "description": [
+        "Metric relation for the stated geometric figure.",
+        "Метрическое соотношение для указанной геометрической фигуры."
+      ],
+      "conditions": [
+        "A square; a is its side.",
+        "Квадрат; a — сторона."
+      ],
+      "reference_url": "https://openstax.org/books/prealgebra-2e/pages/c-geometric-formulas",
+      "history": {
+        "kind": "mathematical_relation",
+        "contributors": [],
+        "review": "not_applicable",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        }
+      },
+      "components": [
+        {
+          "order": 1,
+          "symbol": "P",
+          "role": "perimeter",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S202"
+        },
+        {
+          "order": 2,
+          "symbol": "a",
+          "role": "side_length",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S007",
+          "context_name": [
+            "side length",
+            "длина стороны"
+          ]
+        }
+      ]
+    },
+    {
+      "law_id": "G005",
+      "school_presentation": {
+        "scalar_form": "source",
+        "vector_form": null,
+        "vector_min_grade": null
+      },
+      "min_grade": 9,
+      "level": "school",
+      "name": [
+        "Regular polygon perimeter",
+        "Периметр правильного многоугольника"
+      ],
+      "domain": "geometry",
+      "expression": "P=n*a",
+      "forms": {
+        "default": "source",
+        "variants": []
+      },
+      "description": [
+        "Metric relation for the stated geometric figure.",
+        "Метрическое соотношение для указанной геометрической фигуры."
+      ],
+      "conditions": [
+        "A regular n-gon with integer n ≥ 3; a is its side.",
+        "Правильный n-угольник, n — целое число не меньше 3, a — сторона."
+      ],
+      "reference_url": "https://mathworld.wolfram.com/RegularPolygon.html",
+      "history": {
+        "kind": "mathematical_relation",
+        "contributors": [],
+        "review": "not_applicable",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        }
+      },
+      "components": [
+        {
+          "order": 1,
+          "symbol": "P",
+          "role": "perimeter",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S202"
+        },
+        {
+          "order": 2,
+          "symbol": "n",
+          "role": "side_count",
+          "ref_id": "Q058",
+          "representation": "scalar",
+          "usage_id": "S126",
+          "context_name": [
+            "number of sides",
+            "число сторон"
+          ]
+        },
+        {
+          "order": 3,
+          "symbol": "a",
+          "role": "side_length",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S007",
+          "context_name": [
+            "side length",
+            "длина стороны"
+          ]
+        }
+      ]
+    },
+    {
+      "law_id": "G006",
+      "school_presentation": {
+        "scalar_form": "source",
+        "vector_form": null,
+        "vector_min_grade": null
+      },
+      "min_grade": 8,
+      "level": "school",
+      "name": [
+        "Semiperimeter",
+        "Полупериметр треугольника"
+      ],
+      "domain": "geometry",
+      "expression": "p=(a+b+c)/2",
+      "forms": {
+        "default": "source",
+        "variants": [
+          {
+            "id": "perimeter",
+            "name": [
+              "Half of perimeter",
+              "Половина периметра"
+            ],
+            "notation": "source",
+            "representation": "scalar",
+            "min_grade": 8,
+            "lines": [
+              "p=P/2"
+            ],
+            "components": [
+              {
+                "order": 1,
+                "symbol": "p",
+                "role": "semiperimeter",
+                "ref_id": "Q008",
+                "representation": "scalar",
+                "usage_id": "S202",
+                "context_name": [
+                  "semiperimeter",
+                  "полупериметр"
+                ]
+              },
+              {
+                "order": 2,
+                "symbol": "P",
+                "role": "perimeter",
+                "ref_id": "Q008",
+                "representation": "scalar",
+                "usage_id": "S202"
+              }
+            ],
+            "conditions": [
+              "A nondegenerate triangle; a, b and c are side lengths satisfying the triangle inequalities.",
+              "Невырожденный треугольник; a, b и c — стороны, удовлетворяющие неравенствам треугольника."
+            ],
+            "condition_scope": "replace"
+          }
+        ]
+      },
+      "description": [
+        "Metric relation for the stated geometric figure.",
+        "Метрическое соотношение для указанной геометрической фигуры."
+      ],
+      "conditions": [
+        "A nondegenerate triangle; a, b and c are side lengths satisfying the triangle inequalities.",
+        "Невырожденный треугольник; a, b и c — стороны, удовлетворяющие неравенствам треугольника."
+      ],
+      "reference_url": "https://mathworld.wolfram.com/TriangleArea.html",
+      "history": {
+        "kind": "mathematical_relation",
+        "contributors": [],
+        "review": "not_applicable",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        }
+      },
+      "components": [
+        {
+          "order": 1,
+          "symbol": "p",
+          "role": "semiperimeter",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S202",
+          "context_name": [
+            "semiperimeter",
+            "полупериметр"
+          ]
+        },
+        {
+          "order": 2,
+          "symbol": "a",
+          "role": "side_length",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S007",
+          "context_name": [
+            "side length",
+            "длина стороны"
+          ]
+        },
+        {
+          "order": 3,
+          "symbol": "b",
+          "role": "side_length",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S007",
+          "context_name": [
+            "side length",
+            "длина стороны"
+          ]
+        },
+        {
+          "order": 4,
+          "symbol": "c",
+          "role": "side_length",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S007",
+          "context_name": [
+            "side length",
+            "длина стороны"
+          ]
+        }
+      ]
+    },
+    {
+      "law_id": "G007",
+      "school_presentation": {
+        "scalar_form": "source",
+        "vector_form": null,
+        "vector_min_grade": null
+      },
+      "min_grade": 5,
+      "level": "school",
+      "name": [
+        "Rectangle area",
+        "Площадь прямоугольника"
+      ],
+      "domain": "geometry",
+      "expression": "S=a*b",
+      "forms": {
+        "default": "source",
+        "variants": []
+      },
+      "description": [
+        "Metric relation for the stated geometric figure.",
+        "Метрическое соотношение для указанной геометрической фигуры."
+      ],
+      "conditions": [
+        "A rectangle; a and b are adjacent sides.",
+        "Прямоугольник; a и b — смежные стороны."
+      ],
+      "reference_url": "https://openstax.org/books/prealgebra-2e/pages/c-geometric-formulas",
+      "history": {
+        "kind": "mathematical_relation",
+        "contributors": [],
+        "review": "not_applicable",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        }
+      },
+      "components": [
+        {
+          "order": 1,
+          "symbol": "S",
+          "role": "area",
+          "ref_id": "Q042",
+          "representation": "scalar",
+          "usage_id": "S110"
+        },
+        {
+          "order": 2,
+          "symbol": "a",
+          "role": "side_length",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S007",
+          "context_name": [
+            "side length",
+            "длина стороны"
+          ]
+        },
+        {
+          "order": 3,
+          "symbol": "b",
+          "role": "side_length",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S007",
+          "context_name": [
+            "side length",
+            "длина стороны"
+          ]
+        }
+      ]
+    },
+    {
+      "law_id": "G008",
+      "school_presentation": {
+        "scalar_form": "source",
+        "vector_form": null,
+        "vector_min_grade": null
+      },
+      "min_grade": 5,
+      "level": "school",
+      "name": [
+        "Square area",
+        "Площадь квадрата"
+      ],
+      "domain": "geometry",
+      "expression": "S=a^2",
+      "forms": {
+        "default": "source",
+        "variants": [
+          {
+            "id": "diagonal",
+            "name": [
+              "By diagonal",
+              "Через диагональ"
+            ],
+            "notation": "source",
+            "representation": "scalar",
+            "min_grade": 8,
+            "lines": [
+              "S=(d^2)/2"
+            ],
+            "components": [
+              {
+                "order": 1,
+                "symbol": "S",
+                "role": "area",
+                "ref_id": "Q042",
+                "representation": "scalar",
+                "usage_id": "S110"
+              },
+              {
+                "order": 2,
+                "symbol": "d",
+                "role": "diagonal_length",
+                "ref_id": "Q008",
+                "representation": "scalar",
+                "usage_id": "S023",
+                "context_name": [
+                  "diagonal length",
+                  "длина диагонали"
+                ]
+              }
+            ],
+            "conditions": [
+              "A square with diagonal d > 0.",
+              "Квадрат с диагональю d > 0."
+            ],
+            "condition_scope": "replace"
+          }
+        ]
+      },
+      "description": [
+        "Metric relation for the stated geometric figure.",
+        "Метрическое соотношение для указанной геометрической фигуры."
+      ],
+      "conditions": [
+        "A square; a is its side.",
+        "Квадрат; a — сторона."
+      ],
+      "reference_url": "https://openstax.org/books/prealgebra-2e/pages/c-geometric-formulas",
+      "history": {
+        "kind": "mathematical_relation",
+        "contributors": [],
+        "review": "not_applicable",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        }
+      },
+      "components": [
+        {
+          "order": 1,
+          "symbol": "S",
+          "role": "area",
+          "ref_id": "Q042",
+          "representation": "scalar",
+          "usage_id": "S110"
+        },
+        {
+          "order": 2,
+          "symbol": "a",
+          "role": "side_length",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S007",
+          "context_name": [
+            "side length",
+            "длина стороны"
+          ]
+        }
+      ]
+    },
+    {
+      "law_id": "G009",
+      "school_presentation": {
+        "scalar_form": "source",
+        "vector_form": null,
+        "vector_min_grade": null
+      },
+      "min_grade": 8,
+      "level": "school",
+      "name": [
+        "Triangle area",
+        "Площадь треугольника"
+      ],
+      "domain": "geometry",
+      "expression": "S=(a*h)/2",
+      "forms": {
+        "default": "source",
+        "variants": [
+          {
+            "id": "right",
+            "name": [
+              "By legs",
+              "Через катеты"
+            ],
+            "notation": "source",
+            "representation": "scalar",
+            "min_grade": 8,
+            "lines": [
+              "S=(a*b)/2"
+            ],
+            "components": [
+              {
+                "order": 1,
+                "symbol": "S",
+                "role": "area",
+                "ref_id": "Q042",
+                "representation": "scalar",
+                "usage_id": "S110"
+              },
+              {
+                "order": 2,
+                "symbol": "a",
+                "role": "leg_length",
+                "ref_id": "Q008",
+                "representation": "scalar",
+                "usage_id": "S007",
+                "context_name": [
+                  "leg length",
+                  "длина катета"
+                ]
+              },
+              {
+                "order": 3,
+                "symbol": "b",
+                "role": "leg_length",
+                "ref_id": "Q008",
+                "representation": "scalar",
+                "usage_id": "S007",
+                "context_name": [
+                  "leg length",
+                  "длина катета"
+                ]
+              }
+            ],
+            "conditions": [
+              "A right triangle; a and b are its legs.",
+              "Прямоугольный треугольник; a и b — катеты."
+            ],
+            "condition_scope": "replace"
+          },
+          {
+            "id": "equilateral",
+            "name": [
+              "Equilateral triangle",
+              "Равносторонний треугольник"
+            ],
+            "notation": "source",
+            "representation": "scalar",
+            "min_grade": 8,
+            "lines": [
+              "S=(sqrt(3)*a^2)/4"
+            ],
+            "components": [
+              {
+                "order": 1,
+                "symbol": "S",
+                "role": "area",
+                "ref_id": "Q042",
+                "representation": "scalar",
+                "usage_id": "S110"
+              },
+              {
+                "order": 2,
+                "symbol": "a",
+                "role": "side_length",
+                "ref_id": "Q008",
+                "representation": "scalar",
+                "usage_id": "S007",
+                "context_name": [
+                  "side length",
+                  "длина стороны"
+                ]
+              }
+            ],
+            "conditions": [
+              "An equilateral triangle; a is its side.",
+              "Равносторонний треугольник; a — сторона."
+            ],
+            "condition_scope": "replace"
+          },
+          {
+            "id": "sine",
+            "name": [
+              "By two sides and included angle",
+              "Через две стороны и угол между ними"
+            ],
+            "notation": "source",
+            "representation": "scalar",
+            "min_grade": 9,
+            "lines": [
+              "S=(a*b*sin(α))/2"
+            ],
+            "components": [
+              {
+                "order": 1,
+                "symbol": "S",
+                "role": "area",
+                "ref_id": "Q042",
+                "representation": "scalar",
+                "usage_id": "S110"
+              },
+              {
+                "order": 2,
+                "symbol": "a",
+                "role": "side_length",
+                "ref_id": "Q008",
+                "representation": "scalar",
+                "usage_id": "S007",
+                "context_name": [
+                  "side length",
+                  "длина стороны"
+                ]
+              },
+              {
+                "order": 3,
+                "symbol": "b",
+                "role": "side_length",
+                "ref_id": "Q008",
+                "representation": "scalar",
+                "usage_id": "S007",
+                "context_name": [
+                  "side length",
+                  "длина стороны"
+                ]
+              },
+              {
+                "order": 4,
+                "symbol": "α",
+                "role": "included_angle",
+                "ref_id": "Q043",
+                "representation": "scalar",
+                "usage_id": "S111",
+                "context_name": [
+                  "included angle",
+                  "угол между указанными отрезками"
+                ]
+              }
+            ],
+            "conditions": [
+              "A nondegenerate triangle; α is the included angle between a and b, in radians for sin.",
+              "Невырожденный треугольник; α — угол между сторонами a и b, в аргументе синуса используется радианная мера."
+            ],
+            "condition_scope": "replace"
+          },
+          {
+            "id": "heron",
+            "name": [
+              "Heron's formula",
+              "Формула Герона"
+            ],
+            "notation": "source",
+            "representation": "scalar",
+            "min_grade": 9,
+            "lines": [
+              "S=sqrt(p*(p−a)*(p−b)*(p−c))"
+            ],
+            "components": [
+              {
+                "order": 1,
+                "symbol": "S",
+                "role": "area",
+                "ref_id": "Q042",
+                "representation": "scalar",
+                "usage_id": "S110"
+              },
+              {
+                "order": 2,
+                "symbol": "p",
+                "role": "semiperimeter",
+                "ref_id": "Q008",
+                "representation": "scalar",
+                "usage_id": "S202",
+                "context_name": [
+                  "semiperimeter",
+                  "полупериметр"
+                ]
+              },
+              {
+                "order": 3,
+                "symbol": "p",
+                "role": "semiperimeter",
+                "ref_id": "Q008",
+                "representation": "scalar",
+                "usage_id": "S202",
+                "context_name": [
+                  "semiperimeter",
+                  "полупериметр"
+                ]
+              },
+              {
+                "order": 4,
+                "symbol": "a",
+                "role": "side_length",
+                "ref_id": "Q008",
+                "representation": "scalar",
+                "usage_id": "S007",
+                "context_name": [
+                  "side length",
+                  "длина стороны"
+                ]
+              },
+              {
+                "order": 5,
+                "symbol": "p",
+                "role": "semiperimeter",
+                "ref_id": "Q008",
+                "representation": "scalar",
+                "usage_id": "S202",
+                "context_name": [
+                  "semiperimeter",
+                  "полупериметр"
+                ]
+              },
+              {
+                "order": 6,
+                "symbol": "b",
+                "role": "side_length",
+                "ref_id": "Q008",
+                "representation": "scalar",
+                "usage_id": "S007",
+                "context_name": [
+                  "side length",
+                  "длина стороны"
+                ]
+              },
+              {
+                "order": 7,
+                "symbol": "p",
+                "role": "semiperimeter",
+                "ref_id": "Q008",
+                "representation": "scalar",
+                "usage_id": "S202",
+                "context_name": [
+                  "semiperimeter",
+                  "полупериметр"
+                ]
+              },
+              {
+                "order": 8,
+                "symbol": "c",
+                "role": "side_length",
+                "ref_id": "Q008",
+                "representation": "scalar",
+                "usage_id": "S007",
+                "context_name": [
+                  "side length",
+                  "длина стороны"
+                ]
+              }
+            ],
+            "conditions": [
+              "Nondegenerate triangle; p=(a+b+c)/2.",
+              "Невырожденный треугольник; p=(a+b+c)/2."
+            ],
+            "condition_scope": "replace"
+          },
+          {
+            "id": "inradius",
+            "name": [
+              "By inradius",
+              "Через радиус вписанной окружности"
+            ],
+            "notation": "source",
+            "representation": "scalar",
+            "min_grade": 9,
+            "lines": [
+              "S=p*r"
+            ],
+            "components": [
+              {
+                "order": 1,
+                "symbol": "S",
+                "role": "area",
+                "ref_id": "Q042",
+                "representation": "scalar",
+                "usage_id": "S110"
+              },
+              {
+                "order": 2,
+                "symbol": "p",
+                "role": "semiperimeter",
+                "ref_id": "Q008",
+                "representation": "scalar",
+                "usage_id": "S202",
+                "context_name": [
+                  "semiperimeter",
+                  "полупериметр"
+                ]
+              },
+              {
+                "order": 3,
+                "symbol": "r",
+                "role": "inradius",
+                "ref_id": "Q008",
+                "representation": "scalar",
+                "usage_id": "S020",
+                "context_name": [
+                  "inradius",
+                  "радиус вписанной окружности"
+                ]
+              }
+            ],
+            "conditions": [
+              "p is the triangle semiperimeter and r its inradius.",
+              "p — полупериметр треугольника, r — радиус вписанной окружности."
+            ],
+            "condition_scope": "replace"
+          },
+          {
+            "id": "circumradius",
+            "name": [
+              "By circumradius",
+              "Через радиус описанной окружности"
+            ],
+            "notation": "source",
+            "representation": "scalar",
+            "min_grade": 9,
+            "lines": [
+              "S=(a*b*c)/(4*R)"
+            ],
+            "components": [
+              {
+                "order": 1,
+                "symbol": "S",
+                "role": "area",
+                "ref_id": "Q042",
+                "representation": "scalar",
+                "usage_id": "S110"
+              },
+              {
+                "order": 2,
+                "symbol": "a",
+                "role": "side_length",
+                "ref_id": "Q008",
+                "representation": "scalar",
+                "usage_id": "S007",
+                "context_name": [
+                  "side length",
+                  "длина стороны"
+                ]
+              },
+              {
+                "order": 3,
+                "symbol": "b",
+                "role": "side_length",
+                "ref_id": "Q008",
+                "representation": "scalar",
+                "usage_id": "S007",
+                "context_name": [
+                  "side length",
+                  "длина стороны"
+                ]
+              },
+              {
+                "order": 4,
+                "symbol": "c",
+                "role": "side_length",
+                "ref_id": "Q008",
+                "representation": "scalar",
+                "usage_id": "S007",
+                "context_name": [
+                  "side length",
+                  "длина стороны"
+                ]
+              },
+              {
+                "order": 5,
+                "symbol": "R",
+                "role": "circumradius",
+                "ref_id": "Q008",
+                "representation": "scalar",
+                "usage_id": "S021",
+                "context_name": [
+                  "circumradius",
+                  "радиус описанной окружности"
+                ]
+              }
+            ],
+            "conditions": [
+              "Nondegenerate triangle; R is its circumradius.",
+              "Невырожденный треугольник; R — радиус описанной окружности."
+            ],
+            "condition_scope": "replace"
+          }
+        ]
+      },
+      "description": [
+        "Metric relation for the stated geometric figure.",
+        "Метрическое соотношение для указанной геометрической фигуры."
+      ],
+      "conditions": [
+        "A nondegenerate triangle; h is the perpendicular altitude to the side a.",
+        "Невырожденный треугольник; h — высота, перпендикулярная стороне a."
+      ],
+      "reference_url": "https://mathworld.wolfram.com/TriangleArea.html",
+      "history": {
+        "kind": "mathematical_relation",
+        "contributors": [],
+        "review": "not_applicable",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        }
+      },
+      "components": [
+        {
+          "order": 1,
+          "symbol": "S",
+          "role": "area",
+          "ref_id": "Q042",
+          "representation": "scalar",
+          "usage_id": "S110"
+        },
+        {
+          "order": 2,
+          "symbol": "a",
+          "role": "base_side",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S007",
+          "context_name": [
+            "base length",
+            "длина основания"
+          ]
+        },
+        {
+          "order": 3,
+          "symbol": "h",
+          "role": "altitude",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S022",
+          "context_name": [
+            "altitude to base a",
+            "высота к основанию a"
+          ]
+        }
+      ]
+    },
+    {
+      "law_id": "G010",
+      "school_presentation": {
+        "scalar_form": "source",
+        "vector_form": null,
+        "vector_min_grade": null
+      },
+      "min_grade": 8,
+      "level": "school",
+      "name": [
+        "Parallelogram area",
+        "Площадь параллелограмма"
+      ],
+      "domain": "geometry",
+      "expression": "S=a*h",
+      "forms": {
+        "default": "source",
+        "variants": [
+          {
+            "id": "sine",
+            "name": [
+              "By two sides and included angle",
+              "Через две стороны и угол между ними"
+            ],
+            "notation": "source",
+            "representation": "scalar",
+            "min_grade": 9,
+            "lines": [
+              "S=a*b*sin(α)"
+            ],
+            "components": [
+              {
+                "order": 1,
+                "symbol": "S",
+                "role": "area",
+                "ref_id": "Q042",
+                "representation": "scalar",
+                "usage_id": "S110"
+              },
+              {
+                "order": 2,
+                "symbol": "a",
+                "role": "side_length",
+                "ref_id": "Q008",
+                "representation": "scalar",
+                "usage_id": "S007",
+                "context_name": [
+                  "side length",
+                  "длина стороны"
+                ]
+              },
+              {
+                "order": 3,
+                "symbol": "b",
+                "role": "side_length",
+                "ref_id": "Q008",
+                "representation": "scalar",
+                "usage_id": "S007",
+                "context_name": [
+                  "side length",
+                  "длина стороны"
+                ]
+              },
+              {
+                "order": 4,
+                "symbol": "α",
+                "role": "included_angle",
+                "ref_id": "Q043",
+                "representation": "scalar",
+                "usage_id": "S111",
+                "context_name": [
+                  "included angle",
+                  "угол между указанными отрезками"
+                ]
+              }
+            ],
+            "conditions": [
+              "α is the angle between adjacent sides a and b, measured in radians for sin.",
+              "α — угол между смежными сторонами a и b, в аргументе синуса — радианная мера."
+            ],
+            "condition_scope": "replace"
+          }
+        ]
+      },
+      "description": [
+        "Metric relation for the stated geometric figure.",
+        "Метрическое соотношение для указанной геометрической фигуры."
+      ],
+      "conditions": [
+        "h is the perpendicular altitude to side a.",
+        "h — высота, перпендикулярная стороне a."
+      ],
+      "reference_url": "https://mathworld.wolfram.com/Area.html",
+      "history": {
+        "kind": "mathematical_relation",
+        "contributors": [],
+        "review": "not_applicable",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        }
+      },
+      "components": [
+        {
+          "order": 1,
+          "symbol": "S",
+          "role": "area",
+          "ref_id": "Q042",
+          "representation": "scalar",
+          "usage_id": "S110"
+        },
+        {
+          "order": 2,
+          "symbol": "a",
+          "role": "base_side",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S007",
+          "context_name": [
+            "base length",
+            "длина основания"
+          ]
+        },
+        {
+          "order": 3,
+          "symbol": "h",
+          "role": "altitude",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S022",
+          "context_name": [
+            "altitude to base a",
+            "высота к основанию a"
+          ]
+        }
+      ]
+    },
+    {
+      "law_id": "G011",
+      "school_presentation": {
+        "scalar_form": "source",
+        "vector_form": null,
+        "vector_min_grade": null
+      },
+      "min_grade": 8,
+      "level": "school",
+      "name": [
+        "Rhombus area",
+        "Площадь ромба"
+      ],
+      "domain": "geometry",
+      "expression": "S=(d_[1]*d_[2])/2",
+      "forms": {
+        "default": "source",
+        "variants": [
+          {
+            "id": "altitude",
+            "name": [
+              "By side and altitude",
+              "Через сторону и высоту"
+            ],
+            "notation": "source",
+            "representation": "scalar",
+            "min_grade": 8,
+            "lines": [
+              "S=a*h"
+            ],
+            "components": [
+              {
+                "order": 1,
+                "symbol": "S",
+                "role": "area",
+                "ref_id": "Q042",
+                "representation": "scalar",
+                "usage_id": "S110"
+              },
+              {
+                "order": 2,
+                "symbol": "a",
+                "role": "side_length",
+                "ref_id": "Q008",
+                "representation": "scalar",
+                "usage_id": "S007",
+                "context_name": [
+                  "side length",
+                  "длина стороны"
+                ]
+              },
+              {
+                "order": 3,
+                "symbol": "h",
+                "role": "altitude",
+                "ref_id": "Q008",
+                "representation": "scalar",
+                "usage_id": "S022",
+                "context_name": [
+                  "altitude to base a",
+                  "высота к основанию a"
+                ]
+              }
+            ],
+            "conditions": [
+              "h is the altitude to side a.",
+              "h — высота к стороне a."
+            ],
+            "condition_scope": "replace"
+          },
+          {
+            "id": "sine",
+            "name": [
+              "By side and angle",
+              "Через сторону и угол"
+            ],
+            "notation": "source",
+            "representation": "scalar",
+            "min_grade": 9,
+            "lines": [
+              "S=a^2*sin(α)"
+            ],
+            "components": [
+              {
+                "order": 1,
+                "symbol": "S",
+                "role": "area",
+                "ref_id": "Q042",
+                "representation": "scalar",
+                "usage_id": "S110"
+              },
+              {
+                "order": 2,
+                "symbol": "a",
+                "role": "side_length",
+                "ref_id": "Q008",
+                "representation": "scalar",
+                "usage_id": "S007",
+                "context_name": [
+                  "side length",
+                  "длина стороны"
+                ]
+              },
+              {
+                "order": 3,
+                "symbol": "α",
+                "role": "included_angle",
+                "ref_id": "Q043",
+                "representation": "scalar",
+                "usage_id": "S111",
+                "context_name": [
+                  "included angle",
+                  "угол между указанными отрезками"
+                ]
+              }
+            ],
+            "conditions": [
+              "α is an interior angle of the rhombus, in radians for sin.",
+              "α — внутренний угол ромба, в аргументе синуса — радианная мера."
+            ],
+            "condition_scope": "replace"
+          }
+        ]
+      },
+      "description": [
+        "Metric relation for the stated geometric figure.",
+        "Метрическое соотношение для указанной геометрической фигуры."
+      ],
+      "conditions": [
+        "d₁ and d₂ are the two diagonals of the rhombus.",
+        "d₁ и d₂ — диагонали ромба."
+      ],
+      "reference_url": "https://mathworld.wolfram.com/Area.html",
+      "history": {
+        "kind": "mathematical_relation",
+        "contributors": [],
+        "review": "not_applicable",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        }
+      },
+      "components": [
+        {
+          "order": 1,
+          "symbol": "S",
+          "role": "area",
+          "ref_id": "Q042",
+          "representation": "scalar",
+          "usage_id": "S110"
+        },
+        {
+          "order": 2,
+          "symbol": "d_[1]",
+          "role": "diagonal_length",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S023",
+          "context_name": [
+            "diagonal length",
+            "длина диагонали"
+          ]
+        },
+        {
+          "order": 3,
+          "symbol": "d_[2]",
+          "role": "diagonal_length",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S023",
+          "context_name": [
+            "diagonal length",
+            "длина диагонали"
+          ]
+        }
+      ]
+    },
+    {
+      "law_id": "G012",
+      "school_presentation": {
+        "scalar_form": "source",
+        "vector_form": null,
+        "vector_min_grade": null
+      },
+      "min_grade": 8,
+      "level": "school",
+      "name": [
+        "Trapezoid area",
+        "Площадь трапеции"
+      ],
+      "domain": "geometry",
+      "expression": "S=((a+b)*h)/2",
+      "forms": {
+        "default": "source",
+        "variants": [
+          {
+            "id": "midline",
+            "name": [
+              "By midline",
+              "Через среднюю линию"
+            ],
+            "notation": "source",
+            "representation": "scalar",
+            "min_grade": 8,
+            "lines": [
+              "S=m*h"
+            ],
+            "components": [
+              {
+                "order": 1,
+                "symbol": "S",
+                "role": "area",
+                "ref_id": "Q042",
+                "representation": "scalar",
+                "usage_id": "S110"
+              },
+              {
+                "order": 2,
+                "symbol": "m",
+                "role": "midline_length",
+                "ref_id": "Q008",
+                "representation": "scalar",
+                "usage_id": "S007",
+                "context_name": [
+                  "midline length",
+                  "длина средней линии"
+                ]
+              },
+              {
+                "order": 3,
+                "symbol": "h",
+                "role": "height",
+                "ref_id": "Q008",
+                "representation": "scalar",
+                "usage_id": "S022"
+              }
+            ],
+            "conditions": [
+              "m=(a+b)/2 is the midline of the trapezoid.",
+              "m=(a+b)/2 — средняя линия трапеции."
+            ],
+            "condition_scope": "replace"
+          }
+        ]
+      },
+      "description": [
+        "Metric relation for the stated geometric figure.",
+        "Метрическое соотношение для указанной геометрической фигуры."
+      ],
+      "conditions": [
+        "A nondegenerate trapezoid; a and b are the parallel bases; h is the perpendicular height.",
+        "Невырожденная трапеция; a и b — параллельные основания, h — перпендикулярная высота."
+      ],
+      "reference_url": "https://mathworld.wolfram.com/Area.html",
+      "history": {
+        "kind": "mathematical_relation",
+        "contributors": [],
+        "review": "not_applicable",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        }
+      },
+      "components": [
+        {
+          "order": 1,
+          "symbol": "S",
+          "role": "area",
+          "ref_id": "Q042",
+          "representation": "scalar",
+          "usage_id": "S110"
+        },
+        {
+          "order": 2,
+          "symbol": "a",
+          "role": "base_side",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S007",
+          "context_name": [
+            "base length",
+            "длина основания"
+          ]
+        },
+        {
+          "order": 3,
+          "symbol": "b",
+          "role": "base_side",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S007",
+          "context_name": [
+            "base length",
+            "длина основания"
+          ]
+        },
+        {
+          "order": 4,
+          "symbol": "h",
+          "role": "height",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S022"
+        }
+      ]
+    },
+    {
+      "law_id": "G013",
+      "school_presentation": {
+        "scalar_form": "source",
+        "vector_form": null,
+        "vector_min_grade": null
+      },
+      "min_grade": 9,
+      "level": "school",
+      "name": [
+        "Regular polygon area",
+        "Площадь правильного многоугольника"
+      ],
+      "domain": "geometry",
+      "expression": "S=(P*r)/2",
+      "forms": {
+        "default": "source",
+        "variants": [
+          {
+            "id": "side",
+            "name": [
+              "By side and number of sides",
+              "Через сторону и число сторон"
+            ],
+            "notation": "source",
+            "representation": "scalar",
+            "min_grade": 10,
+            "lines": [
+              "S=(n*a^2*cos(π/n))/(4*sin(π/n))"
+            ],
+            "components": [
+              {
+                "order": 1,
+                "symbol": "S",
+                "role": "area",
+                "ref_id": "Q042",
+                "representation": "scalar",
+                "usage_id": "S110"
+              },
+              {
+                "order": 2,
+                "symbol": "n",
+                "role": "side_count",
+                "ref_id": "Q058",
+                "representation": "scalar",
+                "usage_id": "S126",
+                "context_name": [
+                  "number of sides",
+                  "число сторон"
+                ]
+              },
+              {
+                "order": 3,
+                "symbol": "a",
+                "role": "side_length",
+                "ref_id": "Q008",
+                "representation": "scalar",
+                "usage_id": "S007",
+                "context_name": [
+                  "side length",
+                  "длина стороны"
+                ]
+              },
+              {
+                "order": 4,
+                "symbol": "π",
+                "role": "pi",
+                "ref_id": "M001",
+                "representation": "scalar",
+                "usage_id": "S082"
+              },
+              {
+                "order": 5,
+                "symbol": "n",
+                "role": "side_count",
+                "ref_id": "Q058",
+                "representation": "scalar",
+                "usage_id": "S126",
+                "context_name": [
+                  "number of sides",
+                  "число сторон"
+                ]
+              },
+              {
+                "order": 6,
+                "symbol": "π",
+                "role": "pi",
+                "ref_id": "M001",
+                "representation": "scalar",
+                "usage_id": "S082"
+              },
+              {
+                "order": 7,
+                "symbol": "n",
+                "role": "side_count",
+                "ref_id": "Q058",
+                "representation": "scalar",
+                "usage_id": "S126",
+                "context_name": [
+                  "number of sides",
+                  "число сторон"
+                ]
+              }
+            ],
+            "conditions": [
+              "A regular n-gon with integer n ≥ 3; a is its side.",
+              "Правильный n-угольник, n — целое число не меньше 3, a — сторона."
+            ],
+            "condition_scope": "replace"
+          },
+          {
+            "id": "circumradius",
+            "name": [
+              "By circumradius",
+              "Через радиус описанной окружности"
+            ],
+            "notation": "source",
+            "representation": "scalar",
+            "min_grade": 10,
+            "lines": [
+              "S=(n*R^2*sin((2*π)/n))/2"
+            ],
+            "components": [
+              {
+                "order": 1,
+                "symbol": "S",
+                "role": "area",
+                "ref_id": "Q042",
+                "representation": "scalar",
+                "usage_id": "S110"
+              },
+              {
+                "order": 2,
+                "symbol": "n",
+                "role": "side_count",
+                "ref_id": "Q058",
+                "representation": "scalar",
+                "usage_id": "S126",
+                "context_name": [
+                  "number of sides",
+                  "число сторон"
+                ]
+              },
+              {
+                "order": 3,
+                "symbol": "R",
+                "role": "circumradius",
+                "ref_id": "Q008",
+                "representation": "scalar",
+                "usage_id": "S021",
+                "context_name": [
+                  "circumradius",
+                  "радиус описанной окружности"
+                ]
+              },
+              {
+                "order": 4,
+                "symbol": "π",
+                "role": "pi",
+                "ref_id": "M001",
+                "representation": "scalar",
+                "usage_id": "S082"
+              },
+              {
+                "order": 5,
+                "symbol": "n",
+                "role": "side_count",
+                "ref_id": "Q058",
+                "representation": "scalar",
+                "usage_id": "S126",
+                "context_name": [
+                  "number of sides",
+                  "число сторон"
+                ]
+              }
+            ],
+            "conditions": [
+              "A regular n-gon, n ≥ 3; R is its circumradius.",
+              "Правильный n-угольник, n ≥ 3; R — радиус описанной окружности."
+            ],
+            "condition_scope": "replace"
+          }
+        ]
+      },
+      "description": [
+        "Metric relation for the stated geometric figure.",
+        "Метрическое соотношение для указанной геометрической фигуры."
+      ],
+      "conditions": [
+        "A regular polygon; P is its perimeter, r is its apothem (inradius).",
+        "Правильный многоугольник; P — периметр, r — апофема (радиус вписанной окружности)."
+      ],
+      "reference_url": "https://mathworld.wolfram.com/RegularPolygon.html",
+      "history": {
+        "kind": "mathematical_relation",
+        "contributors": [],
+        "review": "not_applicable",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        }
+      },
+      "components": [
+        {
+          "order": 1,
+          "symbol": "S",
+          "role": "area",
+          "ref_id": "Q042",
+          "representation": "scalar",
+          "usage_id": "S110"
+        },
+        {
+          "order": 2,
+          "symbol": "P",
+          "role": "perimeter",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S202"
+        },
+        {
+          "order": 3,
+          "symbol": "r",
+          "role": "apothem",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S020",
+          "context_name": [
+            "apothem",
+            "апофема"
+          ]
+        }
+      ]
+    },
+    {
+      "law_id": "G014",
+      "school_presentation": {
+        "scalar_form": "source",
+        "vector_form": null,
+        "vector_min_grade": null
+      },
+      "min_grade": 9,
+      "level": "school",
+      "name": [
+        "Convex quadrilateral area",
+        "Площадь выпуклого четырёхугольника"
+      ],
+      "domain": "geometry",
+      "expression": "S=(d_[1]*d_[2]*sin(α))/2",
+      "forms": {
+        "default": "source",
+        "variants": []
+      },
+      "description": [
+        "Metric relation for the stated geometric figure.",
+        "Метрическое соотношение для указанной геометрической фигуры."
+      ],
+      "conditions": [
+        "A convex quadrilateral; d₁, d₂ are diagonals and α is their angle, in radians for sin.",
+        "Выпуклый четырёхугольник; d₁, d₂ — диагонали, α — угол между ними, в аргументе синуса — радианная мера."
+      ],
+      "reference_url": "https://mathworld.wolfram.com/Area.html",
+      "history": {
+        "kind": "mathematical_relation",
+        "contributors": [],
+        "review": "not_applicable",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        }
+      },
+      "components": [
+        {
+          "order": 1,
+          "symbol": "S",
+          "role": "area",
+          "ref_id": "Q042",
+          "representation": "scalar",
+          "usage_id": "S110"
+        },
+        {
+          "order": 2,
+          "symbol": "d_[1]",
+          "role": "diagonal_length",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S023",
+          "context_name": [
+            "diagonal length",
+            "длина диагонали"
+          ]
+        },
+        {
+          "order": 3,
+          "symbol": "d_[2]",
+          "role": "diagonal_length",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S023",
+          "context_name": [
+            "diagonal length",
+            "длина диагонали"
+          ]
+        },
+        {
+          "order": 4,
+          "symbol": "α",
+          "role": "included_angle",
+          "ref_id": "Q043",
+          "representation": "scalar",
+          "usage_id": "S111",
+          "context_name": [
+            "included angle",
+            "угол между указанными отрезками"
+          ]
+        }
+      ]
+    },
+    {
+      "law_id": "G015",
+      "school_presentation": {
+        "scalar_form": "source",
+        "vector_form": null,
+        "vector_min_grade": null
+      },
+      "min_grade": 6,
+      "level": "school",
+      "name": [
+        "Circumference",
+        "Длина окружности"
+      ],
+      "domain": "geometry",
+      "expression": "P=2*π*R",
+      "forms": {
+        "default": "source",
+        "variants": [
+          {
+            "id": "diameter",
+            "name": [
+              "By diameter",
+              "Через диаметр"
+            ],
+            "notation": "source",
+            "representation": "scalar",
+            "min_grade": 6,
+            "lines": [
+              "P=π*d"
+            ],
+            "components": [
+              {
+                "order": 1,
+                "symbol": "P",
+                "role": "circumference",
+                "ref_id": "Q008",
+                "representation": "scalar",
+                "usage_id": "S202",
+                "context_name": [
+                  "circumference",
+                  "длина окружности"
+                ]
+              },
+              {
+                "order": 2,
+                "symbol": "π",
+                "role": "pi",
+                "ref_id": "M001",
+                "representation": "scalar",
+                "usage_id": "S082"
+              },
+              {
+                "order": 3,
+                "symbol": "d",
+                "role": "diameter",
+                "ref_id": "Q008",
+                "representation": "scalar",
+                "usage_id": "S023",
+                "context_name": [
+                  "diameter",
+                  "диаметр"
+                ]
+              }
+            ],
+            "conditions": [
+              "d=2R is the diameter of a circle.",
+              "d=2R — диаметр окружности."
+            ],
+            "condition_scope": "replace"
+          }
+        ]
+      },
+      "description": [
+        "Metric relation for the stated geometric figure.",
+        "Метрическое соотношение для указанной геометрической фигуры."
+      ],
+      "conditions": [
+        "A circle or disk of radius R > 0.",
+        "Окружность или круг радиуса R > 0."
+      ],
+      "reference_url": "https://openstax.org/books/prealgebra-2e/pages/c-geometric-formulas",
+      "history": {
+        "kind": "mathematical_relation",
+        "contributors": [],
+        "review": "not_applicable",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        }
+      },
+      "components": [
+        {
+          "order": 1,
+          "symbol": "P",
+          "role": "circumference",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S202",
+          "context_name": [
+            "circumference",
+            "длина окружности"
+          ]
+        },
+        {
+          "order": 2,
+          "symbol": "π",
+          "role": "pi",
+          "ref_id": "M001",
+          "representation": "scalar",
+          "usage_id": "S082"
+        },
+        {
+          "order": 3,
+          "symbol": "R",
+          "role": "radius",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S021"
+        }
+      ]
+    },
+    {
+      "law_id": "G016",
+      "school_presentation": {
+        "scalar_form": "source",
+        "vector_form": null,
+        "vector_min_grade": null
+      },
+      "min_grade": 6,
+      "level": "school",
+      "name": [
+        "Disk area",
+        "Площадь круга"
+      ],
+      "domain": "geometry",
+      "expression": "S=π*R^2",
+      "forms": {
+        "default": "source",
+        "variants": [
+          {
+            "id": "diameter",
+            "name": [
+              "By diameter",
+              "Через диаметр"
+            ],
+            "notation": "source",
+            "representation": "scalar",
+            "min_grade": 6,
+            "lines": [
+              "S=(π*d^2)/4"
+            ],
+            "components": [
+              {
+                "order": 1,
+                "symbol": "S",
+                "role": "area",
+                "ref_id": "Q042",
+                "representation": "scalar",
+                "usage_id": "S110"
+              },
+              {
+                "order": 2,
+                "symbol": "π",
+                "role": "pi",
+                "ref_id": "M001",
+                "representation": "scalar",
+                "usage_id": "S082"
+              },
+              {
+                "order": 3,
+                "symbol": "d",
+                "role": "diameter",
+                "ref_id": "Q008",
+                "representation": "scalar",
+                "usage_id": "S023",
+                "context_name": [
+                  "diameter",
+                  "диаметр"
+                ]
+              }
+            ],
+            "conditions": [
+              "d=2R is the diameter of the disk.",
+              "d=2R — диаметр круга."
+            ],
+            "condition_scope": "replace"
+          }
+        ]
+      },
+      "description": [
+        "Metric relation for the stated geometric figure.",
+        "Метрическое соотношение для указанной геометрической фигуры."
+      ],
+      "conditions": [
+        "A circle or disk of radius R > 0.",
+        "Окружность или круг радиуса R > 0."
+      ],
+      "reference_url": "https://openstax.org/books/prealgebra-2e/pages/c-geometric-formulas",
+      "history": {
+        "kind": "mathematical_relation",
+        "contributors": [],
+        "review": "not_applicable",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        }
+      },
+      "components": [
+        {
+          "order": 1,
+          "symbol": "S",
+          "role": "area",
+          "ref_id": "Q042",
+          "representation": "scalar",
+          "usage_id": "S110"
+        },
+        {
+          "order": 2,
+          "symbol": "π",
+          "role": "pi",
+          "ref_id": "M001",
+          "representation": "scalar",
+          "usage_id": "S082"
+        },
+        {
+          "order": 3,
+          "symbol": "R",
+          "role": "radius",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S021"
+        }
+      ]
+    },
+    {
+      "law_id": "G017",
+      "school_presentation": {
+        "scalar_form": "source",
+        "vector_form": null,
+        "vector_min_grade": null
+      },
+      "min_grade": 9,
+      "level": "school",
+      "name": [
+        "Circular arc length",
+        "Длина дуги окружности"
+      ],
+      "domain": "geometry",
+      "expression": "l=(π*R*α)/180",
+      "forms": {
+        "default": "source",
+        "variants": [
+          {
+            "id": "radians",
+            "name": [
+              "Radian measure",
+              "Радианная мера"
+            ],
+            "notation": "source",
+            "representation": "scalar",
+            "min_grade": 10,
+            "lines": [
+              "l=R*α"
+            ],
+            "components": [
+              {
+                "order": 1,
+                "symbol": "l",
+                "role": "arc_length",
+                "ref_id": "Q008",
+                "representation": "scalar",
+                "usage_id": "S007",
+                "context_name": [
+                  "arc length",
+                  "длина дуги"
+                ]
+              },
+              {
+                "order": 2,
+                "symbol": "R",
+                "role": "radius",
+                "ref_id": "Q008",
+                "representation": "scalar",
+                "usage_id": "S021"
+              },
+              {
+                "order": 3,
+                "symbol": "α",
+                "role": "central_angle",
+                "ref_id": "Q043",
+                "representation": "scalar",
+                "usage_id": "S111",
+                "context_name": [
+                  "central angle",
+                  "центральный угол"
+                ]
+              }
+            ],
+            "conditions": [
+              "R > 0; α is the numerical central angle in radians, 0 < α ≤ 2π.",
+              "R > 0; α — числовая величина центрального угла в радианах, 0 < α ≤ 2π."
+            ],
+            "condition_scope": "replace"
+          }
+        ]
+      },
+      "description": [
+        "Metric relation for the stated geometric figure.",
+        "Метрическое соотношение для указанной геометрической фигуры."
+      ],
+      "conditions": [
+        "R > 0; α is the numerical central angle in degrees, 0 < α ≤ 360.",
+        "R > 0; α — числовая величина центрального угла в градусах, 0 < α ≤ 360."
+      ],
+      "reference_url": "https://mathworld.wolfram.com/CircularArc.html",
+      "history": {
+        "kind": "mathematical_relation",
+        "contributors": [],
+        "review": "not_applicable",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        }
+      },
+      "components": [
+        {
+          "order": 1,
+          "symbol": "l",
+          "role": "arc_length",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S007",
+          "context_name": [
+            "arc length",
+            "длина дуги"
+          ]
+        },
+        {
+          "order": 2,
+          "symbol": "π",
+          "role": "pi",
+          "ref_id": "M001",
+          "representation": "scalar",
+          "usage_id": "S082"
+        },
+        {
+          "order": 3,
+          "symbol": "R",
+          "role": "radius",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S021"
+        },
+        {
+          "order": 4,
+          "symbol": "α",
+          "role": "central_angle",
+          "ref_id": "Q043",
+          "representation": "scalar",
+          "usage_id": "S111",
+          "context_name": [
+            "central angle",
+            "центральный угол"
+          ]
+        }
+      ]
+    },
+    {
+      "law_id": "G018",
+      "school_presentation": {
+        "scalar_form": "source",
+        "vector_form": null,
+        "vector_min_grade": null
+      },
+      "min_grade": 9,
+      "level": "school",
+      "name": [
+        "Circular sector area",
+        "Площадь кругового сектора"
+      ],
+      "domain": "geometry",
+      "expression": "S=(π*R^2*α)/360",
+      "forms": {
+        "default": "source",
+        "variants": [
+          {
+            "id": "radians",
+            "name": [
+              "Radian measure",
+              "Радианная мера"
+            ],
+            "notation": "source",
+            "representation": "scalar",
+            "min_grade": 10,
+            "lines": [
+              "S=(R^2*α)/2"
+            ],
+            "components": [
+              {
+                "order": 1,
+                "symbol": "S",
+                "role": "area",
+                "ref_id": "Q042",
+                "representation": "scalar",
+                "usage_id": "S110"
+              },
+              {
+                "order": 2,
+                "symbol": "R",
+                "role": "radius",
+                "ref_id": "Q008",
+                "representation": "scalar",
+                "usage_id": "S021"
+              },
+              {
+                "order": 3,
+                "symbol": "α",
+                "role": "central_angle",
+                "ref_id": "Q043",
+                "representation": "scalar",
+                "usage_id": "S111",
+                "context_name": [
+                  "central angle",
+                  "центральный угол"
+                ]
+              }
+            ],
+            "conditions": [
+              "R > 0; α is the numerical central angle in radians, 0 < α ≤ 2π.",
+              "R > 0; α — числовая величина центрального угла в радианах, 0 < α ≤ 2π."
+            ],
+            "condition_scope": "replace"
+          },
+          {
+            "id": "arc",
+            "name": [
+              "By arc length",
+              "Через длину дуги"
+            ],
+            "notation": "source",
+            "representation": "scalar",
+            "min_grade": 9,
+            "lines": [
+              "S=(R*l)/2"
+            ],
+            "components": [
+              {
+                "order": 1,
+                "symbol": "S",
+                "role": "area",
+                "ref_id": "Q042",
+                "representation": "scalar",
+                "usage_id": "S110"
+              },
+              {
+                "order": 2,
+                "symbol": "R",
+                "role": "radius",
+                "ref_id": "Q008",
+                "representation": "scalar",
+                "usage_id": "S021"
+              },
+              {
+                "order": 3,
+                "symbol": "l",
+                "role": "arc_length",
+                "ref_id": "Q008",
+                "representation": "scalar",
+                "usage_id": "S007",
+                "context_name": [
+                  "arc length",
+                  "длина дуги"
+                ]
+              }
+            ],
+            "conditions": [
+              "l is the length of the arc of the sector.",
+              "l — длина дуги сектора."
+            ],
+            "condition_scope": "replace"
+          }
+        ]
+      },
+      "description": [
+        "Metric relation for the stated geometric figure.",
+        "Метрическое соотношение для указанной геометрической фигуры."
+      ],
+      "conditions": [
+        "R > 0; α is the numerical central angle in degrees, 0 < α ≤ 360.",
+        "R > 0; α — числовая величина центрального угла в градусах, 0 < α ≤ 360."
+      ],
+      "reference_url": "https://mathworld.wolfram.com/CircularSector.html",
+      "history": {
+        "kind": "mathematical_relation",
+        "contributors": [],
+        "review": "not_applicable",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        }
+      },
+      "components": [
+        {
+          "order": 1,
+          "symbol": "S",
+          "role": "area",
+          "ref_id": "Q042",
+          "representation": "scalar",
+          "usage_id": "S110"
+        },
+        {
+          "order": 2,
+          "symbol": "π",
+          "role": "pi",
+          "ref_id": "M001",
+          "representation": "scalar",
+          "usage_id": "S082"
+        },
+        {
+          "order": 3,
+          "symbol": "R",
+          "role": "radius",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S021"
+        },
+        {
+          "order": 4,
+          "symbol": "α",
+          "role": "central_angle",
+          "ref_id": "Q043",
+          "representation": "scalar",
+          "usage_id": "S111",
+          "context_name": [
+            "central angle",
+            "центральный угол"
+          ]
+        }
+      ]
+    },
+    {
+      "law_id": "G019",
+      "school_presentation": {
+        "scalar_form": "source",
+        "vector_form": null,
+        "vector_min_grade": null
+      },
+      "min_grade": 9,
+      "level": "school",
+      "name": [
+        "Annulus area",
+        "Площадь кольца"
+      ],
+      "domain": "geometry",
+      "expression": "S=π*(R^2−r^2)",
+      "forms": {
+        "default": "source",
+        "variants": []
+      },
+      "description": [
+        "Metric relation for the stated geometric figure.",
+        "Метрическое соотношение для указанной геометрической фигуры."
+      ],
+      "conditions": [
+        "Two concentric circles, R > r > 0; R is the outer and r the inner radius.",
+        "Две концентрические окружности, R > r > 0; R — внешний радиус, r — внутренний."
+      ],
+      "reference_url": "https://mathworld.wolfram.com/Area.html",
+      "history": {
+        "kind": "mathematical_relation",
+        "contributors": [],
+        "review": "not_applicable",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        }
+      },
+      "components": [
+        {
+          "order": 1,
+          "symbol": "S",
+          "role": "area",
+          "ref_id": "Q042",
+          "representation": "scalar",
+          "usage_id": "S110"
+        },
+        {
+          "order": 2,
+          "symbol": "π",
+          "role": "pi",
+          "ref_id": "M001",
+          "representation": "scalar",
+          "usage_id": "S082"
+        },
+        {
+          "order": 3,
+          "symbol": "R",
+          "role": "outer_radius",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S021",
+          "context_name": [
+            "outer radius",
+            "внешний радиус"
+          ]
+        },
+        {
+          "order": 4,
+          "symbol": "r",
+          "role": "inner_radius",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S020",
+          "context_name": [
+            "inner radius",
+            "внутренний радиус"
+          ]
+        }
+      ]
+    },
+    {
+      "law_id": "G020",
+      "school_presentation": {
+        "scalar_form": "source",
+        "vector_form": null,
+        "vector_min_grade": null
+      },
+      "min_grade": 10,
+      "level": "school",
+      "name": [
+        "Circular segment area",
+        "Площадь кругового сегмента"
+      ],
+      "domain": "geometry",
+      "expression": "S=(R^2*(α−sin(α)))/2",
+      "forms": {
+        "default": "source",
+        "variants": []
+      },
+      "description": [
+        "Metric relation for the stated geometric figure.",
+        "Метрическое соотношение для указанной геометрической фигуры."
+      ],
+      "conditions": [
+        "R > 0; α is the numerical central angle in radians, 0 < α ≤ 2π.",
+        "R > 0; α — числовая величина центрального угла в радианах, 0 < α ≤ 2π."
+      ],
+      "reference_url": "https://mathworld.wolfram.com/CircularSegment.html",
+      "history": {
+        "kind": "mathematical_relation",
+        "contributors": [],
+        "review": "not_applicable",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        }
+      },
+      "components": [
+        {
+          "order": 1,
+          "symbol": "S",
+          "role": "area",
+          "ref_id": "Q042",
+          "representation": "scalar",
+          "usage_id": "S110"
+        },
+        {
+          "order": 2,
+          "symbol": "R",
+          "role": "radius",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S021"
+        },
+        {
+          "order": 3,
+          "symbol": "α",
+          "role": "central_angle",
+          "ref_id": "Q043",
+          "representation": "scalar",
+          "usage_id": "S111",
+          "context_name": [
+            "central angle",
+            "центральный угол"
+          ]
+        },
+        {
+          "order": 4,
+          "symbol": "α",
+          "role": "central_angle",
+          "ref_id": "Q043",
+          "representation": "scalar",
+          "usage_id": "S111",
+          "context_name": [
+            "central angle",
+            "центральный угол"
+          ]
+        }
+      ]
+    },
+    {
+      "law_id": "G021",
+      "school_presentation": {
+        "scalar_form": "source",
+        "vector_form": null,
+        "vector_min_grade": null
+      },
+      "min_grade": 5,
+      "level": "school",
+      "name": [
+        "Cube total surface area",
+        "Площадь полной поверхности куба"
+      ],
+      "domain": "geometry",
+      "expression": "S=6*a^2",
+      "forms": {
+        "default": "source",
+        "variants": []
+      },
+      "description": [
+        "Metric relation for the stated geometric figure.",
+        "Метрическое соотношение для указанной геометрической фигуры."
+      ],
+      "conditions": [
+        "A cube with edge a > 0.",
+        "Куб с ребром a > 0."
+      ],
+      "reference_url": "https://openstax.org/books/prealgebra-2e/pages/c-geometric-formulas",
+      "history": {
+        "kind": "mathematical_relation",
+        "contributors": [],
+        "review": "not_applicable",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        }
+      },
+      "components": [
+        {
+          "order": 1,
+          "symbol": "S",
+          "role": "area",
+          "ref_id": "Q042",
+          "representation": "scalar",
+          "usage_id": "S110"
+        },
+        {
+          "order": 2,
+          "symbol": "a",
+          "role": "edge_length",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S007",
+          "context_name": [
+            "edge length",
+            "длина ребра"
+          ]
+        }
+      ]
+    },
+    {
+      "law_id": "G022",
+      "school_presentation": {
+        "scalar_form": "source",
+        "vector_form": null,
+        "vector_min_grade": null
+      },
+      "min_grade": 10,
+      "level": "school",
+      "name": [
+        "Cube lateral surface area",
+        "Площадь боковой поверхности куба"
+      ],
+      "domain": "geometry",
+      "expression": "S_[бок]=4*a^2",
+      "forms": {
+        "default": "source",
+        "variants": []
+      },
+      "description": [
+        "Metric relation for the stated geometric figure.",
+        "Метрическое соотношение для указанной геометрической фигуры."
+      ],
+      "conditions": [
+        "Two opposite faces are chosen as bases of the cube.",
+        "Две противоположные грани куба выбраны основаниями."
+      ],
+      "reference_url": "https://mathworld.wolfram.com/SurfaceArea.html",
+      "history": {
+        "kind": "mathematical_relation",
+        "contributors": [],
+        "review": "not_applicable",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        }
+      },
+      "components": [
+        {
+          "order": 1,
+          "symbol": "S_[бок]",
+          "role": "lateral_area",
+          "ref_id": "Q042",
+          "representation": "scalar",
+          "usage_id": "S110",
+          "context_name": [
+            "lateral surface area",
+            "площадь боковой поверхности"
+          ]
+        },
+        {
+          "order": 2,
+          "symbol": "a",
+          "role": "edge_length",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S007",
+          "context_name": [
+            "edge length",
+            "длина ребра"
+          ]
+        }
+      ]
+    },
+    {
+      "law_id": "G023",
+      "school_presentation": {
+        "scalar_form": "source",
+        "vector_form": null,
+        "vector_min_grade": null
+      },
+      "min_grade": 5,
+      "level": "school",
+      "name": [
+        "Cube volume",
+        "Объём куба"
+      ],
+      "domain": "geometry",
+      "expression": "V=a^3",
+      "forms": {
+        "default": "source",
+        "variants": []
+      },
+      "description": [
+        "Metric relation for the stated geometric figure.",
+        "Метрическое соотношение для указанной геометрической фигуры."
+      ],
+      "conditions": [
+        "A cube with edge a > 0.",
+        "Куб с ребром a > 0."
+      ],
+      "reference_url": "https://openstax.org/books/prealgebra-2e/pages/c-geometric-formulas",
+      "history": {
+        "kind": "mathematical_relation",
+        "contributors": [],
+        "review": "not_applicable",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        }
+      },
+      "components": [
+        {
+          "order": 1,
+          "symbol": "V",
+          "role": "volume",
+          "ref_id": "Q028",
+          "representation": "scalar",
+          "usage_id": "S057"
+        },
+        {
+          "order": 2,
+          "symbol": "a",
+          "role": "edge_length",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S007",
+          "context_name": [
+            "edge length",
+            "длина ребра"
+          ]
+        }
+      ]
+    },
+    {
+      "law_id": "G024",
+      "school_presentation": {
+        "scalar_form": "source",
+        "vector_form": null,
+        "vector_min_grade": null
+      },
+      "min_grade": 5,
+      "level": "school",
+      "name": [
+        "Rectangular parallelepiped total surface area",
+        "Площадь полной поверхности прямоугольного параллелепипеда"
+      ],
+      "domain": "geometry",
+      "expression": "S=2*(a*b+b*c+a*c)",
+      "forms": {
+        "default": "source",
+        "variants": []
+      },
+      "description": [
+        "Metric relation for the stated geometric figure.",
+        "Метрическое соотношение для указанной геометрической фигуры."
+      ],
+      "conditions": [
+        "A rectangular parallelepiped with mutually perpendicular positive edge lengths a, b, c.",
+        "Прямоугольный параллелепипед с положительными взаимно перпендикулярными рёбрами a, b, c."
+      ],
+      "reference_url": "https://openstax.org/books/prealgebra-2e/pages/c-geometric-formulas",
+      "history": {
+        "kind": "mathematical_relation",
+        "contributors": [],
+        "review": "not_applicable",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        }
+      },
+      "components": [
+        {
+          "order": 1,
+          "symbol": "S",
+          "role": "area",
+          "ref_id": "Q042",
+          "representation": "scalar",
+          "usage_id": "S110"
+        },
+        {
+          "order": 2,
+          "symbol": "a",
+          "role": "edge_length",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S007",
+          "context_name": [
+            "edge length",
+            "длина ребра"
+          ]
+        },
+        {
+          "order": 3,
+          "symbol": "b",
+          "role": "edge_length",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S007",
+          "context_name": [
+            "edge length",
+            "длина ребра"
+          ]
+        },
+        {
+          "order": 4,
+          "symbol": "b",
+          "role": "edge_length",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S007",
+          "context_name": [
+            "edge length",
+            "длина ребра"
+          ]
+        },
+        {
+          "order": 5,
+          "symbol": "c",
+          "role": "edge_length",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S007",
+          "context_name": [
+            "edge length",
+            "длина ребра"
+          ]
+        },
+        {
+          "order": 6,
+          "symbol": "a",
+          "role": "edge_length",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S007",
+          "context_name": [
+            "edge length",
+            "длина ребра"
+          ]
+        },
+        {
+          "order": 7,
+          "symbol": "c",
+          "role": "edge_length",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S007",
+          "context_name": [
+            "edge length",
+            "длина ребра"
+          ]
+        }
+      ]
+    },
+    {
+      "law_id": "G025",
+      "school_presentation": {
+        "scalar_form": "source",
+        "vector_form": null,
+        "vector_min_grade": null
+      },
+      "min_grade": 10,
+      "level": "school",
+      "name": [
+        "Rectangular parallelepiped lateral surface area",
+        "Площадь боковой поверхности прямоугольного параллелепипеда"
+      ],
+      "domain": "geometry",
+      "expression": "S_[бок]=2*(a+b)*h",
+      "forms": {
+        "default": "source",
+        "variants": []
+      },
+      "description": [
+        "Metric relation for the stated geometric figure.",
+        "Метрическое соотношение для указанной геометрической фигуры."
+      ],
+      "conditions": [
+        "The base is a rectangle with sides a, b; h is the perpendicular height.",
+        "Основание — прямоугольник со сторонами a, b; h — перпендикулярная высота."
+      ],
+      "reference_url": "https://mathworld.wolfram.com/SurfaceArea.html",
+      "history": {
+        "kind": "mathematical_relation",
+        "contributors": [],
+        "review": "not_applicable",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        }
+      },
+      "components": [
+        {
+          "order": 1,
+          "symbol": "S_[бок]",
+          "role": "lateral_area",
+          "ref_id": "Q042",
+          "representation": "scalar",
+          "usage_id": "S110",
+          "context_name": [
+            "lateral surface area",
+            "площадь боковой поверхности"
+          ]
+        },
+        {
+          "order": 2,
+          "symbol": "a",
+          "role": "side_length",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S007",
+          "context_name": [
+            "side length",
+            "длина стороны"
+          ]
+        },
+        {
+          "order": 3,
+          "symbol": "b",
+          "role": "side_length",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S007",
+          "context_name": [
+            "side length",
+            "длина стороны"
+          ]
+        },
+        {
+          "order": 4,
+          "symbol": "h",
+          "role": "height",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S022"
+        }
+      ]
+    },
+    {
+      "law_id": "G026",
+      "school_presentation": {
+        "scalar_form": "source",
+        "vector_form": null,
+        "vector_min_grade": null
+      },
+      "min_grade": 5,
+      "level": "school",
+      "name": [
+        "Rectangular parallelepiped volume",
+        "Объём прямоугольного параллелепипеда"
+      ],
+      "domain": "geometry",
+      "expression": "V=a*b*c",
+      "forms": {
+        "default": "source",
+        "variants": []
+      },
+      "description": [
+        "Metric relation for the stated geometric figure.",
+        "Метрическое соотношение для указанной геометрической фигуры."
+      ],
+      "conditions": [
+        "A rectangular parallelepiped with mutually perpendicular positive edge lengths a, b, c.",
+        "Прямоугольный параллелепипед с положительными взаимно перпендикулярными рёбрами a, b, c."
+      ],
+      "reference_url": "https://openstax.org/books/prealgebra-2e/pages/c-geometric-formulas",
+      "history": {
+        "kind": "mathematical_relation",
+        "contributors": [],
+        "review": "not_applicable",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        }
+      },
+      "components": [
+        {
+          "order": 1,
+          "symbol": "V",
+          "role": "volume",
+          "ref_id": "Q028",
+          "representation": "scalar",
+          "usage_id": "S057"
+        },
+        {
+          "order": 2,
+          "symbol": "a",
+          "role": "edge_length",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S007",
+          "context_name": [
+            "edge length",
+            "длина ребра"
+          ]
+        },
+        {
+          "order": 3,
+          "symbol": "b",
+          "role": "edge_length",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S007",
+          "context_name": [
+            "edge length",
+            "длина ребра"
+          ]
+        },
+        {
+          "order": 4,
+          "symbol": "c",
+          "role": "edge_length",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S007",
+          "context_name": [
+            "edge length",
+            "длина ребра"
+          ]
+        }
+      ]
+    },
+    {
+      "law_id": "G027",
+      "school_presentation": {
+        "scalar_form": "source",
+        "vector_form": null,
+        "vector_min_grade": null
+      },
+      "min_grade": 10,
+      "level": "school",
+      "name": [
+        "Right prism lateral surface area",
+        "Площадь боковой поверхности прямой призмы"
+      ],
+      "domain": "geometry",
+      "expression": "S_[бок]=P_[осн]*h",
+      "forms": {
+        "default": "source",
+        "variants": []
+      },
+      "description": [
+        "Metric relation for the stated geometric figure.",
+        "Метрическое соотношение для указанной геометрической фигуры."
+      ],
+      "conditions": [
+        "A right prism; h is its height and P is the perimeter of one base.",
+        "Прямая призма; h — высота, P — периметр одного основания."
+      ],
+      "reference_url": "https://mathworld.wolfram.com/Prism.html",
+      "history": {
+        "kind": "mathematical_relation",
+        "contributors": [],
+        "review": "not_applicable",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        }
+      },
+      "components": [
+        {
+          "order": 1,
+          "symbol": "S_[бок]",
+          "role": "lateral_area",
+          "ref_id": "Q042",
+          "representation": "scalar",
+          "usage_id": "S110",
+          "context_name": [
+            "lateral surface area",
+            "площадь боковой поверхности"
+          ]
+        },
+        {
+          "order": 2,
+          "symbol": "P_[осн]",
+          "role": "base_perimeter",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S202",
+          "context_name": [
+            "base perimeter",
+            "периметр основания"
+          ]
+        },
+        {
+          "order": 3,
+          "symbol": "h",
+          "role": "height",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S022"
+        }
+      ]
+    },
+    {
+      "law_id": "G028",
+      "school_presentation": {
+        "scalar_form": "source",
+        "vector_form": null,
+        "vector_min_grade": null
+      },
+      "min_grade": 10,
+      "level": "school",
+      "name": [
+        "Prism total surface area",
+        "Площадь полной поверхности призмы"
+      ],
+      "domain": "geometry",
+      "expression": "S=S_[бок]+2*S_[осн]",
+      "forms": {
+        "default": "source",
+        "variants": [
+          {
+            "id": "right",
+            "name": [
+              "Right prism",
+              "Прямая призма"
+            ],
+            "notation": "source",
+            "representation": "scalar",
+            "min_grade": 10,
+            "lines": [
+              "S=P_[осн]*h+2*S_[осн]"
+            ],
+            "components": [
+              {
+                "order": 1,
+                "symbol": "S",
+                "role": "area",
+                "ref_id": "Q042",
+                "representation": "scalar",
+                "usage_id": "S110"
+              },
+              {
+                "order": 2,
+                "symbol": "P_[осн]",
+                "role": "base_perimeter",
+                "ref_id": "Q008",
+                "representation": "scalar",
+                "usage_id": "S202",
+                "context_name": [
+                  "base perimeter",
+                  "периметр основания"
+                ]
+              },
+              {
+                "order": 3,
+                "symbol": "h",
+                "role": "height",
+                "ref_id": "Q008",
+                "representation": "scalar",
+                "usage_id": "S022"
+              },
+              {
+                "order": 4,
+                "symbol": "S_[осн]",
+                "role": "base_area",
+                "ref_id": "Q042",
+                "representation": "scalar",
+                "usage_id": "S110",
+                "context_name": [
+                  "base area",
+                  "площадь основания"
+                ]
+              }
+            ],
+            "conditions": [
+              "A right prism; h is its height and P is the perimeter of one base.",
+              "Прямая призма; h — высота, P — периметр одного основания."
+            ],
+            "condition_scope": "replace"
+          }
+        ]
+      },
+      "description": [
+        "Metric relation for the stated geometric figure.",
+        "Метрическое соотношение для указанной геометрической фигуры."
+      ],
+      "conditions": [
+        "A prism with positive base area and perpendicular height h.",
+        "Призма с положительной площадью основания и перпендикулярной высотой h."
+      ],
+      "reference_url": "https://mathworld.wolfram.com/Prism.html",
+      "history": {
+        "kind": "mathematical_relation",
+        "contributors": [],
+        "review": "not_applicable",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        }
+      },
+      "components": [
+        {
+          "order": 1,
+          "symbol": "S",
+          "role": "area",
+          "ref_id": "Q042",
+          "representation": "scalar",
+          "usage_id": "S110"
+        },
+        {
+          "order": 2,
+          "symbol": "S_[бок]",
+          "role": "lateral_area",
+          "ref_id": "Q042",
+          "representation": "scalar",
+          "usage_id": "S110",
+          "context_name": [
+            "lateral surface area",
+            "площадь боковой поверхности"
+          ]
+        },
+        {
+          "order": 3,
+          "symbol": "S_[осн]",
+          "role": "base_area",
+          "ref_id": "Q042",
+          "representation": "scalar",
+          "usage_id": "S110",
+          "context_name": [
+            "base area",
+            "площадь основания"
+          ]
+        }
+      ]
+    },
+    {
+      "law_id": "G029",
+      "school_presentation": {
+        "scalar_form": "source",
+        "vector_form": null,
+        "vector_min_grade": null
+      },
+      "min_grade": 11,
+      "level": "school",
+      "name": [
+        "Prism volume",
+        "Объём призмы"
+      ],
+      "domain": "geometry",
+      "expression": "V=S_[осн]*h",
+      "forms": {
+        "default": "source",
+        "variants": []
+      },
+      "description": [
+        "Metric relation for the stated geometric figure.",
+        "Метрическое соотношение для указанной геометрической фигуры."
+      ],
+      "conditions": [
+        "A prism with positive base area and perpendicular height h.",
+        "Призма с положительной площадью основания и перпендикулярной высотой h."
+      ],
+      "reference_url": "https://mathworld.wolfram.com/Prism.html",
+      "history": {
+        "kind": "mathematical_relation",
+        "contributors": [],
+        "review": "not_applicable",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        }
+      },
+      "components": [
+        {
+          "order": 1,
+          "symbol": "V",
+          "role": "volume",
+          "ref_id": "Q028",
+          "representation": "scalar",
+          "usage_id": "S057"
+        },
+        {
+          "order": 2,
+          "symbol": "S_[осн]",
+          "role": "base_area",
+          "ref_id": "Q042",
+          "representation": "scalar",
+          "usage_id": "S110",
+          "context_name": [
+            "base area",
+            "площадь основания"
+          ]
+        },
+        {
+          "order": 3,
+          "symbol": "h",
+          "role": "height",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S022"
+        }
+      ]
+    },
+    {
+      "law_id": "G030",
+      "school_presentation": {
+        "scalar_form": "source",
+        "vector_form": null,
+        "vector_min_grade": null
+      },
+      "min_grade": 10,
+      "level": "school",
+      "name": [
+        "Regular pyramid lateral surface area",
+        "Площадь боковой поверхности правильной пирамиды"
+      ],
+      "domain": "geometry",
+      "expression": "S_[бок]=(P_[осн]*l)/2",
+      "forms": {
+        "default": "source",
+        "variants": []
+      },
+      "description": [
+        "Metric relation for the stated geometric figure.",
+        "Метрическое соотношение для указанной геометрической фигуры."
+      ],
+      "conditions": [
+        "A regular pyramid; l is the common slant height of the lateral faces.",
+        "Правильная пирамида; l — апофема боковой грани."
+      ],
+      "reference_url": "https://mathworld.wolfram.com/Pyramid.html",
+      "history": {
+        "kind": "mathematical_relation",
+        "contributors": [],
+        "review": "not_applicable",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        }
+      },
+      "components": [
+        {
+          "order": 1,
+          "symbol": "S_[бок]",
+          "role": "lateral_area",
+          "ref_id": "Q042",
+          "representation": "scalar",
+          "usage_id": "S110",
+          "context_name": [
+            "lateral surface area",
+            "площадь боковой поверхности"
+          ]
+        },
+        {
+          "order": 2,
+          "symbol": "P_[осн]",
+          "role": "base_perimeter",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S202",
+          "context_name": [
+            "base perimeter",
+            "периметр основания"
+          ]
+        },
+        {
+          "order": 3,
+          "symbol": "l",
+          "role": "apothem",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S007",
+          "context_name": [
+            "apothem",
+            "апофема"
+          ]
+        }
+      ]
+    },
+    {
+      "law_id": "G031",
+      "school_presentation": {
+        "scalar_form": "source",
+        "vector_form": null,
+        "vector_min_grade": null
+      },
+      "min_grade": 10,
+      "level": "school",
+      "name": [
+        "Pyramid total surface area",
+        "Площадь полной поверхности пирамиды"
+      ],
+      "domain": "geometry",
+      "expression": "S=S_[бок]+S_[осн]",
+      "forms": {
+        "default": "source",
+        "variants": [
+          {
+            "id": "regular",
+            "name": [
+              "Regular pyramid",
+              "Правильная пирамида"
+            ],
+            "notation": "source",
+            "representation": "scalar",
+            "min_grade": 10,
+            "lines": [
+              "S=(P_[осн]*l)/2+S_[осн]"
+            ],
+            "components": [
+              {
+                "order": 1,
+                "symbol": "S",
+                "role": "area",
+                "ref_id": "Q042",
+                "representation": "scalar",
+                "usage_id": "S110"
+              },
+              {
+                "order": 2,
+                "symbol": "P_[осн]",
+                "role": "base_perimeter",
+                "ref_id": "Q008",
+                "representation": "scalar",
+                "usage_id": "S202",
+                "context_name": [
+                  "base perimeter",
+                  "периметр основания"
+                ]
+              },
+              {
+                "order": 3,
+                "symbol": "l",
+                "role": "apothem",
+                "ref_id": "Q008",
+                "representation": "scalar",
+                "usage_id": "S007",
+                "context_name": [
+                  "apothem",
+                  "апофема"
+                ]
+              },
+              {
+                "order": 4,
+                "symbol": "S_[осн]",
+                "role": "base_area",
+                "ref_id": "Q042",
+                "representation": "scalar",
+                "usage_id": "S110",
+                "context_name": [
+                  "base area",
+                  "площадь основания"
+                ]
+              }
+            ],
+            "conditions": [
+              "A regular pyramid; l is the common slant height of the lateral faces.",
+              "Правильная пирамида; l — апофема боковой грани."
+            ],
+            "condition_scope": "replace"
+          },
+          {
+            "id": "tetrahedron",
+            "name": [
+              "Regular tetrahedron",
+              "Правильный тетраэдр"
+            ],
+            "notation": "source",
+            "representation": "scalar",
+            "min_grade": 10,
+            "lines": [
+              "S=sqrt(3)*a^2"
+            ],
+            "components": [
+              {
+                "order": 1,
+                "symbol": "S",
+                "role": "area",
+                "ref_id": "Q042",
+                "representation": "scalar",
+                "usage_id": "S110"
+              },
+              {
+                "order": 2,
+                "symbol": "a",
+                "role": "edge_length",
+                "ref_id": "Q008",
+                "representation": "scalar",
+                "usage_id": "S007",
+                "context_name": [
+                  "edge length",
+                  "длина ребра"
+                ]
+              }
+            ],
+            "conditions": [
+              "A regular tetrahedron with edge a > 0.",
+              "Правильный тетраэдр с ребром a > 0."
+            ],
+            "condition_scope": "replace"
+          }
+        ]
+      },
+      "description": [
+        "Metric relation for the stated geometric figure.",
+        "Метрическое соотношение для указанной геометрической фигуры."
+      ],
+      "conditions": [
+        "A pyramid with positive base area and perpendicular height h.",
+        "Пирамида с положительной площадью основания и перпендикулярной высотой h."
+      ],
+      "reference_url": "https://mathworld.wolfram.com/Pyramid.html",
+      "history": {
+        "kind": "mathematical_relation",
+        "contributors": [],
+        "review": "not_applicable",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        }
+      },
+      "components": [
+        {
+          "order": 1,
+          "symbol": "S",
+          "role": "area",
+          "ref_id": "Q042",
+          "representation": "scalar",
+          "usage_id": "S110"
+        },
+        {
+          "order": 2,
+          "symbol": "S_[бок]",
+          "role": "lateral_area",
+          "ref_id": "Q042",
+          "representation": "scalar",
+          "usage_id": "S110",
+          "context_name": [
+            "lateral surface area",
+            "площадь боковой поверхности"
+          ]
+        },
+        {
+          "order": 3,
+          "symbol": "S_[осн]",
+          "role": "base_area",
+          "ref_id": "Q042",
+          "representation": "scalar",
+          "usage_id": "S110",
+          "context_name": [
+            "base area",
+            "площадь основания"
+          ]
+        }
+      ]
+    },
+    {
+      "law_id": "G032",
+      "school_presentation": {
+        "scalar_form": "source",
+        "vector_form": null,
+        "vector_min_grade": null
+      },
+      "min_grade": 11,
+      "level": "school",
+      "name": [
+        "Pyramid volume",
+        "Объём пирамиды"
+      ],
+      "domain": "geometry",
+      "expression": "V=(S_[осн]*h)/3",
+      "forms": {
+        "default": "source",
+        "variants": [
+          {
+            "id": "tetrahedron",
+            "name": [
+              "Regular tetrahedron",
+              "Правильный тетраэдр"
+            ],
+            "notation": "source",
+            "representation": "scalar",
+            "min_grade": 11,
+            "lines": [
+              "V=(sqrt(2)*a^3)/12"
+            ],
+            "components": [
+              {
+                "order": 1,
+                "symbol": "V",
+                "role": "volume",
+                "ref_id": "Q028",
+                "representation": "scalar",
+                "usage_id": "S057"
+              },
+              {
+                "order": 2,
+                "symbol": "a",
+                "role": "edge_length",
+                "ref_id": "Q008",
+                "representation": "scalar",
+                "usage_id": "S007",
+                "context_name": [
+                  "edge length",
+                  "длина ребра"
+                ]
+              }
+            ],
+            "conditions": [
+              "A regular tetrahedron with edge a > 0.",
+              "Правильный тетраэдр с ребром a > 0."
+            ],
+            "condition_scope": "replace"
+          }
+        ]
+      },
+      "description": [
+        "Metric relation for the stated geometric figure.",
+        "Метрическое соотношение для указанной геометрической фигуры."
+      ],
+      "conditions": [
+        "A pyramid with positive base area and perpendicular height h.",
+        "Пирамида с положительной площадью основания и перпендикулярной высотой h."
+      ],
+      "reference_url": "https://mathworld.wolfram.com/Pyramid.html",
+      "history": {
+        "kind": "mathematical_relation",
+        "contributors": [],
+        "review": "not_applicable",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        }
+      },
+      "components": [
+        {
+          "order": 1,
+          "symbol": "V",
+          "role": "volume",
+          "ref_id": "Q028",
+          "representation": "scalar",
+          "usage_id": "S057"
+        },
+        {
+          "order": 2,
+          "symbol": "S_[осн]",
+          "role": "base_area",
+          "ref_id": "Q042",
+          "representation": "scalar",
+          "usage_id": "S110",
+          "context_name": [
+            "base area",
+            "площадь основания"
+          ]
+        },
+        {
+          "order": 3,
+          "symbol": "h",
+          "role": "height",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S022"
+        }
+      ]
+    },
+    {
+      "law_id": "G033",
+      "school_presentation": {
+        "scalar_form": "source",
+        "vector_form": null,
+        "vector_min_grade": null
+      },
+      "min_grade": 10,
+      "level": "school",
+      "name": [
+        "Regular pyramidal frustum lateral area",
+        "Площадь боковой поверхности правильной усечённой пирамиды"
+      ],
+      "domain": "geometry",
+      "expression": "S_[бок]=((P_[1]+P_[2])*l)/2",
+      "forms": {
+        "default": "source",
+        "variants": []
+      },
+      "description": [
+        "Metric relation for the stated geometric figure.",
+        "Метрическое соотношение для указанной геометрической фигуры."
+      ],
+      "conditions": [
+        "The frustum of a regular pyramid; l is the common slant height, P₁ and P₂ are base perimeters.",
+        "Усечённая правильная пирамида; l — общая апофема, P₁ и P₂ — периметры оснований."
+      ],
+      "reference_url": "https://mathworld.wolfram.com/PyramidalFrustum.html",
+      "history": {
+        "kind": "mathematical_relation",
+        "contributors": [],
+        "review": "not_applicable",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        }
+      },
+      "components": [
+        {
+          "order": 1,
+          "symbol": "S_[бок]",
+          "role": "lateral_area",
+          "ref_id": "Q042",
+          "representation": "scalar",
+          "usage_id": "S110",
+          "context_name": [
+            "lateral surface area",
+            "площадь боковой поверхности"
+          ]
+        },
+        {
+          "order": 2,
+          "symbol": "P_[1]",
+          "role": "base_perimeter",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S202",
+          "context_name": [
+            "base perimeter",
+            "периметр основания"
+          ]
+        },
+        {
+          "order": 3,
+          "symbol": "P_[2]",
+          "role": "base_perimeter",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S202",
+          "context_name": [
+            "base perimeter",
+            "периметр основания"
+          ]
+        },
+        {
+          "order": 4,
+          "symbol": "l",
+          "role": "apothem",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S007",
+          "context_name": [
+            "apothem",
+            "апофема"
+          ]
+        }
+      ]
+    },
+    {
+      "law_id": "G034",
+      "school_presentation": {
+        "scalar_form": "source",
+        "vector_form": null,
+        "vector_min_grade": null
+      },
+      "min_grade": 10,
+      "level": "school",
+      "name": [
+        "Pyramidal frustum total surface area",
+        "Площадь полной поверхности усечённой пирамиды"
+      ],
+      "domain": "geometry",
+      "expression": "S=S_[бок]+S_[1]+S_[2]",
+      "forms": {
+        "default": "source",
+        "variants": []
+      },
+      "description": [
+        "Metric relation for the stated geometric figure.",
+        "Метрическое соотношение для указанной геометрической фигуры."
+      ],
+      "conditions": [
+        "A pyramidal frustum formed by a section parallel to the base; h is the perpendicular height.",
+        "Усечённая пирамида с параллельными подобными основаниями; h — перпендикулярная высота."
+      ],
+      "reference_url": "https://mathworld.wolfram.com/PyramidalFrustum.html",
+      "history": {
+        "kind": "mathematical_relation",
+        "contributors": [],
+        "review": "not_applicable",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        }
+      },
+      "components": [
+        {
+          "order": 1,
+          "symbol": "S",
+          "role": "area",
+          "ref_id": "Q042",
+          "representation": "scalar",
+          "usage_id": "S110"
+        },
+        {
+          "order": 2,
+          "symbol": "S_[бок]",
+          "role": "lateral_area",
+          "ref_id": "Q042",
+          "representation": "scalar",
+          "usage_id": "S110",
+          "context_name": [
+            "lateral surface area",
+            "площадь боковой поверхности"
+          ]
+        },
+        {
+          "order": 3,
+          "symbol": "S_[1]",
+          "role": "area",
+          "ref_id": "Q042",
+          "representation": "scalar",
+          "usage_id": "S110"
+        },
+        {
+          "order": 4,
+          "symbol": "S_[2]",
+          "role": "area",
+          "ref_id": "Q042",
+          "representation": "scalar",
+          "usage_id": "S110"
+        }
+      ]
+    },
+    {
+      "law_id": "G035",
+      "school_presentation": {
+        "scalar_form": "source",
+        "vector_form": null,
+        "vector_min_grade": null
+      },
+      "min_grade": 11,
+      "level": "school",
+      "name": [
+        "Pyramidal frustum volume",
+        "Объём усечённой пирамиды"
+      ],
+      "domain": "geometry",
+      "expression": "V=(h*(S_[1]+sqrt(S_[1]*S_[2])+S_[2]))/3",
+      "forms": {
+        "default": "source",
+        "variants": []
+      },
+      "description": [
+        "Metric relation for the stated geometric figure.",
+        "Метрическое соотношение для указанной геометрической фигуры."
+      ],
+      "conditions": [
+        "A pyramidal frustum formed by a section parallel to the base; h is the perpendicular height.",
+        "Усечённая пирамида с параллельными подобными основаниями; h — перпендикулярная высота."
+      ],
+      "reference_url": "https://mathworld.wolfram.com/PyramidalFrustum.html",
+      "history": {
+        "kind": "mathematical_relation",
+        "contributors": [],
+        "review": "not_applicable",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        }
+      },
+      "components": [
+        {
+          "order": 1,
+          "symbol": "V",
+          "role": "volume",
+          "ref_id": "Q028",
+          "representation": "scalar",
+          "usage_id": "S057"
+        },
+        {
+          "order": 2,
+          "symbol": "h",
+          "role": "height",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S022"
+        },
+        {
+          "order": 3,
+          "symbol": "S_[1]",
+          "role": "area",
+          "ref_id": "Q042",
+          "representation": "scalar",
+          "usage_id": "S110"
+        },
+        {
+          "order": 4,
+          "symbol": "S_[1]",
+          "role": "area",
+          "ref_id": "Q042",
+          "representation": "scalar",
+          "usage_id": "S110"
+        },
+        {
+          "order": 5,
+          "symbol": "S_[2]",
+          "role": "area",
+          "ref_id": "Q042",
+          "representation": "scalar",
+          "usage_id": "S110"
+        },
+        {
+          "order": 6,
+          "symbol": "S_[2]",
+          "role": "area",
+          "ref_id": "Q042",
+          "representation": "scalar",
+          "usage_id": "S110"
+        }
+      ]
+    },
+    {
+      "law_id": "G036",
+      "school_presentation": {
+        "scalar_form": "source",
+        "vector_form": null,
+        "vector_min_grade": null
+      },
+      "min_grade": 11,
+      "level": "school",
+      "name": [
+        "Cylinder lateral surface area",
+        "Площадь боковой поверхности цилиндра"
+      ],
+      "domain": "geometry",
+      "expression": "S_[бок]=2*π*R*h",
+      "forms": {
+        "default": "source",
+        "variants": []
+      },
+      "description": [
+        "Metric relation for the stated geometric figure.",
+        "Метрическое соотношение для указанной геометрической фигуры."
+      ],
+      "conditions": [
+        "A right circular cylinder with radius R > 0 and height h > 0.",
+        "Прямой круговой цилиндр; R > 0 — радиус основания, h > 0 — высота."
+      ],
+      "reference_url": "https://mathworld.wolfram.com/SurfaceArea.html",
+      "history": {
+        "kind": "mathematical_relation",
+        "contributors": [],
+        "review": "not_applicable",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        }
+      },
+      "components": [
+        {
+          "order": 1,
+          "symbol": "S_[бок]",
+          "role": "lateral_area",
+          "ref_id": "Q042",
+          "representation": "scalar",
+          "usage_id": "S110",
+          "context_name": [
+            "lateral surface area",
+            "площадь боковой поверхности"
+          ]
+        },
+        {
+          "order": 2,
+          "symbol": "π",
+          "role": "pi",
+          "ref_id": "M001",
+          "representation": "scalar",
+          "usage_id": "S082"
+        },
+        {
+          "order": 3,
+          "symbol": "R",
+          "role": "radius",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S021"
+        },
+        {
+          "order": 4,
+          "symbol": "h",
+          "role": "height",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S022"
+        }
+      ]
+    },
+    {
+      "law_id": "G037",
+      "school_presentation": {
+        "scalar_form": "source",
+        "vector_form": null,
+        "vector_min_grade": null
+      },
+      "min_grade": 11,
+      "level": "school",
+      "name": [
+        "Cylinder total surface area",
+        "Площадь полной поверхности цилиндра"
+      ],
+      "domain": "geometry",
+      "expression": "S=2*π*R*(R+h)",
+      "forms": {
+        "default": "source",
+        "variants": []
+      },
+      "description": [
+        "Metric relation for the stated geometric figure.",
+        "Метрическое соотношение для указанной геометрической фигуры."
+      ],
+      "conditions": [
+        "A right circular cylinder with radius R > 0 and height h > 0.",
+        "Прямой круговой цилиндр; R > 0 — радиус основания, h > 0 — высота."
+      ],
+      "reference_url": "https://openstax.org/books/prealgebra-2e/pages/c-geometric-formulas",
+      "history": {
+        "kind": "mathematical_relation",
+        "contributors": [],
+        "review": "not_applicable",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        }
+      },
+      "components": [
+        {
+          "order": 1,
+          "symbol": "S",
+          "role": "area",
+          "ref_id": "Q042",
+          "representation": "scalar",
+          "usage_id": "S110"
+        },
+        {
+          "order": 2,
+          "symbol": "π",
+          "role": "pi",
+          "ref_id": "M001",
+          "representation": "scalar",
+          "usage_id": "S082"
+        },
+        {
+          "order": 3,
+          "symbol": "R",
+          "role": "radius",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S021"
+        },
+        {
+          "order": 4,
+          "symbol": "R",
+          "role": "radius",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S021"
+        },
+        {
+          "order": 5,
+          "symbol": "h",
+          "role": "height",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S022"
+        }
+      ]
+    },
+    {
+      "law_id": "G038",
+      "school_presentation": {
+        "scalar_form": "source",
+        "vector_form": null,
+        "vector_min_grade": null
+      },
+      "min_grade": 11,
+      "level": "school",
+      "name": [
+        "Cylinder volume",
+        "Объём цилиндра"
+      ],
+      "domain": "geometry",
+      "expression": "V=π*R^2*h",
+      "forms": {
+        "default": "source",
+        "variants": []
+      },
+      "description": [
+        "Metric relation for the stated geometric figure.",
+        "Метрическое соотношение для указанной геометрической фигуры."
+      ],
+      "conditions": [
+        "A right circular cylinder with radius R > 0 and height h > 0.",
+        "Прямой круговой цилиндр; R > 0 — радиус основания, h > 0 — высота."
+      ],
+      "reference_url": "https://mathworld.wolfram.com/Volume.html",
+      "history": {
+        "kind": "mathematical_relation",
+        "contributors": [],
+        "review": "not_applicable",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        }
+      },
+      "components": [
+        {
+          "order": 1,
+          "symbol": "V",
+          "role": "volume",
+          "ref_id": "Q028",
+          "representation": "scalar",
+          "usage_id": "S057"
+        },
+        {
+          "order": 2,
+          "symbol": "π",
+          "role": "pi",
+          "ref_id": "M001",
+          "representation": "scalar",
+          "usage_id": "S082"
+        },
+        {
+          "order": 3,
+          "symbol": "R",
+          "role": "radius",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S021"
+        },
+        {
+          "order": 4,
+          "symbol": "h",
+          "role": "height",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S022"
+        }
+      ]
+    },
+    {
+      "law_id": "G039",
+      "school_presentation": {
+        "scalar_form": "source",
+        "vector_form": null,
+        "vector_min_grade": null
+      },
+      "min_grade": 11,
+      "level": "school",
+      "name": [
+        "Cone lateral surface area",
+        "Площадь боковой поверхности конуса"
+      ],
+      "domain": "geometry",
+      "expression": "S_[бок]=π*R*l",
+      "forms": {
+        "default": "source",
+        "variants": []
+      },
+      "description": [
+        "Metric relation for the stated geometric figure.",
+        "Метрическое соотношение для указанной геометрической фигуры."
+      ],
+      "conditions": [
+        "A right circular cone; R > 0 is its base radius, h > 0 its perpendicular height and l its slant height.",
+        "Прямой круговой конус; R > 0 — радиус основания, h > 0 — высота, l — образующая."
+      ],
+      "reference_url": "https://mathworld.wolfram.com/SurfaceArea.html",
+      "history": {
+        "kind": "mathematical_relation",
+        "contributors": [],
+        "review": "not_applicable",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        }
+      },
+      "components": [
+        {
+          "order": 1,
+          "symbol": "S_[бок]",
+          "role": "lateral_area",
+          "ref_id": "Q042",
+          "representation": "scalar",
+          "usage_id": "S110",
+          "context_name": [
+            "lateral surface area",
+            "площадь боковой поверхности"
+          ]
+        },
+        {
+          "order": 2,
+          "symbol": "π",
+          "role": "pi",
+          "ref_id": "M001",
+          "representation": "scalar",
+          "usage_id": "S082"
+        },
+        {
+          "order": 3,
+          "symbol": "R",
+          "role": "radius",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S021"
+        },
+        {
+          "order": 4,
+          "symbol": "l",
+          "role": "slant_height",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S007",
+          "context_name": [
+            "slant height",
+            "образующая"
+          ]
+        }
+      ]
+    },
+    {
+      "law_id": "G040",
+      "school_presentation": {
+        "scalar_form": "source",
+        "vector_form": null,
+        "vector_min_grade": null
+      },
+      "min_grade": 11,
+      "level": "school",
+      "name": [
+        "Cone total surface area",
+        "Площадь полной поверхности конуса"
+      ],
+      "domain": "geometry",
+      "expression": "S=π*R*(R+l)",
+      "forms": {
+        "default": "source",
+        "variants": []
+      },
+      "description": [
+        "Metric relation for the stated geometric figure.",
+        "Метрическое соотношение для указанной геометрической фигуры."
+      ],
+      "conditions": [
+        "A right circular cone; R > 0 is its base radius, h > 0 its perpendicular height and l its slant height.",
+        "Прямой круговой конус; R > 0 — радиус основания, h > 0 — высота, l — образующая."
+      ],
+      "reference_url": "https://mathworld.wolfram.com/SurfaceArea.html",
+      "history": {
+        "kind": "mathematical_relation",
+        "contributors": [],
+        "review": "not_applicable",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        }
+      },
+      "components": [
+        {
+          "order": 1,
+          "symbol": "S",
+          "role": "area",
+          "ref_id": "Q042",
+          "representation": "scalar",
+          "usage_id": "S110"
+        },
+        {
+          "order": 2,
+          "symbol": "π",
+          "role": "pi",
+          "ref_id": "M001",
+          "representation": "scalar",
+          "usage_id": "S082"
+        },
+        {
+          "order": 3,
+          "symbol": "R",
+          "role": "radius",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S021"
+        },
+        {
+          "order": 4,
+          "symbol": "R",
+          "role": "radius",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S021"
+        },
+        {
+          "order": 5,
+          "symbol": "l",
+          "role": "slant_height",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S007",
+          "context_name": [
+            "slant height",
+            "образующая"
+          ]
+        }
+      ]
+    },
+    {
+      "law_id": "G041",
+      "school_presentation": {
+        "scalar_form": "source",
+        "vector_form": null,
+        "vector_min_grade": null
+      },
+      "min_grade": 11,
+      "level": "school",
+      "name": [
+        "Cone volume",
+        "Объём конуса"
+      ],
+      "domain": "geometry",
+      "expression": "V=(π*R^2*h)/3",
+      "forms": {
+        "default": "source",
+        "variants": []
+      },
+      "description": [
+        "Metric relation for the stated geometric figure.",
+        "Метрическое соотношение для указанной геометрической фигуры."
+      ],
+      "conditions": [
+        "A right circular cone; R > 0 is its base radius, h > 0 its perpendicular height and l its slant height.",
+        "Прямой круговой конус; R > 0 — радиус основания, h > 0 — высота, l — образующая."
+      ],
+      "reference_url": "https://mathworld.wolfram.com/Volume.html",
+      "history": {
+        "kind": "mathematical_relation",
+        "contributors": [],
+        "review": "not_applicable",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        }
+      },
+      "components": [
+        {
+          "order": 1,
+          "symbol": "V",
+          "role": "volume",
+          "ref_id": "Q028",
+          "representation": "scalar",
+          "usage_id": "S057"
+        },
+        {
+          "order": 2,
+          "symbol": "π",
+          "role": "pi",
+          "ref_id": "M001",
+          "representation": "scalar",
+          "usage_id": "S082"
+        },
+        {
+          "order": 3,
+          "symbol": "R",
+          "role": "radius",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S021"
+        },
+        {
+          "order": 4,
+          "symbol": "h",
+          "role": "height",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S022"
+        }
+      ]
+    },
+    {
+      "law_id": "G042",
+      "school_presentation": {
+        "scalar_form": "source",
+        "vector_form": null,
+        "vector_min_grade": null
+      },
+      "min_grade": 11,
+      "level": "school",
+      "name": [
+        "Conical frustum lateral area",
+        "Площадь боковой поверхности усечённого конуса"
+      ],
+      "domain": "geometry",
+      "expression": "S_[бок]=π*(R+r)*l",
+      "forms": {
+        "default": "source",
+        "variants": []
+      },
+      "description": [
+        "Metric relation for the stated geometric figure.",
+        "Метрическое соотношение для указанной геометрической фигуры."
+      ],
+      "conditions": [
+        "A right circular conical frustum; R > r > 0 are the base radii, h > 0 is its height and l its slant height.",
+        "Прямой круговой усечённый конус; R > r > 0 — радиусы оснований, h > 0 — высота, l — образующая."
+      ],
+      "reference_url": "https://mathworld.wolfram.com/ConicalFrustum.html",
+      "history": {
+        "kind": "mathematical_relation",
+        "contributors": [],
+        "review": "not_applicable",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        }
+      },
+      "components": [
+        {
+          "order": 1,
+          "symbol": "S_[бок]",
+          "role": "lateral_area",
+          "ref_id": "Q042",
+          "representation": "scalar",
+          "usage_id": "S110",
+          "context_name": [
+            "lateral surface area",
+            "площадь боковой поверхности"
+          ]
+        },
+        {
+          "order": 2,
+          "symbol": "π",
+          "role": "pi",
+          "ref_id": "M001",
+          "representation": "scalar",
+          "usage_id": "S082"
+        },
+        {
+          "order": 3,
+          "symbol": "R",
+          "role": "radius",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S021"
+        },
+        {
+          "order": 4,
+          "symbol": "r",
+          "role": "radial_distance",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S020"
+        },
+        {
+          "order": 5,
+          "symbol": "l",
+          "role": "slant_height",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S007",
+          "context_name": [
+            "slant height",
+            "образующая"
+          ]
+        }
+      ]
+    },
+    {
+      "law_id": "G043",
+      "school_presentation": {
+        "scalar_form": "source",
+        "vector_form": null,
+        "vector_min_grade": null
+      },
+      "min_grade": 11,
+      "level": "school",
+      "name": [
+        "Conical frustum total surface area",
+        "Площадь полной поверхности усечённого конуса"
+      ],
+      "domain": "geometry",
+      "expression": "S=π*((R+r)*l+R^2+r^2)",
+      "forms": {
+        "default": "source",
+        "variants": []
+      },
+      "description": [
+        "Metric relation for the stated geometric figure.",
+        "Метрическое соотношение для указанной геометрической фигуры."
+      ],
+      "conditions": [
+        "A right circular conical frustum; R > r > 0 are the base radii, h > 0 is its height and l its slant height.",
+        "Прямой круговой усечённый конус; R > r > 0 — радиусы оснований, h > 0 — высота, l — образующая."
+      ],
+      "reference_url": "https://mathworld.wolfram.com/ConicalFrustum.html",
+      "history": {
+        "kind": "mathematical_relation",
+        "contributors": [],
+        "review": "not_applicable",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        }
+      },
+      "components": [
+        {
+          "order": 1,
+          "symbol": "S",
+          "role": "area",
+          "ref_id": "Q042",
+          "representation": "scalar",
+          "usage_id": "S110"
+        },
+        {
+          "order": 2,
+          "symbol": "π",
+          "role": "pi",
+          "ref_id": "M001",
+          "representation": "scalar",
+          "usage_id": "S082"
+        },
+        {
+          "order": 3,
+          "symbol": "R",
+          "role": "radius",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S021"
+        },
+        {
+          "order": 4,
+          "symbol": "r",
+          "role": "radial_distance",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S020"
+        },
+        {
+          "order": 5,
+          "symbol": "l",
+          "role": "slant_height",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S007",
+          "context_name": [
+            "slant height",
+            "образующая"
+          ]
+        },
+        {
+          "order": 6,
+          "symbol": "R",
+          "role": "radius",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S021"
+        },
+        {
+          "order": 7,
+          "symbol": "r",
+          "role": "radial_distance",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S020"
+        }
+      ]
+    },
+    {
+      "law_id": "G044",
+      "school_presentation": {
+        "scalar_form": "source",
+        "vector_form": null,
+        "vector_min_grade": null
+      },
+      "min_grade": 11,
+      "level": "school",
+      "name": [
+        "Conical frustum volume",
+        "Объём усечённого конуса"
+      ],
+      "domain": "geometry",
+      "expression": "V=(π*h*(R^2+R*r+r^2))/3",
+      "forms": {
+        "default": "source",
+        "variants": []
+      },
+      "description": [
+        "Metric relation for the stated geometric figure.",
+        "Метрическое соотношение для указанной геометрической фигуры."
+      ],
+      "conditions": [
+        "A right circular conical frustum; R > r > 0 are the base radii, h > 0 is its height and l its slant height.",
+        "Прямой круговой усечённый конус; R > r > 0 — радиусы оснований, h > 0 — высота, l — образующая."
+      ],
+      "reference_url": "https://mathworld.wolfram.com/ConicalFrustum.html",
+      "history": {
+        "kind": "mathematical_relation",
+        "contributors": [],
+        "review": "not_applicable",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        }
+      },
+      "components": [
+        {
+          "order": 1,
+          "symbol": "V",
+          "role": "volume",
+          "ref_id": "Q028",
+          "representation": "scalar",
+          "usage_id": "S057"
+        },
+        {
+          "order": 2,
+          "symbol": "π",
+          "role": "pi",
+          "ref_id": "M001",
+          "representation": "scalar",
+          "usage_id": "S082"
+        },
+        {
+          "order": 3,
+          "symbol": "h",
+          "role": "height",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S022"
+        },
+        {
+          "order": 4,
+          "symbol": "R",
+          "role": "radius",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S021"
+        },
+        {
+          "order": 5,
+          "symbol": "R",
+          "role": "radius",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S021"
+        },
+        {
+          "order": 6,
+          "symbol": "r",
+          "role": "radial_distance",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S020"
+        },
+        {
+          "order": 7,
+          "symbol": "r",
+          "role": "radial_distance",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S020"
+        }
+      ]
+    },
+    {
+      "law_id": "G045",
+      "school_presentation": {
+        "scalar_form": "source",
+        "vector_form": null,
+        "vector_min_grade": null
+      },
+      "min_grade": 11,
+      "level": "school",
+      "name": [
+        "Sphere surface area",
+        "Площадь сферы"
+      ],
+      "domain": "geometry",
+      "expression": "S=4*π*R^2",
+      "forms": {
+        "default": "source",
+        "variants": []
+      },
+      "description": [
+        "Metric relation for the stated geometric figure.",
+        "Метрическое соотношение для указанной геометрической фигуры."
+      ],
+      "conditions": [
+        "A sphere or ball of radius R > 0.",
+        "Сфера или шар радиуса R > 0."
+      ],
+      "reference_url": "https://mathworld.wolfram.com/SurfaceArea.html",
+      "history": {
+        "kind": "mathematical_relation",
+        "contributors": [],
+        "review": "not_applicable",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        }
+      },
+      "components": [
+        {
+          "order": 1,
+          "symbol": "S",
+          "role": "area",
+          "ref_id": "Q042",
+          "representation": "scalar",
+          "usage_id": "S110"
+        },
+        {
+          "order": 2,
+          "symbol": "π",
+          "role": "pi",
+          "ref_id": "M001",
+          "representation": "scalar",
+          "usage_id": "S082"
+        },
+        {
+          "order": 3,
+          "symbol": "R",
+          "role": "radius",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S021"
+        }
+      ]
+    },
+    {
+      "law_id": "G046",
+      "school_presentation": {
+        "scalar_form": "source",
+        "vector_form": null,
+        "vector_min_grade": null
+      },
+      "min_grade": 11,
+      "level": "school",
+      "name": [
+        "Ball volume",
+        "Объём шара"
+      ],
+      "domain": "geometry",
+      "expression": "V=(4*π*R^3)/3",
+      "forms": {
+        "default": "source",
+        "variants": []
+      },
+      "description": [
+        "Metric relation for the stated geometric figure.",
+        "Метрическое соотношение для указанной геометрической фигуры."
+      ],
+      "conditions": [
+        "A sphere or ball of radius R > 0.",
+        "Сфера или шар радиуса R > 0."
+      ],
+      "reference_url": "https://mathworld.wolfram.com/Volume.html",
+      "history": {
+        "kind": "mathematical_relation",
+        "contributors": [],
+        "review": "not_applicable",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        }
+      },
+      "components": [
+        {
+          "order": 1,
+          "symbol": "V",
+          "role": "volume",
+          "ref_id": "Q028",
+          "representation": "scalar",
+          "usage_id": "S057"
+        },
+        {
+          "order": 2,
+          "symbol": "π",
+          "role": "pi",
+          "ref_id": "M001",
+          "representation": "scalar",
+          "usage_id": "S082"
+        },
+        {
+          "order": 3,
+          "symbol": "R",
+          "role": "radius",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S021"
+        }
+      ]
+    },
+    {
+      "law_id": "G047",
+      "school_presentation": {
+        "scalar_form": "source",
+        "vector_form": null,
+        "vector_min_grade": null
+      },
+      "min_grade": 8,
+      "level": "school",
+      "name": [
+        "Perimeters of similar figures",
+        "Отношение периметров подобных фигур"
+      ],
+      "domain": "geometry",
+      "expression": "P_[1]/P_[2]=l_[1]/l_[2]",
+      "forms": {
+        "default": "source",
+        "variants": []
+      },
+      "description": [
+        "Metric relation for the stated geometric figure.",
+        "Метрическое соотношение для указанной геометрической фигуры."
+      ],
+      "conditions": [
+        "Nondegenerate similar figures; l₁ and l₂ are corresponding positive lengths.",
+        "Невырожденные подобные фигуры; l₁ и l₂ — соответствующие положительные длины."
+      ],
+      "reference_url": "https://www.consultant.ru/document/cons_doc_LAW_544692/7c18be0786617f28c987daac01ec5d8d3a371dc0/",
+      "history": {
+        "kind": "mathematical_relation",
+        "contributors": [],
+        "review": "not_applicable",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        }
+      },
+      "components": [
+        {
+          "order": 1,
+          "symbol": "P_[1]",
+          "role": "perimeter",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S202"
+        },
+        {
+          "order": 2,
+          "symbol": "P_[2]",
+          "role": "perimeter",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S202"
+        },
+        {
+          "order": 3,
+          "symbol": "l_[1]",
+          "role": "length",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S007"
+        },
+        {
+          "order": 4,
+          "symbol": "l_[2]",
+          "role": "length",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S007"
+        }
+      ]
+    },
+    {
+      "law_id": "G048",
+      "school_presentation": {
+        "scalar_form": "source",
+        "vector_form": null,
+        "vector_min_grade": null
+      },
+      "min_grade": 8,
+      "level": "school",
+      "name": [
+        "Areas of similar figures",
+        "Отношение площадей подобных фигур"
+      ],
+      "domain": "geometry",
+      "expression": "S_[1]/S_[2]=(l_[1]/l_[2])^2",
+      "forms": {
+        "default": "source",
+        "variants": [
+          {
+            "id": "surfaces",
+            "name": [
+              "Surface areas of similar solids",
+              "Площади поверхностей подобных тел"
+            ],
+            "notation": "source",
+            "representation": "scalar",
+            "min_grade": 11,
+            "lines": [
+              "S_[1]/S_[2]=(l_[1]/l_[2])^2"
+            ],
+            "components": [
+              {
+                "order": 1,
+                "symbol": "S_[1]",
+                "role": "area",
+                "ref_id": "Q042",
+                "representation": "scalar",
+                "usage_id": "S110"
+              },
+              {
+                "order": 2,
+                "symbol": "S_[2]",
+                "role": "area",
+                "ref_id": "Q042",
+                "representation": "scalar",
+                "usage_id": "S110"
+              },
+              {
+                "order": 3,
+                "symbol": "l_[1]",
+                "role": "length",
+                "ref_id": "Q008",
+                "representation": "scalar",
+                "usage_id": "S007"
+              },
+              {
+                "order": 4,
+                "symbol": "l_[2]",
+                "role": "length",
+                "ref_id": "Q008",
+                "representation": "scalar",
+                "usage_id": "S007"
+              }
+            ],
+            "conditions": [
+              "Similar nondegenerate solids; S₁, S₂ are total surface areas.",
+              "Подобные невырожденные тела; S₁, S₂ — площади полных поверхностей."
+            ],
+            "condition_scope": "replace"
+          }
+        ]
+      },
+      "description": [
+        "Metric relation for the stated geometric figure.",
+        "Метрическое соотношение для указанной геометрической фигуры."
+      ],
+      "conditions": [
+        "Nondegenerate similar figures; l₁ and l₂ are corresponding positive lengths.",
+        "Невырожденные подобные фигуры; l₁ и l₂ — соответствующие положительные длины."
+      ],
+      "reference_url": "https://www.consultant.ru/document/cons_doc_LAW_544692/7c18be0786617f28c987daac01ec5d8d3a371dc0/",
+      "history": {
+        "kind": "mathematical_relation",
+        "contributors": [],
+        "review": "not_applicable",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        }
+      },
+      "components": [
+        {
+          "order": 1,
+          "symbol": "S_[1]",
+          "role": "area",
+          "ref_id": "Q042",
+          "representation": "scalar",
+          "usage_id": "S110"
+        },
+        {
+          "order": 2,
+          "symbol": "S_[2]",
+          "role": "area",
+          "ref_id": "Q042",
+          "representation": "scalar",
+          "usage_id": "S110"
+        },
+        {
+          "order": 3,
+          "symbol": "l_[1]",
+          "role": "length",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S007"
+        },
+        {
+          "order": 4,
+          "symbol": "l_[2]",
+          "role": "length",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S007"
+        }
+      ]
+    },
+    {
+      "law_id": "G049",
+      "school_presentation": {
+        "scalar_form": "source",
+        "vector_form": null,
+        "vector_min_grade": null
+      },
+      "min_grade": 11,
+      "level": "school",
+      "name": [
+        "Volumes of similar solids",
+        "Отношение объёмов подобных тел"
+      ],
+      "domain": "geometry",
+      "expression": "V_[1]/V_[2]=(l_[1]/l_[2])^3",
+      "forms": {
+        "default": "source",
+        "variants": []
+      },
+      "description": [
+        "Metric relation for the stated geometric figure.",
+        "Метрическое соотношение для указанной геометрической фигуры."
+      ],
+      "conditions": [
+        "Nondegenerate similar figures; l₁ and l₂ are corresponding positive lengths.",
+        "Невырожденные подобные фигуры; l₁ и l₂ — соответствующие положительные длины."
+      ],
+      "reference_url": "https://www.consultant.ru/document/cons_doc_LAW_544692/7c18be0786617f28c987daac01ec5d8d3a371dc0/",
+      "history": {
+        "kind": "mathematical_relation",
+        "contributors": [],
+        "review": "not_applicable",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        }
+      },
+      "components": [
+        {
+          "order": 1,
+          "symbol": "V_[1]",
+          "role": "volume",
+          "ref_id": "Q028",
+          "representation": "scalar",
+          "usage_id": "S057"
+        },
+        {
+          "order": 2,
+          "symbol": "V_[2]",
+          "role": "volume",
+          "ref_id": "Q028",
+          "representation": "scalar",
+          "usage_id": "S057"
+        },
+        {
+          "order": 3,
+          "symbol": "l_[1]",
+          "role": "length",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S007"
+        },
+        {
+          "order": 4,
+          "symbol": "l_[2]",
+          "role": "length",
+          "ref_id": "Q008",
+          "representation": "scalar",
+          "usage_id": "S007"
         }
       ]
     }

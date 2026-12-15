@@ -35,7 +35,9 @@ assert.equal(records.length,new Set(records.map(r=>r.context_id)).size);
 const positions=Object.entries({M:17,H:7,T:13,E:16,W:7,O:9})
   .flatMap(([prefix,count])=>Array.from({length:count},(_,i)=>prefix+String(i+1).padStart(2,'0')));
 assert.deepEqual(formulas.flatMap(l=>l.review_positions||[]).sort(),positions.sort());
-assert.equal(ids.size,116);
+assert.equal(formulas.filter(l=>l.domain!=='geometry').length,116);
+assert.equal(formulas.filter(l=>l.domain==='geometry').length,49);
+assert.equal(ids.size,165);
 for(let n=1;n<=116;n++)assert.ok(ids.has('P'+String(n).padStart(3,'0')));
 for(const r of records){
   const law=formulas.find(l=>l.law_id===r.target.id);
@@ -116,7 +118,7 @@ for(const law of formulas){
       assert.ok(form.components?.length,id+' / '+form.id);
       assert.ok(form.components.every(c=>c.usage_id),id+' / '+form.id);
     }
-    assert.ok(form.min_grade===null||Number.isInteger(form.min_grade)&&form.min_grade>=7&&form.min_grade<=11,id);
+    assert.ok(form.min_grade===null||Number.isInteger(form.min_grade)&&form.min_grade>=(law.domain==='geometry'?5:7)&&form.min_grade<=11,id);
     for(const ref of [...law.related_laws||[],...form.derived_from||[]])assert.ok(ids.has(ref),ref);
     for(const [i,c] of (form.components||[]).entries()){
       assert.equal(c.order,i+1,id);
