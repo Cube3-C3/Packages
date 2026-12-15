@@ -40,3 +40,7 @@ node --test tests/projection/*.test.cjs
 Сенсорный ввод эмулируется через протокол Chromium. Физические телефоны и Safari не проверялись. Серия событий колеса с паузами до 170 мс считается одним жестом.
 
 В общей серии тестов Projection на исходной dev и в этой ветке прошли 18 из 21 файлов. Совпадают три сбоя — context-menu (в тестовом окружении отсутствует setSettings), physical-law-contexts (coverage), school-topic-contexts (subjects 5).
+
+
+### Live morph (follow-up)
+Vertical navigation interpolates intrinsic triangle shape and rigid placement in a persistent SVG (340 ms), with synchronized rolling vertex labels and mathematical notation. A reflection briefly fades the affected copy at the orientation switch to avoid a degenerate triangle. Horizontal navigation changes emphasis without moving vertices within the same family; changing families selects the correct geometry immediately. Reduced motion commits the target directly. Interruptions settle the previous target before advancing, and closing preserves the target configuration.
