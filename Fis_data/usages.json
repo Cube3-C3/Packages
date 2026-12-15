@@ -1,6 +1,6 @@
 {
   "meta": {
-    "version": "0.8",
+    "version": "0.9",
     "description": "Одна запись на физическую величину и самостоятельное обозначение. Индексы определяются общей семантикой notation; физический контекст хранится в компонентах формул. name_id — устойчивый идентификатор обозначения.",
     "created": "2026-08-13",
     "language_order": [
@@ -417,7 +417,8 @@
           "mechanics",
           "dynamics",
           "kinematics",
-          "electrostatics"
+          "electrostatics",
+          "geometry"
         ],
         "role": "radial_distance",
         "min_grade": 9,
@@ -427,7 +428,8 @@
           "mechanics": 9,
           "dynamics": 9,
           "kinematics": 9,
-          "electrostatics": 10
+          "electrostatics": 10,
+          "geometry": 9
         }
       },
       {
@@ -487,16 +489,18 @@
           "general",
           "optics",
           "geometrical_optics",
-          "electrostatics"
+          "electrostatics",
+          "geometry"
         ],
         "role": "distance",
-        "min_grade": 8,
+        "min_grade": 6,
         "notation_kind": "compositional",
         "domain_min_grade": {
           "general": 8,
           "optics": 8,
           "geometrical_optics": 8,
-          "electrostatics": 10
+          "electrostatics": 10,
+          "geometry": 6
         }
       },
       {
@@ -597,6 +601,21 @@
         "role": "height",
         "min_grade": 11,
         "notation_kind": "compositional"
+      },
+      {
+        "name_id": "S202",
+        "symbol": "P",
+        "name": [
+          "perimeter",
+          "периметр"
+        ],
+        "domains": [
+          "geometry"
+        ],
+        "role": "perimeter",
+        "min_grade": 5,
+        "notation_kind": "compositional",
+        "notes": "Длина границы многоугольника. Полупериметр и индексированные периметры — локальные контексты."
       }
     ],
     "Q009": [
@@ -1532,12 +1551,17 @@
           "пи"
         ],
         "domains": [
-          "mathematics"
+          "mathematics",
+          "geometry"
         ],
         "role": "pi",
         "notes": "Пи; pi — текстовая запись при вводе.",
         "min_grade": 6,
-        "notation_kind": "fixed"
+        "notation_kind": "fixed",
+        "domain_min_grade": {
+          "mathematics": 6,
+          "geometry": 6
+        }
       }
     ],
     "M002": [
@@ -1689,7 +1713,8 @@
           "electromagnetism",
           "optics",
           "wave_physics",
-          "geometrical_optics"
+          "geometrical_optics",
+          "geometry"
         ],
         "role": "angle",
         "min_grade": 5,
@@ -1699,7 +1724,8 @@
           "electromagnetism": 5,
           "optics": 5,
           "wave_physics": 5,
-          "geometrical_optics": 9
+          "geometrical_optics": 9,
+          "geometry": 5
         }
       },
       {
@@ -2025,14 +2051,16 @@
         ],
         "domains": [
           "electrodynamics",
-          "oscillations_and_waves"
+          "oscillations_and_waves",
+          "geometry"
         ],
         "role": "count",
         "min_grade": 9,
         "notation_kind": "compositional",
         "domain_min_grade": {
           "electrodynamics": 11,
-          "oscillations_and_waves": 9
+          "oscillations_and_waves": 9,
+          "geometry": 9
         }
       }
     ],
