@@ -1,7 +1,7 @@
 {
   "meta": {
-    "version": "0.7",
-    "description": "Семейства обозначений (notation.families), общая семантика индексов (notation.index_semantics) и контекстные роли (usages). Стабильные name_id сохраняются; symbol в ролях — совместимое конкретное написание.",
+    "version": "0.8",
+    "description": "Одна запись на физическую величину и самостоятельное обозначение. Индексы определяются общей семантикой notation; физический контекст хранится в компонентах формул. name_id — устойчивый идентификатор обозначения.",
     "created": "2026-08-13",
     "language_order": [
       "en",
@@ -30,13 +30,22 @@
           "mechanics",
           "special_relativity",
           "electromagnetism",
-          "continuum_mechanics"
+          "continuum_mechanics",
+          "statistical_physics",
+          "quantum_physics"
         ],
         "role": "energy",
-        "notes": "Основное обозначение энергии",
         "min_grade": 7,
-        "notation_id": "N001",
-        "index_tokens": []
+        "notation_kind": "compositional",
+        "domain_min_grade": {
+          "general": 7,
+          "mechanics": 7,
+          "special_relativity": 7,
+          "electromagnetism": 7,
+          "continuum_mechanics": 7,
+          "statistical_physics": 10,
+          "quantum_physics": 11
+        }
       },
       {
         "name_id": "S012",
@@ -51,8 +60,7 @@
         "role": "internal_energy",
         "notes": "Внутренняя энергия",
         "min_grade": 8,
-        "notation_id": "N012",
-        "index_tokens": []
+        "notation_kind": "compositional"
       },
       {
         "name_id": "S013",
@@ -67,138 +75,26 @@
         "role": "particle_energy",
         "notes": "Энергия частицы",
         "min_grade": null,
-        "notation_id": "N013",
-        "index_tokens": []
-      },
-      {
-        "name_id": "S135",
-        "symbol": "E_p",
-        "name": [
-          "potential energy",
-          "потенциальная энергия"
-        ],
-        "domains": [
-          "mechanics"
-        ],
-        "role": "potential_energy",
-        "min_grade": 7,
-        "notation_id": "N001",
-        "index_tokens": [
-          "p"
-        ]
-      },
-      {
-        "name_id": "S136",
-        "symbol": "E_k",
-        "name": [
-          "kinetic energy",
-          "кинетическая энергия"
-        ],
-        "domains": [
-          "mechanics"
-        ],
-        "role": "kinetic_energy",
-        "min_grade": 9,
-        "notation_id": "N001",
-        "index_tokens": [
-          "k"
-        ]
-      },
-      {
-        "name_id": "S137",
-        "symbol": "E_0",
-        "name": [
-          "rest energy",
-          "энергия покоя"
-        ],
-        "domains": [
-          "special_relativity"
-        ],
-        "role": "rest_energy",
-        "min_grade": 11,
-        "notation_id": "N001",
-        "index_tokens": [
-          "0"
-        ]
+        "notation_kind": "compositional"
       },
       {
         "name_id": "S138",
         "symbol": "W",
         "name": [
-          "electric field energy",
-          "энергия электрического поля"
+          "energy",
+          "энергия"
         ],
         "domains": [
-          "electrostatics"
-        ],
-        "role": "electric_energy",
-        "min_grade": 10,
-        "notation_id": "N138",
-        "index_tokens": []
-      },
-      {
-        "name_id": "S139",
-        "symbol": "W_p",
-        "name": [
-          "electric potential energy",
-          "потенциальная энергия заряда"
-        ],
-        "domains": [
-          "electrostatics"
-        ],
-        "role": "electric_potential_energy",
-        "min_grade": 10,
-        "notation_id": "N138",
-        "index_tokens": [
-          "p"
-        ]
-      },
-      {
-        "name_id": "S140",
-        "symbol": "W",
-        "name": [
-          "magnetic field energy",
-          "энергия магнитного поля"
-        ],
-        "domains": [
+          "electrostatics",
           "electrodynamics"
         ],
-        "role": "magnetic_energy",
-        "min_grade": 11,
-        "notation_id": "N138",
-        "index_tokens": []
-      },
-      {
-        "name_id": "S141",
-        "symbol": "E_ср",
-        "name": [
-          "mean translational energy",
-          "средняя кинетическая энергия поступательного движения"
-        ],
-        "domains": [
-          "statistical_physics"
-        ],
-        "role": "mean_kinetic_energy",
+        "role": "energy",
         "min_grade": 10,
-        "notation_id": "N001",
-        "index_tokens": [
-          "ср"
-        ]
-      },
-      {
-        "name_id": "S142",
-        "symbol": "E",
-        "name": [
-          "photon energy",
-          "энергия фотона"
-        ],
-        "domains": [
-          "quantum_physics"
-        ],
-        "role": "photon_energy",
-        "min_grade": 11,
-        "notation_id": "N001",
-        "index_tokens": []
+        "notation_kind": "compositional",
+        "domain_min_grade": {
+          "electrostatics": 10,
+          "electrodynamics": 11
+        }
       }
     ],
     "Q002": [
@@ -212,28 +108,18 @@
         "domains": [
           "general",
           "mechanics",
-          "quantum_mechanics"
-        ],
-        "role": "momentum",
-        "notes": "Импульс",
-        "min_grade": 9,
-        "notation_id": "N003",
-        "index_tokens": []
-      },
-      {
-        "name_id": "S143",
-        "symbol": "p",
-        "name": [
-          "photon momentum",
-          "импульс фотона"
-        ],
-        "domains": [
+          "quantum_mechanics",
           "quantum_physics"
         ],
-        "role": "photon_momentum",
-        "min_grade": 11,
-        "notation_id": "N003",
-        "index_tokens": []
+        "role": "momentum",
+        "min_grade": 9,
+        "notation_kind": "compositional",
+        "domain_min_grade": {
+          "general": 9,
+          "mechanics": 9,
+          "quantum_mechanics": 9,
+          "quantum_physics": 11
+        }
       }
     ],
     "Q003": [
@@ -246,60 +132,33 @@
         ],
         "domains": [
           "general",
-          "mechanics"
+          "mechanics",
+          "statistical_physics",
+          "thermodynamics"
         ],
         "role": "mass",
-        "notes": "Масса",
         "min_grade": 5,
-        "notation_id": "N005",
-        "index_tokens": []
-      },
-      {
-        "name_id": "S144",
-        "symbol": "m_0",
-        "name": [
-          "particle mass",
-          "масса частицы"
-        ],
-        "domains": [
-          "statistical_physics"
-        ],
-        "role": "particle_mass",
-        "min_grade": 10,
-        "notation_id": "N005",
-        "index_tokens": [
-          "0"
-        ]
+        "notation_kind": "compositional",
+        "domain_min_grade": {
+          "general": 5,
+          "mechanics": 5,
+          "statistical_physics": 10,
+          "thermodynamics": 8
+        }
       },
       {
         "name_id": "S145",
         "symbol": "M",
         "name": [
-          "mass of planet",
-          "масса планеты"
+          "mass",
+          "масса"
         ],
         "domains": [
           "gravitation"
         ],
-        "role": "planet_mass",
+        "role": "mass",
         "min_grade": 9,
-        "notation_id": "N145",
-        "index_tokens": []
-      },
-      {
-        "name_id": "S146",
-        "symbol": "m",
-        "name": [
-          "fuel mass",
-          "масса топлива"
-        ],
-        "domains": [
-          "thermodynamics"
-        ],
-        "role": "fuel_mass",
-        "min_grade": 8,
-        "notation_id": "N005",
-        "index_tokens": []
+        "notation_kind": "compositional"
       }
     ],
     "Q004": [
@@ -312,13 +171,21 @@
         ],
         "domains": [
           "mechanics",
-          "dynamics"
+          "dynamics",
+          "gravitation",
+          "electrostatics",
+          "fluid_mechanics"
         ],
         "role": "force",
-        "notes": "Основное обозначение силы",
         "min_grade": 7,
-        "notation_id": "N014",
-        "index_tokens": []
+        "notation_kind": "compositional",
+        "domain_min_grade": {
+          "mechanics": 7,
+          "dynamics": 7,
+          "gravitation": 7,
+          "electrostatics": 10,
+          "fluid_mechanics": 7
+        }
       },
       {
         "name_id": "S147",
@@ -332,106 +199,7 @@
         ],
         "role": "normal_reaction",
         "min_grade": 9,
-        "notation_id": "N147",
-        "index_tokens": []
-      },
-      {
-        "name_id": "S148",
-        "symbol": "F_тр",
-        "name": [
-          "kinetic friction",
-          "сила трения скольжения"
-        ],
-        "domains": [
-          "dynamics"
-        ],
-        "role": "sliding_friction",
-        "min_grade": 9,
-        "notation_id": "N014",
-        "index_tokens": [
-          "тр"
-        ]
-      },
-      {
-        "name_id": "S149",
-        "symbol": "F_т",
-        "name": [
-          "gravitational force",
-          "сила тяжести"
-        ],
-        "domains": [
-          "dynamics",
-          "gravitation"
-        ],
-        "role": "weight_force",
-        "min_grade": 7,
-        "notation_id": "N014",
-        "index_tokens": [
-          "т"
-        ]
-      },
-      {
-        "name_id": "S150",
-        "symbol": "F",
-        "name": [
-          "net force",
-          "равнодействующая"
-        ],
-        "domains": [
-          "dynamics"
-        ],
-        "role": "resultant_force",
-        "min_grade": 9,
-        "notation_id": "N014",
-        "index_tokens": []
-      },
-      {
-        "name_id": "S151",
-        "symbol": "F",
-        "name": [
-          "Coulomb force",
-          "сила Кулона"
-        ],
-        "domains": [
-          "electrostatics"
-        ],
-        "role": "coulomb_force",
-        "min_grade": 10,
-        "notation_id": "N014",
-        "index_tokens": []
-      },
-      {
-        "name_id": "S152",
-        "symbol": "F_n",
-        "name": [
-          "normal force",
-          "сила нормального давления"
-        ],
-        "domains": [
-          "mechanics",
-          "fluid_mechanics"
-        ],
-        "role": "normal_force",
-        "min_grade": 7,
-        "notation_id": "N014",
-        "index_tokens": [
-          "n"
-        ]
-      },
-      {
-        "name_id": "S153",
-        "symbol": "F",
-        "name": [
-          "electric force",
-          "сила электрического поля"
-        ],
-        "domains": [
-          "electrostatics"
-        ],
-        "role": "electric_force",
-        "min_grade": 10,
-        "notation_id": "N014",
-        "index_tokens": []
+        "notation_kind": "compositional"
       }
     ],
     "Q005": [
@@ -444,192 +212,44 @@
         ],
         "domains": [
           "general",
-          "kinematics"
+          "kinematics",
+          "statistical_physics",
+          "oscillations_and_waves",
+          "geometrical_optics",
+          "fluid_mechanics"
         ],
         "role": "velocity",
-        "notes": "Скорость",
         "min_grade": 7,
-        "notation_id": "N010",
-        "index_tokens": []
+        "notation_kind": "compositional",
+        "domain_min_grade": {
+          "general": 7,
+          "kinematics": 7,
+          "statistical_physics": 10,
+          "oscillations_and_waves": 9,
+          "geometrical_optics": 9,
+          "fluid_mechanics": null
+        }
       },
       {
         "name_id": "S011",
         "symbol": "u",
         "name": [
-          "flow velocity",
-          "скорость потока"
+          "velocity",
+          "скорость"
         ],
         "domains": [
           "fluid_mechanics",
-          "kinematics"
-        ],
-        "role": "flow_velocity",
-        "notes": "Скорость потока.",
-        "min_grade": null,
-        "notation_id": "N011",
-        "index_tokens": []
-      },
-      {
-        "name_id": "S154",
-        "symbol": "v_0",
-        "name": [
-          "initial velocity",
-          "начальная скорость"
-        ],
-        "domains": [
-          "kinematics"
-        ],
-        "role": "initial_velocity",
-        "min_grade": 9,
-        "notation_id": "N010",
-        "index_tokens": [
-          "0"
-        ]
-      },
-      {
-        "name_id": "S155",
-        "symbol": "v_2",
-        "name": [
-          "final velocity",
-          "конечная скорость"
-        ],
-        "domains": [
-          "kinematics"
-        ],
-        "role": "final_velocity",
-        "min_grade": 9,
-        "notation_id": "N010",
-        "index_tokens": [
-          "2"
-        ]
-      },
-      {
-        "name_id": "S156",
-        "symbol": "v_отн",
-        "name": [
-          "relative velocity",
-          "относительная скорость"
-        ],
-        "domains": [
-          "kinematics"
-        ],
-        "role": "relative_velocity",
-        "min_grade": 9,
-        "notation_id": "N010",
-        "index_tokens": [
-          "отн"
-        ]
-      },
-      {
-        "name_id": "S157",
-        "symbol": "v_ср",
-        "name": [
-          "average speed",
-          "средняя путевая скорость"
-        ],
-        "domains": [
-          "kinematics"
-        ],
-        "role": "average_speed",
-        "min_grade": 7,
-        "notation_id": "N010",
-        "index_tokens": [
-          "ср"
-        ]
-      },
-      {
-        "name_id": "S158",
-        "symbol": "v_кв",
-        "name": [
-          "root mean square speed",
-          "среднеквадратичная скорость"
-        ],
-        "domains": [
-          "statistical_physics"
-        ],
-        "role": "rms_speed",
-        "min_grade": 10,
-        "notation_id": "N010",
-        "index_tokens": [
-          "кв"
-        ]
-      },
-      {
-        "name_id": "S159",
-        "symbol": "v",
-        "name": [
-          "wave speed",
-          "скорость распространения волны"
-        ],
-        "domains": [
-          "oscillations_and_waves"
-        ],
-        "role": "wave_speed",
-        "min_grade": 9,
-        "notation_id": "N010",
-        "index_tokens": []
-      },
-      {
-        "name_id": "S160",
-        "symbol": "v",
-        "name": [
-          "speed of light in medium",
-          "скорость света в среде"
-        ],
-        "domains": [
-          "geometrical_optics"
-        ],
-        "role": "light_speed",
-        "min_grade": 9,
-        "notation_id": "N010",
-        "index_tokens": []
-      },
-      {
-        "name_id": "S161",
-        "symbol": "v",
-        "name": [
-          "flow speed",
-          "скорость течения"
-        ],
-        "domains": [
-          "fluid_mechanics"
-        ],
-        "role": "flow_speed",
-        "min_grade": null,
-        "notation_id": "N010",
-        "index_tokens": []
-      },
-      {
-        "name_id": "S162",
-        "symbol": "v_x",
-        "name": [
-          "velocity component",
-          "проекция скорости"
-        ],
-        "domains": [
-          "kinematics"
-        ],
-        "role": "velocity_projection",
-        "min_grade": 9,
-        "notation_id": "N010",
-        "index_tokens": [
-          "x"
-        ]
-      },
-      {
-        "name_id": "S163",
-        "symbol": "u",
-        "name": [
-          "velocity after collision",
-          "скорость после взаимодействия"
-        ],
-        "domains": [
+          "kinematics",
           "dynamics"
         ],
-        "role": "outgoing_velocity",
+        "role": "velocity",
         "min_grade": 9,
-        "notation_id": "N011",
-        "index_tokens": []
+        "notation_kind": "compositional",
+        "domain_min_grade": {
+          "fluid_mechanics": null,
+          "kinematics": null,
+          "dynamics": 9
+        }
       }
     ],
     "Q006": [
@@ -645,10 +265,12 @@
           "kinematics"
         ],
         "role": "acceleration",
-        "notes": "Ускорение",
         "min_grade": 9,
-        "notation_id": "N035",
-        "index_tokens": []
+        "notation_kind": "compositional",
+        "domain_min_grade": {
+          "general": 9,
+          "kinematics": 9
+        }
       },
       {
         "name_id": "S116",
@@ -669,42 +291,7 @@
         "representation": "magnitude",
         "notes": "Ускорение свободного падения (модуль g ≈ 9.8 м/с² у поверхности Земли); в формулах маятника, Архимеда, потенциальной энергии.",
         "min_grade": 7,
-        "notation_id": "N116",
-        "index_tokens": []
-      },
-      {
-        "name_id": "S164",
-        "symbol": "a_n",
-        "name": [
-          "centripetal acceleration",
-          "центростремительное ускорение"
-        ],
-        "domains": [
-          "kinematics"
-        ],
-        "role": "centripetal_acceleration",
-        "min_grade": 9,
-        "notation_id": "N035",
-        "index_tokens": [
-          "n"
-        ]
-      },
-      {
-        "name_id": "S165",
-        "symbol": "a_x",
-        "name": [
-          "acceleration component",
-          "проекция ускорения"
-        ],
-        "domains": [
-          "kinematics"
-        ],
-        "role": "acceleration_projection",
-        "min_grade": 9,
-        "notation_id": "N035",
-        "index_tokens": [
-          "x"
-        ]
+        "notation_kind": "compositional"
       }
     ],
     "Q007": [
@@ -716,13 +303,22 @@
           "время"
         ],
         "domains": [
-          "general"
+          "general",
+          "kinematics",
+          "mechanics",
+          "thermodynamics",
+          "circuit_theory"
         ],
         "role": "time",
-        "notes": "Время",
         "min_grade": 5,
-        "notation_id": "N018",
-        "index_tokens": []
+        "notation_kind": "compositional",
+        "domain_min_grade": {
+          "general": 5,
+          "kinematics": 9,
+          "mechanics": 7,
+          "thermodynamics": 7,
+          "circuit_theory": 7
+        }
       },
       {
         "name_id": "S019",
@@ -737,8 +333,7 @@
         "role": "period",
         "notes": "Период",
         "min_grade": 9,
-        "notation_id": "N019",
-        "index_tokens": []
+        "notation_kind": "compositional"
       },
       {
         "name_id": "S107",
@@ -753,59 +348,7 @@
         "role": "time",
         "notes": "Альтернативное обозначение времени, в том числе длительности.",
         "min_grade": 5,
-        "notation_id": "N107",
-        "index_tokens": []
-      },
-      {
-        "name_id": "S166",
-        "symbol": "t_1",
-        "name": [
-          "initial time",
-          "начальный момент"
-        ],
-        "domains": [
-          "kinematics"
-        ],
-        "role": "initial_time",
-        "min_grade": 9,
-        "notation_id": "N018",
-        "index_tokens": [
-          "1"
-        ]
-      },
-      {
-        "name_id": "S167",
-        "symbol": "t_2",
-        "name": [
-          "final time",
-          "конечный момент"
-        ],
-        "domains": [
-          "kinematics"
-        ],
-        "role": "final_time",
-        "min_grade": 9,
-        "notation_id": "N018",
-        "index_tokens": [
-          "2"
-        ]
-      },
-      {
-        "name_id": "S168",
-        "symbol": "t",
-        "name": [
-          "duration",
-          "длительность процесса"
-        ],
-        "domains": [
-          "mechanics",
-          "thermodynamics",
-          "circuit_theory"
-        ],
-        "role": "duration",
-        "min_grade": 7,
-        "notation_id": "N018",
-        "index_tokens": []
+        "notation_kind": "compositional"
       }
     ],
     "Q008": [
@@ -823,8 +366,7 @@
         "role": "length",
         "notes": "Длина",
         "min_grade": 5,
-        "notation_id": "N007",
-        "index_tokens": []
+        "notation_kind": "compositional"
       },
       {
         "name_id": "S008",
@@ -840,8 +382,7 @@
         "role": "coordinate",
         "notes": "Координата",
         "min_grade": 9,
-        "notation_id": "N008",
-        "index_tokens": []
+        "notation_kind": "compositional"
       },
       {
         "name_id": "S009",
@@ -852,31 +393,42 @@
         ],
         "domains": [
           "kinematics",
-          "general"
+          "general",
+          "mechanics"
         ],
         "role": "path_length",
-        "notes": "Путь",
         "min_grade": 7,
-        "notation_id": "N009",
-        "index_tokens": []
+        "notation_kind": "compositional",
+        "domain_min_grade": {
+          "kinematics": 7,
+          "general": 7,
+          "mechanics": 9
+        }
       },
       {
         "name_id": "S020",
         "symbol": "r",
         "name": [
-          "radial distance",
-          "радиальное расстояние"
+          "radial coordinate / distance",
+          "радиальная координата / расстояние"
         ],
         "domains": [
           "general",
           "mechanics",
-          "dynamics"
+          "dynamics",
+          "kinematics",
+          "electrostatics"
         ],
         "role": "radial_distance",
-        "notes": "Скалярный модуль радиус-вектора, не сам вектор.",
         "min_grade": 9,
-        "notation_id": "N020",
-        "index_tokens": []
+        "notation_kind": "compositional",
+        "domain_min_grade": {
+          "general": 9,
+          "mechanics": 9,
+          "dynamics": 9,
+          "kinematics": 9,
+          "electrostatics": 10
+        }
       },
       {
         "name_id": "S021",
@@ -887,13 +439,17 @@
         ],
         "domains": [
           "general",
-          "geometry"
+          "geometry",
+          "gravitation"
         ],
         "role": "radius",
-        "notes": "Радиус",
         "min_grade": 5,
-        "notation_id": "N021",
-        "index_tokens": []
+        "notation_kind": "compositional",
+        "domain_min_grade": {
+          "general": 5,
+          "geometry": 5,
+          "gravitation": 9
+        }
       },
       {
         "name_id": "S022",
@@ -905,13 +461,20 @@
         "domains": [
           "general",
           "mechanics",
-          "geometry"
+          "geometry",
+          "geometrical_optics",
+          "fluid_mechanics"
         ],
         "role": "height",
-        "notes": "Высота",
         "min_grade": 5,
-        "notation_id": "N022",
-        "index_tokens": []
+        "notation_kind": "compositional",
+        "domain_min_grade": {
+          "general": 5,
+          "mechanics": 5,
+          "geometry": 5,
+          "geometrical_optics": 11,
+          "fluid_mechanics": 7
+        }
       },
       {
         "name_id": "S023",
@@ -923,13 +486,18 @@
         "domains": [
           "general",
           "optics",
-          "geometrical_optics"
+          "geometrical_optics",
+          "electrostatics"
         ],
         "role": "distance",
-        "notes": "Расстояние",
         "min_grade": 8,
-        "notation_id": "N023",
-        "index_tokens": []
+        "notation_kind": "compositional",
+        "domain_min_grade": {
+          "general": 8,
+          "optics": 8,
+          "geometrical_optics": 8,
+          "electrostatics": 10
+        }
       },
       {
         "name_id": "S025",
@@ -944,8 +512,7 @@
         "role": "amplitude",
         "notes": "Амплитуда",
         "min_grade": 9,
-        "notation_id": "N025",
-        "index_tokens": []
+        "notation_kind": "compositional"
       },
       {
         "name_id": "S026",
@@ -956,13 +523,17 @@
         ],
         "domains": [
           "oscillations_and_waves",
-          "wave_optics"
+          "wave_optics",
+          "quantum_physics"
         ],
         "role": "wavelength",
-        "notes": "Длина волны",
         "min_grade": 9,
-        "notation_id": "N026",
-        "index_tokens": []
+        "notation_kind": "compositional",
+        "domain_min_grade": {
+          "oscillations_and_waves": 9,
+          "wave_optics": 9,
+          "quantum_physics": 11
+        }
       },
       {
         "name_id": "S102",
@@ -979,8 +550,7 @@
         "role": "path_difference",
         "notes": "Оптическая разность хода; в интерференции Δ = kλ, Δ = (2k+1)λ/2",
         "min_grade": 11,
-        "notation_id": "N102",
-        "index_tokens": []
+        "notation_kind": "compositional"
       },
       {
         "name_id": "S027",
@@ -996,8 +566,7 @@
         "role": "focal_length",
         "notes": "Фокусное расстояние",
         "min_grade": 8,
-        "notation_id": "N027",
-        "index_tokens": []
+        "notation_kind": "compositional"
       },
       {
         "name_id": "S028",
@@ -1013,160 +582,21 @@
         "role": "image_distance",
         "notes": "Расстояние до изображения",
         "min_grade": 8,
-        "notation_id": "N028",
-        "index_tokens": []
-      },
-      {
-        "name_id": "S169",
-        "symbol": "r",
-        "name": [
-          "displacement",
-          "перемещение"
-        ],
-        "domains": [
-          "kinematics"
-        ],
-        "role": "displacement",
-        "min_grade": 9,
-        "notation_id": "N020",
-        "index_tokens": []
-      },
-      {
-        "name_id": "S170",
-        "symbol": "R",
-        "name": [
-          "orbital radius",
-          "радиус орбиты"
-        ],
-        "domains": [
-          "gravitation"
-        ],
-        "role": "orbital_radius",
-        "min_grade": 9,
-        "notation_id": "N021",
-        "index_tokens": []
-      },
-      {
-        "name_id": "S171",
-        "symbol": "d",
-        "name": [
-          "plate separation",
-          "расстояние между обкладками"
-        ],
-        "domains": [
-          "electrostatics"
-        ],
-        "role": "plate_spacing",
-        "min_grade": 10,
-        "notation_id": "N023",
-        "index_tokens": []
+        "notation_kind": "compositional"
       },
       {
         "name_id": "S172",
         "symbol": "H",
         "name": [
-          "image height",
-          "высота изображения"
+          "height",
+          "высота"
         ],
         "domains": [
           "geometrical_optics"
         ],
-        "role": "image_height",
+        "role": "height",
         "min_grade": 11,
-        "notation_id": "N172",
-        "index_tokens": []
-      },
-      {
-        "name_id": "S173",
-        "symbol": "h",
-        "name": [
-          "object height",
-          "высота предмета"
-        ],
-        "domains": [
-          "geometrical_optics"
-        ],
-        "role": "object_height",
-        "min_grade": 11,
-        "notation_id": "N022",
-        "index_tokens": []
-      },
-      {
-        "name_id": "S174",
-        "symbol": "h",
-        "name": [
-          "depth",
-          "глубина"
-        ],
-        "domains": [
-          "fluid_mechanics"
-        ],
-        "role": "depth",
-        "min_grade": 7,
-        "notation_id": "N022",
-        "index_tokens": []
-      },
-      {
-        "name_id": "S175",
-        "symbol": "r",
-        "name": [
-          "distance from charge",
-          "расстояние до заряда"
-        ],
-        "domains": [
-          "electrostatics"
-        ],
-        "role": "charge_distance",
-        "min_grade": 10,
-        "notation_id": "N020",
-        "index_tokens": []
-      },
-      {
-        "name_id": "S176",
-        "symbol": "λ",
-        "name": [
-          "de Broglie wavelength",
-          "длина волны де Бройля"
-        ],
-        "domains": [
-          "quantum_physics"
-        ],
-        "role": "matter_wavelength",
-        "min_grade": 11,
-        "notation_id": "N026",
-        "index_tokens": []
-      },
-      {
-        "name_id": "S210",
-        "symbol": "λ_макс",
-        "name": [
-          "threshold wavelength",
-          "пороговая длина волны"
-        ],
-        "domains": [
-          "quantum_physics"
-        ],
-        "role": "threshold_wavelength",
-        "min_grade": 11,
-        "notation_id": "N026",
-        "index_tokens": [
-          "макс"
-        ]
-      },
-      {
-        "name_id": "S211",
-        "symbol": "s",
-        "name": [
-          "displacement magnitude",
-          "модуль перемещения"
-        ],
-        "domains": [
-          "mechanics"
-        ],
-        "role": "displacement_magnitude",
-        "min_grade": 9,
-        "notation_id": "N009",
-        "index_tokens": []
+        "notation_kind": "compositional"
       }
     ],
     "Q009": [
@@ -1179,13 +609,25 @@
         ],
         "domains": [
           "mechanics",
-          "dynamics"
+          "dynamics",
+          "photoelectric_effect",
+          "thermodynamics",
+          "circuit_theory",
+          "electrostatics",
+          "gravitation"
         ],
         "role": "work",
-        "notes": "Работа",
         "min_grade": 7,
-        "notation_id": "N015",
-        "index_tokens": []
+        "notation_kind": "compositional",
+        "domain_min_grade": {
+          "mechanics": 7,
+          "dynamics": 7,
+          "photoelectric_effect": 11,
+          "thermodynamics": 10,
+          "circuit_theory": 8,
+          "electrostatics": 8,
+          "gravitation": 9
+        }
       },
       {
         "name_id": "S016",
@@ -1201,174 +643,7 @@
         "role": "electrical_work",
         "notes": "Работа тока",
         "min_grade": 8,
-        "notation_id": "N016",
-        "index_tokens": []
-      },
-      {
-        "name_id": "S104",
-        "symbol": "A_вых",
-        "name": [
-          "work function",
-          "работа выхода"
-        ],
-        "domains": [
-          "photoelectric_effect"
-        ],
-        "role": "work_function",
-        "notes": "Минимальная положительная энергия удаления электрона из материала в вакуум; зависит от материала и состояния поверхности.",
-        "min_grade": 11,
-        "notation_id": "N015",
-        "index_tokens": [
-          "вых"
-        ]
-      },
-      {
-        "name_id": "S177",
-        "symbol": "A",
-        "name": [
-          "work by gas",
-          "работа газа"
-        ],
-        "domains": [
-          "thermodynamics"
-        ],
-        "role": "gas_work",
-        "min_grade": 10,
-        "notation_id": "N015",
-        "index_tokens": []
-      },
-      {
-        "name_id": "S178",
-        "symbol": "A_внеш",
-        "name": [
-          "work on gas",
-          "работа над газом"
-        ],
-        "domains": [
-          "thermodynamics"
-        ],
-        "role": "external_work",
-        "min_grade": 10,
-        "notation_id": "N015",
-        "index_tokens": [
-          "внеш"
-        ]
-      },
-      {
-        "name_id": "S179",
-        "symbol": "A",
-        "name": [
-          "work by field",
-          "работа электрического поля"
-        ],
-        "domains": [
-          "circuit_theory",
-          "electrostatics"
-        ],
-        "role": "field_work",
-        "min_grade": 8,
-        "notation_id": "N015",
-        "index_tokens": []
-      },
-      {
-        "name_id": "S180",
-        "symbol": "A",
-        "name": [
-          "electrical work",
-          "работа тока"
-        ],
-        "domains": [
-          "circuit_theory"
-        ],
-        "role": "current_work",
-        "min_grade": 8,
-        "notation_id": "N015",
-        "index_tokens": []
-      },
-      {
-        "name_id": "S181",
-        "symbol": "A_пол",
-        "name": [
-          "useful work",
-          "полезная работа"
-        ],
-        "domains": [
-          "mechanics"
-        ],
-        "role": "useful_work",
-        "min_grade": 7,
-        "notation_id": "N015",
-        "index_tokens": [
-          "пол"
-        ]
-      },
-      {
-        "name_id": "S182",
-        "symbol": "A_зат",
-        "name": [
-          "input work",
-          "затраченная работа"
-        ],
-        "domains": [
-          "mechanics"
-        ],
-        "role": "input_work",
-        "min_grade": 7,
-        "notation_id": "N015",
-        "index_tokens": [
-          "зат"
-        ]
-      },
-      {
-        "name_id": "S183",
-        "symbol": "A_пот",
-        "name": [
-          "lost work",
-          "потери работы"
-        ],
-        "domains": [
-          "mechanics"
-        ],
-        "role": "lost_work",
-        "min_grade": 7,
-        "notation_id": "N015",
-        "index_tokens": [
-          "пот"
-        ]
-      },
-      {
-        "name_id": "S184",
-        "symbol": "A_т",
-        "name": [
-          "gravitational work",
-          "работа силы тяжести"
-        ],
-        "domains": [
-          "gravitation"
-        ],
-        "role": "gravity_work",
-        "min_grade": 9,
-        "notation_id": "N015",
-        "index_tokens": [
-          "т"
-        ]
-      },
-      {
-        "name_id": "S185",
-        "symbol": "A_рез",
-        "name": [
-          "net work",
-          "работа равнодействующей"
-        ],
-        "domains": [
-          "dynamics"
-        ],
-        "role": "net_work",
-        "min_grade": 9,
-        "notation_id": "N015",
-        "index_tokens": [
-          "рез"
-        ]
+        "notation_kind": "compositional"
       }
     ],
     "Q010": [
@@ -1380,77 +655,16 @@
           "количество теплоты"
         ],
         "domains": [
-          "thermodynamics"
-        ],
-        "role": "heat",
-        "notes": "Количество теплоты",
-        "min_grade": 8,
-        "notation_id": "N017",
-        "index_tokens": []
-      },
-      {
-        "name_id": "S186",
-        "symbol": "Q_пол",
-        "name": [
-          "absorbed heat",
-          "полученная теплота"
-        ],
-        "domains": [
-          "thermodynamics"
-        ],
-        "role": "absorbed_heat",
-        "min_grade": 8,
-        "notation_id": "N017",
-        "index_tokens": [
-          "пол"
-        ]
-      },
-      {
-        "name_id": "S187",
-        "symbol": "Q_отд",
-        "name": [
-          "released heat",
-          "отданная теплота"
-        ],
-        "domains": [
-          "thermodynamics"
-        ],
-        "role": "released_heat",
-        "min_grade": 8,
-        "notation_id": "N017",
-        "index_tokens": [
-          "отд"
-        ]
-      },
-      {
-        "name_id": "S188",
-        "symbol": "Q",
-        "name": [
-          "heat of combustion",
-          "теплота сгорания"
-        ],
-        "domains": [
-          "thermodynamics"
-        ],
-        "role": "combustion_heat",
-        "min_grade": 8,
-        "notation_id": "N017",
-        "index_tokens": []
-      },
-      {
-        "name_id": "S189",
-        "symbol": "Q",
-        "name": [
-          "Joule heat",
-          "джоулева теплота"
-        ],
-        "domains": [
+          "thermodynamics",
           "circuit_theory"
         ],
-        "role": "joule_heat",
+        "role": "heat",
         "min_grade": 8,
-        "notation_id": "N017",
-        "index_tokens": []
+        "notation_kind": "compositional",
+        "domain_min_grade": {
+          "thermodynamics": 8,
+          "circuit_theory": 8
+        }
       }
     ],
     "Q011": [
@@ -1467,10 +681,13 @@
           "circuit_theory"
         ],
         "role": "power",
-        "notes": "Мощность",
         "min_grade": 7,
-        "notation_id": "N029",
-        "index_tokens": []
+        "notation_kind": "compositional",
+        "domain_min_grade": {
+          "general": 7,
+          "mechanics": 7,
+          "circuit_theory": 7
+        }
       },
       {
         "name_id": "S030",
@@ -1486,72 +703,7 @@
         "role": "mechanical_power",
         "notes": "Механическая мощность",
         "min_grade": 7,
-        "notation_id": "N030",
-        "index_tokens": []
-      },
-      {
-        "name_id": "S190",
-        "symbol": "P_пол",
-        "name": [
-          "useful power",
-          "полезная мощность"
-        ],
-        "domains": [
-          "mechanics"
-        ],
-        "role": "useful_power",
-        "min_grade": 7,
-        "notation_id": "N029",
-        "index_tokens": [
-          "пол"
-        ]
-      },
-      {
-        "name_id": "S191",
-        "symbol": "P_зат",
-        "name": [
-          "input power",
-          "затраченная мощность"
-        ],
-        "domains": [
-          "mechanics"
-        ],
-        "role": "input_power",
-        "min_grade": 7,
-        "notation_id": "N029",
-        "index_tokens": [
-          "зат"
-        ]
-      },
-      {
-        "name_id": "S192",
-        "symbol": "P",
-        "name": [
-          "electric power",
-          "электрическая мощность"
-        ],
-        "domains": [
-          "circuit_theory"
-        ],
-        "role": "electric_power",
-        "min_grade": 8,
-        "notation_id": "N029",
-        "index_tokens": []
-      },
-      {
-        "name_id": "S193",
-        "symbol": "P",
-        "name": [
-          "mechanical power",
-          "механическая мощность"
-        ],
-        "domains": [
-          "mechanics"
-        ],
-        "role": "mechanical_power",
-        "min_grade": 7,
-        "notation_id": "N029",
-        "index_tokens": []
+        "notation_kind": "compositional"
       }
     ],
     "Q012": [
@@ -1564,13 +716,17 @@
         ],
         "domains": [
           "circuit_theory",
-          "electromagnetism"
+          "electromagnetism",
+          "electrodynamics"
         ],
         "role": "emf",
-        "notes": "ЭДС",
         "min_grade": 10,
-        "notation_id": "N032",
-        "index_tokens": []
+        "notation_kind": "compositional",
+        "domain_min_grade": {
+          "circuit_theory": 10,
+          "electromagnetism": 10,
+          "electrodynamics": 11
+        }
       },
       {
         "name_id": "S033",
@@ -1585,8 +741,7 @@
         "role": "potential_phi",
         "notes": "Потенциал",
         "min_grade": 10,
-        "notation_id": "N033",
-        "index_tokens": []
+        "notation_kind": "compositional"
       },
       {
         "name_id": "S106",
@@ -1602,23 +757,7 @@
         "role": "voltage",
         "notes": "Разность потенциалов на участке цепи в электростатическом или квазистационарном приближении.",
         "min_grade": 8,
-        "notation_id": "N106",
-        "index_tokens": []
-      },
-      {
-        "name_id": "S194",
-        "symbol": "ε",
-        "name": [
-          "self induced emf",
-          "ЭДС самоиндукции"
-        ],
-        "domains": [
-          "electrodynamics"
-        ],
-        "role": "self_inductance_emf",
-        "min_grade": 11,
-        "notation_id": "N032",
-        "index_tokens": []
+        "notation_kind": "compositional"
       }
     ],
     "Q013": [
@@ -1636,8 +775,7 @@
         "role": "spring_constant",
         "notes": "Жёсткость пружины",
         "min_grade": 7,
-        "notation_id": "N036",
-        "index_tokens": []
+        "notation_kind": "compositional"
       }
     ],
     "Q014": [
@@ -1655,8 +793,7 @@
         "role": "friction_coefficient",
         "notes": "Коэффициент трения",
         "min_grade": 7,
-        "notation_id": "N037",
-        "index_tokens": []
+        "notation_kind": "compositional"
       }
     ],
     "Q015": [
@@ -1674,8 +811,7 @@
         "role": "refractive_index",
         "notes": "Показатель преломления",
         "min_grade": 8,
-        "notation_id": "N038",
-        "index_tokens": []
+        "notation_kind": "compositional"
       }
     ],
     "Q016": [
@@ -1692,8 +828,7 @@
         "role": "specific_heat",
         "notes": "Удельная теплоёмкость",
         "min_grade": 8,
-        "notation_id": "N039",
-        "index_tokens": []
+        "notation_kind": "compositional"
       }
     ],
     "Q017": [
@@ -1710,8 +845,7 @@
         "role": "latent_heat_fusion",
         "notes": "Удельная теплота плавления",
         "min_grade": 8,
-        "notation_id": "N040",
-        "index_tokens": []
+        "notation_kind": "compositional"
       }
     ],
     "Q018": [
@@ -1728,8 +862,7 @@
         "role": "latent_heat_vaporization",
         "notes": "Удельная теплота парообразования",
         "min_grade": 8,
-        "notation_id": "N041",
-        "index_tokens": []
+        "notation_kind": "compositional"
       }
     ],
     "Q019": [
@@ -1747,8 +880,7 @@
         "role": "permittivity",
         "notes": "Диэлектрическая проницаемость",
         "min_grade": 10,
-        "notation_id": "N042",
-        "index_tokens": []
+        "notation_kind": "compositional"
       }
     ],
     "Q020": [
@@ -1766,8 +898,7 @@
         "role": "permeability",
         "notes": "Магнитная проницаемость",
         "min_grade": 11,
-        "notation_id": "N044",
-        "index_tokens": []
+        "notation_kind": "compositional"
       }
     ],
     "Q021": [
@@ -1785,8 +916,7 @@
         "role": "molar_mass",
         "notes": "Молярная масса",
         "min_grade": 10,
-        "notation_id": "N046",
-        "index_tokens": []
+        "notation_kind": "compositional"
       },
       {
         "name_id": "S047",
@@ -1801,8 +931,7 @@
         "role": "molar_mass_alt",
         "notes": "Часто M",
         "min_grade": 10,
-        "notation_id": "N047",
-        "index_tokens": []
+        "notation_kind": "compositional"
       }
     ],
     "Q022": [
@@ -1820,8 +949,7 @@
         "role": "particle_number",
         "notes": "Число частиц / молекул",
         "min_grade": 10,
-        "notation_id": "N048",
-        "index_tokens": []
+        "notation_kind": "compositional"
       }
     ],
     "Q023": [
@@ -1839,8 +967,7 @@
         "role": "number_density",
         "notes": "Концентрация частиц",
         "min_grade": 10,
-        "notation_id": "N049",
-        "index_tokens": []
+        "notation_kind": "compositional"
       }
     ],
     "Q024": [
@@ -1858,8 +985,7 @@
         "role": "amount_of_substance",
         "notes": "Количество вещества (моль)",
         "min_grade": 10,
-        "notation_id": "N050",
-        "index_tokens": []
+        "notation_kind": "compositional"
       },
       {
         "name_id": "S051",
@@ -1874,8 +1000,7 @@
         "role": "amount_of_substance_alt",
         "notes": "Иногда n",
         "min_grade": 10,
-        "notation_id": "N051",
-        "index_tokens": []
+        "notation_kind": "compositional"
       }
     ],
     "Q025": [
@@ -1893,8 +1018,7 @@
         "role": "density",
         "notes": "Плотность",
         "min_grade": 7,
-        "notation_id": "N052",
-        "index_tokens": []
+        "notation_kind": "compositional"
       }
     ],
     "Q026": [
@@ -1912,8 +1036,7 @@
         "role": "torque",
         "notes": "Момент силы",
         "min_grade": 7,
-        "notation_id": "N053",
-        "index_tokens": []
+        "notation_kind": "compositional"
       },
       {
         "name_id": "S054",
@@ -1929,8 +1052,7 @@
         "role": "torque_tau",
         "notes": "Часто τ",
         "min_grade": 7,
-        "notation_id": "N054",
-        "index_tokens": []
+        "notation_kind": "compositional"
       }
     ],
     "Q027": [
@@ -1947,92 +1069,13 @@
           "thermodynamics"
         ],
         "role": "pressure",
-        "notes": "Давление",
         "min_grade": 7,
-        "notation_id": "N055",
-        "index_tokens": []
-      },
-      {
-        "name_id": "S195",
-        "symbol": "p",
-        "name": [
-          "absolute pressure",
-          "абсолютное давление"
-        ],
-        "domains": [
-          "fluid_mechanics",
-          "thermodynamics"
-        ],
-        "role": "absolute_pressure",
-        "min_grade": 7,
-        "notation_id": "N055",
-        "index_tokens": []
-      },
-      {
-        "name_id": "S196",
-        "symbol": "p_изб",
-        "name": [
-          "gauge pressure",
-          "избыточное давление"
-        ],
-        "domains": [
-          "fluid_mechanics"
-        ],
-        "role": "gauge_pressure",
-        "min_grade": 7,
-        "notation_id": "N055",
-        "index_tokens": [
-          "изб"
-        ]
-      },
-      {
-        "name_id": "S197",
-        "symbol": "p_0",
-        "name": [
-          "external pressure",
-          "внешнее давление"
-        ],
-        "domains": [
-          "fluid_mechanics"
-        ],
-        "role": "ambient_pressure",
-        "min_grade": 7,
-        "notation_id": "N055",
-        "index_tokens": [
-          "0"
-        ]
-      },
-      {
-        "name_id": "S198",
-        "symbol": "p_атм",
-        "name": [
-          "atmospheric pressure",
-          "атмосферное давление"
-        ],
-        "domains": [
-          "fluid_mechanics"
-        ],
-        "role": "atmospheric_pressure",
-        "min_grade": 7,
-        "notation_id": "N055",
-        "index_tokens": [
-          "атм"
-        ]
-      },
-      {
-        "name_id": "S199",
-        "symbol": "p",
-        "name": [
-          "hydrostatic pressure",
-          "гидростатическое давление"
-        ],
-        "domains": [
-          "fluid_mechanics"
-        ],
-        "role": "hydrostatic_pressure",
-        "min_grade": 7,
-        "notation_id": "N055",
-        "index_tokens": []
+        "notation_kind": "compositional",
+        "domain_min_grade": {
+          "continuum_mechanics": 7,
+          "fluid_mechanics": 7,
+          "thermodynamics": 7
+        }
       }
     ],
     "Q028": [
@@ -2052,8 +1095,7 @@
         "role": "volume",
         "notes": "Объём",
         "min_grade": 5,
-        "notation_id": "N057",
-        "index_tokens": []
+        "notation_kind": "compositional"
       }
     ],
     "Q029": [
@@ -2070,8 +1112,7 @@
         "role": "temperature",
         "notes": "Абсолютная температура",
         "min_grade": 10,
-        "notation_id": "N058",
-        "index_tokens": []
+        "notation_kind": "compositional"
       },
       {
         "name_id": "S109",
@@ -2086,8 +1127,7 @@
         "role": "temperature_celsius",
         "notes": "Температура по шкале Цельсия; T — абсолютная температура.",
         "min_grade": 6,
-        "notation_id": "N109",
-        "index_tokens": []
+        "notation_kind": "compositional"
       }
     ],
     "Q030": [
@@ -2105,8 +1145,7 @@
         "role": "electric_charge",
         "notes": "Заряд",
         "min_grade": 8,
-        "notation_id": "N059",
-        "index_tokens": []
+        "notation_kind": "compositional"
       }
     ],
     "Q031": [
@@ -2122,61 +1161,12 @@
           "circuit_theory"
         ],
         "role": "electric_current",
-        "notes": "Сила тока",
         "min_grade": 8,
-        "notation_id": "N061",
-        "index_tokens": []
-      },
-      {
-        "name_id": "S203",
-        "symbol": "I_кз",
-        "name": [
-          "short circuit current",
-          "ток короткого замыкания"
-        ],
-        "domains": [
-          "circuit_theory"
-        ],
-        "role": "short_circuit_current",
-        "min_grade": 10,
-        "notation_id": "N061",
-        "index_tokens": [
-          "кз"
-        ]
-      },
-      {
-        "name_id": "S204",
-        "symbol": "I_1",
-        "name": [
-          "primary current",
-          "первичный ток"
-        ],
-        "domains": [
-          "electrodynamics"
-        ],
-        "role": "primary_current",
-        "min_grade": 11,
-        "notation_id": "N061",
-        "index_tokens": [
-          "1"
-        ]
-      },
-      {
-        "name_id": "S205",
-        "symbol": "I_2",
-        "name": [
-          "secondary current",
-          "вторичный ток"
-        ],
-        "domains": [
-          "electrodynamics"
-        ],
-        "role": "secondary_current",
-        "min_grade": 11,
-        "notation_id": "N061",
-        "index_tokens": [
-          "2"
-        ]
+        "notation_kind": "compositional",
+        "domain_min_grade": {
+          "electrodynamics": 8,
+          "circuit_theory": 8
+        }
       }
     ],
     "Q032": [
@@ -2194,8 +1184,7 @@
         "role": "magnetic_induction",
         "notes": "Магнитная индукция",
         "min_grade": 9,
-        "notation_id": "N062",
-        "index_tokens": []
+        "notation_kind": "compositional"
       }
     ],
     "Q033": [
@@ -2213,8 +1202,7 @@
         "role": "magnetic_flux",
         "notes": "Магнитный поток",
         "min_grade": 11,
-        "notation_id": "N063",
-        "index_tokens": []
+        "notation_kind": "compositional"
       }
     ],
     "Q034": [
@@ -2232,8 +1220,7 @@
         "role": "capacitance",
         "notes": "Электрическая ёмкость",
         "min_grade": 10,
-        "notation_id": "N064",
-        "index_tokens": []
+        "notation_kind": "compositional"
       }
     ],
     "Q035": [
@@ -2251,8 +1238,7 @@
         "role": "inductance",
         "notes": "Индуктивность",
         "min_grade": 11,
-        "notation_id": "N065",
-        "index_tokens": []
+        "notation_kind": "compositional"
       }
     ],
     "Q036": [
@@ -2270,8 +1256,7 @@
         "role": "optical_power",
         "notes": "Оптическая сила линзы",
         "min_grade": 8,
-        "notation_id": "N075",
-        "index_tokens": []
+        "notation_kind": "compositional"
       }
     ],
     "Q037": [
@@ -2284,13 +1269,17 @@
         ],
         "domains": [
           "oscillations_and_waves",
-          "general"
+          "general",
+          "quantum_physics"
         ],
         "role": "frequency",
-        "notes": "Частота",
         "min_grade": 9,
-        "notation_id": "N076",
-        "index_tokens": []
+        "notation_kind": "compositional",
+        "domain_min_grade": {
+          "oscillations_and_waves": 9,
+          "general": 9,
+          "quantum_physics": 11
+        }
       },
       {
         "name_id": "S077",
@@ -2305,25 +1294,7 @@
         "role": "frequency_f",
         "notes": "Часто используют f",
         "min_grade": 9,
-        "notation_id": "N077",
-        "index_tokens": []
-      },
-      {
-        "name_id": "S209",
-        "symbol": "ν_мин",
-        "name": [
-          "threshold frequency",
-          "красная граница фотоэффекта"
-        ],
-        "domains": [
-          "quantum_physics"
-        ],
-        "role": "threshold_frequency",
-        "min_grade": 11,
-        "notation_id": "N076",
-        "index_tokens": [
-          "мин"
-        ]
+        "notation_kind": "compositional"
       }
     ],
     "Q038": [
@@ -2339,25 +1310,12 @@
           "circuit_theory"
         ],
         "role": "resistance",
-        "notes": "Электрическое сопротивление",
         "min_grade": 8,
-        "notation_id": "N078",
-        "index_tokens": []
-      },
-      {
-        "name_id": "S200",
-        "symbol": "R",
-        "name": [
-          "external resistance",
-          "внешнее сопротивление"
-        ],
-        "domains": [
-          "circuit_theory"
-        ],
-        "role": "external_resistance",
-        "min_grade": 10,
-        "notation_id": "N078",
-        "index_tokens": []
+        "notation_kind": "compositional",
+        "domain_min_grade": {
+          "electrodynamics": 8,
+          "circuit_theory": 8
+        }
       },
       {
         "name_id": "S201",
@@ -2371,23 +1329,7 @@
         ],
         "role": "internal_resistance",
         "min_grade": 10,
-        "notation_id": "N201",
-        "index_tokens": []
-      },
-      {
-        "name_id": "S202",
-        "symbol": "R",
-        "name": [
-          "load resistance",
-          "сопротивление нагрузки"
-        ],
-        "domains": [
-          "circuit_theory"
-        ],
-        "role": "load_resistance",
-        "min_grade": 8,
-        "notation_id": "N078",
-        "index_tokens": []
+        "notation_kind": "compositional"
       }
     ],
     "Q039": [
@@ -2405,8 +1347,7 @@
         "role": "conductance",
         "notes": "Электрическая проводимость",
         "min_grade": null,
-        "notation_id": "N079",
-        "index_tokens": []
+        "notation_kind": "compositional"
       }
     ],
     "Q040": [
@@ -2423,8 +1364,7 @@
         "role": "resistivity",
         "notes": "Удельное электрическое сопротивление (не путать с плотностью)",
         "min_grade": 8,
-        "notation_id": "N080",
-        "index_tokens": []
+        "notation_kind": "compositional"
       }
     ],
     "Q041": [
@@ -2441,8 +1381,7 @@
         "role": "conductivity",
         "notes": "Удельная электропроводность",
         "min_grade": null,
-        "notation_id": "N081",
-        "index_tokens": []
+        "notation_kind": "compositional"
       }
     ],
     "C001": [
@@ -2461,8 +1400,7 @@
         "role": "speed_of_light",
         "notes": "Скорость света",
         "min_grade": 8,
-        "notation_id": "N066",
-        "index_tokens": []
+        "notation_kind": "fixed"
       }
     ],
     "C002": [
@@ -2479,8 +1417,7 @@
         "role": "planck_constant",
         "notes": "Постоянная Планка",
         "min_grade": 11,
-        "notation_id": "N067",
-        "index_tokens": []
+        "notation_kind": "fixed"
       }
     ],
     "C003": [
@@ -2499,8 +1436,7 @@
         "role": "gravitational_constant",
         "notes": "Гравитационная постоянная",
         "min_grade": 9,
-        "notation_id": "N069",
-        "index_tokens": []
+        "notation_kind": "fixed"
       }
     ],
     "C004": [
@@ -2518,8 +1454,7 @@
         "role": "gas_constant",
         "notes": "Универсальная газовая постоянная",
         "min_grade": 10,
-        "notation_id": "N070",
-        "index_tokens": []
+        "notation_kind": "fixed"
       }
     ],
     "C005": [
@@ -2535,25 +1470,15 @@
           "thermodynamics"
         ],
         "role": "boltzmann_constant",
-        "notes": "Постоянная Больцмана",
         "min_grade": 10,
-        "notation_id": "N071",
-        "index_tokens": []
-      },
-      {
-        "name_id": "S133",
-        "symbol": "k_B",
-        "name": [
-          "Boltzmann constant",
-          "постоянная Больцмана"
+        "notation_kind": "fixed",
+        "aliases": [
+          "k_B"
         ],
-        "domains": [
-          "statistical_physics"
-        ],
-        "role": "boltzmann_constant",
-        "min_grade": 10,
-        "notation_id": "N071",
-        "index_tokens": []
+        "domain_min_grade": {
+          "statistical_physics": 10,
+          "thermodynamics": 10
+        }
       }
     ],
     "C006": [
@@ -2569,25 +1494,15 @@
           "electromagnetism"
         ],
         "role": "electric_constant",
-        "notes": "Электрическая постоянная",
         "min_grade": 10,
-        "notation_id": "N073",
-        "index_tokens": []
-      },
-      {
-        "name_id": "S134",
-        "symbol": "ε_0",
-        "name": [
-          "vacuum permittivity",
-          "электрическая постоянная"
+        "notation_kind": "fixed",
+        "aliases": [
+          "ε_0"
         ],
-        "domains": [
-          "electrostatics"
-        ],
-        "role": "vacuum_permittivity",
-        "min_grade": 10,
-        "notation_id": "N073",
-        "index_tokens": []
+        "domain_min_grade": {
+          "electrostatics": 10,
+          "electromagnetism": 10
+        }
       }
     ],
     "C007": [
@@ -2605,8 +1520,7 @@
         "role": "magnetic_constant",
         "notes": "Магнитная постоянная",
         "min_grade": null,
-        "notation_id": "N074",
-        "index_tokens": []
+        "notation_kind": "fixed"
       }
     ],
     "M001": [
@@ -2623,8 +1537,7 @@
         "role": "pi",
         "notes": "Пи; pi — текстовая запись при вводе.",
         "min_grade": 6,
-        "notation_id": "N082",
-        "index_tokens": []
+        "notation_kind": "fixed"
       }
     ],
     "M002": [
@@ -2641,8 +1554,7 @@
         "role": "eulers_number",
         "notes": "Число Эйлера",
         "min_grade": 10,
-        "notation_id": "N084",
-        "index_tokens": []
+        "notation_kind": "fixed"
       }
     ],
     "M003": [
@@ -2659,8 +1571,7 @@
         "role": "golden_ratio",
         "notes": "Золотое сечение; ϕ — вариант начертания φ.",
         "min_grade": null,
-        "notation_id": "N086",
-        "index_tokens": []
+        "notation_kind": "fixed"
       }
     ],
     "M004": [
@@ -2677,8 +1588,7 @@
         "role": "euler_mascheroni",
         "notes": "Постоянная Эйлера-Маскерони",
         "min_grade": null,
-        "notation_id": "N089",
-        "index_tokens": []
+        "notation_kind": "fixed"
       }
     ],
     "M009": [
@@ -2695,8 +1605,7 @@
         "role": "two_pi",
         "notes": "Два пи",
         "min_grade": 10,
-        "notation_id": "N097",
-        "index_tokens": []
+        "notation_kind": "fixed"
       },
       {
         "name_id": "S098",
@@ -2711,8 +1620,7 @@
         "role": "tau",
         "notes": "Тау = 2π",
         "min_grade": null,
-        "notation_id": "N098",
-        "index_tokens": []
+        "notation_kind": "fixed"
       }
     ],
     "M010": [
@@ -2729,8 +1637,7 @@
         "role": "imaginary_unit",
         "notes": "Мнимая единица",
         "min_grade": null,
-        "notation_id": "N099",
-        "index_tokens": []
+        "notation_kind": "fixed"
       },
       {
         "name_id": "S100",
@@ -2746,8 +1653,7 @@
         "role": "imaginary_unit_j",
         "notes": "Часто j вместо i",
         "min_grade": null,
-        "notation_id": "N100",
-        "index_tokens": []
+        "notation_kind": "fixed"
       }
     ],
     "Q042": [
@@ -2767,8 +1673,7 @@
         "role": "area",
         "notes": "Площадь контура/поверхности; в магнитном потоке Φ = B S cos α.",
         "min_grade": 5,
-        "notation_id": "N110",
-        "index_tokens": []
+        "notation_kind": "compositional"
       }
     ],
     "Q043": [
@@ -2783,29 +1688,38 @@
           "mechanics",
           "electromagnetism",
           "optics",
-          "wave_physics"
+          "wave_physics",
+          "geometrical_optics"
         ],
         "role": "angle",
-        "notes": "Угол между физическими направлениями или угол падения/дифракции.",
         "min_grade": 5,
-        "notation_id": "N111",
-        "index_tokens": []
+        "notation_kind": "compositional",
+        "domain_min_grade": {
+          "mechanics": 5,
+          "electromagnetism": 5,
+          "optics": 5,
+          "wave_physics": 5,
+          "geometrical_optics": 9
+        }
       },
       {
         "name_id": "S112",
         "symbol": "β",
         "name": [
-          "refracted angle",
-          "угол преломления"
+          "angle",
+          "угол"
         ],
         "domains": [
-          "optics"
+          "optics",
+          "geometrical_optics"
         ],
-        "role": "refracted_angle",
-        "notes": "Угол преломлённого луча.",
+        "role": "angle",
         "min_grade": 8,
-        "notation_id": "N112",
-        "index_tokens": []
+        "notation_kind": "compositional",
+        "domain_min_grade": {
+          "optics": 8,
+          "geometrical_optics": 9
+        }
       },
       {
         "name_id": "S113",
@@ -2822,8 +1736,7 @@
         "role": "phase",
         "notes": "Фазовый угол гармонического колебания.",
         "min_grade": 10,
-        "notation_id": "N113",
-        "index_tokens": []
+        "notation_kind": "compositional"
       },
       {
         "name_id": "S108",
@@ -2842,55 +1755,7 @@
         "role": "angle",
         "notes": "Альтернативное обозначение угла.",
         "min_grade": 5,
-        "notation_id": "N108",
-        "index_tokens": []
-      },
-      {
-        "name_id": "S206",
-        "symbol": "α",
-        "name": [
-          "angle of incidence",
-          "угол падения"
-        ],
-        "domains": [
-          "geometrical_optics"
-        ],
-        "role": "incidence_angle",
-        "min_grade": 9,
-        "notation_id": "N111",
-        "index_tokens": []
-      },
-      {
-        "name_id": "S207",
-        "symbol": "β",
-        "name": [
-          "angle of reflection",
-          "угол отражения"
-        ],
-        "domains": [
-          "geometrical_optics"
-        ],
-        "role": "reflection_angle",
-        "min_grade": 9,
-        "notation_id": "N112",
-        "index_tokens": []
-      },
-      {
-        "name_id": "S208",
-        "symbol": "α_кр",
-        "name": [
-          "critical angle",
-          "предельный угол"
-        ],
-        "domains": [
-          "geometrical_optics"
-        ],
-        "role": "critical_angle",
-        "min_grade": 11,
-        "notation_id": "N111",
-        "index_tokens": [
-          "кр"
-        ]
+        "notation_kind": "compositional"
       }
     ],
     "C008": [
@@ -2909,8 +1774,7 @@
         "role": "elementary_charge",
         "notes": "Модуль заряда электрона; в фотоэффекте e участвует в связи энергии и запирающего напряжения, а в силе Лоренца заряд частицы задаётся q.",
         "min_grade": 8,
-        "notation_id": "N114",
-        "index_tokens": []
+        "notation_kind": "fixed"
       }
     ],
     "Q044": [
@@ -2928,8 +1792,7 @@
         "role": "order",
         "notes": "Порядок интерференционного максимума / дифракции; обычно целое k.",
         "min_grade": 11,
-        "notation_id": "N115",
-        "index_tokens": []
+        "notation_kind": "compositional"
       }
     ],
     "Q045": [
@@ -2947,8 +1810,7 @@
         "role": "angular_frequency",
         "notes": "ω = 2πν; рад/с.",
         "min_grade": 10,
-        "notation_id": "N103",
-        "index_tokens": []
+        "notation_kind": "compositional"
       }
     ],
     "Q047": [
@@ -2966,8 +1828,7 @@
         "role": "flux_linkage",
         "notes": "Сумма ориентированных потоков через витки.",
         "min_grade": 11,
-        "notation_id": "N105",
-        "index_tokens": []
+        "notation_kind": "compositional"
       }
     ],
     "Q048": [
@@ -2984,8 +1845,7 @@
         "role": "relative_permittivity",
         "notes": "Относительная диэлектрическая проницаемость: отношение абсолютной проницаемости среды к электрической постоянной вакуума, ε_r = ε/ε₀.",
         "min_grade": 10,
-        "notation_id": "N043",
-        "index_tokens": []
+        "notation_kind": "fixed"
       }
     ],
     "Q049": [
@@ -3002,8 +1862,7 @@
         "role": "relative_permeability",
         "notes": "Относительная магнитная проницаемость: отношение абсолютной проницаемости среды к магнитной постоянной вакуума, μ_r = μ/μ₀.",
         "min_grade": 11,
-        "notation_id": "N045",
-        "index_tokens": []
+        "notation_kind": "fixed"
       }
     ],
     "C009": [
@@ -3020,8 +1879,7 @@
         "role": "reduced_planck",
         "notes": "ℏ = h/(2π). Самостоятельная производная константа.",
         "min_grade": null,
-        "notation_id": "N068",
-        "index_tokens": []
+        "notation_kind": "fixed"
       }
     ],
     "Q050": [
@@ -3037,8 +1895,7 @@
         ],
         "role": "field_strength",
         "min_grade": 10,
-        "notation_id": "N117",
-        "index_tokens": []
+        "notation_kind": "compositional"
       }
     ],
     "Q051": [
@@ -3054,8 +1911,7 @@
         ],
         "role": "force_impulse",
         "min_grade": 9,
-        "notation_id": "N118",
-        "index_tokens": []
+        "notation_kind": "compositional"
       }
     ],
     "Q052": [
@@ -3064,30 +1920,19 @@
         "symbol": "η",
         "name": [
           "efficiency",
-          "КПД механизма"
+          "КПД"
         ],
         "domains": [
-          "mechanics"
+          "mechanics",
+          "thermodynamics"
         ],
         "role": "efficiency",
         "min_grade": 7,
-        "notation_id": "N119",
-        "index_tokens": []
-      },
-      {
-        "name_id": "S120",
-        "symbol": "η",
-        "name": [
-          "thermal efficiency",
-          "КПД теплового двигателя"
-        ],
-        "domains": [
-          "thermodynamics"
-        ],
-        "role": "heat_engine_efficiency",
-        "min_grade": 10,
-        "notation_id": "N119",
-        "index_tokens": []
+        "notation_kind": "compositional",
+        "domain_min_grade": {
+          "mechanics": 7,
+          "thermodynamics": 10
+        }
       }
     ],
     "Q053": [
@@ -3103,8 +1948,7 @@
         ],
         "role": "magnification",
         "min_grade": 11,
-        "notation_id": "N121",
-        "index_tokens": []
+        "notation_kind": "compositional"
       }
     ],
     "Q054": [
@@ -3120,8 +1964,7 @@
         ],
         "role": "heat_of_combustion",
         "min_grade": 8,
-        "notation_id": "N122",
-        "index_tokens": []
+        "notation_kind": "compositional"
       }
     ],
     "Q055": [
@@ -3137,8 +1980,7 @@
         ],
         "role": "volume_flow",
         "min_grade": null,
-        "notation_id": "N123",
-        "index_tokens": []
+        "notation_kind": "fixed"
       }
     ],
     "Q056": [
@@ -3154,8 +1996,7 @@
         ],
         "role": "mass_flow",
         "min_grade": null,
-        "notation_id": "N124",
-        "index_tokens": []
+        "notation_kind": "fixed"
       }
     ],
     "Q057": [
@@ -3171,8 +2012,7 @@
         ],
         "role": "turns_ratio",
         "min_grade": 11,
-        "notation_id": "N125",
-        "index_tokens": []
+        "notation_kind": "fixed"
       }
     ],
     "Q058": [
@@ -3180,31 +2020,20 @@
         "name_id": "S126",
         "symbol": "N",
         "name": [
-          "number of turns",
-          "число витков"
+          "count of objects or cycles",
+          "число объектов или циклов"
         ],
         "domains": [
-          "electrodynamics"
-        ],
-        "role": "turn_count",
-        "min_grade": 11,
-        "notation_id": "N126",
-        "index_tokens": []
-      },
-      {
-        "name_id": "S127",
-        "symbol": "N",
-        "name": [
-          "number of cycles",
-          "число полных колебаний"
-        ],
-        "domains": [
+          "electrodynamics",
           "oscillations_and_waves"
         ],
-        "role": "cycle_count",
+        "role": "count",
         "min_grade": 9,
-        "notation_id": "N126",
-        "index_tokens": []
+        "notation_kind": "compositional",
+        "domain_min_grade": {
+          "electrodynamics": 11,
+          "oscillations_and_waves": 9
+        }
       }
     ],
     "Q059": [
@@ -3220,45 +2049,30 @@
         ],
         "role": "angular_velocity",
         "min_grade": 10,
-        "notation_id": "N128",
-        "index_tokens": []
+        "notation_kind": "compositional"
       }
     ],
     "Q060": [
       {
         "name_id": "S129",
-        "symbol": "e_r",
+        "symbol": "e",
         "name": [
-          "radial unit vector",
-          "радиальный единичный вектор"
+          "unit direction vector",
+          "единичный вектор направления"
         ],
         "domains": [
           "gravitation",
-          "electrostatics"
-        ],
-        "role": "radial_direction",
-        "min_grade": null,
-        "notation_id": "N129",
-        "index_tokens": [
-          "r"
-        ]
-      },
-      {
-        "name_id": "S130",
-        "symbol": "e_v",
-        "name": [
-          "sliding direction",
-          "направление скольжения"
-        ],
-        "domains": [
+          "electrostatics",
           "dynamics"
         ],
-        "role": "sliding_direction",
+        "role": "unit_direction",
         "min_grade": null,
-        "notation_id": "N129",
-        "index_tokens": [
-          "v"
-        ]
+        "notation_kind": "compositional",
+        "domain_min_grade": {
+          "gravitation": null,
+          "electrostatics": null,
+          "dynamics": null
+        }
       }
     ],
     "C010": [
@@ -3274,8 +2088,7 @@
         ],
         "role": "avogadro_constant",
         "min_grade": 10,
-        "notation_id": "N131",
-        "index_tokens": []
+        "notation_kind": "fixed"
       }
     ],
     "C011": [
@@ -3291,14 +2104,13 @@
         ],
         "role": "coulomb_constant",
         "min_grade": 10,
-        "notation_id": "N132",
-        "index_tokens": []
+        "notation_kind": "fixed"
       }
     ]
   },
   "notation": {
-    "schema_version": "1.0.0",
-    "identity": "quantity_id + notation family; roles and indexed variables retain independent identity",
+    "schema_version": "2.0.0",
+    "identity": "quantity_id + name_id; each row is one notation, not an indexed or contextual instance",
     "index_policy": {
       "separator": ",",
       "numeric": "ordinal",
@@ -3431,866 +2243,6 @@
         "Velocity direction or context",
         "Направление скорости или иной контекст"
       ]
-    },
-    "families": [
-      {
-        "id": "N001",
-        "quantity_id": "Q001",
-        "base_symbol": "E",
-        "preferred_symbol": "E",
-        "kind": "compositional"
-      },
-      {
-        "id": "N012",
-        "quantity_id": "Q001",
-        "base_symbol": "U",
-        "preferred_symbol": "U",
-        "kind": "compositional"
-      },
-      {
-        "id": "N013",
-        "quantity_id": "Q001",
-        "base_symbol": "e",
-        "preferred_symbol": "e",
-        "kind": "compositional"
-      },
-      {
-        "id": "N138",
-        "quantity_id": "Q001",
-        "base_symbol": "W",
-        "preferred_symbol": "W",
-        "kind": "compositional"
-      },
-      {
-        "id": "N003",
-        "quantity_id": "Q002",
-        "base_symbol": "p",
-        "preferred_symbol": "p",
-        "kind": "compositional"
-      },
-      {
-        "id": "N005",
-        "quantity_id": "Q003",
-        "base_symbol": "m",
-        "preferred_symbol": "m",
-        "kind": "compositional"
-      },
-      {
-        "id": "N145",
-        "quantity_id": "Q003",
-        "base_symbol": "M",
-        "preferred_symbol": "M",
-        "kind": "compositional"
-      },
-      {
-        "id": "N014",
-        "quantity_id": "Q004",
-        "base_symbol": "F",
-        "preferred_symbol": "F",
-        "kind": "compositional"
-      },
-      {
-        "id": "N147",
-        "quantity_id": "Q004",
-        "base_symbol": "N",
-        "preferred_symbol": "N",
-        "kind": "compositional"
-      },
-      {
-        "id": "N010",
-        "quantity_id": "Q005",
-        "base_symbol": "v",
-        "preferred_symbol": "v",
-        "kind": "compositional"
-      },
-      {
-        "id": "N011",
-        "quantity_id": "Q005",
-        "base_symbol": "u",
-        "preferred_symbol": "u",
-        "kind": "compositional"
-      },
-      {
-        "id": "N035",
-        "quantity_id": "Q006",
-        "base_symbol": "a",
-        "preferred_symbol": "a",
-        "kind": "compositional"
-      },
-      {
-        "id": "N116",
-        "quantity_id": "Q006",
-        "base_symbol": "g",
-        "preferred_symbol": "g",
-        "kind": "compositional"
-      },
-      {
-        "id": "N018",
-        "quantity_id": "Q007",
-        "base_symbol": "t",
-        "preferred_symbol": "t",
-        "kind": "compositional"
-      },
-      {
-        "id": "N019",
-        "quantity_id": "Q007",
-        "base_symbol": "T",
-        "preferred_symbol": "T",
-        "kind": "compositional"
-      },
-      {
-        "id": "N107",
-        "quantity_id": "Q007",
-        "base_symbol": "τ",
-        "preferred_symbol": "τ",
-        "kind": "compositional"
-      },
-      {
-        "id": "N007",
-        "quantity_id": "Q008",
-        "base_symbol": "l",
-        "preferred_symbol": "l",
-        "kind": "compositional"
-      },
-      {
-        "id": "N008",
-        "quantity_id": "Q008",
-        "base_symbol": "x",
-        "preferred_symbol": "x",
-        "kind": "compositional"
-      },
-      {
-        "id": "N009",
-        "quantity_id": "Q008",
-        "base_symbol": "s",
-        "preferred_symbol": "s",
-        "kind": "compositional"
-      },
-      {
-        "id": "N020",
-        "quantity_id": "Q008",
-        "base_symbol": "r",
-        "preferred_symbol": "r",
-        "kind": "compositional"
-      },
-      {
-        "id": "N021",
-        "quantity_id": "Q008",
-        "base_symbol": "R",
-        "preferred_symbol": "R",
-        "kind": "compositional"
-      },
-      {
-        "id": "N022",
-        "quantity_id": "Q008",
-        "base_symbol": "h",
-        "preferred_symbol": "h",
-        "kind": "compositional"
-      },
-      {
-        "id": "N023",
-        "quantity_id": "Q008",
-        "base_symbol": "d",
-        "preferred_symbol": "d",
-        "kind": "compositional"
-      },
-      {
-        "id": "N025",
-        "quantity_id": "Q008",
-        "base_symbol": "A",
-        "preferred_symbol": "A",
-        "kind": "compositional"
-      },
-      {
-        "id": "N026",
-        "quantity_id": "Q008",
-        "base_symbol": "λ",
-        "preferred_symbol": "λ",
-        "kind": "compositional"
-      },
-      {
-        "id": "N102",
-        "quantity_id": "Q008",
-        "base_symbol": "Δ",
-        "preferred_symbol": "Δ",
-        "kind": "compositional"
-      },
-      {
-        "id": "N027",
-        "quantity_id": "Q008",
-        "base_symbol": "F",
-        "preferred_symbol": "F",
-        "kind": "compositional"
-      },
-      {
-        "id": "N028",
-        "quantity_id": "Q008",
-        "base_symbol": "f",
-        "preferred_symbol": "f",
-        "kind": "compositional"
-      },
-      {
-        "id": "N172",
-        "quantity_id": "Q008",
-        "base_symbol": "H",
-        "preferred_symbol": "H",
-        "kind": "compositional"
-      },
-      {
-        "id": "N015",
-        "quantity_id": "Q009",
-        "base_symbol": "A",
-        "preferred_symbol": "A",
-        "kind": "compositional"
-      },
-      {
-        "id": "N016",
-        "quantity_id": "Q009",
-        "base_symbol": "W",
-        "preferred_symbol": "W",
-        "kind": "compositional"
-      },
-      {
-        "id": "N017",
-        "quantity_id": "Q010",
-        "base_symbol": "Q",
-        "preferred_symbol": "Q",
-        "kind": "compositional"
-      },
-      {
-        "id": "N029",
-        "quantity_id": "Q011",
-        "base_symbol": "P",
-        "preferred_symbol": "P",
-        "kind": "compositional"
-      },
-      {
-        "id": "N030",
-        "quantity_id": "Q011",
-        "base_symbol": "N",
-        "preferred_symbol": "N",
-        "kind": "compositional"
-      },
-      {
-        "id": "N032",
-        "quantity_id": "Q012",
-        "base_symbol": "ε",
-        "preferred_symbol": "ε",
-        "kind": "compositional"
-      },
-      {
-        "id": "N033",
-        "quantity_id": "Q012",
-        "base_symbol": "φ",
-        "preferred_symbol": "φ",
-        "kind": "compositional"
-      },
-      {
-        "id": "N106",
-        "quantity_id": "Q012",
-        "base_symbol": "U",
-        "preferred_symbol": "U",
-        "kind": "compositional"
-      },
-      {
-        "id": "N036",
-        "quantity_id": "Q013",
-        "base_symbol": "k",
-        "preferred_symbol": "k",
-        "kind": "compositional"
-      },
-      {
-        "id": "N037",
-        "quantity_id": "Q014",
-        "base_symbol": "μ",
-        "preferred_symbol": "μ",
-        "kind": "compositional"
-      },
-      {
-        "id": "N038",
-        "quantity_id": "Q015",
-        "base_symbol": "n",
-        "preferred_symbol": "n",
-        "kind": "compositional"
-      },
-      {
-        "id": "N039",
-        "quantity_id": "Q016",
-        "base_symbol": "c",
-        "preferred_symbol": "c",
-        "kind": "compositional"
-      },
-      {
-        "id": "N040",
-        "quantity_id": "Q017",
-        "base_symbol": "λ",
-        "preferred_symbol": "λ",
-        "kind": "compositional"
-      },
-      {
-        "id": "N041",
-        "quantity_id": "Q018",
-        "base_symbol": "L",
-        "preferred_symbol": "L",
-        "kind": "compositional"
-      },
-      {
-        "id": "N042",
-        "quantity_id": "Q019",
-        "base_symbol": "ε",
-        "preferred_symbol": "ε",
-        "kind": "compositional"
-      },
-      {
-        "id": "N044",
-        "quantity_id": "Q020",
-        "base_symbol": "μ",
-        "preferred_symbol": "μ",
-        "kind": "compositional"
-      },
-      {
-        "id": "N046",
-        "quantity_id": "Q021",
-        "base_symbol": "μ",
-        "preferred_symbol": "μ",
-        "kind": "compositional"
-      },
-      {
-        "id": "N047",
-        "quantity_id": "Q021",
-        "base_symbol": "M",
-        "preferred_symbol": "M",
-        "kind": "compositional"
-      },
-      {
-        "id": "N048",
-        "quantity_id": "Q022",
-        "base_symbol": "N",
-        "preferred_symbol": "N",
-        "kind": "compositional"
-      },
-      {
-        "id": "N049",
-        "quantity_id": "Q023",
-        "base_symbol": "n",
-        "preferred_symbol": "n",
-        "kind": "compositional"
-      },
-      {
-        "id": "N050",
-        "quantity_id": "Q024",
-        "base_symbol": "ν",
-        "preferred_symbol": "ν",
-        "kind": "compositional"
-      },
-      {
-        "id": "N051",
-        "quantity_id": "Q024",
-        "base_symbol": "n",
-        "preferred_symbol": "n",
-        "kind": "compositional"
-      },
-      {
-        "id": "N052",
-        "quantity_id": "Q025",
-        "base_symbol": "ρ",
-        "preferred_symbol": "ρ",
-        "kind": "compositional"
-      },
-      {
-        "id": "N053",
-        "quantity_id": "Q026",
-        "base_symbol": "M",
-        "preferred_symbol": "M",
-        "kind": "compositional"
-      },
-      {
-        "id": "N054",
-        "quantity_id": "Q026",
-        "base_symbol": "τ",
-        "preferred_symbol": "τ",
-        "kind": "compositional"
-      },
-      {
-        "id": "N055",
-        "quantity_id": "Q027",
-        "base_symbol": "p",
-        "preferred_symbol": "p",
-        "kind": "compositional"
-      },
-      {
-        "id": "N057",
-        "quantity_id": "Q028",
-        "base_symbol": "V",
-        "preferred_symbol": "V",
-        "kind": "compositional"
-      },
-      {
-        "id": "N058",
-        "quantity_id": "Q029",
-        "base_symbol": "T",
-        "preferred_symbol": "T",
-        "kind": "compositional"
-      },
-      {
-        "id": "N109",
-        "quantity_id": "Q029",
-        "base_symbol": "t",
-        "preferred_symbol": "t",
-        "kind": "compositional"
-      },
-      {
-        "id": "N059",
-        "quantity_id": "Q030",
-        "base_symbol": "q",
-        "preferred_symbol": "q",
-        "kind": "compositional"
-      },
-      {
-        "id": "N061",
-        "quantity_id": "Q031",
-        "base_symbol": "I",
-        "preferred_symbol": "I",
-        "kind": "compositional"
-      },
-      {
-        "id": "N062",
-        "quantity_id": "Q032",
-        "base_symbol": "B",
-        "preferred_symbol": "B",
-        "kind": "compositional"
-      },
-      {
-        "id": "N063",
-        "quantity_id": "Q033",
-        "base_symbol": "Φ",
-        "preferred_symbol": "Φ",
-        "kind": "compositional"
-      },
-      {
-        "id": "N064",
-        "quantity_id": "Q034",
-        "base_symbol": "C",
-        "preferred_symbol": "C",
-        "kind": "compositional"
-      },
-      {
-        "id": "N065",
-        "quantity_id": "Q035",
-        "base_symbol": "L",
-        "preferred_symbol": "L",
-        "kind": "compositional"
-      },
-      {
-        "id": "N075",
-        "quantity_id": "Q036",
-        "base_symbol": "D",
-        "preferred_symbol": "D",
-        "kind": "compositional"
-      },
-      {
-        "id": "N076",
-        "quantity_id": "Q037",
-        "base_symbol": "ν",
-        "preferred_symbol": "ν",
-        "kind": "compositional"
-      },
-      {
-        "id": "N077",
-        "quantity_id": "Q037",
-        "base_symbol": "f",
-        "preferred_symbol": "f",
-        "kind": "compositional"
-      },
-      {
-        "id": "N078",
-        "quantity_id": "Q038",
-        "base_symbol": "R",
-        "preferred_symbol": "R",
-        "kind": "compositional"
-      },
-      {
-        "id": "N201",
-        "quantity_id": "Q038",
-        "base_symbol": "r",
-        "preferred_symbol": "r",
-        "kind": "compositional"
-      },
-      {
-        "id": "N079",
-        "quantity_id": "Q039",
-        "base_symbol": "G",
-        "preferred_symbol": "G",
-        "kind": "compositional"
-      },
-      {
-        "id": "N080",
-        "quantity_id": "Q040",
-        "base_symbol": "ρ",
-        "preferred_symbol": "ρ",
-        "kind": "compositional"
-      },
-      {
-        "id": "N081",
-        "quantity_id": "Q041",
-        "base_symbol": "σ",
-        "preferred_symbol": "σ",
-        "kind": "compositional"
-      },
-      {
-        "id": "N066",
-        "quantity_id": "C001",
-        "base_symbol": "c",
-        "preferred_symbol": "c",
-        "kind": "fixed",
-        "spellings": [
-          "c"
-        ]
-      },
-      {
-        "id": "N067",
-        "quantity_id": "C002",
-        "base_symbol": "h",
-        "preferred_symbol": "h",
-        "kind": "fixed",
-        "spellings": [
-          "h"
-        ]
-      },
-      {
-        "id": "N069",
-        "quantity_id": "C003",
-        "base_symbol": "G",
-        "preferred_symbol": "G",
-        "kind": "fixed",
-        "spellings": [
-          "G"
-        ]
-      },
-      {
-        "id": "N070",
-        "quantity_id": "C004",
-        "base_symbol": "R",
-        "preferred_symbol": "R",
-        "kind": "fixed",
-        "spellings": [
-          "R"
-        ]
-      },
-      {
-        "id": "N071",
-        "quantity_id": "C005",
-        "base_symbol": "k",
-        "preferred_symbol": "k",
-        "kind": "fixed",
-        "spellings": [
-          "k",
-          "k_B"
-        ]
-      },
-      {
-        "id": "N073",
-        "quantity_id": "C006",
-        "base_symbol": "ε_0",
-        "preferred_symbol": "ε₀",
-        "kind": "fixed",
-        "spellings": [
-          "ε₀",
-          "ε_0"
-        ]
-      },
-      {
-        "id": "N074",
-        "quantity_id": "C007",
-        "base_symbol": "μ_0",
-        "preferred_symbol": "μ₀",
-        "kind": "fixed",
-        "spellings": [
-          "μ₀"
-        ]
-      },
-      {
-        "id": "N082",
-        "quantity_id": "M001",
-        "base_symbol": "π",
-        "preferred_symbol": "π",
-        "kind": "fixed",
-        "spellings": [
-          "π"
-        ]
-      },
-      {
-        "id": "N084",
-        "quantity_id": "M002",
-        "base_symbol": "e",
-        "preferred_symbol": "e",
-        "kind": "fixed",
-        "spellings": [
-          "e"
-        ]
-      },
-      {
-        "id": "N086",
-        "quantity_id": "M003",
-        "base_symbol": "φ",
-        "preferred_symbol": "φ",
-        "kind": "fixed",
-        "spellings": [
-          "φ"
-        ]
-      },
-      {
-        "id": "N089",
-        "quantity_id": "M004",
-        "base_symbol": "γ",
-        "preferred_symbol": "γ",
-        "kind": "fixed",
-        "spellings": [
-          "γ"
-        ]
-      },
-      {
-        "id": "N097",
-        "quantity_id": "M009",
-        "base_symbol": "2π",
-        "preferred_symbol": "2π",
-        "kind": "fixed",
-        "spellings": [
-          "2π"
-        ]
-      },
-      {
-        "id": "N098",
-        "quantity_id": "M009",
-        "base_symbol": "τ",
-        "preferred_symbol": "τ",
-        "kind": "fixed",
-        "spellings": [
-          "τ"
-        ]
-      },
-      {
-        "id": "N099",
-        "quantity_id": "M010",
-        "base_symbol": "i",
-        "preferred_symbol": "i",
-        "kind": "fixed",
-        "spellings": [
-          "i"
-        ]
-      },
-      {
-        "id": "N100",
-        "quantity_id": "M010",
-        "base_symbol": "j",
-        "preferred_symbol": "j",
-        "kind": "fixed",
-        "spellings": [
-          "j"
-        ]
-      },
-      {
-        "id": "N110",
-        "quantity_id": "Q042",
-        "base_symbol": "S",
-        "preferred_symbol": "S",
-        "kind": "compositional"
-      },
-      {
-        "id": "N111",
-        "quantity_id": "Q043",
-        "base_symbol": "α",
-        "preferred_symbol": "α",
-        "kind": "compositional"
-      },
-      {
-        "id": "N112",
-        "quantity_id": "Q043",
-        "base_symbol": "β",
-        "preferred_symbol": "β",
-        "kind": "compositional"
-      },
-      {
-        "id": "N113",
-        "quantity_id": "Q043",
-        "base_symbol": "φ",
-        "preferred_symbol": "φ",
-        "kind": "compositional"
-      },
-      {
-        "id": "N108",
-        "quantity_id": "Q043",
-        "base_symbol": "γ",
-        "preferred_symbol": "γ",
-        "kind": "compositional"
-      },
-      {
-        "id": "N114",
-        "quantity_id": "C008",
-        "base_symbol": "e",
-        "preferred_symbol": "e",
-        "kind": "fixed",
-        "spellings": [
-          "e"
-        ]
-      },
-      {
-        "id": "N115",
-        "quantity_id": "Q044",
-        "base_symbol": "k",
-        "preferred_symbol": "k",
-        "kind": "compositional"
-      },
-      {
-        "id": "N103",
-        "quantity_id": "Q045",
-        "base_symbol": "ω",
-        "preferred_symbol": "ω",
-        "kind": "compositional"
-      },
-      {
-        "id": "N105",
-        "quantity_id": "Q047",
-        "base_symbol": "Ψ",
-        "preferred_symbol": "Ψ",
-        "kind": "compositional"
-      },
-      {
-        "id": "N043",
-        "quantity_id": "Q048",
-        "base_symbol": "ε_r",
-        "preferred_symbol": "ε_r",
-        "kind": "fixed",
-        "spellings": [
-          "ε_r"
-        ]
-      },
-      {
-        "id": "N045",
-        "quantity_id": "Q049",
-        "base_symbol": "μ_r",
-        "preferred_symbol": "μ_r",
-        "kind": "fixed",
-        "spellings": [
-          "μ_r"
-        ]
-      },
-      {
-        "id": "N068",
-        "quantity_id": "C009",
-        "base_symbol": "ℏ",
-        "preferred_symbol": "ℏ",
-        "kind": "fixed",
-        "spellings": [
-          "ℏ"
-        ]
-      },
-      {
-        "id": "N117",
-        "quantity_id": "Q050",
-        "base_symbol": "E",
-        "preferred_symbol": "E",
-        "kind": "compositional"
-      },
-      {
-        "id": "N118",
-        "quantity_id": "Q051",
-        "base_symbol": "J",
-        "preferred_symbol": "J",
-        "kind": "compositional"
-      },
-      {
-        "id": "N119",
-        "quantity_id": "Q052",
-        "base_symbol": "η",
-        "preferred_symbol": "η",
-        "kind": "compositional"
-      },
-      {
-        "id": "N121",
-        "quantity_id": "Q053",
-        "base_symbol": "Γ",
-        "preferred_symbol": "Γ",
-        "kind": "compositional"
-      },
-      {
-        "id": "N122",
-        "quantity_id": "Q054",
-        "base_symbol": "q",
-        "preferred_symbol": "q",
-        "kind": "compositional"
-      },
-      {
-        "id": "N123",
-        "quantity_id": "Q055",
-        "base_symbol": "Q_V",
-        "preferred_symbol": "Q_V",
-        "kind": "fixed",
-        "spellings": [
-          "Q_V"
-        ]
-      },
-      {
-        "id": "N124",
-        "quantity_id": "Q056",
-        "base_symbol": "Q_m",
-        "preferred_symbol": "Q_m",
-        "kind": "fixed",
-        "spellings": [
-          "Q_m"
-        ]
-      },
-      {
-        "id": "N125",
-        "quantity_id": "Q057",
-        "base_symbol": "k_т",
-        "preferred_symbol": "k_т",
-        "kind": "fixed",
-        "spellings": [
-          "k_т"
-        ]
-      },
-      {
-        "id": "N126",
-        "quantity_id": "Q058",
-        "base_symbol": "N",
-        "preferred_symbol": "N",
-        "kind": "compositional"
-      },
-      {
-        "id": "N128",
-        "quantity_id": "Q059",
-        "base_symbol": "ω",
-        "preferred_symbol": "ω",
-        "kind": "compositional"
-      },
-      {
-        "id": "N129",
-        "quantity_id": "Q060",
-        "base_symbol": "e",
-        "preferred_symbol": "e_r",
-        "kind": "compositional"
-      },
-      {
-        "id": "N131",
-        "quantity_id": "C010",
-        "base_symbol": "N_A",
-        "preferred_symbol": "N_A",
-        "kind": "fixed",
-        "spellings": [
-          "N_A"
-        ]
-      },
-      {
-        "id": "N132",
-        "quantity_id": "C011",
-        "base_symbol": "k_e",
-        "preferred_symbol": "k_e",
-        "kind": "fixed",
-        "spellings": [
-          "k_e"
-        ]
-      }
-    ]
+    }
   }
 }
