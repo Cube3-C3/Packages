@@ -430,7 +430,7 @@
           "match_domains": [
             "geometry"
           ],
-          "min_grade": 7
+          "min_grade": 5
         },
         {
           "id": "algebra",
@@ -474,7 +474,7 @@
             "Identity / relation",
             "Тождество / соотношение"
           ],
-          "notes": "Математические тождества (не физические законы). Пока список пуст — физ. формулы исключены."
+          "notes": "Математические тождества и геометрические соотношения общего каталога; физические законы относятся к физике."
         },
         {
           "id": "construction",
@@ -764,12 +764,23 @@
           "Geometry",
           "Геометрия"
         ],
-        "min_grade": 7,
+        "min_grade": 5,
         "match_domains": [
           "geometry",
           "graphs"
         ],
         "topics": [
+          {
+            "id": "measurements",
+            "min_grade": 5,
+            "label": [
+              "Geometric quantities",
+              "Геометрические величины"
+            ],
+            "match_domains": [
+              "geometry"
+            ]
+          },
           {
             "id": "graphs",
             "min_grade": 7,
@@ -848,12 +859,14 @@
       "5": [
         "arithmetic:rational",
         "arithmetic:order",
+        "geometry:measurements",
         "arithmetic:equality",
         "arithmetic:numeric_membership"
       ],
       "6": [
         "arithmetic:rational",
         "arithmetic:numeric_membership",
+        "geometry:measurements",
         "arithmetic:order",
         "arithmetic:equality"
       ],
@@ -862,6 +875,7 @@
         "algebra:powers",
         "physics:mechanics",
         "algebra:absolute",
+        "geometry:measurements",
         "geometry:graphs",
         "arithmetic:rational",
         "arithmetic:numeric_membership",
@@ -882,6 +896,7 @@
         "logic:equality",
         "logic:numeric_membership",
         "algebra:absolute",
+        "geometry:measurements",
         "geometry:graphs",
         "arithmetic:rational",
         "arithmetic:numeric_membership",
@@ -896,6 +911,7 @@
         "algebra:roots",
         "physics:electromagnetism",
         "physics:optics",
+        "geometry:measurements",
         "geometry:graphs",
         "logic:logic",
         "physics:thermal",
@@ -916,6 +932,7 @@
         "physics:electromagnetism",
         "algebra:powers",
         "physics:gravitation",
+        "geometry:measurements",
         "geometry:graphs",
         "algebra:equations",
         "algebra:inequalities",
@@ -942,6 +959,7 @@
         "physics:thermal",
         "algebra:equations",
         "algebra:inequalities",
+        "geometry:measurements",
         "geometry:graphs",
         "logic:logic",
         "algebra:powers",
