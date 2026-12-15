@@ -325,6 +325,20 @@ async function checkTriangleCongruence(page) {
   assert.equal(await originalGlyph.evaluate(el=>el.isConnected),true);assert.equal(await originalOperator.evaluate(el=>el.isConnected),true);assert.ok(await checkNotation());
   const second=await snapshot(scene);
   assert.notEqual(second,first);
+  // Check a guaranteed name-changing step (or fail after a bounded search), then return to this position.
+  const initialNotation=await stage.locator('.geometry-conclusion').textContent();
+  const operatorPositions=()=>stage.locator('.geometry-operator').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return [r.x,r.y];}));
+  const anchors=await operatorPositions();
+  let renamed=false,steps=0;
+  for(;steps<24&&!renamed;){
+    await page.keyboard.press('ArrowDown');steps++;
+    await settled();assert.ok(await checkNotation());
+    assert.deepEqual(await operatorPositions(),anchors);
+    renamed=(await stage.locator('.geometry-conclusion').textContent())!==initialNotation;
+  }
+  assert.ok(renamed);
+  for(let i=0;i<steps;i++){await page.keyboard.press('ArrowUp');await settled();}
+  assert.equal(await snapshot(scene),second);
   await page.keyboard.press('ArrowUp');await settled();
   assert.equal(await snapshot(scene),first);assert.ok(await checkNotation());
   const {x,y,width,height}=await stage.boundingBox(),cx=x+width/2,cy=y+height/2;
