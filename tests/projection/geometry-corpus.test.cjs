@@ -43,6 +43,7 @@ for(const law of laws){
  assert.ok(applicability.some(r=>r.target.id===law.law_id),law.law_id);
  for(const form of [{id:'source',lines:[law.expression],components:law.components},...law.forms.variants]){
   const expr=form.lines[0],key=law.law_id+'/'+form.id;
+  assert.ok(!expr.includes('*'),key+' must use implicit multiplication');
   assert.equal(form.lines.length,1,key);
   const c=form.components;
   assert.deepEqual(c.map(x=>x.symbol),tokens(expr),key);
@@ -55,7 +56,7 @@ for(const law of laws){
   assert.deepEqual(symbols,c.map(x=>x.symbol.replace(/[\[\]]/g,'')),key);
   for(let sample=0;sample<3;sample++){
    const vals=Object.fromEntries([...new Set(tokens(expr))].map((s,i)=>[s,s==='π'?Math.PI:s==='p'?7+sample:s==='n'?5+sample:s==='α'?0.7+sample*0.2:s==='R'?6+sample:s==='r'?2+sample/2:1+(i%4)+sample/3]));
-   const direct=s=>new Function('return '+s.replace(/sqrt|sin|cos|[a-zA-Zαπ](?:_\[[^\]]+\])?/gu,m=>['sqrt','sin','cos'].includes(m)?'Math.'+m:'('+vals[m]+')').replaceAll('−','-').replaceAll('^','**'))();
+   const direct=s=>new Function('return '+s.replace(/ +/g,'*').replace(/sqrt|sin|cos|[a-zA-Zαπ](?:_\[[^\]]+\])?/gu,m=>['sqrt','sin','cos'].includes(m)?'Math.'+m:'('+vals[m]+')').replaceAll('−','-').replaceAll('^','**'))();
    const [a,b]=expr.split('=');close(evaluate(lhs,vals),direct(a),key);close(evaluate(rhs,vals),direct(b),key);checks++;
   }
   parsed.set(key,rhs);forms++;components+=c.length;
