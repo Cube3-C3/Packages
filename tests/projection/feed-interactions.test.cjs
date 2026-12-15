@@ -81,3 +81,19 @@ async function gesture(x,y){pullCallbacks.get('touchstart')(event(0,0));const e=
  assert.ok(closeCalls>0);
  console.log('PASS feed interaction: inline filters, clean presentation, post attribution, mobile/desktop rotation, context margin, pull refresh');
 })().catch(e=>{console.error(e);process.exitCode=1;});
+
+// Geometry uses invisible multiplication without changing the registered expression.
+{
+ const code=chunk('function geometryProductNotation(','const label=');
+ const stubRender=part=>({part,ops:['·','×','*','+','−','=','/','^'].map(textContent=>({textContent,attrs:{},setAttribute(k,v){this.attrs[k]=v;}})),querySelectorAll(sel){assert.equal(sel,'mo');return this.ops;}});
+ const api=new Function('MatchinML','registry','equalityChain','make','t','bindFormulaComponents',code+'return {renderPhysicalLine,renderFormula};')({render:stubRender},null,()=>null,()=>({children:[],append(n){this.children.push(n);}}),x=>x,()=>{});
+ const line=api.renderPhysicalLine('S=a*b',true);
+ assert.equal(line.part,'S=a*b');
+ for(const op of line.ops.slice(0,3)){assert.equal(op.textContent,'\u2062');assert.equal(op.attrs.lspace,'0');assert.equal(op.attrs.rspace,'0');}
+ assert.equal(line.ops.slice(3).map(n=>n.textContent).join(''),'+−=/^');
+ const zone={append(n){this.group=n;}};
+ for(const domain of ['geometry','kinematics']){
+  api.renderFormula({raw:{domain}},zone,{lines:['S=a*b','P=2*a']},false);
+  assert.ok(zone.group.children.every(n=>n.ops[0].textContent===(domain==='geometry'?'\u2062':'·')));
+ }
+}
