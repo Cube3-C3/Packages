@@ -16,12 +16,12 @@ const env={filter:{grade:'all',contentView:'general'},snapshot:{data:catalogs},s
 const code=chunk('const label=(s)','function matches(row)')+chunk('function matches(row)','const priority=')+chunk('function knowledgeKey(p)','function collapseKnowledgePosts(records)')+chunk('function quantityRoleChoices(row,context)','function appendRoleSymbol')+chunk('function quantityTileContext(row)','const TILE_DWELL_MS=');
 const api=new Function('D','env','$','t',`let {filter,snapshot,subjects,topics,view,author,state}=env;let people={},favs=new Set();const matchesContentView=()=>true,bothSidesCase=()=>false,circuitMeta=()=>false;const bothSidesKey='',circuitKey='';${code}\nreturn {gradeVisible,gradeUsages,feedUsages,roleContextVisible,rowDomains,topicMatches,quantityRoleChoices,quantityTileContext,title,matches};`)(D,env,()=>env.search,(ru,en)=>ru);
 const usages=Object.values(catalogs.usages.usages).flat();
-assert.equal(usages.length,112);
+assert.equal(usages.length,113);
 assert.equal(new Set(usages.map(u=>u.name_id)).size,usages.length);
 assert.ok(usages.every(u=>u.min_grade===null||Number.isInteger(u.min_grade)&&u.min_grade>=5&&u.min_grade<=11));
 assert.equal(rows.length,76);
-assert.equal(rows.flatMap(r=>r.usages).length,112);
-const expected={5:[12,8],6:[27,20],7:[47,34],8:[63,40],9:[88,57],10:[99,66],11:[99,66],all:[112,76]};
+assert.equal(rows.flatMap(r=>r.usages).length,113);
+const expected={5:[14,8],6:[29,20],7:[48,34],8:[64,40],9:[89,57],10:[100,66],11:[100,66],all:[113,76]};
 const roles=row=>api.quantityRoleChoices(row).map(x=>x.usageId);
 const byId=id=>rows.find(r=>r.id===id);
 const length=byId('Q008'),voltage=byId('Q012'),angle=byId('Q043');
@@ -37,7 +37,7 @@ for(const [g,[count,objects]] of Object.entries(expected)){
  }
 }
 env.filter.grade='5';
-check(roles(length).join()==='S007,S021,S022','Q008 grade 5: length, radius, height');
+check(roles(length).join()==='S007,S021,S022,S023,S202','Q008 grade 5: length, radius, height, next-grade diameter, perimeter');
 check(!api.roleContextVisible(length,{usageId:'S025'}),'amplitude hidden');
 check(!api.quantityRoleChoices(length,{symbol:'A',usageId:'S025',usageRole:'amplitude'}).some(u=>u.usageId==='S025'),'hidden incoming role cannot be reinserted');
 check(!api.gradeVisible(voltage),'voltage not yet visible');
@@ -45,7 +45,7 @@ check(!api.rowDomains(length).has('oscillations_and_waves'),'hidden role domains
 env.search.value='амплитуда';
 check(!api.matches(length),'search cannot find hidden role in aggregate notes');
 env.search.value='длина';
-check(!api.matches(length),'physics subject not in grade 5 even though length role is known');
+check(api.matches(length),'geometry now exposes length in grade 5 without requiring physics');
 env.search.value='';
 env.filter.grade='7';
 check(roles(voltage).join()==='S106','voltage only');
