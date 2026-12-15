@@ -2548,6 +2548,14 @@ if(ms.some(m=>m.draft))dom.classList.add('is-draft');
           for(const u of units)if(slots.some(([,slot])=>slot===u.zoneSlot))u.zoneOuter=out;
           return syntax(out,operator,['/','÷'].includes(op)?'fraction':'join',{before:left,after:right});
         }
+        if(n.meta.implicit&&n.meta.operator==='*'&&children.length>=2&&!operator.length&&v.showImplicitProducts){
+          return math('mrow',...children.flatMap((p,i)=>{
+            const factor=child(p,n.id);
+            if(!i)return [factor];
+            const dot=math('mo');dot.textContent='·';dot.setAttribute('data-implicit-product','');
+            return [dot,factor];
+          }));
+        }
         if(n.meta.implicit&&children.length===2&&!operator.length)return math('mrow',child(children[0],n.id),child(children[1],n.id));
         if(n.meta.derived&&children.length===2&&operator.length){const values=children.map(c=>{const dom=child(c,n.id);if(c.kind==='binod'&&(c.meta.priority||0)<(n.meta.priority||0)){const l=fence('(','open'),r=fence(')','close');return math('mrow',l,dom,r);}return dom;});return math('mrow',values[0],glyph(operator),values[1]);}
         return row(parts,n.id);
@@ -2821,7 +2829,7 @@ function settleEnclosures(field,before=null){
 // жёсткий приоритет и сбрасывался при каждой правке, отсюда прыжки.
 
 function parts(source){let depth=0;const out=[];let start=0;for(let i=0;i<source.length;i++){const c=source[i];if('([{'.includes(c))depth++;else if(')]}'.includes(c))depth--;else if(depth===0&&['⇔','⇒'].includes(c)){out.push({text:source.slice(start,i)}, {arrow:c});start=i+1;}}out.push({text:source.slice(start)});return out;}
-function render(source,R,{physics=false,meta=false,symbolic=false}={}){
+function render(source,R,{physics=false,meta=false,symbolic=false,showImplicitProducts=false}={}){
  const container=document.createElement('span');container.className='matchin-line';
  for(const part of meta?parts(source):[{text:source}]){
    if(part.arrow){const arrow=document.createElement('span');arrow.className='matchin-arrow';arrow.textContent=part.arrow;container.append(arrow);continue;}
@@ -2830,14 +2838,14 @@ function render(source,R,{physics=false,meta=false,symbolic=false}={}){
    catch(error){
      const inner=outerNegationBody(part.text,physics);
      if(!inner)throw error;
-     v=compile(inner,R,{physics,symbolic});
+     v=compile(inner,R,{physics,symbolic});v.showImplicitProducts=showImplicitProducts;
      const formula=document.createElement('span');formula.className='formula';formula.setAttribute('aria-label',part.text.trim());
      const result=presentDotchin(null,v);result.dom.removeAttribute('aria-hidden');
      const over=math('mo');over.textContent='‾';over.setAttribute('stretchy','true');over.setAttribute('lspace','0');over.setAttribute('rspace','0');
      const core=result.dom.firstElementChild, mover=math('mover',core,over);mover.setAttribute('accent','true');result.dom.replaceChildren(mover);
      formula.append(result.dom);container.append(formula);continue;
    }
-   const formula=document.createElement('span');formula.className='formula';formula.setAttribute('aria-label',part.text.trim());const result=presentDotchin(null,v);result.dom.removeAttribute('aria-hidden');formula.append(result.dom);
+   const formula=document.createElement('span');formula.className='formula';formula.setAttribute('aria-label',part.text.trim());v.showImplicitProducts=showImplicitProducts;const result=presentDotchin(null,v);result.dom.removeAttribute('aria-hidden');formula.append(result.dom);
    if(physics&&symbolic){const byBlock=new Map([...result.dom.querySelectorAll('[data-block]')].map(e=>[e.getAttribute('data-block'),e]));for(const n of walk(v.tree)){if(n.kind==='variable'||n.kind==='function'&&n.meta.symbol==='vec'){const el=byBlock.get(n.id);if(el)el.setAttribute('data-component-symbol',nodeText(n));}}}
    container.append(formula);
  }
@@ -2974,23 +2982,10 @@ function equalityChain(line){
  // Keep the original relation and its AST; only project each operand separately.
  return [pairs[0][0],...pairs.map(p=>p[1])];
 }
-// Geometry uses conventional juxtaposition. Keep the executable source and
-// MathML operator identity; change only the visible multiplication glyph.
-function geometryProductNotation(rendered){
- for(const op of rendered.querySelectorAll('mo')){
-  if(!['·','×','*'].includes(op.textContent))continue;
-  op.textContent='\u2062'; // MathML InvisibleTimes
-  op.setAttribute('lspace','0');
-  op.setAttribute('rspace','0');
- }
- return rendered;
-}
-function renderPhysicalLine(line,implicitProduct=false){
+// The fifth-grade view makes implicit products visible without changing source or AST.
+function renderPhysicalLine(line,showImplicitProducts=false){
  const chain=equalityChain(line);
- const draw=part=>{
-  const rendered=MatchinML.render(part,registry,{physics:true,symbolic:true});
-  return implicitProduct?geometryProductNotation(rendered):rendered;
- };
+ const draw=part=>MatchinML.render(part,registry,{physics:true,symbolic:true,showImplicitProducts});
  if(!chain)return draw(line);
  const group=make('span',null,'display-equality-chain');group.setAttribute('aria-label',chain.join(' = '));
  chain.forEach((part,i)=>{
@@ -3003,7 +2998,7 @@ function renderFormula(row,zone,form,post){
  if(!form)return;const lines=form.lines;
  const group=make('div',null,'formula-lines');
  try{
-  for(const line of lines)group.append(renderPhysicalLine(line,row.raw.domain==='geometry'));
+  for(const line of lines)group.append(renderPhysicalLine(line,String(filter.grade)==='5'));
  }catch(error){
   zone.append(make('p',t('Ошибка блочного ввода','Block input error'),'caption'));
   zone.title=error.message;
