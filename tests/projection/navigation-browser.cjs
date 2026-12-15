@@ -39,6 +39,45 @@ async function search(page, query) {
   await page.fill('#search', query);
 }
 
+async function checkFeedFilters(page) {
+  const panel=page.locator('#settings'),feed=page.locator('#feed');
+  await page.click('#menu');
+  assert.equal(await panel.isVisible(),true);
+  assert.equal(await page.locator('#topicBar #settings').count(),0);
+  assert.equal(await panel.evaluate(el=>getComputedStyle(el).position),'static');
+  assert.equal(await panel.evaluate(el=>getComputedStyle(el).width),await feed.evaluate(el=>getComputedStyle(el).width));
+  const box=await panel.boundingBox(),viewport=page.viewportSize();
+  assert.ok(box.x>=0&&box.x+box.width<=viewport.width);
+  const columns=await page.locator('#filters').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length);
+  assert.equal(columns,viewport.width<700?2:4);
+  assert.equal(await page.locator('.source-status').isVisible(),false);
+  assert.equal(await page.locator('#menu').getAttribute('aria-expanded'),'true');
+  await page.locator('[data-filter-option="type:laws"]').click();
+  assert.equal(await panel.isVisible(),true);
+  assert.equal(await page.locator('[data-filter-option="type:elements"]').getAttribute('aria-pressed'),'false');
+  await page.locator('[data-filter-option="type:laws"]').click();
+  await page.evaluate(()=>window.scrollTo(0,1400));
+  await page.waitForFunction(()=>document.querySelector('#settings').getBoundingClientRect().bottom<0);
+  assert.equal(await panel.evaluate(el=>el.hidden),false);
+  await page.evaluate(()=>window.scrollTo(0,0));
+  await page.click('#menu');
+  assert.equal(await panel.isVisible(),false);
+  assert.equal(await page.locator('#menu').getAttribute('aria-expanded'),'false');
+}
+
+async function checkCleanPresentation(page) {
+  await search(page,'P022');
+  const tile=page.locator('#feed [data-key="formulas:P022"]');
+  assert.doesNotMatch(await tile.innerText(),/Авторство не установлено|Запись в реестре|P022/);
+  await tile.locator('.knowledge-title').click();
+  const post=page.locator('.post-layer .knowledge');
+  assert.doesNotMatch(await post.innerText(),/Запись в реестре|Когерентная единица из формулы|P022/);
+  assert.equal(await post.locator('a[href*="physi_formulas.catalog.json"]').count(),0);
+  assert.ok(await post.locator('.formula-zone [data-component-link]').count()>0);
+  await page.click('.post-back');
+  await page.waitForSelector('.post-layer',{state:'hidden'});
+}
+
 async function checkCorpus(page) {
   const result = await page.evaluate(() => {
     const {laws, quantities, availableForms, renderFormula, unitFor} = window.rendererForTest;
@@ -316,6 +355,8 @@ async function checkTriangleCongruence(page) {
     for (const [width, motion] of [[390, 'no-preference'], [1024, 'reduce']]) {
       const { page, errors } = await openFeed(browser, width, motion);
       if(!process.argv.includes('--triangles')){
+        await checkFeedFilters(page);
+        await checkCleanPresentation(page);
         await checkCorpus(page);
         await checkVariants(page);
         await checkResearchers(page);
