@@ -3967,7 +3967,17 @@ function registeredUnits(row){const U=snapshot?.data.units,dim=dimensionKey(row.
  return entries.filter(x=>dim!=='[]'||!x.roles?.length||x.roles.some(r=>roles.has(r))).map(x=>({id:x.id,symbol:resolveLabel(x,'symbol'),name:resolveLabel(x,'name'),dimension:row.raw.dimension,registered:true})).filter(x=>x.symbol);
 }
 function unitChoices(row,ctx){const list=registeredUnits(row),res=unitFor(row,ctx?.usageRole);if(res&&!res.error&&res.parts){const sym=ProjectionUnits.format(res,state.lang),id=res.parts.length===1&&res.parts[0].power===1?res.parts[0].key:null;const preferred=list.find(x=>x.id===id)||list.find(x=>x.symbol===sym);if(preferred)return [preferred,...list.filter(x=>x!==preferred)];if(sym)return [{id:'derived:'+dimensionKey(row.raw.dimension)+':'+sym,symbol:sym,name:t('Расчётная единица','Derived unit'),dimension:row.raw.dimension,registered:false},...list];}return list;}
-function quantityRoleChoices(row,context){const ctx=context||quantityTileContext(row);const list=gradeUsages(row).map(u=>({symbol:u.symbol,usageId:u.name_id||null,usageRole:u.role||null,name:u.name||null}));if(((filter.grade||'all')==='all'||ctx.lawKey)&&!list.some(u=>ctx.usageId?u.usageId===ctx.usageId:u.symbol===ctx.symbol&&u.usageRole===ctx.usageRole))list.unshift({symbol:ctx.symbol||row.id,usageId:ctx.usageId||null,usageRole:ctx.usageRole||null,name:ctx.name||null});return list;}
+// Group presentation only. Role identity, grade and law links remain intact.
+function notationChoices(usages,selectedId=null){
+ const groups=new Map();
+ for(const u of usages){
+  const key=u.notation_id||u.notationId||u.name_id||u.usageId||u.symbol;
+  const id=u.name_id||u.usageId,previous=groups.get(key);
+  if(!previous||selectedId&&id===selectedId||(!selectedId||(previous.name_id||previous.usageId)!==selectedId)&&((previous.index_tokens||previous.indexTokens||[]).length>(u.index_tokens||u.indexTokens||[]).length))groups.set(key,u);
+ }
+ return [...groups.values()];
+}
+function quantityRoleChoices(row,context){const ctx=context||quantityTileContext(row);const list=gradeUsages(row).map(u=>({symbol:u.symbol,usageId:u.name_id||null,usageRole:u.role||null,name:u.name||null,notationId:u.notation_id||null,indexTokens:u.index_tokens||[]}));if(((filter.grade||'all')==='all'||ctx.lawKey)&&!list.some(u=>ctx.usageId?u.usageId===ctx.usageId:u.symbol===ctx.symbol&&u.usageRole===ctx.usageRole))list.unshift({symbol:ctx.symbol||row.id,usageId:ctx.usageId||null,usageRole:ctx.usageRole||null,name:ctx.name||null,notationId:ctx.notationId||null,indexTokens:ctx.indexTokens||[]});return list;}
 function appendRoleSymbol(parent,symbol){const [base,...tail]=String(symbol||'').split('_');parent.append(document.createTextNode(base));if(tail.join('_'))parent.append(make('sub',tail.join('_').replace(/^\[|\]$/g,'')));}
 function unitFilterPage(row){const page=make('section',null,'unit-filter-page');page.dataset.key=row.key;const u=row.unit;page.append(make('h1',t('Единицы: ','Units: ')+'['+u.symbol+']'),make('p',u.name+' · '+u.dimension,'caption'),make('p',t('Совместимые величины и формулы с их участием. Единица не подставляется в формулы.','Compatible quantities and formulas involving them. Units are not substituted into formulas.'),'caption'));const quantities=rows.filter(q=>isQuantity(q)&&gradeVisible(q)&&feedUsages(q).length&&unitChoices(q,quantityTileContext(q)).some(x=>x.id===u.id)).sort((a,b)=>a.key.localeCompare(b.key));const ids=new Set(quantities.map(q=>q.id));page.append(make('h2',t('Величины','Quantities')+' · '+quantities.length));const grid=make('div',null,'quantity-grid');grid.append(...quantities.map(q=>quantityTile({row:q,context:{...quantityTileContext(q),unitId:u.id}})));page.append(grid);const laws=rows.filter(r=>r.source==='formulas'&&gradeVisible(r)&&(r.raw.components||[]).some(c=>ids.has(c.ref_id))).sort(compare);page.append(make('h2',t('Формулы','Formulas')+' · '+laws.length));for(const law of laws){const f=activeForm(law,true),b=button(null,()=>openPost(law,b,true,null,f?.id),'unit-filter-law'),zone=make('div',null,'formula-zone');renderMath(law,zone,{post:false,form:f});b.append(zone,make('span',title(law)));page.append(b);}return page;}
 function quantitySelector(row,context,article,hist){let ctx={...(context||quantityTileContext(row))};const roles=quantityRoleChoices(row,ctx);let ri=roles.findIndex(u=>ctx.usageId?u.usageId===ctx.usageId:u.symbol===ctx.symbol&&u.usageRole===ctx.usageRole);if(ri<0)ri=0;let units=unitChoices(row,ctx),ui=Math.max(0,units.findIndex(u=>u.id===ctx.unitId));let expandedSide=null;const root=make('section',null,'quantity-selector');root.setAttribute('aria-label',t('Обозначение и единица величины','Quantity notation and unit'));const center=make('div',null,'quantity-center'),roleWheel=make('div',null,'wheel-column role-wheel'),unitWheel=make('div',null,'wheel-column unit-wheel');roleWheel.dataset.wheel='role';unitWheel.dataset.wheel='unit';
@@ -3978,12 +3988,13 @@ function quantitySelector(row,context,article,hist){let ctx={...(context||quanti
  const short=(symbol,name,limit)=>[...String(symbol||'')].length>limit?(name||symbol):symbol||'';
  function value(el,v,role,active=false){el.replaceChildren();if(!v)return;const sym=short(v.symbol,role?notationName(v.name):v.name,role?9:10),span=make('span',null,'wheel-value'+(role&&active?' role-symbol':''));if(role&&sym===v.symbol)appendRoleSymbol(span,sym);else span.textContent=!role&&active?'['+sym+']':sym;el.append(span);el.title=role?notationName(v.name):v.name;return span;}
  let displayedRole,displayedUnit;
+ function roleNeighbor(delta){const choices=notationChoices(roles,roles[ri]?.usageId);const i=choices.indexOf(roles[ri]);return roles.indexOf(choices[i+delta]);}
  function renderHeader(){
   const r=roles[ri],u=units[ui];
   root.dataset.role=r.symbol;root.dataset.unit=u?.id||'';root.dataset.expanded=expandedSide||'';
   if(displayedRole!==r){
    displayedRole=r;
-   value(rolePrev,roles[ri-1],true);value(roleNext,roles[ri+1],true);
+   value(rolePrev,roles[roleNeighbor(-1)],true);value(roleNext,roles[roleNeighbor(1)],true);
    value(roleMain,r,true,true);
    roleMain.append(make('span','– '+(notationName(r.name)||title(row)),'role-name'));
   }
@@ -4046,11 +4057,11 @@ function quantitySelector(row,context,article,hist){let ctx={...(context||quanti
   if(opened?.node===article)opened.context={...ctx};
   renderHeader();
   const slots=side==='role'?[rolePrev,roleMain,roleNext]:[unitPrev,unitMain,unitNext];
-  rollSlots(slots,index-current,duration);
+  rollSlots(slots,Math.sign(index-current),duration);
  }
  function step(side,delta,duration=230){
   if(expandedSide){toggle(expandedSide);return true;}
-  const index=(side==='role'?ri:ui)+delta,items=side==='role'?roles:units;
+  const index=side==='role'?roleNeighbor(delta):ui+delta,items=side==='role'?roles:units;
   if(index<0||index>=items.length)return false;
   select(side,index,duration);return true;
  }
@@ -4124,7 +4135,7 @@ function isQuantity(row){return row.source==='quantities'&&row.id.startsWith('Q'
 function quantityTileContext(row){
  const usages=feedUsages(row),query=normalizeSearch($('search').value);
  const found=query&&usages.find(u=>[u.symbol,u.name,u.notes].some(value=>normalizeSearch(value).includes(query)));
- const u=found||relevanceUsages(row,usages)[0]||gradeUsages(row)[0];
+ const u=found||relevanceUsages(row,notationChoices(usages))[0]||notationChoices(gradeUsages(row))[0];
  return {symbol:u?.symbol||row.id,usageId:u?.name_id||null,usageRole:u?.role||null,name:u?.name||null};
 }
 function quantityTile(entry){
@@ -4145,14 +4156,15 @@ function quantityTile(entry){
   enterPanel(caption,0,direction*5);
  }
  paint();
- if(row.usages.length<2)return tile;
+ if(notationChoices(row.usages).length<2)return tile;
  let timer,choices=[];
  const motion=wheelMotion(tile,(_,direction)=>turn(direction),28);
  function disarm(){
   clearTimeout(timer);motion.stop();choices=[];delete tile.dataset.rotatable;
  }
  function turn(direction){
-  const index=choices.findIndex(u=>u.name_id===entry.context.usageId);
+  const selected=row.usages.find(u=>u.name_id===entry.context.usageId);
+  const index=choices.findIndex(u=>u.name_id===entry.context.usageId||selected?.notation_id&&u.notation_id===selected.notation_id);
   if(choices.length<2||index<0)return false;
   const u=choices[(index+direction+choices.length)%choices.length];
   entry.context={...entry.context,symbol:u.symbol,usageId:u.name_id,usageRole:u.role,name:u.name};
@@ -4162,7 +4174,7 @@ function quantityTile(entry){
   if(e.pointerType==='touch'||e.buttons)return;
   timer=setTimeout(()=>{
    if(!tile.isConnected||!tile.matches(':hover'))return;
-   choices=feedUsages(row);
+   choices=notationChoices(feedUsages(row),entry.context.usageId);
    if(choices.length>1)tile.dataset.rotatable='';
   },500);
  });
@@ -4176,7 +4188,7 @@ function quantityTile(entry){
  },{passive:false});
  tile.addEventListener('keydown',e=>{
   if(!['ArrowUp','ArrowDown'].includes(e.key))return;
-  choices=feedUsages(row);
+  choices=notationChoices(feedUsages(row),entry.context.usageId);
   if(choices.length<2)return;
   e.preventDefault();motion.stop();turn(e.key==='ArrowDown'?1:-1);
  });

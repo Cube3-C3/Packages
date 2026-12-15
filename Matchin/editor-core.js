@@ -2165,11 +2165,15 @@ const module_fis_data = (()=>{
       for(const [role,kind] of Object.entries(roles))if(!constraintKinds.has(kind)||!raw.usages.usages[id]?.some(u=>u.role===role))throw Error('Неизвестная роль ограничения '+id+'/'+role);
     }
     const constraintFor=(id,role)=>{const override=raw.quantity_constraints.roles[id]?.[role],kind=override||ranges.get(id);return kind?{kind,quantity_id:id,role,role_override:!!override,zero_limit:kind==='positive_zero_limit',caveat:raw.quantity_constraints.caveats?.[id]||'',source:{...source,path:source.files.quantity_constraints}}:null;};
+    const notationFamilies=raw.usages.notation?.families||[];
+    const notationById=new Map(notationFamilies.map(f=>[f.id,f]));
     const usageKeys=new Set();
     for(const [qid,rows] of Object.entries(raw.usages.usages)){
       const q=byQuantity.get(qid);if(!q||!Array.isArray(rows))throw Error('Употребление с неизвестным quantity_id: '+qid);
       for(const u of rows){
         if(typeof u.symbol!=='string'||!u.symbol||typeof u.name_id!=='string'||typeof u.role!=='string'||!Array.isArray(u.name)||!Array.isArray(u.domains)||u.domains.some(id=>!domainMap.has(id)))throw Error('Некорректное употребление '+qid);
+        const notation=u.notation_id?notationById.get(u.notation_id):null;
+        if(u.notation_id&&(!notation||notation.quantity_id!==qid))throw Error('Некорректное семейство обозначения '+u.name_id);
         const key=quantityKey(qid,u);if(usageKeys.has(key))throw Error('Повторный ключ употребления '+key);usageKeys.add(key);
         if(u.coefficient_value)module_registry_expansion.validate(u.coefficient_value.expression);
         const coefficient_value=u.coefficient_value||q.coefficient_value||null;
@@ -2177,7 +2181,7 @@ const module_fis_data = (()=>{
         // a dimensional coefficient expression. Keep estimates out of exact algebra.
         const registeredValue=!coefficient_value&&q.value!=null&&quantityGroups.get(qid).includes('математическая константа')
           ?{value:q.value,exact:q.exact,kind:q.math_kind[0]}:null;
-        const record=freeze({kind:'quantity',key,coefficient_value,registeredValue,quantity_id:qid,name_id:u.name_id,role:u.role,symbol:u.symbol,name:u.name,domains:u.domains,
+        const record=freeze({kind:'quantity',key,coefficient_value,registeredValue,quantity_id:qid,name_id:u.name_id,role:u.role,symbol:u.symbol,name:u.name,domains:u.domains,notation_id:u.notation_id||null,notation_family:notation,index_tokens:u.index_tokens||[],
           dimension:q.dimension,dimension_vector:parseDimension(q.dimension),math_kind:q.math_kind,constraint:constraintFor(qid,u.role),quantity_group:quantityGroups.get(qid),notes:u.notes||'',source});
         usages.push(record);index(symbols,quantitySymbol(u.symbol),record);
       }
@@ -2238,8 +2242,8 @@ const module_fis_data = (()=>{
       }
     }
     return freeze({source,math,measurements,coefficientIndex,physicalLaws,applicability:raw.applicability?.records||[],proofInputs:{source,bundle:raw},versions:{physi_quant:raw.physi_quant.meta?.version,usages:raw.usages.meta?.version,units:raw.units.meta?.version,domains:raw.domains.meta?.version,quantity_constraints:raw.quantity_constraints.meta?.version,constraints:raw.constraints.meta?.version,transformations_catalog:raw.transformations_catalog.schema_version,inference_catalog:raw.inference_catalog?.schema_version},
-      quantities:Array.from(byQuantity.values()),usages,units,counts:{quantities:byQuantity.size,usages:usages.length,units:units.length},
-      domains:domainRecords.map(d=>d.id),domainRecords,domainScore,lookupSymbol:(symbol,context)=>rank(symbols.get(quantitySymbol(symbol))||[],context),lookupUnit});
+      quantities:Array.from(byQuantity.values()),usages,units,notationFamilies,indexSemantics:raw.usages.notation?.index_semantics||{},counts:{quantities:byQuantity.size,usages:usages.length,notations:notationFamilies.length,units:units.length},
+      domains:domainRecords.map(d=>d.id),domainRecords,domainScore,lookupSymbol:(symbol,context)=>rank(symbols.get(quantitySymbol(symbol))||[],context),lookupNotation:(symbol,context)=>{const groups=new Map();for(const r of rank(symbols.get(quantitySymbol(symbol))||[],context)){const id=r.notation_id||r.key;if(!groups.has(id))groups.set(id,{id,family:r.notation_family,roles:[]});groups.get(id).roles.push(r);}return [...groups.values()];},lookupUnit});
   }
   // Compile the editor's recognition tables from the same canonical units.json.
   // Only grammar and numeric conversion code remain in the downloaded HTML.
@@ -2329,7 +2333,7 @@ const module_fis_data = (()=>{
     module_units.catalogue.names.callRequired=[...new Set([...module_units.catalogue.names.callRequired,...defaultStore.catalogue.math.functions])];
   });
   function providerFor(store){return freeze({id:'fis_data',get source(){return store.source;},
-    lookupSymbol:(symbol,context)=>store.catalogue?.lookupSymbol(symbol,context)||[],lookupUnit:symbol=>store.catalogue?.lookupUnit(symbol)||[],
+    lookupSymbol:(symbol,context)=>store.catalogue?.lookupSymbol(symbol,context)||[],lookupNotation:(symbol,context)=>store.catalogue?.lookupNotation(symbol,context)||[],lookupUnit:symbol=>store.catalogue?.lookupUnit(symbol)||[],
     createSession:()=>createSession(store),conversionRequest:(unit,power='1')=>freeze({source:store.source,unit:copy(unit),power:String(power),
       order:'source-scale-and-offset-before-outer-quantity-power',affine:!!unit.offset,requiresExplicitAffineScope:!!unit.offset&&String(power)!=='1'})});}
   const defaultProvider=providerFor(defaultStore);
