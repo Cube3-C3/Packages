@@ -5,12 +5,20 @@ const html=fs.readFileSync(path.resolve(__dirname,'../../Projection/index.html')
 function chunk(a,b){const i=html.indexOf(a),j=html.indexOf(b,i);assert.ok(i>=0&&j>i,a);return html.slice(i,j);}
 for(const [,script] of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g))new Function(script);
 const header=chunk('<header id="topicBar"','</header>');
-assert.ok(header.includes('id="menu"')&&header.includes('id="settings"'));
+assert.ok(header.includes('id="menu"')&&!header.includes('id="settings"'));
+assert.ok(html.indexOf('id="settings"')>html.indexOf('</header>'));
+assert.ok(html.indexOf('id="settings"')<html.indexOf('id="quantityShelf"'));
+assert.ok(html.includes('#settings{position:static;width:100%;'));
+assert.ok(html.includes('@media(max-width:700px){#filters{grid-template-columns:repeat(2,minmax(0,1fr))'));
+assert.ok(!html.includes('.topic-bar #settings{position:absolute'));
+assert.ok(html.includes('if(open){window.scrollTo(0,0);revealTopicBar();}'));
+assert.ok(html.includes('<div class="source-status" hidden>'));
+for(const technical of ['Registry record','Запись в реестре','Coherent unit from formula:','Когерентная единица из формулы:',' · origin formula','Исходная запись','Source notation','Attribution not established','Авторство не установлено',"member.id+' · '+","title(law)+' · '+law.id"])assert.ok(!html.includes(technical),technical);
 assert.equal((html.match(/id="menu"/g)||[]).length,1);
 assert.equal((html.match(/id="settings"/g)||[]).length,1);
 assert.ok(!chunk('<section id="contextMenu"','<nav class="dock"').includes('id="menu"'));
-assert.ok(html.includes('if(!post)identity.append(authorAvatar(hist))'));
-assert.ok(html.includes('info.append(toggle);if(!post){const authors='));
+assert.ok(html.includes('if(!post&&hist.credits.length)identity.append(authorAvatar(hist))'));
+assert.ok(html.includes('info.append(toggle);if(!post&&hist.credits.length){const authors='));
 assert.ok(html.includes('for(const c of post?[]:hist.credits)'));
 const rect={left:100,right:200,top:100,bottom:200,width:100,height:100};
 const near=new Function(chunk('function pointNearRect','function closeContextOnScroll')+'return pointNearRect')();
@@ -71,5 +79,5 @@ async function gesture(x,y){pullCallbacks.get('touchstart')(event(0,0));const e=
  nodes.refresh.disabled=true;await gesture(0,100);assert.equal(calls,1);nodes.refresh.disabled=false;
  success=false;await gesture(0,100);assert.equal(calls,2);assert.equal(nodes.pullStatus.textContent,'Не удалось обновить данные');
  assert.ok(closeCalls>0);
- console.log('PASS feed interaction: top settings, post attribution, mobile/desktop rotation, context margin, pull refresh');
+ console.log('PASS feed interaction: inline filters, clean presentation, post attribution, mobile/desktop rotation, context margin, pull refresh');
 })().catch(e=>{console.error(e);process.exitCode=1;});

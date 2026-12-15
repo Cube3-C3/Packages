@@ -1387,11 +1387,12 @@
       ],
       "scene": {
         "schema_version": "1.0",
+        "triangles": [["A", "B", "C"], ["A2", "B2", "C2"]],
         "view_box": [
           0,
-          0,
+          -12,
           390,
-          170
+          194
         ],
         "name": [
           "Congruent triangles ABC and A′B′C′",
