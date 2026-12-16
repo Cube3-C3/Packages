@@ -11,7 +11,7 @@ const chunk=(a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i);assert.ok(i>=0&&
 const mlEnd='return Object.freeze({registryFrom,normalize,compile,parts,render,settle});';
 const ML=new Function('const structuredClone=x=>JSON.parse(JSON.stringify(x));\n'+html.slice(html.indexOf('const MatchinML ='),html.indexOf(mlEnd)+mlEnd.length)+'\n})();return MatchinML;')();
 const D=new Function(chunk('const ProjectionData = ','\n</script>')+'\nreturn ProjectionData;')();
-const rows=D.records({usages:readJson('Fis_data/usages.json'),quantities:readJson('Fis_data/physi_quant.json'),formulas:readJson('Fis_data/physi_formulas.catalog.json')});
+const rows=D.records({usages:readJson('Fis_data/usages.json'),quantities:readJson('Fis_data/physi_quant.json'),formulas:require('./formula-catalog.fixture.cjs')});
 const code=chunk('const formsFor=','function renderFormula(')+chunk('function classWeight(','const rowDomains=')+chunk('function splitTopLogic(','function logicalColumns(')+chunk('function knowledgeKey(p)','function collapseKnowledgePosts(records)')+chunk('let quantityIndex=new Map()','const representationLabel=')+chunk('const unvector=','function contextTitle(')+chunk('function relatedLawGroups(','function relatedLaws(');
 const filter={grade:'11',sort:'relevance',contentView:'general'};
 const api=new Function('filter','rows','MatchinML','let snapshot=null;const compare=(a,b)=>a.key.localeCompare(b.key);'+code+'\nindexKnowledge();return {availableForms,componentsIn,relatedLawGroups,directlyExpressed,quantityIndex,lawIndex,usageContext,activeForm,gradeVisible,roleContextVisible,relevanceWeight,weightedSequence,reverseIndex,setSeed(s){relevanceSeed=s;}};')(filter,rows,ML);

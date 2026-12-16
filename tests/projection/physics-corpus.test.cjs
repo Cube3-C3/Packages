@@ -3,7 +3,7 @@ require('./content-policy.fixture.cjs');
 const assert=require('node:assert/strict');
 const path=require('node:path');
 const html=require('node:fs').readFileSync(path.resolve(__dirname,'../../Projection/index.html'),'utf8');
-const catalog=require('../../Fis_data/physi_formulas.catalog.json');
+const catalog=require('./formula-catalog.fixture.cjs');
 const {formulas}=catalog;
 const {records,record_count}=require('../../Fis_data/applicability.contexts.json');
 const {quantities}=require('../../Fis_data/physi_quant.json');

@@ -65,7 +65,7 @@ check(!api.gradeVisible(byId('M010')),'outside school hidden');
 env.filter.grade='all';
 check(api.gradeVisible(byId('M010')),'all restores outside');
 // Geometric formulas share the source and graph but belong to geometry, not physics.
-const formulaRows=D.records({formulas:readJson('Fis_data/physi_formulas.catalog.json')});
+const formulaRows=D.records({formulas:require('./formula-catalog.fixture.cjs')});
 const geometry=formulaRows.filter(r=>r.raw.domain==='geometry'),physics=formulaRows.filter(r=>r.raw.domain!=='geometry');
 check(geometry.length===49&&geometry.every(r=>r.subject==='mathematics'),'geometry subject');
 check(physics.length===116&&physics.every(r=>r.subject==='physics'),'physical subject unchanged');

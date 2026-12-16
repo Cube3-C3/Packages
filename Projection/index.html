@@ -341,6 +341,53 @@ body:has(.post-layer:not([hidden]) .triangle-stage) .dock{display:none}
 // Loaded from the same GitHub ref as the knowledge catalogs, never embedded as fallback data.
 let ProjectionContentPolicy;
 const ProjectionData = (() => {
+  // BEGIN FORMULA CATALOG CODEC (generated mirror of Fis_runtime/formula_catalog.cjs)
+  function hydrateFormulaCatalog(catalog, usageRegistry) {
+    // 1.2 and earlier are already expanded; a hydrated 1.3 catalogue is idempotent.
+    if (!catalog?.normalization) return catalog;
+    const {normalization: policy, ...expanded} = catalog;
+    if (catalog.schema_version !== '1.3.0' ||
+        policy.component_order !== 'array_index_1' || policy.component_ref !== 'usage_id' ||
+        policy.component_role !== 'usage_id_unless_explicit' || policy.form_default !== 'source' ||
+        !policy.school_presentation || !Array.isArray(catalog.formulas) ||
+        !usageRegistry?.usages) throw Error('Unsupported or incomplete normalized formula catalogue');
+    const index = new Map();
+    for (const [qid, rows] of Object.entries(usageRegistry.usages)) {
+      for (const u of rows) {
+        if (!u.name_id || index.has(u.name_id)) throw Error('Duplicate or missing usage ID: '+u.name_id);
+        index.set(u.name_id, {qid, role:u.role});
+      }
+    }
+    const components = (items, location) => {
+      if (!Array.isArray(items)) throw Error('Missing components: '+location);
+      return items.map((c, i) => {
+        const out = {...c, order:c.order ?? i+1};
+        if (out.order !== i+1) throw Error('Invalid component order: '+location);
+        if (c.usage_id) {
+          const u = index.get(c.usage_id);
+          if (!u || (c.ref_id != null && c.ref_id !== u.qid))
+            throw Error('Invalid usage reference: '+location+'/'+c.usage_id);
+          out.ref_id = u.qid;
+          if (!Object.hasOwn(c,'role')) out.role = u.role;
+        }
+        if (!out.ref_id || !out.role) throw Error('Missing component identity: '+location);
+        return out;
+      });
+    };
+    expanded.formulas = catalog.formulas.map(law => {
+      const out = {...law, components:components(law.components, law.law_id)};
+      if (!Object.hasOwn(law,'school_presentation')) out.school_presentation = {...policy.school_presentation};
+      if (law.forms) {
+        out.forms = {...law.forms};
+        if (!Object.hasOwn(law.forms,'default')) out.forms.default = policy.form_default;
+        if (Array.isArray(law.forms.variants)) out.forms.variants = law.forms.variants.map(v =>
+          ({...v, components:components(v.components, law.law_id+'/'+v.id)}));
+      }
+      return out;
+    });
+    return expanded;
+  }
+  // END FORMULA CATALOG CODEC
   const REPO = 'Cube3-C3/Packages';
   const DEFAULT_REF = 'dev';
   const FILES = Object.freeze({
@@ -389,6 +436,10 @@ const ProjectionData = (() => {
       try{const response=await fetcher(urlFor(branch,path),{cache:'no-cache'});if(!response.ok)throw Error('HTTP '+response.status);const json=await response.json();if(!json||!checks[key](json))throw Error('Неожиданная структура JSON');data[key]=json;}
       catch(e){errors[key]=String(e.message||e);}
     }));
+    if(data.formulas?.normalization){
+      try{data.formulas=hydrateFormulaCatalog(data.formulas,data.usages);}
+      catch(e){errors.formulas=String(e.message||e);delete data.formulas;}
+    }
     if(!data.filters || !data.contentPolicy || (previous && Object.keys(previous.data).some(k=>!Object.hasOwn(data,k)))){
       const error=Error(Object.entries(errors).map(([k,v])=>FILES[k]+': '+v).join('\n')||'Не удалось загрузить онтологию');error.errors=errors;throw error;
     }
@@ -401,7 +452,8 @@ const ProjectionData = (() => {
       const subject=type==='математическая константа'?'mathematics':type==='физическая величина'?'physics':null;
       if(subject)add('quantities',q.id,subject,'element',q,{type,status,usages:array(usageMap[q.id])});
     }
-    for(const law of array(data.formulas?.formulas))add('formulas',law.law_id??law.id,law.domain==='geometry'?'mathematics':'physics','law',law);
+    const formulaCatalogue=hydrateFormulaCatalog(data.formulas,data.usages);
+    for(const law of array(formulaCatalogue?.formulas))add('formulas',law.law_id??law.id,law.domain==='geometry'?'mathematics':'physics','law',law);
     const externalBlocks=data.blocks?.dotchin_profile?.blocks;
     if(externalBlocks && typeof externalBlocks==='object'){
       const metadata=new Map(array(data.blocks?.components).map(c=>[c.id,c]));

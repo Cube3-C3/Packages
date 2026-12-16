@@ -11424,6 +11424,53 @@ function projectUnits(n, measurements=module_units.catalogue){
 // Fis_data is a read-only semantic provider. It never dispatches EDIT events,
 // parses source text, writes tokens, or participates in mathematical equivalence.
 const module_fis_data = (()=>{
+  // BEGIN FORMULA CATALOG CODEC (generated mirror of Fis_runtime/formula_catalog.cjs)
+  function hydrateFormulaCatalog(catalog, usageRegistry) {
+    // 1.2 and earlier are already expanded; a hydrated 1.3 catalogue is idempotent.
+    if (!catalog?.normalization) return catalog;
+    const {normalization: policy, ...expanded} = catalog;
+    if (catalog.schema_version !== '1.3.0' ||
+        policy.component_order !== 'array_index_1' || policy.component_ref !== 'usage_id' ||
+        policy.component_role !== 'usage_id_unless_explicit' || policy.form_default !== 'source' ||
+        !policy.school_presentation || !Array.isArray(catalog.formulas) ||
+        !usageRegistry?.usages) throw Error('Unsupported or incomplete normalized formula catalogue');
+    const index = new Map();
+    for (const [qid, rows] of Object.entries(usageRegistry.usages)) {
+      for (const u of rows) {
+        if (!u.name_id || index.has(u.name_id)) throw Error('Duplicate or missing usage ID: '+u.name_id);
+        index.set(u.name_id, {qid, role:u.role});
+      }
+    }
+    const components = (items, location) => {
+      if (!Array.isArray(items)) throw Error('Missing components: '+location);
+      return items.map((c, i) => {
+        const out = {...c, order:c.order ?? i+1};
+        if (out.order !== i+1) throw Error('Invalid component order: '+location);
+        if (c.usage_id) {
+          const u = index.get(c.usage_id);
+          if (!u || (c.ref_id != null && c.ref_id !== u.qid))
+            throw Error('Invalid usage reference: '+location+'/'+c.usage_id);
+          out.ref_id = u.qid;
+          if (!Object.hasOwn(c,'role')) out.role = u.role;
+        }
+        if (!out.ref_id || !out.role) throw Error('Missing component identity: '+location);
+        return out;
+      });
+    };
+    expanded.formulas = catalog.formulas.map(law => {
+      const out = {...law, components:components(law.components, law.law_id)};
+      if (!Object.hasOwn(law,'school_presentation')) out.school_presentation = {...policy.school_presentation};
+      if (law.forms) {
+        out.forms = {...law.forms};
+        if (!Object.hasOwn(law.forms,'default')) out.forms.default = policy.form_default;
+        if (Array.isArray(law.forms.variants)) out.forms.variants = law.forms.variants.map(v =>
+          ({...v, components:components(v.components, law.law_id+'/'+v.id)}));
+      }
+      return out;
+    });
+    return expanded;
+  }
+  // END FORMULA CATALOG CODEC
   const SOURCE=Object.freeze({repository:'Cube3-C3/Packages',ref:'dev',revision:'e3a58c3da8042a8f6e285d67554adf77e4454c42',
     // The executable coefficient/AST model is a separate legacy contract.
     // Live school references and symbols come from the requested revision.
@@ -11645,7 +11692,8 @@ const module_fis_data = (()=>{
     const math=compileMathCatalogue({constraints:raw.constraints,transformations_catalog:raw.transformations_catalog,inference_catalog:raw.inference_catalog},source);
     const coefficientIndex=compileCoefficientIndex(raw);
     // Expose reference forms without assigning them proof rules or inferred conditions.
-    const physicalLaws=raw.physical_catalog?.formulas||[];
+    const physicalCatalogue=hydrateFormulaCatalog(raw.physical_catalog,raw.usages);
+    const physicalLaws=physicalCatalogue?.formulas||[];
     if(raw.physical_catalog){
       if(!Array.isArray(raw.physical_catalog.formulas)||physicalLaws.length!==raw.physical_catalog.formula_count)throw Error('Incomplete physical catalogue');
       for(const law of physicalLaws){
@@ -11654,7 +11702,7 @@ const module_fis_data = (()=>{
         }
       }
     }
-    return freeze({source,math,measurements,coefficientIndex,physicalLaws,applicability:raw.applicability?.records||[],proofInputs:{source,bundle:raw},versions:{physi_quant:raw.physi_quant.meta?.version,usages:raw.usages.meta?.version,units:raw.units.meta?.version,domains:raw.domains.meta?.version,quantity_constraints:raw.quantity_constraints.meta?.version,constraints:raw.constraints.meta?.version,transformations_catalog:raw.transformations_catalog.schema_version,inference_catalog:raw.inference_catalog?.schema_version},
+    return freeze({source,math,measurements,coefficientIndex,physicalLaws,applicability:raw.applicability?.records||[],proofInputs:{source,bundle:physicalCatalogue?{...raw,physical_catalog:physicalCatalogue}:raw},versions:{physi_quant:raw.physi_quant.meta?.version,usages:raw.usages.meta?.version,units:raw.units.meta?.version,domains:raw.domains.meta?.version,quantity_constraints:raw.quantity_constraints.meta?.version,constraints:raw.constraints.meta?.version,transformations_catalog:raw.transformations_catalog.schema_version,inference_catalog:raw.inference_catalog?.schema_version},
       quantities:Array.from(byQuantity.values()),usages,units,indexSemantics:raw.usages.notation?.index_semantics||{},counts:{quantities:byQuantity.size,usages:usages.length,units:units.length},
       domains:domainRecords.map(d=>d.id),domainRecords,domainScore,lookupSymbol:(symbol,context)=>rank((symbols.get(quantitySymbol(symbol))||[]).filter(r=>r.notation_kind!=='fixed'||[r.symbol,...r.aliases].some(s=>notationSpelling(s)===notationSpelling(symbol))),context),lookupUnit});
   }
