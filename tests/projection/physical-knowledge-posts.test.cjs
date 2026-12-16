@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 const html=fs.readFileSync(path.resolve(__dirname,'../../Projection/index.html'),'utf8');
 const contexts=require('../../math_data/knowledge.contexts.json');
-const catalog=require('../../Fis_data/physi_formulas.catalog.json');
+const catalog=require('./formula-catalog.fixture.cjs');
 const chunk=(a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i);assert.ok(i>=0&&j>i,a);return html.slice(i,j);};
 const D=new Function(chunk('const ProjectionData = ','\n</script>')+'\nreturn ProjectionData;')();
 const rows=D.records({formulas:catalog});

@@ -2,7 +2,7 @@
 require('./content-policy.fixture.cjs');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const root=path.resolve(__dirname,'../..'),read=p=>fs.readFileSync(path.join(root,p),'utf8');
-const html=read('Projection/index.html'),catalog=JSON.parse(read('Fis_data/physi_formulas.catalog.json'));
+const html=read('Projection/index.html'),catalog=require('./formula-catalog.fixture.cjs');
 const chunk=(a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i);assert.ok(i>=0&&j>i,a);return html.slice(i,j);};
 class N{
  constructor(tag){this.localName=tag;this.children=[];this.attrs={};this.parentElement=null;this.value='';this.cls=new Set();this.classList={add:c=>this.cls.add(c),contains:c=>this.cls.has(c),remove:c=>this.cls.delete(c)};}

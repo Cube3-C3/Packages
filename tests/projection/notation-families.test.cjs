@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict');
 const {usages,notation}=require('../../Fis_data/usages.json');
-const {formulas}=require('../../Fis_data/physi_formulas.catalog.json');
+const {formulas}=require('./formula-catalog.fixture.cjs');
 const all=Object.entries(usages).flatMap(([qid,rows])=>rows.map(r=>({qid,...r})));
 const ids=new Map(all.map(r=>[r.name_id,r]));
 assert.equal(all.length,113);assert.equal(ids.size,113);

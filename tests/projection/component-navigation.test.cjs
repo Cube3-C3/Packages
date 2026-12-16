@@ -2,7 +2,7 @@
 require('./content-policy.fixture.cjs');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const root=path.resolve(__dirname,'../..'),read=p=>fs.readFileSync(path.join(root,p),'utf8');
-const html=read('Projection/index.html'),catalog=JSON.parse(read('Fis_data/physi_formulas.catalog.json')),usages=JSON.parse(read('Fis_data/usages.json')).usages;
+const html=read('Projection/index.html'),catalog=require('./formula-catalog.fixture.cjs'),usages=JSON.parse(read('Fis_data/usages.json')).usages;
 const chunk=(a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i);assert.ok(i>=0&&j>i,a);return html.slice(i,j);};
 const mlEnd='return Object.freeze({registryFrom,normalize,compile,parts,render,settle});';
 const ML=new Function('const structuredClone=x=>JSON.parse(JSON.stringify(x));\n'+html.slice(html.indexOf('const MatchinML ='),html.indexOf(mlEnd)+mlEnd.length)+'\n})();return MatchinML;')();

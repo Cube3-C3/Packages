@@ -6,7 +6,7 @@ const path=require('node:path');
 const root=path.resolve(__dirname,'../..');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const readJson=p=>JSON.parse(read(p));
-const html=read('Projection/index.html'),catalog=readJson('Fis_data/physi_formulas.catalog.json');
+const html=read('Projection/index.html'),catalog=require('./formula-catalog.fixture.cjs');
 const rows=catalog.formulas.map(raw=>({source:'formulas',id:raw.law_id,key:'formulas:'+raw.law_id,raw}));
 const filter={grade:'all',contentView:'general'};
 const code=html.slice(html.indexOf('const formsFor='),html.indexOf('function renderFormula('));

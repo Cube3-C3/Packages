@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const { chromium } = require('playwright');
 const root = path.resolve(__dirname, '../..');
-const laws = require('../../Fis_data/physi_formulas.catalog.json').formulas;
+const laws = require('./formula-catalog.fixture.cjs').formulas;
 const usages = require('../../Fis_data/usages.json').usages;
 const revision = 'a'.repeat(40);
 
