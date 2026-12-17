@@ -258,8 +258,29 @@ function statementProofEngine(reference,candidate,options={}){
     return syntax.exact(predicate)??fallback?.(predicate)??null;
   }
 
-  function closedTruth(claim){
+  function closedTruth(claim,normalizeOpen=false){
     const open=n=>Array.isArray(n)&&(n[0]==='atom'||n.slice(1).some(open));
+    // Admission must distinguish a genuinely open equation from a constant
+    // assertion written with cancelled variables. Do not use the assertion as
+    // evidence for itself, or discard the definedness of the authored terms.
+    if(normalizeOpen&&open(claim)&&valid&&!options.physical){
+      let known;
+      const normalize=node=>{
+        if(mainPredicates.includes(node[0]))return [node[0],...node.slice(1).map(normalize)];
+        if(!Object.hasOwn(glyphs,node[0])||!open(node)||
+           !node.slice(1).every(term=>syntax.scalarSafe(term,settings)))return node;
+        try{
+          const [,a,b]=node;
+          const value=algebra.normalizeScalar(rt.fromAST(['sub',a,b]),settings);
+          if(!value)return node;
+          known??=makeContext([]);
+          if(known.status!=='ready'||!dimensions.accepts(known.dimensions,[tree(node)])||!defined([node],known).ok)return node;
+          const constant=value.d===1n?['int',String(value.n)]:['rat',String(value.n),String(value.d)];
+          return [node[0],constant,zero];
+        }catch{return node;}
+      };
+      claim=normalize(claim);
+    }
     if(open(claim))return {status:'open'};
     // No premises from the assertion itself. An unproved atom stays unknown.
     const value=exact(claim,atom=>{
@@ -411,7 +432,7 @@ function statementProofEngine(reference,candidate,options={}){
     ...(dimensionStatus.reason==='dimension-budget'&&{limit:'dimensions'}),input:from,output:to,trace:[],metrics:{}});
 
   return {input,output,scope,ambient,dimensionAnchor,dimensionStatus,limits,
-    intervalProof,closedTruth:()=>closedTruth(output),
+    intervalProof,closedTruth:normalizeOpen=>closedTruth(output,normalizeOpen),
     familyProof(){
       if(!valid||options.physical||symbols.size||explicit.length||inherited.conditions?.length)return null;
       const law=cat.transformations.statementLaws?.find(rule=>rule.family==='quadratic');

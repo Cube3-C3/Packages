@@ -193,5 +193,11 @@ function treeMatch(reference,candidate,target,options={}){
     return {id:'trees',implemented:true,ok,status:ok?'match':'different',reason:ok?'Нормализованные деревья совпали':'Нормализованные деревья различаются',mode:a.kind===b.kind?a.kind:'different-forms',target:target?.label||null,preparedReference:prepared[0],preparedCandidate:prepared[1],work:algebra.work};
   }catch(error){return {id:'trees',implemented:true,ok:false,status:'unknown',reason:error.message,target:target?.label||null};}
 }
-return {Algebra,treeMatch,chooseTarget,recordKey,hasRecord,unwrap,variableInfo};
+// Exact scalar normalization is shared by admission and system operations.
+// The caller must prove definedness on the original tree before trusting a value.
+function normalizeScalar(tree,options={}){
+  const algebra=new Algebra(options);
+  return algebra.value(algebra.expression(tree));
+}
+return {Algebra,treeMatch,normalizeScalar,chooseTarget,recordKey,hasRecord,unwrap,variableInfo};
 };
