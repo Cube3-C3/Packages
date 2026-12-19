@@ -5,7 +5,7 @@ function node(tag,attrs={},text){const n=document.createElementNS(NS,tag);for(co
 export function createChart(svg,s,id,layout={}){
  const graph=graphOptions(s).find(x=>x.id===id),series=graphSeries(s,id);
  const {width:W=640,height:H=164,left:L=53}=layout,R=20,T=14,B=35;
- svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('role','img');svg.setAttribute('aria-label',graph.name+' от времени');
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('role','img');svg.setAttribute('aria-label',graph.name+' от времени · '+series.map(s=>s.label).join(', '));
  const X=t=>L+(W-L-R)*t/s.duration;
  const rows=series.map(ser=>{
   const end=Math.min(s.duration,ser.end??s.duration);

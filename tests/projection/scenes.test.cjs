@@ -28,11 +28,11 @@ test('all scenes: model, graph, visual renderer share state across scenarios',as
 test('law IDs are explicit, attention is host-owned, SI guard, scenarios do not leak',async()=>{
  const {selectScenes,bindings}=await load('handbook-adapter');
  const {createScene,seek,scenario}=await load('model');
- const {graphOptions}=await load('graphs');
+ const {graphOptions,contextOptions}=await load('graphs');
  for(const id of Object.keys(bindings)){
-  const context={source:'formulas',id,visible:true,formId:'source',unitSystem:'SI'};
+  const context={source:'formulas',id,visible:true,formId:bindings[id][0].forms[0],unitSystem:'SI'};
   const [a]=selectScenes(context);const s=createScene(a.sceneId,a);
-  assert(graphOptions(s).some(g=>g.id===a.graphId));assert.equal(scenario(s),a.phenomenon);
+  assert([...graphOptions(s),...contextOptions(s)].some(g=>g.id===a.graphId));assert.equal(scenario(s),a.phenomenon);
   for(const v of [{visible:false},{unitSystem:'CGS'},{formId:null},{source:'inference'},{id:'missing'}])assert.deepEqual(selectScenes({...context,...v}),[]);
  }
  const a=createScene('ballistics'),b=createScene('ballistics');seek(a,2);a.selected.add('forces');assert.equal(b.simTime,0);assert(!b.selected.has('forces'));

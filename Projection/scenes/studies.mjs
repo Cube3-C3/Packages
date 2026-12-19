@@ -1,6 +1,6 @@
 import {bindings,selectScenes} from './handbook-adapter.mjs';
 
-export const schemaVersion=1;
+export const schemaVersion=2;
 export const studies=[
  ['ballistics','Баллистика','Ballistics',['mechanics','dynamics','kinematics'],'vacuum_only'],
  ['translational','Поступательное движение','Translation',['kinematics'],'straight'],
@@ -18,18 +18,22 @@ export function links(sceneId,resolve){
   if(!entries.some(b=>b.sceneId===sceneId))return [];
   const law=resolve(lawId);
   if(!law)return [];
+  const matches=new Map();
   for(const formId of law.formIds){
-   const match=selectScenes({...law,id:lawId,formId}).find(b=>b.sceneId===sceneId);
-   if(match)return [{...match,weight:law.weight}];
+   for(const match of selectScenes({...law,id:lawId,formId})){
+    if(match.sceneId!==sceneId)continue;
+    const key=[match.phenomenon,match.graphIds.join(','),match.objects,match.shape].join(':');
+    if(!matches.has(key))matches.set(key,{...match,weight:law.weight});
+   }
   }
-  return [];
+  return [...matches.values()];
  });
 }
 
-export function zones(sceneId,phenomenon,graphs,available,rank=items=>items){
+export function zones(sceneId,phenomenon,graphs,available,rank=items=>items,shape){
  const groups=new Map();
  for(const g of graphs){
-  const laws=available.filter(b=>b.sceneId===sceneId&&b.phenomenon===phenomenon&&b.graphIds.includes(g.id));
+  const laws=available.filter(b=>b.sceneId===sceneId&&b.phenomenon===phenomenon&&(!b.shape||b.shape===shape)&&b.graphIds.includes(g.id));
   if(!groups.has(g.mode))groups.set(g.mode,[]);
   groups.get(g.mode).push({...g,functionId:g.id,laws:rank(laws.map(b=>({...b,key:b.lawId+':'+b.formId}))),
    key:[sceneId,g.mode,g.id].join(':'),weight:peak(laws)});

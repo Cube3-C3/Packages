@@ -1370,6 +1370,36 @@
         "factor": 1,
         "prefixable": false
       }
+    ],
+    "[M L^2]": [
+      {
+        "id": "U066",
+        "name": [
+          "kilogram square metre",
+          "килограмм-метр в квадрате"
+        ],
+        "symbol": [
+          "kg·m²",
+          "кг·м²"
+        ],
+        "factor": 1,
+        "prefixable": false
+      }
+    ],
+    "[T^{-2}]": [
+      {
+        "id": "U067",
+        "name": [
+          "radian per second squared",
+          "радиан на секунду в квадрате"
+        ],
+        "symbol": [
+          "rad/s²",
+          "рад/с²"
+        ],
+        "factor": 1,
+        "prefixable": false
+      }
     ]
   },
   "groups": {

@@ -34,7 +34,7 @@
     "interpolation": "Не экстраполировать автоматически; выбор соединения точек зависит от модели.",
     "sources": "Reference URLs support physical models, not the illustrative parameters or calculated sample rows."
   },
-  "record_count": 153,
+  "record_count": 159,
   "records": [
     {
       "context_id": "AP-P001",
@@ -186,8 +186,8 @@
             },
             {
               "x": 0.01,
-              "baseline": 0.00005,
-              "comparison": 0.00005000375031,
+              "baseline": 5e-05,
+              "comparison": 5.000375031e-05,
               "deviation_percent": -0.007500062669,
               "status": "defined"
             },
@@ -963,7 +963,7 @@
             },
             {
               "symbol": "b",
-              "value": 0.000043,
+              "value": 4.3e-05,
               "unit": "m^3/mol"
             }
           ],
@@ -1681,8 +1681,8 @@
       },
       "context_type": "applicability",
       "boundary_type": "model_assumptions",
-      "summary": "За период точка проходит длину окружности.",
-      "boundary": "Равномерное вращение, R — расстояние до оси.",
+      "summary": "При фиксированном радиусе модуль линейной скорости пропорционален модулю угловой скорости.",
+      "boundary": "Формы с периодом и частотой требуют равномерного вращения. В угловой форме берут мгновенный модуль угловой скорости.",
       "evidence": {
         "basis": "editorial_summary_of_model_assumptions",
         "source_url": "https://openstax.org/books/university-physics-volume-1/pages/10-key-equations"
@@ -1725,7 +1725,7 @@
       "context_type": "applicability",
       "boundary_type": "model_assumptions",
       "summary": "Импульс равнодействующей определяет изменение импульса тела.",
-      "boundary": "Инерциальная система, масса постоянна. Берутся проекции постоянной или средней за интервал равнодействующей.",
+      "boundary": "Для постоянной массы импульс равнодействующей равен изменению импульса. Произведение силы на время требует постоянной или средней равнодействующей.",
       "evidence": {
         "basis": "editorial_summary_of_model_assumptions",
         "source_url": "https://openstax.org/books/university-physics-volume-1/pages/9-key-equations"
@@ -4210,6 +4210,108 @@
       "evidence": {
         "basis": "editorial_summary_of_geometric_assumptions",
         "source_url": "https://www.consultant.ru/document/cons_doc_LAW_544692/7c18be0786617f28c987daac01ec5d8d3a371dc0/"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P117",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P117"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Производная угла поворота по времени.",
+      "boundary": "Вращение вокруг фиксированной оси, угол в радианах.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-1/pages/10-key-equations"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P118",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P118"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Производная угловой скорости по времени.",
+      "boundary": "Проекции на одну неподвижную ось.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-1/pages/10-key-equations"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P119",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P119"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Касательная составляющая ускорения точки.",
+      "boundary": "Фиксированный радиус, положительное направление по росту угла.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-1/pages/10-key-equations"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P120",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P120"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Суммарный внешний момент равен произведению момента инерции и углового ускорения.",
+      "boundary": "Неподвижная ось, момент инерции постоянен.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-1/pages/10-key-equations"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P121",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P121"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Момент инерции относительно оси симметрии.",
+      "boundary": "Однородный сплошной цилиндр.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-1/pages/10-key-equations"
+      },
+      "datasets": []
+    },
+    {
+      "context_id": "AP-P122",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P122"
+      },
+      "context_type": "applicability",
+      "boundary_type": "model_assumptions",
+      "summary": "Индексы 1 и 2 обозначают внутренний и наружный радиусы.",
+      "boundary": "Однородный полый цилиндр, вращение вокруг оси симметрии.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-1/pages/10-key-equations"
       },
       "datasets": []
     }

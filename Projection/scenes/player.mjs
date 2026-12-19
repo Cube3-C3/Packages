@@ -1,8 +1,8 @@
 export {createSession} from './portrait.mjs';
 import {mountPortrait} from './portrait.mjs';
 import {camera} from './gestures.mjs';
-import {createScene,seek,categories,shapes,VIEW_MODES,clampNum,scenario} from './model.mjs';
-import {graphOptions} from './graphs.mjs';
+import {createScene,seek,categories,bodies,VIEW_MODES,clampNum,scenario} from './model.mjs';
+import {graphOptions,contextOptions} from './graphs.mjs';
 import {drawScene} from './renderer.mjs';
 import {createChart} from './chart.mjs';
 const css=`
@@ -24,7 +24,7 @@ class ScenePlayer extends HTMLElement{
   const o=this.options,root=this.shadowRoot??this.attachShadow({mode:'open'});root.replaceChildren();
   if(o.session){this.cleanup=mountPortrait(this,root,o);return}
   let s=createScene(o.sceneId,o),playing=false,raf=0,previous=0,chart,valueLabels=[],graphId=o.graphId??graphOptions(s)[0].id,active=true;
-  const allowed=()=>graphOptions(s).filter(g=>!o.graphIds||o.graphIds.includes(g.id));
+  const allowed=()=>[...graphOptions(s),...contextOptions(s)].filter(g=>!o.graphIds||o.graphIds.includes(g.id));
   if(!allowed().some(g=>g.id===graphId))throw Error('Graph not allowed: '+graphId);
   const style=el('style',css),shell=el('div',null,'player'),controls=el('div',null,'controls'),stage=el('div',null,'stage'),canvas=el('canvas'),svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),legend=el('div',null,'legend'),timeRow=el('div',null,'time'),play=el('button','▶'),time=el('input'),out=el('output');
   play.type='button';play.setAttribute('aria-label','Пуск');time.type='range';time.min=0;time.max=s.duration;time.step=.01;time.setAttribute('aria-label','Время, с');stage.append(canvas);timeRow.append(play,time,out);shell.append(controls,stage,svg,legend,timeRow);root.append(style,shell);
@@ -42,7 +42,7 @@ class ScenePlayer extends HTMLElement{
    pickers.replaceChildren();
    if(group)pickers.append(select(groups.map(g=>({id:g.contextId,label:o.contextLabel(g.contextId)})),
     contextId,o.contextTitle,id=>{choose(id);rebuild();paint()}));
-   pickers.append(select(choices.map(g=>({id:g.id,label:g.symbol+'(t) · '+g.name})),graphId,'График',v=>{
+   pickers.append(select(choices.map(g=>({id:g.id,label:g.static?g.name:g.symbol+'(t) · '+g.name})),graphId,'График',v=>{
     graphId=v;rebuild();paint();
    }));
   }
@@ -51,8 +51,9 @@ class ScenePlayer extends HTMLElement{
    s.phenomenonByCategory[s.category]=v;choose(contextId,graphId);rebuild();paint();
   }));
   controls.append(pickers,select(VIEW_MODES,s.viewMode,'Ракурс',v=>{const f=VIEW_MODES.find(x=>x.id===v);Object.assign(s,{viewMode:f.id,camYaw:f.yaw,camPitch:f.pitch,camPersp:f.persp,targetYaw:f.yaw,targetPitch:f.pitch,targetPersp:f.persp,panX:0,panY:0,zoom:1});paint()}));
-  if(!o.compact&&s.category!=='impulse')controls.append(select(shapes,s.shape,'Форма',v=>{s.shape=v;rebuild();paint()}));
-  function rebuild(){const g=allowed().find(x=>x.id===graphId);o.onSelection?.({sceneId:s.category,phenomenon:scenario(s),contextId,functionId:g.id});s.projection=g.mode;s.graphId=g.id;s.selected=new Set([g.mode]);chart=createChart(svg,s,g.id);valueLabels=chart.series.map(ser=>{const span=el('span'),sample=el('i',null,'line'),label=document.createTextNode('');sample.style.color=ser.color;if(ser.dash)sample.style.borderTopStyle='dashed';span.append(sample,label);return {span,label}});legend.replaceChildren(...valueLabels.map(v=>v.span))}
+  const shape=select(bodies(s.category),s.shape,'Форма',v=>{s.shape=v;rebuild();paint()});
+  if(!o.compact&&s.category!=='impulse')controls.append(shape);
+  function rebuild(){shape.hidden=s.category==='inertia'&&scenario(s)==='compare';const g=allowed().find(x=>x.id===graphId);o.onSelection?.({sceneId:s.category,phenomenon:scenario(s),contextId,functionId:g.id});s.projection=g.mode;s.graphId=g.id;s.selected=new Set([g.mode]);svg.style.display=g.static?'none':'';chart=g.static?{series:[],paint(){}}:createChart(svg,s,g.id);valueLabels=chart.series.map(ser=>{const span=el('span'),sample=el('i',null,'line'),label=document.createTextNode('');sample.style.color=ser.color;if(ser.dash)sample.style.borderTopStyle='dashed';span.append(sample,label);return {span,label}});legend.replaceChildren(...valueLabels.map(v=>v.span))}
   function paint(){if(!active)return;const t=s.simTime;drawScene(canvas,s);chart.paint(t);time.value=t;out.textContent=t.toFixed(2)+' с';chart.series.forEach((ser,i)=>{const v=ser.value(t);valueLabels[i].label.nodeValue=ser.label+' · '+(Number.isFinite(v)?v.toFixed(2)+' '+chart.graph.unit:'—')})}
   function frame(now){raf=0;if(!active||!playing)return;const dt=previous?Math.min(.1,(now-previous)/1000):0;previous=now;seek(s,(s.simTime+dt*rate)%s.duration);paint();raf=requestAnimationFrame(frame)}
   function setPlaying(v){playing=v;previous=0;if(raf)cancelAnimationFrame(raf);raf=0;play.textContent=v?'Ⅱ':'▶';play.setAttribute('aria-label',v?'Пауза':'Пуск');if(v&&active)raf=requestAnimationFrame(frame)}

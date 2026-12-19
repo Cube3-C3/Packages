@@ -35,10 +35,10 @@ assert.equal(records.length,new Set(records.map(r=>r.context_id)).size);
 const positions=Object.entries({M:17,H:7,T:13,E:16,W:7,O:9})
   .flatMap(([prefix,count])=>Array.from({length:count},(_,i)=>prefix+String(i+1).padStart(2,'0')));
 assert.deepEqual(formulas.flatMap(l=>l.review_positions||[]).sort(),positions.sort());
-assert.equal(formulas.filter(l=>l.domain!=='geometry').length,116);
+assert.equal(formulas.filter(l=>l.domain!=='geometry').length,122);
 assert.equal(formulas.filter(l=>l.domain==='geometry').length,49);
-assert.equal(ids.size,165);
-for(let n=1;n<=116;n++)assert.ok(ids.has('P'+String(n).padStart(3,'0')));
+assert.equal(ids.size,171);
+for(let n=1;n<=122;n++)assert.ok(ids.has('P'+String(n).padStart(3,'0')));
 for(const r of records){
   const law=formulas.find(l=>l.law_id===r.target.id);
   assert.ok(law,r.context_id);
@@ -63,6 +63,7 @@ function checkLine(form,law,line,lineNo){
     if(n.kind==='number')return zero;
     if(n.kind==='variable'){
       const key=text(n);
+      if(key===law.differential_operator)return zero;
       // A standalone Δ is the path difference. A prefix Δ preserves dimensions.
       if(key==='Δ'&&!components.some(c=>c.symbol==='Δ'))return zero;
       tokens.push(key);

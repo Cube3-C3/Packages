@@ -1,5 +1,5 @@
-import {createScene,seek,scenario,VIEW_MODES,shapes,ballKeys,clampNum} from './model.mjs';
-import {graphOptions} from './graphs.mjs';
+import {createScene,seek,scenario,VIEW_MODES,bodies,ballKeys,clampNum} from './model.mjs';
+import {graphOptions,contextOptions} from './graphs.mjs';
 import {drawScene} from './renderer.mjs';
 import {createChart} from './chart.mjs';
 import {palette,BALL_COLORS} from './visual-style.mjs';
@@ -59,7 +59,7 @@ export function mountPortrait(host,root,o){
  const phen=selectControl(s.categories[0].phenomena,scenario(s),'Сценарий',v=>{
   s.phenomenonByCategory[id]=v;refresh();
  },'phenomenon');
- const shape=selectControl(shapes,s.shape,'Форма',v=>{s.shape=v;rebuild()},'shape');
+ const shape=selectControl(bodies(id),s.shape,'Форма',v=>{s.shape=v;refresh()},'shape');
  for(const v of VIEW_MODES)tools.append(control(v.title,v.label,()=>{
   Object.assign(s,{viewMode:v.id,targetYaw:v.yaw,targetPitch:v.pitch,targetPersp:v.persp,zoom:1,panX:0,panY:0});
   paint();
@@ -85,7 +85,8 @@ export function mountPortrait(host,root,o){
  let kind=o.panel||'closed';
  const memory=s.graphMemory??=new Map();
  function refresh(){
-  groups=o.zones(scenario(s),graphOptions(s));
+  groups=o.zones(scenario(s),[...graphOptions(s),...contextOptions(s)],s.shape);
+  for(const key of s.selected)if(!groups.some(g=>g.contextId===key))s.selected.delete(key);
   options=groups.flatMap(g=>g.functions);
   const primary=groups.find(g=>g.contextId===s.projection&&s.graphId)||
    groups.find(g=>g.functions.some(f=>f.laws.length))||groups[0];
@@ -93,11 +94,14 @@ export function mountPortrait(host,root,o){
   shape.hidden=id==='impulse'||id==='inertia'&&scenario(s)==='compare';
   legend.replaceChildren();
   const keys=id==='ballistics'?ballKeys(s):id==='impulse'?['1','2']:
-   id==='inertia'&&scenario(s)==='compare'?['Цилиндр','Кольцо']:[];
+   id==='inertia'&&scenario(s)==='compare'?['1 · Сплошной','2 · Полый']:[];
   keys.forEach((k,i)=>{
-   const item=make('span','●  '+({vac:'Вакуум',med:'Среда'}[k]||k));
+   const item=make('span','●  '+({vac:'1 · Вакуум',med:'2 · Среда'}[k]||k));
    item.style.color=BALL_COLORS[k]||(i?palette.pink:palette.cyan);legend.append(item);
   });
+  if(id==='translational'&&scenario(s)==='circle')legend.textContent='|v| = const · направление меняется';
+  if(id==='inertia')legend.append(make('span','m = 2 кг · R = 1 м · M = 1,12 Н·м'));
+  if(id==='impulse')legend.append(make('span','m₁ = m₂ = 1 кг'));
   tabs.replaceChildren(...groups.map(({contextId:key})=>{
    const name=o.contextLabel(key);
    const b=control(name,name,()=>{
@@ -107,8 +111,8 @@ export function mountPortrait(host,root,o){
    });
    b.dataset.mode=key;return b;
   }));
-  strip.replaceChildren(...options.map(g=>{
-   const chip=control(g.name,g.symbol+'(t)',()=>selectGraph(g),'chip');
+  strip.replaceChildren(...options.filter(g=>!g.static).map(g=>{
+   const chip=control(g.name,g.symbol+(g.columns?'':'(t)'),()=>selectGraph(g),'chip');
    chip.dataset.graph=g.id;return chip;
   }));
   choose(primary);
@@ -118,6 +122,8 @@ export function mountPortrait(host,root,o){
   selectGraph(choices.find(g=>g.id===memory.get(group.contextId))||choices.find(g=>g.laws.length)||choices[0]);
  }
  function selectGraph(g){
+  if(kind==='graph'&&g.static)g=options.find(x=>!x.static&&x.id===s.lastChart)||options.find(x=>!x.static);
+  if(!g.static)s.lastChart=g.id;
   memory.set(g.mode,g.id);s.graphId=g.id;s.projection=g.mode;s.selected.add(g.mode);
   for(const b of tabs.children){
    const key=b.dataset.mode;
@@ -140,8 +146,8 @@ export function mountPortrait(host,root,o){
  }
  function step(d){
   if(kind==='graph'){
-   const i=options.findIndex(g=>g.id===s.graphId);
-   selectGraph(options[(i+d+options.length)%options.length]);
+   const charts=options.filter(g=>!g.static),i=charts.findIndex(g=>g.id===s.graphId);
+   selectGraph(charts[(i+d+charts.length)%charts.length]);
   }else if(kind==='closed'){page=(page+d+pages)%pages;describe()}
  }
  function panel(value){
@@ -159,8 +165,10 @@ export function mountPortrait(host,root,o){
   if(kind==='graph'&&svg.clientWidth){
    chart=createChart(svg,s,s.graphId,{width:svg.clientWidth,height:svg.clientHeight,left:46});
    track.style.top=(chart.zero-16)+'px';
+   values.style.gridTemplateColumns='repeat('+Math.min(3,Math.ceil(chart.series.length/2))+',max-content)';
+   strip.classList.toggle('many',chart.series.length>6);
    values.replaceChildren(...chart.series.map(ser=>{
-    const v=make('span');v.style.color=ser.color;return v;
+    const v=make('span');v.style.color=ser.color;v.style.borderBottom='2px '+(ser.dash?'dashed':'solid');return v;
    }));
   }
   paint();
@@ -177,7 +185,7 @@ export function mountPortrait(host,root,o){
   }
   if(chart){
    chart.paint(t);
-   chart.series.forEach((ser,i)=>values.children[i].textContent=fmt(ser.value(t)).replace('.',',')+' '+chart.graph.unit);
+   chart.series.forEach((ser,i)=>values.children[i].textContent=ser.label+' '+fmt(ser.value(t)).replace('.',',')+' '+chart.graph.unit);
   }
   const moving=Math.abs(s.camYaw-s.targetYaw)+Math.abs(s.camPitch-s.targetPitch)+Math.abs(s.camPersp-s.targetPersp)>.0006;
   if((playing||moving)&&!raf&&!document.hidden)raf=requestAnimationFrame(tick);

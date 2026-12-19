@@ -90,11 +90,11 @@ const source = {
       "phenomena": [
         {
           "id": "compare",
-          "label": "Сравнение: центр vs край"
+          "label": "Сравнение цилиндров"
         },
         {
           "id": "single",
-          "label": "Тело + рычаг"
+          "label": "Один цилиндр"
         }
       ],
       "sceneParams": {}

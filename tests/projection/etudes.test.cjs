@@ -24,7 +24,7 @@ test('D fails closed for missing catalogue, incompatible form, units, profile, c
  const law={source:'formulas',visible:true,unitSystem:'SI',formIds:['gravity'],weight:1};
  const resolve=entry=>links(scene,id=>id==='P064'?entry:null);
  const rows=resolve(law);
- assert.equal(rows.length,1);
+ assert.deepEqual(rows.map(r=>[r.phenomenon,r.objects]),[['vacuum_only','1'],['compare','1']]);
  for(const entry of [null,{visible:false},{unitSystem:'CGS'},{formIds:[]},{formIds:['spring','missing']}]){
   assert.deepEqual(resolve(entry&&{...law,...entry}),[]);
  }

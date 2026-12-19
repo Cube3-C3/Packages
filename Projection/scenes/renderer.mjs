@@ -1,4 +1,4 @@
-import {MAX_INDEX,clampNum,pt,add,scenario,ballModel,ballKeys,ballLane,ballSample,ballFrame,ballWorld,spin,motion,impact,rotor} from './model.mjs';
+import {MAX_INDEX,cylinder,clampNum,pt,add,scenario,ballModel,ballKeys,ballLane,ballSample,ballFrame,ballWorld,spin,motion,impact,rotor} from './model.mjs';
 import {rotatePoint3D,createShapeMesh} from './mesh.mjs';
 import {BALL_COLORS, AXIS_COLORS, palette, stepSize} from './visual-style.mjs';
 const {cyan,pink,gold,mint,purple}=palette;
@@ -230,13 +230,13 @@ function renderBallisticsScene(cat,cx,cy,baseScale,u){
   line(world(0,0,z),polar(model.alpha),'#ffd379');arc(polar,model.alpha,gold,2);tag(polar(model.alpha/2),'α',gold,12,4)
  });
  for(const key of keys){
-  const track=model[key],cur=ballSample(state,key,time),color=BALL_COLORS[key],z=cur.z,p=ballWorld(state,cur);
+  const sub=key==='vac'?'₁':'₂',track=model[key],cur=ballSample(state,key,time),color=BALL_COLORS[key],z=cur.z,p=ballWorld(state,cur);
   function trail(until,stroke,dash){
    ctx.save();ctx.strokeStyle=stroke;ctx.lineWidth=dash?1.3:2.6;if(dash)ctx.setLineDash([4,5]);ctx.beginPath();
    for(let i=0;i<=70;i++){const q=projectWorldToScreen(ballWorld(state,ballSample(state,key,until*i/70)),cx,cy,baseScale);i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)}ctx.stroke();ctx.restore();
   }
   trail(track.end,color+'35',true);trail(Math.min(time,track.end),mode==='path'?color:color+'80',false);
-  layerDraw('measure',()=>measure(world(cur.x,0,z),p,'h',color));
+  layerDraw('measure',()=>measure(world(cur.x,0,z),p,'h'+sub,color));
   if(mode==='energy'&&key==='med'){
    for(let j=1;j<=32;j++){
     const age=j*.018,q=track.sample(time-age);if(time<age||q.landed)continue;
@@ -245,11 +245,12 @@ function renderBallisticsScene(cat,cx,cy,baseScale,u){
    }
   }
   draw3DBody({shapeType:state.shape,pos:p,rot:{x:0,y:0,z:0},scale:.35,cx,cy,baseScale,accentColor:color,fillAlpha:.13,showCenterOfMass:true});
+  tag(p,key==='vac'?'1':'2',color,15,key==='vac'?-18:18);
   if(cur.landed)continue;
-  layerDraw('path',()=>{draw3DArrow(p,{x:p.x+(state.graphId==='vy'?0:cur.vx*2.1),y:p.y+cur.vy*2.1,z:p.z},color,cx,cy,baseScale,state.graphId==='vy'?'vᵧ':'v',{x:7,y:-7});});
+  layerDraw('path',()=>{draw3DArrow(p,{x:p.x+(state.graphId==='vy'?0:cur.vx*2.1),y:p.y+cur.vy*2.1,z:p.z},color,cx,cy,baseScale,state.graphId==='vy'?'v'+sub+'ᵧ':'v'+sub,{x:7,y:-7});});
   if(mode==='forces'){
-   draw3DArrow(p,{x:p.x,y:p.y-42,z:p.z},BALL_COLORS.gravity,cx,cy,baseScale,'Fт',{x:7,y:10});
-   if(key==='med'&&cur.Fd>.05){const m=Math.hypot(cur.ax,cur.ay),len=Math.min(62,cur.Fd*4.3);draw3DArrow(p,{x:p.x+cur.ax/m*len,y:p.y+cur.ay/m*len,z:p.z},BALL_COLORS.drag,cx,cy,baseScale,'Fс',{x:-18,y:-9});}
+   draw3DArrow(p,{x:p.x,y:p.y-42,z:p.z},BALL_COLORS.gravity,cx,cy,baseScale,'Fт'+sub,{x:7,y:10});
+   if(key==='med'&&cur.Fd>.05){const m=cur.v,len=Math.min(62,cur.Fd*4.3);draw3DArrow(p,{x:p.x-cur.vx/m*len,y:p.y-cur.vy/m*len,z:p.z},BALL_COLORS.drag,cx,cy,baseScale,'Fс'+sub,{x:-18,y:-9});}
   }
   if(mode==='energy'){
    const q=projectWorldToScreen(p,cx,cy,baseScale),E0=model.mass*model.V**2/2;
@@ -292,12 +293,12 @@ function renderActiveCategoryScene(cx,cy,k,u){
  const s=state,t=u*s.duration,id=scenario(s),{line,tag,dot,measure,arc,arrow,body}=ink(cx,cy,k),O=pt(),tau=Math.PI*2;
  if(s.category==='ballistics')return renderBallisticsScene(s.categories[0],cx,cy,k,u);
  if(s.category==='rotational'){
-  const {rot,origin,turn,point,phi,omega,eps,R}=rotor(s,t,id,s.shape,1.63);
+  const {rot,origin,turn,point,phi,omega,eps,R,radius}=rotor(s,t,id,s.shape,1.63);
   const along=n=>({...O,[id]:n}),radial=add(point,origin,-1),tan=add(turn(phi+Math.PI/2),origin,-1);
   line(along(-135),along(135),'#a7b9d985',1,[4,5]);
   arc(turn,tau,'#b3c5ed40');body(s.shape,O,rot,1.63,cyan);
   if(activeMode(s)==='rotation')line(origin,point,'#ecfbff66');dot(point,gold,5);
-  layerDraw('radius',()=>measure(origin,point,'R',purple));
+  layerDraw('radius',()=>measure(origin,point,'R = '+radius.toFixed(2)+' м',purple));
   layerDraw('rotation',()=>{
    line(origin,turn(0),gold,1,[3,4]);const a=phi%tau;
    arc(turn,a,gold,2.7);tag(turn(a*.5),'φ',gold,9,-9)
@@ -310,28 +311,38 @@ function renderActiveCategoryScene(cx,cy,k,u){
   body(s.shape,P,O,.45,cyan);dot(P,cyan);
   layerDraw('path',()=>{if(circle){arc(at,a.angle,cyan,2.5);measure(O,P,'R',purple)}else measure(pt(-160,-50),add(P,pt(0,-50)),'s = '+fmt(a.s)+' м',cyan)});
   layerDraw('speed',()=>arrow(P,add(P,circle?pt(-96*Math.sin(a.angle),96*Math.cos(a.angle)):pt(96),a.v/11),mint,'v'));
-  if(circle)layerDraw('acceleration',()=>arrow(P,add(P,P,-.68),gold,'aₙ'));
+  if(circle)layerDraw('period',()=>{arc(at,a.angle,cyan,3);tag(O,'T = '+s.duration+' с',gold,0,-12)});
+  if(circle)layerDraw('acceleration',()=>{
+   arrow(P,add(P,P,-.68),gold,'aₙ');
+   arrow(P,add(P,pt(-Math.sin(a.angle),Math.cos(a.angle)),65),mint,'v');
+  });
   if(!circle)layerDraw('acceleration',()=>arrow(add(P,pt(0,34)),add(P,pt(48,34)),gold,'a'))
  }else if(s.category==='impulse'){
   const a=impact(s,t),A=pt(a.x1*8),B=pt(a.x2*8);
   line(pt(-200),pt(210),'#9db5d944');
   [A,B].forEach((P,i)=>{
    const c=i?pink:cyan;body('sphere',P,O,24/44,c);
+   tag(P,String(i+1),c,0,6);
+   layerDraw('energy',()=>tag(P,(i?'K₂ = ':'K₁ = ')+fmt(i?a.K2:a.K1)+' Дж',c,i?30:-30,-36));
    layerDraw('impulse',()=>arrow(P,add(P,pt((i?a.p2:a.p1)*9)),c,i?'p₂':'p₁'));
    layerDraw('change',()=>{if(t>=2)arrow(P,add(P,pt(a.change[i]*6)),c,i?'Δp₂':'Δp₁');else tag(P,i?'Δp₂ = 0':'Δp₁ = 0',c,0,-36)})
   });
+  layerDraw('energy',()=>tag(O,'KΣ = '+fmt(a.K)+' Дж · ΔU = '+fmt(a.loss)+' Дж',mint,0,60));
   layerDraw('distance',()=>{for(const P of [A,B])line(P,add(P,pt(0,-56)),'#bc9aff88',1,[3,4]);measure(add(A,pt(0,-52)),add(B,pt(0,-52)),'d = '+fmt(a.d)+' м')});
   const flash=Math.max(0,1-Math.abs(t-2)*6);if(flash)dot(O,gold,9*flash)
  }else if(s.category==='inertia'){
   const compare=id==='compare';
   for(let i=0;i<(compare?2:1);i++){
+   const sub=i?'₂':'₁',props=cylinder(s,i),shape=props.r?'ring':'cylinder';
    const C=pt(compare?(i?107:-107):0),{phi,omega,eps}=spin(s,t,i),c=i?pink:cyan;
-   const at=a=>add(C,pt(74*Math.cos(a),0,-74*Math.sin(a))),P=at(phi);
+   const at=a=>add(C,pt(56*Math.cos(a),0,-56*Math.sin(a))),P=at(phi);
    line(add(C,pt(0,-82)),add(C,pt(0,90)),'#ffffff45',1,[4,4]);
-   body(compare?(i?'ring':'cylinder'):s.shape,C,pt(0,phi),compare?56/(i?46:40):.98,c);
+   body(shape,C,pt(0,phi),56/(props.r?46:40),c);
+   tag(C,String(i+1),c,0,5);
+   tag(C,'I'+sub+' = '+props.I.toFixed(2)+' кг·м²',c,0,64);
    line(C,P,c,2);dot(P,c);
-   layerDraw('torque',()=>{measure(C,P,'R');arrow(P,add(P,add(at(phi+Math.PI/2),C,-1),.7),gold,'F');arrow(C,add(C,pt(0,89)),mint,'M');if(s.graphId==='eps')arrow(C,add(C,pt(0,eps*35)),purple,'ε')});
-   layerDraw('rotation',()=>{arc(at,phi%tau,c);arrow(C,add(C,pt(0,omega*19)),purple,'ω')})
+   layerDraw('torque',()=>{measure(C,P,'R'+sub+' = 1 м');arrow(P,add(P,add(at(phi+Math.PI/2),C,-1),.7),gold,'F'+sub);arrow(C,add(C,pt(0,89)),mint,'M'+sub);if(s.graphId==='eps')arrow(C,add(C,pt(0,eps*35)),purple,'ε'+sub)});
+   layerDraw('rotation',()=>{arc(at,phi%tau,c);tag(P,'φ'+sub,c);arrow(C,add(C,pt(0,omega*19)),purple,'ω'+sub)})
   }
  }
 }
@@ -342,7 +353,7 @@ function sceneFrame(s){
  if(s.category==='ballistics')return ballFrame(s.categories[0]);
  if(s.category==='translational')return {origin:scenario(s)==='circle'?pt():pt(-160),unit:16,label:'м'};
  if(s.category==='impulse')return {origin:pt(),unit:8,label:'м'};
- return {origin:pt(),unit:1,label:''};
+ return {origin:pt(),unit:s.category==='rotational'?80:56,label:'м'};
 }
 function axisBlend(s){
  if(!['xy','xz','yz'].includes(s.viewMode))return 0;

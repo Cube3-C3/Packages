@@ -101,3 +101,13 @@ Swipe vertically between studies and horizontally between sections. Select a thu
 Dragging a scene brings the adjacent study into the viewport along the same axis. The adjacent page is inert with playback disabled until release. A short or cancelled gesture returns to the current page. Scrolling inside the formula drawer belongs to the drawer. Select a formula to focus its observable, or use the separate chevron to open its registered post. Display names are capped at 25 characters and the link retains the full accessible name.
 
 Triangle sections share the same drag and release logic on the horizontal axis. A thumbnail previews the givens that the next tap will apply. Both fixed triangles use the same vertex permutation, preserving right angles and dropping duplicate sets of givens. No additional rules or configurations are stored.
+
+## 1.0.26 • Mechanics studies
+
+[Coverage matrix](COVERAGE.md) lists the scenario, highlight, function or measurement, reviewed law forms and object limits. Regenerate it with `WRITE_SCENE_MATRIX=1 node --test tests/projection/mechanics-content.test.cjs`. The normal test checks it against the scene and handbook registries.
+
+- Flight 1 is in vacuum and flight 2 includes quadratic drag. Each plot stops at that body's landing. Only flight 1 uses constant acceleration and conservation of mechanical energy. The model uses a 1 kg projectile.
+- Circular motion takes 5 s per turn. The speed stays constant as the velocity changes direction. Radius in the rotating mesh uses 80 scene units per metre. The instantaneous angular forms of P051 and P052 apply to nonuniform rotation.
+- The two 1 kg bodies exchange momentum instantaneously at 2 s. The graphs show a jump. P054 uses the impulse form. The energy transferred to internal degrees of freedom equals the decrease in total kinetic energy.
+- Both cylinders have mass 2 kg, outer radius 1 m and torque 1.12 N·m. The hollow cylinder's inner radius is 26/46 m, matching the mesh. In single mode the selected shape determines the moment of inertia.
+- P117–P122 and the new quantities start at grade 10. The existing profile and relevance policy still controls visibility. A formula post with several matching scenarios offers a selector and mounts one player at a time.

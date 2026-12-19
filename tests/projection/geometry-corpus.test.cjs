@@ -6,9 +6,9 @@ const read=p=>fs.readFileSync(path.join(root,p),'utf8'),json=p=>JSON.parse(read(
 const html=read('Projection/index.html'),catalog=require('./formula-catalog.fixture.cjs');
 const {usages}=json('Fis_data/usages.json'),applicability=json('Fis_data/applicability.contexts.json').records;
 const laws=catalog.formulas.filter(l=>l.domain==='geometry');
-assert.equal(laws.length,49);assert.equal(catalog.formula_count,165);
+assert.equal(laws.length,49);assert.equal(catalog.formula_count,171);
 const ids=new Map(Object.entries(usages).flatMap(([qid,list])=>list.map(u=>[u.name_id,{qid,u}])));
-assert.equal(ids.size,113);
+assert.equal(ids.size,116);
 assert.deepEqual(usages.Q008.filter(u=>u.symbol==='P').map(u=>u.name_id),['S202']);
 assert.ok(!usages.Q008.some(u=>['a','b','c','p'].includes(u.symbol)));
 const end='return Object.freeze({registryFrom,normalize,compile,parts,render,settle});';

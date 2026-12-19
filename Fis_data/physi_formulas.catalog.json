@@ -10,7 +10,7 @@
     "domain_registry": "Fis_data/domains.json",
     "verification": "OpenStax University Physics; reference_url per record; geometry: OpenStax Prealgebra and MathWorld, reference_url per record"
   },
-  "formula_count": 165,
+  "formula_count": 171,
   "school_context": {
     "system": "RU",
     "status": "provisional",
@@ -7579,12 +7579,12 @@
         ]
       },
       "description": [
-        "Speed equals arc length per unit time.",
-        "За период точка проходит длину окружности."
+        "At a fixed radius the linear speed is proportional to the angular speed.",
+        "При фиксированном радиусе модуль линейной скорости пропорционален модулю угловой скорости."
       ],
       "conditions": [
-        "Uniform circular motion, R is the distance from the axis.",
-        "Равномерное вращение, R — расстояние до оси."
+        "Period and frequency forms require uniform rotation. The instantaneous angular form uses the angular speed at the same time.",
+        "Формы с периодом и частотой требуют равномерного вращения. В угловой форме берут мгновенный модуль угловой скорости."
       ],
       "reference_url": "https://openstax.org/books/university-physics-volume-1/pages/10-key-equations",
       "history": {
@@ -8037,8 +8037,8 @@
         "Импульс равнодействующей определяет изменение импульса тела."
       ],
       "conditions": [
-        "Inertial frame, closed mass. Constant or time-averaged net force, signed components along one axis.",
-        "Инерциальная система, масса постоянна. Берутся проекции постоянной или средней за интервал равнодействующей."
+        "For a constant mass, impulse equals the momentum change. Force times duration requires constant or average net force.",
+        "Для постоянной массы импульс равнодействующей равен изменению импульса. Произведение силы на время требует постоянной или средней равнодействующей."
       ],
       "reference_url": "https://openstax.org/books/university-physics-volume-1/pages/9-key-equations",
       "history": {
@@ -18317,6 +18317,312 @@
           "symbol": "c",
           "representation": "scalar",
           "usage_id": "S066"
+        }
+      ]
+    },
+    {
+      "law_id": "P117",
+      "min_grade": 10,
+      "level": "school",
+      "name": [
+        "Angular velocity",
+        "Угловая скорость"
+      ],
+      "domain": "kinematics",
+      "expression": "ω=(dϕ)/(dt)",
+      "forms": {
+        "variants": []
+      },
+      "description": [
+        "Time derivative of rotation angle.",
+        "Производная угла поворота по времени."
+      ],
+      "conditions": [
+        "Fixed axis, radians.",
+        "Вращение вокруг фиксированной оси, угол в радианах."
+      ],
+      "reference_url": "https://openstax.org/books/university-physics-volume-1/pages/10-key-equations",
+      "history": {
+        "kind": "derived",
+        "contributors": [],
+        "review": "not_attributed",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        }
+      },
+      "components": [
+        {
+          "symbol": "ω",
+          "representation": "scalar",
+          "usage_id": "S128"
+        },
+        {
+          "symbol": "ϕ",
+          "representation": "scalar",
+          "usage_id": "S205"
+        },
+        {
+          "symbol": "t",
+          "representation": "scalar",
+          "usage_id": "S018"
+        }
+      ],
+      "differential_operator": "d"
+    },
+    {
+      "law_id": "P118",
+      "min_grade": 10,
+      "level": "school",
+      "name": [
+        "Angular acceleration",
+        "Угловое ускорение"
+      ],
+      "domain": "kinematics",
+      "expression": "ε=(dω)/(dt)",
+      "forms": {
+        "variants": []
+      },
+      "description": [
+        "Time derivative of angular velocity.",
+        "Производная угловой скорости по времени."
+      ],
+      "conditions": [
+        "Fixed axis, signed components.",
+        "Проекции на одну неподвижную ось."
+      ],
+      "reference_url": "https://openstax.org/books/university-physics-volume-1/pages/10-key-equations",
+      "history": {
+        "kind": "derived",
+        "contributors": [],
+        "review": "not_attributed",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        }
+      },
+      "components": [
+        {
+          "symbol": "ε",
+          "representation": "scalar",
+          "usage_id": "S204"
+        },
+        {
+          "symbol": "ω",
+          "representation": "scalar",
+          "usage_id": "S128"
+        },
+        {
+          "symbol": "t",
+          "representation": "scalar",
+          "usage_id": "S018"
+        }
+      ],
+      "differential_operator": "d"
+    },
+    {
+      "law_id": "P119",
+      "min_grade": 10,
+      "level": "school",
+      "name": [
+        "Tangential acceleration",
+        "Тангенциальное ускорение"
+      ],
+      "domain": "kinematics",
+      "expression": "a_[τ]=ε R",
+      "forms": {
+        "variants": []
+      },
+      "description": [
+        "Signed tangential acceleration.",
+        "Касательная составляющая ускорения точки."
+      ],
+      "conditions": [
+        "Constant radius, positive tangent towards increasing angle.",
+        "Фиксированный радиус, положительное направление по росту угла."
+      ],
+      "reference_url": "https://openstax.org/books/university-physics-volume-1/pages/10-key-equations",
+      "history": {
+        "kind": "derived",
+        "contributors": [],
+        "review": "not_attributed",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        }
+      },
+      "components": [
+        {
+          "symbol": "a_[τ]",
+          "representation": "scalar",
+          "usage_id": "S035",
+          "role": "tangential_acceleration",
+          "context_name": [
+            "Tangential acceleration",
+            "Тангенциальное ускорение"
+          ]
+        },
+        {
+          "symbol": "ε",
+          "representation": "scalar",
+          "usage_id": "S204"
+        },
+        {
+          "symbol": "R",
+          "representation": "scalar",
+          "usage_id": "S021"
+        }
+      ]
+    },
+    {
+      "law_id": "P120",
+      "min_grade": 10,
+      "level": "school",
+      "name": [
+        "Torque about a fixed axis",
+        "Уравнение вращения"
+      ],
+      "domain": "mechanics",
+      "expression": "M=I ε",
+      "forms": {
+        "variants": []
+      },
+      "description": [
+        "Net external torque about the axis.",
+        "Суммарный внешний момент равен произведению момента инерции и углового ускорения."
+      ],
+      "conditions": [
+        "Fixed axis, constant inertia.",
+        "Неподвижная ось, момент инерции постоянен."
+      ],
+      "reference_url": "https://openstax.org/books/university-physics-volume-1/pages/10-key-equations",
+      "history": {
+        "kind": "derived",
+        "contributors": [],
+        "review": "not_attributed",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        }
+      },
+      "components": [
+        {
+          "symbol": "M",
+          "representation": "scalar",
+          "usage_id": "S053"
+        },
+        {
+          "symbol": "I",
+          "representation": "scalar",
+          "usage_id": "S203"
+        },
+        {
+          "symbol": "ε",
+          "representation": "scalar",
+          "usage_id": "S204"
+        }
+      ]
+    },
+    {
+      "law_id": "P121",
+      "min_grade": 10,
+      "level": "school",
+      "name": [
+        "Solid cylinder inertia",
+        "Момент инерции сплошного цилиндра"
+      ],
+      "domain": "mechanics",
+      "expression": "I=(m R^2)/2",
+      "forms": {
+        "variants": []
+      },
+      "description": [
+        "Inertia about the symmetry axis.",
+        "Момент инерции относительно оси симметрии."
+      ],
+      "conditions": [
+        "Uniform solid cylinder about its axis.",
+        "Однородный сплошной цилиндр."
+      ],
+      "reference_url": "https://openstax.org/books/university-physics-volume-1/pages/10-key-equations",
+      "history": {
+        "kind": "derived",
+        "contributors": [],
+        "review": "not_attributed",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        }
+      },
+      "components": [
+        {
+          "symbol": "I",
+          "representation": "scalar",
+          "usage_id": "S203"
+        },
+        {
+          "symbol": "m",
+          "representation": "scalar",
+          "usage_id": "S005"
+        },
+        {
+          "symbol": "R",
+          "representation": "scalar",
+          "usage_id": "S021"
+        }
+      ]
+    },
+    {
+      "law_id": "P122",
+      "min_grade": 10,
+      "level": "school",
+      "name": [
+        "Hollow cylinder inertia",
+        "Момент инерции полого цилиндра"
+      ],
+      "domain": "mechanics",
+      "expression": "I=(m (R_[1]^2+R_[2]^2))/2",
+      "forms": {
+        "variants": []
+      },
+      "description": [
+        "Subscripts denote inner and outer radii.",
+        "Индексы 1 и 2 обозначают внутренний и наружный радиусы."
+      ],
+      "conditions": [
+        "Uniform hollow cylinder about its axis.",
+        "Однородный полый цилиндр, вращение вокруг оси симметрии."
+      ],
+      "reference_url": "https://openstax.org/books/university-physics-volume-1/pages/10-key-equations",
+      "history": {
+        "kind": "derived",
+        "contributors": [],
+        "review": "not_attributed",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        }
+      },
+      "components": [
+        {
+          "symbol": "I",
+          "representation": "scalar",
+          "usage_id": "S203"
+        },
+        {
+          "symbol": "m",
+          "representation": "scalar",
+          "usage_id": "S005"
+        },
+        {
+          "symbol": "R_[1]",
+          "representation": "scalar",
+          "usage_id": "S021"
+        },
+        {
+          "symbol": "R_[2]",
+          "representation": "scalar",
+          "usage_id": "S021"
         }
       ]
     },

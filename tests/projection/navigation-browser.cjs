@@ -102,7 +102,7 @@ async function checkCorpus(page) {
     }
     return {count, missing};
   });
-  assert.equal(result.count, 424);
+  assert.equal(result.count, 430);
   assert.deepEqual(result.missing, []);
 }
 

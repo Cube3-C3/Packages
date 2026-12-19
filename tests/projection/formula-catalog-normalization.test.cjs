@@ -9,7 +9,7 @@ const {hydrateFormulaCatalog:decode}=require('../../Fis_runtime/formula_catalog.
 const expanded=decode(raw,usages);
 assert.equal(raw.schema_version,'1.3.0');
 assert.equal(raw.formulas.length,raw.formula_count);
-assert.equal(expanded.formulas.length,165);
+assert.equal(expanded.formulas.length,171);
 let count=0,variants=0,links=0;
 for(const law of raw.formulas){
   variants+=(law.forms?.variants||[]).length;
@@ -20,7 +20,7 @@ for(const law of raw.formulas){
     count++;
   }
 }
-assert.equal(count,1616);assert.equal(variants,259);assert.equal(links,1442);
+assert.equal(count,1635);assert.equal(variants,259);assert.equal(links,1461);
 assert.equal(decode(expanded,usages),expanded);
 assert.throws(()=>decode(raw,{usages:{}}),/Invalid usage reference/);
 for(const p of ['Projection/index.html','Matchin/editor-core.js','Matchin/build/Matchin.html']){

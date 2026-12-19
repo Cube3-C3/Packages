@@ -11,7 +11,7 @@ export function seriesStyle(category,graph,key){
   color=({Fg:BALL_COLORS.gravity,Fd:BALL_COLORS.drag,Ek:BALL_COLORS.kinetic,Ep:BALL_COLORS.potential,loss:BALL_COLORS.loss,E:BALL_COLORS.total})[graph]??BALL_COLORS[key];
  }else if(category==='translational')color=({s:cyan,v:mint,a:gold})[graph];
  else if(category==='rotational')color=({phi:gold,omega:purple,eps:purple,R:purple})[graph];
- else if(category==='impulse')color=({p1:cyan,p2:pink,d:purple,delta:cyan})[graph];
+ else if(category==='impulse')color=({p1:cyan,p2:pink,p:mint,d:purple,delta:cyan,delta2:pink,K1:cyan,K2:pink,K:mint,loss:gold,initial:purple})[graph];
  else if(category==='inertia')color=graph==='phi'?(key===1?pink:cyan):purple;
  if(!color)throw Error('Missing graph style: '+category+'/'+graph);
  return {color,dash:key==='med'||key===1?CHART.secondaryDash:'',width:CHART.width};

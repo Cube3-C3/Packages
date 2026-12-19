@@ -124,7 +124,7 @@ dialog button{display:block;width:100%;padding:12px;text-align:left;border-radiu
 .details{user-select:text;padding:0 12px}
 .frame :focus-visible{outline:2px solid var(--a);outline-offset:-2px}
 .legend:empty{display:none}
-.chip{white-space:nowrap}
+.strip.many{height:104px}.strip{height:86px}.chip{white-space:nowrap}.chip .values{column-gap:9px;font-size:12px}.chip.picked{max-width:85vw;overflow:auto}.legend{max-width:75%;flex-wrap:wrap;gap:6px}
 .chart-svg{font:11px system-ui}
 .tools button,.tabs button{flex:none}
 @media(max-width:420px){.frame header{gap:3px;padding-inline:5px}.frame header .scene-select{max-width:32%}.name{font-size:16px}}

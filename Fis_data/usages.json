@@ -1782,6 +1782,20 @@
         "notes": "Альтернативное обозначение угла.",
         "min_grade": 5,
         "notation_kind": "compositional"
+      },
+      {
+        "name_id": "S205",
+        "symbol": "ϕ",
+        "name": [
+          "rotation angle",
+          "угол поворота"
+        ],
+        "domains": [
+          "kinematics"
+        ],
+        "role": "rotation_angle",
+        "min_grade": 10,
+        "notation_kind": "compositional"
       }
     ],
     "C008": [
@@ -2133,6 +2147,38 @@
         "role": "coulomb_constant",
         "min_grade": 10,
         "notation_kind": "fixed"
+      }
+    ],
+    "Q061": [
+      {
+        "name_id": "S203",
+        "symbol": "I",
+        "name": [
+          "moment of inertia",
+          "момент инерции"
+        ],
+        "domains": [
+          "mechanics"
+        ],
+        "role": "moment_of_inertia",
+        "min_grade": 10,
+        "notation_kind": "compositional"
+      }
+    ],
+    "Q062": [
+      {
+        "name_id": "S204",
+        "symbol": "ε",
+        "name": [
+          "angular acceleration",
+          "угловое ускорение"
+        ],
+        "domains": [
+          "kinematics"
+        ],
+        "role": "angular_acceleration",
+        "min_grade": 10,
+        "notation_kind": "compositional"
       }
     ]
   },

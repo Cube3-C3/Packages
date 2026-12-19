@@ -195,7 +195,7 @@ async function run(browser,width){
  assert.equal(await player.evaluate(n=>n.control.getState().graphId),'E');
  assert.equal(await player.evaluate(n=>n.control.getState().playing),false);
  await highlight('energy'); // remove the active secondary selection
- await highlight('measure');
+ if(await player.locator('[data-mode=measure]').getAttribute('aria-pressed')!=='true')await highlight('measure');
  assert.equal(await player.evaluate(n=>n.control.getState().graphId),'y');
  assert.equal(await law.count(),0);
  await page.click('.post-layer .heart');
@@ -204,6 +204,36 @@ async function run(browser,width){
  await count(0);
  assert.equal(await ball.locator('.heart').getAttribute('aria-pressed'),'true');
  assert(Math.abs(await page.evaluate(()=>scrollY)-y)<3);
+ for(const [scene,mode,id,form] of [['rotational','speed','P052','angular'],['impulse','change','P054','impulse']]){
+  await page.fill('#search',scene);
+  await page.locator('#feed [data-key="etudes:'+scene+'"] .study-stage').click();
+  await highlight(mode);
+  await player.locator('.equations').click();
+  const link=page.locator('.study-laws [data-law-id="'+id+'"]');
+  await link.waitFor();
+  assert.equal(await link.getAttribute('data-form-id'),form);
+  const state=await player.evaluate(n=>n.control.getState());
+  await link.locator('.law-open').click();
+  await page.locator('.post-layer [data-key="formulas:'+id+'"]').waitFor();
+  await page.goBack();
+  await player.locator('canvas').waitFor();
+  const restored=await player.evaluate(n=>n.control.getState());
+  for(const key of ['sceneId','phenomenon','graphId'])assert.equal(restored[key],state[key]);
+  await page.click('.post-back');
+  await page.waitForSelector('.post-layer',{state:'hidden'});
+ }
+ await page.fill('#search','inertia');
+ await page.locator('#feed [data-key="etudes:inertia"] .study-stage').click();
+ await player.getByLabel('Сценарий').selectOption('single');
+ await player.locator('.camera-key').click();
+ await player.getByLabel('Форма',{exact:true}).selectOption('ring');
+ await player.locator('.camera-key').click();
+ if(await player.locator('[data-mode=torque]').getAttribute('aria-pressed')!=='true')await highlight('torque');
+ await player.locator('.equations').click();
+ await page.locator('.study-laws [data-law-id="P122"]').waitFor();
+ assert.equal(await page.locator('.study-laws [data-law-id="P121"]').count(),0);
+ await page.click('.post-back');
+ await page.waitForSelector('.post-layer',{state:'hidden'});
  await page.emulateMedia({reducedMotion:'reduce'});
  await page.fill('#search','Этюд');
  await center(cards.nth(2));
@@ -221,7 +251,8 @@ async function run(browser,width){
  await stage.click();
  await highlight('energy');await graph('E');
  assert.equal(await law.count(),0);
- await highlight('forces');await graph('Fg');
+ await highlight('forces');
+ if(!await player.locator('.details').isVisible())await player.locator('.equations').click();
  const gravity=page.locator('.study-laws [data-law-id="P056"]');
  assert.equal(await gravity.getAttribute('data-form-id'),'source');
  const scalar=await gravity.locator('.formula').first().getAttribute('aria-label');
@@ -231,7 +262,8 @@ async function run(browser,width){
  await page.click('[data-context-choice="grade:9"]');await page.click('#contextToggle');
  if(!await page.isVisible('#search'))await page.click('#searchToggle');
  await page.fill('#search','ballistics');await stage.click();
- await highlight('forces');await graph('Fg');
+ await highlight('forces');
+ if(!await player.locator('.details').isVisible())await player.locator('.equations').click();
  assert.equal(await gravity.getAttribute('data-form-id'),'vector');
  const vector=await gravity.locator('.formula').first().getAttribute('aria-label');
  assert.notEqual(vector,scalar);

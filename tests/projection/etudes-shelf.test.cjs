@@ -39,7 +39,7 @@ test('shelf occupies one visual slot without losing regular posts, duplicates, o
  assert.equal($('etudeShelf').querySelector('.etude-track'),null);
 });
 
-test('étude links use the actual active class presentation, not an available alternate',async()=>{
+test('étude links use class forms with reviewed instantaneous and impulse forms',async()=>{
  const etudes=await import('../../Projection/scenes/studies.mjs');
  const catalog=require('./formula-catalog.fixture.cjs'),filter={grade:'7',unit_sys:'SI'};
  const lawIndex=new Map(catalog.formulas.map(raw=>['formulas:'+raw.law_id,{source:'formulas',id:raw.law_id,key:'formulas:'+raw.law_id,raw}]));
@@ -54,13 +54,14 @@ test('étude links use the actual active class presentation, not an available al
  assert.equal(find('translational','P004').formId,'school_coordinate');
  filter.grade='10';assert.equal(find('translational','P004').formId,'school_vector');
  filter.grade='all';
- // The all-profile extended P004 displacement form is not reviewed for this graph.
+ // Straight motion starts at rest and does not reverse.
  assert.equal(api.activeForm(lawIndex.get('formulas:P004')).id,'vector');
- assert.equal(find('translational','P004'),undefined);
+ assert.equal(find('translational','P004').formId,'vector');
  for(const grade of ['all','7','8','9','10','11']){
   filter.grade=grade;
   for(const study of etudes.studies)for(const link of links(study.sceneId)){
-   assert.equal(link.formId,api.activeForm(lawIndex.get('formulas:'+link.lawId)).id);
+   const expected=link.lawId==='P054'?'impulse':study.id==='rotational'&&['P051','P052'].includes(link.lawId)?'angular':api.activeForm(lawIndex.get('formulas:'+link.lawId)).id;
+   assert.equal(link.formId,expected);
   }
  }
  filter.unit_sys='CGS';assert.deepEqual(links('ballistics'),[]);
