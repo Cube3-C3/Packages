@@ -18,7 +18,7 @@ let checks=0;const check=(v,m)=>{assert.ok(v,m);checks++;};
 const byId=id=>rows.find(r=>r.id===id);
 const expectedVector={P002:['delta',9],P003:['school_vector',10],P004:['school_vector',10],P005:['cartesian_vector',null],P006:['direction',null],P007:['dot',null],P011:['cross',null],P013:['direction',null],P014:['direction',null],P023:['vector',null],P024:['cross',null],P026:['dot',null]};
 const onlyVector=new Set(['P002']);
-const scalarOverrides={P004:'school_coordinate',P005:'magnitude',P014:'magnitude',P018:'delta',P022:'amount',P028:'single_turn',P010:'signed',P023:'magnitude',P026:'angle'};
+const scalarOverrides={P004:'source',P005:'magnitude',P014:'magnitude',P018:'delta',P022:'amount',P028:'single_turn',P010:'signed',P023:'magnitude',P026:'angle'};
 for(const r of rows.filter(row=>Number(row.id.slice(1))<=48)){
  const p=r.raw.school_presentation,expected=expectedVector[r.id];
  check(!!p,'explicit profile '+r.id);

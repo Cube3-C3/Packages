@@ -43,6 +43,7 @@ test('invalid expression reference (missing, conflicts, chained, cross-context a
  assert.equal(decode(previous,usages).formulas.length,171);
 });
 test('school profile picks finite changes and customary magnitudes; advanced forms remain addressable',()=>{
+ filter.grade='9';assert.equal(api.activeForm(row('P004')).lines[0],'x=x_[0]+v_[0]t+(at^2)/(2)');
  const expected={P005:'F=ma',P014:'F_[упр]=kx',P022:'pV=νRT',P028:'ε=−(ΔΦ)/(Δt)',P117:'ω=(Δϕ)/(Δt)',P118:'ε=(Δω)/(Δt)'};
  for(const [id,line] of Object.entries(expected)){
   const r=row(id);for(let grade=r.raw.min_grade;grade<=11;grade++){filter.grade=String(grade);assert.equal(api.activeForm(r).lines[0],line,id);}
@@ -93,5 +94,13 @@ test('actual Matchin readPhysicalForm imports every hydrated source and variant'
   const result=core.physics.readPhysicalForm(l.law_id,f.id,bundle);
   assert.equal(result.trees.length,f.lines.length,l.law_id+'/'+f.id);forms++;lines+=result.trees.length;
  }
- assert.equal(forms,435);assert.equal(lines,445);
+ assert.equal(forms,402);assert.equal(lines,412);
+ // Deleted rearrangements must not be reintroduced as runtime forms or choices.
+ const retired=[['P004','school_coordinate','source'],['P010','image_distance','signed'],['P017','cosine','source'],['P022','pressure','source'],['P029','resolved','source'],['P036','balance','source'],['P066','mass','source'],['P066','volume','source'],['P067','force','source'],['P069','gain','source'],['P072','specific','source'],['P073','mass','source'],['P073','particles','count'],['P075','rms_energy','rms'],['P079','change','source'],['P080','specific','source'],['P080','mass','source'],['P082','ratio','source'],['P083','difference','source'],['P087','force','field'],['P089','energy','source'],['P090','work','source'],['P095','material','source'],['P097','inverse','source'],['P101','balance','source'],['P102','period','source'],['P104','wavelength','period'],['P104','frequency','source'],['P107','inverse','source'],['P109','speed','source'],['P110','focus','source'],['P112','angle','source'],['P116','mass','source']];
+ for(const [id,oldId,canonical] of retired){
+  const r=row(id),all=api.formsFor(r);
+  assert.ok(!all.some(f=>f.id===oldId),id+'/'+oldId);
+  assert.ok(all.some(f=>f.id===canonical),id+'/'+canonical);
+ }
+
 });

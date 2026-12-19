@@ -770,7 +770,7 @@
     {
       "law_id": "P004",
       "school_presentation": {
-        "scalar_form": "school_coordinate",
+        "scalar_form": "source",
         "vector_form": "school_vector",
         "vector_min_grade": 10,
         "vector_text": {
@@ -816,11 +816,11 @@
       "min_grade": 9,
       "feed_priority": 5,
       "name": [
-        "Displacement in uniformly accelerated motion",
-        "Перемещение при равноускоренном движении"
+        "Position in uniformly accelerated rectilinear motion",
+        "Координата при равноускоренном движении"
       ],
       "domain": "kinematics",
-      "expression": "x - x_0 = v_0 t + (a t^2) / 2",
+      "expression": "x=x_[0]+v_[0]t+(at^2)/(2)",
       "forms": {
         "views": {
           "general": "vector",
@@ -828,60 +828,6 @@
           "expanded": "states"
         },
         "variants": [
-          {
-            "id": "school_coordinate",
-            "name": [
-              "Coordinate form",
-              "Координатная запись"
-            ],
-            "notation": "source",
-            "representation": "scalar",
-            "lines": [
-              "x=x_[0]+v_[0]t+(at^2)/(2)"
-            ],
-            "conditions": [
-              "Constant acceleration projection; t measured from initial instant.",
-              "Постоянная проекция ускорения; t отсчитывается от начального момента."
-            ],
-            "components": [
-              {
-                "symbol": "x",
-                "representation": "scalar",
-                "usage_id": "S008"
-              },
-              {
-                "symbol": "x_[0]",
-                "representation": "scalar",
-                "usage_id": "S008"
-              },
-              {
-                "symbol": "v_[0]",
-                "role": "initial_velocity",
-                "representation": "magnitude",
-                "usage_id": "S010",
-                "context_name": [
-                  "initial velocity",
-                  "начальная скорость"
-                ]
-              },
-              {
-                "symbol": "t",
-                "representation": "scalar",
-                "usage_id": "S018"
-              },
-              {
-                "symbol": "a",
-                "representation": "magnitude",
-                "usage_id": "S035"
-              },
-              {
-                "symbol": "t",
-                "representation": "scalar",
-                "usage_id": "S018"
-              }
-            ],
-            "min_grade": 9
-          },
           {
             "id": "school_vector",
             "name": [
@@ -1153,13 +1099,13 @@
           "representation": "scalar"
         },
         {
-          "symbol": "x_0",
+          "symbol": "x_[0]",
           "role": "initial_coordinate",
           "ref_id": "Q008",
           "representation": "scalar"
         },
         {
-          "symbol": "v_0",
+          "symbol": "v_[0]",
           "role": "initial_velocity_projection",
           "ref_id": "Q005",
           "representation": "projection"
@@ -1186,8 +1132,8 @@
         }
       ],
       "description": [
-        "Signed displacement along a chosen axis; it is not generally distance travelled.",
-        "Знаковое перемещение вдоль оси, в общем случае не равное пройденному пути."
+        "Position evolves quadratically in time for constant acceleration.",
+        "Координата квадратично зависит от времени при постоянном ускорении."
       ],
       "conditions": [
         "Constant acceleration projection; t measured from initial instant.",
@@ -2049,7 +1995,7 @@
         "views": {
           "general": "signed",
           "scalar": "signed",
-          "expanded": "image_distance"
+          "expanded": "signed"
         },
         "variants": [
           {
@@ -2183,50 +2129,6 @@
                 "symbol": "f",
                 "representation": "scalar",
                 "usage_id": "S028"
-              }
-            ],
-            "min_grade": null
-          },
-          {
-            "id": "image_distance",
-            "name": [
-              "Expanded form",
-              "Раскрытая запись"
-            ],
-            "notation": "expanded",
-            "representation": "scalar",
-            "conditions": [
-              "d ≠ F for a finite image distance.",
-              "Для конечного расстояния до изображения d ≠ F."
-            ],
-            "lines": [
-              "f=(Fd)/(d−F)"
-            ],
-            "components": [
-              {
-                "symbol": "f",
-                "representation": "scalar",
-                "usage_id": "S028"
-              },
-              {
-                "symbol": "F",
-                "representation": "scalar",
-                "usage_id": "S027"
-              },
-              {
-                "symbol": "d",
-                "representation": "scalar",
-                "usage_id": "S023"
-              },
-              {
-                "symbol": "d",
-                "representation": "scalar",
-                "usage_id": "S023"
-              },
-              {
-                "symbol": "F",
-                "representation": "scalar",
-                "usage_id": "S027"
               }
             ],
             "min_grade": null
@@ -3119,60 +3021,7 @@
         }
       },
       "forms": {
-        "variants": [
-          {
-            "id": "cosine",
-            "name": [
-              "Cosine with phase shift",
-              "Косинус со сдвигом фазы"
-            ],
-            "notation": "source",
-            "representation": "scalar",
-            "min_grade": 11,
-            "lines": [
-              "x=A cos(ω t+φ_[0]−π/2)"
-            ],
-            "components": [
-              {
-                "symbol": "x",
-                "representation": "scalar",
-                "usage_id": "S008"
-              },
-              {
-                "symbol": "A",
-                "representation": "scalar",
-                "usage_id": "S025"
-              },
-              {
-                "symbol": "ω",
-                "representation": "scalar",
-                "usage_id": "S103"
-              },
-              {
-                "symbol": "t",
-                "representation": "scalar",
-                "usage_id": "S018"
-              },
-              {
-                "symbol": "φ_[0]",
-                "representation": "scalar",
-                "usage_id": "S113"
-              },
-              {
-                "symbol": "π",
-                "representation": "scalar",
-                "usage_id": "S082"
-              }
-            ],
-            "conditions": [
-              "The sine phase is shifted by minus π/2 for the cosine.",
-              "Начальная фаза синусной формы уменьшена на π/2."
-            ],
-            "derived_from": [
-              "P103"
-            ]
-          }
-        ]
+        "variants": []
       }
     },
     {
@@ -3643,7 +3492,7 @@
         "views": {
           "general": "amount",
           "scalar": "source",
-          "expanded": "pressure"
+          "expanded": "source"
         },
         "variants": [
           {
@@ -3686,51 +3535,6 @@
                 "symbol": "T",
                 "representation": "scalar",
                 "usage_id": "S058"
-              }
-            ],
-            "min_grade": 10
-          },
-          {
-            "id": "pressure",
-            "name": [
-              "Expanded form",
-              "Раскрытая запись"
-            ],
-            "notation": "expanded",
-            "representation": "scalar",
-            "lines": [
-              "p=(mRT)/(μV)"
-            ],
-            "components": [
-              {
-                "symbol": "p",
-                "representation": "scalar",
-                "usage_id": "S055"
-              },
-              {
-                "symbol": "m",
-                "representation": "scalar",
-                "usage_id": "S005"
-              },
-              {
-                "symbol": "R",
-                "representation": "scalar",
-                "usage_id": "S070"
-              },
-              {
-                "symbol": "T",
-                "representation": "scalar",
-                "usage_id": "S058"
-              },
-              {
-                "symbol": "μ",
-                "representation": "scalar",
-                "usage_id": "S046"
-              },
-              {
-                "symbol": "V",
-                "representation": "scalar",
-                "usage_id": "S057"
               }
             ],
             "min_grade": 10
@@ -5501,50 +5305,9 @@
         "views": {
           "general": "source",
           "scalar": "source",
-          "expanded": "resolved"
+          "expanded": "source"
         },
-        "variants": [
-          {
-            "id": "resolved",
-            "name": [
-              "Expanded form",
-              "Раскрытая запись"
-            ],
-            "notation": "expanded",
-            "representation": "scalar",
-            "lines": [
-              "R_[0]=(R_[1]R_[2])/(R_[1]+R_[2])"
-            ],
-            "components": [
-              {
-                "symbol": "R_[0]",
-                "representation": "scalar",
-                "usage_id": "S078"
-              },
-              {
-                "symbol": "R_[1]",
-                "representation": "scalar",
-                "usage_id": "S078"
-              },
-              {
-                "symbol": "R_[2]",
-                "representation": "scalar",
-                "usage_id": "S078"
-              },
-              {
-                "symbol": "R_[1]",
-                "representation": "scalar",
-                "usage_id": "S078"
-              },
-              {
-                "symbol": "R_[2]",
-                "representation": "scalar",
-                "usage_id": "S078"
-              }
-            ],
-            "min_grade": null
-          }
-        ]
+        "variants": []
       },
       "components": [
         {
@@ -6140,57 +5903,11 @@
       "expression": "E_k = h ν - A_вых",
       "forms": {
         "views": {
-          "general": "balance",
+          "general": "source",
           "scalar": "source",
           "expanded": "source"
         },
-        "variants": [
-          {
-            "id": "balance",
-            "name": [
-              "Energy balance",
-              "Баланс энергии"
-            ],
-            "notation": "source",
-            "representation": "scalar",
-            "lines": [
-              "hν=A_[вых]+E_[k]"
-            ],
-            "components": [
-              {
-                "symbol": "h",
-                "representation": "scalar",
-                "usage_id": "S067"
-              },
-              {
-                "symbol": "ν",
-                "representation": "scalar",
-                "usage_id": "S076"
-              },
-              {
-                "symbol": "A_[вых]",
-                "role": "work_function",
-                "representation": "scalar",
-                "usage_id": "S015",
-                "context_name": [
-                  "work function",
-                  "работа выхода"
-                ]
-              },
-              {
-                "symbol": "E_[k]",
-                "role": "kinetic_energy",
-                "representation": "scalar",
-                "usage_id": "S001",
-                "context_name": [
-                  "kinetic energy",
-                  "кинетическая энергия"
-                ]
-              }
-            ],
-            "min_grade": null
-          }
-        ]
+        "variants": []
       },
       "components": [
         {
@@ -10089,72 +9806,7 @@
       "domain": "fluid_mechanics",
       "expression": "ρ=m/V",
       "forms": {
-        "variants": [
-          {
-            "id": "mass",
-            "name": [
-              "Mass from density",
-              "Масса по плотности"
-            ],
-            "notation": "source",
-            "representation": "scalar",
-            "min_grade": 7,
-            "lines": [
-              "m=ρ V"
-            ],
-            "components": [
-              {
-                "symbol": "m",
-                "representation": "scalar",
-                "usage_id": "S005"
-              },
-              {
-                "symbol": "ρ",
-                "representation": "scalar",
-                "usage_id": "S052"
-              },
-              {
-                "symbol": "V",
-                "representation": "scalar",
-                "usage_id": "S057"
-              }
-            ]
-          },
-          {
-            "id": "volume",
-            "name": [
-              "Volume from density",
-              "Объём по плотности"
-            ],
-            "notation": "source",
-            "representation": "scalar",
-            "min_grade": 7,
-            "lines": [
-              "V=m/ρ"
-            ],
-            "components": [
-              {
-                "symbol": "V",
-                "representation": "scalar",
-                "usage_id": "S057"
-              },
-              {
-                "symbol": "m",
-                "representation": "scalar",
-                "usage_id": "S005"
-              },
-              {
-                "symbol": "ρ",
-                "representation": "scalar",
-                "usage_id": "S052"
-              }
-            ],
-            "conditions": [
-              "Positive density.",
-              "Плотность положительна."
-            ]
-          }
-        ]
+        "variants": []
       },
       "description": [
         "Density measures mass per volume.",
@@ -10206,47 +9858,7 @@
       "domain": "fluid_mechanics",
       "expression": "p=F_[n]/S",
       "forms": {
-        "variants": [
-          {
-            "id": "force",
-            "name": [
-              "Normal force",
-              "Сила давления"
-            ],
-            "notation": "source",
-            "representation": "scalar",
-            "min_grade": 7,
-            "lines": [
-              "F_[n]=p S"
-            ],
-            "components": [
-              {
-                "symbol": "F_[n]",
-                "role": "normal_force",
-                "representation": "magnitude",
-                "usage_id": "S014",
-                "context_name": [
-                  "normal force",
-                  "сила нормального давления"
-                ]
-              },
-              {
-                "symbol": "p",
-                "representation": "scalar",
-                "usage_id": "S055"
-              },
-              {
-                "symbol": "S",
-                "representation": "scalar",
-                "usage_id": "S110"
-              }
-            ],
-            "conditions": [
-              "Uniform pressure on a plane.",
-              "Равномерное давление на плоскую поверхность."
-            ]
-          }
-        ]
+        "variants": []
       },
       "description": [
         "Pressure describes normal loading of a surface.",
@@ -10516,45 +10128,6 @@
       "expression": "F_[1]/S_[1]=F_[2]/S_[2]",
       "forms": {
         "variants": [
-          {
-            "id": "gain",
-            "name": [
-              "Force ratio",
-              "Выигрыш в силе"
-            ],
-            "notation": "source",
-            "representation": "scalar",
-            "min_grade": 7,
-            "lines": [
-              "F_[2]/F_[1]=S_[2]/S_[1]"
-            ],
-            "components": [
-              {
-                "symbol": "F_[2]",
-                "representation": "magnitude",
-                "usage_id": "S014"
-              },
-              {
-                "symbol": "F_[1]",
-                "representation": "magnitude",
-                "usage_id": "S014"
-              },
-              {
-                "symbol": "S_[2]",
-                "representation": "scalar",
-                "usage_id": "S110"
-              },
-              {
-                "symbol": "S_[1]",
-                "representation": "scalar",
-                "usage_id": "S110"
-              }
-            ],
-            "conditions": [
-              "Nonzero input force.",
-              "Входная сила ненулевая."
-            ]
-          },
           {
             "id": "pressure",
             "name": [
@@ -11076,85 +10649,6 @@
               "Equal heights.",
               "Одинаковая высота."
             ]
-          },
-          {
-            "id": "specific",
-            "name": [
-              "Energy per mass",
-              "Удельная энергия"
-            ],
-            "notation": "source",
-            "representation": "scalar",
-            "min_grade": null,
-            "lines": [
-              "p_[1]/ρ+v_[1]^2/2+g h_[1]=p_[2]/ρ+v_[2]^2/2+g h_[2]"
-            ],
-            "components": [
-              {
-                "symbol": "p_[1]",
-                "representation": "scalar",
-                "usage_id": "S055"
-              },
-              {
-                "symbol": "ρ",
-                "representation": "scalar",
-                "usage_id": "S052"
-              },
-              {
-                "symbol": "v_[1]",
-                "role": "flow_speed",
-                "representation": "magnitude",
-                "usage_id": "S010",
-                "context_name": [
-                  "flow speed",
-                  "скорость течения"
-                ]
-              },
-              {
-                "symbol": "g",
-                "representation": "magnitude",
-                "usage_id": "S116"
-              },
-              {
-                "symbol": "h_[1]",
-                "representation": "scalar",
-                "usage_id": "S022"
-              },
-              {
-                "symbol": "p_[2]",
-                "representation": "scalar",
-                "usage_id": "S055"
-              },
-              {
-                "symbol": "ρ",
-                "representation": "scalar",
-                "usage_id": "S052"
-              },
-              {
-                "symbol": "v_[2]",
-                "role": "flow_speed",
-                "representation": "magnitude",
-                "usage_id": "S010",
-                "context_name": [
-                  "flow speed",
-                  "скорость течения"
-                ]
-              },
-              {
-                "symbol": "g",
-                "representation": "magnitude",
-                "usage_id": "S116"
-              },
-              {
-                "symbol": "h_[2]",
-                "representation": "scalar",
-                "usage_id": "S022"
-              }
-            ],
-            "conditions": [
-              "Positive density.",
-              "Плотность положительна."
-            ]
           }
         ]
       },
@@ -11295,66 +10789,6 @@
                 "symbol": "N",
                 "representation": "scalar",
                 "usage_id": "S048"
-              },
-              {
-                "symbol": "N_[A]",
-                "representation": "scalar",
-                "usage_id": "S131"
-              }
-            ]
-          },
-          {
-            "id": "mass",
-            "name": [
-              "Sample mass",
-              "Масса образца"
-            ],
-            "notation": "source",
-            "representation": "scalar",
-            "min_grade": 10,
-            "lines": [
-              "m=ν M"
-            ],
-            "components": [
-              {
-                "symbol": "m",
-                "representation": "scalar",
-                "usage_id": "S005"
-              },
-              {
-                "symbol": "ν",
-                "representation": "scalar",
-                "usage_id": "S050"
-              },
-              {
-                "symbol": "M",
-                "representation": "scalar",
-                "usage_id": "S047"
-              }
-            ]
-          },
-          {
-            "id": "particles",
-            "name": [
-              "Number of particles",
-              "Число частиц"
-            ],
-            "notation": "source",
-            "representation": "scalar",
-            "min_grade": 10,
-            "lines": [
-              "N=ν N_[A]"
-            ],
-            "components": [
-              {
-                "symbol": "N",
-                "representation": "scalar",
-                "usage_id": "S048"
-              },
-              {
-                "symbol": "ν",
-                "representation": "scalar",
-                "usage_id": "S050"
               },
               {
                 "symbol": "N_[A]",
@@ -11625,55 +11059,6 @@
       "expression": "E_[ср]=(3 k_[B] T)/2",
       "forms": {
         "variants": [
-          {
-            "id": "rms_energy",
-            "name": [
-              "RMS speed squared",
-              "Квадрат среднеквадратичной скорости"
-            ],
-            "notation": "source",
-            "representation": "scalar",
-            "min_grade": 10,
-            "lines": [
-              "(m_[0] v_[кв]^2)/2=(3 k_[B] T)/2"
-            ],
-            "components": [
-              {
-                "symbol": "m_[0]",
-                "role": "particle_mass",
-                "representation": "scalar",
-                "usage_id": "S005",
-                "context_name": [
-                  "particle mass",
-                  "масса частицы"
-                ]
-              },
-              {
-                "symbol": "v_[кв]",
-                "role": "rms_speed",
-                "representation": "magnitude",
-                "usage_id": "S010",
-                "context_name": [
-                  "root mean square speed",
-                  "среднеквадратичная скорость"
-                ]
-              },
-              {
-                "symbol": "k_[B]",
-                "representation": "scalar",
-                "usage_id": "S071",
-                "context_name": [
-                  "Boltzmann constant",
-                  "постоянная Больцмана"
-                ]
-              },
-              {
-                "symbol": "T",
-                "representation": "scalar",
-                "usage_id": "S058"
-              }
-            ]
-          },
           {
             "id": "rms",
             "name": [
@@ -12321,41 +11706,6 @@
       "forms": {
         "variants": [
           {
-            "id": "change",
-            "name": [
-              "Internal energy change",
-              "Изменение внутренней энергии"
-            ],
-            "notation": "delta",
-            "representation": "scalar",
-            "min_grade": 10,
-            "lines": [
-              "ΔU=Q−A"
-            ],
-            "components": [
-              {
-                "symbol": "U",
-                "representation": "scalar",
-                "usage_id": "S012"
-              },
-              {
-                "symbol": "Q",
-                "representation": "scalar",
-                "usage_id": "S017"
-              },
-              {
-                "symbol": "A",
-                "role": "gas_work",
-                "representation": "scalar",
-                "usage_id": "S015",
-                "context_name": [
-                  "work by gas",
-                  "работа газа"
-                ]
-              }
-            ]
-          },
-          {
             "id": "external",
             "name": [
               "Work on gas",
@@ -12562,96 +11912,7 @@
       "domain": "thermodynamics",
       "expression": "Q=q m",
       "forms": {
-        "variants": [
-          {
-            "id": "specific",
-            "name": [
-              "Specific heat of combustion",
-              "Удельная теплота сгорания"
-            ],
-            "notation": "source",
-            "representation": "scalar",
-            "min_grade": 8,
-            "lines": [
-              "q=Q/m"
-            ],
-            "components": [
-              {
-                "symbol": "q",
-                "representation": "scalar",
-                "usage_id": "S122"
-              },
-              {
-                "symbol": "Q",
-                "role": "combustion_heat",
-                "representation": "scalar",
-                "usage_id": "S017",
-                "context_name": [
-                  "heat of combustion",
-                  "теплота сгорания"
-                ]
-              },
-              {
-                "symbol": "m",
-                "role": "fuel_mass",
-                "representation": "scalar",
-                "usage_id": "S005",
-                "context_name": [
-                  "fuel mass",
-                  "масса топлива"
-                ]
-              }
-            ],
-            "conditions": [
-              "Positive fuel mass.",
-              "Масса топлива положительна."
-            ]
-          },
-          {
-            "id": "mass",
-            "name": [
-              "Fuel mass",
-              "Масса топлива"
-            ],
-            "notation": "source",
-            "representation": "scalar",
-            "min_grade": 8,
-            "lines": [
-              "m=Q/q"
-            ],
-            "components": [
-              {
-                "symbol": "m",
-                "role": "fuel_mass",
-                "representation": "scalar",
-                "usage_id": "S005",
-                "context_name": [
-                  "fuel mass",
-                  "масса топлива"
-                ]
-              },
-              {
-                "symbol": "Q",
-                "role": "combustion_heat",
-                "representation": "scalar",
-                "usage_id": "S017",
-                "context_name": [
-                  "heat of combustion",
-                  "теплота сгорания"
-                ]
-              },
-              {
-                "symbol": "q",
-                "representation": "scalar",
-                "usage_id": "S122"
-              }
-            ],
-            "conditions": [
-              "Positive specific heat of combustion.",
-              "Удельная теплота сгорания положительна."
-            ]
-          }
-        ]
+        "variants": []
       },
       "description": [
         "Heat released is proportional to fuel mass.",
@@ -13013,51 +12274,6 @@
                 ]
               }
             ]
-          },
-          {
-            "id": "ratio",
-            "name": [
-              "Heat ratio",
-              "Отношение теплот"
-            ],
-            "notation": "source",
-            "representation": "scalar",
-            "min_grade": 10,
-            "lines": [
-              "η=1−Q_[2]/Q_[1]"
-            ],
-            "components": [
-              {
-                "symbol": "η",
-                "role": "heat_engine_efficiency",
-                "representation": "scalar",
-                "usage_id": "S119",
-                "context_name": [
-                  "thermal efficiency",
-                  "КПД теплового двигателя"
-                ]
-              },
-              {
-                "symbol": "Q_[2]",
-                "role": "released_heat",
-                "representation": "scalar",
-                "usage_id": "S017",
-                "context_name": [
-                  "released heat",
-                  "отданная теплота"
-                ]
-              },
-              {
-                "symbol": "Q_[1]",
-                "role": "absorbed_heat",
-                "representation": "scalar",
-                "usage_id": "S017",
-                "context_name": [
-                  "absorbed heat",
-                  "полученная теплота"
-                ]
-              }
-            ]
           }
         ]
       },
@@ -13140,46 +12356,6 @@
       "expression": "η=1−T_[2]/T_[1]",
       "forms": {
         "variants": [
-          {
-            "id": "difference",
-            "name": [
-              "Temperature difference",
-              "Разность температур"
-            ],
-            "notation": "source",
-            "representation": "scalar",
-            "min_grade": 10,
-            "lines": [
-              "η=(T_[1]−T_[2])/T_[1]"
-            ],
-            "components": [
-              {
-                "symbol": "η",
-                "role": "heat_engine_efficiency",
-                "representation": "scalar",
-                "usage_id": "S119",
-                "context_name": [
-                  "thermal efficiency",
-                  "КПД теплового двигателя"
-                ]
-              },
-              {
-                "symbol": "T_[1]",
-                "representation": "scalar",
-                "usage_id": "S058"
-              },
-              {
-                "symbol": "T_[2]",
-                "representation": "scalar",
-                "usage_id": "S058"
-              },
-              {
-                "symbol": "T_[1]",
-                "representation": "scalar",
-                "usage_id": "S058"
-              }
-            ]
-          },
           {
             "id": "bound",
             "name": [
@@ -13759,41 +12935,6 @@
             ]
           },
           {
-            "id": "force",
-            "name": [
-              "Electric force",
-              "Сила поля"
-            ],
-            "notation": "source",
-            "representation": "vector",
-            "min_grade": 10,
-            "lines": [
-              "vec(F)=q vec(E)"
-            ],
-            "components": [
-              {
-                "symbol": "vec(F)",
-                "role": "electric_force",
-                "representation": "vector",
-                "usage_id": "S014",
-                "context_name": [
-                  "electric force",
-                  "сила электрического поля"
-                ]
-              },
-              {
-                "symbol": "q",
-                "representation": "scalar",
-                "usage_id": "S059"
-              },
-              {
-                "symbol": "vec(E)",
-                "representation": "vector",
-                "usage_id": "S117"
-              }
-            ]
-          },
-          {
             "id": "axis",
             "name": [
               "Projection",
@@ -14158,41 +13299,6 @@
       "forms": {
         "variants": [
           {
-            "id": "energy",
-            "name": [
-              "Potential energy",
-              "Потенциальная энергия"
-            ],
-            "notation": "source",
-            "representation": "scalar",
-            "min_grade": 10,
-            "lines": [
-              "W_[p]=q φ"
-            ],
-            "components": [
-              {
-                "symbol": "W_[p]",
-                "role": "electric_potential_energy",
-                "representation": "scalar",
-                "usage_id": "S138",
-                "context_name": [
-                  "electric potential energy",
-                  "потенциальная энергия заряда"
-                ]
-              },
-              {
-                "symbol": "q",
-                "representation": "scalar",
-                "usage_id": "S059"
-              },
-              {
-                "symbol": "φ",
-                "representation": "scalar",
-                "usage_id": "S033"
-              }
-            ]
-          },
-          {
             "id": "point",
             "name": [
               "Point source",
@@ -14309,41 +13415,6 @@
       "expression": "U=A/q",
       "forms": {
         "variants": [
-          {
-            "id": "work",
-            "name": [
-              "Field work",
-              "Работа поля"
-            ],
-            "notation": "source",
-            "representation": "scalar",
-            "min_grade": 8,
-            "lines": [
-              "A=q U"
-            ],
-            "components": [
-              {
-                "symbol": "A",
-                "role": "field_work",
-                "representation": "scalar",
-                "usage_id": "S015",
-                "context_name": [
-                  "work by field",
-                  "работа электрического поля"
-                ]
-              },
-              {
-                "symbol": "q",
-                "representation": "scalar",
-                "usage_id": "S059"
-              },
-              {
-                "symbol": "U",
-                "representation": "scalar",
-                "usage_id": "S106"
-              }
-            ]
-          },
           {
             "id": "potential",
             "name": [
@@ -15076,45 +14147,6 @@
       "forms": {
         "variants": [
           {
-            "id": "material",
-            "name": [
-              "Resistivity",
-              "Удельное сопротивление"
-            ],
-            "notation": "source",
-            "representation": "scalar",
-            "min_grade": 8,
-            "lines": [
-              "ρ=(R S)/l"
-            ],
-            "components": [
-              {
-                "symbol": "ρ",
-                "representation": "scalar",
-                "usage_id": "S080"
-              },
-              {
-                "symbol": "R",
-                "representation": "scalar",
-                "usage_id": "S078"
-              },
-              {
-                "symbol": "S",
-                "representation": "scalar",
-                "usage_id": "S110"
-              },
-              {
-                "symbol": "l",
-                "representation": "scalar",
-                "usage_id": "S007"
-              }
-            ],
-            "conditions": [
-              "Positive length.",
-              "Длина положительна."
-            ]
-          },
-          {
             "id": "conductivity",
             "name": [
               "Conductivity",
@@ -15351,33 +14383,7 @@
       "domain": "circuit_theory",
       "expression": "σ=1/ρ",
       "forms": {
-        "variants": [
-          {
-            "id": "inverse",
-            "name": [
-              "Resistivity",
-              "Удельное сопротивление"
-            ],
-            "notation": "source",
-            "representation": "scalar",
-            "min_grade": null,
-            "lines": [
-              "ρ=1/σ"
-            ],
-            "components": [
-              {
-                "symbol": "ρ",
-                "representation": "scalar",
-                "usage_id": "S080"
-              },
-              {
-                "symbol": "σ",
-                "representation": "scalar",
-                "usage_id": "S081"
-              }
-            ]
-          }
-        ]
+        "variants": []
       },
       "description": [
         "Conductivity characterizes a material rather than a single sample.",
@@ -16030,51 +15036,6 @@
       "forms": {
         "variants": [
           {
-            "id": "balance",
-            "name": [
-              "Voltage balance",
-              "Баланс напряжений"
-            ],
-            "notation": "source",
-            "representation": "scalar",
-            "min_grade": 10,
-            "lines": [
-              "ε=I R+I r"
-            ],
-            "components": [
-              {
-                "symbol": "ε",
-                "representation": "scalar",
-                "usage_id": "S032"
-              },
-              {
-                "symbol": "I",
-                "representation": "scalar",
-                "usage_id": "S061"
-              },
-              {
-                "symbol": "R",
-                "role": "external_resistance",
-                "representation": "scalar",
-                "usage_id": "S078",
-                "context_name": [
-                  "external resistance",
-                  "внешнее сопротивление"
-                ]
-              },
-              {
-                "symbol": "I",
-                "representation": "scalar",
-                "usage_id": "S061"
-              },
-              {
-                "symbol": "r",
-                "representation": "scalar",
-                "usage_id": "S201"
-              }
-            ]
-          },
-          {
             "id": "terminal",
             "name": [
               "Terminal voltage",
@@ -16224,31 +15185,6 @@
       "expression": "ν=1/T",
       "forms": {
         "variants": [
-          {
-            "id": "period",
-            "name": [
-              "Period",
-              "Период"
-            ],
-            "notation": "source",
-            "representation": "scalar",
-            "min_grade": 9,
-            "lines": [
-              "T=1/ν"
-            ],
-            "components": [
-              {
-                "symbol": "T",
-                "representation": "scalar",
-                "usage_id": "S019"
-              },
-              {
-                "symbol": "ν",
-                "representation": "scalar",
-                "usage_id": "S076"
-              }
-            ]
-          },
           {
             "id": "cycles",
             "name": [
@@ -16571,80 +15507,6 @@
                 "representation": "scalar",
                 "usage_id": "S019"
               }
-            ]
-          },
-          {
-            "id": "wavelength",
-            "name": [
-              "Distance in one period",
-              "За один период"
-            ],
-            "notation": "source",
-            "representation": "scalar",
-            "min_grade": 9,
-            "lines": [
-              "λ=v T"
-            ],
-            "components": [
-              {
-                "symbol": "λ",
-                "representation": "scalar",
-                "usage_id": "S026"
-              },
-              {
-                "symbol": "v",
-                "role": "wave_speed",
-                "representation": "magnitude",
-                "usage_id": "S010",
-                "context_name": [
-                  "wave speed",
-                  "скорость распространения волны"
-                ]
-              },
-              {
-                "symbol": "T",
-                "representation": "scalar",
-                "usage_id": "S019"
-              }
-            ]
-          },
-          {
-            "id": "frequency",
-            "name": [
-              "Wavelength",
-              "Длина волны"
-            ],
-            "notation": "source",
-            "representation": "scalar",
-            "min_grade": 9,
-            "lines": [
-              "λ=v/ν"
-            ],
-            "components": [
-              {
-                "symbol": "λ",
-                "representation": "scalar",
-                "usage_id": "S026"
-              },
-              {
-                "symbol": "v",
-                "role": "wave_speed",
-                "representation": "magnitude",
-                "usage_id": "S010",
-                "context_name": [
-                  "wave speed",
-                  "скорость распространения волны"
-                ]
-              },
-              {
-                "symbol": "ν",
-                "representation": "scalar",
-                "usage_id": "S076"
-              }
-            ],
-            "conditions": [
-              "Positive frequency.",
-              "Частота положительна."
             ]
           }
         ]
@@ -17061,51 +15923,6 @@
             ]
           },
           {
-            "id": "inverse",
-            "name": [
-              "Inverse ratio",
-              "Обратное отношение"
-            ],
-            "notation": "source",
-            "representation": "scalar",
-            "min_grade": 11,
-            "lines": [
-              "U_[2]/U_[1]=N_[2]/N_[1]"
-            ],
-            "components": [
-              {
-                "symbol": "U_[2]",
-                "representation": "scalar",
-                "usage_id": "S106"
-              },
-              {
-                "symbol": "U_[1]",
-                "representation": "scalar",
-                "usage_id": "S106"
-              },
-              {
-                "symbol": "N_[2]",
-                "role": "turn_count",
-                "representation": "scalar",
-                "usage_id": "S126",
-                "context_name": [
-                  "number of turns",
-                  "число витков"
-                ]
-              },
-              {
-                "symbol": "N_[1]",
-                "role": "turn_count",
-                "representation": "scalar",
-                "usage_id": "S126",
-                "context_name": [
-                  "number of turns",
-                  "число витков"
-                ]
-              }
-            ]
-          },
-          {
             "id": "current",
             "name": [
               "Current ratio",
@@ -17378,41 +16195,6 @@
       "forms": {
         "variants": [
           {
-            "id": "speed",
-            "name": [
-              "Speed in medium",
-              "Скорость в среде"
-            ],
-            "notation": "source",
-            "representation": "scalar",
-            "min_grade": 9,
-            "lines": [
-              "v=c/n"
-            ],
-            "components": [
-              {
-                "symbol": "v",
-                "role": "light_speed",
-                "representation": "magnitude",
-                "usage_id": "S010",
-                "context_name": [
-                  "speed of light in medium",
-                  "скорость света в среде"
-                ]
-              },
-              {
-                "symbol": "c",
-                "representation": "scalar",
-                "usage_id": "S066"
-              },
-              {
-                "symbol": "n",
-                "representation": "scalar",
-                "usage_id": "S038"
-              }
-            ]
-          },
-          {
             "id": "relative",
             "name": [
               "Two media",
@@ -17521,37 +16303,7 @@
       "domain": "geometrical_optics",
       "expression": "D=1/F",
       "forms": {
-        "variants": [
-          {
-            "id": "focus",
-            "name": [
-              "Focal length",
-              "Фокусное расстояние"
-            ],
-            "notation": "source",
-            "representation": "scalar",
-            "min_grade": 9,
-            "lines": [
-              "F=1/D"
-            ],
-            "components": [
-              {
-                "symbol": "F",
-                "representation": "scalar",
-                "usage_id": "S027"
-              },
-              {
-                "symbol": "D",
-                "representation": "scalar",
-                "usage_id": "S075"
-              }
-            ],
-            "conditions": [
-              "Nonzero power.",
-              "Оптическая сила ненулевая."
-            ]
-          }
-        ]
+        "variants": []
       },
       "description": [
         "Optical power is the reciprocal of signed focal length.",
@@ -17737,41 +16489,6 @@
       "expression": "sin(α_[кр])=n_[2]/n_[1]",
       "forms": {
         "variants": [
-          {
-            "id": "angle",
-            "name": [
-              "Critical angle",
-              "Предельный угол"
-            ],
-            "notation": "source",
-            "representation": "scalar",
-            "min_grade": 11,
-            "lines": [
-              "α_[кр]=arcsin(n_[2]/n_[1])"
-            ],
-            "components": [
-              {
-                "symbol": "α_[кр]",
-                "role": "critical_angle",
-                "representation": "scalar",
-                "usage_id": "S111",
-                "context_name": [
-                  "critical angle",
-                  "предельный угол"
-                ]
-              },
-              {
-                "symbol": "n_[2]",
-                "representation": "scalar",
-                "usage_id": "S038"
-              },
-              {
-                "symbol": "n_[1]",
-                "representation": "scalar",
-                "usage_id": "S038"
-              }
-            ]
-          },
           {
             "id": "above",
             "name": [
@@ -18353,41 +17070,6 @@
       "expression": "E_[0]=m c^2",
       "forms": {
         "variants": [
-          {
-            "id": "mass",
-            "name": [
-              "Invariant mass",
-              "Инвариантная масса"
-            ],
-            "notation": "source",
-            "representation": "scalar",
-            "min_grade": 11,
-            "lines": [
-              "m=E_[0]/c^2"
-            ],
-            "components": [
-              {
-                "symbol": "m",
-                "representation": "scalar",
-                "usage_id": "S005"
-              },
-              {
-                "symbol": "E_[0]",
-                "role": "rest_energy",
-                "representation": "scalar",
-                "usage_id": "S001",
-                "context_name": [
-                  "rest energy",
-                  "энергия покоя"
-                ]
-              },
-              {
-                "symbol": "c",
-                "representation": "scalar",
-                "usage_id": "S066"
-              }
-            ]
-          },
           {
             "id": "difference",
             "name": [

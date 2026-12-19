@@ -64,10 +64,14 @@ const revision = 'a'.repeat(40);
           }
         }
         const attempts=[];
-        for(const [id,form] of [['P066','mass'],['P090','work'],['P096','ohmic'],['P102','period'],['P104','wavelength']]){
-          if (!cat.physicalLaws.some(l=>l.law_id===id))continue;
-          const tree=variant=>physics.readPhysicalForm(id,variant).trees[0];
-          const verdict=equivalence.evaluate(tree('source'),tree(form));
+        // A candidate expression belongs to the test, not to the source catalogue.
+        for(const [id,form,line] of [['P066','mass','m=ρ V'],['P090','work','A=q U'],['P096','ohmic',null],['P102','period','T=1/ν'],['P104','wavelength','λ=v T']]){
+          const law=cat.physicalLaws.find(l=>l.law_id===id);
+          if(!law)continue;
+          const fixture=line?{...cat,physicalLaws:[{...law,forms:{variants:[{id:form,lines:[line]}]}}]}:cat;
+          const source=physics.readPhysicalForm(id,'source',cat).trees[0];
+          const candidate=physics.readPhysicalForm(id,form,fixture).trees[0];
+          const verdict=equivalence.evaluate(source,candidate);
           attempts.push([id,form,verdict.accepted,verdict.method]);
         }
         return {count:cat.physicalLaws.length,roles:cat.usages.length,missing:missing.map(m=>m.key),
@@ -75,8 +79,8 @@ const revision = 'a'.repeat(40);
       });
       console.log(entry, result.count, result.roles, result.proof, result.total, result.failures.length, result.failures.map(([id,form])=>id+'/'+form).join(' '));
       console.log(result.attempts);
-      assert.equal(result.vectors,95);
-      assert.equal(result.deltas,60);
+      assert.equal(result.vectors,93);
+      assert.equal(result.deltas,65);
       assert.deepEqual(result.attempts.filter(x=>x[2]).map(x=>x[0]),['P066','P090','P102']);
       assert.deepEqual(result.failures,[]);
       assert.deepEqual(errors,[]);

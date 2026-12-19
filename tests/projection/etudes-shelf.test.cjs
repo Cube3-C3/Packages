@@ -51,7 +51,7 @@ test('étude links use class forms with reviewed instantaneous and impulse forms
  assert.equal(find('ballistics','P056').formId,'source');
  assert.equal(find('ballistics','P064'),undefined);
  filter.grade='9';assert.equal(find('ballistics','P056').formId,'vector');
- assert.equal(find('translational','P004').formId,'school_coordinate');
+ assert.equal(find('translational','P004').formId,'source');
  filter.grade='10';assert.equal(find('translational','P004').formId,'school_vector');
  filter.grade='all';
  // Straight motion starts at rest and does not reverse.
