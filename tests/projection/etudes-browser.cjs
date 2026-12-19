@@ -24,7 +24,12 @@ async function checkVertical(page,player,mobile){
  if(mobile){
   const cdp=await page.context().newCDPSession(page);
   const touch=(type,points)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:points});
-  await touch('touchStart',[{x,y}]);await touch('touchMove',[{x,y:y-145}]);await touch('touchEnd',[]);
+  await touch('touchStart',[{x,y}]);await touch('touchMove',[{x,y:y-145}]);
+  const neighbor=page.locator('.study-neighbor projection-scene-player');
+  await neighbor.waitFor();
+  assert.equal(await neighbor.evaluate(n=>n.control.getState().playing),false);
+  assert(Math.abs((await first.boundingBox()).y+844-(await neighbor.boundingBox()).y)<2);
+  await touch('touchEnd',[]);
   await cdp.detach();
  }else{
   await page.mouse.move(x,y);await page.mouse.wheel(0,125);
@@ -122,6 +127,12 @@ async function run(browser,width){
  const pos=()=>page.evaluate(()=>[scrollY,document.querySelector('.etude-track').scrollLeft,document.querySelector('#search').value]);
  const before=await pos();
  await stage.click();
+ await player.locator('.equations').click();
+ await player.locator('.study-laws').hover();
+ await page.mouse.wheel(0,185);
+ await page.waitForTimeout(330);
+ assert.equal(await player.evaluate(n=>n.control.getState().sceneId),'ballistics');
+ await player.getByLabel('Свернуть').click();
  await checkVertical(page,player,mobile);
  assert.deepEqual(await pos(),before);
  // One result isolates the scene's attention and makes the pause test deterministic.
@@ -156,7 +167,9 @@ async function run(browser,width){
  assert.equal(await law.getAttribute('data-form-id'),'source');
  const projectionLabel=await law.locator('.formula').first().getAttribute('aria-label');
  assert(projectionLabel);
- assert(await law.locator('.study-description').count()>0);
+ assert.equal(await law.locator('.study-description').count(),0);
+ await law.locator('.law-pick').click();
+ assert.equal(await law.locator('.law-pick').getAttribute('aria-pressed'),'true');
  await player.getByLabel('Сценарий').selectOption('medium_only');
  assert.equal(await law.count(),0);
  await player.getByLabel('Сценарий').selectOption('vacuum_only');
@@ -173,7 +186,7 @@ async function run(browser,width){
   await canvas.click();
  }
  await page.waitForFunction(()=>document.querySelector('projection-scene-player').control.getState().playing);
- await law.click();
+ await law.locator('.law-open').click();
  const lawPost=page.locator('.post-layer [data-key="formulas:P064"]');
  await lawPost.waitFor();
  assert.equal(await lawPost.locator('.formula').first().getAttribute('aria-label'),projectionLabel);
@@ -222,7 +235,7 @@ async function run(browser,width){
  assert.equal(await gravity.getAttribute('data-form-id'),'vector');
  const vector=await gravity.locator('.formula').first().getAttribute('aria-label');
  assert.notEqual(vector,scalar);
- await gravity.click();
+ await gravity.locator('.law-open').click();
  const gravityPost=page.locator('.post-layer [data-key="formulas:P056"]');
  await gravityPost.waitFor();
  assert.equal(await gravityPost.locator('.formula').first().getAttribute('aria-label'),vector);

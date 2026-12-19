@@ -20,7 +20,8 @@ async function run(browser,width){
  async function swipe(dx,dy){
   const x=box.x+box.width/2,y=box.y+box.height/2;
   await page.mouse.move(x,y);await page.mouse.down();
-  await page.mouse.move(x+dx,y+dy,{steps:6});await page.mouse.up();
+  await page.mouse.move(x+dx,y+dy,{steps:6});assert.equal(await page.locator('.study-neighbor').count(),1);
+  await page.mouse.up();await page.waitForTimeout(330);
  }
  await page.waitForTimeout(300);
  for(const [i,group] of post.groups.entries()){
@@ -29,11 +30,19 @@ async function run(browser,width){
   assert.equal(await page.locator('.series-thumb').count(),group.rules.length);
   for(const ref of group.rules){
    const rule=data.geometry_rules.find(r=>r.id===ref.id);
-   await page.locator('[data-rule="'+ref.id+'"]').click();
+   const thumb=page.locator('[data-rule="'+ref.id+'"]');
+   const marks=loc=>loc.locator('[data-mark-for]').evaluateAll(nodes=>[...new Set(nodes.map(n=>n.dataset.markFor))].sort());
+   const expected=await marks(thumb);
+   await thumb.click();
+   assert.deepEqual(await marks(stage),expected);
+   const other=await marks(thumb);
+   if(['TC001','TC002','TC005','TC006','TC007','TC008','TC009'].includes(ref.id)){
+    assert.notDeepEqual(other,expected);
+    await thumb.click();assert.deepEqual(await marks(stage),other);
+   }
    assert.equal(await stage.locator('h3').innerText(),rule.name[1]);
    assert.equal(await stage.locator('figure').getAttribute('data-case'),ref.id);
-   for(const g of rule.givens)for(const id of g.objects)
-    assert(await stage.locator('[data-mark-for="'+id+'"]').count());
+   assert.equal((await marks(stage)).length,rule.givens.length*2);
   }
   if(i===1&&process.env.SERIES_SCREENSHOT)await page.screenshot({path:'/tmp/series'+width+'.png'});
  }
@@ -43,7 +52,7 @@ async function run(browser,width){
  await swipe(0,first?-100:100);
  const player=page.locator('projection-scene-player');
  await player.locator('canvas').waitFor();
- await player.locator('canvas').press(first?'ArrowUp':'ArrowDown');
+ await player.locator('canvas').press(first?'ArrowUp':'ArrowDown');await page.waitForTimeout(320);
  await stage.waitFor();
  assert.equal(await player.count(),0);
  await page.click('.post-back');

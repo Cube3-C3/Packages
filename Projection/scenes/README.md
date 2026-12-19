@@ -95,3 +95,9 @@ The horizontal shelf supplies the complete filtered order. Opening a tile create
 The handbook derives one shelf entry from the registered triangle-congruence post. Eligible geometry members supply its maximum relevance weight and best feed priority. The existing study queue ranks and filters it together with mechanics. The three sections retain catalogue order. Each thumbnail uses the same fixed scene coordinates and givens as the main SVG. No generated configurations or additional formula records are involved.
 
 Swipe vertically between studies and horizontally between sections. Select a thumbnail for the criterion, premises and conclusion. Arrow keys and wheel gestures use the handbook's scene navigation. Run `node tests/projection/triangle-series-browser.cjs` with PROJECTION_CHROMIUM set to a Chromium executable supporting file URLs.
+
+## 1.0.25 • Continuous paging and criterion variants
+
+Dragging a scene brings the adjacent study into the viewport along the same axis. The adjacent page is inert with playback disabled until release. A short or cancelled gesture returns to the current page. Scrolling inside the formula drawer belongs to the drawer. Select a formula to focus its observable, or use the separate chevron to open its registered post. Display names are capped at 25 characters and the link retains the full accessible name.
+
+Triangle sections share the same drag and release logic on the horizontal axis. A thumbnail previews the givens that the next tap will apply. Both fixed triangles use the same vertex permutation, preserving right angles and dropping duplicate sets of givens. No additional rules or configurations are stored.

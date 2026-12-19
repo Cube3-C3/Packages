@@ -37,7 +37,7 @@ export function mountPortrait(host,root,o){
  const reduced=matchMedia('(prefers-reduced-motion:reduce)');
  const entry=playback.enter(id);
  if(entry)seek(s,entry.index);
- let playing=!!entry?.playing&&!document.hidden&&!reduced.matches;
+ let playing=!o.previewOnly&&!!entry?.playing&&!document.hidden&&!reduced.matches;
  const events=new AbortController(),{signal}=events;
  const router=new GestureRouter(root,signal),hold=createTimeHold(GESTURE);
  const frame=make('div',null,'frame'),header=make('header'),stage=make('div',null,'stage');
@@ -54,7 +54,8 @@ export function mountPortrait(host,root,o){
  const eq=control('Описание и формулы','',()=>panel('laws'),'equations'),pager=make('div',null,'pager');
  const prev=control('Назад по формулам','‹',()=>step(-1),'arrow'),next=control('Далее по формулам','›',()=>step(1),'arrow');
  const list=make('dialog'),nav=make('nav');
- const title=control(feedOrder[current],feedOrder[current],()=>list.showModal(),'name');
+ const name=Array.from(feedOrder[current]);
+ const title=control(feedOrder[current],name.length>25?name.slice(0,24).join('')+'…':feedOrder[current],()=>list.showModal(),'name');
  const phen=selectControl(s.categories[0].phenomena,scenario(s),'Сценарий',v=>{
   s.phenomenonByCategory[id]=v;refresh();
  },'phenomenon');
@@ -211,16 +212,12 @@ export function mountPortrait(host,root,o){
   rail.style.setProperty('--stretch',Math.max(0,travel)+'px');
   rail.classList.toggle('ready',!edge&&Math.abs(d)>=GESTURE.exit)
  }
- function navigate(d){
-  frame.style.transform='';
-  if(!d||!feedOrder[current+d])return;
-  o.change(current+d);
- }
+ function navigate(d){o.vertical.finish(d)}
  function clear(owner,finished){
   rail.classList.remove('sliding','ready');
   for(const name of ['--shift','--lift','--stretch'])rail.style.removeProperty(name);
   drawer.classList.remove('pulling');drawer.style.transform='';
-  if(owner==='feed'&&!finished)frame.style.transform='';
+  if(owner==='feed'&&!finished)navigate(0);
  }
  const cmd={
   enabled:()=>!list.open&&!signal.aborted,captured:()=>captured,capture:()=>camera(true),
@@ -228,11 +225,7 @@ export function mountPortrait(host,root,o){
   holdStart:()=>hold.begin(performance.now()),holdEnd:()=>hold.end(performance.now()),
   seek:x=>{const r=track.getBoundingClientRect();if(r.width)setTime(s.duration*(x-r.left)/r.width)},
   height:()=>frame.clientHeight,
-  preview:dy=>{
-   if(reduced.matches)return;
-   const limit=feedOrder[current-Math.sign(dy)]?frame.clientHeight*.65:24;
-   frame.style.transform='translateY('+clampNum(dy,-limit,limit)+'px)';
-  },
+  preview:dy=>o.vertical.drag(dy),
   close:()=>panel('closed'),panelHeight:()=>drawer.clientHeight,
   pull:d=>{drawer.classList.add('pulling');drawer.style.transform='translateY('+Math.min(d,drawer.clientHeight*.65)+'px)'},
   orbit:(x,y)=>{s.targetYaw+=x*.011;s.targetPitch+=y*.011;s.viewMode='free';paint()},
@@ -241,7 +234,7 @@ export function mountPortrait(host,root,o){
  for(const [node,type] of [[canvas,'canvas'],[track,'track'],[eq,'summary'],[handle,'handle'],[cam,'exit']])router.bind(node,type,cmd);
  canvas.oncontextmenu=e=>e.preventDefault();
  frame.addEventListener('wheel',e=>{
-  if(e.ctrlKey||e.target.closest('.details,select'))return;
+  if(e.ctrlKey||e.composedPath().includes(details)||e.target.closest('select'))return;
   e.preventDefault();
   const bar=e.target.closest('.tabs,.strip,.tools');
   if(bar){bar.scrollLeft+=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;return}
@@ -277,7 +270,7 @@ export function mountPortrait(host,root,o){
  reduced.addEventListener('change',()=>{if(reduced.matches){stop();paint()}},{signal});
  camera(false);refresh();panel(kind);
  const ro=new ResizeObserver(rebuild);ro.observe(canvas);ro.observe(svg);
- host.control={play:()=>setPlaying(true),pause:()=>setPlaying(false),seek:setTime,
+ host.control={select:key=>selectGraph(options.find(g=>g.id===key)),play:()=>setPlaying(true),pause:()=>setPlaying(false),seek:setTime,
   getState:()=>({sceneId:id,time:s.simTime,graphId:s.graphId,phenomenon:scenario(s),playing,captured,kind})};
  return ()=>{stop();events.abort();ro.disconnect();root.replaceChildren();host.control=null;host.cleanup=null};
 }
