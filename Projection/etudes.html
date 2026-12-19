@@ -10,7 +10,7 @@ import {studies,studyCatalog} from './scenes/studies.mjs';
 const select=document.getElementById('scene'),host=document.getElementById('player');
 let all=studies;
 try{
- const response=await fetch('../math_data/knowledge.contexts.json',{cache:'no-store'});
+ const response=await fetch('../math_data/knowledge.contexts.json',{cache:'no-cache',signal:AbortSignal.timeout(10000)});
  if(!response.ok)throw Error('HTTP '+response.status);
  all=studyCatalog(await response.json(),[]).studies;
 }catch(error){console.warn('Additional studies unavailable',error)}

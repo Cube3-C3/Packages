@@ -6,7 +6,8 @@ const code=html.slice(html.indexOf('const ProjectionData = '),html.indexOf('\n</
 const D=new Function(code+'\nreturn ProjectionData;')();
 const fixtures={quantities:{quantities:{}},usages:{usages:{}},units:{units:{}},domains:{domains:{}},formulas:{formulas:[]},filters:{subjects:[{}]},presentation:{tree:{}},blocks:{blocks:{}},transformations:{rules:[]},inference:{rules:[]},knowledgeContexts:{posts:[]}};
 const fetcher=p=>async (url,options)=>{
- assert.equal(options.cache,'no-store');
+ assert.equal(options.cache,url.startsWith('https://api.github.com/')?'no-cache':'force-cache');
+ assert(options.signal instanceof AbortSignal);
  const sha=(p===policy?'a':'b').repeat(40);
  if(url.startsWith('https://api.github.com/')){
   assert.match(url,/commits\/projection%2Fcontent-policy$/);

@@ -503,7 +503,7 @@ const ProjectionData = (() => {
     const immutable=/^[a-f0-9]{40}$/i;
     if(!local&&!immutable.test(revision)){
       const response=await fetcher('https://api.github.com/repos/'+REPO+'/commits/'+encodeURIComponent(revision),
-        {cache:'no-store',signal:AbortSignal.timeout(10000)});
+        {cache:'no-cache',signal:AbortSignal.timeout(10000)});
       if(!response.ok)throw Error('GitHub HTTP '+response.status+' · '+revision);
       const {sha}=await response.json();
       if(!immutable.test(sha))throw Error('Invalid GitHub SHA');
@@ -512,8 +512,17 @@ const ProjectionData = (() => {
     if(!local&&previous&&!previous.local&&previous.revision===revision&&previous.ref===ref(branch))return previous;
     const data=Object.create(null), errors=Object.create(null);
     await Promise.all(Object.entries(FILES).map(async ([key,path])=>{
-      try{const response=await fetcher(local?'../'+path:urlFor(revision,path),{cache:'no-store'});if(!response.ok)throw Error('HTTP '+response.status);const json=await response.json();if(!json||!checks[key](json))throw Error('Неожиданная структура JSON');data[key]=json;}
-      catch(e){errors[key]=String(e.message||e);}
+      try{
+        // Pages paths can change in place. A commit URL identifies immutable bytes.
+        const response=await fetcher(local?'../'+path:urlFor(revision,path),{
+          cache:local?'no-cache':'force-cache',signal:AbortSignal.timeout(10000)
+        });
+        if(!response.ok)throw Error('HTTP '+response.status);
+        const json=await response.json();
+        if(!json||!checks[key](json))throw Error('Неожиданная структура JSON');
+        data[key]=json;
+      }
+      catch(e){errors[key]=e.name==='TimeoutError'?'Timeout (10 s)':String(e.message||e);}
     }));
     if(data.formulas?.normalization){
       try{data.formulas=hydrateFormulaCatalog(data.formulas,data.usages);}
@@ -526,13 +535,52 @@ const ProjectionData = (() => {
   }
   function records(data){
     const rows=[];const usageMap=data.usages?.usages||{};
-    const add=(source,id,subject,level,raw,extra={})=>{if(id==null||id==='')return;rows.push({key:source+':'+id,id:String(id),source,subject,level,raw,...extra});};
+    const domains=data.domains?.domains,school=data.contentPolicy?.school;
+    function domain(id,key){
+      if(domains&&!Object.hasOwn(domains,id))throw Error('Unknown domain: '+key+' → '+id);
+    }
+    function grade(value,key){
+      // Null explicitly marks unclassified material in the shared catalogues.
+      if(value!=null&&(!Number.isInteger(value)||school&&(value<school.min_grade||value>school.max_grade)))
+        throw Error('Invalid grade: '+key+' → '+value);
+    }
+    function add(source,id,subject,level,raw,extra={}){
+      if(typeof id!=='string'||!id.trim())throw Error('Missing ID: '+source);
+      const key=source+':'+id;
+      grade(raw.min_grade,key);
+      if(['formulas','geometry','statements','resources'].includes(source))domain(raw.domain,key);
+      for(const u of extra.usages||[]){
+        grade(u.min_grade,u.name_id);
+        for(const d of u.domains||[])domain(d,u.name_id);
+        for(const [d,g] of entries(u.domain_min_grade)){
+          if(!u.domains.includes(d))throw Error('Invalid usage domain: '+u.name_id+' → '+d);
+          grade(g,u.name_id);
+        }
+      }
+      rows.push({key,id,source,subject,level,raw,...extra});
+    }
+    for(const study of array(data.knowledgeContexts?.studies)){
+      grade(study.min_grade,study.id);
+      if(!study.domains?.length)throw Error('Missing study domains: '+study.id);
+      for(const d of study.domains)domain(d,study.id);
+    }
+    for(const post of array(data.knowledgeContexts?.posts)){
+      grade(post.min_grade,post.id);
+      for(const group of array(post.groups))for(const r of array(group.rules))grade(r.min_grade,post.id);
+    }
     for(const [type,groups] of entries(data.quantities?.quantities))for(const [status,items] of entries(groups))for(const q of array(items)){
       const subject=type==='математическая константа'?'mathematics':type==='физическая величина'?'physics':null;
       if(subject)add('quantities',q.id,subject,'element',q,{type,status,usages:array(usageMap[q.id])});
     }
     const formulaCatalogue=hydrateFormulaCatalog(data.formulas,data.usages);
-    for(const law of array(formulaCatalogue?.formulas))add('formulas',law.law_id??law.id,law.domain==='geometry'?'mathematics':'physics','law',law);
+    for(const law of array(formulaCatalogue?.formulas)){
+      const id=law.law_id??law.id;
+      add('formulas',id,law.domain==='geometry'?'mathematics':'physics','law',law);
+      grade(law.source_min_grade,id);
+      grade(law.school_presentation?.vector_min_grade,id);
+      for(const stage of array(law.school_presentation?.stages))grade(stage.min_grade,id);
+      for(const form of array(law.forms?.variants))grade(form.min_grade,id);
+    }
     const externalBlocks=data.blocks?.dotchin_profile?.blocks;
     if(externalBlocks && typeof externalBlocks==='object'){
       const metadata=new Map(array(data.blocks?.components).map(c=>[c.id,c]));
@@ -7184,7 +7232,7 @@ function pageTrack(node,axis,neighbor,commit){
  }
  function finish(d){
   if(finishing)return;
-  if(!motionEnabled(node)||Math.abs(d)>1){reset();if(d)commit(d);return}
+  if(!motionEnabled(node)||Math.abs(d)>1){reset();if(d&&neighbor(d))commit(d);return}
   if(d)prepare(d);
   if(!other)d=0;
   if(!offset&&!d){reset();return}
@@ -7402,21 +7450,36 @@ function studyPost(el,row){
 }
 function staticSeries(el,row){
  const members=row.series.groups.flatMap(g=>g.members);
- const header=make('header'),body=make('section',null,'series-body'),bar=make('nav',null,'series-bar');
- header.append(make('h2',title(row)),el.querySelector('.heart'));
+ const header=make('header'),stage=make('div',null,'series-stage'),bar=make('nav',null,'series-bar');
+ const body=make('section',null,'series-body'),count=make('h2'),footer=make('nav',null,'series-contexts');
+ header.append(make('h1',title(row)),el.querySelector('.heart'));
  el.className='study-view series';
- let index=0;
- function show(i){
-  index=(i+members.length)%members.length;
-  const member=members[index],link=button(title(member),()=>openPost(member,link),'component-reference');
-  body.replaceChildren(knowledgeMemberProjection(member),link);
-  count.textContent=(index+1)+' / '+members.length;
+ stage.tabIndex=0;stage.ariaLive='polite';stage.append(body);
+ el.replaceChildren(header,bar,stage,footer);
+ let page=0;
+ function paint(container,member){
+  container.replaceChildren(make('p',label(row.series.post.description),'caption'),knowledgeMemberProjection(member));
+ }
+ function draw(){
+  const member=members[page];
+  paint(body,member);
+  footer.replaceChildren(button(title(member),()=>openPost(member,footer.firstChild),'component-reference'));
+  count.textContent=(page+1)+' / '+members.length;
+  left.disabled=page===0;right.disabled=page===members.length-1;
   settle(body);
  }
- const count=make('span');
- bar.append(button('←',()=>show(index-1),'series-arrow'),count,button('→',()=>show(index+1),'series-arrow'));
- el.replaceChildren(header,make('p',label(row.series.post.description),'caption'),body,bar);
- studyTrack(el,studyEntries.indexOf(row));show(0);return el;
+ const vertical=studyTrack(el,studyEntries.indexOf(row));
+ const horizontal=members.length>1?pageTrack(body,'X',d=>{
+  if(!members[page+d])return null;
+  const next=make('section',null,'series-body');paint(next,members[page+d]);return next;
+ },d=>{if(members[page+d]){page+=d;draw()}}):null;
+ const trackFor=axis=>axis==='y'?vertical:horizontal;
+ const move=(axis,d)=>trackFor(axis)?.finish(d);
+ const left=button('←',()=>move('x',-1),'series-arrow'),right=button('→',()=>move('x',1),'series-arrow');
+ bar.append(left,count,right);
+ bindSceneNavigation(stage,move,(axis,delta)=>trackFor(axis)?.drag(delta));
+ el.navigateScene=move;draw();
+ return el;
 }
 function studyCard(el,top,row,post){
  if(post&&row.series?.post.static_series)return staticSeries(el,row);
@@ -7454,20 +7517,71 @@ function validateContent(records,contexts){
   for(const item of contexts[source]||[])if(!item.id)throw Error('Missing ID: '+source);
  }
  for(const law of records.filter(r=>r.source==='formulas')){
-  for(const form of formsFor(law))for(const c of form.components||[]){
-   if(!index.has('quantities:'+c.ref_id))throw Error(law.key+' → '+c.ref_id);
+  const ids=new Set(),profile=law.raw.school_presentation,forms=law.raw.forms;
+  for(const form of formsFor(law)){
+   if(typeof form.id!=='string'||!form.id.trim()||ids.has(form.id))throw Error('Invalid form ID: '+law.key+' → '+form.id);
+   ids.add(form.id);
+   for(const c of form.components||[]){
+    if(!index.has('quantities:'+c.ref_id))throw Error(law.key+' → '+c.ref_id);
+   }
+   for(const id of form.derived_from||[])if(!index.has('formulas:'+id))throw Error(law.key+' → '+id);
   }
+  function requireForm(id){
+   if(!ids.has(id))throw Error('Unknown form: '+law.key+' → '+id);
+  }
+  for(const id of [profile?.scalar_form,profile?.vector_form,profile?.extended_form,forms?.default]){
+   if(id!=null)requireForm(id);
+  }
+  for(const id of Object.values(forms?.views||{}))requireForm(id);
+  for(const stage of profile?.stages||[])requireForm(stage.form);
+ }
+ function geometryResolver(scene,postId){
+  function fail(id){throw Error('Invalid geometry: '+postId+' → '+id)}
+  const vertices=new Set(),objects=new Map();
+  for(const v of scene.vertices){
+   if(!v.id||vertices.has(v.id))fail(v.id);
+   vertices.add(v.id);
+  }
+  const points=[...vertices],triangles=scene.triangles||[points.slice(0,3),points.slice(3)];
+  if(triangles.length!==2||new Set(triangles.flat()).size!==6)fail('triangles');
+  for(const t of triangles)if(t.length!==3||t.some(v=>!vertices.has(v)))fail(t);
+  for(const obj of scene.objects){
+   const count=obj.kind==='angle'?3:obj.kind==='segment'?2:0;
+   if(!obj.id||objects.has(obj.id)||!count||obj.points.length!==count||obj.points.some(v=>!vertices.has(v)))fail(obj.id);
+   objects.set(obj.id,obj);
+  }
+  if(!Object.hasOwn(scene.configurations,scene.default_configuration))fail(scene.default_configuration);
+  for(const cfg of Object.values(scene.configurations)){
+   for(const v of vertices){
+    const xy=cfg.points[v];
+    if(!Array.isArray(xy)||xy.length!==2||!xy.every(Number.isFinite))fail(v);
+   }
+   for(const id of cfg.right_angles)if(objects.get(id)?.kind!=='angle')fail(id);
+  }
+  return rule=>{
+   if(!Object.hasOwn(scene.configurations,rule.configuration)||!rule.givens?.length)fail(rule.id);
+   for(const given of rule.givens){
+    if(!given.objects?.length)fail(rule.id);
+    for(const id of given.objects)if(!objects.has(id))fail(id);
+   }
+  };
  }
  const ids=new Set();
  for(const p of contexts.posts){
   if(!p.id||!p.groups?.length||ids.has(p.id))throw Error('Invalid post: '+p.id);
   ids.add(p.id);
-  for(const g of p.groups)for(const ref of g.rules){
-   const key=ref.source+':'+ref.id;
-   const member=index.get(key);
-   if(!member||member.level!=='law'||p.scene?.triangles&&(ref.source!=='geometry'||!p.scene.configurations?.[member.raw.configuration]))
-    throw Error(p.id+' → '+key);
+  const checkGeometry=p.scene?geometryResolver(p.scene,p.id):null;
+  const members=new Set();
+  for(const g of p.groups){
+   if(!Array.isArray(g.rules)||!g.rules.length)throw Error('Empty group: '+p.id);
+   for(const ref of g.rules){
+    const key=ref.source+':'+ref.id,member=index.get(key);
+    if(!member||member.level!=='law'||checkGeometry&&ref.source!=='geometry')throw Error(p.id+' → '+key);
+    if(checkGeometry)checkGeometry(member.raw);
+    members.add(ref.id);
+   }
   }
+  for(const id of p.preview||[])if(!members.has(id))throw Error('Missing preview: '+p.id+' → '+id);
  }
  for(const [a,b] of contexts.links||[])for(const [from,to] of [[a,b],[b,a]]){
   if(!index.has(to))throw Error('Missing link: '+to);
