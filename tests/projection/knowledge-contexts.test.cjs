@@ -97,7 +97,7 @@ for (const [grade, pilotCount] of Object.entries(pilotCounts)) {
     assert.equal(Boolean(card), expected.length > 0, post.id + ' / ' + grade);
     assert.deepEqual(
       Array.from(card?.knowledgeGroups || [], group => Array.from(group.members, row => row.key)),
-      expected.map(group => group.map(rule => rule.source + ':' + rule.id)),
+      expected.map(group => group.filter(rule=>{const target=byKey.get(rule.source+':'+rule.id)?.raw.presentation_alias_of;return !target||!group.some(r=>r.source===rule.source&&r.id===target);}).map(rule => rule.source + ':' + rule.id)),
       post.id + ' / ' + grade
     );
   }

@@ -11,10 +11,10 @@ for(const [qid,rows] of Object.entries(usages)){
  for(const r of rows){assert.ok(!r.index_tokens&&!r.notation_id);assert.ok(r.notation_kind);if(r.notation_kind==='compositional')assert.ok(!r.symbol.includes('_'),r.symbol);}
 }
 const components=formulas.flatMap(l=>[...l.components,...(l.forms?.variants||[]).flatMap(v=>v.components||[])]);
-assert.equal(components.length,1635);
+assert.equal(components.length,1650);
 let links=0,contexts=0;
 for(const c of components)if(c.usage_id){const r=ids.get(c.usage_id);assert.ok(r,c.usage_id);assert.equal(r.qid,c.ref_id);if(r.role!==c.role)assert.ok(c.context_name,c.role);if(c.context_name)contexts++;links++;}
-assert.equal(links,1461);
+assert.equal(links,1476);
 assert.deepEqual(usages.Q005.map(r=>r.symbol),['v','u']);assert.equal(usages.Q052.length,1);assert.equal(usages.Q058.length,1);
 assert.notEqual(usages.Q001[0].name_id,usages.Q050[0].name_id);
 assert.ok(usages.C005[0].aliases.includes('k_B'));assert.ok(usages.C006[0].aliases.includes('ε_0'));

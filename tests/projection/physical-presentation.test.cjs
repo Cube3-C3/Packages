@@ -16,9 +16,9 @@ const ML=new Function('const structuredClone=x=>JSON.parse(JSON.stringify(x));\n
 const registry=ML.registryFrom(readJson('math_data/block_registry.json'));
 let checks=0;const check=(v,m)=>{assert.ok(v,m);checks++;};
 const byId=id=>rows.find(r=>r.id===id);
-const expectedVector={P002:['delta',9],P003:['school_vector',10],P004:['school_vector',10],P005:['cartesian_vector',9],P006:['direction',11],P007:['dot',11],P011:['cross',null],P013:['direction',10],P014:['direction',9],P023:['vector',null],P024:['cross',null],P026:['dot',11]};
-const onlyVector=new Set(['P002','P005','P014']);
-const scalarOverrides={P004:'school_coordinate',P018:'delta',P028:'delta',P010:'signed',P023:'magnitude',P026:'angle'};
+const expectedVector={P002:['delta',9],P003:['school_vector',10],P004:['school_vector',10],P005:['cartesian_vector',null],P006:['direction',null],P007:['dot',null],P011:['cross',null],P013:['direction',null],P014:['direction',null],P023:['vector',null],P024:['cross',null],P026:['dot',null]};
+const onlyVector=new Set(['P002']);
+const scalarOverrides={P004:'school_coordinate',P005:'magnitude',P014:'magnitude',P018:'delta',P022:'amount',P028:'single_turn',P010:'signed',P023:'magnitude',P026:'angle'};
 for(const r of rows.filter(row=>Number(row.id.slice(1))<=48)){
  const p=r.raw.school_presentation,expected=expectedVector[r.id];
  check(!!p,'explicit profile '+r.id);
@@ -32,7 +32,7 @@ for(const r of rows.filter(row=>Number(row.id.slice(1))<=48)){
  }
  for(const g of ['5','6','7','8','9','10','11','all']){
   filter.grade=g;
-  const should=g==='all'&&['P003','P004'].includes(r.id)?'vector':expected&&(g==='all'||expected[1]!==null&&Number(g)>=expected[1])?expected[0]:p.scalar_form;
+  const should=g==='all'&&p.extended_form?p.extended_form:g==='all'&&['P003','P004'].includes(r.id)?'vector':expected&&(g==='all'||expected[1]!==null&&Number(g)>=expected[1])?expected[0]:p.scalar_form;
   for(const view of ['general','scalar','expanded']){
    filter.contentView=view;
    check(api.schoolFormId(r)===should,'class selection '+r.id+' '+g);
@@ -42,13 +42,12 @@ for(const r of rows.filter(row=>Number(row.id.slice(1))<=48)){
  }
 }
 filter.grade='9';check(api.activeForm(byId('P013')).id==='source','Archimedes scalar in 9');
-filter.grade='10';check(api.activeForm(byId('P013')).id==='direction','Archimedes vector in 10');
+filter.grade='10';check(api.activeForm(byId('P013')).id==='source','Archimedes familiar magnitude in 10');
 check(api.activeForm(byId('P007')).id==='source','kinetic energy scalar in 10');
-filter.grade='11';check(api.activeForm(byId('P007')).id==='dot','kinetic energy vector apparatus in 11');
-check(api.presentationText(byId('P007'),'conditions')[1].includes('вектор скорости'),'compatible vector condition');
-check(api.presentationText(byId('P013'),'name')[1]==='Сила Архимеда','vector title');
+filter.grade='11';check(api.activeForm(byId('P007')).id==='source','kinetic energy familiar magnitude in 11');
 check(api.activeForm(byId('P023')).id==='magnitude','Ampere magnitude in 11');
-filter.grade='all';check(api.activeForm(byId('P023')).id==='vector','cross product in all');
+filter.grade='all';check(api.presentationText(byId('P007'),'conditions')[1].includes('вектор скорости'),'compatible vector condition in all');
+check(api.presentationText(byId('P013'),'name')[1]==='Сила Архимеда','vector title in all');check(api.activeForm(byId('P023')).id==='vector','cross product in all');
 check(api.activeForm(byId('P009')).id==='source','Ohm law stays compact');
 for(const id of ['P003','P004']){
  const r=byId(id);

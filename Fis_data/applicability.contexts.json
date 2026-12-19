@@ -4222,8 +4222,8 @@
       },
       "context_type": "applicability",
       "boundary_type": "model_assumptions",
-      "summary": "Производная угла поворота по времени.",
-      "boundary": "Вращение вокруг фиксированной оси, угол в радианах.",
+      "summary": "Изменение угла за интервал времени определяет среднюю угловую скорость; при равномерном вращении она совпадает с мгновенной.",
+      "boundary": "Вращение вокруг фиксированной оси, угол в радианах; длительность интервала положительна.",
       "evidence": {
         "basis": "editorial_summary_of_model_assumptions",
         "source_url": "https://openstax.org/books/university-physics-volume-1/pages/10-key-equations"
@@ -4239,8 +4239,8 @@
       },
       "context_type": "applicability",
       "boundary_type": "model_assumptions",
-      "summary": "Производная угловой скорости по времени.",
-      "boundary": "Проекции на одну неподвижную ось.",
+      "summary": "Изменение угловой скорости за интервал определяет среднее угловое ускорение; при постоянном ускорении оно совпадает с мгновенным.",
+      "boundary": "Знаковые величины относительно одной неподвижной оси; длительность интервала положительна.",
       "evidence": {
         "basis": "editorial_summary_of_model_assumptions",
         "source_url": "https://openstax.org/books/university-physics-volume-1/pages/10-key-equations"

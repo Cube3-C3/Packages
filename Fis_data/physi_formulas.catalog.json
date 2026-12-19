@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.3.0",
+  "schema_version": "1.4.0",
   "id": "physi_formula_catalog",
   "description": "Общий каталог физических и геометрических формул: двуязычные названия, смысл, условия применимости, домен и упорядоченные компоненты. Не содержит AST или исполнительных правил.",
   "source": {
@@ -18,7 +18,7 @@
     "null_policy": "all_only",
     "basis": "ФРП физика 7–9 и 10–11, базовый уровень, 2025; самостоятельная педагогическая оценка полной формулы, не максимум классов ролей. Геометрия: ФРП математики 5–11, тематическая педагогическая оценка, включая отдельные дополнительные школьные формулы."
   },
-  "form_semantics": "expression is the canonical block input. forms.variants[].lines contains one complete block input per line. forms.default and forms.views select a variant id or source (expression). component_aliases maps rendered symbols to catalog component symbols.",
+  "form_semantics": "expression is the canonical block input. forms.variants[].lines contains one complete block input per line. forms.default and forms.views select a variant id or source (expression). component_aliases maps rendered symbols to catalog component symbols. A source or variant can reference a concrete source expression by expression_ref (law_id/source); its own components and contextual conditions remain authoritative. same_context marks a presentation alias, not a second formula.",
   "component_order": "Компоненты физических величин и зарегистрированных констант в порядке вхождений в expression; числовые коэффициенты и операторы не перечисляются. Суффикс _ после индекса или __ обозначает вектор; одиночный _ вводит индекс.",
   "normalization": {
     "component_order": "array_index_1",
@@ -29,7 +29,8 @@
       "scalar_form": "source",
       "vector_form": null,
       "vector_min_grade": null
-    }
+    },
+    "form_expression": "direct_source_reference"
   },
   "formulas": [
     {
@@ -191,7 +192,7 @@
         "Среднее ускорение"
       ],
       "domain": "kinematics",
-      "expression": "a__ = (v_2_ - v_1_) / (t_2 - t_1)",
+      "expression": "vec(a)=(vec(v_[2])−vec(v_[1]))/(t_[2]−t_[1])",
       "forms": {
         "default": "states",
         "views": {
@@ -211,9 +212,6 @@
             "conditions": [
               "Same frame; t₂ > t₁.",
               "Одна система отсчёта; t₂ > t₁."
-            ],
-            "lines": [
-              "vec(a)=(vec(v_[2])−vec(v_[1]))/(t_[2]−t_[1])"
             ],
             "components": [
               {
@@ -257,7 +255,9 @@
                 ]
               }
             ],
-            "min_grade": null
+            "min_grade": null,
+            "expression_ref": "P002/source",
+            "same_context": true
           },
           {
             "id": "delta",
@@ -1219,9 +1219,9 @@
     {
       "law_id": "P005",
       "school_presentation": {
-        "scalar_form": null,
+        "scalar_form": "magnitude",
         "vector_form": "cartesian_vector",
-        "vector_min_grade": 9
+        "vector_min_grade": null
       },
       "min_grade": 9,
       "feed_priority": 2,
@@ -1230,7 +1230,7 @@
         "Второй закон Ньютона"
       ],
       "domain": "dynamics",
-      "expression": "F__ = m a__",
+      "expression": "vec(F)=mvec(a)",
       "forms": {
         "views": {
           "general": "cartesian_vector",
@@ -1246,9 +1246,6 @@
             ],
             "notation": "vector",
             "representation": "vector",
-            "lines": [
-              "vec(F)=mvec(a)"
-            ],
             "components": [
               {
                 "symbol": "vec(F)",
@@ -1266,7 +1263,9 @@
                 "usage_id": "S035"
               }
             ],
-            "min_grade": 9
+            "min_grade": 9,
+            "expression_ref": "P005/source",
+            "same_context": true
           },
           {
             "id": "axis",
@@ -1398,6 +1397,45 @@
               }
             ],
             "min_grade": null
+          },
+          {
+            "id": "magnitude",
+            "name": [
+              "Magnitudes",
+              "По модулям"
+            ],
+            "notation": "source",
+            "representation": "magnitude",
+            "min_grade": 9,
+            "lines": [
+              "F=ma"
+            ],
+            "components": [
+              {
+                "symbol": "F",
+                "representation": "magnitude",
+                "usage_id": "S014",
+                "role": "net_external_force",
+                "context_name": [
+                  "magnitude of net external force",
+                  "модуль равнодействующей внешних сил"
+                ]
+              },
+              {
+                "symbol": "m",
+                "representation": "scalar",
+                "usage_id": "S005"
+              },
+              {
+                "symbol": "a",
+                "representation": "magnitude",
+                "usage_id": "S035"
+              }
+            ],
+            "conditions": [
+              "F and a denote magnitudes; F is the net force.",
+              "F и a — модули; F — модуль равнодействующей сил."
+            ]
           }
         ]
       },
@@ -1457,7 +1495,7 @@
       "school_presentation": {
         "scalar_form": "source",
         "vector_form": "direction",
-        "vector_min_grade": 11,
+        "vector_min_grade": null,
         "vector_name": [
           "Newton's law of universal gravitation",
           "Закон всемирного тяготения"
@@ -1614,7 +1652,7 @@
       "school_presentation": {
         "scalar_form": "source",
         "vector_form": "dot",
-        "vector_min_grade": 11,
+        "vector_min_grade": null,
         "vector_text": {
           "conditions": [
             "Nonrelativistic motion; the dot product uses the velocity vector.",
@@ -2005,7 +2043,7 @@
         "Формула тонкой линзы"
       ],
       "domain": "geometrical_optics",
-      "expression": "1/F = 1/d + 1/f",
+      "expression": "(1)/(F)=(1)/(d)+(1)/(f)",
       "forms": {
         "default": "signed",
         "views": {
@@ -2026,9 +2064,6 @@
               "Thin lens; paraxial rays; nonzero denominators.",
               "Тонкая линза; параксиальные лучи; ненулевые знаменатели."
             ],
-            "lines": [
-              "(1)/(F)=(1)/(d)+(1)/(f)"
-            ],
             "components": [
               {
                 "symbol": "F",
@@ -2046,7 +2081,9 @@
                 "usage_id": "S028"
               }
             ],
-            "min_grade": 11
+            "min_grade": 11,
+            "expression_ref": "P010/source",
+            "same_context": true
           },
           {
             "id": "converging_real",
@@ -2548,7 +2585,7 @@
       "school_presentation": {
         "scalar_form": "source",
         "vector_form": "direction",
-        "vector_min_grade": 10,
+        "vector_min_grade": null,
         "vector_name": [
           "Archimedes' principle",
           "Сила Архимеда"
@@ -2708,13 +2745,23 @@
     {
       "law_id": "P014",
       "school_presentation": {
-        "scalar_form": null,
+        "scalar_form": "magnitude",
         "vector_form": "direction",
-        "vector_min_grade": 9,
+        "vector_min_grade": null,
         "vector_name": [
           "Hooke's law",
           "Закон Гука"
-        ]
+        ],
+        "scalar_name": [
+          "Hooke's law (magnitude)",
+          "Закон Гука (модуль силы)"
+        ],
+        "scalar_text": {
+          "description": [
+            "The magnitude of the elastic force is proportional to the magnitude of deformation.",
+            "Модуль силы упругости пропорционален величине деформации."
+          ]
+        }
       },
       "min_grade": 9,
       "feed_priority": 6,
@@ -2764,6 +2811,51 @@
               }
             ],
             "min_grade": 9
+          },
+          {
+            "id": "magnitude",
+            "name": [
+              "Magnitude by deformation",
+              "Модуль через деформацию"
+            ],
+            "notation": "source",
+            "representation": "magnitude",
+            "min_grade": 9,
+            "lines": [
+              "F_[упр]=kx"
+            ],
+            "components": [
+              {
+                "symbol": "F_[упр]",
+                "representation": "magnitude",
+                "usage_id": "S014",
+                "role": "restoring_force_magnitude",
+                "context_name": [
+                  "elastic force magnitude",
+                  "модуль силы упругости"
+                ]
+              },
+              {
+                "symbol": "k",
+                "representation": "scalar",
+                "usage_id": "S036"
+              },
+              {
+                "symbol": "x",
+                "representation": "scalar",
+                "usage_id": "S008",
+                "role": "deformation_length",
+                "context_name": [
+                  "magnitude of deformation",
+                  "модуль деформации"
+                ]
+              }
+            ],
+            "conditions": [
+              "Linear spring, x is the nonnegative magnitude of elongation or compression.",
+              "Линейная пружина; x — неотрицательная величина удлинения или сжатия."
+            ],
+            "condition_scope": "replace"
           }
         ]
       },
@@ -3096,7 +3188,7 @@
         "Количество теплоты при изменении температуры"
       ],
       "domain": "thermodynamics",
-      "expression": "Q = c m (T_2 - T_1)",
+      "expression": "Q=cm(T_[2]−T_[1])",
       "forms": {
         "views": {
           "general": "delta",
@@ -3157,9 +3249,6 @@
             ],
             "notation": "expanded",
             "representation": "scalar",
-            "lines": [
-              "Q=cm(T_[2]−T_[1])"
-            ],
             "components": [
               {
                 "symbol": "Q",
@@ -3187,7 +3276,9 @@
                 "usage_id": "S058"
               }
             ],
-            "min_grade": null
+            "min_grade": null,
+            "expression_ref": "P018/source",
+            "same_context": true
           }
         ]
       },
@@ -3915,7 +4006,13 @@
         "P021",
         "P073",
         "P074"
-      ]
+      ],
+      "school_presentation": {
+        "scalar_form": "amount",
+        "vector_form": null,
+        "vector_min_grade": null,
+        "extended_form": "source"
+      }
     },
     {
       "law_id": "P023",
@@ -3940,7 +4037,7 @@
         "Модуль силы Ампера"
       ],
       "domain": "magnetostatics",
-      "expression": "F_A = B I l sin(α)",
+      "expression": "F_[A]=IlBsin(α)",
       "forms": {
         "default": "magnitude",
         "views": {
@@ -3960,9 +4057,6 @@
             "conditions": [
               "Straight wire, uniform field; I ≥ 0.",
               "Прямой проводник, однородное поле; I ≥ 0."
-            ],
-            "lines": [
-              "F_[A]=IlBsin(α)"
             ],
             "components": [
               {
@@ -3991,7 +4085,9 @@
                 "usage_id": "S111"
               }
             ],
-            "min_grade": 11
+            "min_grade": 11,
+            "expression_ref": "P023/source",
+            "same_context": true
           },
           {
             "id": "vector",
@@ -4221,12 +4317,6 @@
           "representation": "magnitude"
         },
         {
-          "symbol": "B",
-          "role": "magnetic_induction_magnitude",
-          "ref_id": "Q032",
-          "representation": "magnitude"
-        },
-        {
           "symbol": "I",
           "role": "current_magnitude",
           "ref_id": "Q031",
@@ -4237,6 +4327,12 @@
           "role": "conductor_length",
           "ref_id": "Q008",
           "representation": "scalar"
+        },
+        {
+          "symbol": "B",
+          "role": "magnetic_induction_magnitude",
+          "ref_id": "Q032",
+          "representation": "magnitude"
         },
         {
           "symbol": "α",
@@ -4717,7 +4813,7 @@
       "school_presentation": {
         "scalar_form": "angle",
         "vector_form": "dot",
-        "vector_min_grade": 11
+        "vector_min_grade": null
       },
       "min_grade": 11,
       "name": [
@@ -4725,7 +4821,7 @@
         "Магнитный поток через плоскую поверхность"
       ],
       "domain": "magnetostatics",
-      "expression": "Φ = B S cos(α)",
+      "expression": "Φ=BScos(α)",
       "forms": {
         "default": "angle",
         "views": {
@@ -4745,9 +4841,6 @@
             "conditions": [
               "Uniform field; plane surface; α is measured from the normal.",
               "Однородное поле; плоская поверхность; α отсчитывается от нормали."
-            ],
-            "lines": [
-              "Φ=BScos(α)"
             ],
             "components": [
               {
@@ -4771,7 +4864,9 @@
                 "usage_id": "S111"
               }
             ],
-            "min_grade": 11
+            "min_grade": 11,
+            "expression_ref": "P026/source",
+            "same_context": true
           },
           {
             "id": "dot",
@@ -5027,9 +5122,20 @@
     {
       "law_id": "P028",
       "school_presentation": {
-        "scalar_form": "delta",
+        "scalar_form": "single_turn",
         "vector_form": null,
-        "vector_min_grade": null
+        "vector_min_grade": null,
+        "extended_form": "delta",
+        "scalar_text": {
+          "description": [
+            "Mean induced EMF is the negative rate of change of magnetic flux through one turn.",
+            "Средняя ЭДС индукции равна взятой с минусом скорости изменения магнитного потока через один виток."
+          ],
+          "conditions": [
+            "One turn, oriented magnetic flux, positive time interval and consistent orientation. Mean EMF; instantaneous only for a constant rate of change of flux.",
+            "Один виток, ориентированный магнитный поток, Δt > 0 и согласованная ориентация. Средняя ЭДС; совпадает с мгновенной при постоянной скорости изменения потока."
+          ]
+        }
       },
       "min_grade": 11,
       "name": [
@@ -5037,7 +5143,7 @@
         "Средняя ЭДС индукции (закон Фарадея)"
       ],
       "domain": "electrodynamics",
-      "expression": "ε = -(Ψ_2 - Ψ_1) / (t_2 - t_1)",
+      "expression": "ε=−(Ψ_[2]−Ψ_[1])/(t_[2]−t_[1])",
       "forms": {
         "views": {
           "general": "delta",
@@ -5054,8 +5160,8 @@
             "notation": "delta",
             "representation": "scalar",
             "conditions": [
-              "Each Δ is final minus initial.",
-              "Каждое Δ равно конечному значению минус начальное."
+              "Each Δ means final minus initial. Mean EMF over a positive time interval, consistent circuit and flux orientations.",
+              "Каждое Δ равно конечному значению минус начальное. Средняя ЭДС за положительный интервал времени при согласованных ориентациях контура и потока."
             ],
             "lines": [
               "ε=−(ΔΨ)/(Δt)"
@@ -5087,7 +5193,8 @@
                 "usage_id": "S018"
               }
             ],
-            "min_grade": 11
+            "min_grade": 11,
+            "condition_scope": "replace"
           },
           {
             "id": "states",
@@ -5097,9 +5204,6 @@
             ],
             "notation": "expanded",
             "representation": "scalar",
-            "lines": [
-              "ε=−(Ψ_[2]−Ψ_[1])/(t_[2]−t_[1])"
-            ],
             "components": [
               {
                 "symbol": "ε",
@@ -5137,7 +5241,9 @@
                 ]
               }
             ],
-            "min_grade": null
+            "min_grade": null,
+            "expression_ref": "P028/source",
+            "same_context": true
           },
           {
             "id": "self",
@@ -5184,7 +5290,8 @@
             ],
             "derived_from": [
               "P027"
-            ]
+            ],
+            "condition_scope": "replace"
           },
           {
             "id": "self_states",
@@ -5261,7 +5368,43 @@
             ],
             "derived_from": [
               "P027"
-            ]
+            ],
+            "condition_scope": "replace"
+          },
+          {
+            "id": "single_turn",
+            "name": [
+              "One turn",
+              "Для одного витка"
+            ],
+            "notation": "delta",
+            "representation": "scalar",
+            "min_grade": 11,
+            "lines": [
+              "ε=−(ΔΦ)/(Δt)"
+            ],
+            "components": [
+              {
+                "symbol": "ε",
+                "representation": "scalar",
+                "usage_id": "S032"
+              },
+              {
+                "symbol": "Φ",
+                "representation": "scalar",
+                "usage_id": "S063"
+              },
+              {
+                "symbol": "t",
+                "representation": "scalar",
+                "usage_id": "S018"
+              }
+            ],
+            "conditions": [
+              "One turn, oriented magnetic flux, positive time interval and consistent orientation. Mean EMF; instantaneous only for a constant rate of change of flux.",
+              "Один виток, ориентированный магнитный поток, Δt > 0 и согласованная ориентация. Средняя ЭДС; совпадает с мгновенной при постоянной скорости изменения потока."
+            ],
+            "condition_scope": "replace"
           }
         ]
       },
@@ -6763,7 +6906,6 @@
         "Мощность при параллельном соединении"
       ],
       "domain": "circuit_theory",
-      "expression": "P_0 = P_1 + P_2",
       "components": [
         {
           "symbol": "P_0",
@@ -6811,7 +6953,8 @@
         "symbol": "P",
         "position": 6,
         "topology": "parallel"
-      }
+      },
+      "expression_ref": "P047/source"
     },
     {
       "law_id": "P049",
@@ -7069,7 +7212,7 @@
       "school_presentation": {
         "scalar_form": "source",
         "vector_form": "dot",
-        "vector_min_grade": 10
+        "vector_min_grade": null
       },
       "min_grade": 9,
       "level": "school",
@@ -7278,7 +7421,7 @@
       "school_presentation": {
         "scalar_form": "source",
         "vector_form": "vector",
-        "vector_min_grade": 10
+        "vector_min_grade": null
       },
       "min_grade": 9,
       "level": "school",
@@ -8752,7 +8895,7 @@
       "school_presentation": {
         "scalar_form": "parallel",
         "vector_form": "dot",
-        "vector_min_grade": 10,
+        "vector_min_grade": null,
         "scalar_text": {
           "conditions": [
             "Constant force along straight motion.",
@@ -9119,7 +9262,7 @@
       "school_presentation": {
         "scalar_form": "source",
         "vector_form": "dot",
-        "vector_min_grade": 10
+        "vector_min_grade": null
       },
       "min_grade": 10,
       "level": "school",
@@ -10343,7 +10486,23 @@
             "глубина"
           ]
         }
-      ]
+      ],
+      "school_presentation": {
+        "scalar_form": "gauge",
+        "vector_form": null,
+        "vector_min_grade": null,
+        "extended_form": "source",
+        "scalar_name": [
+          "Hydrostatic gauge pressure",
+          "Гидростатическое давление столба жидкости"
+        ],
+        "scalar_text": {
+          "description": [
+            "Pressure due to the column of liquid relative to the pressure at the free surface.",
+            "Давление столба жидкости относительно давления на её поверхности."
+          ]
+        }
+      }
     },
     {
       "law_id": "P069",
@@ -18331,7 +18490,43 @@
       "domain": "kinematics",
       "expression": "ω=(dϕ)/(dt)",
       "forms": {
-        "variants": []
+        "variants": [
+          {
+            "id": "finite_average",
+            "name": [
+              "Finite change",
+              "Через конечное изменение"
+            ],
+            "notation": "delta",
+            "representation": "scalar",
+            "min_grade": 10,
+            "lines": [
+              "ω=(Δϕ)/(Δt)"
+            ],
+            "components": [
+              {
+                "symbol": "ω",
+                "representation": "scalar",
+                "usage_id": "S128"
+              },
+              {
+                "symbol": "ϕ",
+                "representation": "scalar",
+                "usage_id": "S205"
+              },
+              {
+                "symbol": "t",
+                "representation": "scalar",
+                "usage_id": "S018"
+              }
+            ],
+            "conditions": [
+              "Fixed axis, angle in radians, Δt > 0. This is the average angular velocity; it equals instantaneous angular velocity for uniform rotation.",
+              "Неподвижная ось, угол в радианах, Δt > 0. Это средняя угловая скорость; при равномерном вращении она совпадает с мгновенной."
+            ],
+            "condition_scope": "replace"
+          }
+        ]
       },
       "description": [
         "Time derivative of rotation angle.",
@@ -18368,7 +18563,28 @@
           "usage_id": "S018"
         }
       ],
-      "differential_operator": "d"
+      "differential_operator": "d",
+      "source_min_grade": null,
+      "school_presentation": {
+        "scalar_form": "finite_average",
+        "vector_form": null,
+        "vector_min_grade": null,
+        "extended_form": "source",
+        "scalar_name": [
+          "Angular velocity (finite interval)",
+          "Угловая скорость за интервал"
+        ],
+        "scalar_text": {
+          "description": [
+            "The change in rotation angle per elapsed time.",
+            "Изменение угла поворота за единицу времени."
+          ],
+          "conditions": [
+            "Fixed axis, angle in radians, Δt > 0. This is the average angular velocity; it equals instantaneous angular velocity for uniform rotation.",
+            "Неподвижная ось, угол в радианах, Δt > 0. Это средняя угловая скорость; при равномерном вращении она совпадает с мгновенной."
+          ]
+        }
+      }
     },
     {
       "law_id": "P118",
@@ -18381,7 +18597,43 @@
       "domain": "kinematics",
       "expression": "ε=(dω)/(dt)",
       "forms": {
-        "variants": []
+        "variants": [
+          {
+            "id": "finite_average",
+            "name": [
+              "Finite change",
+              "Через конечное изменение"
+            ],
+            "notation": "delta",
+            "representation": "scalar",
+            "min_grade": 10,
+            "lines": [
+              "ε=(Δω)/(Δt)"
+            ],
+            "components": [
+              {
+                "symbol": "ε",
+                "representation": "scalar",
+                "usage_id": "S204"
+              },
+              {
+                "symbol": "ω",
+                "representation": "scalar",
+                "usage_id": "S128"
+              },
+              {
+                "symbol": "t",
+                "representation": "scalar",
+                "usage_id": "S018"
+              }
+            ],
+            "conditions": [
+              "Signed components along one fixed axis, Δt > 0. This is the average angular acceleration; it equals instantaneous angular acceleration when acceleration is constant.",
+              "Знаковые величины относительно одной неподвижной оси, Δt > 0. Это среднее угловое ускорение; при постоянном угловом ускорении оно совпадает с мгновенным."
+            ],
+            "condition_scope": "replace"
+          }
+        ]
       },
       "description": [
         "Time derivative of angular velocity.",
@@ -18418,7 +18670,28 @@
           "usage_id": "S018"
         }
       ],
-      "differential_operator": "d"
+      "differential_operator": "d",
+      "source_min_grade": null,
+      "school_presentation": {
+        "scalar_form": "finite_average",
+        "vector_form": null,
+        "vector_min_grade": null,
+        "extended_form": "source",
+        "scalar_name": [
+          "Angular acceleration (finite interval)",
+          "Угловое ускорение за интервал"
+        ],
+        "scalar_text": {
+          "description": [
+            "The change in angular velocity per elapsed time.",
+            "Изменение угловой скорости за единицу времени."
+          ],
+          "conditions": [
+            "Signed components along one fixed axis, Δt > 0. This is the average angular acceleration; it equals instantaneous angular acceleration when acceleration is constant.",
+            "Знаковые величины относительно одной неподвижной оси, Δt > 0. Это среднее угловое ускорение; при постоянном угловом ускорении оно совпадает с мгновенным."
+          ]
+        }
+      }
     },
     {
       "law_id": "P119",
@@ -18876,9 +19149,6 @@
             "notation": "source",
             "representation": "scalar",
             "min_grade": 8,
-            "lines": [
-              "P=2 (a+b)"
-            ],
             "components": [
               {
                 "symbol": "P",
@@ -18910,7 +19180,8 @@
               "A nondegenerate parallelogram; a and b are adjacent sides.",
               "Невырожденный параллелограмм; a и b — смежные стороны."
             ],
-            "condition_scope": "replace"
+            "condition_scope": "replace",
+            "expression_ref": "G003/source"
           }
         ]
       },
@@ -18981,9 +19252,6 @@
             "notation": "source",
             "representation": "scalar",
             "min_grade": 8,
-            "lines": [
-              "P=4 a"
-            ],
             "components": [
               {
                 "symbol": "P",
@@ -19005,7 +19273,8 @@
               "A nondegenerate rhombus; a is its side.",
               "Невырожденный ромб; a — сторона."
             ],
-            "condition_scope": "replace"
+            "condition_scope": "replace",
+            "expression_ref": "G004/source"
           }
         ]
       },
@@ -19894,9 +20163,6 @@
             "notation": "source",
             "representation": "scalar",
             "min_grade": 8,
-            "lines": [
-              "S=a h"
-            ],
             "components": [
               {
                 "symbol": "S",
@@ -19928,7 +20194,8 @@
               "h is the altitude to side a.",
               "h — высота к стороне a."
             ],
-            "condition_scope": "replace"
+            "condition_scope": "replace",
+            "expression_ref": "G010/source"
           },
           {
             "id": "sine",
@@ -22807,9 +23074,6 @@
             "notation": "source",
             "representation": "scalar",
             "min_grade": 11,
-            "lines": [
-              "S_[1]/S_[2]=(l_[1]/l_[2])^2"
-            ],
             "components": [
               {
                 "symbol": "S_[1]",
@@ -22836,7 +23100,8 @@
               "Similar nondegenerate solids; S₁, S₂ are total surface areas.",
               "Подобные невырожденные тела; S₁, S₂ — площади полных поверхностей."
             ],
-            "condition_scope": "replace"
+            "condition_scope": "replace",
+            "expression_ref": "G048/source"
           }
         ]
       },

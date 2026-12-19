@@ -2012,10 +2012,12 @@ function projectUnits(n, measurements=module_units.catalogue){
 const module_fis_data = (()=>{
   // BEGIN FORMULA CATALOG CODEC (generated mirror of Fis_runtime/formula_catalog.cjs)
   function hydrateFormulaCatalog(catalog, usageRegistry) {
-    // 1.2 and earlier are already expanded; a hydrated 1.3 catalogue is idempotent.
+    // Expanded catalogues (including 1.2 and earlier) are idempotent.
     if (!catalog?.normalization) return catalog;
     const {normalization: policy, ...expanded} = catalog;
-    if (catalog.schema_version !== '1.3.0' ||
+    const references = catalog.schema_version === '1.4.0';
+    if ((!references && catalog.schema_version !== '1.3.0') ||
+        (references && policy.form_expression !== 'direct_source_reference') ||
         policy.component_order !== 'array_index_1' || policy.component_ref !== 'usage_id' ||
         policy.component_role !== 'usage_id_unless_explicit' || policy.form_default !== 'source' ||
         !policy.school_presentation || !Array.isArray(catalog.formulas) ||
@@ -2043,14 +2045,37 @@ const module_fis_data = (()=>{
         return out;
       });
     };
+    // One concrete source owns a block input. A reference never inherits its
+    // components, conditions, grade, history or context. References are direct
+    // and may neither override a local expression nor form a chain.
+    const sourceExpressions = new Map(), lawIds = new Set();
+    for (const law of catalog.formulas) {
+      if (!law.law_id || lawIds.has(law.law_id)) throw Error('Duplicate or missing law ID: '+law.law_id);
+      lawIds.add(law.law_id);
+      if (!Object.hasOwn(law,'expression_ref') && typeof law.expression === 'string' && law.expression.trim())
+        sourceExpressions.set(law.law_id+'/source',law.expression);
+    }
+    const linesFor = (form, field, location) => {
+      if (form.same_context===true && (field!=='lines'||form.expression_ref!==location.split('/')[0]+'/source'))
+        throw Error('Invalid same-context alias: '+location);
+      if (Object.hasOwn(form,'expression_ref')) {
+        if (!references || Object.hasOwn(form,field) || !sourceExpressions.has(form.expression_ref))
+          throw Error('Invalid expression reference: '+location);
+        return [sourceExpressions.get(form.expression_ref)];
+      }
+      const lines = field === 'expression' ? [form.expression] : form.lines;
+      if (!Array.isArray(lines) || !lines.length || lines.some(s=>typeof s!=='string'||!s.trim()))
+        throw Error('Missing expression: '+location);
+      return lines;
+    };
     expanded.formulas = catalog.formulas.map(law => {
-      const out = {...law, components:components(law.components, law.law_id)};
+      const out = {...law, expression:linesFor(law,'expression',law.law_id)[0], components:components(law.components, law.law_id)};
       if (!Object.hasOwn(law,'school_presentation')) out.school_presentation = {...policy.school_presentation};
       if (law.forms) {
         out.forms = {...law.forms};
         if (!Object.hasOwn(law.forms,'default')) out.forms.default = policy.form_default;
         if (Array.isArray(law.forms.variants)) out.forms.variants = law.forms.variants.map(v =>
-          ({...v, components:components(v.components, law.law_id+'/'+v.id)}));
+          ({...v, lines:linesFor(v,'lines',law.law_id+'/'+v.id), components:components(v.components, law.law_id+'/'+v.id)}));
       }
       return out;
     });

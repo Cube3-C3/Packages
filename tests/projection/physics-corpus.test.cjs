@@ -142,7 +142,7 @@ for(const law of formulas){
     for(const variant of visible.slice(1))assert.ok(g==='all'||variant.min_grade&&variant.min_grade<=Number(g),id);
     if(g!=='all'&&Number(id.slice(1))>48&&law.min_grade===Number(g)+1)
       assert.ok(visible.every(f=>f.representation!=='vector'),id);
-    if(id==='P059')assert.equal(activeForm(row).id,g==='all'||Number(g)>=10?'dot':g==='9'?'source':'parallel');
+    if(id==='P059')assert.equal(activeForm(row).id,g==='all'?'dot':Number(g)>=9?'source':'parallel');
   }
 }
 console.log({laws:ids.size,variants,lines,relations,errors:errors.length});

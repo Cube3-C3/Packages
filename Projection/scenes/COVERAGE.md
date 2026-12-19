@@ -14,16 +14,16 @@
 | Поступательное | По окружности | acceleration | Модуль ускорения a [м/с²] | P051 · source/vector |
 | Поступательное | По окружности | period | Период (без графика) | P052 · source/cross, P102 · source |
 | Вращательное | Ось X | rotation | Угол поворота φ [рад] | P117 · source |
-| Вращательное | Ось X | speed | Угловая скорость ω [рад/с] | P052 · angular, P117 · source, P118 · source |
-| Вращательное | Ось X | acceleration | Угловое ускорение ε [рад/с²] | P051 · angular, P118 · source, P119 · source |
+| Вращательное | Ось X | speed | Угловая скорость ω [рад/с] | P052 · angular, P117 · source, P118 · source/finite_average |
+| Вращательное | Ось X | acceleration | Угловое ускорение ε [рад/с²] | P051 · angular, P118 · source/finite_average, P119 · source |
 | Вращательное | Ось X | radius | Радиус (без графика) | P051 · angular, P052 · angular, P119 · source |
 | Вращательное | Ось Y | rotation | Угол поворота φ [рад] | P117 · source |
-| Вращательное | Ось Y | speed | Угловая скорость ω [рад/с] | P052 · angular, P117 · source, P118 · source |
-| Вращательное | Ось Y | acceleration | Угловое ускорение ε [рад/с²] | P051 · angular, P118 · source, P119 · source |
+| Вращательное | Ось Y | speed | Угловая скорость ω [рад/с] | P052 · angular, P117 · source, P118 · source/finite_average |
+| Вращательное | Ось Y | acceleration | Угловое ускорение ε [рад/с²] | P051 · angular, P118 · source/finite_average, P119 · source |
 | Вращательное | Ось Y | radius | Радиус (без графика) | P051 · angular, P052 · angular, P119 · source |
 | Вращательное | Ось Z | rotation | Угол поворота φ [рад] | P117 · source |
-| Вращательное | Ось Z | speed | Угловая скорость ω [рад/с] | P052 · angular, P117 · source, P118 · source |
-| Вращательное | Ось Z | acceleration | Угловое ускорение ε [рад/с²] | P051 · angular, P118 · source, P119 · source |
+| Вращательное | Ось Z | speed | Угловая скорость ω [рад/с] | P052 · angular, P117 · source, P118 · source/finite_average |
+| Вращательное | Ось Z | acceleration | Угловое ускорение ε [рад/с²] | P051 · angular, P118 · source/finite_average, P119 · source |
 | Вращательное | Ось Z | radius | Радиус (без графика) | P051 · angular, P052 · angular, P119 · source |
 | Импульсное взаимодействие | Упругий удар | impulse | Импульс тела 1 p₁ [Н·с] | P053 · source/vector |
 | Импульсное взаимодействие | Упругий удар | impulse | Импульс тела 2 p₂ [Н·с] | P053 · source/vector |

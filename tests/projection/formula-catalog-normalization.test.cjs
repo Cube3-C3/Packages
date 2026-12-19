@@ -7,7 +7,7 @@ const raw=require('../../Fis_data/physi_formulas.catalog.json');
 const usages=require('../../Fis_data/usages.json');
 const {hydrateFormulaCatalog:decode}=require('../../Fis_runtime/formula_catalog.cjs');
 const expanded=decode(raw,usages);
-assert.equal(raw.schema_version,'1.3.0');
+assert.equal(raw.schema_version,'1.4.0');
 assert.equal(raw.formulas.length,raw.formula_count);
 assert.equal(expanded.formulas.length,171);
 let count=0,variants=0,links=0;
@@ -20,7 +20,7 @@ for(const law of raw.formulas){
     count++;
   }
 }
-assert.equal(count,1635);assert.equal(variants,259);assert.equal(links,1461);
+assert.equal(count,1650);assert.equal(variants,264);assert.equal(links,1476);
 assert.equal(decode(expanded,usages),expanded);
 assert.throws(()=>decode(raw,{usages:{}}),/Invalid usage reference/);
 for(const p of ['Projection/index.html','Matchin/editor-core.js','Matchin/build/Matchin.html']){
@@ -38,7 +38,8 @@ assert.deepEqual(D.records({formulas:raw,usages}),D.records({formulas:expanded,u
 // Optional one-time migration proof against the actual parent revision.
 if(process.argv.includes('--compare-base')){
   const legacy=JSON.parse(require('node:child_process').execFileSync('git',['show','ecf384c932c92a3174b8f591674a0bb986a356b0:Fis_data/physi_formulas.catalog.json'],{cwd:root,maxBuffer:4*1024*1024,encoding:'utf8'}));
-  assert.deepEqual(expanded,{...legacy,schema_version:'1.3.0'});
+  const previous=JSON.parse(require('node:child_process').execFileSync('git',['show','f5909f5868066d14e0a80797a6606b1156e62ebd:Fis_data/physi_formulas.catalog.json'],{cwd:root,maxBuffer:4*1024*1024,encoding:'utf8'}));
+  assert.deepEqual(decode(previous,usages),{...legacy,schema_version:'1.3.0'});
   assert.equal(decode(legacy,usages),legacy);
 }
 console.log('PASS',count,'components,',variants,'variants,',links,'usage references; runtime mirrors and compatibility');
