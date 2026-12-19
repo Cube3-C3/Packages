@@ -37,11 +37,18 @@ async function start(card){
  }
 }
 
-function distance(card){
+function distance(card,auto=false){
  if(!card?.isConnected)return Infinity;
  const r=card.stage.getBoundingClientRect();
- const visible=Math.min(innerHeight,r.bottom)-Math.max(0,r.top);
- return r.height&&visible>=.45*r.height?Math.abs((r.top+r.bottom-innerHeight)/2):Infinity;
+ const track=card.closest('.etude-track')?.getBoundingClientRect();
+ const left=Math.max(0,track?.left??0),right=Math.min(innerWidth,track?.right??innerWidth);
+ const visibleY=Math.min(innerHeight,r.bottom)-Math.max(0,r.top);
+ const visibleX=Math.min(right,r.right)-Math.max(left,r.left);
+ if(!r.height||!r.width||visibleY<.45*r.height||visibleX<.55*r.width)return Infinity;
+ const dy=(r.top+r.bottom-innerHeight)/2;
+ if(auto&&Math.abs(dy)>innerHeight*.38)return Infinity;
+ const dx=(r.left+r.right-left-right)/2;
+ return track?Math.hypot(dx,dy):Math.abs(dy);
 }
 
 function update(){
@@ -53,10 +60,10 @@ function update(){
   if(mobile.matches){
    let best=Infinity;
    for(const card of cards){
-    const score=distance(card)-(card===current?48:0);
+    const score=distance(card,true)-(card===current?48:0);
     if(score<best){best=score;candidate=card}
    }
-   if(distance(candidate)>innerHeight*.38)candidate=null;
+   if(!Number.isFinite(distance(candidate)))candidate=null;
   }else candidate=[hover,focus].find(c=>Number.isFinite(distance(c)));
  }
  if(returning===candidate)return stop();
@@ -81,7 +88,7 @@ export function suspend(value){
 function watch(){
  events=new AbortController();
  const opts={signal:events.signal,passive:true};
- window.addEventListener('scroll',schedule,opts);
+ document.addEventListener('scroll',schedule,{...opts,capture:true});
  window.addEventListener('resize',schedule,opts);
  window.addEventListener('pagehide',stop,opts);
  window.addEventListener('pageshow',schedule,opts);

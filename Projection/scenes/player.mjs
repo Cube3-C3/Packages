@@ -31,10 +31,11 @@ class ScenePlayer extends HTMLElement{
   function choose(context,preferred){
    const options=allowed();
    const groups=o.zones?.(scenario(s),options);
-   const group=groups?.find(g=>g.contextId===context)??groups?.[0];
+   const linked=!context&&o.preferLinked?groups?.find(g=>g.functions.some(f=>f.laws?.length)):null;
+   const group=groups?.find(g=>g.contextId===context)??linked??groups?.[0];
    const choices=group?.functions??options;
    contextId=group?.contextId;
-   graphId=(choices.find(g=>g.id===preferred)??choices[0]).id;
+   graphId=(choices.find(g=>g.id===preferred)??(linked?choices.find(g=>g.laws?.length):undefined)??choices[0]).id;
    pickers.replaceChildren();
    if(group)pickers.append(select(groups.map(g=>({id:g.contextId,label:o.contextLabel(g.contextId)})),
     contextId,o.contextTitle,id=>{choose(id);rebuild();paint()}));
