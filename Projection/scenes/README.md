@@ -80,3 +80,18 @@ Stage 2 and release checks include additional reviewed bindings, relevance calib
 - Automated Node validation: `node --test tests/projection/*.test.cjs` — 33/33. Added isolated tests for shelf placement, counts, scroll preservation and class/form dispatch. The updated Playwright tests open the ordinary URL, check the shelf, horizontal attention, class-specific formula equality, and the original scenario/visibility/navigation guards. Chromium executable was unavailable in the implementation environment, so these updated browser tests were not run successfully. Safari, touch-device, visual parity, and browser validation remain open.
 
 Manual check: download `Projection/index.html` alone and open it directly (or serve the repository via HTTP); no query is needed, select SI, all grades, and look after the first two posts. Search «Этюд» to isolate the shelf. In Ballistics select Forces / Fg: grade 7 uses the source scalar form, grade 9 the canonical vector form. The law link must open the identical registered form. Select Energy / E(t) and switch the scenario to medium: P064 must be absent.
+
+## 1.0.23 • Vertical Études viewer
+
+The horizontal shelf supplies the complete filtered order. Opening a tile creates a viewer session inside one handbook history entry. Changing scenes replaces that entry and disconnects the old player before the next clock starts. The original shelf remains mounted. A linked formula pushes a child entry. Back from the formula restores the scene paused, and the arrow left of the scene title returns to the shelf.
+
+- `portrait.mjs` and `portrait-style.mjs` adapt the Scenes 13 frame, playlist, camera rail, graph drawer and timeline. The embedded handbook and standalone player share model, renderer, graph series and chart code.
+- `router.mjs` adapts the prototype's gesture ownership, temporary time dilation and immediate return after manual pause. Tap for playback, hold to capture the camera, drag to orbit, pinch or Shift-drag to pan. Tap the cube to exit or swipe it vertically to switch scenes. Outside camera mode, swipe the canvas or formula summary vertically. Desktop also supports wheel, arrows and the title menu.
+- Choose highlights, tap a formula summary to expand the description, or open ƒ(x) to select a graph. The selected graph's links come first. The handbook renders registered class forms inside the description, omitting unavailable links. The prototype's formula strings and registry are excluded.
+- Rebuild with `node Projection/build-scenes.cjs`. For browser checks use the commands above with PROJECTION_CHROMIUM pointing to a Chromium build supporting file URLs. The downloaded-file test copies just index.html to a temporary directory, supplies the twelve JSON responses from the checkout, checks vertical navigation and asserts zero external scene or poster requests. In normal use the handbook still fetches its data from GitHub.
+
+## 1.0.24 • Triangle congruence series
+
+The handbook derives one shelf entry from the registered triangle-congruence post. Eligible geometry members supply its maximum relevance weight and best feed priority. The existing study queue ranks and filters it together with mechanics. The three sections retain catalogue order. Each thumbnail uses the same fixed scene coordinates and givens as the main SVG. No generated configurations or additional formula records are involved.
+
+Swipe vertically between studies and horizontally between sections. Select a thumbnail for the criterion, premises and conclusion. Arrow keys and wheel gestures use the handbook's scene navigation. Run `node tests/projection/triangle-series-browser.cjs` with PROJECTION_CHROMIUM set to a Chromium executable supporting file URLs.

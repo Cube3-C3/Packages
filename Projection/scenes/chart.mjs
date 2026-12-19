@@ -2,9 +2,9 @@ import {graphOptions,graphSeries} from './graphs.mjs';
 import {CHART,stepSize} from './visual-style.mjs';
 const NS='http://www.w3.org/2000/svg';
 function node(tag,attrs={},text){const n=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(text!=null)n.textContent=text;return n}
-export function createChart(svg,s,id){
+export function createChart(svg,s,id,layout={}){
  const graph=graphOptions(s).find(x=>x.id===id),series=graphSeries(s,id);
- const W=640,H=164,L=53,R=20,T=14,B=35;
+ const {width:W=640,height:H=164,left:L=53}=layout,R=20,T=14,B=35;
  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('role','img');svg.setAttribute('aria-label',graph.name+' от времени');
  const X=t=>L+(W-L-R)*t/s.duration;
  const rows=series.map(ser=>{
@@ -26,5 +26,5 @@ export function createChart(svg,s,id){
  const cursor=node('line',{y1:T,y2:H-B,stroke:CHART.cursor,'stroke-dasharray':'3 3'});svg.append(cursor);
  const dots=series.map(ser=>node('circle',{r:4.3,fill:ser.color}));svg.append(...dots);
  function paint(t){const x=X(t);cursor.setAttribute('x1',x);cursor.setAttribute('x2',x);series.forEach((ser,i)=>{const v=ser.value(t),d=dots[i];d.setAttribute('visibility',Number.isFinite(v)?'visible':'hidden');d.setAttribute('cx',x);d.setAttribute('cy',Number.isFinite(v)?Y(v):0)})}
- return {paint,series,graph};
+ return {paint,series,graph,zero:Y(0)};
 }

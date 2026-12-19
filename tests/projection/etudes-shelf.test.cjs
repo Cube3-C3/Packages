@@ -71,17 +71,18 @@ test('Étude description and law navigation share the same active form and rende
  let current=form,rendered=null,opened=null;
  const make=(tag,text,cls)=>({tag,text,cls,dataset:{},children:[],append(...v){this.children.push(...v)},prepend(v){this.children.unshift(v)}});
  const laws=make('div');laws.replaceChildren=()=>{laws.children=[]};laws.isConnected=true;
- const groups=[{contextId:'forces',functions:[{id:'Fg',laws:[{lawId:law.id,formId:form.id}]}]}];
- const api=new Function('groups','laws','lawIndex','activeForm','make','button','renderFormula','openPost','label','presentationText','t','settle',
-   chunk(' function onSelection({contextId,functionId}){',"\n globalThis.ProjectionSceneBundle.load('player.mjs')")+'return onSelection;')
- (groups,laws,new Map([[law.key,law]]),()=>current,make,(_text,onclick,cls)=>Object.assign(make('button',null,cls),{onclick}),(...args)=>{rendered=args;},(...args)=>{opened=args;},v=>v,(_l,k,f)=>k+':'+f.id,(ru,en)=>ru,()=>{});
- api({contextId:'forces',functionId:'Fg'});
- const link=laws.children[1];
+ const summary=make('span');summary.replaceChildren=()=>{summary.children=[]};
+ const groups=[{contextId:'forces',functions:[{id:'Fg',mode:'forces',laws:[{lawId:law.id,formId:form.id}]}]}];
+ const api=new Function('summary','labels','state','groups','laws','lawIndex','activeForm','make','button','renderFormula','openPost','label','presentationText','t','settle',
+   chunk(' function onSelection({contextId,functionId,selected,page}){',"\n globalThis.ProjectionSceneBundle.load('player.mjs')")+'return onSelection;')
+ (summary,{forces:['Силы','Forces']},{lang:'ru'},groups,laws,new Map([[law.key,law]]),()=>current,make,(_text,onclick,cls)=>Object.assign(make('button',null,cls),{onclick}),(...args)=>{rendered=args;},(...args)=>{opened=args;},v=>v,(_l,k,f)=>k+':'+f.id,(ru,en)=>ru,()=>{});
+ api({contextId:'forces',functionId:'Fg',selected:new Set(['forces']),page:0});
+ const link=laws.children[0];assert.equal(summary.children.length,1);
  assert.equal(link.dataset.formId,'vector');assert.equal(rendered[0],law);assert.equal(rendered[2],form);
  assert.equal(link.children[2].text,'description:vector');
  link.onclick();assert.equal(opened[0],law);assert.equal(opened[4],form);
  current={id:'source'};
- api({contextId:'forces',functionId:'Fg'});
+ api({contextId:'forces',functionId:'Fg',selected:new Set(['forces']),page:0});
  assert.equal(laws.children.length,1);assert.equal(laws.children[0].text,'Нет связанных формул');
 });
 

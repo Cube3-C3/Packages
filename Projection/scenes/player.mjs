@@ -1,3 +1,5 @@
+export {createSession} from './portrait.mjs';
+import {mountPortrait} from './portrait.mjs';
 import {camera} from './gestures.mjs';
 import {createScene,seek,categories,shapes,VIEW_MODES,clampNum,scenario} from './model.mjs';
 import {graphOptions} from './graphs.mjs';
@@ -20,6 +22,7 @@ class ScenePlayer extends HTMLElement{
  connectedCallback(){
   if(this.cleanup||!this.options)return;
   const o=this.options,root=this.shadowRoot??this.attachShadow({mode:'open'});root.replaceChildren();
+  if(o.session){this.cleanup=mountPortrait(this,root,o);return}
   let s=createScene(o.sceneId,o),playing=false,raf=0,previous=0,chart,valueLabels=[],graphId=o.graphId??graphOptions(s)[0].id,active=true;
   const allowed=()=>graphOptions(s).filter(g=>!o.graphIds||o.graphIds.includes(g.id));
   if(!allowed().some(g=>g.id===graphId))throw Error('Graph not allowed: '+graphId);

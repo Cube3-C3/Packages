@@ -5,6 +5,40 @@ const root=path.resolve(__dirname,'../..');
 const source='https://raw.githubusercontent.com/Cube3-C3/Packages/dev/';
 const base=process.env.PROJECTION_SCENES_URL||'http://localhost:8765/Projection/';
 
+async function checkVertical(page,player,mobile){
+ const ids=await page.locator('#etudeShelf article').evaluateAll(nodes=>nodes.map(n=>n.dataset.key.split(':')[1]));
+ const wait=async i=>{
+  await page.waitForFunction(id=>document.querySelector('.study-view projection-scene-player')?.control?.getState().sceneId===id,ids[i]);
+  await page.waitForTimeout(260);
+  assert.equal(await player.count(),1);
+  assert.equal(await player.evaluate(n=>n.control.getState().playing),true);
+ };
+ const index=ids.indexOf('ballistics');
+ await wait(index);
+ const back=await page.locator('.post-back').boundingBox(),title=await player.locator('.name').boundingBox();
+ assert(back.x<title.x&&Math.abs(back.y-title.y)<32);
+ const canvas=player.locator('canvas'),box=await canvas.boundingBox();
+ assert(box.height>500);
+ const first=await player.elementHandle();
+ const x=Math.round(box.x+box.width/2),y=Math.round(box.y+box.height/2);
+ if(mobile){
+  const cdp=await page.context().newCDPSession(page);
+  const touch=(type,points)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:points});
+  await touch('touchStart',[{x,y}]);await touch('touchMove',[{x,y:y-145}]);await touch('touchEnd',[]);
+  await cdp.detach();
+ }else{
+  await page.mouse.move(x,y);await page.mouse.wheel(0,125);
+ }
+ await wait(index+1);
+ assert(await first.evaluate(n=>!n.isConnected&&!n.control));
+ await player.locator('canvas').press('ArrowDown');await wait(index+2);
+ await player.locator('.name').click();
+ await player.locator('dialog button').nth(index).click();
+ await wait(index);
+ await page.click('.post-back');
+ await page.waitForSelector('.post-layer',{state:'hidden'});
+ await page.waitForTimeout(300);
+}
 async function run(browser,width){
  const mobile=width===390;
  const page=await browser.newPage({viewport:{width,height:844},isMobile:mobile,hasTouch:mobile});
@@ -37,7 +71,7 @@ async function run(browser,width){
   };
   window.requestAnimationFrame=cb=>{
    const id=request(t=>{pending.delete(id);cb(t)});
-   if(cb.name==='frame')pending.add(id);
+   if(['frame','tick'].includes(cb.name))pending.add(id);
    stats.max=Math.max(stats.max,pending.size);
    return id;
   };
@@ -84,6 +118,12 @@ async function run(browser,width){
   assert(await play.evaluate(n=>document.activeElement===n));
   await play.blur();await count(0);
  }
+ await center(stage);
+ const pos=()=>page.evaluate(()=>[scrollY,document.querySelector('.etude-track').scrollLeft,document.querySelector('#search').value]);
+ const before=await pos();
+ await stage.click();
+ await checkVertical(page,player,mobile);
+ assert.deepEqual(await pos(),before);
  // One result isolates the scene's attention and makes the pause test deterministic.
  await page.fill('#search','ballistics');
  await center(stage);
@@ -99,10 +139,19 @@ async function run(browser,width){
  const y=await page.evaluate(()=>scrollY);
  await stage.click();
  await player.locator('canvas').waitFor();
+ assert.equal(await cards.locator('canvas').count(),0);
+ assert.equal(await player.evaluate(n=>n.control.getState().playing),true);
+ await player.locator('.play').click();
  await count(0);
- const highlight=player.getByLabel('Выделение'),graph=player.getByLabel('График');
- await highlight.selectOption('energy');
- await graph.selectOption('E');
+ const highlight=key=>player.locator('[data-mode="'+key+'"]').click();
+ const graph=async key=>{
+  await player.getByLabel('Графики').click();
+  await player.locator('[data-graph="'+key+'"]').click();
+  await player.getByLabel('Свернуть').click();
+  await player.locator('.equations').click();
+ };
+ await highlight('energy');
+ await graph('E');
  const law=page.locator('.study-laws [data-law-id="P064"]');
  assert.equal(await law.getAttribute('data-form-id'),'source');
  const projectionLabel=await law.locator('.formula').first().getAttribute('aria-label');
@@ -117,23 +166,24 @@ async function run(browser,width){
   const {x,y,width,height}=await canvas.boundingBox();
   await page.mouse.move(x+width/2,y+height/2);
   await page.mouse.down();await page.waitForTimeout(380);
-  assert.equal(await canvas.evaluate(n=>n.style.cursor),'grabbing');
+  assert(await player.evaluate(n=>n.control.getState().captured));
   await page.mouse.move(x+width/2+30,y+height/2);
   await page.mouse.up();
   assert.equal(await player.evaluate(n=>n.control.getState().playing),false);
   await canvas.click();
  }
- await page.waitForFunction(()=>document.querySelector('projection-scene-player').control.getState().time>0);
+ await page.waitForFunction(()=>document.querySelector('projection-scene-player').control.getState().playing);
  await law.click();
  const lawPost=page.locator('.post-layer [data-key="formulas:P064"]');
  await lawPost.waitFor();
  assert.equal(await lawPost.locator('.formula').first().getAttribute('aria-label'),projectionLabel);
  await page.goBack();
  await player.locator('canvas').waitFor();
- assert.equal(await graph.inputValue(),'E');
+ assert.equal(await player.evaluate(n=>n.control.getState().graphId),'E');
  assert.equal(await player.evaluate(n=>n.control.getState().playing),false);
- await highlight.selectOption('measure');
- assert.equal(await graph.inputValue(),'y');
+ await highlight('energy'); // remove the active secondary selection
+ await highlight('measure');
+ assert.equal(await player.evaluate(n=>n.control.getState().graphId),'y');
  assert.equal(await law.count(),0);
  await page.click('.post-layer .heart');
  await page.click('.post-back');
@@ -156,9 +206,9 @@ async function run(browser,width){
  await page.click('[data-context-choice="grade:7"]');await page.click('#contextToggle');
  await page.click('#searchToggle');await page.fill('#search','ballistics');
  await stage.click();
- await highlight.selectOption('energy');await graph.selectOption('E');
+ await highlight('energy');await graph('E');
  assert.equal(await law.count(),0);
- await highlight.selectOption('forces');await graph.selectOption('Fg');
+ await highlight('forces');await graph('Fg');
  const gravity=page.locator('.study-laws [data-law-id="P056"]');
  assert.equal(await gravity.getAttribute('data-form-id'),'source');
  const scalar=await gravity.locator('.formula').first().getAttribute('aria-label');
@@ -168,7 +218,7 @@ async function run(browser,width){
  await page.click('[data-context-choice="grade:9"]');await page.click('#contextToggle');
  if(!await page.isVisible('#search'))await page.click('#searchToggle');
  await page.fill('#search','ballistics');await stage.click();
- await highlight.selectOption('forces');await graph.selectOption('Fg');
+ await highlight('forces');await graph('Fg');
  assert.equal(await gravity.getAttribute('data-form-id'),'vector');
  const vector=await gravity.locator('.formula').first().getAttribute('aria-label');
  assert.notEqual(vector,scalar);
@@ -230,9 +280,14 @@ async function downloaded(browser){
   await ball.locator('.study-stage').click();
   const player=page.locator('.post-layer projection-scene-player');
   await player.locator('canvas').waitFor();
-  await player.getByLabel('Выделение').selectOption('energy');
-  await player.getByLabel('График').selectOption('E');
+  await player.locator('[data-mode="energy"]').click();
+  await player.getByLabel('Графики').click();
+  await player.locator('[data-graph="E"]').click();
+  await player.getByLabel('Свернуть').click();
+  await player.locator('.equations').click();
   assert.equal(await page.locator('.study-laws [data-law-id="P064"]').getAttribute('data-form-id'),'source');
+  await player.getByLabel('Свернуть').click();
+  await checkVertical(page,player,true);
   assert.deepEqual(sceneRequests,[]);assert.deepEqual(errors,[]);
   console.log('downloaded file passed; zero scene module or poster requests');
  }finally{await page.close();fs.rmSync(tmp,{recursive:true,force:true});}
