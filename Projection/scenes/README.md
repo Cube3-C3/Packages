@@ -16,15 +16,15 @@ The matrix in the adapter binds only selected existing law IDs. Do not infer ide
 
 To inspect the checkpoint, serve the repository root with `python -m http.server 8765`. Open:
 - `/Projection/etudes.html` — isolated visual player, five mechanics families.
-- `/Projection/index.html?ref=dev&scenes=1` — in eligible law posts, open "Интерактивная сцена (пример в СИ)". The opt-in flag keeps normal handbook behavior unchanged. In a branch, set ref to that branch to use its knowledge snapshot.
+- `/Projection/index.html?ref=dev` — Études appear in the horizontal shelf by default, after the first two ordinary posts. In eligible law posts, open "Интерактивная сцена (пример в СИ)". No feature flag is required. In a branch, set ref to that branch to use its knowledge snapshot.
 
 The integration loads the adapter for an eligible formula post and loads the player on expansion. The collapsed example has no canvas or animation loop. Closing, removal, tab hiding or loss of visibility pauses playback. The host can address scene selection, graph, scenario and time via a local player API. The video page is a visual player only, not a video encoder/exporter.
 
 Color policy: a semantic quantity uses the color of its visual vector/measure/bar; the comparison series also have dashed lines and labels. For ballistics, trajectory-related observables follow the body color, forces and energies use quantity role colors. The former artificial lateral comparison lane is not exposed as a physical graph. The tangential direction for circular motion was corrected. Graphs do not reevaluate separate legacy sample strings. Graph selection focuses only the matching visual mode.
 
-The original Scenes 13 HTML is the reference for interaction. This checkpoint does not replace its whole gesture-driven feed; it retains mechanics scenarios and camera/time/graph controls, with a simpler host. The triangle scene already exists in the handbook and is not copied into the mechanics package. Full gesture parity, touch/Safari verification, visual review, export/capture workflow and expanded law coverage remain gates before removing the flag. The old experimental parameters are local illustration parameters, not authoritative physical laws.
+The original Scenes 13 HTML is the reference for interaction. This checkpoint does not replace its whole gesture-driven feed; it retains mechanics scenarios and camera/time/graph controls, with a simpler host. The triangle scene already exists in the handbook and is not copied into the mechanics package. Full gesture parity, touch/Safari verification, visual review, export/capture workflow and expanded law coverage remain follow-up work. The old experimental parameters are local illustration parameters, not authoritative physical laws.
 
-## Stage 1 • Issue #49
+## Stage 1 • Issue #49 (historical checkpoint)
 
 Keep `?scenes=1` during validation. No changes to the knowledge corpus or policy file. The handbook loads the lightweight feed module separately from the models and the player. A failed module import leaves the ordinary feed available.
 
@@ -69,3 +69,14 @@ Chromium checks at 390 × 844 and 1024 × 844 cover the 69 standalone scenario/g
 Baseline at 5537751 had 22 passing and four failing Node tests. Stage 1 has 24 passing and the same four failures. The peak observed scene loop count was one at both viewport sizes and zero after teardown. The existing failures were component-navigation (unvector extraction), context-menu (missing setSettings fixture), physical-law-contexts (coverage) and school-topic-contexts (subjects 5).
 
 Stage 2 and release checks include additional reviewed bindings, relevance calibration, physical device pinch and scroll arbitration, Safari, actual background suspension, complete translation, long-session memory profiling and visual comparison to Scenes 13. No parity claim for gestures, SI conversion to CGS or video export.
+
+
+## Stage 2 • Default shelf, downloaded HTML, and shared class presentation
+
+- A single downloaded handbook HTML works directly on file://. Run `node Projection/build-scenes.cjs` after edits to any canonical scene module or poster. The generated script contains the same lazy module factories and exact poster bytes; it requires no additional local files, server, CDN, or module fetch. Knowledge JSON still loads from GitHub as before. Standalone Études continues to load the original ES modules. `node Projection/build-scenes.cjs --check` guards reproducibility.
+- No query flag is needed. A horizontal shelf follows the first two ordinary knowledge posts (or the final post in a shorter result). Search, favorites, type, topic, class, and relevance use the same host state; the shelf is counted separately from the paginated post queue. SI-only eligibility is retained. The failure state is explicit if the module cannot load.
+- Mobile attention scores the clipped horizontal viewport as well as vertical visibility; the host starts a single preview after scroll quiet. Desktop retains hover, focus and manual play. Both shelves use native scrolling, keyboard navigation and mouse drag.
+- In an étude post, choose a linked observable initially when available. Resolve each relevant law through the exact current class's `activeForm`. If that form is not reviewed for the scene/scenario/graph, omit the link instead of falling back to an alternate. The description, title and formula use the host's `presentationText` and `renderFormula`; clicking opens the native law post with the same form. Runtime/registries remain separate.
+- Automated Node validation: `node --test tests/projection/*.test.cjs` — 33/33. Added isolated tests for shelf placement, counts, scroll preservation and class/form dispatch. The updated Playwright tests open the ordinary URL, check the shelf, horizontal attention, class-specific formula equality, and the original scenario/visibility/navigation guards. Chromium executable was unavailable in the implementation environment, so these updated browser tests were not run successfully. Safari, touch-device, visual parity, and browser validation remain open.
+
+Manual check: download `Projection/index.html` alone and open it directly (or serve the repository via HTTP); no query is needed, select SI, all grades, and look after the first two posts. Search «Этюд» to isolate the shelf. In Ballistics select Forces / Fg: grade 7 uses the source scalar form, grade 9 the canonical vector form. The law link must open the identical registered form. Select Energy / E(t) and switch the scenario to medium: P064 must be absent.

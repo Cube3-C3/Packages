@@ -43,7 +43,7 @@ async function run(browser,width){
   };
   window.cancelAnimationFrame=id=>{pending.delete(id);cancel(id)};
  });
- await page.goto(base+'index.html?ref=dev&scenes=1');
+ await page.goto(base+'index.html?ref=dev');
  await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('12/12 JSON'));
  const cards=page.locator('study-preview'),ball=page.locator('#feed [data-key="etudes:ballistics"]');
  const stage=ball.locator('.study-stage'),play=ball.locator('.study-play');
@@ -52,7 +52,12 @@ async function run(browser,width){
   await page.waitForTimeout(220);
   assert.deepEqual(await page.evaluate(()=>[document.querySelectorAll('study-preview canvas').length,stats.pending.size]),[n,n]);
  };
- const center=el=>el.evaluate(n=>n.scrollIntoView({block:'center'}));
+ const center=el=>el.evaluate(n=>n.scrollIntoView({block:'center',inline:'center'}));
+ // The normal URL includes the shelf after two posts, without a feature flag.
+ assert.equal(await page.locator('#feed > :nth-child(3)').getAttribute('id'),'etudeShelf');
+ assert.equal(await page.locator('#etudeShelf study-preview').count(),5);
+ assert.equal(await page.locator('#feed > .study').count(),0);
+ assert(await page.locator('.etude-track').evaluate(n=>n.scrollWidth>n.clientWidth));
  if(!await page.isVisible('#search'))await page.click('#searchToggle');
  await page.fill('#search','Механика');
  assert(await page.locator('#feed .knowledge:not(.study)').count()>0);
@@ -60,12 +65,16 @@ async function run(browser,width){
  await page.fill('#search','Этюд');
  await page.waitForFunction(()=>document.querySelectorAll('study-preview').length===5);
  if(mobile){
-  await center(cards.first());await count(1);
-  const gap=await cards.evaluateAll(ns=>ns[1].getBoundingClientRect().top-ns[0].getBoundingClientRect().top);
-  await page.evaluate(d=>scrollBy(0,d),gap/2+4);
-  await count(1);
-  assert.equal(await cards.first().locator('canvas').count(),1);
-  for(const i of [4,2,0,3,1])await center(cards.nth(i));
+  const rail=page.locator('.etude-track');
+  await center(rail);await count(1);
+  const old=await page.locator('study-preview[playing]').evaluate(n=>n.config.sceneId);
+  await rail.evaluate(n=>{n.scrollLeft=n.scrollWidth});await count(1);
+  const next=await page.locator('study-preview[playing]').evaluate(n=>n.config.sceneId);
+  assert.notEqual(next,old,'horizontal scroll changes the active preview');
+  assert(await page.locator('study-preview[playing]').evaluate(n=>{
+   const r=n.stage.getBoundingClientRect(),t=n.closest('.etude-track').getBoundingClientRect();
+   return Math.min(t.right,r.right)-Math.max(t.left,r.left)>=.55*r.width;
+  }));
  }else{
   await count(0);
   await cards.first().hover();await count(1);
@@ -74,8 +83,11 @@ async function run(browser,width){
   await page.keyboard.press('Tab');await count(1);
   assert(await play.evaluate(n=>document.activeElement===n));
   await play.blur();await count(0);
-  await stage.hover();
  }
+ // One result isolates the scene's attention and makes the pause test deterministic.
+ await page.fill('#search','ballistics');
+ await center(stage);
+ if(!mobile)await stage.hover();
  await count(1);
  assert.equal(await ball.locator('canvas').count(),1);
  await page.evaluate(()=>{Object.defineProperty(document,'hidden',{value:true,configurable:true});document.dispatchEvent(new Event('visibilitychange'))});
@@ -93,6 +105,9 @@ async function run(browser,width){
  await graph.selectOption('E');
  const law=page.locator('.study-laws [data-law-id="P064"]');
  assert.equal(await law.getAttribute('data-form-id'),'source');
+ const projectionLabel=await law.locator('.formula').first().getAttribute('aria-label');
+ assert(projectionLabel);
+ assert(await law.locator('.study-description').count()>0);
  await player.getByLabel('Сценарий').selectOption('medium_only');
  assert.equal(await law.count(),0);
  await player.getByLabel('Сценарий').selectOption('vacuum_only');
@@ -110,7 +125,9 @@ async function run(browser,width){
  }
  await page.waitForFunction(()=>document.querySelector('projection-scene-player').control.getState().time>0);
  await law.click();
- await page.locator('.post-layer [data-key="formulas:P064"]').waitFor();
+ const lawPost=page.locator('.post-layer [data-key="formulas:P064"]');
+ await lawPost.waitFor();
+ assert.equal(await lawPost.locator('.formula').first().getAttribute('aria-label'),projectionLabel);
  await page.goBack();
  await player.locator('canvas').waitFor();
  assert.equal(await graph.inputValue(),'E');
@@ -125,6 +142,7 @@ async function run(browser,width){
  assert.equal(await ball.locator('.heart').getAttribute('aria-pressed'),'true');
  assert(Math.abs(await page.evaluate(()=>scrollY)-y)<3);
  await page.emulateMedia({reducedMotion:'reduce'});
+ await page.fill('#search','Этюд');
  await center(cards.nth(2));
  if(!mobile)await cards.nth(2).hover();
  await count(0);
@@ -140,8 +158,26 @@ async function run(browser,width){
  await stage.click();
  await highlight.selectOption('energy');await graph.selectOption('E');
  assert.equal(await law.count(),0);
+ await highlight.selectOption('forces');await graph.selectOption('Fg');
+ const gravity=page.locator('.study-laws [data-law-id="P056"]');
+ assert.equal(await gravity.getAttribute('data-form-id'),'source');
+ const scalar=await gravity.locator('.formula').first().getAttribute('aria-label');
  await page.click('.post-back');
  await page.waitForSelector('.post-layer',{state:'hidden'});
+ await page.click('#contextToggle');await page.click('#contextToggle');await page.click('#gradeToggle');
+ await page.click('[data-context-choice="grade:9"]');await page.click('#contextToggle');
+ if(!await page.isVisible('#search'))await page.click('#searchToggle');
+ await page.fill('#search','ballistics');await stage.click();
+ await highlight.selectOption('forces');await graph.selectOption('Fg');
+ assert.equal(await gravity.getAttribute('data-form-id'),'vector');
+ const vector=await gravity.locator('.formula').first().getAttribute('aria-label');
+ assert.notEqual(vector,scalar);
+ await gravity.click();
+ const gravityPost=page.locator('.post-layer [data-key="formulas:P056"]');
+ await gravityPost.waitFor();
+ assert.equal(await gravityPost.locator('.formula').first().getAttribute('aria-label'),vector);
+ await page.goBack();await player.locator('canvas').waitFor();
+ await page.click('.post-back');await page.waitForSelector('.post-layer',{state:'hidden'});
  await page.click('#menu');
  await page.click('[data-filter-option="units:CGS"]');
  assert.equal(await cards.count(),0);
@@ -151,9 +187,13 @@ async function run(browser,width){
 
  if(!mobile){
   // Deliberately broken imports. Keep normal-run console assertions above separate.
-  await page.route('**/scenes/{preview,player}.mjs',r=>r.fulfill({
-   contentType:'text/javascript',body:'throw Error("offline")'
-  }));
+  await page.route('**/Projection/index.html*',r=>{
+   const html=require('node:fs').readFileSync(path.join(root,'Projection/index.html'),'utf8');
+   const original='async function load(id){return requireModule(id);}';
+   assert(html.includes(original));
+   return r.fulfill({contentType:'text/html',body:html.replace(original,
+    "async function load(id){if(id==='preview.mjs'||id==='player.mjs')throw Error('offline');return requireModule(id);}")});
+  });
   await page.reload();
   await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('12/12 JSON'));
   await page.click('#searchToggle');await page.fill('#search','ballistics');
@@ -167,7 +207,37 @@ async function run(browser,width){
  console.log(width,'passed, peak concurrent frame callbacks',peak);
  await page.close();
 }
+// Reproduce opening only the downloaded HTML, without neighboring modules or posters.
+async function downloaded(browser){
+ const fs=require('node:fs'),os=require('node:os'),{pathToFileURL}=require('node:url');
+ const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'projection-download-'));
+ const file=path.join(tmp,'index.html');
+ fs.copyFileSync(path.join(root,'Projection/index.html'),file);
+ const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ const errors=[],sceneRequests=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ page.on('request',r=>{if(r.url().includes('/scenes/'))sceneRequests.push(r.url())});
+ try{
+  await page.route(source+'**',r=>r.fulfill({path:path.join(root,r.request().url().slice(source.length)),
+   contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'}}));
+  await page.goto(pathToFileURL(file).href);
+  await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('12/12 JSON'));
+  assert.equal(await page.locator('#feed > :nth-child(3)').getAttribute('id'),'etudeShelf');
+  const ball=page.locator('#etudeShelf [data-key="etudes:ballistics"]');
+  await ball.locator('.study-stage').scrollIntoViewIfNeeded();
+  await page.waitForFunction(()=>Array.from(document.querySelectorAll('#etudeShelf .study-stage img')).some(n=>n.complete&&n.naturalWidth>0));
+  assert.equal(await ball.locator('img').evaluate(n=>n.src.startsWith('data:image/webp;base64,')),true);
+  await ball.locator('.study-stage').click();
+  const player=page.locator('.post-layer projection-scene-player');
+  await player.locator('canvas').waitFor();
+  await player.getByLabel('Выделение').selectOption('energy');
+  await player.getByLabel('График').selectOption('E');
+  assert.equal(await page.locator('.study-laws [data-law-id="P064"]').getAttribute('data-form-id'),'source');
+  assert.deepEqual(sceneRequests,[]);assert.deepEqual(errors,[]);
+  console.log('downloaded file passed; zero scene module or poster requests');
+ }finally{await page.close();fs.rmSync(tmp,{recursive:true,force:true});}
+}
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.PROJECTION_CHROMIUM||'/usr/bin/chromium'});
- try{for(const width of [390,1024])await run(browser,width)}finally{await browser.close()}
+ try{for(const width of [390,1024])await run(browser,width);await downloaded(browser)}finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

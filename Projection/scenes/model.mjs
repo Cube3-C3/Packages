@@ -1,9 +1,12 @@
 import {data} from './scene-data.mjs';
 import {rotatePoint3D, createShapeMesh} from './mesh.mjs';
-export const MAX_INDEX=data.maxIndex, duration=data.duration;
+export const MAX_INDEX=data.maxIndex;
+export const duration=data.duration;
 export const clampNum=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
-export const categories=data.categories, shapes=data.shapes;
-export const pt=(x=0,y=0,z=0)=>({x,y,z}),add=(a,b,k=1)=>pt(a.x+k*b.x,a.y+k*b.y,a.z+k*b.z);
+export const categories=data.categories;
+export const shapes=data.shapes;
+export const pt=(x=0,y=0,z=0)=>({x,y,z});
+export const add=(a,b,k=1)=>pt(a.x+k*b.x,a.y+k*b.y,a.z+k*b.z);
 export const scenario=s=>s.phenomenonByCategory[s.category];
 const ballCache=new WeakMap();
 function ballModel(cat){
