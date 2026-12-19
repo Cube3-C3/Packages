@@ -17,7 +17,7 @@ class Element{
 const document={activeElement:null};
 const $=id=>{if(!elements.has(id))elements.set(id,new Element());return elements.get(id);};
 const filter={sort:'old'},subjects=new Set(['physics','arithmetic','algebra','geometry','logic']),topics=new Set(['physics:mechanics']);
-const code=chunk('function toggleSubject(group)','let topicSignature=')+chunk('function setContextMenu(open)','function renderFilters()');
+const code=chunk('function toggleSubject(group)','let topicSignature=')+chunk('function setSettings(open)','function renderFilters()');
 const api=new Function('$','document','filter','subjects','topics','make','button',`let author='',view='feed',limit=50,renders=0;
  const t=(ru,en)=>ru,globalSubjects=()=>[['physics','Физика'],['arithmetic','Арифметика'],['algebra','Алгебра'],['geometry','Геометрия'],['logic','Логика']];
  function revealTopicBar(){} function render(){renders++;renderContextMenu();}
@@ -51,7 +51,7 @@ check(html.includes("if(post)el.append(details(row,hist,context,f,post))"),'deta
 const navFilter={grade:'7',sort:'relevance',author:'',type:'laws'};
 let scrolls=0,closes=0,menuRenders=0,feedRenders=0,callback=null;
 $('searchPanel').hidden=true;$('search').value='';
-const navCode=chunk('function setContextMenu(open)','function selectContextGrade(grade)');
+const navCode=chunk('function setSettings(open)','function selectContextGrade(grade)');
 const nav=new Function('$','filter','window','render','renderContextMenu','close','normalizeSearch',`
  let opened=null,afterClose=null,view='feed',author='',limit=36;
  function closePost(cb){afterClose=cb;close(cb);} function revealTopicBar(){}

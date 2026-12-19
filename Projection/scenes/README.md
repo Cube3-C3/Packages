@@ -1,0 +1,71 @@
+# Projection scenes — integration checkpoint based on Scenes 13
+
+Two hosts, one visual runtime. No duplicate formula catalogue: `Fis_data/physi_formulas.catalog.json` and the handbook's existing presentation/attention logic remain the sources of truth.
+
+| Module | Responsibility |
+|---|---|
+| scene-data.mjs | Scenario IDs and model parameters (only fields consumed by models) |
+| model.mjs, mesh.mjs | Time, mathematical/physical state and geometry; no DOM |
+| visual-style.mjs | Semantic graph/scene colours and chart tokens |
+| graphs.mjs, renderer.mjs, chart.mjs | Observable samples and two representations of the same state |
+| player.mjs | Local lifecycle: canvas, chart, input, play/pause, detach cleanup |
+| handbook-adapter.mjs | Reviewed law → illustrative scenario bindings, no canonical formulas or grade rules |
+| ../etudes.html | Independent visual study host; no curriculum, formulas, feed weights, favorites or unit catalogue |
+
+The matrix in the adapter binds only selected existing law IDs. Do not infer identity by matching symbols or names. A host must pass its resolved law ID, active form ID, eligibility and unit system. The adapter returns no scene for an unknown/hidden law, unsupported units, or missing form. The currently registered formula stays in the handbook; the example is not a proof or a replacement for the law's conditions. Host owns navigation and composition; the player never mutates the handbook.
+
+To inspect the checkpoint, serve the repository root with `python -m http.server 8765`. Open:
+- `/Projection/etudes.html` — isolated visual player, five mechanics families.
+- `/Projection/index.html?ref=dev&scenes=1` — in eligible law posts, open "Интерактивная сцена (пример в СИ)". The opt-in flag keeps normal handbook behavior unchanged. In a branch, set ref to that branch to use its knowledge snapshot.
+
+The integration loads the adapter for an eligible formula post and loads the player on expansion. The collapsed example has no canvas or animation loop. Closing, removal, tab hiding or loss of visibility pauses playback. The host can address scene selection, graph, scenario and time via a local player API. The video page is a visual player only, not a video encoder/exporter.
+
+Color policy: a semantic quantity uses the color of its visual vector/measure/bar; the comparison series also have dashed lines and labels. For ballistics, trajectory-related observables follow the body color, forces and energies use quantity role colors. The former artificial lateral comparison lane is not exposed as a physical graph. The tangential direction for circular motion was corrected. Graphs do not reevaluate separate legacy sample strings. Graph selection focuses only the matching visual mode.
+
+The original Scenes 13 HTML is the reference for interaction. This checkpoint does not replace its whole gesture-driven feed; it retains mechanics scenarios and camera/time/graph controls, with a simpler host. The triangle scene already exists in the handbook and is not copied into the mechanics package. Full gesture parity, touch/Safari verification, visual review, export/capture workflow and expanded law coverage remain gates before removing the flag. The old experimental parameters are local illustration parameters, not authoritative physical laws.
+
+## Stage 1 • Issue #49
+
+Keep `?scenes=1` during validation. No changes to the knowledge corpus or policy file. The handbook loads the lightweight feed module separately from the models and the player. A failed module import leaves the ordinary feed available.
+
+### Contract v1
+
+| Zone | Input and identity | Resolution |
+|---|---|---|
+| A | `studies.mjs`, key `etudes:<sceneId>` | The handbook adds physics rows before matches, compare, grouping, relevance and pagination. Search covers both titles, topic names and visible linked law titles. The type filter also offers Études. |
+| B | `sceneId`, scenario (`phenomenon`), `contextId` | Group model observables by their visual mode. The player selects a valid group. |
+| C | B plus `functionId` | The graph ID selects the observable within that group. The player rebuilds the chart and visual mode at the same model time. |
+| D | C plus `lawId`, `formId` | Join reviewed scenario and graph IDs in handbook-adapter.mjs to the current law index. Render the first compatible registered form in availableForms order using the handbook renderer and open its native post. |
+
+The handbook uses content-policy.json through gradeVisible, schoolTopicMatches, availableForms, feedPriority, relevanceWeight and weightedSequence. A linked study inherits the best priority and maximum weight of its eligible laws. It disappears when none remain. Rotation and inertia use the existing unclassified fallback and topic gates. In relevance mode groups and functions inherit the maximum eligible link weight, with the same unclassified fallback. Otherwise B–D preserve declared order. Recompute on scenario change, keep a valid selection, otherwise choose the first ranked item. An empty D shows a message. The SI-only feed is unavailable in CGS. Labels in the handbook are bilingual. The underlying scene controls and graph captions still use Russian.
+
+### Attention and input
+
+- Static WebP posters come from previewScene and drawScene at 1.55 s. Only the active preview imports preview.mjs and owns a canvas and frame loop. Desktop hover and keyboard focus are local. On coarse pointers the closest eligible center wins after 110 ms of scroll quiet, with 48 px hysteresis. The current preview stops immediately when visibility drops below 45%.
+- The separate play button overrides autoplay. Manual pause persists per scene for the page session until explicit play. Reduced motion requires explicit play. Opening a post stops the preview. Returning to the same mobile target holds the poster until attention moves or the user presses play. No feed gestures are captured.
+- In the post and standalone, tap the canvas to toggle playback. Hold 320 ms for one-fifth speed, drag to rotate, use two pointers to pan and pinch. Release exits camera control. Choose a view to reset the camera. Use selectors for scenario and graph, standalone arrows or feed navigation to change scene. Following a formula and returning restores time, scenario, shape and graph paused. Camera offsets reset.
+- To extend the slice, register the scenario in scene-data and model, add an observable and sampler in graphs, match its color and comparison styling in visual-style and renderer, and include a bilingual context label. Add a studies row with existing domains and a poster rendered at 270 × 480 CSS px, DPR 2, using previewScene. For a reviewed law add the P-ID, scenario and graph IDs to bindings, and compatible non-source forms to reviewedForms. Verify source compatibility and the actual catalogue forms first. Never infer a law from a symbol.
+
+### Reproduce
+
+From the repository root with Node, Playwright and Chromium available, run the server in a separate terminal.
+
+```sh
+python -m http.server 8765
+```
+
+```sh
+export PROJECTION_CHROMIUM=/usr/bin/chromium
+node --test tests/projection/*.test.cjs
+node tests/projection/navigation-browser.cjs
+node tests/projection/scenes-browser.cjs
+node tests/projection/etudes-browser.cjs
+```
+
+The browser tests use the checkout for the handbook JSON requests. For manual review open http://localhost:8765/Projection/index.html?ref=projection/etudes-feed-49&scenes=1 with GitHub access. Select all grades and SI. Search for «Механика» for a mixed feed or «Этюд» for all five. Hover or center «Баллистика», pause, open the poster, select «Без сопротивления», «Энергия» and E(t). Open the conservation law and go back. Switch to the medium or repeat with grade 7 and check that P064 is absent. Compare http://localhost:8765/Projection/etudes.html?scene=ballistics.
+
+Chromium checks at 390 × 844 and 1024 × 844 cover the 69 standalone scenario/graph combinations per size, navigation, mixed search, attention, pause, simulated document visibility, reduced motion, nested history, favorites, SI/CGS gating and profile changes. The feed test counts pending scene frame callbacks, player observers and abortable listeners. It injects broken imports separately from normal console checks.
+
+Baseline at 5537751 had 22 passing and four failing Node tests. Stage 1 has 24 passing and the same four failures. The peak observed scene loop count was one at both viewport sizes and zero after teardown. The existing failures were component-navigation (unvector extraction), context-menu (missing setSettings fixture), physical-law-contexts (coverage) and school-topic-contexts (subjects 5).
+
+Stage 2 and release checks include additional reviewed bindings, relevance calibration, physical device pinch and scroll arbitration, Safari, actual background suspension, complete translation, long-session memory profiling and visual comparison to Scenes 13. No parity claim for gestures, SI conversion to CGS or video export.
