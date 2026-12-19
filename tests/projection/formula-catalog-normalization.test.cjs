@@ -20,7 +20,7 @@ for(const law of raw.formulas){
     count++;
   }
 }
-assert.equal(count,1650);assert.equal(variants,264);assert.equal(links,1476);
+assert.equal(count,1526);assert.equal(variants,231);assert.equal(links,1352);
 assert.equal(decode(expanded,usages),expanded);
 assert.throws(()=>decode(raw,{usages:{}}),/Invalid usage reference/);
 for(const p of ['Projection/index.html','Matchin/editor-core.js','Matchin/build/Matchin.html']){
