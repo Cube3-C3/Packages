@@ -7,7 +7,7 @@ const root=path.resolve(__dirname,'../..');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const readJson=p=>JSON.parse(read(p));
 const html=read('Projection/index.html'),catalog=require('./formula-catalog.fixture.cjs');
-// Freeze the legacy grade distribution independently of new families.
+// Freeze the grade distribution of the initial 48 laws independently of new families.
 const rows=catalog.formulas.filter(law=>/^P\d+$/.test(law.law_id)&&Number(law.law_id.slice(1))<=48).map(raw=>({source:'formulas',id:raw.law_id,key:'formulas:'+raw.law_id,raw}));
 const chunk=(a,b)=>{const start=html.indexOf(a),end=html.indexOf(b,start);assert.ok(start>=0&&end>start,a);return html.slice(start,end);};
 const filter={grade:'all'},snapshot={data:{knowledgeContexts:readJson('math_data/knowledge.contexts.json')}};
@@ -17,7 +17,7 @@ const byId=id=>rows.find(r=>r.id===id);
 let checks=0;const check=(v,m)=>{assert.ok(v,m);checks++;};
 check(rows.length===48&&new Set(rows.map(r=>r.id)).size===48,'coverage');
 check(rows.every(r=>r.raw.min_grade===null||Number.isInteger(r.raw.min_grade)&&r.raw.min_grade>=7&&r.raw.min_grade<=11),'explicit grades');
-const expected={5:[0,0],6:[3,0],7:[16,4],8:[21,4],9:[29,5],10:[46,6],11:[46,6],all:[48,7]};
+const expected={5:[0,0],6:[3,0],7:[16,4],8:[23,4],9:[29,5],10:[46,6],11:[46,6],all:[48,7]};
 for(const [g,[n,pairs]] of Object.entries(expected)){
  filter.grade=g;
  const visible=rows.filter(api.gradeVisible),grouped=api.collapseCircuitPairs(visible,rows);

@@ -42,7 +42,7 @@ const source = {
     ["P062", "ballistics", "vacuum_only medium_only compare", "Ep balance"],
     ["P064", "ballistics", "vacuum_only compare", "E balance", "source gravity", "1"],
     ["P117", "rotational", "x y z", "phi omega"],
-    ["P118", "rotational", "x y z", "omega eps"],
+    ["P118", "rotational", "x y z", "omega eps", "source finite_average"],
     ["P119", "rotational", "x y z", "eps R"],
     ["P051", "rotational", "x y z", "eps R", "angular"],
     ["P052", "rotational", "x y z", "omega R", "angular"],

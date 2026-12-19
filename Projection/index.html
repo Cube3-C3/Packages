@@ -410,10 +410,12 @@ let ProjectionContentPolicy;
 const ProjectionData = (() => {
   // BEGIN FORMULA CATALOG CODEC (generated mirror of Fis_runtime/formula_catalog.cjs)
   function hydrateFormulaCatalog(catalog, usageRegistry) {
-    // 1.2 and earlier are already expanded; a hydrated 1.3 catalogue is idempotent.
+    // Expanded catalogues (including 1.2 and earlier) are idempotent.
     if (!catalog?.normalization) return catalog;
     const {normalization: policy, ...expanded} = catalog;
-    if (catalog.schema_version !== '1.3.0' ||
+    const references = catalog.schema_version === '1.4.0';
+    if ((!references && catalog.schema_version !== '1.3.0') ||
+        (references && policy.form_expression !== 'direct_source_reference') ||
         policy.component_order !== 'array_index_1' || policy.component_ref !== 'usage_id' ||
         policy.component_role !== 'usage_id_unless_explicit' || policy.form_default !== 'source' ||
         !policy.school_presentation || !Array.isArray(catalog.formulas) ||
@@ -441,14 +443,37 @@ const ProjectionData = (() => {
         return out;
       });
     };
+    // One concrete source owns a block input. A reference never inherits its
+    // components, conditions, grade, history or context. References are direct
+    // and may neither override a local expression nor form a chain.
+    const sourceExpressions = new Map(), lawIds = new Set();
+    for (const law of catalog.formulas) {
+      if (!law.law_id || lawIds.has(law.law_id)) throw Error('Duplicate or missing law ID: '+law.law_id);
+      lawIds.add(law.law_id);
+      if (!Object.hasOwn(law,'expression_ref') && typeof law.expression === 'string' && law.expression.trim())
+        sourceExpressions.set(law.law_id+'/source',law.expression);
+    }
+    const linesFor = (form, field, location) => {
+      if (form.same_context===true && (field!=='lines'||form.expression_ref!==location.split('/')[0]+'/source'))
+        throw Error('Invalid same-context alias: '+location);
+      if (Object.hasOwn(form,'expression_ref')) {
+        if (!references || Object.hasOwn(form,field) || !sourceExpressions.has(form.expression_ref))
+          throw Error('Invalid expression reference: '+location);
+        return [sourceExpressions.get(form.expression_ref)];
+      }
+      const lines = field === 'expression' ? [form.expression] : form.lines;
+      if (!Array.isArray(lines) || !lines.length || lines.some(s=>typeof s!=='string'||!s.trim()))
+        throw Error('Missing expression: '+location);
+      return lines;
+    };
     expanded.formulas = catalog.formulas.map(law => {
-      const out = {...law, components:components(law.components, law.law_id)};
+      const out = {...law, expression:linesFor(law,'expression',law.law_id)[0], components:components(law.components, law.law_id)};
       if (!Object.hasOwn(law,'school_presentation')) out.school_presentation = {...policy.school_presentation};
       if (law.forms) {
         out.forms = {...law.forms};
         if (!Object.hasOwn(law.forms,'default')) out.forms.default = policy.form_default;
         if (Array.isArray(law.forms.variants)) out.forms.variants = law.forms.variants.map(v =>
-          ({...v, components:components(v.components, law.law_id+'/'+v.id)}));
+          ({...v, lines:linesFor(v,'lines',law.law_id+'/'+v.id), components:components(v.components, law.law_id+'/'+v.id)}));
       }
       return out;
     });
@@ -4932,7 +4957,7 @@ const source = {
     ["P062", "ballistics", "vacuum_only medium_only compare", "Ep balance"],
     ["P064", "ballistics", "vacuum_only compare", "E balance", "source gravity", "1"],
     ["P117", "rotational", "x y z", "phi omega"],
-    ["P118", "rotational", "x y z", "omega eps"],
+    ["P118", "rotational", "x y z", "omega eps", "source finite_average"],
     ["P119", "rotational", "x y z", "eps R"],
     ["P051", "rotational", "x y z", "eps R", "angular"],
     ["P052", "rotational", "x y z", "omega R", "angular"],
@@ -5176,7 +5201,7 @@ const button=(text,handler,cls)=>{const b=make('button',text,cls);b.type='button
 const formsFor=row=>row.source==='formulas'?[{
  id:'source',name:['Source','Исходная'],notation:'source',representation:row.raw.components?.[0]?.representation,
  lines:[row.raw.expression],components:row.raw.components,
- min_grade:row.raw.source_min_grade??row.raw.min_grade
+ min_grade:Object.hasOwn(row.raw,'source_min_grade')?row.raw.source_min_grade:row.raw.min_grade
 },...(row.raw.forms?.variants||[])]:[];
 // Physical laws have one deterministic presentation per educational profile.
 // Form eligibility uses the current class, not the next-class feed horizon.
@@ -5205,6 +5230,19 @@ function availableForms(row){
  const variants=forms.filter(f=>f.id!==id&&f.components?.length&&
   (grade==='all'||Number.isInteger(f.min_grade)&&f.min_grade<=Number(grade)));
  return [primary,...variants];
+}
+// Hide redundant spelling aliases in the alternative list only. The actual
+// forms remain addressable from external links and the reverse index.
+function distinctFormAlternatives(row,current){
+ const choices=availableForms(row),key=f=>f.same_context?f.expression_ref:f.id==='source'?row.id+'/source':f.id;
+ const seen=new Set(current?[key(current)]:[]),result=[];
+ // Prefer the named alias over an unlabeled source without reordering others.
+ const aliases=new Set(choices.filter(x=>x.same_context).map(key));
+ for(const f of choices){
+  const k=key(f);if(seen.has(k)||f.id==='source'&&aliases.has(k))continue;
+  seen.add(k);result.push(f);
+ }
+ return result;
 }
 function activeForm(row,post=false,preferred=null){
  if(post&&preferred?.id){
@@ -5680,19 +5718,25 @@ function relevanceWeight(row){
 }
 function relevanceRows(records){return relevanceActive()?weightedSequence(records,relevanceWeight,r=>r.key):records;}
 function relevanceUsages(row,usages){return relevanceActive()?weightedSequence(usages,u=>classWeight(u.min_grade,filter.grade||'all'),u=>row.key+':'+u.name_id):usages;}
+function distinctRulePresentations(records){
+ const keys=new Set(records.map(r=>r.key));
+ return records.filter(r=>!r.raw?.presentation_alias_of||!keys.has(r.source+':'+r.raw.presentation_alias_of));
+}
 function collapseKnowledgePosts(records){
  const byKey=new Map(records.map(r=>[r.key,r])),hidden=new Set(),at=new Map();
  for(const p of knowledgePosts()){
   if(view==='favorites'&&!favs.has(knowledgeKey(p)))continue;
   const groups=p.groups.map(g=>({...g,members:g.rules.map(r=>byKey.get(r.source+':'+r.id)).filter(Boolean)})).filter(g=>g.members.length);
   const members=new Set(groups.flatMap(g=>g.members));
+  for(const g of groups)g.members=distinctRulePresentations(g.members);
   const first=records.find(r=>members.has(r));
   if(!first)continue;
   if(!p.keep_members)for(const m of members)hidden.add(m);
   if(!at.has(first))at.set(first,[]);
   at.get(first).push({...first,key:knowledgeKey(p),id:p.id,knowledgePost:p,knowledgeGroups:groups});
  }
- return records.flatMap(r=>[...(at.get(r)||[]),...(hidden.has(r)?[]:[r])]);
+ const visible=new Set(distinctRulePresentations(records.filter(r=>!hidden.has(r))));
+ return records.flatMap(r=>[...(at.get(r)||[]),...(visible.has(r)?[r]:[])]);
 }
 function bothSidesTitle(){return t(ProjectionContentPolicy.collections.both_sides.title[1],ProjectionContentPolicy.collections.both_sides.title[0]);}
 let bothSidesSelection={sign:'=',op:'+'};
@@ -6734,8 +6778,8 @@ function details(row,hist,context=null,form=null,post=false){const e=make('div',
  if(f?.id!=='source')e.append(make('p',label(f.name),'caption'));
  if(conditions&&f?.condition_scope!=='replace')e.append(make('p',t('Условия: ','Conditions: ')+conditions));
  const formConditions=label(f?.conditions);
- if(formConditions&&formConditions!==conditions)e.append(make('p',formConditions,'caption'));
- const alternatives=post?availableForms(row).filter(x=>x.id!==f?.id):[];
+ if(formConditions&&(f?.condition_scope==='replace'||formConditions!==conditions))e.append(make('p',formConditions,'caption'));
+ const alternatives=post?distinctFormAlternatives(row,f):[];
  if(alternatives.length){
   const more=make('details',null,'law-variants');
   more.append(make('summary',t('Другие записи','Other forms')+' · '+alternatives.length));
@@ -7512,6 +7556,12 @@ function validateContent(records,contexts){
     (row.source==='resources'?!/^https?:$/.test(new URL(r.url).protocol):!['definition','property','criterion'].includes(r.kind)))
     throw Error('Invalid content: '+row.key);
   }
+ }
+ for(const row of records.filter(r=>r.source==='transformations'&&Object.hasOwn(r.raw,'presentation_alias_of'))){
+  const target=index.get('transformations:'+row.raw.presentation_alias_of);
+  const a=String(row.raw.rewrite||'').split('⇔').map(s=>s.trim()),b=String(target?.raw.rewrite||'').split('⇔').map(s=>s.trim());
+  if(!target||target===row||target.raw.presentation_alias_of||a.length!==2||b.length!==2||a[0]!==b[1]||a[1]!==b[0]||row.raw.conditions!==target.raw.conditions||row.raw.family!==target.raw.family)
+   throw Error('Invalid presentation alias: '+row.key);
  }
  for(const source of ['statements','resources','geometry_rules']){
   for(const item of contexts[source]||[])if(!item.id)throw Error('Missing ID: '+source);
