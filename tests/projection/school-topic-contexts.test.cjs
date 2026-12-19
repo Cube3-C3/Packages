@@ -12,7 +12,7 @@ const api=new Function('D','filter','snapshot','subjects','topics','$','t','let 
 const hidden=new Function(chunk('function topicBarHidden(','let topicScrollAnchor=')+'return topicBarHidden;')();
 let checks=0;const check=(v,m)=>{assert.ok(v,m);checks++;};
 const groups=catalogs.filters.feed_context.groups;
-const expected={5:['arithmetic'],6:['arithmetic'],7:['physics','arithmetic','algebra','geometry'],8:['physics','arithmetic','algebra','geometry','logic'],9:['physics','arithmetic','algebra','geometry','logic'],10:['physics','arithmetic','algebra','geometry','logic'],11:['physics','arithmetic','algebra','geometry','logic'],all:groups.map(g=>g.id)};
+const expected={5:['arithmetic','geometry'],6:['arithmetic','geometry'],7:['physics','arithmetic','algebra','geometry'],8:['physics','arithmetic','algebra','geometry','logic'],9:['physics','arithmetic','algebra','geometry','logic'],10:['physics','arithmetic','algebra','geometry','logic'],11:['physics','arithmetic','algebra','geometry','logic'],all:groups.map(g=>g.id)};
 const key=(source,id)=>rows.find(r=>r.source===source&&r.id===id);
 for(const [g,ids] of Object.entries(expected)){
  filter.grade=g;
@@ -27,7 +27,11 @@ for(const [g,ids] of Object.entries(expected)){
  check(api.topicDefs().map(x=>x.key).join()===order.join(),'repeatable ranking '+g);
  const eligible=rows.filter(r=>api.gradeVisible(r)&&api.topicMatches(r));
  if(g==='5'||g==='6'){
-  check(eligible.every(r=>r.subject==='mathematics'),'no physical rows '+g);
+  // The geometry subject is available in grades 5–6; shared quantities may retain a physics registry identity.
+  check(eligible.every(r=>r.subject==='mathematics'||r.source==='quantities'&&
+   api.feedUsages(r).length>0&&api.feedUsages(r).every(u=>u.domains.some(d=>['geometry','graphs'].includes(d)))),'no physics-only rows or roles '+g);
+  check(api.topicDefs().some(d=>d.key==='geometry:measurements'),'early geometry topic '+g);
+  check(eligible.some(r=>r.source==='formulas'&&r.raw.domain==='geometry'),'geometry formulas available '+g);
   check(!eligible.some(r=>r.source==='transformations'&&['powers','roots','logarithms'].includes(r.raw.family)),'no algebra through arithmetic fallback '+g);
  }
 }

@@ -12,8 +12,10 @@ export const bindings=Object.freeze({
  P062:[{sceneId:'ballistics',phenomenon:'vacuum_only',graphId:'Ep',graphIds:['Ep']}],
  P064:[{sceneId:'ballistics',phenomenon:'vacuum_only',graphId:'E',graphIds:['E']}]
 });
+const reviewedForms={P004:['school_coordinate','school_vector'],P049:['vector'],P051:['vector'],P052:['cross'],P053:['vector'],P055:['vector'],P056:['vector'],P007:['dot'],P062:['gravity'],P064:['gravity']};
 export function selectScenes({source,id,visible,formId,unitSystem}){
  if(source!=='formulas'||visible!==true||!formId||unitSystem!=='SI'||!Object.hasOwn(bindings,id))return [];
+ if(formId!=='source'&&!reviewedForms[id]?.includes(formId))return [];
  return bindings[id].map(b=>({...b,graphIds:[...b.graphIds],lockScenario:true,compact:true,lawId:id,formId}));
 }
 export async function attachHandbookScene(container,context){
