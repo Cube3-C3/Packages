@@ -4500,7 +4500,13 @@ function details(row,hist,context=null,form=null,post=false){const e=make('div',
   });
   e.append(more);
  }
-}if(row.source==='quantities')e.append(relatedLaws(row,context));return e;}
+}if(row.source==='quantities')e.append(relatedLaws(row,context));
+ // Opt-in scene checkpoint; canonical formulas, grade and attention stay in this host.
+ if(post&&row.source==='formulas'&&new URLSearchParams(location.search).get('scenes')==='1'&&gradeVisible(row)&&f?.id){
+  const sceneContext={source:row.source,id:row.id,visible:true,formId:f.id,unitSystem:filter.unit_sys,lang:state.lang};
+  import('./scenes/handbook-adapter.mjs').then(m=>{if(e.isConnected)m.attachHandbookScene(e,sceneContext)}).catch(()=>{});
+ }
+ return e;}
 function heartIcon(){const s=svgEl('svg',{viewBox:'0 0 32 32','aria-hidden':'true'});s.append(svgEl('path',{d:'M16 28 4.5 16C-3 6 9 0 16 9 23 0 35 6 27.5 16Z'}));return s;}
 
 // The two chains are presentation state only. Unit selection never changes the global SI/CGS basis.

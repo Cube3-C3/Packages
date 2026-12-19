@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Projection · Études</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101522;color:#e4eefc;font:15px/1.4 system-ui;color-scheme:dark}main{max-width:760px;margin:auto;padding:16px 12px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}h1{font-size:21px;margin:0;font-weight:650}select,button{font:inherit;color:inherit;background:#202938;border:1px solid #445065;border-radius:7px;padding:6px 9px;min-height:36px}nav{display:flex;gap:6px;align-items:center}select{max-width:55vw}.footer{display:flex;justify-content:space-between;align-items:center;margin-top:12px}p{color:#aeb8cc;margin:0}a{color:#83e6ff}button:focus-visible,select:focus-visible{outline:2px solid #83e6ff}
+</style></head>
+<body><main><header><h1>Études</h1><nav><button id="prev" aria-label="Предыдущий этюд">↑</button><select id="scene" aria-label="Этюд"></select><button id="next" aria-label="Следующий этюд">↓</button></nav></header><div id="player"></div><div class="footer"><p id="position"></p><a href="./index.html">Справочник</a></div></main>
+<script type="module">
+import {createPlayer} from './scenes/player.mjs';
+import {categories} from './scenes/model.mjs';
+const all=['ballistics',...categories.map(c=>c.id).filter(id=>id!=='ballistics')],select=document.getElementById('scene'),host=document.getElementById('player');
+for(const id of all){const x=categories.find(c=>c.id===id),o=document.createElement('option');o.value=id;o.textContent=x.label;select.append(o)}
+let index=Math.max(0,all.indexOf(new URLSearchParams(location.search).get('scene')));
+function show(i){index=(i+all.length)%all.length;select.value=all[index];host.replaceChildren(createPlayer({sceneId:all[index]}));document.querySelector('#position').textContent=(index+1)+' / '+all.length}
+select.onchange=()=>show(all.indexOf(select.value));document.querySelector('#prev').onclick=()=>show(index-1);document.querySelector('#next').onclick=()=>show(index+1);
+window.addEventListener('keydown',e=>{if(e.composedPath().some(n=>['INPUT','SELECT','BUTTON','PROJECTION-SCENE-PLAYER'].includes(n.tagName)))return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();show(index+(e.key==='ArrowDown'?1:-1))}});show(index);
+</script></body></html>
