@@ -51,7 +51,8 @@ const revision = 'a'.repeat(40);
               }
               if(node.kind==='variable'){
                 const [base,index]=node.children;
-                symbols.push(base.value+(index?'_'+index.items.map(i=>i.value).join(','):''));
+                // A registered differential operator is not a physical component.
+                if(base.value!==law.differential_operator||index)symbols.push(base.value+(index?'_'+index.items.map(i=>i.value).join(','):''));
               }else node.children?.forEach(inspect);
             }
             parsed.trees.forEach(inspect);

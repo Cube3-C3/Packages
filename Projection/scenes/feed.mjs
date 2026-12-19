@@ -30,7 +30,7 @@ async function start(card){
   card.cancel=animate(card.canvas,card.config);
  }catch{
   if(current!==card)return;
-  paused.add(card.config.sceneId);
+  paused.add(card.config.id??card.config.sceneId);
   stop();
   card.play.disabled=true;
   card.play.textContent=card.error;
@@ -68,7 +68,7 @@ function update(){
  }
  if(returning===candidate)return stop();
  returning=null;
- start(candidate&&!paused.has(candidate.config.sceneId)?candidate:null);
+ start(candidate&&!paused.has(candidate.config.id??candidate.config.sceneId)?candidate:null);
 }
 
 function schedule(){
@@ -125,8 +125,8 @@ class StudyPreview extends HTMLElement{
   });
   this.play.onclick=()=>{
    returning=null;
-   if(current===this){paused.add(this.config.sceneId);manual=null;stop()}
-   else{paused.delete(this.config.sceneId);manual=this;update()}
+   if(current===this){paused.add(this.config.id??this.config.sceneId);manual=null;stop()}
+   else{paused.delete(this.config.id??this.config.sceneId);manual=this;update()}
   };
   schedule();
  }
@@ -169,4 +169,3 @@ export function preview(config,title,open,t){
  card.append(stage,play);
  return card;
 }
-export {bindings} from './handbook-adapter.mjs';

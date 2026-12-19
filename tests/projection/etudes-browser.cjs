@@ -2,7 +2,7 @@ const assert=require('node:assert/strict');
 const path=require('node:path');
 const {chromium}=require('playwright');
 const root=path.resolve(__dirname,'../..');
-const source='https://raw.githubusercontent.com/Cube3-C3/Packages/dev/';
+const source='https://raw.githubusercontent.com/Cube3-C3/Packages/'+'a'.repeat(40)+'/';
 const base=process.env.PROJECTION_SCENES_URL||'http://localhost:8765/Projection/';
 
 async function checkVertical(page,player,mobile){
@@ -51,7 +51,8 @@ async function run(browser,width){
  const errors=[];
  page.on('pageerror',e=>errors.push(e.message));
  page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
- await page.route(source+'**',r=>r.fulfill({path:path.join(root,r.request().url().slice(source.length)),
+ await page.route('https://api.github.com/repos/Cube3-C3/Packages/commits/dev',r=>r.fulfill({json:{sha:'a'.repeat(40)}}));
+  await page.route(source+'**',r=>r.fulfill({path:path.join(root,r.request().url().slice(source.length)),
   contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'}}));
  await page.addInitScript(()=>{
   const request=window.requestAnimationFrame.bind(window),cancel=window.cancelAnimationFrame.bind(window);
@@ -313,9 +314,13 @@ async function downloaded(browser){
  page.on('pageerror',e=>errors.push(e.message));
  page.on('request',r=>{if(r.url().includes('/scenes/'))sceneRequests.push(r.url())});
  try{
+  await page.route('https://api.github.com/repos/Cube3-C3/Packages/commits/dev',r=>r.fulfill({json:{sha:'a'.repeat(40)}}));
   await page.route(source+'**',r=>r.fulfill({path:path.join(root,r.request().url().slice(source.length)),
    contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'}}));
-  await page.goto(pathToFileURL(file).href);
+  if(process.env.PROJECTION_HTTP_ONLY){
+   await page.route('https://standalone.test/',r=>r.fulfill({path:file}));
+   await page.goto('https://standalone.test/');
+  }else await page.goto(pathToFileURL(file).href);
   await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('12/12 JSON'));
   assert.equal(await page.locator('#feed > :nth-child(3)').getAttribute('id'),'etudeShelf');
   const ball=page.locator('#etudeShelf [data-key="etudes:ballistics"]');

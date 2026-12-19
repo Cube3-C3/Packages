@@ -7,7 +7,7 @@ const path = require('node:path');
 const { chromium } = require('playwright');
 
 const root = path.resolve(__dirname, '../..');
-const source = 'https://raw.githubusercontent.com/Cube3-C3/Packages/dev/';
+const source = 'https://raw.githubusercontent.com/Cube3-C3/Packages/'+'a'.repeat(40)+'/';
 
 async function openFeed(browser, width, reducedMotion) {
   const page = await browser.newPage({ viewport: { width, height: 844 }, reducedMotion });
@@ -24,6 +24,7 @@ async function openFeed(browser, width, reducedMotion) {
   })();`);
   await page.route('https://projection.test/', route =>
     route.fulfill({ body, contentType: 'text/html' }));
+  await page.route('https://api.github.com/repos/Cube3-C3/Packages/commits/dev',r=>r.fulfill({json:{sha:'a'.repeat(40)}}));
   await page.route(source + '**', route => route.fulfill({
     path: path.join(root, route.request().url().slice(source.length)),
     contentType: 'application/json',

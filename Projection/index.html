@@ -497,20 +497,32 @@ const ProjectionData = (() => {
       &&labels(p.customary_metric_reference)&&bilingual(c?.both_sides?.title)&&order(c.both_sides.relation_order,['>','≥','=','≤','<'])&&order(c.both_sides.operation_order,['+','-','*','/'])&&bilingual(c?.series_parallel?.title)&&strings(p.legacy_algebra_families);
   }
   const checks = {quantities:d=>d.quantities && typeof d.quantities==='object', usages:d=>d.usages && typeof d.usages==='object', units:d=>d.units && typeof d.units==='object', domains:d=>d.domains && typeof d.domains==='object', formulas:d=>Array.isArray(d.formulas), filters:d=>Array.isArray(d.subjects)&&d.subjects.length>0, presentation:d=>d.tree&&typeof d.tree==='object', blocks:d=>d.blocks&&typeof d.blocks==='object', transformations:d=>Array.isArray(d.rules), inference:d=>Array.isArray(d.rules), knowledgeContexts:d=>Array.isArray(d.posts),contentPolicy:validContentPolicy};
-  async function load(branch=DEFAULT_REF,fetcher=globalThis.fetch,previous=null){
+  async function load(branch=DEFAULT_REF,fetcher=globalThis.fetch,previous=null,local=false){
+    // Never mix raw responses from different heads of a moving branch.
+    let revision=ref(branch);
+    const immutable=/^[a-f0-9]{40}$/i;
+    if(!local&&!immutable.test(revision)){
+      const response=await fetcher('https://api.github.com/repos/'+REPO+'/commits/'+encodeURIComponent(revision),
+        {cache:'no-store',signal:AbortSignal.timeout(10000)});
+      if(!response.ok)throw Error('GitHub HTTP '+response.status+' · '+revision);
+      const {sha}=await response.json();
+      if(!immutable.test(sha))throw Error('Invalid GitHub SHA');
+      revision=sha;
+    }
+    if(!local&&previous&&!previous.local&&previous.revision===revision&&previous.ref===ref(branch))return previous;
     const data=Object.create(null), errors=Object.create(null);
     await Promise.all(Object.entries(FILES).map(async ([key,path])=>{
-      try{const response=await fetcher(urlFor(branch,path),{cache:'no-cache'});if(!response.ok)throw Error('HTTP '+response.status);const json=await response.json();if(!json||!checks[key](json))throw Error('Неожиданная структура JSON');data[key]=json;}
+      try{const response=await fetcher(local?'../'+path:urlFor(revision,path),{cache:'no-store'});if(!response.ok)throw Error('HTTP '+response.status);const json=await response.json();if(!json||!checks[key](json))throw Error('Неожиданная структура JSON');data[key]=json;}
       catch(e){errors[key]=String(e.message||e);}
     }));
     if(data.formulas?.normalization){
       try{data.formulas=hydrateFormulaCatalog(data.formulas,data.usages);}
       catch(e){errors.formulas=String(e.message||e);delete data.formulas;}
     }
-    if(!data.filters || !data.contentPolicy || (previous && Object.keys(previous.data).some(k=>!Object.hasOwn(data,k)))){
+    if(Object.keys(errors).length){
       const error=Error(Object.entries(errors).map(([k,v])=>FILES[k]+': '+v).join('\n')||'Не удалось загрузить онтологию');error.errors=errors;throw error;
     }
-    return {ref:ref(branch),data,errors,loadedAt:new Date().toISOString()};
+    return {ref:ref(branch),revision,local,data,errors,loadedAt:new Date().toISOString()};
   }
   function records(data){
     const rows=[];const usageMap=data.usages?.usages||{};
@@ -525,12 +537,15 @@ const ProjectionData = (() => {
     if(externalBlocks && typeof externalBlocks==='object'){
       const metadata=new Map(array(data.blocks?.components).map(c=>[c.id,c]));
       for(const [id,definition] of entries(externalBlocks)){
-        const block={...(metadata.get(id)||{}),id,name:definition.name,family:definition.family,slots:definition.slots};
+        const block={...(metadata.get(id)||{}),...definition,id};
         add('blocks',id,'mathematics','element',block,{definition});
       }
     }else for(const block of array(data.blocks?.components))add('blocks',block.id,'mathematics','element',block,{definition:data.blocks?.blocks?.[block.id]});
     for(const source of ['transformations','inference'])for(const rule of array(data[source]?.rules))add(source,rule.rule_id??rule.id,'mathematics','law',rule);
     for(const rule of array(data.knowledgeContexts?.geometry_rules))add('geometry',rule.id,'mathematics','law',rule);
+    for(const source of ['statements','resources'])for(const item of array(data.knowledgeContexts?.[source])){
+      add(source,item.id,item.subject,'law',item);
+    }
     return rows;
   }
   const subjectOf=(data,id)=>array(data.filters?.subjects).find(x=>x.id===id);
@@ -553,7 +568,7 @@ const ProjectionData = (() => {
     if(!search)return true;
     const us=matchingUsages(row,allowed);const symbols=row.source==='quantities'?us.map(u=>u.symbol):row.source==='formulas'?array(row.raw.components).map(c=>c.symbol):[];
     if(state.symbolMode)return symbols.some(x=>String(x??'').normalize('NFC')===search.normalize('NFC'));
-    const fields=[row.id,row.raw.name,row.raw.notes,row.raw.description,row.raw.expression,row.raw.rewrite,row.raw.input,row.raw.output,row.raw.conditions,row.raw.family,row.raw.mode,row.raw.dimension,...symbols,...us.flatMap(u=>[u.name,u.role,u.notes])];return fields.some(x=>norm(x).includes(norm(search)));
+    const fields=[row.id,row.raw.kind,row.raw.url,row.raw.name,row.raw.notes,row.raw.description,row.raw.expression,row.raw.rewrite,row.raw.input,row.raw.output,row.raw.conditions,row.raw.family,row.raw.mode,row.raw.dimension,...symbols,...us.flatMap(u=>[u.name,u.role,u.notes])];return fields.some(x=>norm(x).includes(norm(search)));
   }).sort((a,b)=>labelOf(a,state.lang,allowed).localeCompare(labelOf(b,state.lang,allowed),state.lang==='en'?'en':'ru')||a.key.localeCompare(b.key));}
   function criteria(data,rows,state){const subj=subjectOf(data,state.subject);if(!subj)return [];const option=(x)=>({value:x.value??x.id,label:x.label??x.value??x.id});const out=[{id:'subject',label:['Subject','Предмет'],required:true,options:array(data.filters.subjects).map(option)}];if(array(subj.unit_systems).length)out.push({id:'unit_sys',label:['Unit system (context only)','Система единиц (контекст)'],required:true,options:subj.unit_systems.map(option)});out.push({id:'section',label:['Section','Раздел'],options:array(subj.sections).map(option)},{id:'abstraction',label:['Abstraction','Уровень'],required:true,options:array(subj.abstraction_levels).map(option)});
     const allowed=state.section?sectionDomains(data,state.subject,state.section):null;const base=rows.filter(r=>r.subject===state.subject&&r.level===state.abstraction&&sectionMatch(r,allowed));
@@ -561,7 +576,7 @@ const ProjectionData = (() => {
   }
   function initial(data,lang='ru'){const subject=array(data.filters?.subjects)[0];return {lang,subject:subject?.id||'',abstraction:array(subject?.abstraction_levels)[0]?.id||'',section:'',unit_sys:array(subject?.unit_systems)[0]?.value||'',side:{},search:'',symbolMode:false};}
   function change(data,state,key,value){const s={...state,side:{...state.side}};if(key==='subject'){const sub=subjectOf(data,value);if(!sub)return s;s.subject=value;s.section='';s.unit_sys=array(sub.unit_systems)[0]?.value||'';if(!array(sub.abstraction_levels).some(x=>x.id===s.abstraction))s.abstraction=array(sub.abstraction_levels)[0]?.id||'';s.side={};}else if(key==='abstraction'||key==='section'){s[key]=value;s.side={};}else if(['lang','unit_sys','search','symbolMode'].includes(key))s[key]=value;else s.side[key]=value;return s;}
-  function inspect(row,data){return {source:FILES[row.source],id:row.id,record:row.raw,...(row.source==='quantities'?{group:[row.type,row.status],usages:row.usages}:{}),...(row.definition?{block_definition:row.definition}:{} )};}
+  function inspect(row,data){return {source:FILES[row.source]||FILES.knowledgeContexts,id:row.id,record:row.raw,...(row.source==='quantities'?{group:[row.type,row.status],usages:row.usages}:{}),...(row.definition?{block_definition:row.definition}:{} )};}
   return Object.freeze({REPO,DEFAULT_REF,FILES,ref,urlFor,load,records,query,criteria,initial,change,inspect,pick,usageName,labelOf,sectionDomains});
 })();
 </script>
@@ -3095,7 +3110,7 @@ async function start(card){
   card.cancel=animate(card.canvas,card.config);
  }catch{
   if(current!==card)return;
-  paused.add(card.config.sceneId);
+  paused.add(card.config.id??card.config.sceneId);
   stop();
   card.play.disabled=true;
   card.play.textContent=card.error;
@@ -3133,7 +3148,7 @@ function update(){
  }
  if(returning===candidate)return stop();
  returning=null;
- start(candidate&&!paused.has(candidate.config.sceneId)?candidate:null);
+ start(candidate&&!paused.has(candidate.config.id??candidate.config.sceneId)?candidate:null);
 }
 
 function schedule(){
@@ -3190,8 +3205,8 @@ class StudyPreview extends HTMLElement{
   });
   this.play.onclick=()=>{
    returning=null;
-   if(current===this){paused.add(this.config.sceneId);manual=null;stop()}
-   else{paused.delete(this.config.sceneId);manual=this;update()}
+   if(current===this){paused.add(this.config.id??this.config.sceneId);manual=null;stop()}
+   else{paused.delete(this.config.id??this.config.sceneId);manual=this;update()}
   };
   schedule();
  }
@@ -3234,7 +3249,6 @@ function preview(config,title,open,t){
  card.append(stage,play);
  return card;
 }
-for(const key of ["bindings"])exports[key]=requireModule("handbook-adapter.mjs")[key];
 
 Object.assign(exports,{suspend,preview});
 },
@@ -3361,6 +3375,7 @@ function graphSeries(s,id){
 Object.assign(exports,{graphOptions,contextOptions,graphSeries});
 },
 "handbook-adapter.mjs":function(requireModule,exports,load,posterURL){
+const {data}=requireModule("scene-data.mjs");
 // Reviewed joins only. Form availability and ranking come from Projection.
 const matrix={};
 function bind(ids,sceneId,scenarios,graphs,forms='source',objects='',shape){
@@ -3369,40 +3384,11 @@ function bind(ids,sceneId,scenarios,graphs,forms='source',objects='',shape){
   (matrix[id]??=[]).push({sceneId,phenomenon,graphIds,graphId:graphIds[0],forms:forms.split(' '),objects,shape});
  }
 }
-const flight='vacuum_only medium_only compare',hits='elastic inelastic transfer',axes='x y z';
-const displacement='source vector school_coordinate school_vector';
-bind('P004','translational','straight','s',displacement);
-bind('P002','translational','straight','a','source delta');
-bind('P049','translational','straight','v','source vector');
-bind('P001','translational','circle','s v');
-bind('P051','translational','circle','a','source vector');
-bind('P052','translational','circle','v T','source cross');
-bind('P102','translational','circle','T');
-bind('P004','ballistics','vacuum_only compare','y',displacement,'1');
-bind('P049','ballistics','vacuum_only compare','vy','source vector','1');
-bind('P056','ballistics',flight,'Fg','source vector');
-bind('P007','ballistics',flight,'Ek balance','source dot');
-bind('P062','ballistics',flight,'Ep balance');
-bind('P064','ballistics','vacuum_only compare','E balance','source gravity','1');
-bind('P117','rotational',axes,'phi omega');
-bind('P118','rotational',axes,'omega eps');
-bind('P119','rotational',axes,'eps R');
-bind('P051','rotational',axes,'eps R','angular');
-bind('P052','rotational',axes,'omega R','angular');
-bind('P053','impulse',hits,'p1 p2 momenta','source vector');
-bind('P055','impulse',hits,'p momenta','source vector','Σ');
-bind('P054','impulse',hits,'delta delta2','impulse');
-bind('P007','impulse',hits,'K1 K2 balance','source dot');
-bind('P011','inertia','compare single','eps','source cross');
-bind('P120','inertia','compare single','eps omega');
-bind('P121','inertia','compare','eps','source','1');
-bind('P122','inertia','compare','eps','source','2');
-bind('P121','inertia','single','eps','source','1','cylinder');
-bind('P122','inertia','single','eps','source','1','ring');
+for(const entry of data.bindings)bind(...entry);
 const bindings=Object.freeze(matrix);
-function selectScenes({source,id,visible,formId,unitSystem}){
- if(source!=='formulas'||visible!==true||!formId||unitSystem!=='SI'||!Object.hasOwn(bindings,id))return [];
- return bindings[id].filter(b=>b.forms.includes(formId)).map(b=>({...b,graphIds:[...b.graphIds],lockScenario:true,compact:true,lawId:id,formId}));
+function selectScenes({source,id,visible,formId,unitSystem,registry=bindings}){
+ if(source!=='formulas'||visible!==true||!formId||unitSystem!=='SI'||!Object.hasOwn(registry,id))return [];
+ return registry[id].filter(b=>b.forms.includes(formId)).map(b=>({...b,graphIds:[...b.graphIds],lockScenario:true,compact:true,lawId:id,formId}));
 }
 async function attachHandbookScene(container,context){
  const configs=selectScenes(context);if(!configs.length)return false;
@@ -3960,10 +3946,11 @@ const fmt=v=>v==null?'—':Math.abs(v)>=100?v.toFixed(0):v.toFixed(1);
 function mountPortrait(host,root,o){
  const {sceneId:id,session,feedOrder,current}=o;
  const {states,playback}=session;
- const s=states.get(id)??createScene(id,o);
- states.set(id,s);
+ const key=o.studyId??id;
+ const s=states.get(key)??createScene(id,o);
+ states.set(key,s);
  const reduced=matchMedia('(prefers-reduced-motion:reduce)');
- const entry=playback.enter(id);
+ const entry=playback.enter(key);
  if(entry)seek(s,entry.index);
  let playing=!o.previewOnly&&!!entry?.playing&&!document.hidden&&!reduced.matches;
  const events=new AbortController(),{signal}=events;
@@ -4128,7 +4115,7 @@ function mountPortrait(host,root,o){
  }
  function setPlaying(value){
   playing=value;
-  if(playing)playback.resume(id);else playback.pause(id,s.simTime);
+  if(playing)playback.resume(key);else playback.pause(key,s.simTime);
   last=0;paint();
  }
  function toggle(){setPlaying(!playing)}
@@ -4218,7 +4205,7 @@ const {createScene,seek}=requireModule("model.mjs");
 const {drawScene}=requireModule("renderer.mjs");
 
 function previewScene(config){
- return createScene(config.sceneId,{phenomenon:config.phenomenon,time:1.55});
+ return createScene(config.sceneId,{phenomenon:config.phenomenon,shape:config.shape,time:1.55});
 }
 function animate(canvas,config){
  const scene=previewScene(config);
@@ -4882,9 +4869,40 @@ const source = {
       "label": "Гантель"
     }
   ],
+  "bindings": [
+    ["P004", "translational", "straight", "s", "source vector school_coordinate school_vector"],
+    ["P002", "translational", "straight", "a", "source delta"],
+    ["P049", "translational", "straight", "v", "source vector"],
+    ["P001", "translational", "circle", "s v"],
+    ["P051", "translational", "circle", "a", "source vector"],
+    ["P052", "translational", "circle", "v T", "source cross"],
+    ["P102", "translational", "circle", "T"],
+    ["P004", "ballistics", "vacuum_only compare", "y", "source vector school_coordinate school_vector", "1"],
+    ["P049", "ballistics", "vacuum_only compare", "vy", "source vector", "1"],
+    ["P056", "ballistics", "vacuum_only medium_only compare", "Fg", "source vector"],
+    ["P007", "ballistics", "vacuum_only medium_only compare", "Ek balance", "source dot"],
+    ["P062", "ballistics", "vacuum_only medium_only compare", "Ep balance"],
+    ["P064", "ballistics", "vacuum_only compare", "E balance", "source gravity", "1"],
+    ["P117", "rotational", "x y z", "phi omega"],
+    ["P118", "rotational", "x y z", "omega eps"],
+    ["P119", "rotational", "x y z", "eps R"],
+    ["P051", "rotational", "x y z", "eps R", "angular"],
+    ["P052", "rotational", "x y z", "omega R", "angular"],
+    ["P053", "impulse", "elastic inelastic transfer", "p1 p2 momenta", "source vector"],
+    ["P055", "impulse", "elastic inelastic transfer", "p momenta", "source vector", "\u03a3"],
+    ["P054", "impulse", "elastic inelastic transfer", "delta delta2", "impulse"],
+    ["P007", "impulse", "elastic inelastic transfer", "K1 K2 balance", "source dot"],
+    ["P011", "inertia", "compare single", "eps", "source cross"],
+    ["P120", "inertia", "compare single", "eps omega"],
+    ["P121", "inertia", "compare", "eps", "source", "1"],
+    ["P122", "inertia", "compare", "eps", "source", "2"],
+    ["P121", "inertia", "single", "eps", "source", "1", "cylinder"],
+    ["P122", "inertia", "single", "eps", "source", "1", "ring"]
+  ],
   "categories": [
     {
       "id": "translational",
+      "study": {"name": ["Translation", "Поступательное движение"], "domains": ["kinematics"], "phenomenon": "straight"},
       "label": "Поступательное",
       "phenomena": [
         {
@@ -4900,6 +4918,7 @@ const source = {
     },
     {
       "id": "rotational",
+      "study": {"name": ["Rotation", "Вращательное движение"], "domains": ["kinematics"]},
       "label": "Вращательное",
       "phenomena": [
         {
@@ -4922,6 +4941,7 @@ const source = {
     },
     {
       "id": "impulse",
+      "study": {"name": ["Momentum", "Импульс"], "domains": ["dynamics"], "phenomenon": "elastic"},
       "label": "Импульсное взаимодействие",
       "phenomena": [
         {
@@ -4941,6 +4961,7 @@ const source = {
     },
     {
       "id": "inertia",
+      "study": {"name": ["Moment of inertia", "Момент инерции"], "domains": ["mechanics"]},
       "label": "Моменты инерции и силы",
       "phenomena": [
         {
@@ -4956,6 +4977,7 @@ const source = {
     },
     {
       "id": "ballistics",
+      "study": {"name": ["Ballistics", "Баллистика"], "domains": ["mechanics", "dynamics", "kinematics"], "phenomenon": "vacuum_only", "first": true},
       "label": "Баллистика",
       "phenomena": [
         {
@@ -4989,29 +5011,54 @@ const data=deepFreeze(source);
 Object.assign(exports,{data});
 },
 "studies.mjs":function(requireModule,exports,load,posterURL){
+const {createScene}=requireModule("model.mjs");
+const {graphOptions,contextOptions}=requireModule("graphs.mjs");
+for(const key of ["bindings"])exports[key]=requireModule("handbook-adapter.mjs")[key];
+const {data}=requireModule("scene-data.mjs");
 const {bindings,selectScenes}=requireModule("handbook-adapter.mjs");
 
 const schemaVersion=2;
-const studies=[
- ['ballistics','Баллистика','Ballistics',['mechanics','dynamics','kinematics'],'vacuum_only'],
- ['translational','Поступательное движение','Translation',['kinematics'],'straight'],
- ['rotational','Вращательное движение','Rotation',['kinematics']],
- ['impulse','Импульс','Momentum',['dynamics'],'elastic'],
- ['inertia','Момент инерции','Moment of inertia',['mechanics']]
-].map(([sceneId,ru,en,domains,phenomenon])=>({
- source:'etudes',key:'etudes:'+sceneId,id:sceneId,level:'etude',subject:'physics',
- raw:{name:[en,ru],domains},sceneId,phenomenon
-}));
+function study({id,sceneId=id,name,domains,phenomenon,shape,min_grade,description,feed_priority}){
+ createScene(sceneId,{phenomenon,shape});
+ if(!id||!Array.isArray(name)||!name.length||!Array.isArray(domains))
+  throw Error('Invalid study: '+id);
+ return {source:'etudes',key:'etudes:'+id,id,level:'etude',subject:'physics',
+  raw:{name,domains,min_grade,description,feed_priority},sceneId,phenomenon,shape};
+}
+const studies=data.categories.slice().sort((a,b)=>Number(!!b.study?.first)-Number(!!a.study?.first))
+ .map(c=>study({id:c.id,name:[c.label,c.label],domains:[],...c.study}));
+
+// Build a new registry per snapshot. Never mutate the embedded defaults on refresh.
+function studyCatalog(contexts,laws){
+ const all=studies.concat((contexts.studies||[]).map(study));
+ const ids=all.map(s=>s.id).concat(contexts.posts.filter(p=>p.scene?.triangles||p.static_series).map(p=>p.id));
+ if(new Set(ids).size!==ids.length)throw Error('Duplicate study ID');
+ const registry=Object.assign(Object.create(null),bindings);
+ for(const law of laws){
+  if(!law.scene_bindings)continue;
+  const id=law.law_id??law.id;
+  for(const b of law.scene_bindings){
+   const scene=createScene(b.sceneId,b);
+   const graphs=new Set([...graphOptions(scene),...contextOptions(scene)].map(g=>g.id));
+   const forms=new Set(['source',...(law.forms?.variants||[]).map(f=>f.id)]);
+   if(!b.phenomenon||!b.graphIds?.length||!b.forms?.length||
+      !b.graphIds.every(g=>graphs.has(g))||!b.forms.every(f=>forms.has(f)))
+    throw Error('Invalid scene binding: '+id);
+  }
+  registry[id]=law.scene_bindings.map(b=>({objects:'',...b,graphId:b.graphIds[0]}));
+ }
+ return {studies:all,bindings:registry,links:(id,resolve)=>links(id,resolve,registry)};
+}
 
 // The host supplies only currently eligible, registered forms, in policy order.
-function links(sceneId,resolve){
- return Object.entries(bindings).flatMap(([lawId,entries])=>{
+function links(sceneId,resolve,registry=bindings){
+ return Object.entries(registry).flatMap(([lawId,entries])=>{
   if(!entries.some(b=>b.sceneId===sceneId))return [];
   const law=resolve(lawId);
   if(!law)return [];
   const matches=new Map();
   for(const formId of law.formIds){
-   for(const match of selectScenes({...law,id:lawId,formId})){
+   for(const match of selectScenes({...law,registry,id:lawId,formId})){
     if(match.sceneId!==sceneId)continue;
     const key=[match.phenomenon,match.graphIds.join(','),match.objects,match.shape].join(':');
     if(!matches.has(key))matches.set(key,{...match,weight:law.weight});
@@ -5035,7 +5082,7 @@ function zones(sceneId,phenomenon,graphs,available,rank=items=>items,shape){
 }
 function peak(items){return items.length?Math.max(...items.map(x=>x.weight??0))||undefined:undefined}
 
-Object.assign(exports,{schemaVersion,studies,links,zones});
+Object.assign(exports,{schemaVersion,studies,studyCatalog,links,zones});
 },
 "visual-style.mjs":function(requireModule,exports,load,posterURL){
 // Display semantics, not knowledge or relevance. Role colors are shared by scene and graph.
@@ -5074,7 +5121,7 @@ const D=ProjectionData,$=id=>document.getElementById(id),branch=D.ref(new URLSea
 const store=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}};
 const save=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value))}catch{}};
 const favs=new Set(store('projection-feed-favorites-v1',[]));
-let snapshot=null,rows=[],registry=null,unitEngine=null,people={},state={lang:'ru'},topics=new Set(),subjects=new Set(['physics','arithmetic','algebra','geometry','logic']),view='feed',author='',limit=18,hits=[],filter={type:'all',author:'',period:'all',sort:'old',unit_sys:'SI',contentView:'general'};
+let snapshot=null,rows=[],registry=null,unitEngine=null,people={},state={lang:'ru'},topics=new Set(),subjects=new Set(),view='feed',author='',limit=18,hits=[],filter={type:'all',author:'',period:'all',sort:'old',unit_sys:'SI',contentView:'general'};
 const t=(ru,en)=>state.lang==='en'?en:ru;
 function make(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;}
 const button=(text,handler,cls)=>{const b=make('button',text,cls);b.type='button';b.onclick=handler;return b};
@@ -5175,8 +5222,13 @@ function renderFormula(row,zone,form,post){
 
 const label=(s)=>D.pick(s,state.lang);const notationName=(s)=>D.usageName(s,state.lang);const familyNames=()=>ProjectionContentPolicy.labels.families_ru;
 const familyName=k=>state.lang==='ru'?(familyNames()[k]||k):k?.replaceAll('_',' ');
-function title(row){if(row.source==='etudes')return label(row.raw.name);if(row.knowledgePost)return label(row.knowledgePost.name);if(row.circuitPairs)return circuitTitle();if(row.operationMembers)return bothSidesTitle();if(row.source==='unit-filter')return t('Единицы: ','Units: ')+row.unit.symbol;if(row.source==='collection')return t('Величины','Quantities');const r=row.raw;if(row.source==='quantities')return notationName(relevanceUsages(row,feedUsages(row))[0]?.name)||row.id;if(row.source==='blocks')return label(r.name)||row.id;if(row.source==='formulas')return label(presentationText(row,'name'))||row.id;if(row.source==='geometry')return label(r.name)||row.id;return familyName(r.family)||row.id;}
-function category(row){if(row.source==='etudes')return t('Этюд','Study');return ['formulas','geometry'].includes(row.source)?(label(snapshot.data.domains?.domains?.[row.raw.domain]?.name)||row.raw.domain):row.source==='quantities'?(row.id.startsWith('C')||row.id.startsWith('M')?t('Константа','Constant'):t('Величина','Quantity')):row.source==='blocks'?t('Математический блок','Math block'):t('Математика','Mathematics')+' · '+familyName(row.raw.family);}
+function title(row){if(row.source==='etudes')return label(row.raw.name);if(row.knowledgePost)return label(row.knowledgePost.name);if(row.circuitPairs)return circuitTitle();if(row.operationMembers)return bothSidesTitle();if(row.source==='unit-filter')return t('Единицы: ','Units: ')+row.unit.symbol;if(row.source==='collection')return t('Величины','Quantities');const r=row.raw;if(row.source==='quantities')return notationName(relevanceUsages(row,feedUsages(row))[0]?.name)||row.id;if(row.source==='blocks')return label(r.name)||row.id;if(row.source==='formulas')return label(presentationText(row,'name'))||row.id;if(['geometry','statements','resources'].includes(row.source))return label(r.name)||row.id;return familyName(r.family)||row.id;}
+function isQuantity(row){return row.source==='quantities'&&row.type==='физическая величина'&&row.status!=='фундаментальная константа';}
+function category(row){
+ if(row.source==='resources')return t('Ресурс','Resource');
+ if(row.source==='statements')return label({definition:['Definition','Определение'],property:['Property','Свойство'],criterion:['Criterion','Признак']}[row.raw.kind]);
+ if(row.source==='etudes')return t('Этюд','Study');
+ return ['formulas','geometry'].includes(row.source)?(label(snapshot.data.domains?.domains?.[row.raw.domain]?.name)||row.raw.domain):row.source==='quantities'?(!isQuantity(row)?t('Константа','Constant'):t('Величина','Quantity')):row.source==='blocks'?t('Математический блок','Math block'):t('Математика','Mathematics')+' · '+familyName(row.raw.family);}
 const personName=id=>label(people[id]?.name)||id;
 function history(row){const h=row.raw.history||{},direct=h.contributors||[],ts=(h.topic_ids||[]).map(id=>snapshot.data[row.source]?.history_topics?.[id]).filter(Boolean);let credits=direct.length?direct:ts.flatMap(x=>x.contributors||[]);credits=credits.filter((x,i,a)=>a.findIndex(y=>y.person_id===x.person_id)===i);const allCredits=[...direct,...ts.flatMap(x=>x.contributors||[])].filter((x,i,a)=>a.findIndex(y=>y.person_id===x.person_id)===i);return {h,direct,topics:ts,credits,allCredits,date:h.date?.precision&&h.date.precision!=='unknown'?h.date:null,context:!direct.length&&credits.length>0};}
 const roman=n=>{const a=[[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']];let s='';for(const [v,c] of a)while(n>=v){n-=v;s+=c;}return s;};
@@ -5221,8 +5273,8 @@ function belongs(row,group){
  if(row.source==='quantities'&&group==='geometry')return [...rowDomains(row)].some(d=>domainClosure(['geometry','graphs']).has(d));
  if(row.subject!=='mathematics')return false;
  if(row.source==='blocks'){
-  if(['integer','fractional','periodic','number','unod','binod'].includes(row.id))return group==='arithmetic';
-  if(['relation','domain','collection'].includes(row.id))return group==='logic';
+  if(row.definition?.feed_group)return group===row.definition.feed_group;
+  if(['numeric','operation'].includes(row.raw.family))return group==='arithmetic';
   return group==='algebra';
  }
  const ds=rowDomains(row),def=contextGroups().find(g=>g.id===group);
@@ -5286,10 +5338,11 @@ function feedUsages(row){
  if(filter.contentView!=='scalar'||D.pick(row.raw.math_kind,'en')==='scalar')return available;
  return available.filter(u=>['projection','scalar','magnitude'].includes(u.representation));
 }
-function matches(row){if(filter.type==='etudes'&&row.source!=='etudes')return false;if(!gradeVisible(row)||!schoolTopicMatches(row,false)||row.source==='quantities'&&!feedUsages(row).length)return false;if(view==='favorites'&&!favs.has(row.key)&&!knowledgeRefs(row).some(p=>favs.has(knowledgeKey(p)))&&!(favs.has(bothSidesKey)&&bothSidesCase(row))&&!(favs.has(circuitKey)&&circuitMeta(row)))return false;if(!matchesContentView(row)||(!author&&view!=='favorites'&&!topicMatches(row)))return false;const hist=history(row),person=author||filter.author;if(person&&!hist.allCredits.some(c=>c.person_id===person))return false;if(filter.type==='constants'&&!(row.source==='quantities'&&/^[CM]/.test(row.id)))return false;if(filter.type==='quantities'&&!(row.source==='quantities'&&row.id.startsWith('Q')))return false;if(filter.type==='laws'&&row.level!=='law')return false;if(filter.type==='blocks'&&row.source!=='blocks')return false;if(filter.type==='elements'&&row.level!=='element')return false;const y=dateYear(hist.date);if(filter.period==='unknown'&&y!==null||filter.period==='ancient'&&!(y!==null&&y<0)||filter.period==='early'&&!(y!==null&&y>0&&y<1600)||filter.period==='modern'&&!(y!==null&&y>=1600&&y<1800)||filter.period==='late'&&!(y!==null&&y>=1800))return false;
+function matches(row){if(filter.type==='etudes'&&row.source!=='etudes')return false;if(!gradeVisible(row)||!schoolTopicMatches(row,false)||row.source==='quantities'&&!feedUsages(row).length)return false;if(view==='favorites'&&!favs.has(row.key)&&!knowledgeRefs(row).some(p=>favs.has(knowledgeKey(p)))&&!(favs.has(bothSidesKey)&&bothSidesCase(row))&&!(favs.has(circuitKey)&&circuitMeta(row)))return false;if(!matchesContentView(row)||(!author&&view!=='favorites'&&!topicMatches(row)))return false;const hist=history(row),person=author||filter.author;if(person&&!hist.allCredits.some(c=>c.person_id===person))return false;if(filter.type==='constants'&&!(row.source==='quantities'&&!isQuantity(row)))return false;if(filter.type==='quantities'&&!(isQuantity(row)))return false;if(filter.type==='laws'&&(row.level!=='law'||['statements','resources'].includes(row.source)))return false;
+ if(['statements','resources'].includes(filter.type)&&row.source!==filter.type)return false;if(filter.type==='blocks'&&row.source!=='blocks')return false;if(filter.type==='elements'&&row.level!=='element')return false;const y=dateYear(hist.date);if(filter.period==='unknown'&&y!==null||filter.period==='ancient'&&!(y!==null&&y<0)||filter.period==='early'&&!(y!==null&&y>0&&y<1600)||filter.period==='modern'&&!(y!==null&&y>=1600&&y<1800)||filter.period==='late'&&!(y!==null&&y>=1800))return false;
 const s=normalizeSearch($('search').value);if(!s)return true;
  const restrictedRoles=row.source==='quantities'&&gradeUsages(row).length<(row.usages||[]).length;
- const fields=[category(row),row.id,...(restrictedRoles?[]:[row.raw.name,row.raw.description,row.raw.conditions,row.raw.notes]),
+ const fields=[category(row),row.id,row.raw.kind,row.raw.url,row.raw.reference_url,...(restrictedRoles?[]:[row.raw.name,row.raw.description,row.raw.conditions,row.raw.notes]),
   row.source==='formulas'?null:row.raw.expression,row.raw.rewrite,row.raw.input,row.raw.output,
   ...hist.allCredits.map(c=>people[c.person_id]?.name||personName(c.person_id))];
  if(row.source==='quantities')fields.push(...feedUsages(row).flatMap(u=>[u.name,u.symbol,u.notes,...(u.aliases||[])]));
@@ -5300,7 +5353,7 @@ const s=normalizeSearch($('search').value);if(!s)return true;
  }
  if(bothSidesCase(row))fields.push(bothSidesTitle(),t('уравнение неравенство сложение вычитание умножение деление','equation inequality addition subtraction multiplication division'));
  if(circuitMeta(row))fields.push(circuitTitle(),circuitMeta(row).symbol);
- for(const p of knowledgeRefs(row))fields.push(label(p.name),label(p.description),...p.groups.filter(g=>g.rules.some(r=>r.source===row.source&&r.id===row.id)).map(g=>label(g.name)));
+ for(const p of knowledgeRefs(row))fields.push(p.id,label(p.name),label(p.description),...p.groups.filter(g=>g.rules.some(r=>r.source===row.source&&r.id===row.id)).map(g=>label(g.name)));
  return fields.some(x=>normalizeSearch(x).includes(s));}
 const priority=()=>ProjectionContentPolicy.feed.priority_overrides;
 function feedPriority(row){
@@ -5498,7 +5551,8 @@ function renderContextMenu(){
 function renderFilters(){const box=$('filters');const focused=document.activeElement?.dataset.filterOption;box.replaceChildren();
  function group(id,name,options,selected,change){const col=make('section',null,'filter-group');col.dataset.filterGroup=id;col.setAttribute('aria-label',name);col.append(make('h3',name));for(const [value,caption] of options){const b=button(caption,()=>{change(value);limit=18;render()},'filter-choice');b.dataset.filterOption=id+':'+value;if(id==='type')b.title=t('Повторное нажатие: оба типа','Press again: both types');b.setAttribute('aria-pressed',String(selected(value)));col.append(b);}box.append(col);}
  group('units',t('Системы единиц','Unit systems'),unitSystemOptions(),v=>filter.unit_sys===v,v=>{filter.unit_sys=v;rebuildUnits()});
- group('type',t('Тип контента','Content type'),[['etudes',t('Этюды','Études')],['laws',t('Формулы','Formulas')],['elements',t('Элементы','Elements')]],v=>filter.type==='all'||filter.type===v,v=>{filter.type=filter.type===v?'all':v;});
+ group('type',t('Тип контента','Content type'),[['etudes',t('Этюды','Études')],['laws',t('Формулы','Formulas')],['elements',t('Элементы','Elements')],
+  ...['statements','resources'].filter(source=>rows.some(r=>r.source===source)).map(source=>[source,source==='resources'?t('Ресурсы','Resources'):t('Утверждения','Statements')])],v=>filter.type==='all'||filter.type===v,v=>{filter.type=filter.type===v?'all':v;});
  group('sort',t('Сортировка','Sorting'),[...((filter.grade||'all')==='all'?[]:[['relevance',t('По релевантности','By relevance')]]),['old',t('Историческая ↑','Chronological ↑')],['new',t('Историческая ↓','Chronological ↓')]],v=>filter.sort===v,v=>filter.sort=v);
  group('view',t('Вид величин','Quantity view'),[['general',t('Общий','General')],['scalar',t('Скалярный','Scalar')]],v=>filter.contentView===v,v=>{filter.contentView=v;});
  if(focused)[...box.querySelectorAll('button')].find(b=>b.dataset.filterOption===focused)?.focus({preventScroll:true});
@@ -5563,10 +5617,11 @@ function collapseBothSides(records){
 function knowledgeKey(p){return 'knowledge-post:'+p.id;}
 function knowledgePosts(){return snapshot?.data.knowledgeContexts?.posts||[];}
 function knowledgeRefs(row){return knowledgePosts().filter(p=>p.groups.some(g=>g.rules.some(r=>r.source===row.source&&r.id===row.id)));}
-function gradeVisible(row){const grade=filter.grade||'all';if(grade==='all')return true;if(row.circuitPairs)return row.circuitPairs.some(p=>gradeVisible(p.series)&&gradeVisible(p.parallel));if(row.source==='formulas')return classWeight(row.raw.min_grade,grade)>0&&!!schoolFormId(row,grade);if(row.source==='quantities')return gradeUsages(row).length>0;const refs=knowledgeRefs(row).flatMap(p=>p.groups.flatMap(g=>g.rules.filter(r=>r.source===row.source&&r.id===row.id)));return !refs.length||refs.some(r=>classWeight(r.min_grade,grade)>0);}
+function gradeVisible(row){const grade=filter.grade||'all';if(grade==='all')return true;if(row.raw?.min_grade!=null&&!['formulas','quantities'].includes(row.source))return classWeight(row.raw.min_grade,grade)>0;if(row.circuitPairs)return row.circuitPairs.some(p=>gradeVisible(p.series)&&gradeVisible(p.parallel));if(row.source==='formulas')return classWeight(row.raw.min_grade,grade)>0&&!!schoolFormId(row,grade);if(row.source==='quantities')return gradeUsages(row).length>0;const refs=knowledgeRefs(row).flatMap(p=>p.groups.flatMap(g=>g.rules.filter(r=>r.source===row.source&&r.id===row.id)));return !refs.length||refs.some(r=>classWeight(r.min_grade,grade)>0);}
 function relevanceWeight(row){
  if(row.source==='etudes')return row.weight;
  const grade=filter.grade||'all';
+ if(!['formulas','quantities'].includes(row.source)&&!row.knowledgeGroups&&row.raw?.min_grade!=null)return classWeight(row.raw.min_grade,grade);
  if(row.knowledgeGroups)return Math.max(...row.knowledgeGroups.flatMap(g=>g.members).map(relevanceWeight),0);
  if(row.circuitPairs)return Math.max(...row.circuitPairs.flatMap(p=>[p.series,p.parallel]).map(relevanceWeight),0);
  if(row.source==='formulas')return schoolFormId(row,grade)?classWeight(row.raw.min_grade,grade):0;
@@ -5577,7 +5632,20 @@ function relevanceWeight(row){
 }
 function relevanceRows(records){return relevanceActive()?weightedSequence(records,relevanceWeight,r=>r.key):records;}
 function relevanceUsages(row,usages){return relevanceActive()?weightedSequence(usages,u=>classWeight(u.min_grade,filter.grade||'all'),u=>row.key+':'+u.name_id):usages;}
-function collapseKnowledgePosts(records){let out=records;for(const p of knowledgePosts()){if(view==='favorites'&&!favs.has(knowledgeKey(p)))continue;const byKey=new Map(out.map(r=>[r.key,r]));const groups=p.groups.map(g=>({...g,members:g.rules.map(r=>byKey.get(r.source+':'+r.id)).filter(Boolean)})).filter(g=>g.members.length);const members=groups.flatMap(g=>g.members);if(!members.length)continue;const keys=new Set(members.map(r=>r.key));const first=out.find(r=>keys.has(r.key));const grouped={...first,key:knowledgeKey(p),id:p.id,knowledgePost:p,knowledgeGroups:groups};out=out.flatMap(r=>r===first?[grouped]:keys.has(r.key)?[]:[r]);}return out;}
+function collapseKnowledgePosts(records){
+ const byKey=new Map(records.map(r=>[r.key,r])),hidden=new Set(),at=new Map();
+ for(const p of knowledgePosts()){
+  if(view==='favorites'&&!favs.has(knowledgeKey(p)))continue;
+  const groups=p.groups.map(g=>({...g,members:g.rules.map(r=>byKey.get(r.source+':'+r.id)).filter(Boolean)})).filter(g=>g.members.length);
+  const members=new Set(groups.flatMap(g=>g.members));
+  const first=records.find(r=>members.has(r));
+  if(!first)continue;
+  if(!p.keep_members)for(const m of members)hidden.add(m);
+  if(!at.has(first))at.set(first,[]);
+  at.get(first).push({...first,key:knowledgeKey(p),id:p.id,knowledgePost:p,knowledgeGroups:groups});
+ }
+ return records.flatMap(r=>[...(at.get(r)||[]),...(hidden.has(r)?[]:[r])]);
+}
 function bothSidesTitle(){return t(ProjectionContentPolicy.collections.both_sides.title[1],ProjectionContentPolicy.collections.both_sides.title[0]);}
 let bothSidesSelection={sign:'=',op:'+'};
 
@@ -5840,7 +5908,7 @@ function bothSidesSelector(row,post){
 
 // A comparison post is a projection over existing law records. One page = one quantity, two topologies.
 const circuitKey='collection:series-parallel';
-let circuitChoice='Q038';
+let circuitChoice=null;
 function circuitMeta(row){const m=row?.raw?.comparison;return row?.source==='formulas'&&m?.id==='series-parallel'&&['series','parallel'].includes(m.topology)?m:null;}
 function circuitPairs(records){
  const groups=new Map();
@@ -5961,6 +6029,7 @@ function circuitCard(row,post){
 
 // A knowledge post references existing rows; use each row's normal projection.
 function knowledgeMemberProjection(member){
+ if(['statements','resources'].includes(member.source))return make('p',title(member)+' · '+label(member.raw.description),'caption');
  if(member.source==='geometry')return make('div',member.raw.conclusion,'geometry-conclusion');
  if(member.source!=='formulas')return ruleProjection(member);
  const zone=make('div',null,'knowledge-context-formula');
@@ -6255,16 +6324,19 @@ function bindSceneNavigation(stage,move,preview){
   if(Math.abs(total)>=32){spent=true;move(locked,Math.sign(total));}
  },{passive:false});
 }
-const triangleSession={seed:Math.floor(Math.random()*4294967296),position:0,index:0};
+const triangleSessions=new WeakMap();
 function geometryPostContent(el,row,post,bottom){
  const source=row.knowledgePost.scene;
  // Cached scenes from the original release stored the same ordered IDs in vertices.
  const ids=source.vertices.map(v=>v.id);
  const scene=source.triangles?source:{...source,triangles:[ids.slice(0,3),ids.slice(3)],view_box:[0,-12,390,194]};
  // A search can match one member. Keep all groups available in the opened post.
- const byId=new Map(snapshot.data.knowledgeContexts.geometry_rules.map(r=>[r.id,r]));
- const groups=row.knowledgePost.groups.map(group=>group.rules.map(ref=>byId.get(ref.id)));
+ const byId=new Map(rows.filter(r=>r.source==='geometry'&&gradeVisible(r)).map(r=>[r.id,r.raw]));
+ const eligible=row.knowledgePost.groups.map(g=>({...g,rules:g.rules.map(ref=>byId.get(ref.id)).filter(Boolean)})).filter(g=>g.rules.length);
+ const groups=eligible.map(g=>g.rules);
  const rules=groups.flat();
+ const triangleSession=triangleSessions.get(source)||{seed:Math.floor(Math.random()*4294967296),position:0,index:0};
+ triangleSessions.set(source,triangleSession);
  const cursor={...triangleSession};
  if(!rules[cursor.index])cursor.index=0;
  el.classList.add('geometry-scene-card');
@@ -6281,7 +6353,7 @@ function geometryPostContent(el,row,post,bottom){
  stage.setAttribute('aria-live','polite');
  const hint=t('↔ Признак   ·   ↕ Чертёж','↔ Criterion   ·   ↕ Drawing');
  stage.setAttribute('aria-label',hint);
- const tiles=[],titles=[t('Треугольники','Triangles'),t('Прямоугольные','Right'),t('Равносторонние','Equilateral')];
+ const tiles=[],titles=eligible.map(g=>label(g.short_name||g.name));
  groups.forEach((g,i)=>{
   const group=make('div',null,'triangle-group'),strip=make('div');
   for(const [j,m] of g.entries()){
@@ -6345,7 +6417,7 @@ function geometryPostContent(el,row,post,bottom){
  el.navigateScene=move;
  el.saveScene=()=>{
   finish();Object.assign(triangleSession,cursor);
-  const preview=document.querySelector('#feed [data-key="knowledge-post:triangle-congruence"] .geometry-scene');
+  const preview=document.querySelector('#feed [data-key="'+CSS.escape(row.key)+'"] .geometry-scene');
   if(preview)preview.replaceWith(draw().figure);
  };
  el.append(bottom,stage,make('div',hint,'triangle-hint'),nav);
@@ -6360,7 +6432,7 @@ function knowledgeCard(row,post){
  const members=row.knowledgeGroups.flatMap(g=>g.members);
  const bottom=make('div',null,'card-bottom'),heading=post?make('h1',label(p.name),'knowledge-title'):button(label(p.name),()=>openPost(row,el),'knowledge-title');
  if(!post)heading.setAttribute('aria-haspopup','dialog');bottom.append(heading);
- if(p.id==='triangle-congruence'&&p.scene){
+ if(p.scene?.triangles||p.scene?.vertices){
   geometryPostContent(el,row,post,bottom);
   if(!post){el.dataset.openable='';el.addEventListener('click',e=>{if(e.target.closest('button,a,input,select,summary,details')||getSelection()?.toString())return;openPost(row,el);});}
   return el;
@@ -6459,7 +6531,11 @@ function usConversions(row){const U=snapshot?.data.units,ids=new Set(U?.groups?.
  return block.childElementCount>1?block:null;
 }
 
-function renderMath(row,zone,{post=false,context=null,form=null}={}){if(row.source==='transformations'||row.source==='inference'){zone.append(ruleProjection(row));return;}const r=row.raw;const number=row.source==='quantities'&&r.value!==undefined?constantLine(row,context):null;if(number){zone.append(number);return;}let expr='',opts={},approx=null;if(row.source==='formulas'){renderFormula(row,zone,form||activeForm(row,post),post);return;}if(row.source==='quantities'){const sym=context?.symbol||relevanceUsages(row,feedUsages(row))[0]?.symbol||row.id;expr=sym;opts={physics:row.subject==='physics'||!!context,symbolic:!!context};}else expr=label(r.name)||row.id;if(!expr)return;
+function renderMath(row,zone,{post=false,context=null,form=null}={}){
+ if(['statements','resources','geometry'].includes(row.source)){
+  zone.append(make('p',row.raw.conclusion||category(row)+(post?'':' · '+label(row.raw.description)),'caption'));return;
+ }
+ if(row.source==='transformations'||row.source==='inference'){zone.append(ruleProjection(row));return;}const r=row.raw;const number=row.source==='quantities'&&r.value!==undefined?constantLine(row,context):null;if(number){zone.append(number);return;}let expr='',opts={},approx=null;if(row.source==='formulas'){renderFormula(row,zone,form||activeForm(row,post),post);return;}if(row.source==='quantities'){const sym=context?.symbol||relevanceUsages(row,feedUsages(row))[0]?.symbol||row.id;expr=sym;opts={physics:row.subject==='physics'||!!context,symbolic:!!context};}else expr=label(r.name)||row.id;if(!expr)return;
 try{if(!registry||row.source==='blocks')throw Error('no registry');if(approx){const line=make('span',null,'matchin-line');line.append(MatchinML.render(approx[0],registry,opts),make('span','≈','matchin-arrow'),MatchinML.render(approx[1],registry,opts));zone.append(line);}else zone.append(MatchinML.render(expr,registry,opts));}catch{zone.append(mathFallback(expr))}if(row.source==='quantities'&&row.subject==='physics'){const unit=unitView(row,context?.usageRole);if(unit)zone.append(unit);else if(r.value_unit)zone.append(make('span',r.value_unit,'caption'));}}
 function svgEl(tag,attrs){const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);return n;}
 // Directed edges are derived solely from catalog components (law -> quantity).
@@ -6594,6 +6670,18 @@ function relatedLaws(q,context,previous=null){
  return section;
 }
 
+function relatedContent(row,container){
+ const url=row.raw.url||row.raw.reference_url;
+ if(/^https?:\/\//i.test(url)){
+  const a=make('a',t('Открыть источник','Open source'),'component-reference');
+  a.href=url;a.target='_blank';a.rel='noopener noreferrer';container.append(a);
+ }
+ for(const target of neighbors.get(row.key)||[]){
+  if(!gradeVisible(target)||!schoolTopicMatches(target,false)||!matchesContentView(target)||isQuantity(target)&&!feedUsages(target).length)continue;
+  const link=button(title(target),()=>openPost(target,link),'component-reference');
+  link.dataset.related=target.key;container.append(link);
+ }
+}
 function details(row,hist,context=null,form=null,post=false){const e=make('div',null,'details'),r=row.raw,restrictedRoles=row.source==='quantities'&&gradeUsages(row).length<(row.usages||[]).length,description=restrictedRoles?'':label(row.source==='formulas'?presentationText(row,'description',form||activeForm(row)):r.description)||r.notes,conditions=label(row.source==='formulas'?presentationText(row,'conditions',form||activeForm(row)):r.conditions);if(description)e.append(make('p',description));if(conditions&&!['formulas','transformations','inference'].includes(row.source))e.append(make('p',t('Условия: ','Conditions: ')+conditions));if(row.source==='quantities'&&r.dimension){e.append(make('p',t('Размерность: ','Dimension: ')+r.dimension));const conversions=usConversions(row);if(conversions)e.append(conversions);}const components=form?.components||r.components;if(row.source==='formulas'&&components?.length){const d=make('details');d.append(make('summary',t('Компоненты · ','Components · ')+components.length));const list=make('ul');const seen=new Set();for(const c of components){const q=quantityIndex.get(c.ref_id);if(!q)continue;const ctx=usageContext(q,[c]),key=q.id+'|'+c.symbol+'|'+c.role;if(seen.has(key))continue;seen.add(key);const item=make('li');const display=unvector(c.symbol)||ctx.symbol,componentName=c.context_name?notationName(c.context_name):roleLabel(q,c);item.append(post?button(display+' · '+componentName,()=>navigateComponent(row,[c],form||activeForm(row),display,item),'component-reference'):make('span',display+' · '+componentName));if(q.subject==='physics'){const u=unitView(q,ctx.usageRole);if(u)item.append(u);}list.append(item);}d.firstElementChild.textContent=t('Компоненты · ','Components · ')+seen.size;d.append(list);e.append(d);}if(hist.h.notes||(!post&&hist.credits.length)||(hist.topics||[]).length||(hist.h.events||[]).length){const d=make('details');d.append(make('summary',t('История знания','History of knowledge')));if(hist.h.notes)d.append(make('p',hist.h.notes));if(hist.date)d.append(make('p',dateText(hist.date),'caption'));for(const c of post?[]:hist.credits){const p=make('p');p.append(button(personName(c.person_id),()=>openAuthor(c.person_id),'small-btn'),document.createTextNode(' · '+c.role+(c.year?' · '+c.year:'')));if(c.source_url&&/^https:\/\//.test(c.source_url)){const a=make('a',t('Источник','Source'));a.href=c.source_url;a.target='_blank';a.rel='noopener';p.append(document.createTextNode(' · '),a)}d.append(p);}for(const topic of hist.topics){const date=dateText(topic.date);d.append(make('p',label(topic.name)+(date?' · '+date:''),'caption'));}for(const ev of hist.h.events||[])d.append(make('p',dateText(ev),'caption'));e.append(d);}const f=form||activeForm(row);if(row.source==='formulas'){
  if(f?.id!=='source')e.append(make('p',label(f.name),'caption'));
  if(conditions&&f?.condition_scope!=='replace')e.append(make('p',t('Условия: ','Conditions: ')+conditions));
@@ -6618,10 +6706,10 @@ function details(row,hist,context=null,form=null,post=false){const e=make('div',
   });
   e.append(more);
  }
-}if(row.source==='quantities')e.append(relatedLaws(row,context));
+}if(post)relatedContent(row,e);if(row.source==='quantities')e.append(relatedLaws(row,context));
  // Scene availability is resolved by the canonical law and current presentation.
  if(post&&row.source==='formulas'&&etudes&&gradeVisible(row)&&f?.id){
-  const sceneContext={source:row.source,id:row.id,visible:true,formId:f.id,unitSystem:filter.unit_sys,lang:state.lang};
+  const sceneContext={registry:etudes.bindings,source:row.source,id:row.id,visible:true,formId:f.id,unitSystem:filter.unit_sys,lang:state.lang};
   globalThis.ProjectionSceneBundle.load('handbook-adapter.mjs').then(m=>{if(e.isConnected)m.attachHandbookScene(e,sceneContext)}).catch(()=>{});
  }
  return e;}
@@ -6787,7 +6875,6 @@ function settleComponentHits(el){
 }
 function settle(el){for(const ink of el.querySelectorAll('.enclosure-ink,.component-hit'))ink.remove();try{MatchinML.settle(el)}catch{for(const n of el.querySelectorAll('.formula')){if(!n.querySelector('math')||n.querySelector('[data-component-link]'))continue;const fallback=mathFallback(n.getAttribute('aria-label')||n.textContent);n.replaceWith(fallback)}}settleComponentHits(el);}
 
-function isQuantity(row){return row.source==='quantities'&&row.id.startsWith('Q');}
 function quantityTileContext(row){
  const usages=feedUsages(row),query=normalizeSearch($('search').value);
  const found=query&&usages.find(u=>[u.symbol,u.name,u.notes,...(u.aliases||[])].some(value=>normalizeSearch(value).includes(query)));
@@ -7049,21 +7136,21 @@ function studyLinks(row){
   const form=activeForm(law);
   if(!form)return null;
   return {source:law.source,visible:true,unitSystem:filter.unit_sys,
-   formIds:id==='P054'||row.sceneId==='rotational'&&['P051','P052'].includes(id)?availableForms(law).map(f=>f.id):[form.id],weight:relevanceWeight(law)};
+   formIds:etudes.bindings[id].some(b=>b.sceneId===row.sceneId&&!b.forms.includes('source'))?availableForms(law).map(f=>f.id):[form.id],weight:relevanceWeight(law)};
  });
 }
-function triangleStudies(){
- const post=knowledgePosts().find(p=>p.id==='triangle-congruence');
- if(!post?.scene?.triangles)return [];
- const index=new Map(rows.filter(r=>r.source==='geometry').map(r=>[r.id,r]));
- const groups=post.groups.map(g=>({...g,members:g.rules.map(ref=>index.get(ref.id))
-  .filter(r=>r&&gradeVisible(r)&&schoolTopicMatches(r,false))})).filter(g=>g.members.length);
- const members=groups.flatMap(g=>g.members);
- if(!members.length)return [];
- return [{source:'etudes',key:'etudes:'+post.id,id:post.id,level:'etude',subject:'mathematics',
-  series:{post,groups},weight:Math.max(...members.map(relevanceWeight)),
-  raw:{name:post.name,domain:members[0].raw.domain,feed_priority:Math.min(...members.map(feedPriority)),
-   description:['Études Etudes Этюды',...groups.map(g=>label(g.name)),...members.flatMap(r=>[r.id,title(r)])].join(' ')}}];
+function staticStudies(){
+ const index=new Map(rows.map(r=>[r.key,r]));
+ return knowledgePosts().filter(p=>p.scene?.triangles||p.static_series).flatMap(post=>{
+  const groups=post.groups.map(g=>({...g,members:g.rules.map(ref=>index.get(ref.source+':'+ref.id))
+   .filter(r=>r&&gradeVisible(r)&&matchesContentView(r)&&schoolTopicMatches(r,!author&&view!=='favorites'))})).filter(g=>g.members.length);
+  const members=groups.flatMap(g=>g.members);
+  if(!members.length)return [];
+  return [{source:'etudes',key:'etudes:'+post.id,id:post.id,level:'etude',subject:members[0].subject,
+   series:{post,groups},weight:Math.max(...members.map(relevanceWeight)),
+   raw:{name:post.name,domains:members.flatMap(r=>[...rowDomains(r)]),feed_priority:Math.min(...members.map(feedPriority)),
+    description:['Études Etudes Этюды',label(post.description),...groups.map(g=>label(g.name)),...members.flatMap(r=>[r.id,title(r)])].join(' ')}}];
+ });
 }
 function fixedTriangle(scene,rule,figure){
  const layout={points:scene.configurations[rule.configuration].points,
@@ -7215,18 +7302,18 @@ function triangleSeries(el,row){
  return el;
 }
 function studyRecords(){
- const geometry=triangleStudies();
+ const geometry=staticStudies();
  if(!etudes||filter.unit_sys!=='SI')return geometry;
  return geometry.concat(etudes.studies.flatMap(row=>{
   const links=studyLinks(row);
   const laws=links.map(l=>lawIndex.get('formulas:'+l.lawId));
   const classified=Object.values(etudes.bindings).some(bs=>bs.some(b=>b.sceneId===row.sceneId));
   if(classified&&!laws.length)return [];
-  const weight=laws.length?Math.max(...links.map(l=>l.weight)):ProjectionContentPolicy.school.unclassified_weight;
+  const weight=row.raw.min_grade!=null?classWeight(row.raw.min_grade,filter.grade||'all'):laws.length?Math.max(...links.map(l=>l.weight)):ProjectionContentPolicy.school.unclassified_weight;
   const priorities=laws.map(feedPriority);
   const tags=topicDefs().filter(tag=>tag.group==='physics'&&row.raw.domains.some(d=>tag.allowed.has(d)));
-  const raw={...row.raw,description:['Études Etudes Этюды',...row.raw.name,...tags.map(tag=>tag.name),...laws.map(title)].join(' '),
-   feed_priority:priorities.length?Math.min(...priorities):undefined};
+  const raw={...row.raw,description:['Études Etudes Этюды',label(row.raw.description),...row.raw.name,...tags.map(tag=>tag.name),...laws.map(title)].join(' '),
+   feed_priority:row.raw.feed_priority??(priorities.length?Math.min(...priorities):undefined)};
   return [{...row,raw,weight}];
  }));
 }
@@ -7304,7 +7391,7 @@ function studyPost(el,row){
  }
  globalThis.ProjectionSceneBundle.load('player.mjs').then(({createPlayer,createSession})=>{
   const session=el.studySession??=createSession();
-  const player=createPlayer({sceneId:row.sceneId,phenomenon:row.phenomenon,session,
+  const player=createPlayer({sceneId:row.sceneId,studyId:row.id,phenomenon:row.phenomenon,shape:row.shape,session,
    feedOrder:studyEntries.map(title),current:studyEntries.findIndex(r=>r.key===row.key),
    previewOnly:el.previewOnly,vertical,zones,onSelection,contextLabel:id=>t(...labels[id])});
   player.append(heart,summary,description);
@@ -7313,7 +7400,26 @@ function studyPost(el,row){
   if(player.isConnected&&!el.previewOnly)postBack.focus({preventScroll:true});
  }).catch(()=>{loading.textContent=t('Сцена недоступна','Scene unavailable')});
 }
+function staticSeries(el,row){
+ const members=row.series.groups.flatMap(g=>g.members);
+ const header=make('header'),body=make('section',null,'series-body'),bar=make('nav',null,'series-bar');
+ header.append(make('h2',title(row)),el.querySelector('.heart'));
+ el.className='study-view series';
+ let index=0;
+ function show(i){
+  index=(i+members.length)%members.length;
+  const member=members[index],link=button(title(member),()=>openPost(member,link),'component-reference');
+  body.replaceChildren(knowledgeMemberProjection(member),link);
+  count.textContent=(index+1)+' / '+members.length;
+  settle(body);
+ }
+ const count=make('span');
+ bar.append(button('←',()=>show(index-1),'series-arrow'),count,button('→',()=>show(index+1),'series-arrow'));
+ el.replaceChildren(header,make('p',label(row.series.post.description),'caption'),body,bar);
+ studyTrack(el,studyEntries.indexOf(row));show(0);return el;
+}
 function studyCard(el,top,row,post){
+ if(post&&row.series?.post.static_series)return staticSeries(el,row);
  if(post&&row.series)return triangleSeries(el,row);
  if(post){studyPost(el,row);return el}
  el.classList.add('study');
@@ -7323,18 +7429,72 @@ function studyCard(el,top,row,post){
  if(row.series){
   const cover=button(null,()=>openPost(row,cover),'study-stage series-cover');
   cover.setAttribute('aria-label',name);
-  cover.append(fixedTriangle(row.series.post.scene,row.series.groups[0].members[0].raw));
+  cover.append(row.series.post.static_series?knowledgeMemberProjection(row.series.groups[0].members[0]):fixedTriangle(row.series.post.scene,row.series.groups[0].members[0].raw));
   el.append(cover);return el;
  }
  top.append(make('span',t('Этюд · СИ','Study · SI'),'caption'));
  el.append(etudes.preview(row,name,e=>openPost(row,e.currentTarget),t));
  return el;
 }
+let neighbors=new Map();
+function validateContent(records,contexts){
+ const index=new Map(),edges=new Map();
+ for(const row of records){
+  if(index.has(row.key))throw Error('Duplicate: '+row.key);
+  if(row.source==='quantities'&&!row.usages.length)throw Error('Missing usage: '+row.key);
+  index.set(row.key,row);
+  if(['resources','statements'].includes(row.source)){
+   const r=row.raw;
+   if(!r.name||!r.domain||!r.description||!['physics','mathematics'].includes(r.subject)||
+    (row.source==='resources'?!/^https?:$/.test(new URL(r.url).protocol):!['definition','property','criterion'].includes(r.kind)))
+    throw Error('Invalid content: '+row.key);
+  }
+ }
+ for(const source of ['statements','resources','geometry_rules']){
+  for(const item of contexts[source]||[])if(!item.id)throw Error('Missing ID: '+source);
+ }
+ for(const law of records.filter(r=>r.source==='formulas')){
+  for(const form of formsFor(law))for(const c of form.components||[]){
+   if(!index.has('quantities:'+c.ref_id))throw Error(law.key+' → '+c.ref_id);
+  }
+ }
+ const ids=new Set();
+ for(const p of contexts.posts){
+  if(!p.id||!p.groups?.length||ids.has(p.id))throw Error('Invalid post: '+p.id);
+  ids.add(p.id);
+  for(const g of p.groups)for(const ref of g.rules){
+   const key=ref.source+':'+ref.id;
+   const member=index.get(key);
+   if(!member||member.level!=='law'||p.scene?.triangles&&(ref.source!=='geometry'||!p.scene.configurations?.[member.raw.configuration]))
+    throw Error(p.id+' → '+key);
+  }
+ }
+ for(const [a,b] of contexts.links||[])for(const [from,to] of [[a,b],[b,a]]){
+  if(!index.has(to))throw Error('Missing link: '+to);
+  if(!edges.has(from))edges.set(from,new Set());
+  edges.get(from).add(index.get(to));
+ }
+ return edges;
+}
 async function refresh(){if($('refresh').disabled)return false;$('refresh').disabled=true;$('status').textContent=t('Загрузка…','Loading…');try{
  if(!etudes){
   etudes=await globalThis.ProjectionSceneBundle.load('feed.mjs').catch(()=>null);etudesLoadError=!etudes;
  }
- const next=await D.load(branch,globalThis.fetch,snapshot);ProjectionContentPolicy=next.data.contentPolicy;snapshot=next;relevanceSeed=Math.floor(Math.random()*4294967296)>>>0;rows=D.records(next.data);if(rows.some(r=>favs.has(r.key)&&bothSidesCase(r))){for(const r of rows)if(bothSidesCase(r))favs.delete(r.key);favs.add(bothSidesKey);save('projection-feed-favorites-v1',[...favs]);}if(rows.some(r=>favs.has(r.key)&&circuitMeta(r))){for(const r of rows)if(circuitMeta(r))favs.delete(r.key);favs.add(circuitKey);save('projection-feed-favorites-v1',[...favs]);}indexKnowledge();people={};for(const d of Object.values(next.data))Object.assign(people,d.history_people||{});try{registry=MatchinML.registryFrom(next.data.blocks)}catch{registry=null}if(!unitSystemOptions().some(([v])=>v===filter.unit_sys))filter.unit_sys='SI';rebuildUnits();const valid=new Set(topicDefs(true).map(x=>x.key));topics=new Set([...topics].filter(x=>valid.has(x)));$('status').textContent=Object.keys(next.data).length+'/'+Object.keys(D.FILES).length+' JSON · '+branch+ (registry?' · MatchinML '+registry.version:' · MatchinML недоступен');$('files').replaceChildren();for(const [k,path] of Object.entries(D.FILES)){const p=make('p',(next.data[k]?'✓ ':'× ')+path+(next.errors[k]?' · '+next.errors[k]:''));$('files').append(p)}render();return true;}catch(e){$('status').textContent=e.message;if(!snapshot){$('modeLabel').textContent=t('Не удалось загрузить данные','Data loading failed');$('feed').replaceChildren(make('p',t('Проверь подключение к GitHub и повтори загрузку.','Check GitHub connectivity and retry.'),'empty'),button(t('Повторить','Retry'),refresh,'small-btn'));}return false;}finally{$('refresh').disabled=false}}
+ const params=new URLSearchParams(location.search);
+ const local=(location.hostname.endsWith('.github.io')||params.has('local'))&&!params.has('ref');
+ const next=await D.load(branch,globalThis.fetch,snapshot,local);
+ const nextRegistry=MatchinML.registryFrom(next.data.blocks);
+ const records=D.records(next.data),edges=validateContent(records,next.data.knowledgeContexts);
+ const catalog=etudes?.studyCatalog(next.data.knowledgeContexts,next.data.formulas.formulas);
+ const oldGroups=new Set(contextGroups().map(g=>g.id));
+ ProjectionContentPolicy=next.data.contentPolicy;snapshot=next;rows=records;neighbors=edges;
+ if(catalog)etudes={...etudes,...catalog};
+ for(const group of contextGroups())if(!oldGroups.has(group.id))subjects.add(group.id);
+ frames.clear();
+ relevanceSeed=Math.floor(Math.random()*4294967296)>>>0;
+ if(rows.some(r=>favs.has(r.key)&&bothSidesCase(r))){for(const r of rows)if(bothSidesCase(r))favs.delete(r.key);favs.add(bothSidesKey);save('projection-feed-favorites-v1',[...favs]);}if(rows.some(r=>favs.has(r.key)&&circuitMeta(r))){for(const r of rows)if(circuitMeta(r))favs.delete(r.key);favs.add(circuitKey);save('projection-feed-favorites-v1',[...favs]);}indexKnowledge();people={};for(const d of Object.values(next.data))Object.assign(people,d.history_people||{});
+ registry=nextRegistry;
+ if(!unitSystemOptions().some(([v])=>v===filter.unit_sys))filter.unit_sys='SI';rebuildUnits();const valid=new Set(topicDefs(true).map(x=>x.key));topics=new Set([...topics].filter(x=>valid.has(x)));$('status').textContent=Object.keys(next.data).length+'/'+Object.keys(D.FILES).length+' JSON · '+(next.local?'Pages':branch+' @ '+next.revision.slice(0,9))+ (registry?' · MatchinML '+registry.version:' · MatchinML недоступен');$('files').replaceChildren();for(const [k,path] of Object.entries(D.FILES)){const p=make('p',(next.data[k]?'✓ ':'× ')+path+(next.errors[k]?' · '+next.errors[k]:''));$('files').append(p)}render();return true;}catch(e){$('status').textContent=e.message;if(!snapshot){$('modeLabel').textContent=t('Не удалось загрузить данные','Data loading failed');$('feed').replaceChildren(make('p',t('Проверь подключение к GitHub и повтори загрузку.','Check GitHub connectivity and retry.'),'empty'),button(t('Повторить','Retry'),refresh,'small-btn'));}return false;}finally{$('refresh').disabled=false}}
 refresh();
 })();
 </script></body></html>

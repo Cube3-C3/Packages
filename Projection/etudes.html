@@ -6,11 +6,24 @@
 <body><main><header><h1>Études</h1><nav><button id="prev" aria-label="Предыдущий этюд">↑</button><select id="scene" aria-label="Этюд"></select><button id="next" aria-label="Следующий этюд">↓</button></nav></header><div id="player"></div><div class="footer"><p id="position"></p><a href="./index.html">Справочник</a></div></main>
 <script type="module">
 import {createPlayer} from './scenes/player.mjs';
-import {categories} from './scenes/model.mjs';
-const all=['ballistics',...categories.map(c=>c.id).filter(id=>id!=='ballistics')],select=document.getElementById('scene'),host=document.getElementById('player');
-for(const id of all){const x=categories.find(c=>c.id===id),o=document.createElement('option');o.value=id;o.textContent=x.label;select.append(o)}
-let index=Math.max(0,all.indexOf(new URLSearchParams(location.search).get('scene')));
-function show(i){index=(i+all.length)%all.length;select.value=all[index];host.replaceChildren(createPlayer({sceneId:all[index]}));document.querySelector('#position').textContent=(index+1)+' / '+all.length}
-select.onchange=()=>show(all.indexOf(select.value));document.querySelector('#prev').onclick=()=>show(index-1);document.querySelector('#next').onclick=()=>show(index+1);
+import {studies,studyCatalog} from './scenes/studies.mjs';
+const select=document.getElementById('scene'),host=document.getElementById('player');
+let all=studies;
+try{
+ const response=await fetch('../math_data/knowledge.contexts.json',{cache:'no-store'});
+ if(!response.ok)throw Error('HTTP '+response.status);
+ all=studyCatalog(await response.json(),[]).studies;
+}catch(error){console.warn('Additional studies unavailable',error)}
+for(const row of all)select.add(new Option(row.raw.name[1]||row.raw.name[0],row.id));
+const requested=new URLSearchParams(location.search).get('scene');
+let index=Math.max(0,all.findIndex(row=>row.id===requested));
+function show(i){
+ index=(i+all.length)%all.length;
+ const {id,sceneId,phenomenon,shape}=all[index];
+ select.value=id;
+ host.replaceChildren(createPlayer({sceneId,phenomenon,shape}));
+ document.querySelector('#position').textContent=(index+1)+' / '+all.length;
+}
+select.onchange=()=>show(select.selectedIndex);document.querySelector('#prev').onclick=()=>show(index-1);document.querySelector('#next').onclick=()=>show(index+1);
 window.addEventListener('keydown',e=>{if(e.composedPath().some(n=>['INPUT','SELECT','BUTTON','PROJECTION-SCENE-PLAYER'].includes(n.tagName)))return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();show(index+(e.key==='ArrowDown'?1:-1))}});show(index);
 </script></body></html>

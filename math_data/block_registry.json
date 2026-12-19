@@ -569,6 +569,7 @@
         "limit": "digits"
       },
       "number": {
+        "feed_group": "arithmetic",
         "name": "Число",
         "family": "operand",
         "slots": [
@@ -669,6 +670,7 @@
         ]
       },
       "relation": {
+        "feed_group": "logic",
         "name": "Отношение",
         "family": "relation",
         "slots": [
@@ -678,6 +680,7 @@
         ]
       },
       "domain": {
+        "feed_group": "logic",
         "name": "ОДЗ",
         "family": "list",
         "slots": [
@@ -685,6 +688,7 @@
         ]
       },
       "collection": {
+        "feed_group": "logic",
         "name": "Коллекция",
         "family": "collection",
         "slots": [

@@ -32,10 +32,11 @@ const fmt=v=>v==null?'—':Math.abs(v)>=100?v.toFixed(0):v.toFixed(1);
 export function mountPortrait(host,root,o){
  const {sceneId:id,session,feedOrder,current}=o;
  const {states,playback}=session;
- const s=states.get(id)??createScene(id,o);
- states.set(id,s);
+ const key=o.studyId??id;
+ const s=states.get(key)??createScene(id,o);
+ states.set(key,s);
  const reduced=matchMedia('(prefers-reduced-motion:reduce)');
- const entry=playback.enter(id);
+ const entry=playback.enter(key);
  if(entry)seek(s,entry.index);
  let playing=!o.previewOnly&&!!entry?.playing&&!document.hidden&&!reduced.matches;
  const events=new AbortController(),{signal}=events;
@@ -200,7 +201,7 @@ export function mountPortrait(host,root,o){
  }
  function setPlaying(value){
   playing=value;
-  if(playing)playback.resume(id);else playback.pause(id,s.simTime);
+  if(playing)playback.resume(key);else playback.pause(key,s.simTime);
   last=0;paint();
  }
  function toggle(){setPlaying(!playing)}

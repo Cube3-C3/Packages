@@ -1,3 +1,4 @@
+import {data} from './scene-data.mjs';
 // Reviewed joins only. Form availability and ranking come from Projection.
 const matrix={};
 function bind(ids,sceneId,scenarios,graphs,forms='source',objects='',shape){
@@ -6,40 +7,11 @@ function bind(ids,sceneId,scenarios,graphs,forms='source',objects='',shape){
   (matrix[id]??=[]).push({sceneId,phenomenon,graphIds,graphId:graphIds[0],forms:forms.split(' '),objects,shape});
  }
 }
-const flight='vacuum_only medium_only compare',hits='elastic inelastic transfer',axes='x y z';
-const displacement='source vector school_coordinate school_vector';
-bind('P004','translational','straight','s',displacement);
-bind('P002','translational','straight','a','source delta');
-bind('P049','translational','straight','v','source vector');
-bind('P001','translational','circle','s v');
-bind('P051','translational','circle','a','source vector');
-bind('P052','translational','circle','v T','source cross');
-bind('P102','translational','circle','T');
-bind('P004','ballistics','vacuum_only compare','y',displacement,'1');
-bind('P049','ballistics','vacuum_only compare','vy','source vector','1');
-bind('P056','ballistics',flight,'Fg','source vector');
-bind('P007','ballistics',flight,'Ek balance','source dot');
-bind('P062','ballistics',flight,'Ep balance');
-bind('P064','ballistics','vacuum_only compare','E balance','source gravity','1');
-bind('P117','rotational',axes,'phi omega');
-bind('P118','rotational',axes,'omega eps');
-bind('P119','rotational',axes,'eps R');
-bind('P051','rotational',axes,'eps R','angular');
-bind('P052','rotational',axes,'omega R','angular');
-bind('P053','impulse',hits,'p1 p2 momenta','source vector');
-bind('P055','impulse',hits,'p momenta','source vector','Σ');
-bind('P054','impulse',hits,'delta delta2','impulse');
-bind('P007','impulse',hits,'K1 K2 balance','source dot');
-bind('P011','inertia','compare single','eps','source cross');
-bind('P120','inertia','compare single','eps omega');
-bind('P121','inertia','compare','eps','source','1');
-bind('P122','inertia','compare','eps','source','2');
-bind('P121','inertia','single','eps','source','1','cylinder');
-bind('P122','inertia','single','eps','source','1','ring');
+for(const entry of data.bindings)bind(...entry);
 export const bindings=Object.freeze(matrix);
-export function selectScenes({source,id,visible,formId,unitSystem}){
- if(source!=='formulas'||visible!==true||!formId||unitSystem!=='SI'||!Object.hasOwn(bindings,id))return [];
- return bindings[id].filter(b=>b.forms.includes(formId)).map(b=>({...b,graphIds:[...b.graphIds],lockScenario:true,compact:true,lawId:id,formId}));
+export function selectScenes({source,id,visible,formId,unitSystem,registry=bindings}){
+ if(source!=='formulas'||visible!==true||!formId||unitSystem!=='SI'||!Object.hasOwn(registry,id))return [];
+ return registry[id].filter(b=>b.forms.includes(formId)).map(b=>({...b,graphIds:[...b.graphIds],lockScenario:true,compact:true,lawId:id,formId}));
 }
 export async function attachHandbookScene(container,context){
  const configs=selectScenes(context);if(!configs.length)return false;

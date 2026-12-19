@@ -5,14 +5,18 @@ const {chromium}=require('playwright');
 const data=require('../../math_data/knowledge.contexts.json');
 const post=data.posts.find(p=>p.id==='triangle-congruence');
 const root=path.resolve(__dirname,'../..');
-const base='https://raw.githubusercontent.com/Cube3-C3/Packages/dev/';
+const base='https://raw.githubusercontent.com/Cube3-C3/Packages/'+'a'.repeat(40)+'/';
 async function run(browser,width){
  const page=await browser.newPage({viewport:{width,height:844},isMobile:width===390,hasTouch:width===390});
  page.setDefaultTimeout(6000);
  const errors=[];
  page.on('pageerror',e=>errors.push(e.message));
+ await page.route('https://api.github.com/repos/Cube3-C3/Packages/commits/dev',r=>r.fulfill({json:{sha:'a'.repeat(40)}}));
  await page.route(base+'**',r=>r.fulfill({path:path.join(root,r.request().url().slice(base.length)),headers:{'Access-Control-Allow-Origin':'*'}}));
- await page.goto(pathToFileURL(path.join(root,'Projection/index.html')).href);
+ if(process.env.PROJECTION_HTTP_ONLY){
+   await page.route('https://standalone.test/',r=>r.fulfill({path:path.join(root,'Projection/index.html')}));
+   await page.goto('https://standalone.test/');
+  }else await page.goto(pathToFileURL(path.join(root,'Projection/index.html')).href);
  const cover=page.locator('.series-cover');
  await cover.click();
  const stage=page.locator('.series-stage');
