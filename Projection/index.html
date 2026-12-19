@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Projection 1.0.23 · лента знаний</title><style>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Projection 1.0.24 · лента знаний</title><style>
 :root{color-scheme:dark;--bg:#202020;--panel:#252525;--line:#414147;--text:#f2f1f4;--muted:#a19fa7;--purple:#bf8bff;--cyan:#34c1d8;--blue:#6093ff;--red:#f77782;font:15px/1.5 system-ui,sans-serif}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);min-height:100vh}button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}button:disabled{opacity:.35;cursor:default}a{color:var(--purple)}.app{max-width:760px;margin:auto;padding:0 18px 120px}.top{position:sticky;top:0;z-index:5;padding:20px 0 12px;background:var(--bg);display:flex;align-items:center;gap:8px}.topics{display:flex;align-items:center;gap:6px;min-width:0;flex:1;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;padding:4px 3px;touch-action:pan-x pan-y;cursor:grab;user-select:none}.topics::-webkit-scrollbar{display:none}.topics.dragging,.topics.dragging button{cursor:grabbing}.topic{flex:0 0 auto;min-height:32px;padding:5px 11px;border:1px solid #52525b;border-radius:7px;background:#29292c;color:var(--text);font-size:13px;font-weight:550;white-space:nowrap;line-height:1.3}.topic[aria-pressed=true]{background:#e8d9ff;border-color:#e8d9ff;color:#282031}.topic:hover:not([aria-pressed=true]){border-color:var(--purple)}.topic-separator{flex:0 0 1px;height:20px;background:#56565e;margin:0 2px}.topics:focus-visible{outline:2px solid var(--cyan);outline-offset:1px}.more{color:var(--purple);font-size:27px;line-height:1;padding:7px}.summary{display:flex;align-items:center;gap:9px;margin:6px 0 15px;color:var(--muted);font-size:12px;min-height:22px}.summary #count{margin-left:auto}.summary button{color:var(--purple);padding:0}.author-head{border-bottom:1px solid var(--line);margin:7px 0 18px;padding:8px 0 20px}.author-head h1{font-size:27px;margin:0 0 5px}.author-head p{margin:0;color:var(--muted)}.feed{display:flex;flex-direction:column;gap:10px;touch-action:pan-y}.knowledge{border:1px solid #56565e;border-radius:12px;background:var(--panel);overflow:hidden;position:relative;min-width:0}.card-head{display:flex;align-items:center;gap:10px;padding:11px 15px 0;color:var(--muted);font-size:12px}.card-head .category{flex:1;min-width:0}.icon-btn{display:inline-grid;place-items:center;min-width:40px;min-height:40px;padding:7px;color:var(--muted)}.icon-btn svg,.dock svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.heart{color:var(--red)}.heart[aria-pressed=true] svg{fill:currentColor}.visual{padding:0 16px;display:grid;place-items:center;min-height:110px}.visual:empty{display:none}.visual svg{width:100%;height:auto;max-height:160px}.formula-zone{overflow-x:auto;padding:14px 15px;text-align:center;min-height:60px;display:grid;align-items:center;justify-items:center;scrollbar-width:thin}.formula-zone .matchin-line{display:inline-flex;flex-wrap:nowrap;max-width:none;gap:6px}.formula-zone .formula{--fs:clamp(21px,5vw,32px)}.formula-zone code{white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px;color:var(--text)}.fallback{font-size:11px;color:var(--muted);display:block}.card-bottom{padding:0 15px 13px}.knowledge-title{display:block;text-align:left;font-weight:650;font-size:15px;padding:0 0 9px;width:100%}.credits{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}.rings{display:inline-flex;flex:none;padding-right:3px;color:var(--blue)}.rings i{width:23px;height:23px;border:3px solid currentColor;border-radius:50%;display:block}.rings i+i{margin-left:-9px}.authors{display:flex;flex-wrap:wrap;align-items:center;gap:2px;flex:1;min-width:0}.authors button{color:var(--muted);padding:2px 0;text-align:left;font-size:13px}.authors button:hover{color:var(--purple);text-decoration:underline}.year{flex:none;color:var(--muted);font-variant-numeric:tabular-nums;font-size:12px}.context-credit{font-size:11px;color:var(--muted)}.details{padding:13px 15px 17px;border-top:1px solid var(--line);color:#d4d1da;font-size:13px}.details p{margin:8px 0}.details .caption{color:var(--muted)}.details summary{cursor:pointer;color:var(--muted);padding:5px 0}.details li{margin:5px 0}.dock{position:fixed;bottom:max(15px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(490px,calc(100% - 40px));border:2px solid var(--cyan);border-radius:15px;display:grid;grid-template-columns:repeat(3,1fr);background:#22262a;z-index:10;box-shadow:0 8px 32px #0006;padding:6px}.dock button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;color:var(--text);font-size:10px}.dock svg{width:29px;height:29px}.dock button[aria-pressed=true]{color:var(--cyan)}.panel{padding:12px 0 16px;border-bottom:1px solid var(--line);margin-bottom:14px}.panel[hidden],[hidden]{display:none!important}.search-row{display:flex;gap:6px;align-items:center}.search-row input{width:100%;padding:12px;border:1px solid var(--line);border-radius:9px;background:#29292c}.search-row button{color:var(--purple);padding:7px}.filter-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.filter-grid label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}select{background:#29292c;border:1px solid var(--line);border-radius:7px;padding:7px;min-width:0;width:100%}.settings-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.settings-actions button,#loadMore{border:1px solid var(--line);border-radius:8px;padding:8px 12px;color:var(--purple)}#loadMore{display:block;margin:20px auto}.empty{padding:40px 15px;text-align:center;color:var(--muted)}.source-status{font-size:11px;color:var(--muted);overflow-wrap:anywhere}.source-status a{color:var(--muted)}.small-btn{padding:5px 0;color:var(--purple)}@media(min-width:900px){.app{max-width:700px}.top{padding-top:27px}}@media(prefers-reduced-motion:no-preference){.knowledge{transition:border-color .15s}.knowledge:hover{border-color:#777781}}
 .formula{--fs:25px;--s1:.72;--s2:.56;--ink:var(--text);--math:"Cambria Math","STIX Two Math","Latin Modern Math","Times New Roman",math,serif;position:relative;display:inline-block;vertical-align:middle;font:var(--fs)/1.25 var(--math);white-space:nowrap}.formula math{font-family:var(--math);font-size:var(--fs);color:var(--ink)}.formula mi{font-style:normal}.formula mfrac>*{math-depth:inherit}.formula mfrac>:first-child{padding-bottom:.05em}.formula mfrac>:last-child{padding-top:.05em}.formula :is(msup,msub,msubsup,mroot)>:not(:first-child){font-size:calc(var(--fs)*var(--s1))}.formula :is(msup,msub,msubsup,mroot)>:not(:first-child) :is(msup,msub,mroot)>:not(:first-child),.formula :is(msup,msub,msubsup,mroot)>:not(:first-child) mfrac>*{font-size:calc(var(--fs)*var(--s2))}.formula mroot>:not(:first-child){math-depth:add(1);position:relative;top:var(--degree-shift,0px)}.formula .fence-glyph{margin-inline:0}.formula .enclosure-ink{position:absolute;display:block;overflow:visible;pointer-events:none;z-index:2}.formula .enclosure-root{color:transparent!important}.formula .enclosure-root>*{color:var(--ink)}.formula .zone-fence{font-size:0;opacity:0}.matchin-arrow{font:24px Cambria Math,serif}.formula .zone-fence{font-size:0;opacity:0}
 /* Rule presentation: semantic relations remain in the catalog. */
@@ -358,6 +358,30 @@ study-preview{display:block;position:relative;width:min(100%,32vh,300px);margin:
 .study-stage :is(img,canvas){position:absolute;inset:0;width:100%;height:100%}
 .study-stage:has(canvas) img{visibility:hidden}
 .study-play{position:absolute;bottom:12px;left:12px;border:1px solid #ffffff50;background:#101522dc;border-radius:24px;min-width:44px;height:44px;color:white}
+.series-cover{display:grid;place-items:center;overflow:hidden}
+.series-cover .geometry-scene,.series .geometry-scene{background:transparent;padding:0;width:100%;height:100%;min-height:0}
+.series-cover svg,.series .geometry-scene svg{width:100%;height:100%;max-height:none;max-width:none}
+.vertical .study-view.series{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;max-width:720px;margin:auto;background:radial-gradient(ellipse,#1b2433,#10151f);padding:env(safe-area-inset-top) 10px max(12px,env(safe-area-inset-bottom))}
+.series header,.series-bar,.series-contexts{display:flex;align-items:center;justify-content:center;gap:6px}
+.series h1,.series h2,.series h3{margin:0;text-align:center;font-size:clamp(15px,4vw,21px);line-height:1.25}
+.series h1{flex:1;text-align:left}
+.series h2{flex:1;color:#87e8da}
+.series-arrow{font-size:25px;width:40px;height:44px}
+.series-arrow:disabled{opacity:.25}
+.series-stage{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px;min-height:0;touch-action:none;user-select:none;padding:2vh 0;text-align:center}
+.series-stage .geometry-scene,.series-cover .geometry-scene{container-type:size;position:relative}
+@container (aspect-ratio < 1/1){
+ :is(.series-stage,.series-cover) .geometry-scene svg{position:absolute;width:min(180cqw,100cqh);overflow:visible}
+ :is(.series-stage,.series-cover) g:first-child{transform:translate(100px,-84px)}
+ :is(.series-stage,.series-cover) g:nth-child(2){transform:translate(-100px,84px)}
+}
+.series-given{font:clamp(15px,4vw,20px)/1.5 Georgia,serif}
+.series-thumb{flex:0 1 98px;min-width:0;height:clamp(44px,16vw,84px);padding:4px;border:1px solid #475061;background:#172231;border-radius:12px;overflow:hidden}
+.series-thumb[aria-pressed=true]{border-color:#87e8da;background:#204446}
+.series-thumb :is(text,g:nth-child(2)){display:none}
+.series-thumb .scene-mark,.series-thumb .scene-highlight{stroke-width:6}
+.series-steps{position:fixed;left:calc(50% + 380px);top:45%;display:grid}
+@media(max-width:875px){.series-steps{display:none}}
 </style></head><body><main class="app"><header id="topicBar" class="topic-bar"><div class="topic-controls"><div id="topics" class="topics" role="group" aria-label="Темы выбранных предметов" tabindex="0"></div><button id="menu" aria-controls="settings" aria-expanded="false" aria-label="Дополнительные настройки">•••</button></div></header><div id="pullStatus" class="pull-status" role="status" aria-live="polite" hidden></div>
 <section class="panel" id="searchPanel" hidden><div class="search-row"><input id="search" type="search" placeholder="Формула, величина, исследователь…" aria-label="Поиск знаний"><button id="clearSearch">Сброс</button></div></section>
 
@@ -6789,7 +6813,7 @@ $('menu').onclick=()=>{const open=$('settings').hidden;setSettings(open);if(open
 const postLayer=make('section',null,'post-layer');postLayer.hidden=true;postLayer.setAttribute('role','dialog');postLayer.setAttribute('aria-modal','false');postLayer.setAttribute('aria-label','Пост');const postShell=make('div',null,'post-shell'),postBar=make('header',null,'post-bar'),postBack=button('← Назад',()=>closePost(),'post-back'),postTrail=make('span',null,'post-trail'),postContent=make('div',null,'feed');postBar.append(postBack,postTrail);postShell.append(postBar,postContent);postLayer.append(postShell);document.body.append(postLayer);const app=document.querySelector('.app');let opened=null,afterClose=null,feedOrigin=null,feedFocus=null,feedY=0,serial=0;const frames=new Map();const session='projection-'+Date.now();
 postLayer.addEventListener('keydown',e=>{
  const move=opened?.node.navigateScene;
- if(!move||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.defaultPrevented||!move||e.altKey||e.ctrlKey||e.metaKey)return;
  const step={ArrowLeft:['x',-1],ArrowRight:['x',1],ArrowUp:['y',-1],ArrowDown:['y',1]}[e.key];
  if(step){e.preventDefault();move(...step);}
 });
@@ -6821,7 +6845,7 @@ function showFrame(frame){
  postBack.textContent=vertical?'‹':t('← Назад','← Back');
  postBack.setAttribute('aria-label',t('Назад','Back'));
  postBack.slot=vertical?'back':'';
- if(vertical)(frame.node.querySelector('projection-scene-player')||frame.node).prepend(postBack);
+ if(vertical)(frame.node.querySelector('projection-scene-player,.series > header')||frame.node).prepend(postBack);
  else postBar.prepend(postBack);
  postContent.replaceChildren(frame.node);
  const parent=frames.get(frame.parent);
@@ -6878,7 +6902,7 @@ function renderStudyShelf(records,oldScroll=$('feed').querySelector('.etude-trac
  const feed=$('feed');$('etudeShelf')?.remove();
  studyEntries=relevanceRows(records.sort(compare));
  const signature=JSON.stringify(studyEntries.map(r=>r.key)),preserve=signature===studyShelfSignature;studyShelfSignature=signature;
- const unavailable=filter.type==='etudes'&&filter.unit_sys!=='SI';
+ const unavailable=!studyEntries.length&&filter.type==='etudes'&&filter.unit_sys!=='SI';
  const failed=etudesLoadError&&groupVisible('physics')&&subjects.has('physics')&&filter.unit_sys==='SI'&&['all','etudes'].includes(filter.type)&&!author&&view==='feed';
  if(!studyEntries.length&&!unavailable&&!failed)return;
  const shelf=make('section',null,'etude-shelf');shelf.id='etudeShelf';shelf.setAttribute('aria-label',t('Этюды','Études'));
@@ -6903,9 +6927,83 @@ function studyLinks(row){
    formIds:[form.id],weight:relevanceWeight(law)};
  });
 }
+function triangleStudies(){
+ const post=knowledgePosts().find(p=>p.id==='triangle-congruence');
+ if(!post?.scene?.triangles)return [];
+ const index=new Map(rows.filter(r=>r.source==='geometry').map(r=>[r.id,r]));
+ const groups=post.groups.map(g=>({...g,members:g.rules.map(ref=>index.get(ref.id))
+  .filter(r=>r&&gradeVisible(r)&&schoolTopicMatches(r,false))})).filter(g=>g.members.length);
+ const members=groups.flatMap(g=>g.members);
+ if(!members.length)return [];
+ return [{source:'etudes',key:'etudes:'+post.id,id:post.id,level:'etude',subject:'mathematics',
+  series:{post,groups},weight:Math.max(...members.map(relevanceWeight)),
+  raw:{name:post.name,domain:members[0].raw.domain,feed_priority:Math.min(...members.map(feedPriority)),
+   description:['Études Etudes Этюды',...groups.map(g=>label(g.name)),...members.flatMap(r=>[r.id,title(r)])].join(' ')}}];
+}
+function fixedTriangle(scene,rule,figure){
+ const layout={points:scene.configurations[rule.configuration].points,
+  names:Object.fromEntries(scene.vertices.map(v=>[v.id,v.label])),
+  offsets:Object.fromEntries(scene.vertices.map(v=>[v.id,v.offset]))};
+ return geometryScene(scene,layout,rule,figure);
+}
+function triangleSeries(el,row){
+ const {post,groups}=row.series,scene=post.scene,heart=el.querySelector('.heart');
+ const header=make('header'),stage=make('div',null,'series-stage'),bar=make('div',null,'series-bar');
+ const contexts=make('nav',null,'series-contexts'),section=make('h2'),statement=make('h3'),given=make('div',null,'series-given');
+ const index=studyEntries.findIndex(r=>r.key===row.key);
+ const selected=new Map();
+ let page=0,figure;
+ function move(axis,d){
+  if(axis==='y'){changeStudy(index+d,el.studySession);return}
+  const target=page+d;
+  if(groups[target]){page=target;draw()}
+ }
+ function arrow(axis,d,text,name){
+  const b=button(text,()=>move(axis,d),'series-arrow');
+  b.setAttribute('aria-label',name);return b;
+ }
+ const left=arrow('x',-1,'‹',t('Предыдущий подраздел','Previous section'));
+ const right=arrow('x',1,'›',t('Следующий подраздел','Next section'));
+ bar.append(left,section,right);
+ header.append(make('h1',title(row)),heart);
+ const controls=make('nav',null,'series-steps');
+ for(const d of [-1,1]){
+  const b=arrow('y',d,d<0?'↑':'↓',d<0?t('Предыдущая сцена','Previous scene'):t('Следующая сцена','Next scene'));
+  b.disabled=!studyEntries[index+d];controls.append(b);
+ }
+ el.className='study-view series';
+ el.replaceChildren(header,bar,stage,contexts,controls);
+ stage.setAttribute('aria-live','polite');stage.tabIndex=0;
+ function choose(rule){
+  selected.set(groups[page].id,rule.id);
+  figure=fixedTriangle(scene,rule,figure);
+  statement.textContent=label(rule.name);
+  given.textContent=geometryPremises(scene,rule).join(' · ')+' ⇒ '+rule.conclusion;
+  for(const b of contexts.children)b.setAttribute('aria-pressed',String(b.dataset.rule===rule.id));
+ }
+ function draw(){
+  const group=groups[page];
+  section.textContent=label(group.name);
+  left.disabled=!page;right.disabled=page===groups.length-1;
+  contexts.setAttribute('aria-label',section.textContent);
+  contexts.replaceChildren(...group.members.map(({raw:rule})=>{
+   const b=button(null,()=>choose(rule),'series-thumb');
+   b.dataset.rule=rule.id;b.setAttribute('aria-label',label(rule.name));
+   const mini=fixedTriangle(scene,rule);
+   mini.querySelector('svg').setAttribute('viewBox','8 12 174 148');
+   b.append(mini);return b;
+  }));
+  choose((group.members.find(r=>r.id===selected.get(group.id))||group.members[0]).raw);
+  stage.replaceChildren(statement,figure,given);
+ }
+ bindSceneNavigation(stage,move);
+ el.navigateScene=move;draw();
+ return el;
+}
 function studyRecords(){
- if(!etudes||filter.unit_sys!=='SI')return [];
- return etudes.studies.flatMap(row=>{
+ const geometry=triangleStudies();
+ if(!etudes||filter.unit_sys!=='SI')return geometry;
+ return geometry.concat(etudes.studies.flatMap(row=>{
   const links=studyLinks(row);
   const laws=links.map(l=>lawIndex.get('formulas:'+l.lawId));
   const classified=Object.values(etudes.bindings).some(bs=>bs.some(b=>b.sceneId===row.sceneId));
@@ -6916,7 +7014,7 @@ function studyRecords(){
   const raw={...row.raw,description:['Études Etudes Этюды',...row.raw.name,...tags.map(tag=>tag.name),...laws.map(title)].join(' '),
    feed_priority:priorities.length?Math.min(...priorities):undefined};
   return [{...row,raw,weight}];
- });
+ }));
 }
 // Scene changes replace the current history entry. The original shelf stays mounted.
 function changeStudy(index,session){
@@ -6924,9 +7022,10 @@ function changeStudy(index,session){
  if(!row||frame?.row.source!=='etudes'||row.key===frame.key)return;
  const direction=Math.sign(index-studyEntries.findIndex(r=>r.key===frame.key));
  const node=card(row,true);
+ if(row.series)session?.playback.enter(row.id);
  node.studySession=session;
  Object.assign(frame,{node,row,key:row.key,scroll:0,focus:null});
- node.prepend(postBack);
+ (node.querySelector('.series > header')||node).prepend(postBack);
  postContent.replaceChildren(node);
  postLayer.setAttribute('aria-label',title(row));
  window.history.replaceState({...window.history.state,projectionPost:row.key},'');
@@ -7002,11 +7101,18 @@ function studyPost(el,row){
  }).catch(()=>{loading.textContent=t('Сцена недоступна','Scene unavailable')});
 }
 function studyCard(el,top,row,post){
+ if(post&&row.series)return triangleSeries(el,row);
  if(post){studyPost(el,row);return el}
  el.classList.add('study');
  const name=title(row);
  const heading=button(name,()=>openPost(row,heading),'knowledge-title');
  top.prepend(heading);
+ if(row.series){
+  const cover=button(null,()=>openPost(row,cover),'study-stage series-cover');
+  cover.setAttribute('aria-label',name);
+  cover.append(fixedTriangle(row.series.post.scene,row.series.groups[0].members[0].raw));
+  el.append(cover);return el;
+ }
  top.append(make('span',t('Этюд · СИ','Study · SI'),'caption'));
  el.append(etudes.preview(row,name,e=>openPost(row,e.currentTarget),t));
  return el;
