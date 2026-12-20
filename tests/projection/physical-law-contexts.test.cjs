@@ -17,7 +17,7 @@ const byId=id=>rows.find(r=>r.id===id);
 let checks=0;const check=(v,m)=>{assert.ok(v,m);checks++;};
 check(rows.length===48&&new Set(rows.map(r=>r.id)).size===48,'coverage');
 check(rows.every(r=>r.raw.min_grade===null||Number.isInteger(r.raw.min_grade)&&r.raw.min_grade>=7&&r.raw.min_grade<=12),'explicit grades');
-const expected={5:[0,0],6:[3,0],7:[16,4],8:[23,4],9:[29,5],10:[46,6],11:[46,6],12:[46,6],all:[48,7]};
+const expected={5:[0,0],6:[3,0],7:[18,5],8:[25,5],9:[31,6],10:[48,7],11:[48,7],12:[48,7],all:[48,7]};
 for(const [g,[n,pairs]] of Object.entries(expected)){
  filter.grade=g;
  const visible=rows.filter(api.gradeVisible),grouped=api.collapseCircuitPairs(visible,rows);
@@ -40,8 +40,12 @@ check(api.gradeVisible(byId('P012'))&&!api.gradeVisible(byId('P011')),'lever bef
 check(api.gradeVisible(byId('P018')),'thermal law despite later absolute-temperature role');
 filter.grade='9';
 check(!api.gradeVisible(byId('P010'))&&!api.gradeVisible(byId('P017')),'full optics and oscillator equations beyond horizon');
-check(!api.gradeVisible(byId('P041')),'conductance outside school');
+check(api.gradeVisible(byId('P041')),'conductance in school');
+filter.grade='6';
+check(!api.gradeVisible(byId('P041')),'conductance beyond horizon');
+filter.grade='8';
+check(api.relevanceWeight(byId('P041'))===1,'conductance grade 8');
 filter.grade='all';
-check(api.gradeVisible(byId('P041')),'all restores conductance');
+check(api.gradeVisible(byId('P041')),'all retains conductance');
 for(const script of html.matchAll(/<script>([\s\S]*?)<\/script>/g))new Function(script[1]);
 console.log('PASS',checks,'physical law context checks');

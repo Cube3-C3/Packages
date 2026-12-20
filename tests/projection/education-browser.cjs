@@ -42,6 +42,10 @@ const base=process.env.PROJECTION_SCENES_URL||'http://127.0.0.1:8765/Projection/
    await page.waitForFunction(node=>!node.isConnected,old);
    await page.click('#menu');
   };
+  assert.ok(await search('P041'),'newly classified conductance is searchable');
+  await back();
+  assert.match(await search('P117'),/d/,'first-year differential form remains accessible');
+  await back();
   assert.match(await search('P026'),/vec.*·.*vec/);
   await back();
   await view('scalar');

@@ -1244,12 +1244,12 @@
             {
               "source": "formulas",
               "id": "P071",
-              "min_grade": null
+              "min_grade": 10
             },
             {
               "source": "formulas",
               "id": "P072",
-              "min_grade": null
+              "min_grade": 12
             }
           ]
         }

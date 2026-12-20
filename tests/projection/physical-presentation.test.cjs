@@ -36,7 +36,7 @@ for(const r of rows.filter(row=>Number(row.id.slice(1))<=48)){
   const general=advanced&&p.extended_form?p.extended_form:expected&&(advanced||expected[1]!==null&&Number(g)>=expected[1])?expected[0]:p.scalar_form;
   for(const view of ['general','scalar','expanded']){
    filter.contentView=view;
-   const should=view==='scalar'?(p.scalar_form||(advanced?'axis_delta':general)):general;
+   const should=view==='scalar'?(p.scalar_form||(advanced||Number(g)>=9?'axis_delta':general)):general;
    check(api.schoolFormId(r)===should,'class selection '+r.id+' '+g);
    check((api.activeForm(r,true,'axes')?.id||null)===should,'old form request cannot override '+r.id+' '+g);
    check(api.matchesContentView(r)===!!should,'content view eligibility '+r.id+' '+g);

@@ -103,7 +103,11 @@ for (const [grade, pilotCount] of Object.entries(pilotCounts)) {
   }
   const normalization = grouped.find(row => row.knowledgePost?.id === 'normalization');
   assert.equal(normalization.knowledgeGroups.flatMap(group => group.members).length, pilotCount);
-  assert.equal(grouped.filter(bothSidesCase).length, rows.filter(bothSidesCase).length);
+  const operations=rows.filter(bothSidesCase);
+  const expectedOperations=operations.filter(r=>grade==='all'||r.raw.min_grade<=Number(grade)+1);
+  assert.deepEqual(grouped.filter(bothSidesCase).map(r=>r.key), expectedOperations.map(r=>r.key));
+  assert.equal(operations.length,20);
+  assert.equal(expectedOperations.length,grade==='all'||Number(grade)>=7?20:Number(grade)===6?5:0);
 }
 
 console.log(posts.length + ' posts, ' + placements.size + ' classified rules, ' +

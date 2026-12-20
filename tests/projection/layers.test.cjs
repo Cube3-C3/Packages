@@ -11,20 +11,20 @@ const source = name => read('Projection/src/' + name + '.js');
 // No document, window, storage, network, or test renderer is required.
 function model() {
   const files = ['data','matchin','state','forms','context','selection','logic',
-    'composition','circuit-pairs','compose-feed','indexes','validation','snapshot'];
+    'composition','circuit-pairs','compose-feed','indexes','validation','snapshot','studies'];
   return new Function(files.map(source).join('\n') + `
     const D=ProjectionData, t=ru=>ru;
-    let etudes=null,etudesLoadError=false;
     return {
-      load:fetcher=>loadKnowledge('dev',fetcher,snapshot,true,null),
-      current:()=>snapshot,filter,gradeVisible,topicDefs,relevanceWeight,activeForm,
+      load:(fetcher,scenes=null)=>loadKnowledge('dev',fetcher,snapshot,true,scenes),
+      current:()=>snapshot,filter,gradeVisible,topicDefs,relevanceWeight,activeForm,availableForms,formsFor,feedUsages,
+      scope(group){subjects=new Set([group]);topics.clear();},
       install(next){
         installKnowledge(next);
         subjects=new Set(contextGroups().map(group=>group.id));
       },
       feed(search){
         filter.search=search;
-        return composeFeed(rows,[]);
+        return composeFeed(rows,studyRecords());
       },
       toggleFavorite, favorites(){view='favorites';}
     };`)();
@@ -123,7 +123,10 @@ test('first year accepts a registered mathematics topic without reclassifying th
  const snapshot=await api.load(fetchYear(12));
  api.install(snapshot);
  const row=snapshot.rows.find(r=>r.id==='analysis_fixture');
- const ungraded=snapshot.lawIndex.get('formulas:P041');
+ const conductance=snapshot.lawIndex.get('formulas:P041');
+ const ungraded={...conductance,raw:{...conductance.raw,min_grade:null}};
+ assert.equal(conductance.raw.min_grade,8);
+ assert.ok(api.gradeVisible(conductance));
  assert.equal(api.filter.grade,'12');
  assert.equal(api.filter.sort,'relevance');
  assert.equal(api.relevanceWeight(row),1);
@@ -167,4 +170,72 @@ test('first-year scalar forms use registered components and preserve vector oper
  assert.equal(fallback.id,'cross');
  assert.match(fallback.lines[0],/vec\(v\)×vec\(B\)/u);
  assert.equal(JSON.stringify(snapshot.data.formulas),before);
+});
+
+test('every classified item and form is reachable by first year in its subject',async()=>{
+ const api=model(),scenes=await import('../../Projection/scenes/studies.mjs');
+ const snapshot=await api.load(fetchLocal,scenes);
+ api.install(snapshot);
+ const capture=grade=>{
+  api.filter.grade=grade;
+  const keys=new Set(),roles=new Set(),forms=new Set(),posts=new Set(),studies=new Set();
+  for(const subject of ['physics','arithmetic','algebra','geometry','logic']){
+   api.scope(subject);
+   const result=api.feed('');
+   for(const row of result.ordinary){
+    keys.add(row.key);
+    if(row.source==='quantities')for(const role of api.feedUsages(row))roles.add(role.name_id);
+    if(row.source==='formulas')for(const form of api.availableForms(row))forms.add(row.id+'/'+form.id);
+   }
+   for(const row of result.hits)if(row.knowledgePost)posts.add(row.knowledgePost.id);
+   for(const study of result.studies)studies.add(study.key);
+  }
+  return {keys,roles,forms,posts,studies};
+ };
+ const all=capture('all'),year=capture('12');
+ for(const key of Object.keys(all))assert.deepEqual(year[key],all[key],key);
+ for(const row of snapshot.rows)assert.ok(year.keys.has(row.key),'Unreachable '+row.key);
+ assert.equal(year.forms.size,402);
+ assert.equal(year.roles.size,116);
+ assert.equal(year.studies.size,6);
+ assert.equal(year.posts.size,17);
+ for(const row of snapshot.lawIndex.values()){
+  assert.ok(Number.isInteger(row.raw.min_grade),row.key);
+  for(const f of api.formsFor(row))assert.ok(Number.isInteger(f.min_grade),row.key+'/'+f.id);
+ }
+ for(const row of snapshot.rows.filter(r=>r.usages))
+  for(const u of row.usages){
+   assert.ok(Number.isInteger(u.min_grade),u.name_id);
+   for(const d of Object.values(u.domain_min_grade||{}))assert.ok(Number.isInteger(d),u.name_id);
+  }
+});
+
+test('both-sides collection follows classified members and uses their highest relevance',async()=>{
+ const api=model(),snapshot=await api.load(fetchLocal);
+ api.install(snapshot);
+ for(const [grade,equalities,inequalities] of [['5',0,0],['6',2,0],['7',5,3],['8',5,15],['12',5,15]]){
+  api.filter.grade=grade;
+  const card=api.feed('').hits.find(r=>r.operationMembers);
+  assert.equal(!!card,!!(equalities+inequalities),grade);
+  if(!card)continue;
+  assert.equal(card.operationMembers.filter(r=>r.raw.min_grade===7).length,equalities,grade);
+  assert.equal(card.operationMembers.filter(r=>r.raw.min_grade===8).length,inequalities,grade);
+  assert.equal(api.relevanceWeight(card),Math.max(...card.operationMembers.map(api.relevanceWeight)),grade);
+ }
+});
+
+test('classified alternatives respect exact class independently of next-class preview',async()=>{
+ const api=model(),snapshot=await api.load(fetchLocal);
+ api.install(snapshot);
+ const law=id=>snapshot.lawIndex.get('formulas:'+id);
+ for(const [id,form,grade] of [
+  ['P001','states',7],['P009','potentials',10],['P002','axis_delta',9],
+  ['P071','compressible',12],['P011','axis_z',12],['P117','source',12],['P118','source',12]
+ ]){
+  assert.ok(!api.availableForms(law(id),String(grade-1)).some(f=>f.id===form),id+'/'+form);
+  assert.ok(api.availableForms(law(id),String(grade)).some(f=>f.id===form),id+'/'+form);
+ }
+ api.filter.contentView='scalar';
+ api.filter.grade='9';
+ assert.equal(api.activeForm(law('P002')).id,'axis_delta');
 });

@@ -40,8 +40,8 @@ for(const grade of ['5','6','7','8','9','10','11','12','all']){
  const heatPost=out.find(r=>r.knowledgePost?.id==='quantity-of-heat');
  const conservation=out.find(r=>r.knowledgePost?.id==='conservation-laws');
  const conserved=conservation?.knowledgeGroups.flatMap(g=>g.members.map(r=>r.id))||[];
- assert.equal(conserved.includes('P071'),grade==='all');
- assert.equal(conserved.includes('P072'),grade==='all');
+ assert.equal(conserved.includes('P071'),grade==='all'||Number(grade)>=9);
+ assert.equal(conserved.includes('P072'),grade==='all'||Number(grade)>=11);
  if(grade==='7'){
   assert.deepEqual(conserved,['P012','P069','P070','P081']);
   assert.ok(heatPost);
