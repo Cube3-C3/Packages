@@ -137,8 +137,28 @@ async function run(browser,width){
  await stage.click();
  await player.locator('canvas').waitFor();
  assert.equal(await player.locator('header select,header .name:is(button),dialog').count(),0);
+ const header=await player.locator('header').boundingBox(),back=page.locator('.post-layer .post-back'),heart=page.locator('.post-layer .heart');
+ const backBox=await back.boundingBox(),heartBox=await heart.boundingBox(),rail=await player.locator('.rail').boundingBox();
+ assert.equal(header.height,64);
+ assert.equal(header.y,mobile?0:15);
+ assert.equal(backBox.width,46);assert.equal(backBox.height,46);assert.equal(heartBox.width,46);assert.equal(heartBox.height,46);
+ assert.equal(backBox.y,heartBox.y);
+ assert.ok(Math.abs((backBox.x-header.x)-(header.x+header.width-heartBox.x-heartBox.width))<1);
+ assert.ok(Math.abs(heartBox.x+heartBox.width-rail.x-rail.width)<1,'favorite aligns with the right-side controls');
+ assert.equal(await back.evaluate(n=>getComputedStyle(n).borderRadius),'50%');
+ if(!mobile){
+  await back.hover();
+  assert.equal(await back.evaluate(n=>getComputedStyle(n).backgroundColor),'rgb(32, 68, 70)');
+  await page.mouse.move(header.x+header.width/2,header.y+header.height/2);
+ }
  const stableCanvas=await player.locator('canvas').boundingBox();
+ const collapsedTiles=await player.locator('.tabs button').evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().height));
  await player.locator('.equations').click();
+ const band=await player.locator('.tabs').boundingBox(),list=await player.locator('.details').boundingBox();
+ assert.ok(band.y+band.height<=list.y,'context row must not overlap the formulas');
+ const tiles=await player.locator('.tabs button').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {height:r.height,bottom:r.bottom}}));
+ assert.deepEqual(tiles.map(r=>r.height),collapsedTiles,'expansion must not resize context tiles');
+ assert.ok(tiles.every(r=>r.height<=34&&r.bottom<=list.y),'compact tiles remain entirely above the formula list');
  assert.deepEqual(await player.locator('canvas').boundingBox(),stableCanvas,'opening description must not move or resize scene');
  assert(await player.locator('.study-laws .formula-zone').evaluateAll(nodes=>nodes.every(n=>getComputedStyle(n).overflowX==='visible'&&n.scrollWidth<=n.clientWidth+3)));
  await player.locator('.study-laws').hover();

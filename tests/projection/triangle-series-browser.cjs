@@ -19,6 +19,17 @@ async function run(browser,width){
   }else await page.goto(pathToFileURL(path.join(root,'Projection/index.html')).href);
  const cover=page.locator('[data-key="etudes:triangle-congruence"] .series-cover');
  await cover.click();
+ const header=await page.locator('.series > header').boundingBox(),back=page.locator('.post-layer .post-back'),heart=page.locator('.post-layer .heart');
+ const b=await back.boundingBox(),h=await heart.boundingBox();
+ assert.equal(header.height,64);assert.equal(header.y,width===390?0:15);
+ assert.equal(b.width,46);assert.equal(b.height,46);assert.equal(h.width,46);assert.equal(h.height,46);assert.equal(b.y,h.y);
+ assert.ok(Math.abs((b.x-header.x)-(header.x+header.width-h.x-h.width))<1);
+ assert.equal(await back.evaluate(n=>getComputedStyle(n).borderRadius),'50%');
+ if(width!==390){
+  await back.hover();
+  assert.equal(await back.evaluate(n=>getComputedStyle(n).backgroundColor),'rgb(32, 68, 70)');
+  await page.mouse.move(header.x+header.width/2,header.y+header.height/2);
+ }
  const stage=page.locator('.series-stage');
  const box=await stage.boundingBox();
  async function swipe(dx,dy){

@@ -144,3 +144,16 @@ test('oversize étude formula is fitted to the available width and grows back on
  zone.clientWidth=404;fit(root);assert.equal(size,32);
  zone.clientWidth=0;assert.equal(fit(root),false);
 });
+
+test('étude headers share geometry and law drawer reserves separate compact context and list rows',async()=>{
+ const css=fs.readFileSync(path.resolve(__dirname,'../../Projection/src/projection.css'),'utf8');
+ const {portraitStyle:portrait}=await import('../../Projection/scenes/portrait-style.mjs');
+ assert.match(css,/--etude-header-height:64px;--etude-header-control:46px;--etude-header-inset:16px/);
+ assert.match(css,/\.series > header\{height:var\(--etude-header-height\)/);
+ assert.match(portrait,/\.frame header\{flex:none;height:var\(--etude-header-height,64px\)/);
+ assert.match(css,/\.vertical \.study-view :is\(\.post-back,\.heart\)\{[^}]*border-radius:50%/);
+ assert.match(portrait,/--tabs-height:44px/);
+ assert.match(portrait,/\.tabs\{display:grid;[^}]*grid-template-rows:minmax\(0,1fr\)[^}]*overflow:hidden/);
+ assert.match(portrait,/\.drawer\.laws\{height:var\(--law-sheet-height\);margin-top:calc\(var\(--summary-height\) - var\(--law-sheet-height\)\);display:grid;grid-template-rows:var\(--handle-height\) var\(--tabs-height\) minmax\(0,1fr\)/);
+ assert.doesNotMatch(portrait,/\.drawer\.laws \.(?:tabs|details|handle)\{[^}]*position:absolute/);
+});
