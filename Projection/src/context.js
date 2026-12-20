@@ -43,7 +43,22 @@ function schoolUsageVisible(usage,grade=filter.grade||'all'){return classWeight(
 function gradeUsages(row){return (row.usages||[]).filter(u=>schoolUsageVisible(u)).map(u=>u.domain_min_grade?{...u,domains:u.domains.filter(d=>classWeight(u.domain_min_grade[d],filter.grade||'all')>0)}:u);}
 function roleContextVisible(row,context){if((filter.grade||'all')==='all')return true;return gradeUsages(row).some(u=>context?.usageId?u.name_id===context.usageId:u.symbol===context?.symbol&&u.role===context?.usageRole);}
 const rowDomains=row=>new Set(row.source==='quantities'?gradeUsages(row).flatMap(u=>u.domains||[]):[row.raw.domain,row.raw.family,...(row.raw.domains||[])] .filter(Boolean));
-function domainClosure(ids){const registry=snapshot.data.domains?.domains||{},out=new Set(ids);let changed=true;while(changed){changed=false;for(const [id,d] of Object.entries(registry)){if(out.has(d.parent)&&!out.has(id)){out.add(id);changed=true;}if(out.has(id))for(const child of d.children||[])if(!out.has(child)){out.add(child);changed=true;}}}return out;}
+// Only the active catalog is retained. Domain sets are shared read-only.
+let cachedCatalog,domainSets,topicLists;
+function contextCache(){
+ if(cachedCatalog!==snapshot){
+  cachedCatalog=snapshot;
+  domainSets=new Map();
+  topicLists=new Map();
+ }
+}
+function domainClosure(ids){
+ contextCache();
+ const key=JSON.stringify(ids);
+ if(!domainSets.has(key))domainSets.set(key,expandDomains(ids));
+ return domainSets.get(key);
+}
+function expandDomains(ids){const registry=snapshot.data.domains?.domains||{},out=new Set(ids);let changed=true;while(changed){changed=false;for(const [id,d] of Object.entries(registry)){if(out.has(d.parent)&&!out.has(id)){out.add(id);changed=true;}if(out.has(id))for(const child of d.children||[])if(!out.has(child)){out.add(child);changed=true;}}}return out;}
 function belongs(row,group){
  if(group==='physics')return row.subject==='physics';
  if(row.source==='quantities'&&group==='geometry')return [...rowDomains(row)].some(d=>domainClosure(['geometry','graphs']).has(d));
@@ -59,6 +74,12 @@ function belongs(row,group){
  return row.source==='quantities'&&group==='arithmetic'&&ds.has('mathematics');
 }
 function topicDefs(includeHidden=false){
+ contextCache();
+ const key=[state.lang,filter.grade||'all',includeHidden].join(':');
+ if(!topicLists.has(key))topicLists.set(key,buildTopicDefs(includeHidden));
+ return topicLists.get(key);
+}
+function buildTopicDefs(includeHidden){
  const out=[],ontology=feedOntology();
  for(const g of contextGroups()){
   const tags=g.topics_source==='physics.feed_tags'?snapshot.data.filters.subjects.find(s=>s.id==='physics')?.feed_tags||[]:g.topics||[];

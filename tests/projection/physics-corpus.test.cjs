@@ -119,7 +119,7 @@ for(const law of formulas){
       assert.ok(form.components?.length,id+' / '+form.id);
       assert.ok(form.components.every(c=>c.usage_id),id+' / '+form.id);
     }
-    assert.ok(form.min_grade===null||Number.isInteger(form.min_grade)&&form.min_grade>=(law.domain==='geometry'?5:7)&&form.min_grade<=11,id);
+    assert.ok(form.min_grade===null||Number.isInteger(form.min_grade)&&form.min_grade>=(law.domain==='geometry'?5:7)&&form.min_grade<=12,id);
     for(const ref of [...law.related_laws||[],...form.derived_from||[]])assert.ok(ids.has(ref),ref);
     for(const [i,c] of (form.components||[]).entries()){
       assert.equal(c.order,i+1,id);
@@ -130,7 +130,7 @@ for(const law of formulas){
       try{checkLine(form,law,line,i+1);}catch(e){errors.push([id,form.id,line,e.message.slice(0,90)]);}
     });
   }
-  for(const g of ['5','6','7','8','9','10','11','all']){
+  for(const g of ['5','6','7','8','9','10','11','12','all']){
     filter.grade=g;
     const visible=availableForms(row);
     if(g==='all')assert.equal(visible.length,all.length,id);
@@ -142,7 +142,7 @@ for(const law of formulas){
     for(const variant of visible.slice(1))assert.ok(g==='all'||variant.min_grade&&variant.min_grade<=Number(g),id);
     if(g!=='all'&&Number(id.slice(1))>48&&law.min_grade===Number(g)+1)
       assert.ok(visible.every(f=>f.representation!=='vector'),id);
-    if(id==='P059')assert.equal(activeForm(row).id,g==='all'?'dot':Number(g)>=9?'source':'parallel');
+    if(id==='P059')assert.equal(activeForm(row).id,['all','12'].includes(g)?'dot':Number(g)>=9?'source':'parallel');
   }
 }
 console.log({laws:ids.size,variants,lines,relations,errors:errors.length});

@@ -5,7 +5,9 @@
 | Задача | Где искать | Первый тест |
 |---|---|---|
 | Обновление и целостность данных | refresh → snapshot → data, validation, indexes | layers.test.cjs |
-| Класс, темы, поиск | controls → context, selection | quantity-role-contexts.test.cjs |
+| Поиск и переходы | search, selection | search-browser.cjs |
+| Уровни 5–12 и скалярный вид | state, forms, controls, ../content-policy.json | education-browser.cjs, layers.test.cjs |
+| Класс, темы и фильтры | controls → context-update, context | quantity-role-contexts.test.cjs |
 | Группировка и порядок карточек | compose-feed → composition, circuit-pairs | layers.test.cjs |
 | Отрисовка и подгрузка | feed → cards, post-views, post-tools | feed-pagination.test.cjs |
 | Формулы и связи величин | forms, presentation, relations, quantity-selector | component-navigation.test.cjs |
@@ -22,7 +24,7 @@
 
 Фрагменты одного script делят область видимости. Проверь порядок инициализации при переносе функций. Некоторые тесты находят код по текстовым границам в собранном HTML.
 
-`loadKnowledge` готовит и проверяет снимок до `installKnowledge`. При ошибке сохраняй предыдущий снимок. Передавай поиск через `filter.search`. Отбор и `composeFeed` должны работать без DOM.
+`loadKnowledge` готовит и проверяет снимок до `installKnowledge`. При ошибке сохраняй предыдущий снимок. Черновик поиска обновляет только текстовые результаты. В `filter.search` хранится явно применённый запрос. Отбор и `composeFeed` должны работать без DOM.
 
 ## После правки исходников или сцен
 

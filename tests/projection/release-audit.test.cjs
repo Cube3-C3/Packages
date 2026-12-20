@@ -94,9 +94,9 @@ test('all registry downloads have a finite timeout/abort signal',async()=>{
  assert(requests.every(r=>r.signal instanceof AbortSignal),'catalogue GETs have no timeout signal');
 });
 test('generic static series exposes the same keyboard and gesture navigation as triangle series',()=>{
- class El{constructor(tag,text,cls){Object.assign(this,{tag,text,cls,children:[]});}append(...es){this.children.push(...es)}replaceChildren(...es){this.children=es}};
+ class El{constructor(tag,text,cls){Object.assign(this,{tag,text,cls,children:[]});}append(...es){this.children.push(...es)}replaceChildren(...es){this.children=es}setAttribute(){}classList={toggle(){}}};
  const make=(...args)=>new El(...args);const el=make('article');el.querySelector=()=>make('button');const member={key:'statements:audit',raw:{}};const row={id:'audit',series:{post:{},groups:[{members:[member]}]}};
  const events=[];
- const f=new Function('make','title','label','button','knowledgeMemberProjection','studyTrack','studyEntries','settle','bindSceneNavigation',chunk('function staticSeries(','function studyCard(')+'return staticSeries;')(make,r=>r.id||r.key,x=>x,(text,onclick,cls)=>Object.assign(make('button',text,cls),{onclick}),()=>make('p'),()=>({drag:()=>{},finish:d=>events.push(d)}),[row],()=>{},()=>events.push('bound'));
+ const f=new Function('make','title','label','button','knowledgeMemberProjection','studyTrack','studyEntries','settle','bindSceneNavigation','const t=(ru,en)=>ru;'+chunk('function seriesPosition(','function triangleSeries(')+chunk('function staticSeries(','function studyCard(')+'return staticSeries;')(make,r=>r.id||r.key,x=>x,(text,onclick,cls)=>Object.assign(make('button',text,cls),{onclick}),()=>make('p'),()=>({drag:()=>{},finish:d=>events.push(d)}),[row],()=>{},()=>events.push('bound'));
  const rendered=f(el,row);assert.equal(typeof rendered.navigateScene,'function','missing keyboard route (postLayer reads navigateScene)');assert(events.includes('bound'),'missing swipe binding');
 });

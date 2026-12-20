@@ -74,7 +74,7 @@
         ],
         "role": "particle_energy",
         "notes": "Энергия частицы",
-        "min_grade": null,
+        "min_grade": 11,
         "notation_kind": "compositional"
       },
       {
@@ -227,7 +227,7 @@
           "statistical_physics": 10,
           "oscillations_and_waves": 9,
           "geometrical_optics": 9,
-          "fluid_mechanics": null
+          "fluid_mechanics": 10
         }
       },
       {
@@ -246,8 +246,8 @@
         "min_grade": 9,
         "notation_kind": "compositional",
         "domain_min_grade": {
-          "fluid_mechanics": null,
-          "kinematics": null,
+          "fluid_mechanics": 10,
+          "kinematics": 9,
           "dynamics": 9
         }
       }
@@ -1365,7 +1365,7 @@
         ],
         "role": "conductance",
         "notes": "Электрическая проводимость",
-        "min_grade": null,
+        "min_grade": 8,
         "notation_kind": "compositional"
       }
     ],
@@ -1399,7 +1399,7 @@
         ],
         "role": "conductivity",
         "notes": "Удельная электропроводность",
-        "min_grade": null,
+        "min_grade": 8,
         "notation_kind": "compositional"
       }
     ],
@@ -1538,7 +1538,7 @@
         ],
         "role": "magnetic_constant",
         "notes": "Магнитная постоянная",
-        "min_grade": null,
+        "min_grade": 11,
         "notation_kind": "fixed"
       }
     ],
@@ -1594,7 +1594,7 @@
         ],
         "role": "golden_ratio",
         "notes": "Золотое сечение; ϕ — вариант начертания φ.",
-        "min_grade": null,
+        "min_grade": 8,
         "notation_kind": "fixed"
       }
     ],
@@ -1611,7 +1611,7 @@
         ],
         "role": "euler_mascheroni",
         "notes": "Постоянная Эйлера-Маскерони",
-        "min_grade": null,
+        "min_grade": 12,
         "notation_kind": "fixed"
       }
     ],
@@ -1643,7 +1643,7 @@
         ],
         "role": "tau",
         "notes": "Тау = 2π",
-        "min_grade": null,
+        "min_grade": 6,
         "notation_kind": "fixed"
       }
     ],
@@ -1660,7 +1660,7 @@
         ],
         "role": "imaginary_unit",
         "notes": "Мнимая единица",
-        "min_grade": null,
+        "min_grade": 12,
         "notation_kind": "fixed"
       },
       {
@@ -1676,7 +1676,7 @@
         ],
         "role": "imaginary_unit_j",
         "notes": "Часто j вместо i",
-        "min_grade": null,
+        "min_grade": 12,
         "notation_kind": "fixed"
       }
     ],
@@ -1918,7 +1918,7 @@
         ],
         "role": "reduced_planck",
         "notes": "ℏ = h/(2π). Самостоятельная производная константа.",
-        "min_grade": null,
+        "min_grade": 12,
         "notation_kind": "fixed"
       }
     ],
@@ -2019,7 +2019,7 @@
           "fluid_mechanics"
         ],
         "role": "volume_flow",
-        "min_grade": null,
+        "min_grade": 10,
         "notation_kind": "fixed"
       }
     ],
@@ -2035,7 +2035,7 @@
           "fluid_mechanics"
         ],
         "role": "mass_flow",
-        "min_grade": null,
+        "min_grade": 10,
         "notation_kind": "fixed"
       }
     ],
@@ -2108,12 +2108,12 @@
           "dynamics"
         ],
         "role": "unit_direction",
-        "min_grade": null,
+        "min_grade": 10,
         "notation_kind": "compositional",
         "domain_min_grade": {
-          "gravitation": null,
-          "electrostatics": null,
-          "dynamics": null
+          "gravitation": 10,
+          "electrostatics": 10,
+          "dynamics": 10
         }
       }
     ],

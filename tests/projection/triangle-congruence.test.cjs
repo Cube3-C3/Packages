@@ -15,8 +15,8 @@ const logic=new Function('filter','snapshot','favs','view',chunk('function class
 let assembled;
 for(const grade of ['5','6','7','8','9','10','11','all']){
  filter.grade=grade;const result=logic.collapseKnowledgePosts(rows.filter(logic.gradeVisible));
- assert.equal(result.length,grade==='5'?0:1,grade);
- if(result.length){assembled=result[0];assert.equal(assembled.key,'knowledge-post:triangle-congruence');assert.equal(assembled.knowledgeGroups.flatMap(g=>g.members).length,9);}
+ assert.equal(result.length,grade==='5'?0:9,grade);
+ if(result.length){assembled=result;assert.ok(result.every(r=>r.source==='geometry'&&!r.knowledgePost));}
 }
 assert.ok(assembled);
 function mock(tag,text=null,cls=''){
@@ -24,7 +24,7 @@ function mock(tag,text=null,cls=''){
 }
 const make=(tag,text,cls)=>mock(tag,text,cls),button=(text,action,cls)=>Object.assign(mock('button',text,cls),{click:action});
 const label=s=>Array.isArray(s)?s[1]:s;
-const api=new Function('document','make','button','label','t',chunk('function geometryNotationTokens(','function knowledgeCard(')+'return {triangleConfiguration,triangleMorph,triangleConclusion,geometryPremises,geometrySceneModel,geometryAnglePath,geometryScene,geometryPostContent,geometryNotationView,geometryRollPhase};')({createElementNS:(ns,tag)=>mock(tag)},make,button,label,(ru,en)=>ru);
+const api=new Function('document','make','button','label','t',chunk('function geometryNotationTokens(','function knowledgeCard(')+'return {triangleConfiguration,triangleMorph,triangleConclusion,geometryPremises,geometrySceneModel,geometryAnglePath,geometryScene,geometryNotationView,geometryRollPhase};')({createElementNS:(ns,tag)=>mock(tag)},make,button,label,(ru,en)=>ru);
 const objects=new Map(scene.objects.map(o=>[o.id,o]));
 assert.equal(objects.size,12);
 const expected=[['AB','AC','angle-A'],['AB','angle-A','angle-B'],['AB','BC','AC'],['angle-A','AB','AC'],['angle-A','AB','angle-B'],['angle-A','AB','angle-C'],['angle-A','BC','angle-B'],['angle-A','BC','AB'],['AC']];

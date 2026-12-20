@@ -1033,7 +1033,8 @@
           "algebra",
           "equality"
         ]
-      }
+      },
+      "min_grade": 7
     },
     {
       "rule_id": "E003",
@@ -1061,7 +1062,8 @@
           "algebra",
           "equality"
         ]
-      }
+      },
+      "min_grade": 7
     },
     {
       "rule_id": "E004",
@@ -1089,7 +1091,8 @@
           "algebra",
           "equality"
         ]
-      }
+      },
+      "min_grade": 7
     },
     {
       "rule_id": "E005",
@@ -1165,7 +1168,8 @@
         "context_dates": [
           "order_notation"
         ]
-      }
+      },
+      "min_grade": 8
     },
     {
       "rule_id": "ILT02",
@@ -1191,7 +1195,8 @@
         "context_dates": [
           "order_notation"
         ]
-      }
+      },
+      "min_grade": 8
     },
     {
       "rule_id": "ILT03",
@@ -1217,7 +1222,8 @@
         "context_dates": [
           "order_notation"
         ]
-      }
+      },
+      "min_grade": 8
     },
     {
       "rule_id": "ILE01",
@@ -1243,7 +1249,8 @@
         "context_dates": [
           "order_notation"
         ]
-      }
+      },
+      "min_grade": 8
     },
     {
       "rule_id": "ILE02",
@@ -1269,7 +1276,8 @@
         "context_dates": [
           "order_notation"
         ]
-      }
+      },
+      "min_grade": 8
     },
     {
       "rule_id": "ILE03",
@@ -1295,7 +1303,8 @@
         "context_dates": [
           "order_notation"
         ]
-      }
+      },
+      "min_grade": 8
     },
     {
       "rule_id": "IGT01",
@@ -1321,7 +1330,8 @@
         "context_dates": [
           "order_notation"
         ]
-      }
+      },
+      "min_grade": 8
     },
     {
       "rule_id": "IGT02",
@@ -1347,7 +1357,8 @@
         "context_dates": [
           "order_notation"
         ]
-      }
+      },
+      "min_grade": 8
     },
     {
       "rule_id": "IGT03",
@@ -1373,7 +1384,8 @@
         "context_dates": [
           "order_notation"
         ]
-      }
+      },
+      "min_grade": 8
     },
     {
       "rule_id": "IGE01",
@@ -1399,7 +1411,8 @@
         "context_dates": [
           "order_notation"
         ]
-      }
+      },
+      "min_grade": 8
     },
     {
       "rule_id": "IGE02",
@@ -1425,7 +1438,8 @@
         "context_dates": [
           "order_notation"
         ]
-      }
+      },
+      "min_grade": 8
     },
     {
       "rule_id": "IGE03",
@@ -1451,7 +1465,8 @@
         "context_dates": [
           "order_notation"
         ]
-      }
+      },
+      "min_grade": 8
     },
     {
       "rule_id": "L008",

@@ -84,7 +84,7 @@
                 "usage_id": "S018"
               }
             ],
-            "min_grade": null
+            "min_grade": 7
           },
           {
             "id": "states",
@@ -133,7 +133,7 @@
                 ]
               }
             ],
-            "min_grade": null
+            "min_grade": 7
           }
         ]
       },
@@ -255,7 +255,7 @@
                 ]
               }
             ],
-            "min_grade": null,
+            "min_grade": 9,
             "expression_ref": "P002/source",
             "same_context": true
           },
@@ -355,7 +355,7 @@
                 ]
               }
             ],
-            "min_grade": null
+            "min_grade": 9
           },
           {
             "id": "axis_delta",
@@ -410,7 +410,7 @@
                 "usage_id": "S018"
               }
             ],
-            "min_grade": null
+            "min_grade": 9
           }
         ]
       },
@@ -605,7 +605,7 @@
                 "usage_id": "S018"
               }
             ],
-            "min_grade": null
+            "min_grade": 10
           },
           {
             "id": "delta",
@@ -655,7 +655,7 @@
                 "usage_id": "S018"
               }
             ],
-            "min_grade": null
+            "min_grade": 9
           },
           {
             "id": "states",
@@ -716,7 +716,7 @@
                 "usage_id": "S018"
               }
             ],
-            "min_grade": null
+            "min_grade": 9
           }
         ]
       },
@@ -934,7 +934,7 @@
                 "usage_id": "S018"
               }
             ],
-            "min_grade": null
+            "min_grade": 10
           },
           {
             "id": "delta",
@@ -1000,7 +1000,7 @@
                 "usage_id": "S018"
               }
             ],
-            "min_grade": null
+            "min_grade": 9
           },
           {
             "id": "states",
@@ -1087,7 +1087,7 @@
                 "usage_id": "S018"
               }
             ],
-            "min_grade": null
+            "min_grade": 9
           }
         ]
       },
@@ -1254,7 +1254,7 @@
                 ]
               }
             ],
-            "min_grade": null
+            "min_grade": 9
           },
           {
             "id": "axes",
@@ -1342,7 +1342,7 @@
                 "line": 3
               }
             ],
-            "min_grade": null
+            "min_grade": 9
           },
           {
             "id": "magnitude",
@@ -1713,7 +1713,7 @@
                 "usage_id": "S010"
               }
             ],
-            "min_grade": null
+            "min_grade": 11
           }
         ]
       },
@@ -1884,7 +1884,7 @@
                 "usage_id": "S078"
               }
             ],
-            "min_grade": null
+            "min_grade": 8
           },
           {
             "id": "potentials",
@@ -1923,7 +1923,7 @@
                 "usage_id": "S078"
               }
             ],
-            "min_grade": null
+            "min_grade": 10
           }
         ]
       },
@@ -2063,7 +2063,7 @@
                 "usage_id": "S028"
               }
             ],
-            "min_grade": null
+            "min_grade": 11
           },
           {
             "id": "converging_virtual",
@@ -2097,7 +2097,7 @@
                 "usage_id": "S028"
               }
             ],
-            "min_grade": null
+            "min_grade": 11
           },
           {
             "id": "diverging_virtual",
@@ -2131,7 +2131,7 @@
                 "usage_id": "S028"
               }
             ],
-            "min_grade": null
+            "min_grade": 11
           }
         ]
       },
@@ -2245,7 +2245,7 @@
                 "usage_id": "S014"
               }
             ],
-            "min_grade": null
+            "min_grade": 12
           },
           {
             "id": "axis_z",
@@ -2367,7 +2367,7 @@
                 "line": 3
               }
             ],
-            "min_grade": null
+            "min_grade": 12
           }
         ]
       },
@@ -2587,7 +2587,7 @@
                 "usage_id": "S116"
               }
             ],
-            "min_grade": null
+            "min_grade": 10
           }
         ]
       },
@@ -3125,7 +3125,7 @@
                 "usage_id": "S058"
               }
             ],
-            "min_grade": null,
+            "min_grade": 8,
             "expression_ref": "P018/source",
             "same_context": true
           }
@@ -3930,7 +3930,7 @@
                 "usage_id": "S062"
               }
             ],
-            "min_grade": null
+            "min_grade": 12
           },
           {
             "id": "cross_norm",
@@ -3969,7 +3969,7 @@
                 "usage_id": "S062"
               }
             ],
-            "min_grade": null
+            "min_grade": 12
           },
           {
             "id": "axis_z",
@@ -4109,7 +4109,7 @@
                 "line": 3
               }
             ],
-            "min_grade": null
+            "min_grade": 12
           }
         ]
       },
@@ -4242,7 +4242,7 @@
                 "usage_id": "S062"
               }
             ],
-            "min_grade": null
+            "min_grade": 12
           },
           {
             "id": "axis_z",
@@ -4392,7 +4392,7 @@
                 "line": 3
               }
             ],
-            "min_grade": null
+            "min_grade": 12
           }
         ]
       },
@@ -4507,7 +4507,7 @@
                 "usage_id": "S018"
               }
             ],
-            "min_grade": null
+            "min_grade": 8
           },
           {
             "id": "states",
@@ -4567,7 +4567,7 @@
                 ]
               }
             ],
-            "min_grade": null
+            "min_grade": 8
           }
         ]
       },
@@ -4766,7 +4766,7 @@
                 "usage_id": "S110"
               }
             ],
-            "min_grade": null
+            "min_grade": 11
           }
         ]
       },
@@ -5045,7 +5045,7 @@
                 ]
               }
             ],
-            "min_grade": null,
+            "min_grade": 11,
             "expression_ref": "P028/source",
             "same_context": true
           },
@@ -5651,7 +5651,7 @@
                 "usage_id": "S026"
               }
             ],
-            "min_grade": null
+            "min_grade": 11
           }
         ]
       },
@@ -5762,7 +5762,7 @@
                 "usage_id": "S026"
               }
             ],
-            "min_grade": null
+            "min_grade": 11
           }
         ]
       },
@@ -6211,7 +6211,7 @@
     },
     {
       "law_id": "P041",
-      "min_grade": null,
+      "min_grade": 8,
       "name": [
         "Conductance in series",
         "Проводимость при последовательном соединении"
@@ -6269,7 +6269,7 @@
     },
     {
       "law_id": "P042",
-      "min_grade": null,
+      "min_grade": 8,
       "name": [
         "Conductance in parallel",
         "Проводимость при параллельном соединении"
@@ -7410,7 +7410,7 @@
             ],
             "notation": "source",
             "representation": "vector",
-            "min_grade": null,
+            "min_grade": 12,
             "lines": [
               "vec(v)=vec(ω)×vec(r)"
             ],
@@ -8349,7 +8349,7 @@
             ],
             "notation": "source",
             "representation": "vector",
-            "min_grade": null,
+            "min_grade": 10,
             "lines": [
               "vec(g)=−((G M)/(r^2))·vec(e_[r])"
             ],
@@ -8520,7 +8520,7 @@
             ],
             "notation": "source",
             "representation": "vector",
-            "min_grade": null,
+            "min_grade": 10,
             "lines": [
               "vec(F_[тр])=−μ N vec(e_[v])"
             ],
@@ -10373,7 +10373,7 @@
     },
     {
       "law_id": "P071",
-      "min_grade": null,
+      "min_grade": 10,
       "level": "extension",
       "name": [
         "Continuity equation",
@@ -10391,7 +10391,7 @@
             ],
             "notation": "source",
             "representation": "scalar",
-            "min_grade": null,
+            "min_grade": 10,
             "lines": [
               "Q_[V]=S v"
             ],
@@ -10426,7 +10426,7 @@
             ],
             "notation": "source",
             "representation": "scalar",
-            "min_grade": null,
+            "min_grade": 10,
             "lines": [
               "Q_[m]=ρ S v"
             ],
@@ -10471,7 +10471,7 @@
             ],
             "notation": "source",
             "representation": "scalar",
-            "min_grade": null,
+            "min_grade": 12,
             "lines": [
               "ρ_[1] S_[1] v_[1]=ρ_[2] S_[2] v_[2]"
             ],
@@ -10581,7 +10581,7 @@
     },
     {
       "law_id": "P072",
-      "min_grade": null,
+      "min_grade": 12,
       "level": "extension",
       "name": [
         "Bernoulli equation",
@@ -10599,7 +10599,7 @@
             ],
             "notation": "source",
             "representation": "scalar",
-            "min_grade": null,
+            "min_grade": 12,
             "lines": [
               "p_[1]+(ρ v_[1]^2)/2=p_[2]+(ρ v_[2]^2)/2"
             ],
@@ -12755,7 +12755,7 @@
             ],
             "notation": "source",
             "representation": "vector",
-            "min_grade": null,
+            "min_grade": 10,
             "lines": [
               "vec(F_[1,2])=((k_[e] q_[1] q_[2])/(r^2))·vec(e_[r])"
             ],
@@ -13150,7 +13150,7 @@
             ],
             "notation": "source",
             "representation": "vector",
-            "min_grade": null,
+            "min_grade": 10,
             "lines": [
               "vec(E)=((k_[e] q)/(r^2))·vec(e_[r])"
             ],
@@ -13615,7 +13615,7 @@
             ],
             "notation": "delta",
             "representation": "vector",
-            "min_grade": null,
+            "min_grade": 11,
             "lines": [
               "φ_[2]−φ_[1]=−vec(E)·Δvec(r)"
             ],
@@ -14154,7 +14154,7 @@
             ],
             "notation": "source",
             "representation": "scalar",
-            "min_grade": null,
+            "min_grade": 8,
             "lines": [
               "R=l/(σ S)"
             ],
@@ -14241,7 +14241,7 @@
     },
     {
       "law_id": "P096",
-      "min_grade": null,
+      "min_grade": 8,
       "level": "extension",
       "name": [
         "Electrical conductance",
@@ -14259,7 +14259,7 @@
             ],
             "notation": "source",
             "representation": "scalar",
-            "min_grade": null,
+            "min_grade": 8,
             "lines": [
               "G=I/U"
             ],
@@ -14296,7 +14296,7 @@
             ],
             "notation": "source",
             "representation": "scalar",
-            "min_grade": null,
+            "min_grade": 8,
             "lines": [
               "G=(σ S)/l"
             ],
@@ -14374,7 +14374,7 @@
     },
     {
       "law_id": "P097",
-      "min_grade": null,
+      "min_grade": 8,
       "level": "extension",
       "name": [
         "Electrical conductivity",
@@ -16791,7 +16791,7 @@
             ],
             "notation": "source",
             "representation": "scalar",
-            "min_grade": null,
+            "min_grade": 11,
             "lines": [
               "λ=h/sqrt(2m E_[k])"
             ],
@@ -17246,7 +17246,7 @@
         }
       ],
       "differential_operator": "d",
-      "source_min_grade": null,
+      "source_min_grade": 12,
       "school_presentation": {
         "scalar_form": "finite_average",
         "vector_form": null,
@@ -17353,7 +17353,7 @@
         }
       ],
       "differential_operator": "d",
-      "source_min_grade": null,
+      "source_min_grade": 12,
       "school_presentation": {
         "scalar_form": "finite_average",
         "vector_form": null,

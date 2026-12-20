@@ -37,7 +37,7 @@ async function openFeed(browser, width, reducedMotion) {
 
 async function search(page, query) {
   if (!await page.isVisible('#search')) await page.click('#searchToggle');
-  await page.fill('#search', query);
+  await page.fill('#search', query);await page.click('#applySearch');
 }
 
 async function checkFeedFilters(page) {
@@ -85,7 +85,7 @@ async function checkCorpus(page) {
     let count = 0;
     const missing = [];
     for (const law of laws().values()) {
-      for (const form of availableForms(law)) {
+      for (const form of availableForms(law, 'all')) {
         const zone = document.createElement('div');
         renderFormula(law, zone, form, true);
         count++;
@@ -234,7 +234,7 @@ async function checkQuantity(page) {
 async function checkEquations(page) {
   await page.click('#contextToggle');
   await page.click('#gradeToggle');
-  await page.click('[data-context-choice="grade:all"]');
+  await page.click('[data-context-choice="grade:12"]');
   await page.click('#contextToggle');
   await search(page, 'Действия над обеими частями');
   const chain = page.locator('#feed .both-sides-chain.relation-chain');
@@ -249,140 +249,51 @@ async function checkEquations(page) {
   assert.equal(await current.textContent(), '>');
 
   await search(page, 'Последовательное и параллельное соединение');
-  const track = page.locator('#feed .circuit-track');
-  const last = page.locator('#feed .circuit-quantity').last();
-  await last.click();
-  await page.waitForFunction(() => {
-    const track = document.querySelector('#feed .circuit-track');
-    return Math.abs(track.scrollWidth - track.scrollLeft - track.clientWidth) <= 1;
-  });
-  assert.equal(await last.getAttribute('aria-pressed'), 'true');
-  await track.press('ArrowLeft');
-  assert.equal(await last.getAttribute('aria-pressed'), 'false');
+  const circuit=page.locator('#etudeShelf [data-key="etudes:series-parallel"]');
+  assert.equal(await page.locator('#feed [data-key="collection:series-parallel"]').count(),0);
+  await circuit.locator('.series-cover').click();
+  const post=page.locator('.post-layer [data-key="etudes:series-parallel"]');
+  const stage=post.locator('.series-stage');
+  const position=n=>post.locator('.series-position[aria-label="Модель '+n+' / 2"]').waitFor();
+  await position(1);
+  assert.equal(await post.locator('.series-dot').count(),2);
+  assert.equal(await post.locator('.series-dot.active').count(),1);
+  const pairs=[['R','P030','P029'],['I','P037','P038'],['U','P039','P040'],['G','P041','P042'],['C','P043','P044'],['L','P045','P046'],['P','P047','P048']];
+  for(const [symbol,series,parallel] of pairs){
+    await post.locator('.circuit-series-context').filter({hasText:new RegExp('^'+symbol+'$')}).click();
+    assert.equal(await post.locator('.circuit-law-open').getAttribute('data-law'),series);
+    await stage.press('ArrowRight');await position(2);
+    assert.equal(await post.locator('.circuit-model').getAttribute('data-topology'),'parallel');
+    assert.equal(await post.locator('.circuit-law-open').getAttribute('data-law'),parallel);
+    await stage.press('ArrowLeft');await position(1);
+  }
+  await post.locator('.circuit-law-open').click();
+  await page.locator('.post-layer [data-key="formulas:P047"]').waitFor();
+  await page.click('.post-back');await position(1);
+  await page.click('.post-back');await page.waitForSelector('.post-layer',{state:'hidden'});
 }
 
 async function checkTriangleCongruence(page) {
   await search(page, 'Равенство треугольников');
-  const tile=page.locator('#feed [data-key="knowledge-post:triangle-congruence"]');
+  assert.equal(await page.locator('#feed [data-key="knowledge-post:triangle-congruence"]').count(),0);
+  const tile=page.locator('#etudeShelf [data-key="etudes:triangle-congruence"]');
   assert.equal(await tile.count(),1);
-  assert.equal(await tile.locator('.geometry-scene svg').count(),1);
-  await tile.locator('.knowledge-title').click();
-  const post=page.locator('.post-layer [data-key="knowledge-post:triangle-congruence"]');
-  const stage=post.locator('.triangle-stage'),scene=stage.locator('.triangle-page:last-child figure');
-  const snapshot=loc=>loc.locator('svg[role=img]').evaluate(el=>el.outerHTML);
-  const seed=async()=>Number(await scene.getAttribute('data-seed'));
-  const settled=()=>page.waitForFunction(()=>!document.querySelector('.triangle-stage')?.dataset.morphing);
-  const coords=()=>scene.locator('line[data-object]').evaluateAll(nodes=>nodes.map(n=>['x1','y1','x2','y2'].map(k=>n.getAttribute(k))));
-  const check=async i=>{
-    const id='TC00'+i;
-    assert.equal(await scene.getAttribute('data-case'),id);
-    assert.equal(await post.locator('[aria-pressed=true].geometry-criterion').getAttribute('data-geometry-rule'),id);
-  };
-  await check(1);
-  assert.equal(await snapshot(scene),await snapshot(tile));
-  const initial=await seed(),first=await snapshot(scene),initialCoords=await coords();
-  const originalSVG=await scene.locator('svg').elementHandle();
-  const originalEdge=await scene.locator('[data-object=AB]').elementHandle();
-  const glyph=stage.locator('.geometry-conclusion [data-vertex-token=A]');
-  const originalGlyph=await glyph.elementHandle();
-  const originalOperator=await stage.locator('.geometry-conclusion .geometry-operator').first().elementHandle();
-  const checkNotation=()=>stage.evaluate(el=>{
-    const names=Object.fromEntries([...el.querySelectorAll('svg [data-vertex]')].map(n=>[n.dataset.vertex,n.textContent]));
-    const tokens=[...el.querySelectorAll('[data-vertex-token]')];
-    return tokens.length>6&&tokens.every(n=>n.textContent===names[n.dataset.vertexToken]);
-  });
-  assert.ok(await checkNotation());
-  await page.keyboard.press('ArrowRight');await check(2);assert.deepEqual(await coords(),initialCoords);
-  await page.keyboard.press('ArrowLeft');await check(1);
-  const buttons=post.locator('.geometry-criterion'),nav=post.locator('.triangle-nav');
-  assert.deepEqual(await buttons.allTextContents(),['1','2','3','1','2','3','4','5','1']);
-  await page.waitForTimeout(360);
-  const box=await nav.boundingBox();
-  const cdp=await page.context().newCDPSession(page);
-  async function listenerCount(){
-    const {result}=await cdp.send('Runtime.evaluate',{expression:"document.querySelector('.triangle-stage')"});
-    const {listeners}=await cdp.send('DOMDebugger.getEventListeners',{objectId:result.objectId,depth:-1});
-    await cdp.send('Runtime.releaseObject',{objectId:result.objectId});
-    return listeners.length;
-  }
-  const before=await listenerCount();
-  assert.ok(before>0);
-  if(process.env.TRIANGLE_SCREENSHOT)await page.screenshot({path:'/tmp/triangle'+page.viewportSize().width+'.png'});
-  assert.ok(box.y+box.height<=page.viewportSize().height);
-  for(let i=1;i<=9;i++){
-    await page.keyboard.press('ArrowRight');
-    await check(i%9+1);
-    assert.equal(await seed(),initial);
-  }
-  for(let i=9;i>=1;i--){
-    await buttons.nth(i-1).click();
-    await check(i);
-    if(i===8)assert.equal(await scene.locator('[data-mark-for=BC]').count(),2);
-  }
-  await page.keyboard.press('ArrowDown');
-  if(page.viewportSize().width===390){
-    assert.equal(await stage.getAttribute('data-morphing'),'true');
-    await page.waitForFunction(before=>{const el=document.querySelector('.triangle-stage [data-object=AB]');return ['x1','y1','x2','y2'].some((k,i)=>el.getAttribute(k)!==before[i]);},initialCoords[0]);
-  }
-  await settled();assert.equal(await originalSVG.evaluate(el=>el.isConnected),true);assert.equal(await originalEdge.evaluate(el=>el.isConnected),true);
-  assert.equal(await originalGlyph.evaluate(el=>el.isConnected),true);assert.equal(await originalOperator.evaluate(el=>el.isConnected),true);assert.ok(await checkNotation());
-  const second=await snapshot(scene);
-  assert.notEqual(second,first);
-  // Check a guaranteed name-changing step (or fail after a bounded search), then return to this position.
-  const initialNotation=await stage.locator('.geometry-conclusion').textContent();
-  const operatorPositions=()=>stage.locator('.geometry-operator').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return [r.x,r.y];}));
-  const anchors=await operatorPositions();
-  let renamed=false,steps=0;
-  for(;steps<24&&!renamed;){
-    await page.keyboard.press('ArrowDown');steps++;
-    await settled();assert.ok(await checkNotation());
-    assert.deepEqual(await operatorPositions(),anchors);
-    renamed=(await stage.locator('.geometry-conclusion').textContent())!==initialNotation;
-  }
-  assert.ok(renamed);
-  for(let i=0;i<steps;i++){await page.keyboard.press('ArrowUp');await settled();}
-  assert.equal(await snapshot(scene),second);
-  await page.keyboard.press('ArrowUp');await settled();
-  assert.equal(await snapshot(scene),first);assert.ok(await checkNotation());
-  const {x,y,width,height}=await stage.boundingBox(),cx=x+width/2,cy=y+height/2;
-  if(page.viewportSize().width===390){
-    await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});
-    async function swipe(dx,dy){
-      const touch=(type,i)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:i==null?[]:[{x:cx+dx*i,y:cy+dy*i}]});
-      await touch('touchStart',0);
-      for(let i=1;i<=5;i++)await touch('touchMove',i/5);
-      await touch('touchEnd');
+  await tile.locator('.series-cover').click();
+  const post=page.locator('.post-layer [data-key="etudes:triangle-congruence"]');
+  const stage=post.locator('.series-stage');
+  for(const [i,count] of [3,5,1].entries()){
+    if(i)await stage.press('ArrowRight');
+    await post.locator('.series-position[aria-label="Модель '+(i+1)+' / 3"]').waitFor();
+    assert.equal(await post.locator('.series-dot').count(),3);
+    assert.equal(await post.locator('.series-dot.active').count(),1);
+    assert.equal(await post.locator('.series-thumb').count(),count);
+    for(const thumb of await post.locator('.series-thumb').all()){
+      const id=await thumb.getAttribute('data-rule');
+      await thumb.click();assert.equal(await stage.locator('figure').getAttribute('data-case'),id);
+      assert.equal(await post.locator('.series-position').getAttribute('aria-label'),'Модель '+(i+1)+' / 3');
     }
-    await swipe(-120,-75);await check(2);assert.equal(await seed(),initial);
-    await swipe(110,40);await check(1);
-    await swipe(55,-135);await check(1);await settled();assert.equal(await snapshot(scene),second);
-    await swipe(-55,135);await check(1);await settled();assert.equal(await snapshot(scene),first);
-    assert.equal(await page.locator('.post-layer').evaluate(el=>el.scrollTop),0);
-  }else{
-    await page.mouse.move(cx,cy);await page.mouse.down();
-    await page.mouse.move(cx-100,cy+50,{steps:6});await page.mouse.up();
-    await check(2);
-    await page.mouse.wheel(0,100);await page.mouse.wheel(0,80);
-    await page.waitForTimeout(210);await check(2);assert.equal(await seed(),(initial+1)>>>0);
-    await page.mouse.wheel(-120,0);await page.waitForTimeout(70);await check(1);
-    assert.equal(await snapshot(scene),second);
   }
-  await stage.evaluate(el=>{
-    for(let i=0;i<200;i++)el.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true}));
-  });
-  await settled();
-  assert.equal(await stage.locator('svg').count(),1);
-  assert.equal(await seed(),(initial+200+(page.viewportSize().width===390?0:1))>>>0);
-  assert.deepEqual(await nav.boundingBox(),box);
-  assert.equal(await listenerCount(),before);assert.ok(await checkNotation());
-  const latest=await snapshot(scene);
-  await page.click('.post-back');
-  await page.waitForSelector('.post-layer',{state:'hidden'});
-  assert.equal(await snapshot(tile),latest);
-  await tile.locator('.knowledge-title').click();
-  assert.equal(await snapshot(scene),latest);
-  await page.click('.post-back');
-  await page.waitForSelector('.post-layer',{state:'hidden'});
+  await page.click('.post-back');await page.waitForSelector('.post-layer',{state:'hidden'});
 }
 
 (async () => {

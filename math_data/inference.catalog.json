@@ -191,7 +191,8 @@
         "context_dates": [
           "equality"
         ]
-      }
+      },
+      "min_grade": 7
     },
     {
       "rule_id": "EQ006",
@@ -219,7 +220,8 @@
         "context_dates": [
           "equality"
         ]
-      }
+      },
+      "min_grade": 7
     },
     {
       "rule_id": "ORD001",
@@ -447,7 +449,8 @@
         "context_dates": [
           "order_notation"
         ]
-      }
+      },
+      "min_grade": 8
     },
     {
       "rule_id": "ORD010",
@@ -475,7 +478,8 @@
         "context_dates": [
           "order_notation"
         ]
-      }
+      },
+      "min_grade": 8
     },
     {
       "rule_id": "ORD011",
@@ -503,7 +507,8 @@
         "context_dates": [
           "order_notation"
         ]
-      }
+      },
+      "min_grade": 8
     },
     {
       "rule_id": "NEG001",

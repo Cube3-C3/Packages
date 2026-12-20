@@ -1,91 +1,74 @@
-function circuitSelector(row,post){
- const pairs=row.circuitPairs,root=make('section',null,'circuit-selector'),rail=make('div',null,'circuit-rail'),track=make('div',null,'circuit-track');
- root.setAttribute('aria-label',circuitTitle());rail.setAttribute('role','group');rail.setAttribute('aria-label',t('Величины: выбрать или пролистать','Quantities: select or swipe'));
- track.tabIndex=0;track.setAttribute('aria-label',t('Сравнение: горизонтальное пролистывание','Comparison: horizontal swipe'));
- const preferred=row.circuitActive||(row.matchedPairs?.includes(circuitChoice)?circuitChoice:row.matchedPairs?.[0]||circuitChoice);
- let index=Math.max(0,pairs.findIndex(p=>p.id===preferred)),drag=null,suppress=0,wheelCarry=0,wheelTime=0;
- const buttons=[],pages=[];
- for(const [i,pair] of pairs.entries()){
-  const b=button(pair.symbol,()=>go(i),'circuit-quantity');b.title=circuitPairName(pair);b.setAttribute('aria-label',b.title+' · '+pair.symbol);b.dataset.quantity=pair.id;rail.append(b);buttons.push(b);
-  const page=make('div',null,'circuit-page');page.dataset.quantity=pair.id;page.setAttribute('aria-label',circuitPairName(pair));
-  for(const [topology,law] of [['series',pair.series],['parallel',pair.parallel]]){
-   const line=make('div',null,'circuit-row');line.dataset.topology=topology;line.dataset.law=law.id;
-   const title=make('div',topology==='series'?t('Последовательно','Series'):t('Параллельно','Parallel'),'circuit-topology');
-   const zone=make('div',null,'formula-zone circuit-formula');renderFormula(law,zone,activeForm(law,post),false);
-   line.append(title,zone);page.append(line);
-  }
-  track.append(page);pages.push(page);
+// The two models express topology. Quantity selection is context within a model,
+// never a separate page; context and law come from the registered pair.
+function circuitDiagram(topology,pair){
+ const fig=make('figure',null,'circuit-model'),svg=geometrySvg('svg',{viewBox:'0 0 360 200',role:'img','aria-label':t(topology==='series'?'Последовательное соединение':'Параллельное соединение',topology==='series'?'Series connection':'Parallel connection')+' · '+pair.symbol});
+ fig.dataset.topology=topology;fig.dataset.quantity=pair.id;
+ const wire=(d,cls='circuit-wire')=>svg.append(geometrySvg('path',{d,class:cls,fill:'none'}));
+ const node=(x,y)=>svg.append(geometrySvg('circle',{cx:x,cy:y,r:4,class:'circuit-node'}));
+ const label=(x,y,text,cls='circuit-model-label')=>svg.append(geometrySvg('text',{x,y,class:cls,'text-anchor':'middle'},text));
+ const part=(x,y,i)=>{
+  // Generic two-terminal elements; only C and L use their specific schematic symbols.
+  const k=pair.symbol;
+  if(k==='C'){wire(`M${x-32} ${y} H${x-6} M${x+6} ${y} H${x+32}`);wire(`M${x-6} ${y-15} V${y+15} M${x+6} ${y-15} V${y+15}`,'circuit-element');}
+  else if(k==='L'){wire(`M${x-32} ${y} h8 `+Array.from({length:4},()=> 'a6 9 0 0 1 12 0').join(' ')+' h8','circuit-element');}
+  else {wire(`M${x-32} ${y} h8 M${x+24} ${y} h8`);svg.append(geometrySvg('rect',{x:x-24,y:y-12,width:48,height:24,rx:2,class:'circuit-element',fill:'none'}));}
+  const symbol=k+(i===1?'₁':'₂');
+  if(k==='I'){
+   const arrowY=y-30;wire(`M${x-32} ${arrowY} h64 M${x+24} ${arrowY-5} l8 5 -8 5`,'circuit-focus');
+   label(x,arrowY-6,symbol);
+  }else if(k==='U'){
+   const markY=y-23;wire(`M${x-32} ${markY+5} v-5 h64 v5`,'circuit-focus');
+   label(x,markY-5,symbol);
+  }else label(x,y-22,symbol);
+ };
+ if(topology==='series'){
+  wire('M25 100 H85 M149 100 H211 M275 100 H335');part(117,100,1);part(243,100,2);
+  node(25,100);node(335,100);
+ }else{
+  wire('M25 100 H75 V65 H148 M212 65 H285 V145 H212 M148 145 H75 V100 M285 100 H335');
+  part(180,65,1);part(180,145,2);node(25,100);node(335,100);node(75,100);node(285,100);
  }
- const detailsZone=make('div',null,'circuit-context');root.append(rail,track);
- if(post)root.append(detailsZone);
- function updateDetails(){
-  if(!post)return;detailsZone.replaceChildren();const pair=pairs[index],q=quantityIndex.get(pair.id);
-  if(q){const u=q.usages?.find(v=>v.symbol===pair.symbol),ctx={symbol:pair.symbol,usageId:u?.name_id||null,usageRole:u?.role||null,name:u?.name||null};if(roleContextVisible(q,ctx)){const b=button(circuitPairName(pair),()=>openPost(q,b,true,ctx),'component-reference');detailsZone.append(b);}}
-  for(const [topology,law] of [['series',pair.series],['parallel',pair.parallel]]){
-   const item=make('details',null,'circuit-source');item.append(make('summary',(topology==='series'?t('Последовательно','Series'):t('Параллельно','Parallel'))+' · '+t('Условия','Conditions')));
-   item.append(details(law,history(law),null,activeForm(law,true),true));detailsZone.append(item);
-  }
- }
- function paint(){
-  row.circuitActive=pairs[index].id;root.dataset.quantity=pairs[index].id;buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
-  pages.forEach((p,i)=>{p.setAttribute('aria-hidden',String(i!==index));});
-  updateDetails();if(root.isConnected)settle(pages[index]);
- }
- function activate(i,broadcast=true){
-  i=Math.max(0,Math.min(pairs.length-1,i));if(i!==index||!root.dataset.quantity){index=i;paint();}
-  if(broadcast&&circuitChoice!==pairs[i].id){
-   circuitChoice=pairs[i].id;
-   document.querySelectorAll('.circuit-selector').forEach(el=>{if(el!==root)el.dispatchEvent(new Event('circuit-choice'));});
-  }
- }
- let scrollingTo=null;
- function go(i,broadcast=true){
-  activate(i,broadcast);
-  const left=index*track.clientWidth;
-  scrollingTo=null;
-  if(!track.clientWidth)return;
-  if(broadcast&&track.scrollTo&&motionEnabled(track)){
-   scrollingTo=left;
-   track.scrollTo({left,behavior:'smooth'});
-  }else track.scrollLeft=left;
- }
- root.addEventListener('circuit-choice',()=>{const i=pairs.findIndex(p=>p.id===circuitChoice);if(i>=0)go(i,false);});
- // Programmatic scrolling crosses intermediate pages. Keep the requested quantity selected.
- track.addEventListener('scroll',()=>{
-  if(drag||!track.clientWidth)return;
-  if(scrollingTo!==null&&Math.abs(track.scrollLeft-scrollingTo)>1)return;
-  scrollingTo=null;activate(Math.round(track.scrollLeft/track.clientWidth));
- },{passive:true});
- track.addEventListener('pointerdown',()=>{scrollingTo=null;});
- track.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();go(index+(e.key==='ArrowRight'?1:-1));});
- track.addEventListener('wheel',e=>{
-  if(e.ctrlKey||e.metaKey||!e.deltaX&&!e.shiftKey)return;
-  const d=e.shiftKey?(e.deltaY||e.deltaX):e.deltaX;if(!d||!e.shiftKey&&Math.abs(e.deltaY)>Math.abs(d))return;
-  e.preventDefault();e.stopPropagation();const now=performance.now();if(now-wheelTime>180)wheelCarry=0;wheelTime=now;wheelCarry+=d*(e.deltaMode===1?16:e.deltaMode===2?80:1);
-  if(Math.abs(wheelCarry)>=35){go(index+Math.sign(wheelCarry));wheelCarry=0;}
- },{passive:false});
- track.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:track.scrollLeft,moved:false};suppress=0;});
- track.addEventListener('pointermove',e=>{
-  if(!drag||drag.id!==e.pointerId)return;
-  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.moved){if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)){drag=null;return;}if(Math.abs(dx)<9)return;drag.moved=true;track.classList.add('dragging');try{track.setPointerCapture(e.pointerId)}catch{}}
-  e.preventDefault();track.scrollLeft=drag.left-dx;
- });
- function finish(e){if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;track.classList.remove('dragging');if(!d.moved)return;suppress=performance.now()+400;
-  const dx=e.clientX-d.x,delta=Math.abs(dx)>Math.min(60,track.clientWidth*.2)?(dx<0?1:-1):0;go(index+delta);}
- track.addEventListener('pointerup',finish);track.addEventListener('pointercancel',e=>{if(!drag||e.pointerId!==drag.id)return;drag=null;track.classList.remove('dragging');go(index,false);});
- track.addEventListener('lostpointercapture',e=>{if(drag?.id===e.pointerId){drag=null;track.classList.remove('dragging');go(index,false);}});
- track.addEventListener('click',e=>{if(performance.now()<suppress){e.preventDefault();e.stopImmediatePropagation();}},true);
- rail.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();go(index+(e.key==='ArrowRight'?1:-1));buttons[index].focus({preventScroll:true});});
- paint();requestAnimationFrame(()=>{if(root.isConnected)go(index,false);});
- return root;
+ if(pair.symbol==='U')wire('M25 176 v-5 H335 v5','circuit-focus');
+ if(pair.symbol==='I')wire('M25 112 h42 m-8 -5 l8 5 -8 5','circuit-focus');
+ label(180,192,pair.symbol+'₀');
+ fig.append(svg);return fig;
 }
-function circuitCard(row,post){
- const el=make('article',null,'knowledge circuit-card');el.dataset.key=row.key;
- postHeader(el,row,post);
- if(post){const tags=renderPhysicsTags(row);if(tags)el.append(tags);}
- el.append(circuitSelector(row,post));
- const bottom=make('div',null,'card-bottom'),heading=post?make('h1',circuitTitle(),'knowledge-title'):button(circuitTitle(),()=>openPost(row,el),'knowledge-title');
- if(!post)heading.setAttribute('aria-haspopup','dialog');bottom.append(heading);el.append(bottom);
- if(!post)bindPostOpen(el,row);
- return el;
+function circuitSeries(el,row){
+ const pairs=row.circuitPairs,topologies=['series','parallel'],names=[t('Последовательно','Series'),t('Параллельно','Parallel')];
+ const header=make('header'),bar=make('div',null,'series-bar'),labelBox=make('div',null,'series-label');
+ const stage=make('div',null,'series-stage'),body=make('section',null,'series-body circuit-series-body'),contexts=make('nav',null,'series-contexts circuit-series-contexts');
+ const query=normalizeSearch(filter.search);
+ const matched=pairs.find(p=>query&&[p.symbol,p.series.id,p.parallel.id,circuitPairName(p)].some(v=>normalizeSearch(v)===query));
+ let page=matched&&normalizeSearch(matched.parallel.id)===query?1:0,active=Math.max(0,pairs.findIndex(p=>p.id===(matched?.id||circuitChoice)));
+ header.append(make('h1',title(row)),el.querySelector('.heart'));
+ el.className='study-view series';el.replaceChildren(header,bar,stage,contexts);stage.append(body);stage.tabIndex=0;stage.setAttribute('aria-live','polite');
+ const index=studyEntries.findIndex(r=>r.key===row.key),vertical=studyTrack(el,index);
+ const left=button('‹',()=>move('x',-1),'series-arrow'),right=button('›',()=>move('x',1),'series-arrow');
+ left.setAttribute('aria-label',t('Предыдущая модель','Previous model'));right.setAttribute('aria-label',t('Следующая модель','Next model'));
+ bar.append(left,labelBox,right);
+ const contextButtons=pairs.map((pair,i)=>{
+  const b=button(pair.symbol,()=>{active=i;circuitChoice=pair.id;draw()},'series-thumb circuit-series-context');
+  b.dataset.quantity=pair.id;b.setAttribute('aria-label',circuitPairName(pair));return b;
+ });contexts.append(...contextButtons);
+ function paint(target,i){
+  const pair=pairs[active],law=pair[topologies[i]],form=activeForm(law,true);
+  const formula=button(null,()=>openPost(law,formula,true,null,form),'knowledge-rule-open circuit-law-open');
+  formula.dataset.law=law.id;formula.setAttribute('aria-label',title(law));
+  const zone=make('div',null,'formula-zone');renderFormula(law,zone,form,false);formula.append(zone,make('span',title(law),'caption'));
+  target.replaceChildren(headingFor(names[i]),circuitDiagram(topologies[i],pair),formula);
+  settle(target);
+ }
+ function headingFor(name){return make('h3',name);}
+ function draw(){
+  labelBox.replaceChildren(seriesPosition(2,page));
+  left.disabled=page===0;right.disabled=page===1;
+  contextButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===active)));
+  paint(body,page);
+ }
+ const horizontal=pageTrack(body,'X',d=>{
+  if(!topologies[page+d])return null;const next=make('section',null,'series-body circuit-series-body');paint(next,page+d);return next;
+ },d=>{page+=d;draw()});
+ const trackFor=axis=>axis==='y'?vertical:horizontal;
+ function move(axis,d){trackFor(axis).finish(d);}
+ bindSceneNavigation(stage,move,(axis,delta)=>trackFor(axis).drag(delta));el.navigateScene=move;draw();return el;
 }

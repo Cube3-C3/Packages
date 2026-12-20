@@ -123,6 +123,16 @@ function triangleVariants(scene,rule){
  }
  return variants;
 }
+function seriesPosition(count,page){
+ const nav=make('div',null,'series-position');
+ nav.setAttribute('role','status');
+ for(let i=0;i<count;i++){
+  const dot=make('span',null,'series-dot');dot.setAttribute('aria-hidden','true');
+  dot.classList.toggle('active',i===page);nav.append(dot);
+ }
+ nav.setAttribute('aria-label',t('Модель ','Model ')+(page+1)+' / '+count);
+ return nav;
+}
 function triangleSeries(el,row){
  const {post,groups}=row.series,scene=post.scene,heart=el.querySelector('.heart');
  const header=make('header'),stage=make('div',null,'series-stage'),bar=make('div',null,'series-bar');
@@ -137,7 +147,8 @@ function triangleSeries(el,row){
  }
  const left=arrow('x',-1,'‹',t('Предыдущий подраздел','Previous section'));
  const right=arrow('x',1,'›',t('Следующий подраздел','Next section'));
- bar.append(left,section,right);
+ const labelBox=make('div',null,'series-label');labelBox.append(section);
+ bar.append(left,labelBox,right);
  header.append(make('h1',title(row)),heart);
  const controls=make('nav',null,'series-steps');
  for(const d of [-1,1]){
@@ -176,6 +187,7 @@ function triangleSeries(el,row){
  function draw(){
   const group=groups[page];
   section.textContent=label(group.name);
+  labelBox.replaceChildren(section,seriesPosition(groups.length,page));
   left.disabled=!page;right.disabled=page===groups.length-1;
   contexts.setAttribute('aria-label',section.textContent);
   contexts.replaceChildren(...group.members.map(({id})=>{
@@ -195,6 +207,7 @@ function triangleSeries(el,row){
 }
 function studyRecords(){
  const geometry=staticStudies();
+ const circuit=circuitStudy(rows);if(circuit)geometry.push(circuit);
  if(!etudes||filter.unit_sys!=='SI')return geometry;
  return geometry.concat(etudes.studies.flatMap(row=>{
   const links=studyLinks(row);
@@ -215,7 +228,7 @@ function changeStudy(index,session){
  if(!row||frame?.row.source!=='etudes'||row.key===frame.key)return;
 
  const node=card(row,true);
- if(row.series)session?.playback.enter(row.id);
+ if(row.series||row.circuitPairs)session?.playback.enter(row.id);
  node.studySession=session;
  Object.assign(frame,{node,row,key:row.key,scroll:0,focus:null});
  (node.querySelector('.series > header')||node).prepend(postBack);
@@ -295,7 +308,7 @@ function studyPost(el,row){
 function staticSeries(el,row){
  const members=row.series.groups.flatMap(g=>g.members);
  const header=make('header'),stage=make('div',null,'series-stage'),bar=make('nav',null,'series-bar');
- const body=make('section',null,'series-body'),count=make('h2'),footer=make('nav',null,'series-contexts');
+ const body=make('section',null,'series-body'),footer=make('nav',null,'series-contexts');
  header.append(make('h1',title(row)),el.querySelector('.heart'));
  el.className='study-view series';
  stage.tabIndex=0;stage.ariaLive='polite';stage.append(body);
@@ -308,7 +321,7 @@ function staticSeries(el,row){
   const member=members[page];
   paint(body,member);
   footer.replaceChildren(button(title(member),()=>openPost(member,footer.firstChild),'component-reference'));
-  count.textContent=(page+1)+' / '+members.length;
+  labelBox.replaceChildren(seriesPosition(members.length,page));
   left.disabled=page===0;right.disabled=page===members.length-1;
   settle(body);
  }
@@ -320,12 +333,13 @@ function staticSeries(el,row){
  const trackFor=axis=>axis==='y'?vertical:horizontal;
  const move=(axis,d)=>trackFor(axis)?.finish(d);
  const left=button('←',()=>move('x',-1),'series-arrow'),right=button('→',()=>move('x',1),'series-arrow');
- bar.append(left,count,right);
+ const labelBox=make('div',null,'series-label');bar.append(left,labelBox,right);
  bindSceneNavigation(stage,move,(axis,delta)=>trackFor(axis)?.drag(delta));
  el.navigateScene=move;draw();
  return el;
 }
 function studyCard(el,top,row,post){
+ if(post&&row.circuitPairs)return circuitSeries(el,row);
  if(post&&row.series?.post.static_series)return staticSeries(el,row);
  if(post&&row.series)return triangleSeries(el,row);
  if(post){studyPost(el,row);return el}
@@ -333,10 +347,10 @@ function studyCard(el,top,row,post){
  const name=title(row);
  const heading=button(name,()=>openPost(row,heading),'knowledge-title');
  top.prepend(heading);
- if(row.series){
+ if(row.series||row.circuitPairs){
   const cover=button(null,()=>openPost(row,cover),'study-stage series-cover');
   cover.setAttribute('aria-label',name);
-  cover.append(row.series.post.static_series?knowledgeMemberProjection(row.series.groups[0].members[0]):fixedTriangle(row.series.post.scene,row.series.groups[0].members[0].raw));
+  cover.append(row.circuitPairs?circuitDiagram('series',row.circuitPairs[0]):row.series.post.static_series?knowledgeMemberProjection(row.series.groups[0].members[0]):fixedTriangle(row.series.post.scene,row.series.groups[0].members[0].raw));
   el.append(cover);return el;
  }
  top.append(make('span',t('Этюд · СИ','Study · SI'),'caption'));

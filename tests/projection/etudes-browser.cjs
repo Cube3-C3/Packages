@@ -7,13 +7,20 @@ const base=process.env.PROJECTION_SCENES_URL||'http://localhost:8765/Projection/
 
 async function checkVertical(page,player,mobile){
  const ids=await page.locator('#etudeShelf article').evaluateAll(nodes=>nodes.map(n=>n.dataset.key.split(':')[1]));
+ const current=page.locator('.post-layer .study-view:not(.study-neighbor)');
  const wait=async i=>{
-  await page.waitForFunction(id=>document.querySelector('.study-view projection-scene-player')?.control?.getState().sceneId===id,ids[i]);
+  await page.waitForFunction(id=>document.querySelector('.post-layer .study-view:not(.study-neighbor)')?.dataset.key==='etudes:'+id,ids[i]);
   await page.waitForTimeout(260);
-  assert.equal(await player.count(),1);
-  assert.equal(await player.evaluate(n=>n.control.getState().playing),true);
+  if(['triangle-congruence','series-parallel'].includes(ids[i])){
+   assert.equal(await current.locator('.series-stage').count(),1);
+   assert.equal(await player.count(),0);
+  }else{
+   await player.locator('canvas').waitFor();
+   assert.equal(await player.count(),1);
+   assert.equal(await player.evaluate(n=>n.control.getState().playing),true);
+  }
  };
- const index=ids.indexOf('ballistics');
+ const index=ids.indexOf('ballistics'),dir=index+2<ids.length?1:-1;
  await wait(index);
  const back=await page.locator('.post-back').boundingBox(),title=await player.locator('.name').boundingBox();
  assert(back.x<title.x&&Math.abs(back.y-title.y)<32);
@@ -24,22 +31,23 @@ async function checkVertical(page,player,mobile){
  if(mobile){
   const cdp=await page.context().newCDPSession(page);
   const touch=(type,points)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:points});
-  await touch('touchStart',[{x,y}]);await touch('touchMove',[{x,y:y-145}]);
-  const neighbor=page.locator('.study-neighbor projection-scene-player');
+  await touch('touchStart',[{x,y}]);await touch('touchMove',[{x,y:y-145*dir}]);
+  const neighbor=page.locator('.study-neighbor');
   await neighbor.waitFor();
-  assert.equal(await neighbor.evaluate(n=>n.control.getState().playing),false);
-  assert(Math.abs((await first.boundingBox()).y+844-(await neighbor.boundingBox()).y)<2);
+  const preview=neighbor.locator('projection-scene-player');if(await preview.count())assert.equal(await preview.evaluate(n=>n.control.getState().playing),false);
+  assert(Math.abs((await first.boundingBox()).y+844*dir-(await neighbor.boundingBox()).y)<2);
   await touch('touchEnd',[]);
   await cdp.detach();
  }else{
-  await page.mouse.move(x,y);await page.mouse.wheel(0,125);
+  await page.mouse.move(x,y);await page.mouse.wheel(0,125*dir);
  }
- await wait(index+1);
+ await wait(index+dir);
  assert(await first.evaluate(n=>!n.isConnected&&!n.control));
- await player.locator('canvas').press('ArrowDown');await wait(index+2);
- await player.locator('.name').click();
- await player.locator('dialog button').nth(index).click();
- await wait(index);
+ const key=dir===1?'ArrowDown':'ArrowUp',reverse=dir===1?'ArrowUp':'ArrowDown';
+ const control=()=>current.locator('canvas,.series-stage').first();
+ await control().press(key);await wait(index+2*dir);
+ if(await player.count()){await player.locator('.name').click();await player.locator('dialog button').nth(index).click();await wait(index)}
+ else{await control().press(reverse);await wait(index+dir);await control().press(reverse);await wait(index)}
  await page.click('.post-back');
  await page.waitForSelector('.post-layer',{state:'hidden'});
  await page.waitForTimeout(300);
@@ -99,16 +107,16 @@ async function run(browser,width){
  assert.equal(await page.locator('#feed > .study').count(),0);
  assert(await page.locator('.etude-track').evaluate(n=>n.scrollWidth>n.clientWidth));
  if(!await page.isVisible('#search'))await page.click('#searchToggle');
- await page.fill('#search','Механика');
+ await page.fill('#search','Механика');await page.click('#applySearch');
  assert(await page.locator('#feed .knowledge:not(.study)').count()>0);
  assert(await cards.count()>0);
- await page.fill('#search','Этюд');
+ await page.fill('#search','Этюд');await page.click('#applySearch');
  await page.waitForFunction(()=>document.querySelectorAll('study-preview').length===5);
  if(mobile){
   const rail=page.locator('.etude-track');
   await center(rail);await count(1);
   const old=await page.locator('study-preview[playing]').evaluate(n=>n.config.sceneId);
-  await rail.evaluate(n=>{n.scrollLeft=n.scrollWidth});await count(1);
+  await cards.last().evaluate(n=>n.scrollIntoView({block:'nearest',inline:'center'}));await count(1);
   const next=await page.locator('study-preview[playing]').evaluate(n=>n.config.sceneId);
   assert.notEqual(next,old,'horizontal scroll changes the active preview');
   assert(await page.locator('study-preview[playing]').evaluate(n=>{
@@ -137,7 +145,7 @@ async function run(browser,width){
  await checkVertical(page,player,mobile);
  assert.deepEqual(await pos(),before);
  // One result isolates the scene's attention and makes the pause test deterministic.
- await page.fill('#search','ballistics');
+ await page.fill('#search','ballistics');await page.click('#applySearch');
  await center(stage);
  if(!mobile)await stage.hover();
  await count(1);
@@ -206,7 +214,7 @@ async function run(browser,width){
  assert.equal(await ball.locator('.heart').getAttribute('aria-pressed'),'true');
  assert(Math.abs(await page.evaluate(()=>scrollY)-y)<3);
  for(const [scene,mode,id,form] of [['rotational','speed','P052','angular'],['impulse','change','P054','impulse']]){
-  await page.fill('#search',scene);
+  await page.fill('#search',scene);await page.click('#applySearch');
   await page.locator('#feed [data-key="etudes:'+scene+'"] .study-stage').click();
   await highlight(mode);
   await player.locator('.equations').click();
@@ -223,7 +231,7 @@ async function run(browser,width){
   await page.click('.post-back');
   await page.waitForSelector('.post-layer',{state:'hidden'});
  }
- await page.fill('#search','inertia');
+ await page.fill('#search','inertia');await page.click('#applySearch');
  await page.locator('#feed [data-key="etudes:inertia"] .study-stage').click();
  await player.getByLabel('Сценарий').selectOption('single');
  await player.locator('.camera-key').click();
@@ -236,19 +244,19 @@ async function run(browser,width){
  await page.click('.post-back');
  await page.waitForSelector('.post-layer',{state:'hidden'});
  await page.emulateMedia({reducedMotion:'reduce'});
- await page.fill('#search','Этюд');
+ await page.fill('#search','Этюд');await page.click('#applySearch');
  await center(cards.nth(2));
  if(!mobile)await cards.nth(2).hover();
  await count(0);
  await cards.nth(2).locator('.study-play').click();await count(1);
- await page.fill('#search','no_such_study');
+ await page.fill('#search','no_such_study');await page.click('#applySearch');
  await count(0);
  assert.equal(await cards.count(),0);
  assert.deepEqual(await page.evaluate(()=>[stats.observers.size,stats.listeners.size]),[0,0]);
  await page.click('#contextToggle');
  await page.click('#contextToggle');await page.click('#gradeToggle');
  await page.click('[data-context-choice="grade:7"]');await page.click('#contextToggle');
- await page.click('#searchToggle');await page.fill('#search','ballistics');
+ await page.click('#searchToggle');await page.fill('#search','ballistics');await page.click('#applySearch');
  await stage.click();
  await highlight('energy');await graph('E');
  assert.equal(await law.count(),0);
@@ -262,7 +270,7 @@ async function run(browser,width){
  await page.click('#contextToggle');await page.click('#contextToggle');await page.click('#gradeToggle');
  await page.click('[data-context-choice="grade:9"]');await page.click('#contextToggle');
  if(!await page.isVisible('#search'))await page.click('#searchToggle');
- await page.fill('#search','ballistics');await stage.click();
+ await page.fill('#search','ballistics');await page.click('#applySearch');await stage.click();
  await highlight('forces');
  if(!await player.locator('.details').isVisible())await player.locator('.equations').click();
  assert.equal(await gravity.getAttribute('data-form-id'),'vector');
@@ -276,6 +284,7 @@ async function run(browser,width){
  await page.click('.post-back');await page.waitForSelector('.post-layer',{state:'hidden'});
  await page.click('#menu');
  await page.click('[data-filter-option="units:CGS"]');
+ await cards.first().waitFor({state:'detached'});
  assert.equal(await cards.count(),0);
  assert.deepEqual(errors,[]);
  const peak=await page.evaluate(()=>stats.max);
@@ -292,7 +301,7 @@ async function run(browser,width){
   });
   await page.reload();
   await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('12/12 JSON'));
-  await page.click('#searchToggle');await page.fill('#search','ballistics');
+  await page.click('#searchToggle');await page.fill('#search','ballistics');await page.click('#applySearch');
   await stage.waitFor();await center(stage);await play.click();
   await page.waitForFunction(()=>document.querySelector('.study-play')?.disabled);
   await stage.click();

@@ -18,10 +18,10 @@ const api=new Function('D','env','t',`let {filter,snapshot,subjects,topics,view,
 const usages=Object.values(catalogs.usages.usages).flat();
 assert.equal(usages.length,116);
 assert.equal(new Set(usages.map(u=>u.name_id)).size,usages.length);
-assert.ok(usages.every(u=>u.min_grade===null||Number.isInteger(u.min_grade)&&u.min_grade>=5&&u.min_grade<=11));
+assert.ok(usages.every(u=>Number.isInteger(u.min_grade)&&u.min_grade>=5&&u.min_grade<=12));
 assert.equal(rows.length,78);
 assert.equal(rows.flatMap(r=>r.usages).length,116);
-const expected={5:[14,8],6:[29,20],7:[48,34],8:[64,40],9:[92,59],10:[103,68],11:[103,68],all:[116,78]};
+const expected={5:[15,9],6:[30,21],7:[52,38],8:[68,44],9:[99,65],10:[112,75],11:[116,78],12:[116,78],all:[116,78]};
 const roles=row=>api.quantityRoleChoices(row).map(x=>x.usageId);
 const byId=id=>rows.find(r=>r.id===id);
 const length=byId('Q008'),voltage=byId('Q012'),angle=byId('Q043');
@@ -60,10 +60,12 @@ check(roles(length).includes('S025')&&roles(length).includes('S026')&&!roles(len
 env.filter.search='амплитуда';
 check(!api.matches(length),'oscillations are beyond the grade 8 navigation context');
 env.filter.search='';
-env.filter.grade='11';
-check(!api.gradeVisible(byId('M010')),'outside school hidden');
+env.filter.grade='10';
+check(!api.gradeVisible(byId('M010')),'first-year constant beyond horizon');
+env.filter.grade='12';
+check(api.gradeVisible(byId('M010')),'first-year constant accessible');
 env.filter.grade='all';
-check(api.gradeVisible(byId('M010')),'all restores outside');
+check(api.gradeVisible(byId('M010')),'all retains first-year constant');
 // Geometric formulas share the source and graph but belong to geometry, not physics.
 const formulaRows=D.records({formulas:require('./formula-catalog.fixture.cjs')});
 const geometry=formulaRows.filter(r=>r.raw.domain==='geometry'),physics=formulaRows.filter(r=>r.raw.domain!=='geometry');

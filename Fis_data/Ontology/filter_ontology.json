@@ -237,7 +237,7 @@
           "match_domains": [
             "particle_physics"
           ],
-          "min_grade": null
+          "min_grade": 11
         },
         {
           "id": "astronomy_astrophysics",
