@@ -90,6 +90,7 @@ export function mountPortrait(host,root,o){
   if(id==='translational'&&scenario(s)==='circle')legend.textContent='|v| = const · направление меняется';
   if(id==='inertia')legend.append(make('span','m = 2 кг · R = 1 м · M = 1,12 Н·м'));
   if(id==='impulse')legend.append(make('span','m₁ = m₂ = 1 кг'));
+  tabs.style.setProperty('--context-count',groups.length);
   tabs.replaceChildren(...groups.map(({contextId:key})=>{
    const name=o.contextLabel(key);
    const b=control(name,name,()=>{
@@ -109,7 +110,11 @@ export function mountPortrait(host,root,o){
   const choices=group.functions;
   selectGraph(choices.find(g=>g.id===memory.get(group.contextId))||choices.find(g=>g.laws.length)||choices[0]);
  }
+ function hintContext(key){
+  for(const button of tabs.children)button.classList.toggle('context-hint',button.dataset.mode===key);
+ }
  function selectGraph(g){
+  hintContext(null);
   if(kind==='graph'&&g.static)g=options.find(x=>!x.static&&x.id===s.lastChart)||options.find(x=>!x.static);
   if(!g.static)s.lastChart=g.id;
   memory.set(g.mode,g.id);s.graphId=g.id;s.projection=g.mode;s.selected.add(g.mode);
@@ -267,7 +272,7 @@ export function mountPortrait(host,root,o){
  reduced.addEventListener('change',()=>{if(reduced.matches){stop();paint()}},{signal});
  camera(false);refresh();panel(kind);
  const ro=new ResizeObserver(rebuild);ro.observe(canvas);ro.observe(svg);
- host.control={select:key=>selectGraph(options.find(g=>g.id===key)),play:()=>setPlaying(true),pause:()=>setPlaying(false),seek:setTime,
+ host.control={hintContext,select:key=>selectGraph(options.find(g=>g.id===key)),play:()=>setPlaying(true),pause:()=>setPlaying(false),seek:setTime,
   getState:()=>({sceneId:id,studyId:key,shape:s.shape,time:s.simTime,graphId:s.graphId,phenomenon:scenario(s),playing,captured,kind})};
  return ()=>{stop();events.abort();ro.disconnect();root.replaceChildren();host.control=null;host.cleanup=null};
 }

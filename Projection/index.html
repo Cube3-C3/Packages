@@ -319,10 +319,14 @@ body:has(.post-layer.vertical:not([hidden])) .dock{display:none}
 .vertical .post-shell>.feed{position:relative;overflow:clip;display:block}
 .vertical .study-view{max-width:720px;margin:auto}
 .vertical .study-neighbor{position:absolute;inset:0;pointer-events:none}
-.study-laws .study-law{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;border-bottom:1px solid #ffffff15}
-.study-laws .law-pick{text-align:left;min-width:0;padding:5px 8px;color:#b5c3d6;font-size:13px;border-left:3px solid transparent}
-.study-laws .law-pick[aria-pressed=true]{color:#87e8da;background:#87e8da0c;border-color:currentColor}
-.study-laws .law-open{height:44px;font-size:27px;color:#87e8da}
+.study-laws{display:grid;gap:6px;min-width:0}
+.study-laws .study-law{display:grid;grid-template-columns:minmax(0,1fr) 48px;align-items:stretch;gap:2px;min-width:0}
+.study-laws .law-pick,.study-laws .law-open{background:#ffffff06;color:#b5c3d6;min-height:48px;border:0;touch-action:manipulation}
+.study-laws .law-pick{text-align:left;min-width:0;padding:9px 10px;font-size:13px;border-radius:12px 3px 3px 12px;display:grid;align-content:center;gap:3px}
+.study-laws .study-law[data-active=true] .law-pick{background:#21383f}
+.study-laws .law-open{width:100%;height:auto;align-self:stretch;display:grid;place-items:center;font-size:27px;border-radius:3px 12px 12px 3px;padding:0}
+.study-laws .study-law :is(.law-pick,.law-open):focus-visible{background:#204446;color:#87e8da;outline-offset:-2px}
+@media(any-hover:hover){.study-laws .study-law :is(.law-pick,.law-open):hover{background:#204446;color:#87e8da}}
 .vertical .study-law :is(.formula-zone,.formula-lines){justify-items:start;text-align:left;min-height:0;padding:0;gap:0}
 .vertical .study-law .formula{--fs:21px}
 .series-stage .scene-highlight,.series-stage [data-mark-for]{filter:brightness(1.25) drop-shadow(0 0 3px #ffffff42)}
@@ -4007,7 +4011,7 @@ dialog button{display:block;width:100%;padding:12px;text-align:left;border-radiu
 .chart-svg text{paint-order:stroke;stroke:#141b27;stroke-width:3px}
 @media(max-height:580px){.function-chart{height:132px}.strip{height:64px}.chip.picked{padding:2px 8px}.values{line-height:15px}.drawer.graph .handle{height:16px}}
 .tools button,.tools select{background:#1c2635}.legend{background:#10151fc9;border-radius:8px;padding:3px 6px}.function-chart .time{z-index:1}.function-chart .track{z-index:2}
-.tabs .on.secondary{background:#203036;color:#8ab9be}.tabs .on.primary{box-shadow:inset 0 0 0 1px #74deca77;color:#aefff0}.tabs button{flex:none}.tabs{touch-action:pan-x pan-y}
+.tabs .on.secondary{background:#203036;color:#8ab9be}.tabs .on.primary{background:#204446;color:#aefff0}.tabs button{flex:none}.tabs{touch-action:pan-x pan-y}
 .stage,.stage.active,.drawer,.drawer.closed,.drawer.laws{touch-action:auto}
 .stage canvas,.handle,.equations,.camera-key,.track,.function-chart{touch-action:none;user-select:none;-webkit-touch-callout:none}
 .stage canvas{cursor:pointer}
@@ -4060,21 +4064,28 @@ dialog button{display:block;width:100%;padding:12px;text-align:left;border-radiu
    The collapsed footer reserves a constant area. Expanded descriptions cover
    the bottom of the stage without resizing its canvas; graph mode has its own
    fixed-height layout. */
-.frame{--summary-height:clamp(112px,15dvh,136px);--timeline-height:46px;--law-height:clamp(128px,32dvh,300px)}
+.frame{--summary-height:clamp(122px,16dvh,144px);--timeline-height:46px;--law-height:clamp(150px,40dvh,350px);--tabs-height:52px}
 .name{cursor:default}
 .drawer.closed,.drawer.laws{flex:none;height:var(--summary-height)}
-.drawer.closed{display:grid;grid-template-rows:40px minmax(0,1fr)}
+/* The context tiles occupy one stable, full-height row, including when a
+   formula outlines a context. Never scroll a relevant tile out of view. */
+.tabs{display:grid;grid-template-columns:repeat(var(--context-count,4),minmax(0,1fr));height:var(--tabs-height);align-items:stretch;gap:6px;padding:4px 10px;overflow:visible;touch-action:manipulation}
+.tabs button{min-width:0;white-space:normal;overflow-wrap:anywhere;font-size:clamp(11px,2.7vw,13px);line-height:1.2;padding:4px 5px;border-radius:12px}
+.tabs button.on.primary{background:#204446;color:#aefff0}
+.tabs button.context-hint,.tabs button.on.context-hint{box-shadow:inset 0 0 0 2px var(--a)}
+@media(any-hover:hover){.frame :is(.tabs button,.chip,.arrow,.equations,.tools button,.rail button,.play):not(:disabled):hover{background:#204446;color:var(--a)}}
+.drawer.closed{display:grid;grid-template-rows:var(--tabs-height) minmax(0,1fr)}
 .drawer.closed .pager{height:100%;min-height:0;padding:0 0 8px}
 .drawer.closed .equations{height:100%;padding:4px 0;overflow:visible}
 .drawer.laws{height:var(--summary-height);animation:none;background:transparent;border:0;overflow:visible;z-index:3}
 .drawer.laws .details{position:absolute;bottom:0;left:0;right:0;height:var(--law-height);max-height:none;background:#141b27;padding:8px 12px;overflow-x:hidden;overflow-y:auto}
-.drawer.laws .tabs{position:absolute;bottom:var(--law-height);left:0;right:0;height:40px;background:#141b27;z-index:2}
-.drawer.laws .handle{position:absolute;bottom:calc(var(--law-height) + 40px);left:0;background:#141b27;border-radius:20px 20px 0 0;z-index:1}
-.frame:has(.drawer.laws) .rail{bottom:max(10px,calc(var(--law-height) + 68px - var(--summary-height)))}
-.frame:has(.drawer.laws) .rail:has(.camera-key.on){bottom:max(62px,calc(var(--law-height) + 120px - var(--summary-height)))}
+.drawer.laws .tabs{position:absolute;bottom:var(--law-height);left:0;right:0;height:var(--tabs-height);background:#141b27;z-index:2}
+.drawer.laws .handle{position:absolute;bottom:calc(var(--law-height) + var(--tabs-height));left:0;background:#141b27;border-radius:20px 20px 0 0;z-index:1}
+.frame:has(.drawer.laws) .rail{bottom:max(10px,calc(var(--law-height) + var(--tabs-height) + 32px - var(--summary-height)))}
+.frame:has(.drawer.laws) .rail:has(.camera-key.on){bottom:max(62px,calc(var(--law-height) + var(--tabs-height) + 84px - var(--summary-height)))}
 .drawer.graph .strip,.drawer.graph .strip.many{height:104px;flex:none}
 .row{flex:none;height:var(--timeline-height);z-index:4}
-@media(max-height:580px){.frame{--summary-height:100px}.drawer.graph .strip,.drawer.graph .strip.many{height:78px}}
+@media(max-height:580px){.frame{--summary-height:108px;--tabs-height:46px;--law-height:clamp(104px,34dvh,190px)}.drawer.graph .strip,.drawer.graph .strip.many{height:78px}}
 `;
 
 Object.assign(exports,{portraitStyle});
@@ -4172,6 +4183,7 @@ function mountPortrait(host,root,o){
   if(id==='translational'&&scenario(s)==='circle')legend.textContent='|v| = const · направление меняется';
   if(id==='inertia')legend.append(make('span','m = 2 кг · R = 1 м · M = 1,12 Н·м'));
   if(id==='impulse')legend.append(make('span','m₁ = m₂ = 1 кг'));
+  tabs.style.setProperty('--context-count',groups.length);
   tabs.replaceChildren(...groups.map(({contextId:key})=>{
    const name=o.contextLabel(key);
    const b=control(name,name,()=>{
@@ -4191,7 +4203,11 @@ function mountPortrait(host,root,o){
   const choices=group.functions;
   selectGraph(choices.find(g=>g.id===memory.get(group.contextId))||choices.find(g=>g.laws.length)||choices[0]);
  }
+ function hintContext(key){
+  for(const button of tabs.children)button.classList.toggle('context-hint',button.dataset.mode===key);
+ }
  function selectGraph(g){
+  hintContext(null);
   if(kind==='graph'&&g.static)g=options.find(x=>!x.static&&x.id===s.lastChart)||options.find(x=>!x.static);
   if(!g.static)s.lastChart=g.id;
   memory.set(g.mode,g.id);s.graphId=g.id;s.projection=g.mode;s.selected.add(g.mode);
@@ -4349,7 +4365,7 @@ function mountPortrait(host,root,o){
  reduced.addEventListener('change',()=>{if(reduced.matches){stop();paint()}},{signal});
  camera(false);refresh();panel(kind);
  const ro=new ResizeObserver(rebuild);ro.observe(canvas);ro.observe(svg);
- host.control={select:key=>selectGraph(options.find(g=>g.id===key)),play:()=>setPlaying(true),pause:()=>setPlaying(false),seek:setTime,
+ host.control={hintContext,select:key=>selectGraph(options.find(g=>g.id===key)),play:()=>setPlaying(true),pause:()=>setPlaying(false),seek:setTime,
   getState:()=>({sceneId:id,studyId:key,shape:s.shape,time:s.simTime,graphId:s.graphId,phenomenon:scenario(s),playing,captured,kind})};
  return ()=>{stop();events.abort();ro.disconnect();root.replaceChildren();host.control=null;host.cleanup=null};
 }
@@ -7790,6 +7806,25 @@ function changeStudy(index,session){
  window.history.replaceState({...window.history.state,projectionPost:row.key},'');
  postBack.focus({preventScroll:true});
 }
+// Context and formula ranks use a stable, profile-relative order. Unlike
+// feed sampling, equal relevance keeps registered order; selection is not rank.
+function rankStudyItems(items,grade=filter.grade||'all'){
+ return grade==='all'?items:items.slice().sort((a,b)=>(b.weight??0)-(a.weight??0));
+}
+function studyLawEntries(groups,resolve){
+ const index=new Map();
+ for(const group of groups)for(const fn of group.functions)for(const ref of fn.laws){
+  const {lawId,formId}=ref,key=lawId+':'+formId;
+  let entry=index.get(key);
+  if(!entry){
+   const pair=resolve(lawId,formId);if(!pair)continue;
+   entry={...pair,contexts:[],objects:new Set()};index.set(key,entry);
+  }
+  if(!entry.contexts.includes(group.contextId))entry.contexts.push(group.contextId);
+  if(ref.phenomenon==='compare'&&ref.objects)entry.objects.add(ref.objects);
+ }
+ return [...index.values()];
+}
 function studyPost(el,row){
  const heart=el.querySelector('.heart'),laws=make('div',null,'study-laws'),summary=make('span',null,'study-summary');
  el.className='study-view';
@@ -7804,48 +7839,57 @@ function studyPost(el,row){
   energy:['Энергия','Energy'],speed:['Скорость','Speed'],acceleration:['Ускорение','Acceleration'],
   rotation:['Вращение','Rotation'],radius:['Радиус','Radius'],torque:['Момент силы','Torque'],
   impulse:['Импульс','Momentum'],distance:['Расстояние','Distance'],change:['Изменение','Change']};
- const rank=items=>relevanceActive()?weightedSequence(items,
-  x=>x.weight??ProjectionContentPolicy.school.unclassified_weight,x=>x.key):items;
- let groups;
+ let groups,renderedGroups,entries=[],selectedContexts=new Set(),lawWidth=0;
  const linked=studyLinks(row);
  function zones(phenomenon,graphs,shape){
-  groups=etudes.zones(row.sceneId,phenomenon,graphs,linked,rank,shape);
+  groups=etudes.zones(row.sceneId,phenomenon,graphs,linked,rankStudyItems,shape);
   return groups;
  }
- function onSelection({contextId,functionId,selected,page}){
-  // The chosen graph comes first, then the other laws for the highlighted layers.
-  const functions=groups.filter(g=>selected.has(g.contextId)).flatMap(g=>g.functions);
-  const primary=functions.find(g=>g.id===functionId&&g.mode===contextId);
-  const ordered=[primary,...functions.filter(g=>g!==primary)].filter(Boolean);
-  const seen=new Set(),entries=[];
-  laws.replaceChildren();summary.replaceChildren();
-  for(const g of ordered)for(const {lawId,formId,objects,phenomenon} of g.laws){
-   const law=lawIndex.get('formulas:'+lawId),form=law&&activeForm(law,true,{id:formId});
-   if(!form||form.id!==formId||seen.has(lawId))continue;
-   seen.add(lawId);
-   const link=make('div',null,'study-law');
-   Object.assign(link.dataset,{lawId,formId});
-   const name=(phenomenon==='compare'&&objects?objects+' · ':'')+(label(presentationText(law,'name',form))||law.id);
-   const pick=button(null,()=>el.querySelector('projection-scene-player').control.select(g.id),'law-pick');
-   pick.setAttribute('aria-pressed',String(g===primary));
-   const zone=make('div',null,'formula-zone');
-   renderFormula(law,zone,form,false);
-   pick.append(zone,make('span',name));
-   const go=button('›',()=>openPost(law,go,true,null,form),'law-open');
-   go.setAttribute('aria-label',name);
-   link.append(pick,go);
-   laws.append(link);entries.push({law,form});
+ function onSelection({contextId,selected,page}){
+  selectedContexts=new Set(selected);
+  if(renderedGroups!==groups){
+   renderedGroups=groups;lawWidth=0;
+   entries=studyLawEntries(groups,(lawId,formId)=>{
+    const law=lawIndex.get('formulas:'+lawId),form=law&&activeForm(law,true,{id:formId});
+    return form&&form.id===formId?{law,form}:null;
+   });
+   laws.replaceChildren();
+   for(const entry of entries){
+    const {law,form,contexts,objects}=entry;
+    const link=make('div',null,'study-law');
+    Object.assign(link.dataset,{lawId:law.id,formId:form.id,contexts:contexts.join(' '),context:contexts[0]});
+    const name=(objects.size?[...objects].join(', ')+' · ':'')+(label(presentationText(law,'name',form))||law.id);
+    // Hint the first applicable context in tile order (an already active one
+    // if present); the formula never changes the graph/layer by itself.
+    const pick=button(null,()=>{
+     const target=contexts.find(c=>selectedContexts.has(c))||contexts[0];
+     el.querySelector('projection-scene-player')?.control?.hintContext(target);
+    },'law-pick');
+    pick.setAttribute('aria-label',name+' · '+t('Показать контекст','Show context'));
+    const zone=make('div',null,'formula-zone');renderFormula(law,zone,form,false);
+    pick.append(zone,make('span',name));
+    const go=button('›',()=>openPost(law,go,true,null,form),'law-open');
+    go.setAttribute('aria-label',t('Открыть закон: ','Open law: ')+name);
+    link.append(pick,go);laws.append(link);entry.node=link;
+   }
+   if(!entries.length)laws.append(make('p',t('Нет связанных формул','No linked formulas'),'caption'));
   }
-  if(!entries.length){
-   laws.append(make('p',t('Нет связанных формул','No linked formulas'),'caption'));
-   summary.append(make('span',labels[contextId][state.lang==='en'?1:0]+' · '+t('Описание','Description')));
+  // Rows stay mounted and preserve order, scroll and keyboard focus while
+  // context tiles are toggled. Only applicability/background changes.
+  const active=entries.filter(entry=>{
+   const on=entry.contexts.some(c=>selectedContexts.has(c));
+   entry.node.dataset.active=String(on);return on;
+  });
+  summary.replaceChildren();
+  if(!active.length)summary.append(make('span',labels[contextId][state.lang==='en'?1:0]+' · '+t('Описание','Description')));
+  for(const {law,form} of active.slice(page*2,page*2+2)){
+   const zone=make('span',null,'formula-zone');renderFormula(law,zone,form,false);summary.append(zone);
   }
-  for(const {law,form} of entries.slice(page*2,page*2+2)){
-   const zone=make('span',null,'formula-zone');
-   renderFormula(law,zone,form,false);summary.append(zone);
+  if(laws.isConnected){
+   if(laws.offsetWidth&&laws.offsetWidth!==lawWidth){lawWidth=laws.offsetWidth;settle(laws)}
+   settle(summary);
   }
-  if(laws.isConnected){settle(laws);settle(summary)}
-  return Math.ceil(entries.length/2);
+  return Math.ceil(active.length/2);
  }
  globalThis.ProjectionSceneBundle.load('player.mjs').then(({createPlayer,createSession})=>{
   const session=el.studySession??=createSession();

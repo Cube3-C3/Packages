@@ -181,8 +181,14 @@ async function run(browser,width){
  const projectionLabel=await law.locator('.formula').first().getAttribute('aria-label');
  assert(projectionLabel);
  assert.equal(await law.locator('.study-description').count(),0);
+ const order=await page.locator('.study-laws .study-law').evaluateAll(nodes=>nodes.map(n=>n.dataset.lawId+':'+n.dataset.formId));
+ const stateBeforeHint=await player.evaluate(n=>n.control.getState().graphId);
  await law.locator('.law-pick').click();
- assert.equal(await law.locator('.law-pick').getAttribute('aria-pressed'),'true');
+ assert.equal(await law.getAttribute('data-active'),'true');
+ assert.equal(await player.locator('.tabs .context-hint').getAttribute('data-mode'),'energy');
+ assert.equal(await player.evaluate(n=>n.control.getState().graphId),stateBeforeHint);
+ const formulaRow=await law.boundingBox(),goBox=await law.locator('.law-open').boundingBox();
+ assert(Math.abs(formulaRow.height-goBox.height)<=1,'link fills the entire row height');
  assert.equal(await player.locator('select,dialog').count(),0);
  assert.equal(await player.evaluate(n=>n.control.getState().phenomenon),'vacuum_only');
  const canvas=player.locator('canvas');
@@ -209,7 +215,14 @@ async function run(browser,width){
  await highlight('energy'); // remove the active secondary selection
  if(await player.locator('[data-mode=measure]').getAttribute('aria-pressed')!=='true')await highlight('measure');
  assert.equal(await player.evaluate(n=>n.control.getState().graphId),'y');
- assert.equal(await law.count(),0);
+ assert.equal(await law.getAttribute('data-active'),'false','law remains present when its context is inactive');
+ assert.deepEqual(await page.locator('.study-laws .study-law').evaluateAll(nodes=>nodes.map(n=>n.dataset.lawId+':'+n.dataset.formId)),order);
+ await law.locator('.law-pick').click();
+ assert.equal(await player.locator('.tabs .context-hint').getAttribute('data-mode'),'energy');
+ assert.equal(await player.evaluate(n=>n.control.getState().graphId),'y');
+ await highlight('energy');
+ assert.equal(await law.getAttribute('data-active'),'true');
+ assert.equal(await player.locator('.tabs .context-hint').count(),0);
  await page.click('.post-layer .heart');
  await page.click('.post-back');
  await page.waitForSelector('.post-layer',{state:'hidden'});

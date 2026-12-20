@@ -79,7 +79,7 @@ dialog button{display:block;width:100%;padding:12px;text-align:left;border-radiu
 .chart-svg text{paint-order:stroke;stroke:#141b27;stroke-width:3px}
 @media(max-height:580px){.function-chart{height:132px}.strip{height:64px}.chip.picked{padding:2px 8px}.values{line-height:15px}.drawer.graph .handle{height:16px}}
 .tools button,.tools select{background:#1c2635}.legend{background:#10151fc9;border-radius:8px;padding:3px 6px}.function-chart .time{z-index:1}.function-chart .track{z-index:2}
-.tabs .on.secondary{background:#203036;color:#8ab9be}.tabs .on.primary{box-shadow:inset 0 0 0 1px #74deca77;color:#aefff0}.tabs button{flex:none}.tabs{touch-action:pan-x pan-y}
+.tabs .on.secondary{background:#203036;color:#8ab9be}.tabs .on.primary{background:#204446;color:#aefff0}.tabs button{flex:none}.tabs{touch-action:pan-x pan-y}
 .stage,.stage.active,.drawer,.drawer.closed,.drawer.laws{touch-action:auto}
 .stage canvas,.handle,.equations,.camera-key,.track,.function-chart{touch-action:none;user-select:none;-webkit-touch-callout:none}
 .stage canvas{cursor:pointer}
@@ -132,19 +132,26 @@ dialog button{display:block;width:100%;padding:12px;text-align:left;border-radiu
    The collapsed footer reserves a constant area. Expanded descriptions cover
    the bottom of the stage without resizing its canvas; graph mode has its own
    fixed-height layout. */
-.frame{--summary-height:clamp(112px,15dvh,136px);--timeline-height:46px;--law-height:clamp(128px,32dvh,300px)}
+.frame{--summary-height:clamp(122px,16dvh,144px);--timeline-height:46px;--law-height:clamp(150px,40dvh,350px);--tabs-height:52px}
 .name{cursor:default}
 .drawer.closed,.drawer.laws{flex:none;height:var(--summary-height)}
-.drawer.closed{display:grid;grid-template-rows:40px minmax(0,1fr)}
+/* The context tiles occupy one stable, full-height row, including when a
+   formula outlines a context. Never scroll a relevant tile out of view. */
+.tabs{display:grid;grid-template-columns:repeat(var(--context-count,4),minmax(0,1fr));height:var(--tabs-height);align-items:stretch;gap:6px;padding:4px 10px;overflow:visible;touch-action:manipulation}
+.tabs button{min-width:0;white-space:normal;overflow-wrap:anywhere;font-size:clamp(11px,2.7vw,13px);line-height:1.2;padding:4px 5px;border-radius:12px}
+.tabs button.on.primary{background:#204446;color:#aefff0}
+.tabs button.context-hint,.tabs button.on.context-hint{box-shadow:inset 0 0 0 2px var(--a)}
+@media(any-hover:hover){.frame :is(.tabs button,.chip,.arrow,.equations,.tools button,.rail button,.play):not(:disabled):hover{background:#204446;color:var(--a)}}
+.drawer.closed{display:grid;grid-template-rows:var(--tabs-height) minmax(0,1fr)}
 .drawer.closed .pager{height:100%;min-height:0;padding:0 0 8px}
 .drawer.closed .equations{height:100%;padding:4px 0;overflow:visible}
 .drawer.laws{height:var(--summary-height);animation:none;background:transparent;border:0;overflow:visible;z-index:3}
 .drawer.laws .details{position:absolute;bottom:0;left:0;right:0;height:var(--law-height);max-height:none;background:#141b27;padding:8px 12px;overflow-x:hidden;overflow-y:auto}
-.drawer.laws .tabs{position:absolute;bottom:var(--law-height);left:0;right:0;height:40px;background:#141b27;z-index:2}
-.drawer.laws .handle{position:absolute;bottom:calc(var(--law-height) + 40px);left:0;background:#141b27;border-radius:20px 20px 0 0;z-index:1}
-.frame:has(.drawer.laws) .rail{bottom:max(10px,calc(var(--law-height) + 68px - var(--summary-height)))}
-.frame:has(.drawer.laws) .rail:has(.camera-key.on){bottom:max(62px,calc(var(--law-height) + 120px - var(--summary-height)))}
+.drawer.laws .tabs{position:absolute;bottom:var(--law-height);left:0;right:0;height:var(--tabs-height);background:#141b27;z-index:2}
+.drawer.laws .handle{position:absolute;bottom:calc(var(--law-height) + var(--tabs-height));left:0;background:#141b27;border-radius:20px 20px 0 0;z-index:1}
+.frame:has(.drawer.laws) .rail{bottom:max(10px,calc(var(--law-height) + var(--tabs-height) + 32px - var(--summary-height)))}
+.frame:has(.drawer.laws) .rail:has(.camera-key.on){bottom:max(62px,calc(var(--law-height) + var(--tabs-height) + 84px - var(--summary-height)))}
 .drawer.graph .strip,.drawer.graph .strip.many{height:104px;flex:none}
 .row{flex:none;height:var(--timeline-height);z-index:4}
-@media(max-height:580px){.frame{--summary-height:100px}.drawer.graph .strip,.drawer.graph .strip.many{height:78px}}
+@media(max-height:580px){.frame{--summary-height:108px;--tabs-height:46px;--law-height:clamp(104px,34dvh,190px)}.drawer.graph .strip,.drawer.graph .strip.many{height:78px}}
 `;

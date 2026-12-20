@@ -73,23 +73,47 @@ test('étude links use class forms with reviewed instantaneous and impulse forms
  filter.unit_sys='CGS';assert.deepEqual(links('ballistics'),[]);
 });
 
-test('Étude description and law navigation share the same active form and renderer',()=>{
- const law={id:'P056',key:'formulas:P056'},form={id:'vector',lines:['vec(F)=m vec(g)']};
- let current=form,rendered=null,opened=null;
- const make=(tag,text,cls)=>({tag,text,cls,dataset:{},setAttribute(){},children:[],append(...v){this.children.push(...v)},prepend(v){this.children.unshift(v)}});
- const laws=make('div');laws.replaceChildren=()=>{laws.children=[]};laws.isConnected=true;
- const summary=make('span');summary.replaceChildren=()=>{summary.children=[]};
- const groups=[{contextId:'forces',functions:[{id:'Fg',mode:'forces',laws:[{lawId:law.id,formId:form.id}]}]}];
- const api=new Function('summary','labels','state','groups','laws','lawIndex','activeForm','make','button','renderFormula','openPost','label','presentationText','t','settle',
-   chunk(' function onSelection({contextId,functionId,selected,page}){',"\n globalThis.ProjectionSceneBundle.load('player.mjs')")+'return onSelection;')
- (summary,{forces:['Силы','Forces']},{lang:'ru'},groups,laws,new Map([[law.key,law]]),()=>current,make,(_text,onclick,cls)=>Object.assign(make('button',null,cls),{onclick}),(...args)=>{rendered=args;},(...args)=>{opened=args;},v=>v,(_l,k,f)=>k+':'+f.id,(ru,en)=>ru,()=>{});
- api({contextId:'forces',functionId:'Fg',selected:new Set(['forces']),page:0});
- const link=laws.children[0];assert.equal(summary.children.length,1);
- assert.equal(link.dataset.formId,'vector');assert.equal(rendered[0],law);assert.equal(rendered[2],form);
- assert.equal(link.children[0].children[1].text,'name:vector');
- link.children[1].onclick();assert.equal(opened[0],law);assert.equal(opened[4],form);
- current={id:'source'};
- api({contextId:'forces',functionId:'Fg',selected:new Set(['forces']),page:0});
+test('étude context rank is deterministic and follows the class profile, preserving model order on ties',()=>{
+ const rank=new Function(chunk('function rankStudyItems(', 'function studyPost(')+'return rankStudyItems;')();
+ const weight=new Function(chunk('function classWeight(', 'let relevanceSeed=')+'return classWeight;')();
+ const items=[{id:'forces',grade:7},{id:'energy',grade:9},{id:'path',grade:7},{id:'unlinked'}];
+ const ordered=grade=>rank(items.map(x=>({...x,weight:x.grade?weight(x.grade,grade):undefined})),grade).map(x=>x.id);
+ assert.deepEqual(ordered('7'),['forces','path','energy','unlinked']);
+ assert.deepEqual(ordered('9'),['energy','forces','path','unlinked']);
+ assert.deepEqual(ordered('all'),items.map(x=>x.id));
+ assert.deepEqual(ordered('9'),ordered('9'));
+});
+
+test('étude full law list stays in context order; hints do not select, links retain exact forms',()=>{
+ const lawsById=new Map(['P056','P064','P004'].map(id=>[id,{id,key:'formulas:'+id}]));
+ const form={id:'vector',lines:['vec(F)=m vec(g)']};
+ let current=form,opened=null,hinted=null,renders=0;
+ const make=(tag,text,cls)=>({tag,text,cls,dataset:{},attrs:{},setAttribute(k,v){this.attrs[k]=v},children:[],append(...v){this.children.push(...v)},replaceChildren(...v){this.children=v}});
+ const laws=make('div');laws.isConnected=true;laws.offsetWidth=300;const summary=make('span');
+ const ref=id=>({lawId:id,formId:form.id});
+ const group=(contextId,ids)=>({contextId,functions:[{laws:ids.map(ref)}]});
+ const groups=[group('energy',['P064','P056']),group('forces',['P056']),group('path',['P004'])];
+ const el={querySelector:()=>({control:{hintContext:id=>{hinted=id}}})};
+ const api=new Function('el','summary','labels','state','groups','laws','lawIndex','activeForm','make','button','renderFormula','openPost','label','presentationText','t','settle',
+   chunk('function rankStudyItems(', 'function studyPost(')+ 'let renderedGroups,entries=[],selectedContexts=new Set(),lawWidth=0;'+
+   chunk(' function onSelection({contextId,selected,page}){',"\n globalThis.ProjectionSceneBundle.load('player.mjs')")+'return {onSelection,setGroups(v){groups=v}};')
+ (el,summary,{forces:['Силы','Forces'],energy:['Энергия','Energy'],path:['Путь','Path']},{lang:'ru'},groups,laws,new Map([...lawsById.values()].map(l=>[l.key,l])),()=>current,make,(_text,onclick,cls)=>Object.assign(make('button',null,cls),{onclick}),(_law,zone)=>{renders++;zone.append(make('math',_law.id));},(...args)=>{opened=args;},v=>v,(_l,k,f)=>k+':'+f.id,(ru,en)=>ru,()=>{});
+ const select=(contextId,...active)=>api.onSelection({contextId,selected:new Set(active),page:0});
+ select('forces','forces');
+ assert.deepEqual(laws.children.map(n=>n.dataset.lawId),['P064','P056','P004']);
+ const [energy,shared,path]=laws.children;assert.equal(shared.dataset.contexts,'energy forces');
+ assert.deepEqual(laws.children.map(n=>n.dataset.active),['false','true','false']);
+ assert.equal(summary.children.length,1);assert.equal(renders,4);
+ energy.children[0].onclick();assert.equal(hinted,'energy');assert.equal(energy.dataset.active,'false');
+ shared.children[0].onclick();assert.equal(hinted,'forces');
+ shared.children[1].onclick();assert.equal(opened[0],lawsById.get('P056'));assert.equal(opened[4],form);
+ select('energy','energy');
+ assert.deepEqual(laws.children,[energy,shared,path],'no row is recreated or reordered');
+ assert.deepEqual(laws.children.map(n=>n.dataset.active),['true','true','false']);
+ assert.equal(summary.children.length,2);assert.equal(renders,6,'only summary formulae are rendered again');
+ select('path','path');assert.deepEqual(laws.children.map(n=>n.dataset.active),['false','false','true']);
+ path.children[0].onclick();assert.equal(hinted,'path');
+ current={id:'source'};api.setGroups(groups.slice());select('path','path');
  assert.equal(laws.children.length,1);assert.equal(laws.children[0].text,'Нет связанных формул');
 });
 

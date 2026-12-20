@@ -253,6 +253,25 @@ function changeStudy(index,session){
  window.history.replaceState({...window.history.state,projectionPost:row.key},'');
  postBack.focus({preventScroll:true});
 }
+// Context and formula ranks use a stable, profile-relative order. Unlike
+// feed sampling, equal relevance keeps registered order; selection is not rank.
+function rankStudyItems(items,grade=filter.grade||'all'){
+ return grade==='all'?items:items.slice().sort((a,b)=>(b.weight??0)-(a.weight??0));
+}
+function studyLawEntries(groups,resolve){
+ const index=new Map();
+ for(const group of groups)for(const fn of group.functions)for(const ref of fn.laws){
+  const {lawId,formId}=ref,key=lawId+':'+formId;
+  let entry=index.get(key);
+  if(!entry){
+   const pair=resolve(lawId,formId);if(!pair)continue;
+   entry={...pair,contexts:[],objects:new Set()};index.set(key,entry);
+  }
+  if(!entry.contexts.includes(group.contextId))entry.contexts.push(group.contextId);
+  if(ref.phenomenon==='compare'&&ref.objects)entry.objects.add(ref.objects);
+ }
+ return [...index.values()];
+}
 function studyPost(el,row){
  const heart=el.querySelector('.heart'),laws=make('div',null,'study-laws'),summary=make('span',null,'study-summary');
  el.className='study-view';
@@ -267,48 +286,57 @@ function studyPost(el,row){
   energy:['Энергия','Energy'],speed:['Скорость','Speed'],acceleration:['Ускорение','Acceleration'],
   rotation:['Вращение','Rotation'],radius:['Радиус','Radius'],torque:['Момент силы','Torque'],
   impulse:['Импульс','Momentum'],distance:['Расстояние','Distance'],change:['Изменение','Change']};
- const rank=items=>relevanceActive()?weightedSequence(items,
-  x=>x.weight??ProjectionContentPolicy.school.unclassified_weight,x=>x.key):items;
- let groups;
+ let groups,renderedGroups,entries=[],selectedContexts=new Set(),lawWidth=0;
  const linked=studyLinks(row);
  function zones(phenomenon,graphs,shape){
-  groups=etudes.zones(row.sceneId,phenomenon,graphs,linked,rank,shape);
+  groups=etudes.zones(row.sceneId,phenomenon,graphs,linked,rankStudyItems,shape);
   return groups;
  }
- function onSelection({contextId,functionId,selected,page}){
-  // The chosen graph comes first, then the other laws for the highlighted layers.
-  const functions=groups.filter(g=>selected.has(g.contextId)).flatMap(g=>g.functions);
-  const primary=functions.find(g=>g.id===functionId&&g.mode===contextId);
-  const ordered=[primary,...functions.filter(g=>g!==primary)].filter(Boolean);
-  const seen=new Set(),entries=[];
-  laws.replaceChildren();summary.replaceChildren();
-  for(const g of ordered)for(const {lawId,formId,objects,phenomenon} of g.laws){
-   const law=lawIndex.get('formulas:'+lawId),form=law&&activeForm(law,true,{id:formId});
-   if(!form||form.id!==formId||seen.has(lawId))continue;
-   seen.add(lawId);
-   const link=make('div',null,'study-law');
-   Object.assign(link.dataset,{lawId,formId});
-   const name=(phenomenon==='compare'&&objects?objects+' · ':'')+(label(presentationText(law,'name',form))||law.id);
-   const pick=button(null,()=>el.querySelector('projection-scene-player').control.select(g.id),'law-pick');
-   pick.setAttribute('aria-pressed',String(g===primary));
-   const zone=make('div',null,'formula-zone');
-   renderFormula(law,zone,form,false);
-   pick.append(zone,make('span',name));
-   const go=button('›',()=>openPost(law,go,true,null,form),'law-open');
-   go.setAttribute('aria-label',name);
-   link.append(pick,go);
-   laws.append(link);entries.push({law,form});
+ function onSelection({contextId,selected,page}){
+  selectedContexts=new Set(selected);
+  if(renderedGroups!==groups){
+   renderedGroups=groups;lawWidth=0;
+   entries=studyLawEntries(groups,(lawId,formId)=>{
+    const law=lawIndex.get('formulas:'+lawId),form=law&&activeForm(law,true,{id:formId});
+    return form&&form.id===formId?{law,form}:null;
+   });
+   laws.replaceChildren();
+   for(const entry of entries){
+    const {law,form,contexts,objects}=entry;
+    const link=make('div',null,'study-law');
+    Object.assign(link.dataset,{lawId:law.id,formId:form.id,contexts:contexts.join(' '),context:contexts[0]});
+    const name=(objects.size?[...objects].join(', ')+' · ':'')+(label(presentationText(law,'name',form))||law.id);
+    // Hint the first applicable context in tile order (an already active one
+    // if present); the formula never changes the graph/layer by itself.
+    const pick=button(null,()=>{
+     const target=contexts.find(c=>selectedContexts.has(c))||contexts[0];
+     el.querySelector('projection-scene-player')?.control?.hintContext(target);
+    },'law-pick');
+    pick.setAttribute('aria-label',name+' · '+t('Показать контекст','Show context'));
+    const zone=make('div',null,'formula-zone');renderFormula(law,zone,form,false);
+    pick.append(zone,make('span',name));
+    const go=button('›',()=>openPost(law,go,true,null,form),'law-open');
+    go.setAttribute('aria-label',t('Открыть закон: ','Open law: ')+name);
+    link.append(pick,go);laws.append(link);entry.node=link;
+   }
+   if(!entries.length)laws.append(make('p',t('Нет связанных формул','No linked formulas'),'caption'));
   }
-  if(!entries.length){
-   laws.append(make('p',t('Нет связанных формул','No linked formulas'),'caption'));
-   summary.append(make('span',labels[contextId][state.lang==='en'?1:0]+' · '+t('Описание','Description')));
+  // Rows stay mounted and preserve order, scroll and keyboard focus while
+  // context tiles are toggled. Only applicability/background changes.
+  const active=entries.filter(entry=>{
+   const on=entry.contexts.some(c=>selectedContexts.has(c));
+   entry.node.dataset.active=String(on);return on;
+  });
+  summary.replaceChildren();
+  if(!active.length)summary.append(make('span',labels[contextId][state.lang==='en'?1:0]+' · '+t('Описание','Description')));
+  for(const {law,form} of active.slice(page*2,page*2+2)){
+   const zone=make('span',null,'formula-zone');renderFormula(law,zone,form,false);summary.append(zone);
   }
-  for(const {law,form} of entries.slice(page*2,page*2+2)){
-   const zone=make('span',null,'formula-zone');
-   renderFormula(law,zone,form,false);summary.append(zone);
+  if(laws.isConnected){
+   if(laws.offsetWidth&&laws.offsetWidth!==lawWidth){lawWidth=laws.offsetWidth;settle(laws)}
+   settle(summary);
   }
-  if(laws.isConnected){settle(laws);settle(summary)}
-  return Math.ceil(entries.length/2);
+  return Math.ceil(active.length/2);
  }
  globalThis.ProjectionSceneBundle.load('player.mjs').then(({createPlayer,createSession})=>{
   const session=el.studySession??=createSession();

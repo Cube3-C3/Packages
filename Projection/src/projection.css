@@ -318,10 +318,14 @@ body:has(.post-layer.vertical:not([hidden])) .dock{display:none}
 .vertical .post-shell>.feed{position:relative;overflow:clip;display:block}
 .vertical .study-view{max-width:720px;margin:auto}
 .vertical .study-neighbor{position:absolute;inset:0;pointer-events:none}
-.study-laws .study-law{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;border-bottom:1px solid #ffffff15}
-.study-laws .law-pick{text-align:left;min-width:0;padding:5px 8px;color:#b5c3d6;font-size:13px;border-left:3px solid transparent}
-.study-laws .law-pick[aria-pressed=true]{color:#87e8da;background:#87e8da0c;border-color:currentColor}
-.study-laws .law-open{height:44px;font-size:27px;color:#87e8da}
+.study-laws{display:grid;gap:6px;min-width:0}
+.study-laws .study-law{display:grid;grid-template-columns:minmax(0,1fr) 48px;align-items:stretch;gap:2px;min-width:0}
+.study-laws .law-pick,.study-laws .law-open{background:#ffffff06;color:#b5c3d6;min-height:48px;border:0;touch-action:manipulation}
+.study-laws .law-pick{text-align:left;min-width:0;padding:9px 10px;font-size:13px;border-radius:12px 3px 3px 12px;display:grid;align-content:center;gap:3px}
+.study-laws .study-law[data-active=true] .law-pick{background:#21383f}
+.study-laws .law-open{width:100%;height:auto;align-self:stretch;display:grid;place-items:center;font-size:27px;border-radius:3px 12px 12px 3px;padding:0}
+.study-laws .study-law :is(.law-pick,.law-open):focus-visible{background:#204446;color:#87e8da;outline-offset:-2px}
+@media(any-hover:hover){.study-laws .study-law :is(.law-pick,.law-open):hover{background:#204446;color:#87e8da}}
 .vertical .study-law :is(.formula-zone,.formula-lines){justify-items:start;text-align:left;min-height:0;padding:0;gap:0}
 .vertical .study-law .formula{--fs:21px}
 .series-stage .scene-highlight,.series-stage [data-mark-for]{filter:brightness(1.25) drop-shadow(0 0 3px #ffffff42)}
