@@ -390,10 +390,34 @@ study-preview{display:block;position:relative;width:min(100%,32vh,300px);margin:
 .series-thumb .scene-mark,.series-thumb .scene-highlight{stroke-width:6}
 .series-steps{position:fixed;left:calc(50% + 380px);top:45%;display:grid}
 @media(max-width:875px){.series-steps{display:none}}
-</style></head><body><main class="app"><header id="topicBar" class="topic-bar"><div class="topic-controls"><div id="topics" class="topics" role="group" aria-label="Темы выбранных предметов" tabindex="0"></div><button id="menu" aria-controls="settings" aria-expanded="false" aria-label="Дополнительные настройки">•••</button></div></header><div id="pullStatus" class="pull-status" role="status" aria-live="polite" hidden></div>
-<section class="panel" id="searchPanel" hidden><div class="search-row"><input id="search" type="search" placeholder="Формула, величина, исследователь…" aria-label="Поиск знаний"><button id="clearSearch">Сброс</button></div></section>
 
-<div class="summary"><button id="backAuthor" hidden>← Вся лента</button><span id="modeLabel">Загрузка знаний…</span><span id="count"></span></div><section class="panel feed-settings" id="settings" aria-label="Фильтры ленты" hidden><div class="filter-grid" id="filters"></div><div class="settings-actions"><button id="reset">Сбросить фильтры</button><button id="refresh">Обновить данные</button><button id="language">EN</button></div><div class="source-status" hidden><p id="status"></p><div id="files"></div></div></section><section id="authorHead" tabindex="-1" class="author-head" hidden></section><section id="researchers" class="researchers" hidden aria-label="Исследователи"></section><section id="quantityShelf" class="quantity-shelf" aria-label="Величины" hidden></section><section id="feed" class="feed" aria-label="Лента знаний"></section><div id="feedEnd" hidden aria-hidden="true" style="height:1px"></div></main>
+/* Search stays above the domain rail. Results overlay the feed without reflow. */
+#searchPanel{position:relative;padding:2px 0 8px}
+#searchPanel input{min-width:0;flex:1;font-size:16px}
+#searchPanel .search-row button{white-space:nowrap;min-height:44px}
+#clearSearch{font-size:22px;min-width:36px}
+#searchPopup{position:absolute;top:100%;inset-inline:0;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 30px #0006;max-height:min(52dvh,430px);overflow:auto;overscroll-behavior:contain;z-index:2}
+#searchCount{color:var(--muted);padding:10px 14px;font-size:13px}
+#searchResults button{display:flex;width:100%;align-items:center;text-align:left;gap:12px;padding:12px 14px;min-height:44px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+#searchResults button:is(:hover,:focus-visible){background:#bf8bff19}
+#searchResults small{margin-left:auto;color:var(--muted);text-align:right}
+#searchChip{color:var(--purple);padding:6px 0;overflow-wrap:anywhere;max-width:100%}
+#search::-webkit-search-cancel-button{display:none}
+#searchResults small{max-width:45%;flex-shrink:0}
+</style></head><body><main class="app"><header id="topicBar" class="topic-bar"><section id="searchPanel" role="search" hidden>
+ <div class="search-row">
+  <input id="search" type="search" autocomplete="off" placeholder="Формула, величина, исследователь…" aria-label="Поиск знаний" aria-controls="searchResults">
+  <button id="applySearch">В ленте</button>
+  <button id="clearSearch" aria-label="Очистить поиск">×</button>
+ </div>
+ <div id="searchPopup" hidden>
+  <div id="searchCount" role="status"></div>
+  <div id="searchResults"></div>
+ </div>
+</section>
+<div class="topic-controls"><div id="topics" class="topics" role="group" aria-label="Темы выбранных предметов" tabindex="0"></div><button id="menu" aria-controls="settings" aria-expanded="false" aria-label="Дополнительные настройки">•••</button></div></header><div id="pullStatus" class="pull-status" role="status" aria-live="polite" hidden></div>
+
+<button id="searchChip" hidden></button><div class="summary"><button id="backAuthor" hidden>← Вся лента</button><span id="modeLabel">Загрузка знаний…</span><span id="count"></span></div><section class="panel feed-settings" id="settings" aria-label="Фильтры ленты" hidden><div class="filter-grid" id="filters"></div><div class="settings-actions"><button id="reset">Сбросить фильтры</button><button id="refresh">Обновить данные</button><button id="language">EN</button></div><div class="source-status" hidden><p id="status"></p><div id="files"></div></div></section><section id="authorHead" tabindex="-1" class="author-head" hidden></section><section id="researchers" class="researchers" hidden aria-label="Исследователи"></section><section id="quantityShelf" class="quantity-shelf" aria-label="Величины" hidden></section><section id="feed" class="feed" aria-label="Лента знаний"></section><div id="feedEnd" hidden aria-hidden="true" style="height:1px"></div></main>
 <div id="authorMenu" class="author-menu" role="group" aria-label="Исследователи" hidden></div>
 <div id="contextBackdrop" class="context-backdrop" hidden aria-hidden="true"></div>
 <section id="contextMenu" class="context-menu" aria-label="Контекст знаний" hidden>
@@ -401,7 +425,7 @@ study-preview{display:block;position:relative;width:min(100%,32vh,300px);margin:
  <div id="gradeOptions" class="context-grades" role="group" aria-label="Школьный класс" hidden></div>
  <div class="context-footer"><button id="gradeToggle" aria-controls="gradeOptions" aria-expanded="false"></button></div>
 </section>
-<nav class="dock" aria-label="Навигация"><button id="searchToggle" aria-pressed="false" aria-label="Поиск"><svg viewBox="0 0 32 32"><circle cx="13" cy="13" r="9"/><path d="m20 20 9 9"/></svg><span>Поиск</span></button><button id="contextToggle" aria-label="Лента и контекст знаний" aria-expanded="false" aria-controls="contextMenu"><svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M16 4H11L3 20l8 16h5 M24 4h5l8 10-9 6 9 6-8 10h-5"/></svg></button><button id="favToggle" aria-pressed="false" aria-label="Избранное"><svg viewBox="0 0 32 32"><path d="M16 28 4.5 16C-3 6 9 0 16 9 23 0 35 6 27.5 16Z"/></svg><span>Избранное</span></button></nav>
+<nav class="dock" aria-label="Навигация"><button id="searchToggle" aria-controls="searchPanel" aria-pressed="false" aria-label="Поиск"><svg viewBox="0 0 32 32"><circle cx="13" cy="13" r="9"/><path d="m20 20 9 9"/></svg><span>Поиск</span></button><button id="contextToggle" aria-label="Лента и контекст знаний" aria-expanded="false" aria-controls="contextMenu"><svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M16 4H11L3 20l8 16h5 M24 4h5l8 10-9 6 9 6-8 10h-5"/></svg></button><button id="favToggle" aria-pressed="false" aria-label="Избранное"><svg viewBox="0 0 32 32"><path d="M16 28 4.5 16C-3 6 9 0 16 9 23 0 35 6 27.5 16Z"/></svg><span>Избранное</span></button></nav>
 <script>
 'use strict';
 // DATA CORE: only JSON loading, record selection and filters. MatchinML lives in a separate local slice.
@@ -5372,7 +5396,22 @@ function schoolUsageVisible(usage,grade=filter.grade||'all'){return classWeight(
 function gradeUsages(row){return (row.usages||[]).filter(u=>schoolUsageVisible(u)).map(u=>u.domain_min_grade?{...u,domains:u.domains.filter(d=>classWeight(u.domain_min_grade[d],filter.grade||'all')>0)}:u);}
 function roleContextVisible(row,context){if((filter.grade||'all')==='all')return true;return gradeUsages(row).some(u=>context?.usageId?u.name_id===context.usageId:u.symbol===context?.symbol&&u.role===context?.usageRole);}
 const rowDomains=row=>new Set(row.source==='quantities'?gradeUsages(row).flatMap(u=>u.domains||[]):[row.raw.domain,row.raw.family,...(row.raw.domains||[])] .filter(Boolean));
-function domainClosure(ids){const registry=snapshot.data.domains?.domains||{},out=new Set(ids);let changed=true;while(changed){changed=false;for(const [id,d] of Object.entries(registry)){if(out.has(d.parent)&&!out.has(id)){out.add(id);changed=true;}if(out.has(id))for(const child of d.children||[])if(!out.has(child)){out.add(child);changed=true;}}}return out;}
+// Only the active catalog is retained. Domain sets are shared read-only.
+let cachedCatalog,domainSets,topicLists;
+function contextCache(){
+ if(cachedCatalog!==snapshot){
+  cachedCatalog=snapshot;
+  domainSets=new Map();
+  topicLists=new Map();
+ }
+}
+function domainClosure(ids){
+ contextCache();
+ const key=JSON.stringify(ids);
+ if(!domainSets.has(key))domainSets.set(key,expandDomains(ids));
+ return domainSets.get(key);
+}
+function expandDomains(ids){const registry=snapshot.data.domains?.domains||{},out=new Set(ids);let changed=true;while(changed){changed=false;for(const [id,d] of Object.entries(registry)){if(out.has(d.parent)&&!out.has(id)){out.add(id);changed=true;}if(out.has(id))for(const child of d.children||[])if(!out.has(child)){out.add(child);changed=true;}}}return out;}
 function belongs(row,group){
  if(group==='physics')return row.subject==='physics';
  if(row.source==='quantities'&&group==='geometry')return [...rowDomains(row)].some(d=>domainClosure(['geometry','graphs']).has(d));
@@ -5388,6 +5427,12 @@ function belongs(row,group){
  return row.source==='quantities'&&group==='arithmetic'&&ds.has('mathematics');
 }
 function topicDefs(includeHidden=false){
+ contextCache();
+ const key=[state.lang,filter.grade||'all',includeHidden].join(':');
+ if(!topicLists.has(key))topicLists.set(key,buildTopicDefs(includeHidden));
+ return topicLists.get(key);
+}
+function buildTopicDefs(includeHidden){
  const out=[],ontology=feedOntology();
  for(const g of contextGroups()){
   const tags=g.topics_source==='physics.feed_tags'?snapshot.data.filters.subjects.find(s=>s.id==='physics')?.feed_tags||[]:g.topics||[];
@@ -5443,9 +5488,17 @@ function feedUsages(row){
  if(filter.contentView!=='scalar'||D.pick(row.raw.math_kind,'en')==='scalar')return available;
  return available.filter(u=>['projection','scalar','magnitude'].includes(u.representation));
 }
-function matches(row){if(filter.type==='etudes'&&row.source!=='etudes')return false;if(!gradeVisible(row)||!schoolTopicMatches(row,false)||row.source==='quantities'&&!feedUsages(row).length)return false;if(view==='favorites'&&!favs.has(row.key)&&!knowledgeRefs(row).some(p=>favs.has(knowledgeKey(p)))&&!(favs.has(bothSidesKey)&&bothSidesCase(row))&&!(favs.has(circuitKey)&&circuitMeta(row)))return false;if(!matchesContentView(row)||(!author&&view!=='favorites'&&!topicMatches(row)))return false;const hist=history(row),person=author||filter.author;if(person&&!hist.allCredits.some(c=>c.person_id===person))return false;if(filter.type==='constants'&&!(row.source==='quantities'&&!isQuantity(row)))return false;if(filter.type==='quantities'&&!(isQuantity(row)))return false;if(filter.type==='laws'&&(row.level!=='law'||['statements','resources'].includes(row.source)))return false;
+function matches(row){
+ if(!matchesContext(row))return false;
+ const query=normalizeSearch(filter.search);
+ return !query||searchText(row).includes(query);
+}
+function matchesContext(row){if(filter.type==='etudes'&&row.source!=='etudes')return false;if(!gradeVisible(row)||!schoolTopicMatches(row,false)||row.source==='quantities'&&!feedUsages(row).length)return false;if(view==='favorites'&&!favs.has(row.key)&&!knowledgeRefs(row).some(p=>favs.has(knowledgeKey(p)))&&!(favs.has(bothSidesKey)&&bothSidesCase(row))&&!(favs.has(circuitKey)&&circuitMeta(row)))return false;if(!matchesContentView(row)||(!author&&view!=='favorites'&&!topicMatches(row)))return false;const hist=history(row),person=author||filter.author;if(person&&!hist.allCredits.some(c=>c.person_id===person))return false;if(filter.type==='constants'&&!(row.source==='quantities'&&!isQuantity(row)))return false;if(filter.type==='quantities'&&!(isQuantity(row)))return false;if(filter.type==='laws'&&(row.level!=='law'||['statements','resources'].includes(row.source)))return false;
  if(['statements','resources'].includes(filter.type)&&row.source!==filter.type)return false;if(filter.type==='blocks'&&row.source!=='blocks')return false;if(filter.type==='elements'&&row.level!=='element')return false;const y=dateYear(hist.date);if(filter.period==='unknown'&&y!==null||filter.period==='ancient'&&!(y!==null&&y<0)||filter.period==='early'&&!(y!==null&&y>0&&y<1600)||filter.period==='modern'&&!(y!==null&&y>=1600&&y<1800)||filter.period==='late'&&!(y!==null&&y>=1800))return false;
-const s=normalizeSearch(filter.search);if(!s)return true;
+ return true;
+}
+function searchText(row){
+ const hist=history(row);
  const restrictedRoles=row.source==='quantities'&&gradeUsages(row).length<(row.usages||[]).length;
  const fields=[category(row),row.id,row.raw.kind,row.raw.url,row.raw.reference_url,...(restrictedRoles?[]:[row.raw.name,row.raw.description,row.raw.conditions,row.raw.notes]),
   row.source==='formulas'?null:row.raw.expression,row.raw.rewrite,row.raw.input,row.raw.output,
@@ -5459,23 +5512,27 @@ const s=normalizeSearch(filter.search);if(!s)return true;
  if(bothSidesCase(row))fields.push(bothSidesTitle(),t('уравнение неравенство сложение вычитание умножение деление','equation inequality addition subtraction multiplication division'));
  if(circuitMeta(row))fields.push(circuitTitle(),circuitMeta(row).symbol);
  for(const p of knowledgeRefs(row))fields.push(p.id,label(p.name),label(p.description),...p.groups.filter(g=>g.rules.some(r=>r.source===row.source&&r.id===row.id)).map(g=>label(g.name)));
- return fields.some(x=>normalizeSearch(x).includes(s));}
+ return fields.map(normalizeSearch).join('\n');
+}
 const priority=()=>ProjectionContentPolicy.feed.priority_overrides;
 function feedPriority(row){
  return row.raw.feed_priority??priority()[row.key]??(row.level==='law'?ProjectionContentPolicy.feed.default_law_priority:ProjectionContentPolicy.feed.default_other_priority);
 }
 function compare(a,b){if(filter.sort==='old'||filter.sort==='new'){const x=dateYear(history(a).date),y=dateYear(history(b).date);if(x===null&&y!==null)return 1;if(y===null&&x!==null)return -1;if(x!==null&&y!==null&&x!==y)return filter.sort==='old'?x-y:y-x;}if(filter.sort==='name')return title(a).localeCompare(title(b),state.lang);return feedPriority(a)-feedPriority(b)||a.key.localeCompare(b.key);}
-function composeFeed(records,studies){
- const ordinary=records.filter(matches);
+function composeCards(ordinary,records){
  const laws=ordinary.filter(row=>!isQuantity(row)).sort(compare);
  const posts=collapseKnowledgePosts(laws);
  const operations=collapseBothSides(posts);
- const cards=collapseCircuitPairs(operations,records);
+ return collapseCircuitPairs(operations,records);
+}
+
+function composeFeed(records,studies){
+ const ordinary=records.filter(matches);
  return {
   ordinary,
   quantities:composeQuantities(ordinary),
   studies:composeStudies(studies),
-  hits:relevanceRows(cards)
+  hits:relevanceRows(composeCards(ordinary,records))
  };
 }
 
@@ -5489,7 +5546,10 @@ function composeQuantities(records){
 }
 
 function quantityTileContext(row){
- const usages=feedUsages(row),query=normalizeSearch(filter.search);
+ return quantityContextFor(row,normalizeSearch(filter.search));
+}
+function quantityContextFor(row,query){
+ const usages=feedUsages(row);
  const found=query&&usages.find(u=>[u.symbol,u.name,u.notes,...(u.aliases||[])].some(value=>normalizeSearch(value).includes(query)));
  const u=found||relevanceUsages(row,usages)[0]||gradeUsages(row)[0];
  return {symbol:u?.symbol||row.id,usageId:u?.name_id||null,usageRole:u?.role||null,name:u?.name||null};
@@ -5498,7 +5558,7 @@ function openAuthor(id){
  dismissAuthors();
  fromPost(()=>{
   author=id;view='feed';filter.author='';filter.type='all';filter.period='all';
-  $('search').value='';$('searchPanel').hidden=true;$('searchToggle').setAttribute('aria-pressed','false');
+  filter.search='';$('search').value='';$('searchPanel').hidden=true;$('searchToggle').setAttribute('aria-pressed','false');
   limit=18;render();window.scrollTo(0,0);revealTopicBar();
   $('authorHead').focus({preventScroll:true});
  });
@@ -5515,7 +5575,7 @@ function personLink(id){
  return link;
 }
 function renderResearchers(records){
- const rail=$('researchers'),query=normalizeSearch($('search').value);
+ const rail=$('researchers'),query=normalizeSearch(filter.search);
  const ids=new Set();
  if(query){
   for(const row of records){
@@ -5587,7 +5647,7 @@ document.addEventListener('keydown',e=>{
   links[(next+links.length)%links.length].focus();
  }
 },true);
-function setTopics(key){if(key!=='all'&&!topicDefs().some(t=>t.key===key&&subjects.has(t.group)))return;if(key==='all')topics.clear();else if(topics.has(key))topics.delete(key);else topics.add(key);author='';view='feed';limit=18;render();}
+function setTopics(key){if(key!=='all'&&!topicDefs().some(t=>t.key===key&&subjects.has(t.group)))return;if(key==='all')topics.clear();else if(topics.has(key))topics.delete(key);else topics.add(key);author='';view='feed';scheduleContext();}
 function toggleSubject(group){if(subjects.has(group)){subjects.delete(group);for(const key of [...topics])if(key.startsWith(group+':'))topics.delete(key);}else subjects.add(group);author='';view='feed';}
 let topicSignature='';
 function topicBarHidden(previous,y,hidden,threshold=10){
@@ -5599,7 +5659,7 @@ function topicBarHidden(previous,y,hidden,threshold=10){
 let topicScrollAnchor=window.scrollY,topicBarIsHidden=false;
 function syncTopicBar(){
  if(opened)return;
- const y=window.scrollY,next=topicBarHidden(topicScrollAnchor,y,topicBarIsHidden);
+ const y=window.scrollY,next=!$('searchPanel').contains(document.activeElement)&&topicBarHidden(topicScrollAnchor,y,topicBarIsHidden);
  if(next!==topicBarIsHidden||Math.abs(y-topicScrollAnchor)>=10||y<=8)topicScrollAnchor=y;
  topicBarIsHidden=next;
  $('topicBar').classList.toggle('is-hidden',next);
@@ -5611,7 +5671,7 @@ function revealTopicBar(){
 function renderTopics(){const rail=$('topics'),defs=topicDefs().filter(x=>subjects.has(x.group)),chosen=defs.filter(d=>topics.has(d.key));const signature=JSON.stringify([state.lang,filter.grade||'all',defs.map(d=>d.key+':'+d.name),chosen.map(d=>d.key),[...subjects]]);if(signature===topicSignature)return;topicSignature=signature;const focused=document.activeElement?.dataset.topicKey;rail.replaceChildren();rail.setAttribute('aria-label',t('Темы выбранных предметов','Topics for selected subjects'));const all={key:'all',name:t('Все разделы','All sections')};const add=d=>{const b=button(d.name,()=>setTopics(d.key),'topic');b.dataset.topicKey=d.key;b.setAttribute('aria-pressed',String(d.key==='all'?!chosen.length:topics.has(d.key)));rail.append(b);};if(chosen.length){chosen.forEach(add);const sep=make('span',null,'topic-separator');sep.setAttribute('aria-hidden','true');rail.append(sep);add(all);}else add(all);defs.filter(d=>!topics.has(d.key)).forEach(add);rail.scrollLeft=0;if(focused){const next=[...rail.querySelectorAll('button')].find(b=>b.dataset.topicKey===focused);if(next)next.focus({preventScroll:true});}}
 // One scroll surface: native touch, wheel and drag for desktop. Drag is not a selection.
 {const rail=$('topics');let drag=null,suppress=false;rail.addEventListener('wheel',e=>{if(e.ctrlKey||rail.scrollWidth<=rail.clientWidth)return;const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;if(!d)return;e.preventDefault();rail.scrollLeft+=d*(e.deltaMode===1?16:e.deltaMode===2?rail.clientWidth:1);},{passive:false});rail.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;suppress=false;drag={id:e.pointerId,x:e.clientX,left:rail.scrollLeft,moved:false};});rail.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;if(!(e.buttons&1)){drag=null;rail.classList.remove('dragging');return;}const dx=e.clientX-drag.x;if(!drag.moved&&Math.abs(dx)<6)return;if(!drag.moved){drag.moved=true;rail.setPointerCapture(e.pointerId);rail.classList.add('dragging');}rail.scrollLeft=drag.left-dx;});function finish(){if(drag?.moved)suppress=true;drag=null;rail.classList.remove('dragging');}rail.addEventListener('pointerup',finish);rail.addEventListener('pointercancel',finish);rail.addEventListener('lostpointercapture',finish);rail.addEventListener('click',e=>{if(suppress&&e.detail!==0){e.preventDefault();e.stopImmediatePropagation();suppress=false;}},true);rail.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();rail.scrollBy({left:(e.key==='ArrowRight'?1:-1)*rail.clientWidth*.65,behavior:motionEnabled(rail)?'smooth':'instant'});});}
-function selectField(container,name,values,value,change){const l=make('label',name),s=make('select');s.setAttribute('aria-label',name);for(const [v,n] of values){const o=make('option',n);o.value=v;s.append(o);}s.value=value;s.onchange=()=>{change(s.value);limit=18;render()};l.append(s);container.append(l)}
+function selectField(container,name,values,value,change){const l=make('label',name),s=make('select');s.setAttribute('aria-label',name);for(const [v,n] of values){const o=make('option',n);o.value=v;s.append(o);}s.value=value;s.onchange=()=>{change(s.value);scheduleContext()};l.append(s);container.append(l)}
 function unitSystemOptions(){const opts=snapshot?.data.filters?.subjects?.find(s=>s.id==='physics')?.unit_systems||[];return opts.filter(x=>x.value==='SI'||x.value==='CGS'&&snapshot?.data.units?.groups?.cgs?.scale_ids?.length).map(x=>[x.value,label(x.label)]);}
 function rebuildUnits(){try{unitEngine=ProjectionUnits.create(snapshot.data,registry,filter.unit_sys)}catch{unitEngine=null}}
 function setSettings(open){
@@ -5627,13 +5687,13 @@ function setContextMenu(open){
  }
 }
 function inMainFeed(){
- return view==='feed'&&!author&&!filter.author&&!normalizeSearch($('search').value)&&$('searchPanel').hidden;
+ return view==='feed'&&!author&&!filter.author&&!filter.search&&!normalizeSearch($('search').value)&&$('searchPanel').hidden;
 }
 function returnToMainFeed(){
  setContextMenu(false);
  if(inMainFeed())return;
  view='feed';author='';filter.author='';
- $('search').value='';$('searchPanel').hidden=true;$('searchToggle').setAttribute('aria-pressed','false');
+ filter.search='';$('search').value='';$('searchPanel').hidden=true;$('searchToggle').setAttribute('aria-pressed','false');
  limit=18;render();window.scrollTo(0,0);revealTopicBar();
 }
 function fromPost(action){
@@ -5649,7 +5709,7 @@ function activateC3(){
 function selectContextGrade(grade){
  filter.grade=grade;filter.sort=grade==='all'?'old':'relevance';
  $('gradeOptions').hidden=true;$('gradeToggle').setAttribute('aria-expanded','false');
- limit=18;render();revealTopicBar();
+ scheduleContext();revealTopicBar();
  $('gradeToggle').focus({preventScroll:true});
 }
 function renderContextMenu(){
@@ -5660,7 +5720,7 @@ function renderContextMenu(){
   visibleSubjects.every(([id,name],i)=>subjectBox.children[i].dataset.subject===id&&subjectBox.children[i].textContent===name);
  if(!sameLayout)subjectBox.replaceChildren();
  for(const [i,[id,name]] of visibleSubjects.entries()){
-  const b=subjectBox.children[i]||button(name,()=>{toggleSubject(id);limit=18;render();},'context-subject');
+  const b=subjectBox.children[i]||button(name,()=>{toggleSubject(id);scheduleContext();},'context-subject');
   b.dataset.subject=id;b.dataset.contextChoice='subject:'+id;
   b.setAttribute('aria-pressed',String(subjects.has(id)));if(!sameLayout)subjectBox.append(b);
  }
@@ -5683,7 +5743,7 @@ function renderContextMenu(){
  if(focused)[...subjectBox.children,...gradeBox.children].find(b=>b.dataset.contextChoice===focused)?.focus({preventScroll:true});
 }
 function renderFilters(){const box=$('filters');const focused=document.activeElement?.dataset.filterOption;box.replaceChildren();
- function group(id,name,options,selected,change){const col=make('section',null,'filter-group');col.dataset.filterGroup=id;col.setAttribute('aria-label',name);col.append(make('h3',name));for(const [value,caption] of options){const b=button(caption,()=>{change(value);limit=18;render()},'filter-choice');b.dataset.filterOption=id+':'+value;if(id==='type')b.title=t('Повторное нажатие: оба типа','Press again: both types');b.setAttribute('aria-pressed',String(selected(value)));col.append(b);}box.append(col);}
+ function group(id,name,options,selected,change){const col=make('section',null,'filter-group');col.dataset.filterGroup=id;col.setAttribute('aria-label',name);col.append(make('h3',name));for(const [value,caption] of options){const b=button(caption,()=>{change(value);scheduleContext(false)},'filter-choice');b.dataset.filterOption=id+':'+value;if(id==='type')b.title=t('Повторное нажатие: оба типа','Press again: both types');b.setAttribute('aria-pressed',String(selected(value)));col.append(b);}box.append(col);}
  group('units',t('Системы единиц','Unit systems'),unitSystemOptions(),v=>filter.unit_sys===v,v=>{filter.unit_sys=v;rebuildUnits()});
  group('type',t('Тип контента','Content type'),[['etudes',t('Этюды','Études')],['laws',t('Формулы','Formulas')],['elements',t('Элементы','Elements')],
   ...['statements','resources'].filter(source=>rows.some(r=>r.source===source)).map(source=>[source,source==='resources'?t('Ресурсы','Resources'):t('Утверждения','Statements')])],v=>filter.type==='all'||filter.type===v,v=>{filter.type=filter.type===v?'all':v;});
@@ -7105,6 +7165,163 @@ wireHorizontalTrack(track);}
 function wireHorizontalTrack(track){let drag=null,suppress=false;track.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;drag={x:e.clientX,left:track.scrollLeft,id:e.pointerId,moved:false};suppress=false;});track.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;if(!(e.buttons&1)){drag=null;track.classList.remove('dragging');return;}const dx=e.clientX-drag.x;if(!drag.moved&&Math.abs(dx)<6)return;if(!drag.moved){drag.moved=true;track.setPointerCapture(e.pointerId);track.classList.add('dragging');}track.scrollLeft=drag.left-dx;});function finish(){if(drag?.moved)suppress=true;drag=null;track.classList.remove('dragging');}track.addEventListener('pointerup',finish);track.addEventListener('pointercancel',finish);track.addEventListener('click',e=>{if(suppress){e.preventDefault();e.stopImmediatePropagation();suppress=false;}},true);track.addEventListener('keydown',e=>{if(e.target!==track||!['ArrowRight','ArrowLeft'].includes(e.key))return;e.preventDefault();track.scrollBy({left:(e.key==='ArrowRight'?1:-1)*(track.clientWidth*.8),behavior:motionEnabled(track)?'smooth':'instant'});});}
 function renderAuthor(){const h=$('authorHead');h.hidden=!author;h.replaceChildren();$('backAuthor').hidden=!author;if(author){h.append(make('h1',personName(author)),make('p',t('Знания, связанные с исследователем','Knowledge associated with this researcher')+' · '+hits.length));}}
 // Keep the full ordered queue in hits; append only the next slice.
+// Give immediate feedback on controls, commit only the last state in a burst.
+let contextTimer,resetPosition=false;
+function scheduleContext(resetScroll=true){
+ limit=18;
+ resetPosition||=resetScroll;
+ clearTimeout(contextTimer);
+ popup.hidden=true;
+ renderContextMenu();renderFilters();renderTopics();
+ contextTimer=setTimeout(()=>{
+  const toStart=resetPosition;
+  render();
+  if(toStart)window.scrollTo({top:0,behavior:'instant'});
+  revealTopicBar();
+  if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+   for(const id of ['feed','quantityShelf','researchers']){
+    $(id).animate([{opacity:.55,filter:'blur(2px)'},{opacity:1,filter:'blur(0px)'}],
+     {duration:185,easing:'ease-out'});
+   }
+  }
+ },80);
+}
+// The draft query only touches text results. Applying it to cards is explicit.
+let searchModel,searchIndex;
+const input=$('search'),popup=$('searchPopup'),results=$('searchResults');
+
+function refreshSearch(model){
+ searchModel=model;
+ searchIndex=null;
+ const chip=$('searchChip');
+ chip.hidden=!filter.search;
+ chip.textContent=filter.search?t('Поиск','Search')+' · '+filter.search+' ×':'';
+ $('applySearch').textContent=t('В ленте','In feed');
+ $('clearSearch').setAttribute('aria-label',t('Очистить поиск','Clear search'));
+ input.setAttribute('aria-label',t('Поиск знаний','Search knowledge'));
+ input.placeholder=t('Формула, величина, исследователь…','Formula, quantity, researcher…');
+ if(!$('searchPanel').hidden&&!popup.hidden)showResults();
+ else results.replaceChildren();
+}
+
+function buildSearchIndex(){
+ // A previous explicit feed filter must not constrain the next query.
+ const ordinary=filter.search?rows.filter(matchesContext):searchModel.ordinary;
+ const studies=filter.search?studyRecords().filter(matchesContext):searchModel.studies;
+ const entries=[],authors=new Set();
+ for(const row of [...ordinary,...studies]){
+  for(const credit of history(row).allCredits)authors.add(credit.person_id);
+  entries.push({row,id:row.id,name:title(row),text:searchText(row)});
+ }
+ const grouped=filter.search
+  ?composeCards(ordinary,rows)
+  :searchModel.hits;
+ for(const row of grouped){
+  if(!row.knowledgePost&&!row.operationMembers&&!row.circuitPairs)continue;
+  const name=title(row);
+  entries.push({row,id:row.id,name,text:normalizeSearch([row.id,name,label(row.knowledgePost?.description)])});
+ }
+ for(const id of authors){
+  const name=personName(id);
+  entries.push({person:id,id,name,text:normalizeSearch([id,name,people[id]?.name])});
+ }
+ return entries.map(entry=>({...entry,
+  normalizedName:normalizeSearch(entry.name),normalizedId:normalizeSearch(entry.id)
+ }));
+}
+
+function openResult(item,origin,query){
+ if(item.person)return openAuthor(item.person);
+ let row=item.row;
+ if(row.source==='etudes'){
+  // Vertical scene navigation uses the actual shelf objects.
+  if(!studyEntries.some(r=>r.key===row.key)){
+   filter.search='';
+   render();
+   origin=input;
+  }
+  row=studyEntries.find(r=>r.key===row.key);
+  if(!row)return;
+ }
+ openPost(row,origin,true,isQuantity(row)?quantityContextFor(row,query):null);
+}
+
+function showResults(){
+ const query=normalizeSearch(input.value);
+ results.replaceChildren();
+ popup.hidden=!query||!searchModel;
+ if(popup.hidden)return;
+ searchIndex??=buildSearchIndex();
+ const found=[];
+ for(const item of searchIndex){
+  const {normalizedName:name,normalizedId:id}=item;
+  if(!item.text.includes(query)&&!name.includes(query))continue;
+  const rank=id===query||name===query?0:name.startsWith(query)?1:id.startsWith(query)?2:name.includes(query)?3:4;
+  found.push({item,rank});
+ }
+ found.sort((a,b)=>a.rank-b.rank);
+ $('searchCount').textContent=found.length?t('Найдено','Found')+' · '+found.length:t('Ничего не найдено','No results');
+ popup.scrollTop=0;
+ function page(start){
+  for(const {item} of found.slice(start,start+25)){
+   const row=item.row;
+   const name=row&&isQuantity(row)?notationName(quantityContextFor(row,query).name)||item.name:item.name;
+   const link=button(null,()=>openResult(item,link,query));
+   link.dataset.key=row?.key||'person:'+item.person;
+   link.append(make('span',name),make('small',item.person?t('Исследователь','Researcher'):category(row)+' · '+item.id));
+   results.append(link);
+  }
+  if(start+25<found.length){
+   const more=button(t('Показать ещё','Show more'),()=>{
+    more.remove();page(start+25);results.children[start+25]?.focus();
+   });
+   results.append(more);
+  }
+ }
+ page(0);
+}
+function toggleSearch(open){
+ $('searchPanel').hidden=!open;
+ $('searchToggle').setAttribute('aria-pressed',String(open));
+ popup.hidden=true;
+ if(open){
+  setContextMenu(false);
+  revealTopicBar();
+  input.focus({preventScroll:true});
+  showResults();
+ }else input.value=filter.search||'';
+}
+$('searchToggle').onclick=()=>fromPost(()=>toggleSearch($('searchPanel').hidden));
+input.oninput=showResults;
+input.onclick=showResults;
+$('applySearch').onclick=()=>{
+ filter.search=input.value.trim();
+ popup.hidden=true;
+ limit=18;render();window.scrollTo(0,0);revealTopicBar();
+};
+$('searchChip').onclick=$('clearSearch').onclick=()=>{
+ input.value='';popup.hidden=true;
+ if(filter.search){filter.search='';limit=18;render();}
+ input.focus({preventScroll:true});
+};
+document.addEventListener('pointerdown',e=>{
+ if(!opened&&!$('searchPanel').contains(e.target))popup.hidden=true;
+});
+$('searchPanel').addEventListener('keydown',e=>{
+ if(e.isComposing)return;
+ if(e.key==='Escape'){
+  e.preventDefault();
+  if(popup.hidden){toggleSearch(false);$('searchToggle').focus({preventScroll:true});}
+  else{popup.hidden=true;input.focus({preventScroll:true});}
+ }else if(e.target===input&&e.key==='Enter'){
+  e.preventDefault();if(!popup.hidden)results.firstElementChild?.click();
+ }else if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+  e.preventDefault();
+  if(popup.hidden)showResults();
+  const next=e.key==='ArrowDown'?e.target===input?results.firstElementChild:e.target.nextElementSibling:e.target.previousElementSibling;
+  (next||input).focus();
+ }
+});
 const FEED_PAGE_SIZE=18,FEED_PREFETCH=600;
 let feedLoadFrame=null;
 function feedCardCount(feed){return Array.from(feed.children).filter(el=>el.id!=='etudeShelf'&&!el.classList?.contains('empty')).length;}
@@ -7137,7 +7354,7 @@ if(typeof IntersectionObserver==='function'){
  feedObserver.observe($('feedEnd'));
 }
 function render(){if(!snapshot)return;dismissAuthors();document.documentElement.lang=state.lang;renderTopics();renderContextMenu();renderFilters();
- filter.search=$('search').value;
+ clearTimeout(contextTimer);resetPosition=false;
  const model=composeFeed(rows,studyRecords());
  const {ordinary}=model;
  hits=model.hits;
@@ -7147,7 +7364,7 @@ function render(){if(!snapshot)return;dismissAuthors();document.documentElement.
  feed.className='feed';feed.replaceChildren(...hits.slice(0,limit).map(row=>card(row)));
  renderStudyShelf(model.studies,oldScroll);updateFeedCount();
  if(!hits.length&&!shelfEntries.length&&!$('etudeShelf'))feed.append(make('div',t('Нет знаний в выбранном контексте.','No knowledge in this context.'),'empty'));
- settle(feed);syncFeedEnd();$('language').textContent=state.lang==='ru'?'EN':'RU';
+ refreshSearch(model);settle(feed);syncFeedEnd();$('language').textContent=state.lang==='ru'?'EN':'RU';
 }
 $('contextToggle').onclick=activateC3;
 function pointNearRect(x,y,r,margin=30){return x>=r.left-margin&&x<=r.right+margin&&y>=r.top-margin&&y<=r.bottom+margin;}
@@ -7157,7 +7374,7 @@ document.addEventListener('pointermove',e=>{
  const menu=$('contextMenu'),trigger=$('contextToggle');
  if(!pointNearRect(e.clientX,e.clientY,menu.getBoundingClientRect())&&!pointNearRect(e.clientX,e.clientY,trigger.getBoundingClientRect()))setContextMenu(false);
 },{passive:true});
-window.addEventListener('scroll',closeContextOnScroll,{passive:true});
+window.addEventListener('scroll',()=>{if(window.scrollY>0)closeContextOnScroll();},{passive:true});
 document.addEventListener('wheel',e=>{
  if(!$('contextMenu').hidden&&!$('contextMenu').contains(e.target)&&!e.target.closest('#topics')&&Math.abs(e.deltaY)>Math.abs(e.deltaX))closeContextOnScroll();
 },{passive:true});
@@ -7166,7 +7383,8 @@ document.addEventListener('pointerdown',e=>{
  if(!$('contextMenu').hidden&&!$('contextMenu').contains(e.target)&&!$('contextToggle').contains(e.target))setContextMenu(false);
 });
 $('gradeToggle').onclick=()=>{const open=$('gradeOptions').hidden;$('gradeOptions').hidden=!open;$('gradeToggle').setAttribute('aria-expanded',String(open));};
-$('menu').onclick=()=>{const open=$('settings').hidden;setSettings(open);if(open){window.scrollTo(0,0);revealTopicBar();}};$('searchToggle').onclick=()=>fromPost(()=>{setContextMenu(false);$('searchPanel').hidden=!$('searchPanel').hidden;$('searchToggle').setAttribute('aria-pressed',String(!$('searchPanel').hidden));if(!$('searchPanel').hidden){window.scrollTo(0,0);$('search').focus()}});$('search').oninput=()=>{limit=18;render()};$('clearSearch').onclick=()=>{$('search').value='';render()};$('favToggle').onclick=()=>fromPost(()=>{setContextMenu(false);view=view==='favorites'?'feed':'favorites';author='';filter={...filter,type:'all',author:'',period:'all'};$('search').value='';$('searchPanel').hidden=true;$('searchToggle').setAttribute('aria-pressed','false');limit=18;render();window.scrollTo(0,0)});$('backAuthor').onclick=()=>{author='';render()};$('language').onclick=()=>{state.lang=state.lang==='ru'?'en':'ru';render()};$('reset').onclick=()=>{topics=new Set();subjects=new Set(contextGroups().map(x=>x.id));author='';view='feed';filter={type:'all',author:'',period:'all',sort:'old',unit_sys:'SI',contentView:'general'};rebuildUnits();$('search').value='';limit=18;render()};$('refresh').onclick=refresh;
+$('menu').onclick=()=>{const open=$('settings').hidden;setSettings(open);if(open){window.scrollTo(0,0);revealTopicBar();}};
+$('favToggle').onclick=()=>fromPost(()=>{setContextMenu(false);view=view==='favorites'?'feed':'favorites';author='';filter={...filter,search:'',type:'all',author:'',period:'all'};$('search').value='';$('searchPanel').hidden=true;$('searchToggle').setAttribute('aria-pressed','false');limit=18;render();window.scrollTo(0,0)});$('backAuthor').onclick=()=>{author='';render()};$('language').onclick=()=>{state.lang=state.lang==='ru'?'en':'ru';render()};$('reset').onclick=()=>{topics=new Set();subjects=new Set(contextGroups().map(x=>x.id));author='';view='feed';filter={type:'all',author:'',period:'all',sort:'old',unit_sys:'SI',contentView:'general'};rebuildUnits();$('search').value='';limit=18;render()};$('refresh').onclick=refresh;
 
 // Keep frame identity independent of rendering and browser history events.
 function createPostHistory(session){
@@ -7244,9 +7462,9 @@ function openPost(row,origin,push=true,context=null,preferredForm=null){if(!row)
  const node=card(row,true,context,preferredForm);
  const frame=frames.create(parent,row,context,preferredForm,rootOrigin,origin,node);
  showFrame(frame);if(parent&&origin?.isConnected===false)parent.focus=origin;if(push)window.history.pushState({...window.history.state,projectionPost:row.key,projectionEntry:frame.id},'');}
-function restoreFeed(){if(!opened)return;opened.node.saveScene?.();dismissAuthors();saveFrame();opened=null;postLayer.hidden=true;postContent.replaceChildren();app.inert=false;document.body.classList.remove('post-open');if(view==='favorites'){for(const el of [...$('feed').children])if(el.dataset.key&&!favs.has(el.dataset.key))el.remove();hits=hits.filter(r=>favs.has(r.key));if(shelfEntries.some(e=>!favs.has(e.row.key)))renderQuantityShelf(composeQuantities(rows.filter(matches)));if(studyEntries.some(r=>!favs.has(r.key)))renderStudyShelf(composeStudies(studyRecords()));updateFeedCount();if(!hits.length&&!shelfEntries.length&&!$('etudeShelf')&&!$('feed').querySelector('.empty'))$('feed').append(make('div',t('Нет знаний в выбранном контексте.','No knowledge in this context.'),'empty'));}settle($('feed'));window.scrollTo(0,feedY);revealTopicBar();const focus=feedFocus?.isConnected&&feedFocus.matches?.('button,[tabindex]')?feedFocus:feedOrigin?.isConnected?(feedOrigin.querySelector('.knowledge-title')||feedOrigin):null;focus?.focus?.({preventScroll:true});const cb=afterClose;afterClose=null;if(cb)cb();enterPanel(app,0,-12);etudes?.suspend(false);syncFeedEnd();}
+function restoreFeed(){if(!opened)return;opened.node.saveScene?.();dismissAuthors();saveFrame();opened=null;postLayer.hidden=true;postContent.replaceChildren();app.inert=false;document.body.classList.remove('post-open');if(view==='favorites'){for(const el of [...$('feed').children])if(el.dataset.key&&!favs.has(el.dataset.key))el.remove();hits=hits.filter(r=>favs.has(r.key));if(shelfEntries.some(e=>!favs.has(e.row.key)))renderQuantityShelf(composeQuantities(rows.filter(matches)));if(studyEntries.some(r=>!favs.has(r.key)))renderStudyShelf(composeStudies(studyRecords()));updateFeedCount();if(!hits.length&&!shelfEntries.length&&!$('etudeShelf')&&!$('feed').querySelector('.empty'))$('feed').append(make('div',t('Нет знаний в выбранном контексте.','No knowledge in this context.'),'empty'));}settle($('feed'));window.scrollTo(0,feedY);revealTopicBar();const focus=feedFocus?.isConnected&&feedFocus.matches?.('button,[tabindex]')?feedFocus:feedOrigin?.isConnected?(feedOrigin.querySelector('.knowledge-title')||feedOrigin):null;focus?.focus?.({preventScroll:true});const cb=afterClose;afterClose=null;if(cb)cb();if($('searchPanel').hidden)enterPanel(app,0,-12);etudes?.suspend(false);syncFeedEnd();}
 function closePost(cb){if(!opened||afterClose)return;if(cb)afterClose=cb;const entry=window.history.state?.projectionEntry;if(entry===opened.id)window.history.go(cb?-opened.depth:-1);else if(!cb&&opened.parent&&frames.has(opened.parent))showFrame(frames.get(opened.parent));else restoreFeed();}
-window.addEventListener('popstate',e=>{const frame=frames.get(e.state?.projectionEntry);if(frame&&!afterClose)showFrame(frame);else if(frame&&afterClose){window.history.go(-frame.depth)}else restoreFeed()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&opened&&!e.defaultPrevented){e.preventDefault();closePost()}else if(e.key==='Escape'&&!$('settings').hidden){e.preventDefault();setSettings(false);$('menu').focus({preventScroll:true});}else if(e.key==='Escape'&&!$('contextMenu').hidden){e.preventDefault();setContextMenu(false);$('contextToggle').focus({preventScroll:true});}});
+window.addEventListener('popstate',e=>{const frame=frames.get(e.state?.projectionEntry);if(frame&&!afterClose)showFrame(frame);else if(frame&&afterClose){window.history.go(-frame.depth)}else restoreFeed()});document.addEventListener('keydown',e=>{if(e.defaultPrevented)return;if(e.key==='Escape'&&opened&&!e.defaultPrevented){e.preventDefault();closePost()}else if(e.key==='Escape'&&!$('settings').hidden){e.preventDefault();setSettings(false);$('menu').focus({preventScroll:true});}else if(e.key==='Escape'&&!$('contextMenu').hidden){e.preventDefault();setContextMenu(false);$('contextToggle').focus({preventScroll:true});}});
 
 let resizeTimer;window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>settle(opened?postContent:$('feed')),100)});document.fonts?.ready.then(()=>settle(opened?postContent:$('feed')));document.addEventListener('toggle',e=>{if(e.target.localName==='details'&&e.target.open&&e.target.querySelector('.formula'))settle(e.target)},true);
 // Pull refresh uses the existing JSON loader and never reloads the document.

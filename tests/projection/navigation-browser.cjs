@@ -37,7 +37,7 @@ async function openFeed(browser, width, reducedMotion) {
 
 async function search(page, query) {
   if (!await page.isVisible('#search')) await page.click('#searchToggle');
-  await page.fill('#search', query);
+  await page.fill('#search', query);await page.click('#applySearch');
 }
 
 async function checkFeedFilters(page) {

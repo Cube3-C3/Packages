@@ -82,3 +82,25 @@ test('nested posts retain their origin and stale history cannot resolve after re
   assert.notEqual(next.id,parent.id);
   assert.equal(history.get(parent.id),undefined);
 });
+
+test('domain and topic caches follow the catalog, language and grade',()=>{
+ const api=new Function(source('context')+`
+  let snapshot,filter={grade:'all'},state={lang:'ru'};
+  const label=names=>names[state.lang==='ru'?1:0];
+  return {domainClosure,topicDefs,filter,state,load:data=>{snapshot={data}}};`)();
+ const data={domains:{domains:{a:{children:['b']}}},filters:{feed_context:{groups:[
+  {id:'test',min_grade:5,topics:[{id:'a',min_grade:8,label:['A','А']}]}
+ ]}}};
+ api.load(data);
+ const domains=api.domainClosure(['a']),topics=api.topicDefs();
+ assert.equal(api.domainClosure(['a']),domains);
+ assert.equal(api.topicDefs(),topics);
+ assert.equal(topics[0].name,'А');
+ api.state.lang='en';
+ assert.equal(api.topicDefs()[0].name,'A');
+ api.filter.grade='7';
+ assert.deepEqual(api.topicDefs(),[]);
+ assert.equal(api.topicDefs(true)[0].allowed.has('b'),true);
+ api.load({...data,domains:{domains:{}}});
+ assert.equal(api.topicDefs(true)[0].allowed.has('b'),false);
+});

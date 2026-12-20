@@ -1,14 +1,17 @@
-function composeFeed(records,studies){
- const ordinary=records.filter(matches);
+function composeCards(ordinary,records){
  const laws=ordinary.filter(row=>!isQuantity(row)).sort(compare);
  const posts=collapseKnowledgePosts(laws);
  const operations=collapseBothSides(posts);
- const cards=collapseCircuitPairs(operations,records);
+ return collapseCircuitPairs(operations,records);
+}
+
+function composeFeed(records,studies){
+ const ordinary=records.filter(matches);
  return {
   ordinary,
   quantities:composeQuantities(ordinary),
   studies:composeStudies(studies),
-  hits:relevanceRows(cards)
+  hits:relevanceRows(composeCards(ordinary,records))
  };
 }
 
@@ -22,7 +25,10 @@ function composeQuantities(records){
 }
 
 function quantityTileContext(row){
- const usages=feedUsages(row),query=normalizeSearch(filter.search);
+ return quantityContextFor(row,normalizeSearch(filter.search));
+}
+function quantityContextFor(row,query){
+ const usages=feedUsages(row);
  const found=query&&usages.find(u=>[u.symbol,u.name,u.notes,...(u.aliases||[])].some(value=>normalizeSearch(value).includes(query)));
  const u=found||relevanceUsages(row,usages)[0]||gradeUsages(row)[0];
  return {symbol:u?.symbol||row.id,usageId:u?.name_id||null,usageRole:u?.role||null,name:u?.name||null};

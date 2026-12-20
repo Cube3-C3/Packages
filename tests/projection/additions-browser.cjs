@@ -48,7 +48,7 @@ async function run(browser){
  };
  const search=async q=>{
   if(!await page.isVisible('#search'))await page.click('#searchToggle');
-  await page.fill('#search',q);
+  await page.fill('#search',q);await page.click('#applySearch');
  };
  const tile=key=>page.locator(':is(#feed,#quantityShelf) [data-key="'+key+'"]');
  const dialog=page.locator('.post-layer');
@@ -122,7 +122,13 @@ async function run(browser){
  await player.locator('.equations').click();
  await dialog.locator('[data-law-id="runLaw"]').waitFor();
  await back();
- const click=selector=>page.evaluate(sel=>document.querySelector(sel).click(),selector);
+ const click=async selector=>{
+  await page.evaluate(sel=>new Promise(resolve=>{
+   const observer=new MutationObserver(()=>{observer.disconnect();resolve()});
+   observer.observe(document.querySelector('#feed'),{childList:true});
+   document.querySelector(sel).click();
+  }),selector);
+ };
  await search('run');
  await click('[data-filter-option="type:resources"]');
  await tile('resources:runBook').waitFor();

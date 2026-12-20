@@ -1,8 +1,18 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Projection 1.0.26 · лента знаний</title><style>
-{{projection.css}}</style></head><body><main class="app"><header id="topicBar" class="topic-bar"><div class="topic-controls"><div id="topics" class="topics" role="group" aria-label="Темы выбранных предметов" tabindex="0"></div><button id="menu" aria-controls="settings" aria-expanded="false" aria-label="Дополнительные настройки">•••</button></div></header><div id="pullStatus" class="pull-status" role="status" aria-live="polite" hidden></div>
-<section class="panel" id="searchPanel" hidden><div class="search-row"><input id="search" type="search" placeholder="Формула, величина, исследователь…" aria-label="Поиск знаний"><button id="clearSearch">Сброс</button></div></section>
+{{projection.css}}</style></head><body><main class="app"><header id="topicBar" class="topic-bar"><section id="searchPanel" role="search" hidden>
+ <div class="search-row">
+  <input id="search" type="search" autocomplete="off" placeholder="Формула, величина, исследователь…" aria-label="Поиск знаний" aria-controls="searchResults">
+  <button id="applySearch">В ленте</button>
+  <button id="clearSearch" aria-label="Очистить поиск">×</button>
+ </div>
+ <div id="searchPopup" hidden>
+  <div id="searchCount" role="status"></div>
+  <div id="searchResults"></div>
+ </div>
+</section>
+<div class="topic-controls"><div id="topics" class="topics" role="group" aria-label="Темы выбранных предметов" tabindex="0"></div><button id="menu" aria-controls="settings" aria-expanded="false" aria-label="Дополнительные настройки">•••</button></div></header><div id="pullStatus" class="pull-status" role="status" aria-live="polite" hidden></div>
 
-<div class="summary"><button id="backAuthor" hidden>← Вся лента</button><span id="modeLabel">Загрузка знаний…</span><span id="count"></span></div><section class="panel feed-settings" id="settings" aria-label="Фильтры ленты" hidden><div class="filter-grid" id="filters"></div><div class="settings-actions"><button id="reset">Сбросить фильтры</button><button id="refresh">Обновить данные</button><button id="language">EN</button></div><div class="source-status" hidden><p id="status"></p><div id="files"></div></div></section><section id="authorHead" tabindex="-1" class="author-head" hidden></section><section id="researchers" class="researchers" hidden aria-label="Исследователи"></section><section id="quantityShelf" class="quantity-shelf" aria-label="Величины" hidden></section><section id="feed" class="feed" aria-label="Лента знаний"></section><div id="feedEnd" hidden aria-hidden="true" style="height:1px"></div></main>
+<button id="searchChip" hidden></button><div class="summary"><button id="backAuthor" hidden>← Вся лента</button><span id="modeLabel">Загрузка знаний…</span><span id="count"></span></div><section class="panel feed-settings" id="settings" aria-label="Фильтры ленты" hidden><div class="filter-grid" id="filters"></div><div class="settings-actions"><button id="reset">Сбросить фильтры</button><button id="refresh">Обновить данные</button><button id="language">EN</button></div><div class="source-status" hidden><p id="status"></p><div id="files"></div></div></section><section id="authorHead" tabindex="-1" class="author-head" hidden></section><section id="researchers" class="researchers" hidden aria-label="Исследователи"></section><section id="quantityShelf" class="quantity-shelf" aria-label="Величины" hidden></section><section id="feed" class="feed" aria-label="Лента знаний"></section><div id="feedEnd" hidden aria-hidden="true" style="height:1px"></div></main>
 <div id="authorMenu" class="author-menu" role="group" aria-label="Исследователи" hidden></div>
 <div id="contextBackdrop" class="context-backdrop" hidden aria-hidden="true"></div>
 <section id="contextMenu" class="context-menu" aria-label="Контекст знаний" hidden>
@@ -10,7 +20,7 @@
  <div id="gradeOptions" class="context-grades" role="group" aria-label="Школьный класс" hidden></div>
  <div class="context-footer"><button id="gradeToggle" aria-controls="gradeOptions" aria-expanded="false"></button></div>
 </section>
-<nav class="dock" aria-label="Навигация"><button id="searchToggle" aria-pressed="false" aria-label="Поиск"><svg viewBox="0 0 32 32"><circle cx="13" cy="13" r="9"/><path d="m20 20 9 9"/></svg><span>Поиск</span></button><button id="contextToggle" aria-label="Лента и контекст знаний" aria-expanded="false" aria-controls="contextMenu"><svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M16 4H11L3 20l8 16h5 M24 4h5l8 10-9 6 9 6-8 10h-5"/></svg></button><button id="favToggle" aria-pressed="false" aria-label="Избранное"><svg viewBox="0 0 32 32"><path d="M16 28 4.5 16C-3 6 9 0 16 9 23 0 35 6 27.5 16Z"/></svg><span>Избранное</span></button></nav>
+<nav class="dock" aria-label="Навигация"><button id="searchToggle" aria-controls="searchPanel" aria-pressed="false" aria-label="Поиск"><svg viewBox="0 0 32 32"><circle cx="13" cy="13" r="9"/><path d="m20 20 9 9"/></svg><span>Поиск</span></button><button id="contextToggle" aria-label="Лента и контекст знаний" aria-expanded="false" aria-controls="contextMenu"><svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M16 4H11L3 20l8 16h5 M24 4h5l8 10-9 6 9 6-8 10h-5"/></svg></button><button id="favToggle" aria-pressed="false" aria-label="Избранное"><svg viewBox="0 0 32 32"><path d="M16 28 4.5 16C-3 6 9 0 16 9 23 0 35 6 27.5 16Z"/></svg><span>Избранное</span></button></nav>
 <script>
 {{data.js}}</script>
 <script>
@@ -22,5 +32,5 @@
 {{app.js}}{{state.js}}{{forms.js}}{{context.js}}{{physics-tags.js}}{{selection.js}}{{compose-feed.js}}{{controls.js}}{{logic.js}}{{composition.js}}{{wheel.js}}{{circuit-pairs.js}}{{post-tools.js}}{{circuit.js}}
 {{geometry.js}}{{post-views.js}}
 {{presentation.js}}{{indexes.js}}{{relations.js}}{{quantity-selector.js}}
-{{cards.js}}{{feed.js}}
+{{cards.js}}{{context-update.js}}{{search.js}}{{feed.js}}
 {{history.js}}{{navigation.js}}{{pull-refresh.js}}{{studies.js}}{{validation.js}}{{snapshot.js}}{{refresh.js}}</script></body></html>

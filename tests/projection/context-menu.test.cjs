@@ -20,7 +20,7 @@ const filter={sort:'old'},subjects=new Set(['physics','arithmetic','algebra','ge
 const code=chunk('function toggleSubject(group)','let topicSignature=')+chunk('function setSettings(open)','function renderFilters()');
 const api=new Function('$','document','filter','subjects','topics','make','button',`let author='',view='feed',limit=50,renders=0;
  const t=(ru,en)=>ru,globalSubjects=()=>[['physics','Физика'],['arithmetic','Арифметика'],['algebra','Алгебра'],['geometry','Геометрия'],['logic','Логика']];
- function revealTopicBar(){} function render(){renders++;renderContextMenu();}
+ function scheduleContext(){limit=18;render()} function revealTopicBar(){} function render(){renders++;renderContextMenu();}
  ${code}
  return {setContextMenu,renderContextMenu,selectContextGrade,getLimit:()=>limit,getRenders:()=>renders};`)($,document,filter,subjects,topics,(tag,text)=>new Element(text),(text,handler)=>{const b=new Element(text);b.onclick=handler;return b;});
 api.setContextMenu(false);
