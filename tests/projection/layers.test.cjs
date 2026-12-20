@@ -117,7 +117,7 @@ test('construction migration preserves source addresses and old favorites',async
  const api=model(),snapshot=await api.load(fetchLocal);
  api.install(snapshot);api.filter.grade='all';
  const all=api.feed('');
- assert.deepEqual(all.hits.filter(r=>r.knowledgePost).length,17);
+ assert.deepEqual(all.hits.filter(r=>r.knowledgePost).length,18);
  assert.equal(all.studies.filter(r=>r.key==='etudes:series-parallel').length,1);
  assert.equal(all.studies.filter(r=>r.key==='etudes:triangle-congruence').length,1);
  for(const id of ['P029','P030','P047','P048']){
@@ -267,7 +267,7 @@ test('every classified item and form is reachable by first year in its subject',
  assert.equal(year.forms.size,403);
  assert.equal(year.roles.size,116);
  assert.equal(year.studies.size,11);
- assert.equal(year.posts.size,17);
+ assert.equal(year.posts.size,18);
  for(const row of snapshot.lawIndex.values()){
   assert.ok(Number.isInteger(row.raw.min_grade),row.key);
   for(const f of api.formsFor(row))assert.ok(Number.isInteger(f.min_grade),row.key+'/'+f.id);

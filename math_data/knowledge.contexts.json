@@ -950,6 +950,208 @@
       ]
     },
     {
+      "id": "trigonometric-operations",
+      "name": [
+        "Trigonometric operations",
+        "Тригонометрические преобразования"
+      ],
+      "description": [
+        "Transform arguments, powers, sums and products of trigonometric functions.",
+        "Преобразования аргументов, степеней, сумм и произведений тригонометрических функций."
+      ],
+      "preview_count": 2,
+      "preview": [
+        "T006",
+        "T015"
+      ],
+      "groups": [
+        {
+          "id": "angle-sums",
+          "name": [
+            "Angle sum and difference",
+            "Сумма и разность аргументов"
+          ],
+          "rules": [
+            {
+              "source": "transformations",
+              "id": "T006",
+              "min_grade": 10
+            },
+            {
+              "source": "transformations",
+              "id": "T007",
+              "min_grade": 10
+            },
+            {
+              "source": "transformations",
+              "id": "T008",
+              "min_grade": 10
+            },
+            {
+              "source": "transformations",
+              "id": "T009",
+              "min_grade": 10
+            },
+            {
+              "source": "transformations",
+              "id": "T010",
+              "min_grade": 10
+            },
+            {
+              "source": "transformations",
+              "id": "T011",
+              "min_grade": 10
+            }
+          ]
+        },
+        {
+          "id": "double-angle",
+          "name": [
+            "Double angle",
+            "Двойной аргумент"
+          ],
+          "rules": [
+            {
+              "source": "transformations",
+              "id": "T012",
+              "min_grade": 10
+            },
+            {
+              "source": "transformations",
+              "id": "T013",
+              "min_grade": 10
+            },
+            {
+              "source": "transformations",
+              "id": "T014",
+              "min_grade": 10
+            }
+          ]
+        },
+        {
+          "id": "power-reduction",
+          "name": [
+            "Power reduction",
+            "Понижение степени"
+          ],
+          "rules": [
+            {
+              "source": "transformations",
+              "id": "T015",
+              "min_grade": 10
+            },
+            {
+              "source": "transformations",
+              "id": "T016",
+              "min_grade": 10
+            }
+          ]
+        },
+        {
+          "id": "sum-to-product",
+          "name": [
+            "Sum to product",
+            "Сумма и разность в произведение"
+          ],
+          "rules": [
+            {
+              "source": "transformations",
+              "id": "T017",
+              "min_grade": 10
+            },
+            {
+              "source": "transformations",
+              "id": "T018",
+              "min_grade": 10
+            },
+            {
+              "source": "transformations",
+              "id": "T019",
+              "min_grade": 10
+            },
+            {
+              "source": "transformations",
+              "id": "T020",
+              "min_grade": 10
+            }
+          ]
+        },
+        {
+          "id": "product-to-sum",
+          "name": [
+            "Product to sum",
+            "Произведение в сумму"
+          ],
+          "rules": [
+            {
+              "source": "transformations",
+              "id": "T021",
+              "min_grade": 10
+            },
+            {
+              "source": "transformations",
+              "id": "T022",
+              "min_grade": 10
+            },
+            {
+              "source": "transformations",
+              "id": "T023",
+              "min_grade": 10
+            }
+          ]
+        },
+        {
+          "id": "angle-reduction",
+          "name": [
+            "Angle reduction",
+            "Формулы приведения"
+          ],
+          "rules": [
+            {
+              "source": "transformations",
+              "id": "T024",
+              "min_grade": 10
+            },
+            {
+              "source": "transformations",
+              "id": "T025",
+              "min_grade": 10
+            },
+            {
+              "source": "transformations",
+              "id": "T026",
+              "min_grade": 10
+            },
+            {
+              "source": "transformations",
+              "id": "T027",
+              "min_grade": 10
+            },
+            {
+              "source": "transformations",
+              "id": "T028",
+              "min_grade": 10
+            },
+            {
+              "source": "transformations",
+              "id": "T029",
+              "min_grade": 10
+            },
+            {
+              "source": "transformations",
+              "id": "T030",
+              "min_grade": 10
+            },
+            {
+              "source": "transformations",
+              "id": "T031",
+              "min_grade": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "exponential-logarithmic-functions",
       "name": [
         "Exponential and logarithmic functions",
@@ -1387,7 +1589,18 @@
       ],
       "scene": {
         "schema_version": "1.0",
-        "triangles": [["A", "B", "C"], ["A2", "B2", "C2"]],
+        "triangles": [
+          [
+            "A",
+            "B",
+            "C"
+          ],
+          [
+            "A2",
+            "B2",
+            "C2"
+          ]
+        ],
         "view_box": [
           0,
           -12,

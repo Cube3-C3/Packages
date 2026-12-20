@@ -6,7 +6,7 @@
     "rules": "math_data/transformations.json",
     "domain_constraints": "math_data/constraints.json"
   },
-  "rule_count": 75,
+  "rule_count": 101,
   "rule_order": "Сохранён порядок правил исходного реестра; несколько эквивалентных порядков операндов не размножают одну запись.",
   "expression_semantics": {
     "rewrite": "Одна запись правила с корневым разделителем ⇔ или ⇒. Для двух выражений ⇔ обозначает метаязыковую эквивалентность значений при исходной ОДЗ и условиях; это не булева операция над числами. Для двух отношений/коллекций ⇔ обозначает равносильность утверждений, ⇒ — одностороннее следствие. Смешанные типы сторон запрещены. Компилятор разделяет правило по корневому оператору, затем строит дерево каждой стороны соответствующего типа.",
@@ -932,6 +932,604 @@
       "family": "trigonometry",
       "mode": "normalize",
       "rewrite": "sin(x) ^ 2 + cos(x) ^ 2 ⇔ 1",
+      "conditions": "x ∈ R",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "trigonometry"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "trigonometry"
+        ]
+      }
+    },
+    {
+      "rule_id": "T006",
+      "family": "trigonometry",
+      "mode": "manual_only",
+      "rewrite": "sin(a + b) ⇔ sin(a) * cos(b) + cos(a) * sin(b)",
+      "conditions": "a ∈ R ∧ b ∈ R",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "trigonometry"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "trigonometry"
+        ]
+      }
+    },
+    {
+      "rule_id": "T007",
+      "family": "trigonometry",
+      "mode": "manual_only",
+      "rewrite": "sin(a − b) ⇔ sin(a) * cos(b) − cos(a) * sin(b)",
+      "conditions": "a ∈ R ∧ b ∈ R",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "trigonometry"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "trigonometry"
+        ]
+      }
+    },
+    {
+      "rule_id": "T008",
+      "family": "trigonometry",
+      "mode": "manual_only",
+      "rewrite": "cos(a + b) ⇔ cos(a) * cos(b) − sin(a) * sin(b)",
+      "conditions": "a ∈ R ∧ b ∈ R",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "trigonometry"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "trigonometry"
+        ]
+      }
+    },
+    {
+      "rule_id": "T009",
+      "family": "trigonometry",
+      "mode": "manual_only",
+      "rewrite": "cos(a − b) ⇔ cos(a) * cos(b) + sin(a) * sin(b)",
+      "conditions": "a ∈ R ∧ b ∈ R",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "trigonometry"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "trigonometry"
+        ]
+      }
+    },
+    {
+      "rule_id": "T010",
+      "family": "trigonometry",
+      "mode": "manual_only",
+      "rewrite": "tan(a + b) ⇔ (tan(a) + tan(b)) / (1 − tan(a) * tan(b))",
+      "conditions": "a ∈ R ∧ b ∈ R ∧ cos(a) ≠ 0 ∧ cos(b) ≠ 0 ∧ cos(a + b) ≠ 0",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "trigonometry"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "trigonometry"
+        ]
+      }
+    },
+    {
+      "rule_id": "T011",
+      "family": "trigonometry",
+      "mode": "manual_only",
+      "rewrite": "tan(a − b) ⇔ (tan(a) − tan(b)) / (1 + tan(a) * tan(b))",
+      "conditions": "a ∈ R ∧ b ∈ R ∧ cos(a) ≠ 0 ∧ cos(b) ≠ 0 ∧ cos(a − b) ≠ 0",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "trigonometry"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "trigonometry"
+        ]
+      }
+    },
+    {
+      "rule_id": "T012",
+      "family": "trigonometry",
+      "mode": "manual_only",
+      "rewrite": "sin(2 * x) ⇔ 2 * sin(x) * cos(x)",
+      "conditions": "x ∈ R",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "trigonometry"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "trigonometry"
+        ]
+      }
+    },
+    {
+      "rule_id": "T013",
+      "family": "trigonometry",
+      "mode": "manual_only",
+      "rewrite": "cos(2 * x) ⇔ cos(x) ^ 2 − sin(x) ^ 2",
+      "conditions": "x ∈ R",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "trigonometry"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "trigonometry"
+        ]
+      }
+    },
+    {
+      "rule_id": "T014",
+      "family": "trigonometry",
+      "mode": "manual_only",
+      "rewrite": "tan(2 * x) ⇔ 2 * tan(x) / (1 − tan(x) ^ 2)",
+      "conditions": "x ∈ R ∧ cos(x) ≠ 0 ∧ cos(2 * x) ≠ 0",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "trigonometry"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "trigonometry"
+        ]
+      }
+    },
+    {
+      "rule_id": "T015",
+      "family": "trigonometry",
+      "mode": "manual_only",
+      "rewrite": "sin(x) ^ 2 ⇔ (1 − cos(2 * x)) / 2",
+      "conditions": "x ∈ R",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "trigonometry"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "trigonometry"
+        ]
+      }
+    },
+    {
+      "rule_id": "T016",
+      "family": "trigonometry",
+      "mode": "manual_only",
+      "rewrite": "cos(x) ^ 2 ⇔ (1 + cos(2 * x)) / 2",
+      "conditions": "x ∈ R",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "trigonometry"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "trigonometry"
+        ]
+      }
+    },
+    {
+      "rule_id": "T017",
+      "family": "trigonometry",
+      "mode": "manual_only",
+      "rewrite": "sin(a) + sin(b) ⇔ 2 * sin((a + b) / 2) * cos((a − b) / 2)",
+      "conditions": "a ∈ R ∧ b ∈ R",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "trigonometry"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "trigonometry"
+        ]
+      }
+    },
+    {
+      "rule_id": "T018",
+      "family": "trigonometry",
+      "mode": "manual_only",
+      "rewrite": "sin(a) − sin(b) ⇔ 2 * cos((a + b) / 2) * sin((a − b) / 2)",
+      "conditions": "a ∈ R ∧ b ∈ R",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "trigonometry"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "trigonometry"
+        ]
+      }
+    },
+    {
+      "rule_id": "T019",
+      "family": "trigonometry",
+      "mode": "manual_only",
+      "rewrite": "cos(a) + cos(b) ⇔ 2 * cos((a + b) / 2) * cos((a − b) / 2)",
+      "conditions": "a ∈ R ∧ b ∈ R",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "trigonometry"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "trigonometry"
+        ]
+      }
+    },
+    {
+      "rule_id": "T020",
+      "family": "trigonometry",
+      "mode": "manual_only",
+      "rewrite": "cos(a) − cos(b) ⇔ −2 * sin((a + b) / 2) * sin((a − b) / 2)",
+      "conditions": "a ∈ R ∧ b ∈ R",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "trigonometry"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "trigonometry"
+        ]
+      }
+    },
+    {
+      "rule_id": "T021",
+      "family": "trigonometry",
+      "mode": "manual_only",
+      "rewrite": "sin(a) * sin(b) ⇔ (cos(a − b) − cos(a + b)) / 2",
+      "conditions": "a ∈ R ∧ b ∈ R",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "trigonometry"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "trigonometry"
+        ]
+      }
+    },
+    {
+      "rule_id": "T022",
+      "family": "trigonometry",
+      "mode": "manual_only",
+      "rewrite": "cos(a) * cos(b) ⇔ (cos(a − b) + cos(a + b)) / 2",
+      "conditions": "a ∈ R ∧ b ∈ R",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "trigonometry"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "trigonometry"
+        ]
+      }
+    },
+    {
+      "rule_id": "T023",
+      "family": "trigonometry",
+      "mode": "manual_only",
+      "rewrite": "sin(a) * cos(b) ⇔ (sin(a + b) + sin(a − b)) / 2",
+      "conditions": "a ∈ R ∧ b ∈ R",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "trigonometry"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "trigonometry"
+        ]
+      }
+    },
+    {
+      "rule_id": "T024",
+      "family": "trigonometry",
+      "mode": "manual_only",
+      "rewrite": "sin(π / 2 + x) ⇔ cos(x)",
+      "conditions": "x ∈ R",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "trigonometry"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "trigonometry"
+        ]
+      }
+    },
+    {
+      "rule_id": "T025",
+      "family": "trigonometry",
+      "mode": "manual_only",
+      "rewrite": "sin(π / 2 − x) ⇔ cos(x)",
+      "conditions": "x ∈ R",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "trigonometry"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "trigonometry"
+        ]
+      }
+    },
+    {
+      "rule_id": "T026",
+      "family": "trigonometry",
+      "mode": "manual_only",
+      "rewrite": "cos(π / 2 + x) ⇔ −sin(x)",
+      "conditions": "x ∈ R",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "trigonometry"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "trigonometry"
+        ]
+      }
+    },
+    {
+      "rule_id": "T027",
+      "family": "trigonometry",
+      "mode": "manual_only",
+      "rewrite": "cos(π / 2 − x) ⇔ sin(x)",
+      "conditions": "x ∈ R",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "trigonometry"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "trigonometry"
+        ]
+      }
+    },
+    {
+      "rule_id": "T028",
+      "family": "trigonometry",
+      "mode": "manual_only",
+      "rewrite": "sin(π + x) ⇔ −sin(x)",
+      "conditions": "x ∈ R",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "trigonometry"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "trigonometry"
+        ]
+      }
+    },
+    {
+      "rule_id": "T029",
+      "family": "trigonometry",
+      "mode": "manual_only",
+      "rewrite": "sin(π − x) ⇔ sin(x)",
+      "conditions": "x ∈ R",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "trigonometry"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "trigonometry"
+        ]
+      }
+    },
+    {
+      "rule_id": "T030",
+      "family": "trigonometry",
+      "mode": "manual_only",
+      "rewrite": "cos(π + x) ⇔ −cos(x)",
+      "conditions": "x ∈ R",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "trigonometry"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "trigonometry"
+        ]
+      }
+    },
+    {
+      "rule_id": "T031",
+      "family": "trigonometry",
+      "mode": "manual_only",
+      "rewrite": "cos(π − x) ⇔ −cos(x)",
       "conditions": "x ∈ R",
       "history": {
         "kind": "topic_context",
