@@ -1,0 +1,23 @@
+const store=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}};
+const save=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value))}catch{}};
+const favs=new Set(store('projection-feed-favorites-v1',[]));
+let snapshot=null,rows=[],registry=null,unitEngine=null,people={},state={lang:'ru'},topics=new Set(),subjects=new Set(),view='feed',author='',limit=18,hits=[],filter={type:'all',author:'',period:'all',sort:'old',unit_sys:'SI',contentView:'general'};
+
+function toggleFavorite(key){
+ if(favs.has(key))favs.delete(key);
+ else favs.add(key);
+ save('projection-feed-favorites-v1',[...favs]);
+ return favs.has(key);
+}
+function migrateFavorites(records){
+ let changed=false;
+ for(const [key,belongs] of [[bothSidesKey,bothSidesCase],[circuitKey,circuitMeta]]){
+  for(const row of records){
+   if(!favs.has(row.key)||!belongs(row))continue;
+   favs.delete(row.key);
+   favs.add(key);
+   changed=true;
+  }
+ }
+ if(changed)save('projection-feed-favorites-v1',[...favs]);
+}

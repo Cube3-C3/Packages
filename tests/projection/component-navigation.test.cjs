@@ -9,9 +9,9 @@ const ML=new Function('const structuredClone=x=>JSON.parse(JSON.stringify(x));\n
 const q={key:'quantities:Q029',id:'Q029',source:'quantities',usages:usages.Q029},law={key:'formulas:P018',source:'formulas',raw:catalog.formulas.find(r=>r.law_id==='P018')};
 const component=law.raw.components.find(c=>c.ref_id===q.id);
 const filter={grade:'8'};
-const code=chunk('function classWeight(','let relevanceSeed=')+chunk('function schoolUsageVisible(','const rowDomains=')+chunk('const unvector=','function baseGlyph(')+chunk('function quantityRoleChoices(','function appendRoleSymbol')+chunk('function openPost(','function restoreFeed(');
+const code=read('Projection/src/history.js')+chunk('function classWeight(','let relevanceSeed=')+chunk('function schoolUsageVisible(','const rowDomains=')+chunk('const unvector=','function baseGlyph(')+chunk('function quantityRoleChoices(','function appendRoleSymbol')+chunk('function openPost(','function restoreFeed(');
 const wrapped=new Function('filter','q','law','MatchinML',
- 'const symbolKey=s=>MatchinML.normalize(String(s??""),true);const quantityIndex=new Map([[q.id,q]]),frames=new Map(),session="test";let serial=0,opened=null;const window={history:{state:{},pushState(){}}};'+code+
+ 'const symbolKey=s=>MatchinML.normalize(String(s??""),true);const quantityIndex=new Map([[q.id,q]]);const window={history:{state:{},pushState(){}}};'+code+
  '\nfunction title(){return "Температура";} function notationName(n){return n?.[1];} function gradeVisible(row){return gradeUsages(row).length>0;} function quantityTileContext(row){return {symbol:row.usages[0].symbol,usageId:row.usages[0].name_id};} function card(row,post,context){return {row,context};} function showFrame(frame){opened=frame;} return {roleContextVisible,quantityRoleChoices,contextFor,navigateComponent,openPost,setOpened(v){opened=v;},getOpened(){return opened;}};')(filter,q,law,ML);
 let checks=0;const check=(v,m)=>{assert.ok(v,m);checks++;};
 const context=wrapped.contextFor(law,[component],{id:'delta'},q);

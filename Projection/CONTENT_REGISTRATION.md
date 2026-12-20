@@ -65,7 +65,7 @@
 
 ```sh
 node --test tests/projection/*.test.cjs
-node Projection/build-scenes.cjs --check
+node Projection/build.cjs --check
 export PROJECTION_CHROMIUM=/usr/bin/chromium
 export PROJECTION_HTTP_ONLY=1
 for name in additions navigation etudes triangle-series scenes matchin-catalog registry-cache

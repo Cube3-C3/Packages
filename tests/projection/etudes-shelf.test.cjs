@@ -20,9 +20,9 @@ test('shelf occupies one visual slot without losing regular posts, duplicates, o
  const $=id=>id==='feed'?feed:id==='etudeShelf'?feed.children.find(e=>e.id===id):null;
  const filter={type:'all',unit_sys:'SI'};
  const api=new Function('$','filter','make','card','wireHorizontalTrack',
-  "let studyEntries=[],studyShelfSignature='',etudesLoadError=false,author='',view='feed',subjects=new Set(['physics']);const t=(ru,en)=>ru,groupVisible=()=>true,relevanceRows=r=>r,compare=(a,b)=>a.key.localeCompare(b.key);"+
-  chunk('function renderStudyShelf(','function studyLinks(')+chunk('function feedCardCount(','function syncFeedEnd(')+
-  '\nreturn {renderStudyShelf,feedCardCount,entries:()=>studyEntries};')($,filter,(...args)=>new El(...args),r=>Object.assign(new El('article'),{key:r.key}),()=>{});
+  "let studyEntries=[],studyShelfSignature='',etudesLoadError=false,author='',view='feed',subjects=new Set(['physics']);const matches=()=>true,t=(ru,en)=>ru,groupVisible=()=>true,relevanceRows=r=>r,compare=(a,b)=>a.key.localeCompare(b.key);"+
+  chunk('function composeStudies(','function composeQuantities(')+chunk('function renderStudyShelf(','function studyLinks(')+chunk('function feedCardCount(','function syncFeedEnd(')+
+  '\nreturn {renderStudyShelf:rows=>renderStudyShelf(composeStudies(rows)),feedCardCount,entries:()=>studyEntries};')($,filter,(...args)=>new El(...args),r=>Object.assign(new El('article'),{key:r.key}),()=>{});
  const entries=['c','a','b'].map(id=>({key:'etudes:'+id}));
  api.renderStudyShelf(entries.slice());
  assert.deepEqual(feed.children.map(e=>e.key||e.id),['law:0','law:1','etudeShelf','law:2','law:3']);

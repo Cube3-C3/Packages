@@ -1,16 +1,12 @@
 function knowledgeCard(row,post){
  const p=row.knowledgePost,el=make('article',null,'knowledge knowledge-context-card');el.dataset.key=row.key;
- const top=make('div',null,'card-head'),heart=button(null,()=>{
-  if(favs.has(row.key))favs.delete(row.key);else favs.add(row.key);
-  save('projection-feed-favorites-v1',[...favs]);heart.setAttribute('aria-pressed',String(favs.has(row.key)));
-  if(post)syncFavorite(row.key);else if(view==='favorites')render();
- },'icon-btn heart');heart.setAttribute('aria-label',t('В избранное','Favorite'));heart.setAttribute('aria-pressed',String(favs.has(row.key)));heart.append(heartIcon());top.append(heart);el.append(top);
+ postHeader(el,row,post);
  const members=row.knowledgeGroups.flatMap(g=>g.members);
  const bottom=make('div',null,'card-bottom'),heading=post?make('h1',label(p.name),'knowledge-title'):button(label(p.name),()=>openPost(row,el),'knowledge-title');
  if(!post)heading.setAttribute('aria-haspopup','dialog');bottom.append(heading);
  if(p.scene?.triangles||p.scene?.vertices){
   geometryPostContent(el,row,post,bottom);
-  if(!post){el.dataset.openable='';el.addEventListener('click',e=>{if(e.target.closest('button,a,input,select,summary,details')||getSelection()?.toString())return;openPost(row,el);});}
+  if(!post)bindPostOpen(el,row);
   return el;
  }
  if(post){
@@ -29,11 +25,7 @@ function knowledgeCard(row,post){
 
 function bothSidesCard(row,post){
  const el=make('article',null,'knowledge both-sides-card');el.dataset.key=row.key;
- const top=make('div',null,'card-head'),heart=button(null,()=>{
-  if(favs.has(row.key))favs.delete(row.key);else favs.add(row.key);
-  save('projection-feed-favorites-v1',[...favs]);heart.setAttribute('aria-pressed',String(favs.has(row.key)));
-  if(post)syncFavorite(row.key);else if(view==='favorites')render();
- },'icon-btn heart');heart.setAttribute('aria-label',t('В избранное','Favorite'));heart.setAttribute('aria-pressed',String(favs.has(row.key)));heart.append(heartIcon());top.append(heart);el.append(top);
+ postHeader(el,row,post);
  const zone=make('div',null,'formula-zone');zone.append(bothSidesSelector(row,post));el.append(zone);
  const bottom=make('div',null,'card-bottom'),heading=post?make('h1',bothSidesTitle(),'knowledge-title'):button(bothSidesTitle(),()=>openPost(row,el),'knowledge-title');if(!post)heading.setAttribute('aria-haspopup','dialog');bottom.append(heading);el.append(bottom);
  if(post){
@@ -48,4 +40,3 @@ function bothSidesCard(row,post){
  }
  return el;
 }
-

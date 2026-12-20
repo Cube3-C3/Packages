@@ -1,9 +1,9 @@
 // Directed edges are derived solely from catalog components (law -> quantity).
 let quantityIndex=new Map(),lawIndex=new Map(),reverseIndex=new Map();
-function indexKnowledge(){
- quantityIndex=new Map(rows.filter(r=>r.source==='quantities').map(r=>[r.id,r]));
- lawIndex=new Map(rows.filter(r=>r.source==='formulas').map(r=>[r.key,r]));
- reverseIndex=new Map();
+function indexKnowledge(rows){
+ const quantityIndex=new Map(rows.filter(r=>r.source==='quantities').map(r=>[r.id,r]));
+ const lawIndex=new Map(rows.filter(r=>r.source==='formulas').map(r=>[r.key,r]));
+ const reverseIndex=new Map();
  for(const law of lawIndex.values()){
   const byQuantity=new Map();
   for(const form of formsFor(law)){
@@ -20,4 +20,5 @@ function indexKnowledge(){
    reverseIndex.get(id).push({law,forms});
   }
  }
+ return {quantityIndex,lawIndex,reverseIndex};
 }

@@ -30,14 +30,15 @@ if(typeof IntersectionObserver==='function'){
  feedObserver.observe($('feedEnd'));
 }
 function render(){if(!snapshot)return;dismissAuthors();document.documentElement.lang=state.lang;renderTopics();renderContextMenu();renderFilters();
- const all=rows.concat(studyRecords()).filter(matches);
- const ordinary=all.filter(r=>r.source!=='etudes');
- hits=relevanceRows(collapseCircuitPairs(collapseBothSides(collapseKnowledgePosts(ordinary.filter(r=>!isQuantity(r)).sort(compare))),rows));
- renderResearchers(ordinary);renderQuantityShelf(ordinary);renderAuthor();$('favToggle').setAttribute('aria-pressed',String(view==='favorites'));
+ filter.search=$('search').value;
+ const model=composeFeed(rows,studyRecords());
+ const {ordinary}=model;
+ hits=model.hits;
+ renderResearchers(ordinary);renderQuantityShelf(model.quantities);renderAuthor();$('favToggle').setAttribute('aria-pressed',String(view==='favorites'));
  $('modeLabel').textContent=view==='favorites'?t('Избранное','Favorites'):author?t('Исследователь','Researcher'):t('Лента знаний','Knowledge feed');
  const feed=$('feed'),oldScroll=feed.querySelector('.etude-track')?.scrollLeft||0;
  feed.className='feed';feed.replaceChildren(...hits.slice(0,limit).map(row=>card(row)));
- renderStudyShelf(all.filter(r=>r.source==='etudes'),oldScroll);updateFeedCount();
+ renderStudyShelf(model.studies,oldScroll);updateFeedCount();
  if(!hits.length&&!shelfEntries.length&&!$('etudeShelf'))feed.append(make('div',t('Нет знаний в выбранном контексте.','No knowledge in this context.'),'empty'));
  settle(feed);syncFeedEnd();$('language').textContent=state.lang==='ru'?'EN':'RU';
 }
@@ -59,4 +60,3 @@ document.addEventListener('pointerdown',e=>{
 });
 $('gradeToggle').onclick=()=>{const open=$('gradeOptions').hidden;$('gradeOptions').hidden=!open;$('gradeToggle').setAttribute('aria-expanded',String(open));};
 $('menu').onclick=()=>{const open=$('settings').hidden;setSettings(open);if(open){window.scrollTo(0,0);revealTopicBar();}};$('searchToggle').onclick=()=>fromPost(()=>{setContextMenu(false);$('searchPanel').hidden=!$('searchPanel').hidden;$('searchToggle').setAttribute('aria-pressed',String(!$('searchPanel').hidden));if(!$('searchPanel').hidden){window.scrollTo(0,0);$('search').focus()}});$('search').oninput=()=>{limit=18;render()};$('clearSearch').onclick=()=>{$('search').value='';render()};$('favToggle').onclick=()=>fromPost(()=>{setContextMenu(false);view=view==='favorites'?'feed':'favorites';author='';filter={...filter,type:'all',author:'',period:'all'};$('search').value='';$('searchPanel').hidden=true;$('searchToggle').setAttribute('aria-pressed','false');limit=18;render();window.scrollTo(0,0)});$('backAuthor').onclick=()=>{author='';render()};$('language').onclick=()=>{state.lang=state.lang==='ru'?'en':'ru';render()};$('reset').onclick=()=>{topics=new Set();subjects=new Set(contextGroups().map(x=>x.id));author='';view='feed';filter={type:'all',author:'',period:'all',sort:'old',unit_sys:'SI',contentView:'general'};rebuildUnits();$('search').value='';limit=18;render()};$('refresh').onclick=refresh;
-

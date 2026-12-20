@@ -4,7 +4,7 @@ function updateFeedCount(){
 }
 function renderStudyShelf(records,oldScroll=$('feed').querySelector('.etude-track')?.scrollLeft||0){
  const feed=$('feed');$('etudeShelf')?.remove();
- studyEntries=relevanceRows(records.sort(compare));
+ studyEntries=records;
  const signature=JSON.stringify(studyEntries.map(r=>r.key)),preserve=signature===studyShelfSignature;studyShelfSignature=signature;
  const unavailable=!studyEntries.length&&filter.type==='etudes'&&filter.unit_sys!=='SI';
  const failed=etudesLoadError&&groupVisible('physics')&&subjects.has('physics')&&filter.unit_sys==='SI'&&['all','etudes'].includes(filter.type)&&!author&&view==='feed';

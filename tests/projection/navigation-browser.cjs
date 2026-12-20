@@ -103,7 +103,9 @@ async function checkCorpus(page) {
     }
     return {count, missing};
   });
-  assert.equal(result.count, 430);
+  const { formulas } = require('./formula-catalog.fixture.cjs');
+  const expected = formulas.reduce((n, law) => n + 1 + (law.forms?.variants?.length || 0), 0);
+  assert.equal(result.count, expected);
   assert.deepEqual(result.missing, []);
 }
 

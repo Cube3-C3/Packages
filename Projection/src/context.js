@@ -27,7 +27,7 @@ function classWeight(minGrade,profile){
  return d>p.future_horizon?0:d>0?p.future_weight:Math.pow(p.past_decay,-d);
 }
 let relevanceSeed=Math.floor(Math.random()*4294967296)>>>0;
-function relevanceActive(){return filter.sort==='relevance'&&(filter.grade||'all')!=='all'&&view==='feed'&&!author&&!normalizeSearch($('search').value);}
+function relevanceActive(){return filter.sort==='relevance'&&(filter.grade||'all')!=='all'&&view==='feed'&&!author&&!normalizeSearch(filter.search);}
 function relevanceRandom(key,seed){
  let h=(2166136261^seed)>>>0;
  for(const c of String(key)){h=Math.imul(h^c.codePointAt(0),16777619)>>>0;}

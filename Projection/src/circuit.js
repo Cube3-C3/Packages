@@ -81,16 +81,11 @@ function circuitSelector(row,post){
 }
 function circuitCard(row,post){
  const el=make('article',null,'knowledge circuit-card');el.dataset.key=row.key;
- const top=make('div',null,'card-head'),heart=button(null,()=>{
-  if(favs.has(row.key))favs.delete(row.key);else favs.add(row.key);
-  save('projection-feed-favorites-v1',[...favs]);heart.setAttribute('aria-pressed',String(favs.has(row.key)));
-  if(post)syncFavorite(row.key);else if(view==='favorites')render();
- },'icon-btn heart');heart.setAttribute('aria-label',t('В избранное','Favorite'));heart.setAttribute('aria-pressed',String(favs.has(row.key)));heart.append(heartIcon());top.append(heart);el.append(top);
+ postHeader(el,row,post);
  if(post){const tags=renderPhysicsTags(row);if(tags)el.append(tags);}
  el.append(circuitSelector(row,post));
  const bottom=make('div',null,'card-bottom'),heading=post?make('h1',circuitTitle(),'knowledge-title'):button(circuitTitle(),()=>openPost(row,el),'knowledge-title');
  if(!post)heading.setAttribute('aria-haspopup','dialog');bottom.append(heading);el.append(bottom);
- if(!post){el.dataset.openable='';el.addEventListener('click',e=>{if(e.target.closest('button,a,input,select,summary,details')||getSelection()?.toString())return;openPost(row,el);});}
+ if(!post)bindPostOpen(el,row);
  return el;
 }
-

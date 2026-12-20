@@ -140,4 +140,3 @@ function quantitySelector(row,context,article,hist){let ctx={...(context||quanti
  });
  renderHeader();return root;
 }
-
