@@ -134,7 +134,7 @@ dialog button{display:block;width:100%;padding:12px;text-align:left;border-radiu
    The collapsed footer reserves a constant area. Expanded descriptions cover
    the bottom of the stage without resizing its canvas; graph mode has its own
    fixed-height layout. */
-.frame{--summary-height:clamp(112px,15dvh,136px);--timeline-height:46px;--law-height:clamp(150px,40dvh,350px);--tabs-height:44px;--handle-height:26px;--law-sheet-height:calc(var(--handle-height) + var(--tabs-height) + var(--law-height))}
+.frame{--tabs-height:44px;--formula-height:112px;--summary-height:calc(var(--tabs-height) + var(--formula-height));--timeline-height:46px;--law-height:clamp(150px,40dvh,350px);--handle-height:26px;--law-sheet-height:calc(var(--handle-height) + var(--tabs-height) + var(--law-height))}
 .name{cursor:default}
 .drawer.closed,.drawer.laws{flex:none;height:var(--summary-height)}
 /* Compact tiles have their own bounded row above the formulas. */
@@ -143,9 +143,10 @@ dialog button{display:block;width:100%;padding:12px;text-align:left;border-radiu
 .tabs button.on.primary{background:#204446;color:#aefff0}
 .tabs button.context-hint,.tabs button.on.context-hint{box-shadow:inset 0 0 0 2px var(--a)}
 @media(any-hover:hover){.frame :is(.tabs button,.chip,.arrow,.equations,.tools button,.rail button,.play):not(:disabled):hover{background:#204446;color:var(--a)}}
-.drawer.closed{display:grid;grid-template-rows:var(--tabs-height) minmax(0,1fr)}
-.drawer.closed .pager{height:100%;min-height:0;padding:0 0 8px}
-.drawer.closed .equations{height:100%;padding:4px 0;overflow:visible}
+/* The reserved formula band never follows the intrinsic math height. */
+.drawer.closed{display:grid;grid-template-rows:var(--tabs-height) var(--formula-height)}
+.drawer.closed .pager{height:var(--formula-height);min-height:0;padding:0 0 8px}
+.drawer.closed .equations{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);height:100%;min-height:0;padding:4px 0;overflow:visible}
 /* Expand over the stage, but keep the same net flex footprint.
    Normal-flow grid rows prevent context buttons from entering the list. */
 .drawer.laws{height:var(--law-sheet-height);margin-top:calc(var(--summary-height) - var(--law-sheet-height));display:grid;grid-template-rows:var(--handle-height) var(--tabs-height) minmax(0,1fr);animation:none;background:#141b27;border:0;overflow:hidden;z-index:3}
@@ -155,5 +156,5 @@ dialog button{display:block;width:100%;padding:12px;text-align:left;border-radiu
 .frame:has(.drawer.laws) .rail:has(.camera-key.on){bottom:max(62px,calc(var(--law-sheet-height) + 58px - var(--summary-height)))}
 .drawer.graph .strip,.drawer.graph .strip.many{height:104px;flex:none}
 .row{flex:none;height:var(--timeline-height);z-index:4}
-@media(max-height:580px){.frame{--summary-height:108px;--law-height:clamp(104px,34dvh,190px)}.drawer.graph .strip,.drawer.graph .strip.many{height:78px}}
+@media(max-height:580px){.frame{--law-height:clamp(104px,34dvh,190px)}.drawer.graph .strip,.drawer.graph .strip.many{height:78px}}
 `;

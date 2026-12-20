@@ -320,8 +320,8 @@ body:has(.post-layer.vertical:not([hidden])) .dock{display:none}
 .vertical .study-view :is(.post-back,.heart):is(:active,:focus-visible){background:#204446}
 .vertical .study-view .post-back:is(:active,:focus-visible){color:#87e8da}
 .vertical .study-view :is(.post-back,.heart):focus-visible{outline:2px solid #87e8da;outline-offset:-2px}
-.study-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;width:100%;gap:5px 12px;min-width:0}.study-summary:has(> :only-child){grid-template-columns:minmax(0,1fr)}
-.study-summary .formula-zone{padding:0;min-height:0;font-size:19px;max-width:100%;pointer-events:none}
+.study-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr);align-items:stretch;width:100%;height:100%;min-height:0;gap:5px 12px;min-width:0}.study-summary:has(> :only-child){grid-template-columns:minmax(0,1fr)}.study-summary > :not(.formula-zone){align-self:center}
+.study-summary .formula-zone{padding:0;height:100%;min-height:0;grid-template-rows:minmax(0,1fr);font-size:19px;max-width:100%;pointer-events:none}
 .vertical .post-shell>.feed{position:relative;overflow:clip;display:block}
 .vertical .study-view{max-width:720px;margin:auto}
 .vertical .study-neighbor{position:absolute;inset:0;pointer-events:none}
@@ -4074,7 +4074,7 @@ dialog button{display:block;width:100%;padding:12px;text-align:left;border-radiu
    The collapsed footer reserves a constant area. Expanded descriptions cover
    the bottom of the stage without resizing its canvas; graph mode has its own
    fixed-height layout. */
-.frame{--summary-height:clamp(112px,15dvh,136px);--timeline-height:46px;--law-height:clamp(150px,40dvh,350px);--tabs-height:44px;--handle-height:26px;--law-sheet-height:calc(var(--handle-height) + var(--tabs-height) + var(--law-height))}
+.frame{--tabs-height:44px;--formula-height:112px;--summary-height:calc(var(--tabs-height) + var(--formula-height));--timeline-height:46px;--law-height:clamp(150px,40dvh,350px);--handle-height:26px;--law-sheet-height:calc(var(--handle-height) + var(--tabs-height) + var(--law-height))}
 .name{cursor:default}
 .drawer.closed,.drawer.laws{flex:none;height:var(--summary-height)}
 /* Compact tiles have their own bounded row above the formulas. */
@@ -4083,9 +4083,10 @@ dialog button{display:block;width:100%;padding:12px;text-align:left;border-radiu
 .tabs button.on.primary{background:#204446;color:#aefff0}
 .tabs button.context-hint,.tabs button.on.context-hint{box-shadow:inset 0 0 0 2px var(--a)}
 @media(any-hover:hover){.frame :is(.tabs button,.chip,.arrow,.equations,.tools button,.rail button,.play):not(:disabled):hover{background:#204446;color:var(--a)}}
-.drawer.closed{display:grid;grid-template-rows:var(--tabs-height) minmax(0,1fr)}
-.drawer.closed .pager{height:100%;min-height:0;padding:0 0 8px}
-.drawer.closed .equations{height:100%;padding:4px 0;overflow:visible}
+/* The reserved formula band never follows the intrinsic math height. */
+.drawer.closed{display:grid;grid-template-rows:var(--tabs-height) var(--formula-height)}
+.drawer.closed .pager{height:var(--formula-height);min-height:0;padding:0 0 8px}
+.drawer.closed .equations{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);height:100%;min-height:0;padding:4px 0;overflow:visible}
 /* Expand over the stage, but keep the same net flex footprint.
    Normal-flow grid rows prevent context buttons from entering the list. */
 .drawer.laws{height:var(--law-sheet-height);margin-top:calc(var(--summary-height) - var(--law-sheet-height));display:grid;grid-template-rows:var(--handle-height) var(--tabs-height) minmax(0,1fr);animation:none;background:#141b27;border:0;overflow:hidden;z-index:3}
@@ -4095,7 +4096,7 @@ dialog button{display:block;width:100%;padding:12px;text-align:left;border-radiu
 .frame:has(.drawer.laws) .rail:has(.camera-key.on){bottom:max(62px,calc(var(--law-sheet-height) + 58px - var(--summary-height)))}
 .drawer.graph .strip,.drawer.graph .strip.many{height:104px;flex:none}
 .row{flex:none;height:var(--timeline-height);z-index:4}
-@media(max-height:580px){.frame{--summary-height:108px;--law-height:clamp(104px,34dvh,190px)}.drawer.graph .strip,.drawer.graph .strip.many{height:78px}}
+@media(max-height:580px){.frame{--law-height:clamp(104px,34dvh,190px)}.drawer.graph .strip,.drawer.graph .strip.many{height:78px}}
 `;
 
 Object.assign(exports,{portraitStyle});
@@ -7120,7 +7121,8 @@ function settleComponentHits(el){
  }
 }
 // Études have a fixed-width display, not a horizontally scrollable formula box.
-// Fit by adjusting actual math font sizes (rather than clipping or CSS transforms),
+// Fit width and, in the fixed summary band, height by adjusting actual math
+// font sizes (rather than clipping or CSS transforms),
 // so Matchin's enclosure geometry is settled again in the final size.
 function fitStudyFormulas(el){
  let changed=false;
@@ -7131,16 +7133,22 @@ function fitStudyFormulas(el){
   const frame=directRule?zone.parentElement:zone;
   const cs=getComputedStyle(frame),width=frame.clientWidth-parseFloat(cs.paddingLeft||0)-parseFloat(cs.paddingRight||0)-4;
   if(width<=0)continue; // collapsed panel: fitted when it opens
+  const summary=zone.parentElement?.classList.contains('study-summary');
+  const height=summary?frame.clientHeight-parseFloat(cs.paddingTop||0)-parseFloat(cs.paddingBottom||0)-4:Infinity;
+  if(height<=0)continue;
   const items=[...zone.querySelectorAll('.formula')];
   if(!items.length)continue;
   const bases=items.map(f=>{f.style.removeProperty('--fs');return parseFloat(getComputedStyle(f).fontSize)});
-  const natural=content.getBoundingClientRect().width;
-  if(natural>width){
-   let ratio=width/natural;
+  const natural=content.getBoundingClientRect();
+  const scale=r=>Math.min(1,width/r.width,summary?height/r.height:1);
+  let ratio=scale(natural);
+  // Height is unbounded for ordinary law lists and construction formulas.
+  if(ratio<1){
    for(let pass=0;pass<3;pass++){
     items.forEach((f,i)=>f.style.setProperty('--fs',Math.max(1,bases[i]*ratio)+'px'));
-    const measured=content.getBoundingClientRect().width;
-    if(measured<=width+1)break;ratio*=width/measured;
+    const measured=content.getBoundingClientRect();
+    if(measured.width<=width+1&&(!summary||measured.height<=height+1))break;
+    ratio*=scale(measured);
    }
   }
   changed=true;

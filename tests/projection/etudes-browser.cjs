@@ -5,6 +5,27 @@ const root=path.resolve(__dirname,'../..');
 const source='https://raw.githubusercontent.com/Cube3-C3/Packages/'+'a'.repeat(40)+'/';
 const base=process.env.PROJECTION_SCENES_URL||'http://localhost:8765/Projection/';
 
+// Switching context and paging through expressions cannot resize either band.
+async function checkSummaryGeometry(player){
+ const tabs=player.locator('.tabs'),pager=player.locator('.pager'),canvas=player.locator('canvas');
+ const stable=await Promise.all([tabs.boundingBox(),pager.boundingBox(),canvas.boundingBox()]);
+ assert.equal(stable[0].height,44);assert.equal(stable[1].height,112);
+ async function verify(){
+  assert.deepEqual(await Promise.all([tabs.boundingBox(),pager.boundingBox(),canvas.boundingBox()]),stable);
+  const formulaBand=await player.locator('.equations').boundingBox();
+  const formulas=await player.locator('.study-summary .formula-lines').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {top:r.top,bottom:r.bottom}}));
+  assert.ok(formulas.every(r=>r.top>=formulaBand.y-1&&r.bottom<=formulaBand.y+formulaBand.height+1),'tall formulas stay within their reserved band');
+ }
+ await verify();
+ for(const tile of await tabs.locator('button').all()){
+  await tile.click();await verify();
+  const next=player.getByLabel('Далее по формулам');
+  if(await next.isEnabled()){
+   await next.click();await verify();
+   await player.getByLabel('Назад по формулам').click();await verify();
+  }
+ }
+}
 async function checkVertical(page,player,mobile){
  const ids=await page.locator('#etudeShelf article').evaluateAll(nodes=>nodes.map(n=>n.dataset.key.split(':')[1]));
  const current=page.locator('.post-layer .study-view:not(.study-neighbor)');
@@ -166,6 +187,7 @@ async function run(browser,width){
  await page.waitForTimeout(330);
  assert.equal(await player.evaluate(n=>n.control.getState().sceneId),'ballistics');
  await player.getByLabel('Свернуть').click();
+ await checkSummaryGeometry(player);
  await checkVertical(page,player,mobile);
  assert.deepEqual(await pos(),before);
  // One result isolates the scene's attention and makes the pause test deterministic.
@@ -282,6 +304,7 @@ async function run(browser,width){
  await page.fill('#search','inertia');await page.click('#applySearch');
  await page.locator('#feed [data-key="etudes:inertia-compare-cylinder"] .study-stage').click();
  await player.locator('canvas').waitFor();
+ await checkSummaryGeometry(player);
  assert.deepEqual(await player.evaluate(n=>{const s=n.control.getState();return [s.phenomenon,s.shape]}),['compare','cylinder']);
  await player.locator('.camera-key').click();
  assert.equal(await player.locator('select,dialog').count(),0);

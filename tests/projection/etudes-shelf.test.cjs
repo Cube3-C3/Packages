@@ -145,6 +145,23 @@ test('oversize étude formula is fitted to the available width and grows back on
  zone.clientWidth=0;assert.equal(fit(root),false);
 });
 
+test('fixed summary fits tall fractions without shrinking formulas in law lists',()=>{
+ let size=32;
+ const formula={style:{removeProperty(){size=32},setProperty(k,v){assert.equal(k,'--fs');size=parseFloat(v)}}};
+ // A tall fraction with powers on both sides; a separate case also exceeds width.
+ const content={getBoundingClientRect:()=>({width:size*4,height:size*4})};
+ let isSummary=true;
+ const zone={clientWidth:324,clientHeight:100,parentElement:{classList:{contains:()=>isSummary}},
+  classList:{contains:()=>false},querySelector:()=>content,querySelectorAll:()=>[formula]};
+ const root={querySelectorAll:()=>[zone]};
+ const computed=n=>n===zone?{paddingLeft:'0px',paddingRight:'0px',paddingTop:'0px',paddingBottom:'0px'}:{fontSize:size+'px'};
+ const fit=new Function('getComputedStyle',chunk('function fitStudyFormulas(', 'function settle(el)')+'return fitStudyFormulas;')(computed);
+ assert.equal(fit(root),true);assert.equal(size,24);assert.equal(content.getBoundingClientRect().height,96);
+ zone.clientWidth=84;fit(root);assert.equal(size,20);
+ zone.clientWidth=324;zone.clientHeight=136;fit(root);assert.equal(size,32);
+ zone.clientHeight=100;isSummary=false;fit(root);assert.equal(size,32);
+});
+
 test('étude headers share geometry and law drawer reserves separate compact context and list rows',async()=>{
  const css=fs.readFileSync(path.resolve(__dirname,'../../Projection/src/projection.css'),'utf8');
  const {portraitStyle:portrait}=await import('../../Projection/scenes/portrait-style.mjs');
@@ -153,6 +170,9 @@ test('étude headers share geometry and law drawer reserves separate compact con
  assert.match(portrait,/\.frame header\{flex:none;height:var\(--etude-header-height,64px\)/);
  assert.match(css,/\.vertical \.study-view :is\(\.post-back,\.heart\)\{[^}]*border-radius:50%/);
  assert.match(portrait,/--tabs-height:44px/);
+ assert.match(portrait,/--formula-height:112px;--summary-height:calc\(var\(--tabs-height\) \+ var\(--formula-height\)\)/);
+ assert.match(portrait,/\.drawer\.closed\{display:grid;grid-template-rows:var\(--tabs-height\) var\(--formula-height\)/);
+ assert.match(css,/\.study-summary\{[^}]*grid-template-rows:minmax\(0,1fr\)[^}]*height:100%;min-height:0/);
  assert.match(portrait,/\.tabs\{display:grid;[^}]*grid-template-rows:minmax\(0,1fr\)[^}]*overflow:hidden/);
  assert.match(portrait,/\.drawer\.laws\{height:var\(--law-sheet-height\);margin-top:calc\(var\(--summary-height\) - var\(--law-sheet-height\)\);display:grid;grid-template-rows:var\(--handle-height\) var\(--tabs-height\) minmax\(0,1fr\)/);
  assert.doesNotMatch(portrait,/\.drawer\.laws \.(?:tabs|details|handle)\{[^}]*position:absolute/);
