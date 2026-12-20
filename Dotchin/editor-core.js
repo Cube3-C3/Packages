@@ -1766,7 +1766,8 @@ class Assembler {
     if (this.R.alphabets.letter(t.char) || this.R.alphabets.digit(t.char) || Object.hasOwn(this.R.groups, t.char)) return false;
     if (f.power && t.char === '^' && f.last?.kind === 'variable' && Object.hasOwn(this.R.functions, nodeText(f.last))) return false;
     if (f.power && f.node.meta.closed && Object.hasOwn(this.R.arithmetic, t.char)) return true;
-    return !this.R.blocks.unod.prefix.includes(t.char);
+    // After an operand, a dual-role sign is a binary boundary, not a prefix.
+    return Object.hasOwn(this.R.arithmetic,t.char) || !this.R.blocks.unod.prefix.includes(t.char);
   }
   finishImplicit(f) {
     f.node.meta.closed = true;

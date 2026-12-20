@@ -117,22 +117,10 @@ const createMatchinRegistryReader = ({fields, dotchin, legacy, registry}, {toAST
   const scalarFunctions={sin:1,cos:1,tan:1,cot:1,tg:1,ctg:1,ln:1,lg:1,log:2,exp:1,sqrt:1,root:2,asin:1,acos:1,arcsin:1,arccos:1,abs:1};
   function readerRegistry(){
     const base=dotchinRegistry,functions=Object.fromEntries(Object.entries(scalarFunctions).map(([name,arity])=>[name,{arity}]));
-    return {...base,functions,units:{},unitPrefixes:{},implicitMultiplication:false,
-      groups:{...base.groups,[negationOpen]:')'},catalogueNegation:negationOpen,
-      executor:{...base.executor,offers(){
-        const frame=this.frame,last=frame.last;
-        const offers=base.executor.offers.call(this).filter(offer=>!['function.implicit-call','function.compact-open','function.power-compact'].includes(offer.law));
-        const exponent=last?.kind==='binod'&&last.meta.operator==='^'?last.parts.at(-1):null;
-        const variable=this.rightmostVariable(exponent||last);
-        if(!frame.expecting&&variable&&!variable.meta.indexed){
-          const name=variable.parts.find(p=>p.kind==='variable_base'),prefix=dotchin.nodeText(name);
-          const accepts=c=>this.R.alphabets.letter(c)&&Object.keys(functions).some(word=>word.startsWith(prefix+c));
-          this.offer(offers,'catalogue.function-name',name,'name','имя зарегистрированной функции',accepts,t=>this.fillLeaf(name,t,'name'));
-          if(exponent&&Object.hasOwn(functions,prefix))
-            this.offer(offers,'variable.call',variable,'argument_list','(',c=>c==='(',t=>this.startCall(frame,variable,t));
-        }
-        return offers;
-      }}};
+    // Use the ordinary block grammar: a mathematical registry is a symbolic
+    // input profile, not a separate strict expression language.
+    return {...base,functions,units:{},unitPrefixes:{},unitDefinitions:{},
+      groups:{...base.groups,[negationOpen]:')'},catalogueNegation:negationOpen};
   }
   function splitRewrite(text){
     if(typeof text!=='string')throw Error('Ожидается строка rewrite');
