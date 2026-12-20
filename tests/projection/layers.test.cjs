@@ -26,7 +26,7 @@ function model() {
         filter.search=search;
         return composeFeed(rows,studyRecords());
       },
-      toggleFavorite, favorites(){view='favorites';}
+      toggleFavorite, migrate:()=>migrateFavorites(rows), favorites(){view='favorites';}, selectedFavorites:()=>[...favs], type:type=>filter.type=type
     };`)();
 }
 const fetchLocal = async url => ({
@@ -55,7 +55,10 @@ test('catalog composes cards and quantity contexts without DOM and keeps favorit
   api.install(snapshot);
   const order=snapshot.rows.map(r=>r.key);
   const all=api.feed('');
-  assert.ok(all.hits.some(r=>r.circuitPairs));
+  assert.ok(all.studies.some(r=>r.circuitPairs));
+  assert.ok(!all.hits.some(r=>r.circuitPairs||r.knowledgePost?.scene));
+  assert.ok(all.studies.some(r=>r.id==='triangle-congruence'));
+  assert.ok(!all.hits.some(r=>r.source==='geometry'||r.raw?.comparison));
   assert.ok(all.hits.some(r=>r.operationMembers));
   assert.ok(all.hits.some(r=>r.knowledgePost));
   assert.ok(all.quantities.length && all.quantities.every(e=>e.context.symbol));
@@ -67,6 +70,31 @@ test('catalog composes cards and quantity contexts without DOM and keeps favorit
   assert.deepEqual(api.feed('').hits.map(r=>r.key),[key]);
   assert.equal(api.toggleFavorite(key),false);
   assert.deepEqual(api.feed('').hits,[]);
+});
+
+test('construction migration preserves source addresses and old favorites',async()=>{
+ const api=model(),snapshot=await api.load(fetchLocal);
+ api.install(snapshot);api.filter.grade='all';
+ const all=api.feed('');
+ assert.deepEqual(all.hits.filter(r=>r.knowledgePost).length,16);
+ assert.equal(all.studies.filter(r=>r.key==='etudes:series-parallel').length,1);
+ assert.equal(all.studies.filter(r=>r.key==='etudes:triangle-congruence').length,1);
+ for(const id of ['P029','P030','P047','P048']){
+  const result=api.feed(id);
+  assert.ok(result.ordinary.some(r=>r.id===id),'direct address '+id);
+  assert.ok(result.studies.some(r=>r.key==='etudes:series-parallel'),'study result '+id);
+  assert.ok(!result.hits.some(r=>r.id===id),'no second tile '+id);
+ }
+ api.type('laws');
+ assert.ok(api.feed('P029').hits.some(r=>r.id==='P029'),'law filter retains the original law');
+ api.type('all');
+ api.toggleFavorite('collection:series-parallel');
+ api.toggleFavorite('knowledge-post:triangle-congruence');
+ api.migrate();api.favorites();
+ assert.deepEqual(api.selectedFavorites().sort(),['etudes:series-parallel','etudes:triangle-congruence']);
+ const favorites=api.feed('');
+ assert.deepEqual(favorites.studies.map(r=>r.key).sort(),api.selectedFavorites().sort());
+ assert.equal(favorites.hits.length,0);
 });
 
 test('nested posts retain their origin and stale history cannot resolve after refresh',()=>{
@@ -197,8 +225,8 @@ test('every classified item and form is reachable by first year in its subject',
  for(const row of snapshot.rows)assert.ok(year.keys.has(row.key),'Unreachable '+row.key);
  assert.equal(year.forms.size,402);
  assert.equal(year.roles.size,116);
- assert.equal(year.studies.size,6);
- assert.equal(year.posts.size,17);
+ assert.equal(year.studies.size,7);
+ assert.equal(year.posts.size,16);
  for(const row of snapshot.lawIndex.values()){
   assert.ok(Number.isInteger(row.raw.min_grade),row.key);
   for(const f of api.formsFor(row))assert.ok(Number.isInteger(f.min_grade),row.key+'/'+f.id);

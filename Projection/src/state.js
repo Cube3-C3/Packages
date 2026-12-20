@@ -14,7 +14,9 @@ function toggleFavorite(key){
 }
 function migrateFavorites(records){
  let changed=false;
- for(const [key,belongs] of [[bothSidesKey,bothSidesCase],[circuitKey,circuitMeta]]){
+ const aliases=[['collection:series-parallel',circuitKey],...knowledgePosts().filter(p=>p.scene||p.static_series).map(p=>[knowledgeKey(p),'etudes:'+p.id])];
+ for(const [old,key] of aliases)if(favs.delete(old)){favs.add(key);changed=true;}
+ for(const [key,belongs] of [[bothSidesKey,bothSidesCase]]){
   for(const row of records){
    if(!favs.has(row.key)||!belongs(row))continue;
    favs.delete(row.key);

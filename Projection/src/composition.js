@@ -73,6 +73,7 @@ function distinctRulePresentations(records){
 function collapseKnowledgePosts(records){
  const byKey=new Map(records.map(r=>[r.key,r])),hidden=new Set(),at=new Map();
  for(const p of knowledgePosts()){
+  if(p.scene||p.static_series)continue;
   if(view==='favorites'&&!favs.has(knowledgeKey(p)))continue;
   const groups=p.groups.map(g=>({...g,members:g.rules.map(r=>byKey.get(r.source+':'+r.id)).filter(Boolean)})).filter(g=>g.members.length);
   const members=new Set(groups.flatMap(g=>g.members));

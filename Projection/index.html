@@ -115,26 +115,6 @@
 .both-sides-expanded-cell .both-sides-expanded-sign{min-width:20px;text-align:center}
 
 
-.circuit-selector{min-width:0;padding:0 12px 8px}
-.circuit-rail{display:flex;justify-content:center;align-items:center;gap:3px;margin:0 auto 8px;max-width:360px;overflow-x:auto;scrollbar-width:none}
-.circuit-quantity{flex:1 0 34px;min-height:36px;border-radius:6px;color:var(--muted);font:20px Cambria Math,serif;transition:color .15s,background .15s}
-.circuit-quantity[aria-pressed=true]{color:var(--text);background:#ffffff0b}
-.circuit-quantity:hover{color:var(--text)}
-.circuit-track{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;touch-action:pan-x pan-y;cursor:grab;min-width:0}
-.circuit-track::-webkit-scrollbar,.circuit-rail::-webkit-scrollbar{display:none}
-.circuit-track.dragging{scroll-snap-type:none;cursor:grabbing;user-select:none}
-.circuit-page{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;display:grid;grid-template-rows:1fr 1fr}
-.circuit-row{display:flex;flex-direction:column;justify-content:center;min-height:93px;padding:8px 0}
-.circuit-row+.circuit-row{border-top:1px solid var(--line)}
-.circuit-topology{font-size:11px;color:var(--muted);text-align:center}
-.circuit-row .formula-zone{padding:9px 0;min-height:50px;overflow:visible;touch-action:pan-x pan-y}
-.circuit-row .formula-zone .formula{--fs:clamp(17px,4.6vw,30px)}
-.circuit-page{overflow:clip}
-.circuit-context{display:grid;gap:7px;padding:8px 4px}
-.circuit-source{font-size:12px;color:var(--muted)}
-.circuit-card .card-bottom{padding-bottom:12px}
-@media(max-width:360px){.circuit-selector{padding-inline:6px}.circuit-rail{gap:0}.circuit-quantity{flex-basis:30px;font-size:18px}}
-
 .knowledge-context-section{margin:1rem 0;padding:0 .7rem}.knowledge-context-section h2{font-size:1rem;margin:.5rem 0}.knowledge-context-rule{padding:.5rem 0;border-bottom:1px solid rgba(127,127,127,.2)}.knowledge-context-rule .caption{margin:.25rem 0}.knowledge-context-card .formula-zone{display:flex;flex-direction:column;gap:.45rem}
 
 /* C3: a single context menu, anchored above the bottom navigation. */
@@ -404,6 +384,26 @@ study-preview{display:block;position:relative;width:min(100%,32vh,300px);margin:
 #searchChip{color:var(--purple);padding:6px 0;overflow-wrap:anywhere;max-width:100%}
 #search::-webkit-search-cancel-button{display:none}
 #searchResults small{max-width:45%;flex-shrink:0}
+
+/* Shared model-series position; the active dot tracks the model, not its contexts. */
+.series-label{flex:1;display:grid;justify-items:center;gap:4px;min-width:0}
+.series-position{display:flex;align-items:center;justify-content:center;gap:10px;min-height:14px}
+.series-dot{width:7px;height:7px;border-radius:50%;background:#687080}
+.series-dot.active{background:#e8f4ff}
+.knowledge-rule-open{display:block;width:100%;padding:6px 0;color:inherit;text-align:center;border-radius:6px}
+.knowledge-rule-open:hover,.knowledge-rule-open:focus-visible{background:#ffffff08}
+.circuit-model{margin:0;width:100%;height:100%;min-height:0;display:grid;place-items:center}
+.circuit-model svg{width:100%;height:100%;max-height:100%;min-height:0;overflow:visible}
+.circuit-wire{stroke:#a8b7c9;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.circuit-element{stroke:#87e8da;stroke-width:3;stroke-linecap:round}
+.circuit-node{fill:#a8b7c9}
+.circuit-model-label{fill:#87e8da;font:17px sans-serif}
+.circuit-series-body{grid-template-rows:auto minmax(0,1fr) auto}
+.circuit-series-contexts{flex-wrap:wrap}
+.circuit-series-context{height:44px;min-width:32px;max-width:70px;font-size:17px}
+.circuit-law-open .formula-zone{padding:0;min-height:0}
+
+.circuit-focus{stroke:#87e8da;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 </style></head><body><main class="app"><header id="topicBar" class="topic-bar"><section id="searchPanel" role="search" hidden>
  <div class="search-row">
   <input id="search" type="search" autocomplete="off" placeholder="Формула, величина, исследователь…" aria-label="Поиск знаний" aria-controls="searchResults">
@@ -5238,7 +5238,9 @@ function toggleFavorite(key){
 }
 function migrateFavorites(records){
  let changed=false;
- for(const [key,belongs] of [[bothSidesKey,bothSidesCase],[circuitKey,circuitMeta]]){
+ const aliases=[['collection:series-parallel',circuitKey],...knowledgePosts().filter(p=>p.scene||p.static_series).map(p=>[knowledgeKey(p),'etudes:'+p.id])];
+ for(const [old,key] of aliases)if(favs.delete(old)){favs.add(key);changed=true;}
+ for(const [key,belongs] of [[bothSidesKey,bothSidesCase]]){
   for(const row of records){
    if(!favs.has(row.key)||!belongs(row))continue;
    favs.delete(row.key);
@@ -5516,7 +5518,7 @@ function matches(row){
  const query=normalizeSearch(filter.search);
  return !query||searchText(row).includes(query);
 }
-function matchesContext(row){if(filter.type==='etudes'&&row.source!=='etudes')return false;if(!gradeVisible(row)||!schoolTopicMatches(row,false)||row.source==='quantities'&&!feedUsages(row).length)return false;if(view==='favorites'&&!favs.has(row.key)&&!knowledgeRefs(row).some(p=>favs.has(knowledgeKey(p)))&&!(favs.has(bothSidesKey)&&bothSidesCase(row))&&!(favs.has(circuitKey)&&circuitMeta(row)))return false;if(!matchesContentView(row)||(!author&&view!=='favorites'&&!topicMatches(row)))return false;const hist=history(row),person=author||filter.author;if(person&&!hist.allCredits.some(c=>c.person_id===person))return false;if(filter.type==='constants'&&!(row.source==='quantities'&&!isQuantity(row)))return false;if(filter.type==='quantities'&&!(isQuantity(row)))return false;if(filter.type==='laws'&&(row.level!=='law'||['statements','resources'].includes(row.source)))return false;
+function matchesContext(row){if(filter.type==='etudes'&&row.source!=='etudes')return false;if(!gradeVisible(row)||!schoolTopicMatches(row,false)||row.source==='quantities'&&!feedUsages(row).length)return false;if(view==='favorites'&&!favs.has(row.key)&&!knowledgeRefs(row).some(p=>!p.scene&&!p.static_series&&favs.has(knowledgeKey(p)))&&!(favs.has(bothSidesKey)&&bothSidesCase(row)))return false;if(!matchesContentView(row)||(!author&&view!=='favorites'&&!topicMatches(row)))return false;const hist=history(row),person=author||filter.author;if(person&&!hist.allCredits.some(c=>c.person_id===person))return false;if(filter.type==='constants'&&!(row.source==='quantities'&&!isQuantity(row)))return false;if(filter.type==='quantities'&&!(isQuantity(row)))return false;if(filter.type==='laws'&&(row.level!=='law'||['statements','resources'].includes(row.source)))return false;
  if(['statements','resources'].includes(filter.type)&&row.source!==filter.type)return false;if(filter.type==='blocks'&&row.source!=='blocks')return false;if(filter.type==='elements'&&row.level!=='element')return false;const y=dateYear(hist.date);if(filter.period==='unknown'&&y!==null||filter.period==='ancient'&&!(y!==null&&y<0)||filter.period==='early'&&!(y!==null&&y>0&&y<1600)||filter.period==='modern'&&!(y!==null&&y>=1600&&y<1800)||filter.period==='late'&&!(y!==null&&y>=1800))return false;
  return true;
 }
@@ -5542,20 +5544,25 @@ function feedPriority(row){
  return row.raw.feed_priority??priority()[row.key]??(row.level==='law'?ProjectionContentPolicy.feed.default_law_priority:ProjectionContentPolicy.feed.default_other_priority);
 }
 function compare(a,b){if(filter.sort==='old'||filter.sort==='new'){const x=dateYear(history(a).date),y=dateYear(history(b).date);if(x===null&&y!==null)return 1;if(y===null&&x!==null)return -1;if(x!==null&&y!==null&&x!==y)return filter.sort==='old'?x-y:y-x;}if(filter.sort==='name')return title(a).localeCompare(title(b),state.lang);return feedPriority(a)-feedPriority(b)||a.key.localeCompare(b.key);}
-function composeCards(ordinary,records){
- const laws=ordinary.filter(row=>!isQuantity(row)).sort(compare);
- const posts=collapseKnowledgePosts(laws);
- const operations=collapseBothSides(posts);
- return collapseCircuitPairs(operations,records);
+function composeCards(ordinary,records,studies=[]){
+ // A construction owns its presentation, not its underlying knowledge records.
+ // Only suppress members when the actual study is available in this feed.
+ const covered=new Set();
+ if(view==='feed'&&!author&&filter.type==='all')for(const study of studies){
+  if(study.circuitPairs)for(const p of study.circuitPairs)for(const law of [p.series,p.parallel])covered.add(law.key);
+  if(study.series&&!study.series.post.keep_members)for(const g of study.series.groups)for(const member of g.members)covered.add(member.key);
+ }
+ const laws=ordinary.filter(row=>!isQuantity(row)&&!covered.has(row.key)).sort(compare);
+ return collapseBothSides(collapseKnowledgePosts(laws));
 }
 
 function composeFeed(records,studies){
- const ordinary=records.filter(matches);
+ const ordinary=records.filter(matches),visibleStudies=composeStudies(studies);
  return {
   ordinary,
   quantities:composeQuantities(ordinary),
-  studies:composeStudies(studies),
-  hits:relevanceRows(composeCards(ordinary,records))
+  studies:visibleStudies,
+  hits:relevanceRows(composeCards(ordinary,records,visibleStudies))
  };
 }
 
@@ -5860,6 +5867,7 @@ function distinctRulePresentations(records){
 function collapseKnowledgePosts(records){
  const byKey=new Map(records.map(r=>[r.key,r])),hidden=new Set(),at=new Map();
  for(const p of knowledgePosts()){
+  if(p.scene||p.static_series)continue;
   if(view==='favorites'&&!favs.has(knowledgeKey(p)))continue;
   const groups=p.groups.map(g=>({...g,members:g.rules.map(r=>byKey.get(r.source+':'+r.id)).filter(Boolean)})).filter(g=>g.members.length);
   const members=new Set(groups.flatMap(g=>g.members));
@@ -6134,7 +6142,7 @@ function bothSidesSelector(row,post){
 }
 
 // A comparison post is a projection over existing law records. One page = one quantity, two topologies.
-const circuitKey='collection:series-parallel';
+const circuitKey='etudes:series-parallel';
 let circuitChoice=null;
 function circuitMeta(row){const m=row?.raw?.comparison;return row?.source==='formulas'&&m?.id==='series-parallel'&&['series','parallel'].includes(m.topology)?m:null;}
 function circuitPairs(records){
@@ -6146,12 +6154,15 @@ function circuitPairs(records){
  }
  return [...groups.values()].filter(g=>g.series&&g.parallel).sort((a,b)=>a.position-b.position);
 }
-function collapseCircuitPairs(records,unfiltered=records){
- const pairs=circuitPairs(unfiltered.filter(gradeVisible)),complete=new Set(pairs.flatMap(p=>[p.series.key,p.parallel.key]));
- const present=records.filter(r=>complete.has(r.key));if(!present.length)return records;
- const first=present[0],matched=new Set(present.map(r=>circuitMeta(r).quantity_id));
- const row={...first,key:circuitKey,id:'series-parallel',circuitPairs:pairs,matchedPairs:[...matched]};
- return records.flatMap(r=>r===first?[row]:complete.has(r.key)?[]:[r]);
+function circuitStudy(records){
+ const pairs=circuitPairs(records.filter(r=>gradeVisible(r)&&matchesContentView(r)&&schoolTopicMatches(r,!author&&view!=='favorites')));
+ if(!pairs.length)return null;
+ const members=pairs.flatMap(p=>[p.series,p.parallel]);
+ return {source:'etudes',key:circuitKey,id:'series-parallel',level:'etude',subject:'physics',
+  circuitPairs:pairs,weight:Math.max(...members.map(relevanceWeight)),
+  raw:{name:ProjectionContentPolicy.collections.series_parallel.title,
+   domains:members.flatMap(r=>[...rowDomains(r)]),feed_priority:Math.min(...members.map(feedPriority)),
+   description:members.map(r=>[r.id,title(r),circuitMeta(r).symbol,searchText(r)]).flat().join(' ')}};
 }
 function circuitTitle(){return t(ProjectionContentPolicy.collections.series_parallel.title[1],ProjectionContentPolicy.collections.series_parallel.title[0]);}
 function circuitPairName(pair){
@@ -6180,96 +6191,79 @@ function bindPostOpen(el,row){
   openPost(row,el);
  });
 }
-function circuitSelector(row,post){
- const pairs=row.circuitPairs,root=make('section',null,'circuit-selector'),rail=make('div',null,'circuit-rail'),track=make('div',null,'circuit-track');
- root.setAttribute('aria-label',circuitTitle());rail.setAttribute('role','group');rail.setAttribute('aria-label',t('Величины: выбрать или пролистать','Quantities: select or swipe'));
- track.tabIndex=0;track.setAttribute('aria-label',t('Сравнение: горизонтальное пролистывание','Comparison: horizontal swipe'));
- const preferred=row.circuitActive||(row.matchedPairs?.includes(circuitChoice)?circuitChoice:row.matchedPairs?.[0]||circuitChoice);
- let index=Math.max(0,pairs.findIndex(p=>p.id===preferred)),drag=null,suppress=0,wheelCarry=0,wheelTime=0;
- const buttons=[],pages=[];
- for(const [i,pair] of pairs.entries()){
-  const b=button(pair.symbol,()=>go(i),'circuit-quantity');b.title=circuitPairName(pair);b.setAttribute('aria-label',b.title+' · '+pair.symbol);b.dataset.quantity=pair.id;rail.append(b);buttons.push(b);
-  const page=make('div',null,'circuit-page');page.dataset.quantity=pair.id;page.setAttribute('aria-label',circuitPairName(pair));
-  for(const [topology,law] of [['series',pair.series],['parallel',pair.parallel]]){
-   const line=make('div',null,'circuit-row');line.dataset.topology=topology;line.dataset.law=law.id;
-   const title=make('div',topology==='series'?t('Последовательно','Series'):t('Параллельно','Parallel'),'circuit-topology');
-   const zone=make('div',null,'formula-zone circuit-formula');renderFormula(law,zone,activeForm(law,post),false);
-   line.append(title,zone);page.append(line);
-  }
-  track.append(page);pages.push(page);
+// The two models express topology. Quantity selection is context within a model,
+// never a separate page; context and law come from the registered pair.
+function circuitDiagram(topology,pair){
+ const fig=make('figure',null,'circuit-model'),svg=geometrySvg('svg',{viewBox:'0 0 360 200',role:'img','aria-label':t(topology==='series'?'Последовательное соединение':'Параллельное соединение',topology==='series'?'Series connection':'Parallel connection')+' · '+pair.symbol});
+ fig.dataset.topology=topology;fig.dataset.quantity=pair.id;
+ const wire=(d,cls='circuit-wire')=>svg.append(geometrySvg('path',{d,class:cls,fill:'none'}));
+ const node=(x,y)=>svg.append(geometrySvg('circle',{cx:x,cy:y,r:4,class:'circuit-node'}));
+ const label=(x,y,text,cls='circuit-model-label')=>svg.append(geometrySvg('text',{x,y,class:cls,'text-anchor':'middle'},text));
+ const part=(x,y,i)=>{
+  // Generic two-terminal elements; only C and L use their specific schematic symbols.
+  const k=pair.symbol;
+  if(k==='C'){wire(`M${x-32} ${y} H${x-6} M${x+6} ${y} H${x+32}`);wire(`M${x-6} ${y-15} V${y+15} M${x+6} ${y-15} V${y+15}`,'circuit-element');}
+  else if(k==='L'){wire(`M${x-32} ${y} h8 `+Array.from({length:4},()=> 'a6 9 0 0 1 12 0').join(' ')+' h8','circuit-element');}
+  else {wire(`M${x-32} ${y} h8 M${x+24} ${y} h8`);svg.append(geometrySvg('rect',{x:x-24,y:y-12,width:48,height:24,rx:2,class:'circuit-element',fill:'none'}));}
+  const symbol=k+(i===1?'₁':'₂');
+  if(k==='I'){
+   const arrowY=y-30;wire(`M${x-32} ${arrowY} h64 M${x+24} ${arrowY-5} l8 5 -8 5`,'circuit-focus');
+   label(x,arrowY-6,symbol);
+  }else if(k==='U'){
+   const markY=y-23;wire(`M${x-32} ${markY+5} v-5 h64 v5`,'circuit-focus');
+   label(x,markY-5,symbol);
+  }else label(x,y-22,symbol);
+ };
+ if(topology==='series'){
+  wire('M25 100 H85 M149 100 H211 M275 100 H335');part(117,100,1);part(243,100,2);
+  node(25,100);node(335,100);
+ }else{
+  wire('M25 100 H75 V65 H148 M212 65 H285 V145 H212 M148 145 H75 V100 M285 100 H335');
+  part(180,65,1);part(180,145,2);node(25,100);node(335,100);node(75,100);node(285,100);
  }
- const detailsZone=make('div',null,'circuit-context');root.append(rail,track);
- if(post)root.append(detailsZone);
- function updateDetails(){
-  if(!post)return;detailsZone.replaceChildren();const pair=pairs[index],q=quantityIndex.get(pair.id);
-  if(q){const u=q.usages?.find(v=>v.symbol===pair.symbol),ctx={symbol:pair.symbol,usageId:u?.name_id||null,usageRole:u?.role||null,name:u?.name||null};if(roleContextVisible(q,ctx)){const b=button(circuitPairName(pair),()=>openPost(q,b,true,ctx),'component-reference');detailsZone.append(b);}}
-  for(const [topology,law] of [['series',pair.series],['parallel',pair.parallel]]){
-   const item=make('details',null,'circuit-source');item.append(make('summary',(topology==='series'?t('Последовательно','Series'):t('Параллельно','Parallel'))+' · '+t('Условия','Conditions')));
-   item.append(details(law,history(law),null,activeForm(law,true),true));detailsZone.append(item);
-  }
- }
- function paint(){
-  row.circuitActive=pairs[index].id;root.dataset.quantity=pairs[index].id;buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
-  pages.forEach((p,i)=>{p.setAttribute('aria-hidden',String(i!==index));});
-  updateDetails();if(root.isConnected)settle(pages[index]);
- }
- function activate(i,broadcast=true){
-  i=Math.max(0,Math.min(pairs.length-1,i));if(i!==index||!root.dataset.quantity){index=i;paint();}
-  if(broadcast&&circuitChoice!==pairs[i].id){
-   circuitChoice=pairs[i].id;
-   document.querySelectorAll('.circuit-selector').forEach(el=>{if(el!==root)el.dispatchEvent(new Event('circuit-choice'));});
-  }
- }
- let scrollingTo=null;
- function go(i,broadcast=true){
-  activate(i,broadcast);
-  const left=index*track.clientWidth;
-  scrollingTo=null;
-  if(!track.clientWidth)return;
-  if(broadcast&&track.scrollTo&&motionEnabled(track)){
-   scrollingTo=left;
-   track.scrollTo({left,behavior:'smooth'});
-  }else track.scrollLeft=left;
- }
- root.addEventListener('circuit-choice',()=>{const i=pairs.findIndex(p=>p.id===circuitChoice);if(i>=0)go(i,false);});
- // Programmatic scrolling crosses intermediate pages. Keep the requested quantity selected.
- track.addEventListener('scroll',()=>{
-  if(drag||!track.clientWidth)return;
-  if(scrollingTo!==null&&Math.abs(track.scrollLeft-scrollingTo)>1)return;
-  scrollingTo=null;activate(Math.round(track.scrollLeft/track.clientWidth));
- },{passive:true});
- track.addEventListener('pointerdown',()=>{scrollingTo=null;});
- track.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();go(index+(e.key==='ArrowRight'?1:-1));});
- track.addEventListener('wheel',e=>{
-  if(e.ctrlKey||e.metaKey||!e.deltaX&&!e.shiftKey)return;
-  const d=e.shiftKey?(e.deltaY||e.deltaX):e.deltaX;if(!d||!e.shiftKey&&Math.abs(e.deltaY)>Math.abs(d))return;
-  e.preventDefault();e.stopPropagation();const now=performance.now();if(now-wheelTime>180)wheelCarry=0;wheelTime=now;wheelCarry+=d*(e.deltaMode===1?16:e.deltaMode===2?80:1);
-  if(Math.abs(wheelCarry)>=35){go(index+Math.sign(wheelCarry));wheelCarry=0;}
- },{passive:false});
- track.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:track.scrollLeft,moved:false};suppress=0;});
- track.addEventListener('pointermove',e=>{
-  if(!drag||drag.id!==e.pointerId)return;
-  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.moved){if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)){drag=null;return;}if(Math.abs(dx)<9)return;drag.moved=true;track.classList.add('dragging');try{track.setPointerCapture(e.pointerId)}catch{}}
-  e.preventDefault();track.scrollLeft=drag.left-dx;
- });
- function finish(e){if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;track.classList.remove('dragging');if(!d.moved)return;suppress=performance.now()+400;
-  const dx=e.clientX-d.x,delta=Math.abs(dx)>Math.min(60,track.clientWidth*.2)?(dx<0?1:-1):0;go(index+delta);}
- track.addEventListener('pointerup',finish);track.addEventListener('pointercancel',e=>{if(!drag||e.pointerId!==drag.id)return;drag=null;track.classList.remove('dragging');go(index,false);});
- track.addEventListener('lostpointercapture',e=>{if(drag?.id===e.pointerId){drag=null;track.classList.remove('dragging');go(index,false);}});
- track.addEventListener('click',e=>{if(performance.now()<suppress){e.preventDefault();e.stopImmediatePropagation();}},true);
- rail.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();go(index+(e.key==='ArrowRight'?1:-1));buttons[index].focus({preventScroll:true});});
- paint();requestAnimationFrame(()=>{if(root.isConnected)go(index,false);});
- return root;
+ if(pair.symbol==='U')wire('M25 176 v-5 H335 v5','circuit-focus');
+ if(pair.symbol==='I')wire('M25 112 h42 m-8 -5 l8 5 -8 5','circuit-focus');
+ label(180,192,pair.symbol+'₀');
+ fig.append(svg);return fig;
 }
-function circuitCard(row,post){
- const el=make('article',null,'knowledge circuit-card');el.dataset.key=row.key;
- postHeader(el,row,post);
- if(post){const tags=renderPhysicsTags(row);if(tags)el.append(tags);}
- el.append(circuitSelector(row,post));
- const bottom=make('div',null,'card-bottom'),heading=post?make('h1',circuitTitle(),'knowledge-title'):button(circuitTitle(),()=>openPost(row,el),'knowledge-title');
- if(!post)heading.setAttribute('aria-haspopup','dialog');bottom.append(heading);el.append(bottom);
- if(!post)bindPostOpen(el,row);
- return el;
+function circuitSeries(el,row){
+ const pairs=row.circuitPairs,topologies=['series','parallel'],names=[t('Последовательно','Series'),t('Параллельно','Parallel')];
+ const header=make('header'),bar=make('div',null,'series-bar'),labelBox=make('div',null,'series-label');
+ const stage=make('div',null,'series-stage'),body=make('section',null,'series-body circuit-series-body'),contexts=make('nav',null,'series-contexts circuit-series-contexts');
+ const query=normalizeSearch(filter.search);
+ const matched=pairs.find(p=>query&&[p.symbol,p.series.id,p.parallel.id,circuitPairName(p)].some(v=>normalizeSearch(v)===query));
+ let page=matched&&normalizeSearch(matched.parallel.id)===query?1:0,active=Math.max(0,pairs.findIndex(p=>p.id===(matched?.id||circuitChoice)));
+ header.append(make('h1',title(row)),el.querySelector('.heart'));
+ el.className='study-view series';el.replaceChildren(header,bar,stage,contexts);stage.append(body);stage.tabIndex=0;stage.setAttribute('aria-live','polite');
+ const index=studyEntries.findIndex(r=>r.key===row.key),vertical=studyTrack(el,index);
+ const left=button('‹',()=>move('x',-1),'series-arrow'),right=button('›',()=>move('x',1),'series-arrow');
+ left.setAttribute('aria-label',t('Предыдущая модель','Previous model'));right.setAttribute('aria-label',t('Следующая модель','Next model'));
+ bar.append(left,labelBox,right);
+ const contextButtons=pairs.map((pair,i)=>{
+  const b=button(pair.symbol,()=>{active=i;circuitChoice=pair.id;draw()},'series-thumb circuit-series-context');
+  b.dataset.quantity=pair.id;b.setAttribute('aria-label',circuitPairName(pair));return b;
+ });contexts.append(...contextButtons);
+ function paint(target,i){
+  const pair=pairs[active],law=pair[topologies[i]],form=activeForm(law,true);
+  const formula=button(null,()=>openPost(law,formula,true,null,form),'knowledge-rule-open circuit-law-open');
+  formula.dataset.law=law.id;formula.setAttribute('aria-label',title(law));
+  const zone=make('div',null,'formula-zone');renderFormula(law,zone,form,false);formula.append(zone,make('span',title(law),'caption'));
+  target.replaceChildren(headingFor(names[i]),circuitDiagram(topologies[i],pair),formula);
+  settle(target);
+ }
+ function headingFor(name){return make('h3',name);}
+ function draw(){
+  labelBox.replaceChildren(seriesPosition(2,page));
+  left.disabled=page===0;right.disabled=page===1;
+  contextButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===active)));
+  paint(body,page);
+ }
+ const horizontal=pageTrack(body,'X',d=>{
+  if(!topologies[page+d])return null;const next=make('section',null,'series-body circuit-series-body');paint(next,page+d);return next;
+ },d=>{page+=d;draw()});
+ const trackFor=axis=>axis==='y'?vertical:horizontal;
+ function move(axis,d){trackFor(axis).finish(d);}
+ bindSceneNavigation(stage,move,(axis,delta)=>trackFor(axis).drag(delta));el.navigateScene=move;draw();return el;
 }
 
 // A knowledge post references existing rows; use each row's normal projection.
@@ -6537,7 +6531,7 @@ function bindSceneNavigation(stage,move,preview){
  let drag=null;
  const axis=(x,y)=>Math.abs(x)>Math.abs(y)?'x':'y';
  stage.addEventListener('pointerdown',e=>{
-  if(drag||!e.isPrimary||e.button!==0)return;
+  if(drag||!e.isPrimary||e.button!==0||e.target?.closest?.('button,a,input,select'))return;
   stage.setPointerCapture(e.pointerId);
   drag={id:e.pointerId,x:e.clientX,y:e.clientY};
  });
@@ -6569,119 +6563,24 @@ function bindSceneNavigation(stage,move,preview){
   if(Math.abs(total)>=32){spent=true;move(locked,Math.sign(total));}
  },{passive:false});
 }
-const triangleSessions=new WeakMap();
-function geometryPostContent(el,row,post,bottom){
- const source=row.knowledgePost.scene;
- // Cached scenes from the original release stored the same ordered IDs in vertices.
- const ids=source.vertices.map(v=>v.id);
- const scene=source.triangles?source:{...source,triangles:[ids.slice(0,3),ids.slice(3)],view_box:[0,-12,390,194]};
- // A search can match one member. Keep all groups available in the opened post.
- const byId=new Map(rows.filter(r=>r.source==='geometry'&&gradeVisible(r)).map(r=>[r.id,r.raw]));
- const eligible=row.knowledgePost.groups.map(g=>({...g,rules:g.rules.map(ref=>byId.get(ref.id)).filter(Boolean)})).filter(g=>g.rules.length);
- const groups=eligible.map(g=>g.rules);
- const rules=groups.flat();
- const triangleSession=triangleSessions.get(source)||{seed:Math.floor(Math.random()*4294967296),position:0,index:0};
- triangleSessions.set(source,triangleSession);
- const cursor={...triangleSession};
- if(!rules[cursor.index])cursor.index=0;
- el.classList.add('geometry-scene-card');
- function draw(){
-  const rule=rules[cursor.index],seed=(cursor.seed+cursor.position)>>>0;
-  const layout=triangleConfiguration(scene,rule.configuration,seed);
-  const figure=geometryScene(scene,layout,rule);
-  figure.dataset.seed=seed;
-  return {rule,figure,names:layout.names,layout};
- }
- if(!post){el.append(draw().figure,bottom);return;}
- const stage=make('div',null,'triangle-stage'),nav=make('nav',null,'triangle-nav');
- stage.tabIndex=0;
- stage.setAttribute('aria-live','polite');
- const hint=t('↔ Признак   ·   ↕ Чертёж','↔ Criterion   ·   ↕ Drawing');
- stage.setAttribute('aria-label',hint);
- const tiles=[],titles=eligible.map(g=>label(g.short_name||g.name));
- groups.forEach((g,i)=>{
-  const group=make('div',null,'triangle-group'),strip=make('div');
-  for(const [j,m] of g.entries()){
-   const index=tiles.length;
-   const tile=button(String(j+1),()=>move('x',index-cursor.index),'geometry-criterion');
-   tile.dataset.geometryRule=m.id;
-   tile.setAttribute('aria-label',titles[i]+' · '+label(m.name));
-   tiles.push(tile);strip.append(tile);
-  }
-  group.append(strip,make('span',titles[i]));nav.append(group);
- });
- const first=draw(),figure=first.figure,page=make('section',null,'triangle-page');
- const heading=make('h2',label(first.rule.name)),premises=make('div',null,'geometry-premises'),conclusion=make('div',null,'geometry-conclusion');
- page.append(heading,figure,premises,conclusion);stage.append(page);
- let layout=first.layout,rule=first.rule,frame=0,pending=null;
- const notation=geometryNotationView(scene,premises,conclusion);
- function writeNotation(r,names,phase=null,changing=null){
-  const title=label(r.name);if(heading.textContent!==title)heading.textContent=title;
-  notation.paint(r,names,phase,changing);
- }
- function paint(r,l,phase=null,changing=null){geometryScene(scene,l,r,figure,phase,changing);}
- function finish(){
-  if(frame){cancelAnimationFrame(frame);frame=0;}
-  if(pending){
-   layout=pending.layout;rule=pending.rule;
-   paint(rule,layout);writeNotation(rule,layout.names);pending=null;
-  }
-  delete stage.dataset.morphing;
- }
- function move(axis,delta){
-  if(!delta||axis==='y'&&cursor.position+delta<0)return false;
-  finish();
-  if(axis==='x')cursor.index=(cursor.index+delta+rules.length)%rules.length;
-  else cursor.position+=delta;
-  const seed=(cursor.seed+cursor.position)>>>0,next=rules[cursor.index],target=triangleConfiguration(scene,next.configuration,seed);
-  figure.dataset.seed=seed;
-  tiles.forEach((tile,i)=>tile.setAttribute('aria-pressed',String(i===cursor.index)));
-  if(axis==='x'||!motionEnabled(stage)){
-   // Within a family, the same seed means the same layout: only emphasis changes.
-   // Crossing families requires the corresponding valid geometry.
-   layout=target;rule=next;paint(rule,layout);writeNotation(rule,layout.names);return true;
-  }
-  const startLayout=layout,direction=Math.sign(delta);
-  pending={layout:target,rule:next};stage.dataset.morphing='true';
-  let started=null;
-  const changing=new Set(Object.keys(target.names).filter(id=>target.names[id]!==startLayout.names[id]));
-  function tick(now){
-   if(started===null)started=now;
-   const raw=Math.min(1,(now-started)/340),t=raw*raw*(3-2*raw);
-   const current=triangleMorph(scene,startLayout,target,t),phase=geometryRollPhase(t,direction);
-   paint(next,current,phase,changing);
-   writeNotation(next,current.names,phase,changing);
-   if(raw<1)frame=requestAnimationFrame(tick);
-   else{frame=0;layout=target;rule=next;pending=null;delete stage.dataset.morphing;}
-  }
-  frame=requestAnimationFrame(tick);
-  return true;
- }
- writeNotation(rule,layout.names);tiles.forEach((tile,i)=>tile.setAttribute('aria-pressed',String(i===cursor.index)));
- bindSceneNavigation(stage,move);
- el.navigateScene=move;
- el.saveScene=()=>{
-  finish();Object.assign(triangleSession,cursor);
-  const preview=document.querySelector('#feed [data-key="'+CSS.escape(row.key)+'"] .geometry-scene');
-  if(preview)preview.replaceWith(draw().figure);
- };
- el.append(bottom,stage,make('div',hint,'triangle-hint'),nav);
-}
 function knowledgeCard(row,post){
- const p=row.knowledgePost,el=make('article',null,'knowledge knowledge-context-card');el.dataset.key=row.key;
+ const p=row.knowledgePost,el=make('article',null,'knowledge knowledge-context-card');el.dataset.key=row.key;el.dataset.format='list';
  postHeader(el,row,post);
  const members=row.knowledgeGroups.flatMap(g=>g.members);
  const bottom=make('div',null,'card-bottom'),heading=post?make('h1',label(p.name),'knowledge-title'):button(label(p.name),()=>openPost(row,el),'knowledge-title');
  if(!post)heading.setAttribute('aria-haspopup','dialog');bottom.append(heading);
- if(p.scene?.triangles||p.scene?.vertices){
-  geometryPostContent(el,row,post,bottom);
-  if(!post)bindPostOpen(el,row);
-  return el;
- }
  if(post){
   el.append(bottom,make('p',label(p.description),'caption'));
   for(const g of row.knowledgeGroups){const section=make('section',null,'knowledge-context-section');section.append(make('h2',label(g.name)));
-   for(const member of g.members){const line=make('div',null,'knowledge-context-rule');line.append(knowledgeMemberProjection(member));for(const condition of knowledgeMemberConditions(member))line.append(make('p',t('Условия: ','Conditions: ')+label(condition),'caption'));if(member.source==='formulas'){const link=button(title(member),()=>openPost(member,link),'component-reference');line.append(link);}else{const projection=line.firstElementChild,link=button(null,()=>openPost(member,link),'knowledge-rule-open');link.setAttribute('aria-label',t('Открыть правило','Open rule'));projection.replaceWith(link);link.append(projection);}section.append(line);}el.append(section);
+   for(const member of g.members){
+    const line=make('div',null,'knowledge-context-rule');
+    const link=button(null,()=>openPost(member,link),'knowledge-rule-open');
+    link.dataset.member=member.key;link.setAttribute('aria-label',title(member));
+    link.append(knowledgeMemberProjection(member));line.append(link);
+    if(member.source==='formulas')line.append(make('p',title(member),'caption'));
+    for(const condition of knowledgeMemberConditions(member))line.append(make('p',t('Условия: ','Conditions: ')+label(condition),'caption'));
+    section.append(line);
+   }el.append(section);
   }
  }else{
   const ordered=relevanceActive()?relevanceRows(members):[...(p.preview||[]).map(id=>members.find(m=>m.id===id)).filter(Boolean),...members];
@@ -6693,15 +6592,16 @@ function knowledgeCard(row,post){
 }
 
 function bothSidesCard(row,post){
- const el=make('article',null,'knowledge both-sides-card');el.dataset.key=row.key;
+ const el=make('article',null,'knowledge both-sides-card');el.dataset.key=row.key;el.dataset.format='object';
  postHeader(el,row,post);
  const zone=make('div',null,'formula-zone');zone.append(bothSidesSelector(row,post));el.append(zone);
  const bottom=make('div',null,'card-bottom'),heading=post?make('h1',bothSidesTitle(),'knowledge-title'):button(bothSidesTitle(),()=>openPost(row,el),'knowledge-title');if(!post)heading.setAttribute('aria-haspopup','dialog');bottom.append(heading);el.append(bottom);
  if(post){
   const extra=make('div',null,'details'),source=make('details');source.append(make('summary',t('Правила преобразования','Transformation rules')));
   for(const member of row.operationMembers){
-   const item=make('details'),r=member.raw;item.append(make('summary',r.rewrite||r.input+' ⇔ '+r.output));
-   if(r.conditions)item.append(make('p',t('Условия: ','Conditions: ')+r.conditions));item.append(details(member,history(member),null,null,true));source.append(item);
+   const item=make('div',null,'knowledge-context-rule'),r=member.raw;
+   const link=button(null,()=>openPost(member,link),'knowledge-rule-open');link.dataset.member=member.key;link.append(ruleProjection(member));item.append(link);
+   if(r.conditions)item.append(make('p',t('Условия: ','Conditions: ')+r.conditions,'caption'));source.append(item);
   }
   extra.append(source);el.append(extra);
  }else{
@@ -7094,7 +6994,7 @@ function quantitySelector(row,context,article,hist){let ctx={...(context||quanti
  renderHeader();return root;
 }
 
-function card(row,post=false,context=null,preferredForm=null){if(row.knowledgePost)return knowledgeCard(row,post);if(row.circuitPairs)return circuitCard(row,post);if(row.operationMembers)return bothSidesCard(row,post);if(row.source==='unit-filter')return unitFilterPage(row);if(row.source==='collection')return collectionPage(row);const hist=history(row),el=make('article',null,'knowledge');el.dataset.key=row.key;const top=postHeader(el,row,post);if(row.source==='etudes')return studyCard(el,top,row,post);if(post&&row.subject==='physics'){const tags=renderPhysicsTags(row);if(tags)el.append(tags);}if(post&&isQuantity(row)){el.classList.add('quantity-detail');el.append(quantitySelector(row,context,el,hist));el.append(details(row,hist,context,null,true));return el;}const zone=make('div',null,'formula-zone');const f=activeForm(row,post,preferredForm);renderMath(row,zone,{post,context,form:f});if(context&&row.source==='quantities'){const glyph=zone.querySelector('mi');if(glyph)glyph.classList.add('quantity-symbol');}el.append(zone);if(f?.notation==='axis')el.append(make('div',label(f.name),'projection-axis-label'));const bottom=make('div',null,'card-bottom');if(isQuantity(row)){el.classList.add('quantity-detail');bottom.append(make('h1',context?contextTitle(row,context):title(row),'knowledge-title'));el.append(bottom);el.append(details(row,hist,context,f,post));return el;}const identity=make('div',null,'knowledge-identity');if(!post&&hist.credits.length)identity.append(authorAvatar(hist));else identity.classList.add('no-credits');const info=make('div',null,'identity-text');const toggle=post?make('h1',context?contextTitle(row,context):title(row),'knowledge-title'):button(title(row),()=>openPost(row,el),'knowledge-title');if(!post)toggle.setAttribute('aria-haspopup','dialog');info.append(toggle);if(!post&&hist.credits.length){const authors=make('div',null,'authors');hist.credits.forEach((c,i)=>{if(i)authors.append(document.createTextNode(' · '));authors.append(button(personName(c.person_id),()=>openAuthor(c.person_id)));});if(hist.context)authors.append(make('span',t(' · исторический контекст',' · historical context'),'context-credit'));info.append(authors);}identity.append(info);if(hist.date){const year=make('span',dateText(hist.date),'year');year.setAttribute('aria-label',dateText(hist.date));identity.append(year);}bottom.append(identity);el.append(bottom);if(post)el.append(details(row,hist,context,f,post));if(!post){el.dataset.openable='';el.addEventListener('click',e=>{if(e.target.closest('button,a,input,select,summary,details,[data-component-link],[data-component-container]')||getSelection()?.toString())return;openPost(row,el)})}return el;}
+function card(row,post=false,context=null,preferredForm=null){if(row.knowledgePost)return knowledgeCard(row,post);if(row.operationMembers)return bothSidesCard(row,post);if(row.source==='unit-filter')return unitFilterPage(row);if(row.source==='collection')return collectionPage(row);const hist=history(row),el=make('article',null,'knowledge');el.dataset.key=row.key;el.dataset.format=row.source==='etudes'?(row.series||row.circuitPairs?'construction':'video'):'object';const top=postHeader(el,row,post);if(row.source==='etudes')return studyCard(el,top,row,post);if(post&&row.subject==='physics'){const tags=renderPhysicsTags(row);if(tags)el.append(tags);}if(post&&isQuantity(row)){el.classList.add('quantity-detail');el.append(quantitySelector(row,context,el,hist));el.append(details(row,hist,context,null,true));return el;}const zone=make('div',null,'formula-zone');const f=activeForm(row,post,preferredForm);renderMath(row,zone,{post,context,form:f});if(context&&row.source==='quantities'){const glyph=zone.querySelector('mi');if(glyph)glyph.classList.add('quantity-symbol');}el.append(zone);if(f?.notation==='axis')el.append(make('div',label(f.name),'projection-axis-label'));const bottom=make('div',null,'card-bottom');if(isQuantity(row)){el.classList.add('quantity-detail');bottom.append(make('h1',context?contextTitle(row,context):title(row),'knowledge-title'));el.append(bottom);el.append(details(row,hist,context,f,post));return el;}const identity=make('div',null,'knowledge-identity');if(!post&&hist.credits.length)identity.append(authorAvatar(hist));else identity.classList.add('no-credits');const info=make('div',null,'identity-text');const toggle=post?make('h1',context?contextTitle(row,context):title(row),'knowledge-title'):button(title(row),()=>openPost(row,el),'knowledge-title');if(!post)toggle.setAttribute('aria-haspopup','dialog');info.append(toggle);if(!post&&hist.credits.length){const authors=make('div',null,'authors');hist.credits.forEach((c,i)=>{if(i)authors.append(document.createTextNode(' · '));authors.append(button(personName(c.person_id),()=>openAuthor(c.person_id)));});if(hist.context)authors.append(make('span',t(' · исторический контекст',' · historical context'),'context-credit'));info.append(authors);}identity.append(info);if(hist.date){const year=make('span',dateText(hist.date),'year');year.setAttribute('aria-label',dateText(hist.date));identity.append(year);}bottom.append(identity);el.append(bottom);if(post)el.append(details(row,hist,context,f,post));if(!post){el.dataset.openable='';el.addEventListener('click',e=>{if(e.target.closest('button,a,input,select,summary,details,[data-component-link],[data-component-container]')||getSelection()?.toString())return;openPost(row,el)})}return el;}
 function settleComponentHits(el){
  for(const hit of el.querySelectorAll('.component-hit'))hit.remove();
  if(!matchMedia('(max-width: 600px), (pointer: coarse)').matches)return;
@@ -7139,7 +7039,7 @@ setInterval(rotateMobileTile,TILE_DWELL_MS);
 function quantityTile(entry){
  const {row}=entry;
  const tile=button(null,()=>openPost(row,tile,true,entry.context),'quantity-tile');
- tile.dataset.key=row.key;tile.setAttribute('aria-haspopup','dialog');
+ tile.dataset.key=row.key;tile.dataset.format='object';tile.setAttribute('aria-haspopup','dialog');
  function paint(direction=0){
   const ctx=entry.context,name=contextTitle(row,ctx);
   tile.setAttribute('aria-label',ctx.symbol+' · '+name);
@@ -7650,6 +7550,16 @@ function triangleVariants(scene,rule){
  }
  return variants;
 }
+function seriesPosition(count,page){
+ const nav=make('div',null,'series-position');
+ nav.setAttribute('role','status');
+ for(let i=0;i<count;i++){
+  const dot=make('span',null,'series-dot');dot.setAttribute('aria-hidden','true');
+  dot.classList.toggle('active',i===page);nav.append(dot);
+ }
+ nav.setAttribute('aria-label',t('Модель ','Model ')+(page+1)+' / '+count);
+ return nav;
+}
 function triangleSeries(el,row){
  const {post,groups}=row.series,scene=post.scene,heart=el.querySelector('.heart');
  const header=make('header'),stage=make('div',null,'series-stage'),bar=make('div',null,'series-bar');
@@ -7664,7 +7574,8 @@ function triangleSeries(el,row){
  }
  const left=arrow('x',-1,'‹',t('Предыдущий подраздел','Previous section'));
  const right=arrow('x',1,'›',t('Следующий подраздел','Next section'));
- bar.append(left,section,right);
+ const labelBox=make('div',null,'series-label');labelBox.append(section);
+ bar.append(left,labelBox,right);
  header.append(make('h1',title(row)),heart);
  const controls=make('nav',null,'series-steps');
  for(const d of [-1,1]){
@@ -7703,6 +7614,7 @@ function triangleSeries(el,row){
  function draw(){
   const group=groups[page];
   section.textContent=label(group.name);
+  labelBox.replaceChildren(section,seriesPosition(groups.length,page));
   left.disabled=!page;right.disabled=page===groups.length-1;
   contexts.setAttribute('aria-label',section.textContent);
   contexts.replaceChildren(...group.members.map(({id})=>{
@@ -7722,6 +7634,7 @@ function triangleSeries(el,row){
 }
 function studyRecords(){
  const geometry=staticStudies();
+ const circuit=circuitStudy(rows);if(circuit)geometry.push(circuit);
  if(!etudes||filter.unit_sys!=='SI')return geometry;
  return geometry.concat(etudes.studies.flatMap(row=>{
   const links=studyLinks(row);
@@ -7742,7 +7655,7 @@ function changeStudy(index,session){
  if(!row||frame?.row.source!=='etudes'||row.key===frame.key)return;
 
  const node=card(row,true);
- if(row.series)session?.playback.enter(row.id);
+ if(row.series||row.circuitPairs)session?.playback.enter(row.id);
  node.studySession=session;
  Object.assign(frame,{node,row,key:row.key,scroll:0,focus:null});
  (node.querySelector('.series > header')||node).prepend(postBack);
@@ -7822,7 +7735,7 @@ function studyPost(el,row){
 function staticSeries(el,row){
  const members=row.series.groups.flatMap(g=>g.members);
  const header=make('header'),stage=make('div',null,'series-stage'),bar=make('nav',null,'series-bar');
- const body=make('section',null,'series-body'),count=make('h2'),footer=make('nav',null,'series-contexts');
+ const body=make('section',null,'series-body'),footer=make('nav',null,'series-contexts');
  header.append(make('h1',title(row)),el.querySelector('.heart'));
  el.className='study-view series';
  stage.tabIndex=0;stage.ariaLive='polite';stage.append(body);
@@ -7835,7 +7748,7 @@ function staticSeries(el,row){
   const member=members[page];
   paint(body,member);
   footer.replaceChildren(button(title(member),()=>openPost(member,footer.firstChild),'component-reference'));
-  count.textContent=(page+1)+' / '+members.length;
+  labelBox.replaceChildren(seriesPosition(members.length,page));
   left.disabled=page===0;right.disabled=page===members.length-1;
   settle(body);
  }
@@ -7847,12 +7760,13 @@ function staticSeries(el,row){
  const trackFor=axis=>axis==='y'?vertical:horizontal;
  const move=(axis,d)=>trackFor(axis)?.finish(d);
  const left=button('←',()=>move('x',-1),'series-arrow'),right=button('→',()=>move('x',1),'series-arrow');
- bar.append(left,count,right);
+ const labelBox=make('div',null,'series-label');bar.append(left,labelBox,right);
  bindSceneNavigation(stage,move,(axis,delta)=>trackFor(axis)?.drag(delta));
  el.navigateScene=move;draw();
  return el;
 }
 function studyCard(el,top,row,post){
+ if(post&&row.circuitPairs)return circuitSeries(el,row);
  if(post&&row.series?.post.static_series)return staticSeries(el,row);
  if(post&&row.series)return triangleSeries(el,row);
  if(post){studyPost(el,row);return el}
@@ -7860,10 +7774,10 @@ function studyCard(el,top,row,post){
  const name=title(row);
  const heading=button(name,()=>openPost(row,heading),'knowledge-title');
  top.prepend(heading);
- if(row.series){
+ if(row.series||row.circuitPairs){
   const cover=button(null,()=>openPost(row,cover),'study-stage series-cover');
   cover.setAttribute('aria-label',name);
-  cover.append(row.series.post.static_series?knowledgeMemberProjection(row.series.groups[0].members[0]):fixedTriangle(row.series.post.scene,row.series.groups[0].members[0].raw));
+  cover.append(row.circuitPairs?circuitDiagram('series',row.circuitPairs[0]):row.series.post.static_series?knowledgeMemberProjection(row.series.groups[0].members[0]):fixedTriangle(row.series.post.scene,row.series.groups[0].members[0].raw));
   el.append(cover);return el;
  }
  top.append(make('span',t('Этюд · СИ','Study · SI'),'caption'));

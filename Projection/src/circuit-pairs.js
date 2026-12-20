@@ -1,4 +1,4 @@
-const circuitKey='collection:series-parallel';
+const circuitKey='etudes:series-parallel';
 let circuitChoice=null;
 function circuitMeta(row){const m=row?.raw?.comparison;return row?.source==='formulas'&&m?.id==='series-parallel'&&['series','parallel'].includes(m.topology)?m:null;}
 function circuitPairs(records){
@@ -10,12 +10,15 @@ function circuitPairs(records){
  }
  return [...groups.values()].filter(g=>g.series&&g.parallel).sort((a,b)=>a.position-b.position);
 }
-function collapseCircuitPairs(records,unfiltered=records){
- const pairs=circuitPairs(unfiltered.filter(gradeVisible)),complete=new Set(pairs.flatMap(p=>[p.series.key,p.parallel.key]));
- const present=records.filter(r=>complete.has(r.key));if(!present.length)return records;
- const first=present[0],matched=new Set(present.map(r=>circuitMeta(r).quantity_id));
- const row={...first,key:circuitKey,id:'series-parallel',circuitPairs:pairs,matchedPairs:[...matched]};
- return records.flatMap(r=>r===first?[row]:complete.has(r.key)?[]:[r]);
+function circuitStudy(records){
+ const pairs=circuitPairs(records.filter(r=>gradeVisible(r)&&matchesContentView(r)&&schoolTopicMatches(r,!author&&view!=='favorites')));
+ if(!pairs.length)return null;
+ const members=pairs.flatMap(p=>[p.series,p.parallel]);
+ return {source:'etudes',key:circuitKey,id:'series-parallel',level:'etude',subject:'physics',
+  circuitPairs:pairs,weight:Math.max(...members.map(relevanceWeight)),
+  raw:{name:ProjectionContentPolicy.collections.series_parallel.title,
+   domains:members.flatMap(r=>[...rowDomains(r)]),feed_priority:Math.min(...members.map(feedPriority)),
+   description:members.map(r=>[r.id,title(r),circuitMeta(r).symbol,searchText(r)]).flat().join(' ')}};
 }
 function circuitTitle(){return t(ProjectionContentPolicy.collections.series_parallel.title[1],ProjectionContentPolicy.collections.series_parallel.title[0]);}
 function circuitPairName(pair){

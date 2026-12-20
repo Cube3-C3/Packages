@@ -17,7 +17,7 @@ async function run(browser,width){
    await page.route('https://standalone.test/',r=>r.fulfill({path:path.join(root,'Projection/index.html')}));
    await page.goto('https://standalone.test/');
   }else await page.goto(pathToFileURL(path.join(root,'Projection/index.html')).href);
- const cover=page.locator('.series-cover');
+ const cover=page.locator('[data-key="etudes:triangle-congruence"] .series-cover');
  await cover.click();
  const stage=page.locator('.series-stage');
  const box=await stage.boundingBox();
@@ -31,6 +31,8 @@ async function run(browser,width){
  for(const [i,group] of post.groups.entries()){
   if(i)await swipe(-110,0);
   assert.equal(await page.locator('.series-bar h2').innerText(),group.name[1]);
+  assert.equal(await page.locator('.series-position').getAttribute('aria-label'),'Модель '+(i+1)+' / '+post.groups.length);
+  assert.equal(await page.locator('.series-dot.active').count(),1);
   assert.equal(await page.locator('.series-thumb').count(),group.rules.length);
   for(const ref of group.rules){
    const rule=data.geometry_rules.find(r=>r.id===ref.id);
@@ -52,12 +54,14 @@ async function run(browser,width){
  }
  await swipe(110,0);
  assert.equal(await stage.locator('figure').getAttribute('data-case'),post.groups[1].rules.at(-1).id);
- const first=await page.locator('#etudeShelf article').first().getAttribute('data-key')==='etudes:'+post.id;
+ const keys=await page.locator('#etudeShelf article').evaluateAll(nodes=>nodes.map(n=>n.dataset.key));
+ const i=keys.indexOf('etudes:'+post.id),first=i===0,adjacent=keys[i+(first?1:-1)];
  await swipe(0,first?-100:100);
- const player=page.locator('projection-scene-player');
- await player.locator('canvas').waitFor();
- await player.locator('canvas').press(first?'ArrowUp':'ArrowDown');await page.waitForTimeout(320);
- await stage.waitFor();
+ const neighbor=page.locator('.post-layer [data-key="'+adjacent+'"]');await neighbor.waitFor();
+ const player=neighbor.locator('projection-scene-player');
+ const control=adjacent==='etudes:series-parallel'?neighbor.locator('.series-stage'):player.locator('canvas');
+ await control.press(first?'ArrowUp':'ArrowDown');await page.waitForTimeout(320);
+ await page.locator('.post-layer [data-key="etudes:'+post.id+'"] .series-stage').waitFor();
  assert.equal(await player.count(),0);
  await page.click('.post-back');
  await cover.waitFor();

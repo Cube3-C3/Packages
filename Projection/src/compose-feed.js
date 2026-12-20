@@ -1,17 +1,22 @@
-function composeCards(ordinary,records){
- const laws=ordinary.filter(row=>!isQuantity(row)).sort(compare);
- const posts=collapseKnowledgePosts(laws);
- const operations=collapseBothSides(posts);
- return collapseCircuitPairs(operations,records);
+function composeCards(ordinary,records,studies=[]){
+ // A construction owns its presentation, not its underlying knowledge records.
+ // Only suppress members when the actual study is available in this feed.
+ const covered=new Set();
+ if(view==='feed'&&!author&&filter.type==='all')for(const study of studies){
+  if(study.circuitPairs)for(const p of study.circuitPairs)for(const law of [p.series,p.parallel])covered.add(law.key);
+  if(study.series&&!study.series.post.keep_members)for(const g of study.series.groups)for(const member of g.members)covered.add(member.key);
+ }
+ const laws=ordinary.filter(row=>!isQuantity(row)&&!covered.has(row.key)).sort(compare);
+ return collapseBothSides(collapseKnowledgePosts(laws));
 }
 
 function composeFeed(records,studies){
- const ordinary=records.filter(matches);
+ const ordinary=records.filter(matches),visibleStudies=composeStudies(studies);
  return {
   ordinary,
   quantities:composeQuantities(ordinary),
-  studies:composeStudies(studies),
-  hits:relevanceRows(composeCards(ordinary,records))
+  studies:visibleStudies,
+  hits:relevanceRows(composeCards(ordinary,records,visibleStudies))
  };
 }
 

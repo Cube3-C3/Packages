@@ -263,7 +263,7 @@ function bindSceneNavigation(stage,move,preview){
  let drag=null;
  const axis=(x,y)=>Math.abs(x)>Math.abs(y)?'x':'y';
  stage.addEventListener('pointerdown',e=>{
-  if(drag||!e.isPrimary||e.button!==0)return;
+  if(drag||!e.isPrimary||e.button!==0||e.target?.closest?.('button,a,input,select'))return;
   stage.setPointerCapture(e.pointerId);
   drag={id:e.pointerId,x:e.clientX,y:e.clientY};
  });
@@ -294,102 +294,4 @@ function bindSceneNavigation(stage,move,preview){
   total+=(locked==='x'?x:y)*(e.deltaMode===1?16:e.deltaMode===2?100:1);
   if(Math.abs(total)>=32){spent=true;move(locked,Math.sign(total));}
  },{passive:false});
-}
-const triangleSessions=new WeakMap();
-function geometryPostContent(el,row,post,bottom){
- const source=row.knowledgePost.scene;
- // Cached scenes from the original release stored the same ordered IDs in vertices.
- const ids=source.vertices.map(v=>v.id);
- const scene=source.triangles?source:{...source,triangles:[ids.slice(0,3),ids.slice(3)],view_box:[0,-12,390,194]};
- // A search can match one member. Keep all groups available in the opened post.
- const byId=new Map(rows.filter(r=>r.source==='geometry'&&gradeVisible(r)).map(r=>[r.id,r.raw]));
- const eligible=row.knowledgePost.groups.map(g=>({...g,rules:g.rules.map(ref=>byId.get(ref.id)).filter(Boolean)})).filter(g=>g.rules.length);
- const groups=eligible.map(g=>g.rules);
- const rules=groups.flat();
- const triangleSession=triangleSessions.get(source)||{seed:Math.floor(Math.random()*4294967296),position:0,index:0};
- triangleSessions.set(source,triangleSession);
- const cursor={...triangleSession};
- if(!rules[cursor.index])cursor.index=0;
- el.classList.add('geometry-scene-card');
- function draw(){
-  const rule=rules[cursor.index],seed=(cursor.seed+cursor.position)>>>0;
-  const layout=triangleConfiguration(scene,rule.configuration,seed);
-  const figure=geometryScene(scene,layout,rule);
-  figure.dataset.seed=seed;
-  return {rule,figure,names:layout.names,layout};
- }
- if(!post){el.append(draw().figure,bottom);return;}
- const stage=make('div',null,'triangle-stage'),nav=make('nav',null,'triangle-nav');
- stage.tabIndex=0;
- stage.setAttribute('aria-live','polite');
- const hint=t('↔ Признак   ·   ↕ Чертёж','↔ Criterion   ·   ↕ Drawing');
- stage.setAttribute('aria-label',hint);
- const tiles=[],titles=eligible.map(g=>label(g.short_name||g.name));
- groups.forEach((g,i)=>{
-  const group=make('div',null,'triangle-group'),strip=make('div');
-  for(const [j,m] of g.entries()){
-   const index=tiles.length;
-   const tile=button(String(j+1),()=>move('x',index-cursor.index),'geometry-criterion');
-   tile.dataset.geometryRule=m.id;
-   tile.setAttribute('aria-label',titles[i]+' · '+label(m.name));
-   tiles.push(tile);strip.append(tile);
-  }
-  group.append(strip,make('span',titles[i]));nav.append(group);
- });
- const first=draw(),figure=first.figure,page=make('section',null,'triangle-page');
- const heading=make('h2',label(first.rule.name)),premises=make('div',null,'geometry-premises'),conclusion=make('div',null,'geometry-conclusion');
- page.append(heading,figure,premises,conclusion);stage.append(page);
- let layout=first.layout,rule=first.rule,frame=0,pending=null;
- const notation=geometryNotationView(scene,premises,conclusion);
- function writeNotation(r,names,phase=null,changing=null){
-  const title=label(r.name);if(heading.textContent!==title)heading.textContent=title;
-  notation.paint(r,names,phase,changing);
- }
- function paint(r,l,phase=null,changing=null){geometryScene(scene,l,r,figure,phase,changing);}
- function finish(){
-  if(frame){cancelAnimationFrame(frame);frame=0;}
-  if(pending){
-   layout=pending.layout;rule=pending.rule;
-   paint(rule,layout);writeNotation(rule,layout.names);pending=null;
-  }
-  delete stage.dataset.morphing;
- }
- function move(axis,delta){
-  if(!delta||axis==='y'&&cursor.position+delta<0)return false;
-  finish();
-  if(axis==='x')cursor.index=(cursor.index+delta+rules.length)%rules.length;
-  else cursor.position+=delta;
-  const seed=(cursor.seed+cursor.position)>>>0,next=rules[cursor.index],target=triangleConfiguration(scene,next.configuration,seed);
-  figure.dataset.seed=seed;
-  tiles.forEach((tile,i)=>tile.setAttribute('aria-pressed',String(i===cursor.index)));
-  if(axis==='x'||!motionEnabled(stage)){
-   // Within a family, the same seed means the same layout: only emphasis changes.
-   // Crossing families requires the corresponding valid geometry.
-   layout=target;rule=next;paint(rule,layout);writeNotation(rule,layout.names);return true;
-  }
-  const startLayout=layout,direction=Math.sign(delta);
-  pending={layout:target,rule:next};stage.dataset.morphing='true';
-  let started=null;
-  const changing=new Set(Object.keys(target.names).filter(id=>target.names[id]!==startLayout.names[id]));
-  function tick(now){
-   if(started===null)started=now;
-   const raw=Math.min(1,(now-started)/340),t=raw*raw*(3-2*raw);
-   const current=triangleMorph(scene,startLayout,target,t),phase=geometryRollPhase(t,direction);
-   paint(next,current,phase,changing);
-   writeNotation(next,current.names,phase,changing);
-   if(raw<1)frame=requestAnimationFrame(tick);
-   else{frame=0;layout=target;rule=next;pending=null;delete stage.dataset.morphing;}
-  }
-  frame=requestAnimationFrame(tick);
-  return true;
- }
- writeNotation(rule,layout.names);tiles.forEach((tile,i)=>tile.setAttribute('aria-pressed',String(i===cursor.index)));
- bindSceneNavigation(stage,move);
- el.navigateScene=move;
- el.saveScene=()=>{
-  finish();Object.assign(triangleSession,cursor);
-  const preview=document.querySelector('#feed [data-key="'+CSS.escape(row.key)+'"] .geometry-scene');
-  if(preview)preview.replaceWith(draw().figure);
- };
- el.append(bottom,stage,make('div',hint,'triangle-hint'),nav);
 }
