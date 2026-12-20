@@ -1,4 +1,4 @@
-import {createScene} from './model.mjs';
+import {createScene,scenario} from './model.mjs';
 import {graphOptions,contextOptions} from './graphs.mjs';
 export {bindings} from './handbook-adapter.mjs';
 import {data} from './scene-data.mjs';
@@ -6,14 +6,39 @@ import {bindings,selectScenes} from './handbook-adapter.mjs';
 
 export const schemaVersion=2;
 function study({id,sceneId=id,name,domains,phenomenon,shape,min_grade,description,feed_priority}){
- createScene(sceneId,{phenomenon,shape});
+ const model=createScene(sceneId,{phenomenon,shape});
+ phenomenon=scenario(model);shape=model.shape;
  if(!id||!Array.isArray(name)||!name.length||!Array.isArray(domains))
   throw Error('Invalid study: '+id);
  return {source:'etudes',key:'etudes:'+id,id,level:'etude',subject:'physics',
   raw:{name,domains,min_grade,description,feed_priority},sceneId,phenomenon,shape};
 }
-export const studies=data.categories.slice().sort((a,b)=>Number(!!b.study?.first)-Number(!!a.study?.first))
- .map(c=>study({id:c.id,name:[c.label,c.label],domains:[],...c.study}));
+// A curated set, not a Cartesian product of view/shape options. Each item
+// owns a distinct educational context; the underlying model IDs stay stable.
+const selected=[
+ ['ballistics','vacuum_only','sphere','Ballistics in vacuum','Баллистика в вакууме'],
+ ['ballistics','compare','sphere','Ballistics in air and vacuum','Баллистика в среде и вакууме'],
+ ['translational','straight','box','Straight-line translation','Прямолинейное поступательное движение'],
+ ['translational','circle','box','Circular translation','Поступательное движение по окружности'],
+ ['rotational','z','dumbbell','Rotation about the Z axis','Вращение вокруг оси Z'],
+ ['impulse','elastic','sphere','Elastic collision','Упругий удар'],
+ ['impulse','transfer','sphere','Momentum transfer','Передача импульса'],
+ ['impulse','inelastic','box','Inelastic collision','Неупругий удар'],
+ ['inertia','compare','cylinder','Moment of inertia: solid and hollow cylinders','Момент инерции: сплошной и полый цилиндры']
+];
+export const studies=selected.map(([sceneId,phenomenon,shape,en,ru])=>{
+ const category=data.categories.find(c=>c.id===sceneId);
+ return study({...category.study,id:[sceneId,phenomenon,shape].join('-'),sceneId,phenomenon,shape,name:[en,ru]});
+});
+// Poster assets are tied to the original model configurations, not to the
+// retired generic post IDs. Other configurations get exact lazy stills.
+const embeddedPosters=new Map(data.categories.map(c=>{
+ const model=createScene(c.id,c.study);return [c.id,{phenomenon:scenario(model),shape:model.shape}];
+}));
+export function hasEmbeddedPoster(row){
+ const base=embeddedPosters.get(row.sceneId);
+ return !!base&&base.phenomenon===row.phenomenon&&base.shape===row.shape;
+}
 
 // Build a new registry per snapshot. Never mutate the embedded defaults on refresh.
 export function studyCatalog(contexts,laws){

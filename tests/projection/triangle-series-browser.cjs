@@ -19,6 +19,17 @@ async function run(browser,width){
   }else await page.goto(pathToFileURL(path.join(root,'Projection/index.html')).href);
  const cover=page.locator('[data-key="etudes:triangle-congruence"] .series-cover');
  await cover.click();
+ const header=await page.locator('.series > header').boundingBox(),back=page.locator('.post-layer .post-back'),heart=page.locator('.post-layer .heart');
+ const b=await back.boundingBox(),h=await heart.boundingBox();
+ assert.equal(header.height,64);assert.equal(header.y,width===390?0:15);
+ assert.equal(b.width,46);assert.equal(b.height,46);assert.equal(h.width,46);assert.equal(h.height,46);assert.equal(b.y,h.y);
+ assert.ok(Math.abs((b.x-header.x)-(header.x+header.width-h.x-h.width))<1);
+ assert.equal(await back.evaluate(n=>getComputedStyle(n).borderRadius),'50%');
+ if(width!==390){
+  await back.hover();
+  assert.equal(await back.evaluate(n=>getComputedStyle(n).backgroundColor),'rgb(32, 68, 70)');
+  await page.mouse.move(header.x+header.width/2,header.y+header.height/2);
+ }
  const stage=page.locator('.series-stage');
  const box=await stage.boundingBox();
  async function swipe(dx,dy){
@@ -28,12 +39,33 @@ async function run(browser,width){
   await page.mouse.up();await page.waitForTimeout(330);
  }
  await page.waitForTimeout(300);
+ const left=page.locator('.series-prev'),right=page.locator('.series-next'),steps=page.locator('.series-steps'),model=page.locator('.series-model-title');
+ const opacity=el=>el.evaluate(n=>Number(getComputedStyle(n).opacity));
+ assert.equal(await steps.locator('button').count(),2);
+ if(width===390){
+  assert.equal(await left.isVisible(),false);assert.equal(await right.isVisible(),false);
+  assert.equal(await steps.isVisible(),false,'same narrow-screen behavior as portrait player');
+ }else{
+  assert.ok(await steps.isVisible());
+  const frame=await page.locator('.study-view.series').boundingBox(),rail=await steps.boundingBox();
+  assert.ok(rail.x>frame.x+frame.width,'vertical controls are beyond the right edge');
+  await page.mouse.move(frame.x+frame.width/2,50);
+  assert.equal(await opacity(left),0);assert.equal(await opacity(right),0);
+  await page.locator('.series-edge-right').hover();
+  assert.equal(await opacity(right),1);assert.equal(await opacity(left),0);
+  await page.mouse.move(frame.x+frame.width/2,50);
+  assert.equal(await opacity(right),0);assert.ok(await steps.isVisible());
+ }
+ const dotBox=await page.locator('.series-position').boundingBox(),nameBox=await model.boundingBox();
+ assert.ok(dotBox.y+dotBox.height<=nameBox.y,'title is below position dots');
+
  for(const [i,group] of post.groups.entries()){
   if(i)await swipe(-110,0);
-  assert.equal(await page.locator('.series-bar h2').innerText(),group.name[1]);
+  assert.equal(await page.locator('.series-model-title').innerText(),group.name[1]);
   assert.equal(await page.locator('.series-position').getAttribute('aria-label'),'Модель '+(i+1)+' / '+post.groups.length);
   assert.equal(await page.locator('.series-dot.active').count(),1);
   assert.equal(await page.locator('.series-thumb').count(),group.rules.length);
+  const modelBounds=await stage.locator('figure').boundingBox();
   for(const ref of group.rules){
    const rule=data.geometry_rules.find(r=>r.id===ref.id);
    const thumb=page.locator('[data-rule="'+ref.id+'"]');
@@ -46,7 +78,10 @@ async function run(browser,width){
     assert.notDeepEqual(other,expected);
     await thumb.click();assert.deepEqual(await marks(stage),other);
    }
-   assert.equal(await stage.locator('h3').innerText(),rule.name[1]);
+   assert.deepEqual(await stage.locator('figure').boundingBox(),modelBounds,'context text must not move the model');
+   assert.equal(await stage.locator('.series-context-description').innerText(),rule.name[1]);
+   const formula=await stage.locator('.series-given').boundingBox(),caption=await stage.locator('.series-context-description').boundingBox();
+   assert.ok(formula.y+formula.height<=caption.y,'context description is below expression');
    assert.equal(await stage.locator('figure').getAttribute('data-case'),ref.id);
    assert.equal((await marks(stage)).length,rule.givens.length*2);
   }

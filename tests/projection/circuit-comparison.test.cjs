@@ -34,7 +34,7 @@ const {test}=require('node:test'),assert=require('node:assert/strict');
 test('construction has two model positions and keeps the selected quantity across both',()=>{
  const source=name=>read('Projection/src/'+name+'.js');
  class El{
-  constructor(tag,text,cls=''){this.tag=tag;this.text=text;this.cls=new Set(cls.split(' '));this.children=[];this.dataset={};this.attrs={};this.classList={toggle:(c,v)=>v?this.cls.add(c):this.cls.delete(c)};}
+  constructor(tag,text,cls=''){this.tag=tag;this.text=text;this.cls=new Set(cls.split(' '));this.children=[];this.dataset={};this.attrs={};this.classList={add:c=>this.cls.add(c),toggle:(c,v)=>v?this.cls.add(c):this.cls.delete(c)};}
   append(...nodes){this.children.push(...nodes)}
   replaceChildren(...nodes){this.children=nodes}
   setAttribute(k,v){this.attrs[k]=String(v)}
@@ -48,18 +48,30 @@ test('construction has two model positions and keeps the selected quantity acros
  const row={key:'etudes:series-parallel',id:'series-parallel',circuitPairs:pairs};
  const el=make('article');el.append(make('button','','heart'));
  const studies=source('studies').split('function seriesPosition(')[1].split('function triangleSeries(')[0];
- const code='const t=(ru,en)=>ru,normalizeSearch=v=>String(v||"").toLowerCase(),filter={search:""},studyEntries=[row],title=r=>r.id,circuitPairName=p=>p.symbol;let circuitChoice=null;const settle=()=>{},activeForm=()=>({id:"source"}),renderFormula=(law,zone)=>zone.append(make("span",law.id)),studyTrack=()=>({finish(){},drag(){}}),bindSceneNavigation=()=>{},pageTrack=(node,axis,neighbor,commit)=>({finish:d=>{if(neighbor(d))commit(d)},drag(){}});function seriesPosition('+studies+source('circuit')+'return circuitSeries(el,row);';
- let opened;
- const instance=new Function('make','button','geometrySvg','row','el','openPost',code)(make,button,(tag,attrs,text)=>{const n=make(tag,text);n.attrs=attrs;return n},row,el,(law)=>opened=law.id);
- const position=n=>{assert.equal(instance.querySelector('.series-position').attrs['aria-label'],'Модель '+n+' / 2');assert.equal(instance.all('.series-dot').length,2);assert.equal(instance.all('.series-dot').filter(d=>d.cls.has('active')).length,1)};
+ const code='const t=(ru,en)=>ru,normalizeSearch=v=>String(v||"").toLowerCase(),filter={search:""},studyEntries=[{key:"previous"},row,{key:"next"}],title=r=>r.id,circuitPairName=p=>p.symbol;let circuitChoice=null;const settle=()=>{},activeForm=()=>({id:"source"}),renderFormula=(law,zone)=>zone.append(make("span",law.id)),studyTrack=()=>({finish:d=>steps.push(d),drag(){}}),bindSceneNavigation=()=>{},pageTrack=(node,axis,neighbor,commit)=>({finish:d=>{if(neighbor(d))commit(d)},drag(){}});function seriesPosition('+studies+source('circuit')+'return circuitSeries(el,row);';
+ let opened;const steps=[];
+ const instance=new Function('make','button','geometrySvg','row','el','openPost','steps',code)(make,button,(tag,attrs,text)=>{const n=make(tag,text);n.attrs=attrs;return n},row,el,(law)=>opened=law.id,steps);
+ const stepButtons=instance.all('.series-step');assert.equal(stepButtons.length,2);
+ assert.ok(stepButtons.every(b=>!b.disabled),'vertical navigation visible in the middle of the shelf');
+ stepButtons[0].click();stepButtons[1].click();assert.deepEqual(steps,[-1,1]);
+ const left=instance.querySelector('.series-prev'),right=instance.querySelector('.series-next');
+ assert.equal(instance.querySelector('.series-edge-left').children[0],left);assert.equal(instance.querySelector('.series-edge-right').children[0],right);
+ const position=n=>{assert.equal(left.disabled,n===1);assert.equal(right.disabled,n===2);assert.equal(instance.querySelector('.series-position').attrs['aria-label'],'Модель '+n+' / 2');assert.equal(instance.all('.series-dot').length,2);assert.equal(instance.all('.series-dot').filter(d=>d.cls.has('active')).length,1)};
  const contexts=instance.all('.circuit-series-context');assert.equal(contexts.length,7);
  for(const [i,pair] of pairs.entries()){
   contexts[i].click();position(1);
   assert.equal(instance.querySelector('.circuit-model').dataset.quantity,pair.id);
   assert.equal(instance.querySelector('.circuit-model').dataset.topology,'series');
   assert.equal(instance.querySelector('.circuit-law-open').dataset.law,pair.series.id);
+  const body=instance.querySelector('.series-body');
+  assert.equal(body.children[0].text,'Последовательно');
+  assert.equal(body.children[1].dataset.topology,'series');
+  assert.equal(body.children[2].children[0].tag,'div');
+  assert.equal(body.children[2].children[1].text,pair.series.id);
+  assert.equal(instance.querySelector('.series-bar').children[0].cls.has('series-position'),true);
   instance.navigateScene('x',1);position(2);
   assert.equal(instance.querySelector('.circuit-model').dataset.topology,'parallel');
+  assert.equal(instance.querySelector('.series-model-title').text,'Параллельно');
   assert.equal(instance.querySelector('.circuit-law-open').dataset.law,pair.parallel.id);
   instance.querySelector('.circuit-law-open').click();assert.equal(opened,pair.parallel.id);
   instance.navigateScene('x',1);position(2);

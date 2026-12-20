@@ -5,6 +5,27 @@ const root=path.resolve(__dirname,'../..');
 const source='https://raw.githubusercontent.com/Cube3-C3/Packages/'+'a'.repeat(40)+'/';
 const base=process.env.PROJECTION_SCENES_URL||'http://localhost:8765/Projection/';
 
+// Switching context and paging through expressions cannot resize either band.
+async function checkSummaryGeometry(player){
+ const tabs=player.locator('.tabs'),pager=player.locator('.pager'),canvas=player.locator('canvas');
+ const stable=await Promise.all([tabs.boundingBox(),pager.boundingBox(),canvas.boundingBox()]);
+ assert.equal(stable[0].height,44);assert.equal(stable[1].height,112);
+ async function verify(){
+  assert.deepEqual(await Promise.all([tabs.boundingBox(),pager.boundingBox(),canvas.boundingBox()]),stable);
+  const formulaBand=await player.locator('.equations').boundingBox();
+  const formulas=await player.locator('.study-summary .formula-lines').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {top:r.top,bottom:r.bottom}}));
+  assert.ok(formulas.every(r=>r.top>=formulaBand.y-1&&r.bottom<=formulaBand.y+formulaBand.height+1),'tall formulas stay within their reserved band');
+ }
+ await verify();
+ for(const tile of await tabs.locator('button').all()){
+  await tile.click();await verify();
+  const next=player.getByLabel('Далее по формулам');
+  if(await next.isEnabled()){
+   await next.click();await verify();
+   await player.getByLabel('Назад по формулам').click();await verify();
+  }
+ }
+}
 async function checkVertical(page,player,mobile){
  const ids=await page.locator('#etudeShelf article').evaluateAll(nodes=>nodes.map(n=>n.dataset.key.split(':')[1]));
  const current=page.locator('.post-layer .study-view:not(.study-neighbor)');
@@ -20,7 +41,7 @@ async function checkVertical(page,player,mobile){
    assert.equal(await player.evaluate(n=>n.control.getState().playing),true);
   }
  };
- const index=ids.indexOf('ballistics'),dir=index+2<ids.length?1:-1;
+ const index=ids.indexOf('ballistics-vacuum_only-sphere'),dir=index+2<ids.length?1:-1;
  await wait(index);
  const back=await page.locator('.post-back').boundingBox(),title=await player.locator('.name').boundingBox();
  assert(back.x<title.x&&Math.abs(back.y-title.y)<32);
@@ -46,8 +67,7 @@ async function checkVertical(page,player,mobile){
  const key=dir===1?'ArrowDown':'ArrowUp',reverse=dir===1?'ArrowUp':'ArrowDown';
  const control=()=>current.locator('canvas,.series-stage').first();
  await control().press(key);await wait(index+2*dir);
- if(await player.count()){await player.locator('.name').click();await player.locator('dialog button').nth(index).click();await wait(index)}
- else{await control().press(reverse);await wait(index+dir);await control().press(reverse);await wait(index)}
+ await control().press(reverse);await wait(index+dir);await control().press(reverse);await wait(index);
  await page.click('.post-back');
  await page.waitForSelector('.post-layer',{state:'hidden'});
  await page.waitForTimeout(300);
@@ -93,7 +113,7 @@ async function run(browser,width){
  });
  await page.goto(base+'index.html?ref=dev');
  await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('12/12 JSON'));
- const cards=page.locator('study-preview'),ball=page.locator('#feed [data-key="etudes:ballistics"]');
+ const cards=page.locator('study-preview'),ball=page.locator('#feed [data-key="etudes:ballistics-vacuum_only-sphere"]');
  const stage=ball.locator('.study-stage'),play=ball.locator('.study-play');
  const player=page.locator('.post-layer projection-scene-player');
  const count=async n=>{
@@ -103,7 +123,7 @@ async function run(browser,width){
  const center=el=>el.evaluate(n=>n.scrollIntoView({block:'center',inline:'center'}));
  // The normal URL includes the shelf after two posts, without a feature flag.
  assert.equal(await page.locator('#feed > :nth-child(3)').getAttribute('id'),'etudeShelf');
- assert.equal(await page.locator('#etudeShelf study-preview').count(),5);
+ assert.equal(await page.locator('#etudeShelf study-preview').count(),9);
  assert.equal(await page.locator('#feed > .study').count(),0);
  assert(await page.locator('.etude-track').evaluate(n=>n.scrollWidth>n.clientWidth));
  if(!await page.isVisible('#search'))await page.click('#searchToggle');
@@ -111,7 +131,7 @@ async function run(browser,width){
  assert(await page.locator('#feed .knowledge:not(.study)').count()>0);
  assert(await cards.count()>0);
  await page.fill('#search','Этюд');await page.click('#applySearch');
- await page.waitForFunction(()=>document.querySelectorAll('study-preview').length===5);
+ await page.waitForFunction(()=>document.querySelectorAll('study-preview').length===9);
  if(mobile){
   const rail=page.locator('.etude-track');
   await center(rail);await count(1);
@@ -136,16 +156,42 @@ async function run(browser,width){
  const pos=()=>page.evaluate(()=>[scrollY,document.querySelector('.etude-track').scrollLeft,document.querySelector('#search').value]);
  const before=await pos();
  await stage.click();
+ await player.locator('canvas').waitFor();
+ assert.equal(await player.locator('header select,header .name:is(button),dialog').count(),0);
+ const header=await player.locator('header').boundingBox(),back=page.locator('.post-layer .post-back'),heart=page.locator('.post-layer .heart');
+ const backBox=await back.boundingBox(),heartBox=await heart.boundingBox(),rail=await player.locator('.rail').boundingBox();
+ assert.equal(header.height,64);
+ assert.equal(header.y,mobile?0:15);
+ assert.equal(backBox.width,46);assert.equal(backBox.height,46);assert.equal(heartBox.width,46);assert.equal(heartBox.height,46);
+ assert.equal(backBox.y,heartBox.y);
+ assert.ok(Math.abs((backBox.x-header.x)-(header.x+header.width-heartBox.x-heartBox.width))<1);
+ assert.ok(Math.abs(heartBox.x+heartBox.width-rail.x-rail.width)<1,'favorite aligns with the right-side controls');
+ assert.equal(await back.evaluate(n=>getComputedStyle(n).borderRadius),'50%');
+ if(!mobile){
+  await back.hover();
+  assert.equal(await back.evaluate(n=>getComputedStyle(n).backgroundColor),'rgb(32, 68, 70)');
+  await page.mouse.move(header.x+header.width/2,header.y+header.height/2);
+ }
+ const stableCanvas=await player.locator('canvas').boundingBox();
+ const collapsedTiles=await player.locator('.tabs button').evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().height));
  await player.locator('.equations').click();
+ const band=await player.locator('.tabs').boundingBox(),list=await player.locator('.details').boundingBox();
+ assert.ok(band.y+band.height<=list.y,'context row must not overlap the formulas');
+ const tiles=await player.locator('.tabs button').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {height:r.height,bottom:r.bottom}}));
+ assert.deepEqual(tiles.map(r=>r.height),collapsedTiles,'expansion must not resize context tiles');
+ assert.ok(tiles.every(r=>r.height<=34&&r.bottom<=list.y),'compact tiles remain entirely above the formula list');
+ assert.deepEqual(await player.locator('canvas').boundingBox(),stableCanvas,'opening description must not move or resize scene');
+ assert(await player.locator('.study-laws .formula-zone').evaluateAll(nodes=>nodes.every(n=>getComputedStyle(n).overflowX==='visible'&&n.scrollWidth<=n.clientWidth+3)));
  await player.locator('.study-laws').hover();
  await page.mouse.wheel(0,185);
  await page.waitForTimeout(330);
  assert.equal(await player.evaluate(n=>n.control.getState().sceneId),'ballistics');
  await player.getByLabel('Свернуть').click();
+ await checkSummaryGeometry(player);
  await checkVertical(page,player,mobile);
  assert.deepEqual(await pos(),before);
  // One result isolates the scene's attention and makes the pause test deterministic.
- await page.fill('#search','ballistics');await page.click('#applySearch');
+ await page.fill('#search','ballistics-vacuum_only-sphere');await page.click('#applySearch');
  await center(stage);
  if(!mobile)await stage.hover();
  await count(1);
@@ -177,11 +223,16 @@ async function run(browser,width){
  const projectionLabel=await law.locator('.formula').first().getAttribute('aria-label');
  assert(projectionLabel);
  assert.equal(await law.locator('.study-description').count(),0);
+ const order=await page.locator('.study-laws .study-law').evaluateAll(nodes=>nodes.map(n=>n.dataset.lawId+':'+n.dataset.formId));
+ const stateBeforeHint=await player.evaluate(n=>n.control.getState().graphId);
  await law.locator('.law-pick').click();
- assert.equal(await law.locator('.law-pick').getAttribute('aria-pressed'),'true');
- await player.getByLabel('Сценарий').selectOption('medium_only');
- assert.equal(await law.count(),0);
- await player.getByLabel('Сценарий').selectOption('vacuum_only');
+ assert.equal(await law.getAttribute('data-active'),'true');
+ assert.equal(await player.locator('.tabs .context-hint').getAttribute('data-mode'),'energy');
+ assert.equal(await player.evaluate(n=>n.control.getState().graphId),stateBeforeHint);
+ const formulaRow=await law.boundingBox(),goBox=await law.locator('.law-open').boundingBox();
+ assert(Math.abs(formulaRow.height-goBox.height)<=1,'link fills the entire row height');
+ assert.equal(await player.locator('select,dialog').count(),0);
+ assert.equal(await player.evaluate(n=>n.control.getState().phenomenon),'vacuum_only');
  const canvas=player.locator('canvas');
  if(mobile)await canvas.tap();
  else{
@@ -206,14 +257,32 @@ async function run(browser,width){
  await highlight('energy'); // remove the active secondary selection
  if(await player.locator('[data-mode=measure]').getAttribute('aria-pressed')!=='true')await highlight('measure');
  assert.equal(await player.evaluate(n=>n.control.getState().graphId),'y');
- assert.equal(await law.count(),0);
+ assert.equal(await law.getAttribute('data-active'),'false','law remains present when its context is inactive');
+ assert.deepEqual(await page.locator('.study-laws .study-law').evaluateAll(nodes=>nodes.map(n=>n.dataset.lawId+':'+n.dataset.formId)),order);
+ await law.locator('.law-pick').click();
+ assert.equal(await player.locator('.tabs .context-hint').getAttribute('data-mode'),'energy');
+ assert.equal(await player.evaluate(n=>n.control.getState().graphId),'y');
+ await highlight('energy');
+ assert.equal(await law.getAttribute('data-active'),'true');
+ assert.equal(await player.locator('.tabs .context-hint').count(),0);
  await page.click('.post-layer .heart');
  await page.click('.post-back');
  await page.waitForSelector('.post-layer',{state:'hidden'});
  await count(0);
  assert.equal(await ball.locator('.heart').getAttribute('aria-pressed'),'true');
  assert(Math.abs(await page.evaluate(()=>scrollY)-y)<3);
- for(const [scene,mode,id,form] of [['rotational','speed','P052','angular'],['impulse','change','P054','impulse']]){
+ // The old scenario selector is replaced by a distinct feed entry and session.
+ await page.fill('#search','ballistics');await page.click('#applySearch');
+ const comparison=page.locator('#feed [data-key="etudes:ballistics-compare-sphere"] .study-stage');
+ await center(comparison);
+ await page.waitForFunction(()=>document.querySelector('[data-key="etudes:ballistics-compare-sphere"] img')?.naturalWidth>0);
+ await comparison.click();await player.locator('canvas').waitFor();
+ assert.deepEqual(await player.evaluate(n=>{const s=n.control.getState();return [s.studyId,s.phenomenon,s.shape]}),['ballistics-compare-sphere','compare','sphere']);
+ await highlight('energy');await player.locator('.equations').click();
+ await law.waitFor();assert.match(await law.locator('.law-pick span').last().innerText(),/^1 · /);
+ assert.equal(await player.locator('select,dialog').count(),0);
+ await page.click('.post-back');await page.waitForSelector('.post-layer',{state:'hidden'});
+ for(const [scene,mode,id,form] of [['rotational-z-dumbbell','speed','P052','angular'],['impulse-inelastic-box','change','P054','impulse']]){
   await page.fill('#search',scene);await page.click('#applySearch');
   await page.locator('#feed [data-key="etudes:'+scene+'"] .study-stage').click();
   await highlight(mode);
@@ -222,6 +291,7 @@ async function run(browser,width){
   await link.waitFor();
   assert.equal(await link.getAttribute('data-form-id'),form);
   const state=await player.evaluate(n=>n.control.getState());
+  if(scene==='impulse-inelastic-box')assert.deepEqual([state.phenomenon,state.shape],['inelastic','box']);
   await link.locator('.law-open').click();
   await page.locator('.post-layer [data-key="formulas:'+id+'"]').waitFor();
   await page.goBack();
@@ -232,15 +302,17 @@ async function run(browser,width){
   await page.waitForSelector('.post-layer',{state:'hidden'});
  }
  await page.fill('#search','inertia');await page.click('#applySearch');
- await page.locator('#feed [data-key="etudes:inertia"] .study-stage').click();
- await player.getByLabel('Сценарий').selectOption('single');
+ await page.locator('#feed [data-key="etudes:inertia-compare-cylinder"] .study-stage').click();
+ await player.locator('canvas').waitFor();
+ await checkSummaryGeometry(player);
+ assert.deepEqual(await player.evaluate(n=>{const s=n.control.getState();return [s.phenomenon,s.shape]}),['compare','cylinder']);
  await player.locator('.camera-key').click();
- await player.getByLabel('Форма',{exact:true}).selectOption('ring');
+ assert.equal(await player.locator('select,dialog').count(),0);
  await player.locator('.camera-key').click();
  if(await player.locator('[data-mode=torque]').getAttribute('aria-pressed')!=='true')await highlight('torque');
  await player.locator('.equations').click();
  await page.locator('.study-laws [data-law-id="P122"]').waitFor();
- assert.equal(await page.locator('.study-laws [data-law-id="P121"]').count(),0);
+ assert.equal(await page.locator('.study-laws [data-law-id="P121"]').count(),1);
  await page.click('.post-back');
  await page.waitForSelector('.post-layer',{state:'hidden'});
  await page.emulateMedia({reducedMotion:'reduce'});
@@ -256,7 +328,7 @@ async function run(browser,width){
  await page.click('#contextToggle');
  await page.click('#contextToggle');await page.click('#gradeToggle');
  await page.click('[data-context-choice="grade:7"]');await page.click('#contextToggle');
- await page.click('#searchToggle');await page.fill('#search','ballistics');await page.click('#applySearch');
+ await page.click('#searchToggle');await page.fill('#search','ballistics-vacuum_only-sphere');await page.click('#applySearch');
  await stage.click();
  await highlight('energy');await graph('E');
  assert.equal(await law.count(),0);
@@ -270,7 +342,7 @@ async function run(browser,width){
  await page.click('#contextToggle');await page.click('#contextToggle');await page.click('#gradeToggle');
  await page.click('[data-context-choice="grade:9"]');await page.click('#contextToggle');
  if(!await page.isVisible('#search'))await page.click('#searchToggle');
- await page.fill('#search','ballistics');await page.click('#applySearch');await stage.click();
+ await page.fill('#search','ballistics-vacuum_only-sphere');await page.click('#applySearch');await stage.click();
  await highlight('forces');
  if(!await player.locator('.details').isVisible())await player.locator('.equations').click();
  assert.equal(await gravity.getAttribute('data-form-id'),'vector');
@@ -301,7 +373,7 @@ async function run(browser,width){
   });
   await page.reload();
   await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('12/12 JSON'));
-  await page.click('#searchToggle');await page.fill('#search','ballistics');await page.click('#applySearch');
+  await page.click('#searchToggle');await page.fill('#search','ballistics-vacuum_only-sphere');await page.click('#applySearch');
   await stage.waitFor();await center(stage);await play.click();
   await page.waitForFunction(()=>document.querySelector('.study-play')?.disabled);
   await stage.click();
@@ -332,7 +404,7 @@ async function downloaded(browser){
   }else await page.goto(pathToFileURL(file).href);
   await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('12/12 JSON'));
   assert.equal(await page.locator('#feed > :nth-child(3)').getAttribute('id'),'etudeShelf');
-  const ball=page.locator('#etudeShelf [data-key="etudes:ballistics"]');
+  const ball=page.locator('#etudeShelf [data-key="etudes:ballistics-vacuum_only-sphere"]');
   await ball.locator('.study-stage').scrollIntoViewIfNeeded();
   await page.waitForFunction(()=>Array.from(document.querySelectorAll('#etudeShelf .study-stage img')).some(n=>n.complete&&n.naturalWidth>0));
   assert.equal(await ball.locator('img').evaluate(n=>n.src.startsWith('data:image/webp;base64,')),true);

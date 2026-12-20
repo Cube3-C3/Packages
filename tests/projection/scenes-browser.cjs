@@ -9,7 +9,7 @@ const {chromium}=require('playwright');
   await page.goto(base+'etudes.html');const player=page.locator('projection-scene-player');
   await player.locator('canvas').waitFor();
   let count=0;
-  for(const id of ['ballistics','translational','rotational','impulse','inertia']){
+  for(const id of ['ballistics-vacuum_only-sphere','translational-straight-box','rotational-z-dumbbell','impulse-elastic-sphere','inertia-compare-cylinder']){
    await page.locator('#scene').selectOption(id);
    const scenarios=await player.getByLabel('Сценарий').locator('option').evaluateAll(ns=>ns.map(n=>n.value));
    for(const scenario of scenarios){

@@ -16,3 +16,10 @@ export function animate(canvas,config){
  frame(performance.now());
  return ()=>cancelAnimationFrame(raf);
 }
+
+// Render a matching still only on demand; no additional live canvas or clock.
+export function poster(config){
+ const canvas=document.createElement('canvas');
+ drawScene(canvas,previewScene(config),{width:180,height:320,dpr:1});
+ return canvas.toDataURL('image/webp',.8);
+}

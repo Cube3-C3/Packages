@@ -52,7 +52,7 @@ const base=process.env.PROJECTION_SCENES_URL||'http://127.0.0.1:8765/Projection/
    await search.fill('Ньютон');
    await page.locator('#searchResults [data-key="person:newton"]').waitFor();
    await search.fill('ballistics');
-   await page.locator('#searchResults [data-key="etudes:ballistics"]').click();
+   await page.locator('#searchResults [data-key="etudes:ballistics-vacuum_only-sphere"]').click();
    await page.locator('.post-layer projection-scene-player').waitFor();
    await page.click('.post-back');
    await page.waitForSelector('.post-layer',{state:'hidden'});

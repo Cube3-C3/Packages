@@ -1,7 +1,7 @@
 export {createSession} from './portrait.mjs';
 import {mountPortrait} from './portrait.mjs';
 import {camera} from './gestures.mjs';
-import {createScene,seek,categories,bodies,VIEW_MODES,clampNum,scenario} from './model.mjs';
+import {createScene,seek,categories,bodies,VIEW_MODES,clampNum,scenario,impactBodyShape} from './model.mjs';
 import {graphOptions,contextOptions} from './graphs.mjs';
 import {drawScene} from './renderer.mjs';
 import {createChart} from './chart.mjs';
@@ -48,7 +48,7 @@ class ScenePlayer extends HTMLElement{
   }
   choose(o.contextId,graphId);
   if(!o.lockScenario)controls.append(select(cat.phenomena,scenario(s),'Сценарий',v=>{
-   s.phenomenonByCategory[s.category]=v;choose(contextId,graphId);rebuild();paint();
+   s.phenomenonByCategory[s.category]=v;if(s.category==='impulse')s.shape=impactBodyShape(v);choose(contextId,graphId);rebuild();paint();
   }));
   controls.append(pickers,select(VIEW_MODES,s.viewMode,'Ракурс',v=>{const f=VIEW_MODES.find(x=>x.id===v);Object.assign(s,{viewMode:f.id,camYaw:f.yaw,camPitch:f.pitch,camPersp:f.persp,targetYaw:f.yaw,targetPitch:f.pitch,targetPersp:f.persp,panX:0,panY:0,zoom:1});paint()}));
   const shape=select(bodies(s.category),s.shape,'Форма',v=>{s.shape=v;rebuild();paint()});

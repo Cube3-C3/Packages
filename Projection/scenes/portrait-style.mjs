@@ -8,11 +8,11 @@ button:disabled{opacity:.35;cursor:default}
 [hidden]{display:none!important}
 .frame{display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 40%,#1b2433,transparent 71%),#10151f;height:100%;overflow:hidden;border:1px solid #ffffff14;border-radius:22px;position:relative;user-select:none}
 .frame header,.row,.rail,.tabs,.tools,.pager{display:flex;align-items:center}
-.frame header{justify-content:space-between;padding:18px 22px 4px;gap:6px}
+.frame header{justify-content:space-between;gap:6px}
 button,select{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button:hover{color:white;background:#ffffff0b}
-.name{font-weight:600;letter-spacing:-.03em;font-size:clamp(17px,4vw,23px);text-align:left;padding:0;line-height:1.2}
-.name:after{content:'⌄';font-size:15px;color:var(--dim);margin-left:7px;vertical-align:3px}
+.name{margin:0;font-weight:600;letter-spacing:-.03em;font-size:clamp(17px,4vw,23px);text-align:left;padding:0;line-height:1.2}
+
 select{max-width:40%;text-overflow:ellipsis;border:none;border-radius:10px;padding:8px;font-size:12px;background:#ffffff09;color:#c0ccdf}option{background:#161c28}
 .stage{flex:1;position:relative;min-height:0;touch-action:pan-y}
 .stage canvas{width:100%;height:100%;position:absolute;inset:0;cursor:grab}
@@ -56,8 +56,8 @@ dialog{background:#171f2b;color:white;border:1px solid #ffffff16;border-radius:2
 dialog::backdrop{background:#0009}
 dialog button{display:block;width:100%;padding:12px;text-align:left;border-radius:10px}dialog .on{color:var(--a)}
 @media(max-width:875px){nav{display:none}}
-@media(max-width:730px){:host{padding:0}.frame{border:0;border-radius:0;padding-top:env(safe-area-inset-top)}.frame header{padding:15px 14px 5px}.frame{padding-bottom:env(safe-area-inset-bottom)}.tabs button{font-size:12px;padding:8px 10px}}
-@media(max-height:520px){.frame header{padding:4px 12px}.row{height:38px}.function-chart{height:70px}.rail{flex-direction:row}.rail button{width:36px;height:36px}.details{max-height:24dvh}.legend{bottom:4px}.pager{min-height:42px}}
+@media(max-width:730px){:host{padding:0}.frame{border:0;border-radius:0;padding-top:env(safe-area-inset-top)}.frame{padding-bottom:env(safe-area-inset-bottom)}.tabs button{font-size:12px;padding:8px 10px}}
+@media(max-height:520px){.row{height:38px}.function-chart{height:70px}.rail{flex-direction:row}.rail button{width:36px;height:36px}.details{max-height:24dvh}.legend{bottom:4px}.pager{min-height:42px}}
 .frame header .scene-select{flex:0 1 auto;max-width:42%;background:#ffffff07;border:0}.tabs{touch-action:pan-x pan-y}.drawer.laws .details{overscroll-behavior:contain}.drawer.closed .pager{padding-bottom:10px}.drawer.closed .arrow:disabled{visibility:hidden}.drawer.graph{animation:none}.stage.active canvas{touch-action:none}.graph .values span{margin-left:8px}
 .drawer.graph{touch-action:auto}
 .drawer.graph .handle,.function-chart{touch-action:none}
@@ -79,7 +79,7 @@ dialog button{display:block;width:100%;padding:12px;text-align:left;border-radiu
 .chart-svg text{paint-order:stroke;stroke:#141b27;stroke-width:3px}
 @media(max-height:580px){.function-chart{height:132px}.strip{height:64px}.chip.picked{padding:2px 8px}.values{line-height:15px}.drawer.graph .handle{height:16px}}
 .tools button,.tools select{background:#1c2635}.legend{background:#10151fc9;border-radius:8px;padding:3px 6px}.function-chart .time{z-index:1}.function-chart .track{z-index:2}
-.tabs .on.secondary{background:#203036;color:#8ab9be}.tabs .on.primary{box-shadow:inset 0 0 0 1px #74deca77;color:#aefff0}.tabs button{flex:none}.tabs{touch-action:pan-x pan-y}
+.tabs .on.secondary{background:#203036;color:#8ab9be}.tabs .on.primary{background:#204446;color:#aefff0}.tabs button{flex:none}.tabs{touch-action:pan-x pan-y}
 .stage,.stage.active,.drawer,.drawer.closed,.drawer.laws{touch-action:auto}
 .stage canvas,.handle,.equations,.camera-key,.track,.function-chart{touch-action:none;user-select:none;-webkit-touch-callout:none}
 .stage canvas{cursor:pointer}
@@ -119,7 +119,9 @@ dialog button{display:block;width:100%;padding:12px;text-align:left;border-radiu
 @media(max-width:480px){.tools{padding:0 10px;gap:4px}.tools button{padding:8px 10px}.tools select{min-width:72px}}
 .name{flex:1;min-width:0;overflow-wrap:anywhere}
 .frame header .scene-select{min-width:0;max-width:36%}
-.frame header{padding-inline:10px}
+/* The same dimensions and insets are inherited by the construction header. */
+.frame header{flex:none;height:var(--etude-header-height,64px);padding:0 max(var(--etude-header-inset,16px),env(safe-area-inset-right)) 0 max(var(--etude-header-inset,16px),env(safe-area-inset-left))}
+.name{font-size:var(--etude-title-size,clamp(16px,3.8vw,22px));line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .equations{min-width:0;overflow:hidden;font:14px system-ui}
 .details{user-select:text;padding:0 12px}
 .frame :focus-visible{outline:2px solid var(--a);outline-offset:-2px}
@@ -127,5 +129,32 @@ dialog button{display:block;width:100%;padding:12px;text-align:left;border-radiu
 .strip.many{height:104px}.strip{height:86px}.chip{white-space:nowrap}.chip .values{column-gap:9px;font-size:12px}.chip.picked{max-width:85vw;overflow:auto}.legend{max-width:75%;flex-wrap:wrap;gap:6px}
 .chart-svg{font:11px system-ui}
 .tools button,.tabs button{flex:none}
-@media(max-width:420px){.frame header{gap:3px;padding-inline:5px}.frame header .scene-select{max-width:32%}.name{font-size:16px}}
+@media(max-width:420px){.frame header .scene-select{max-width:32%}}
+/* Scene coordinates no longer follow the number or height of formulas.
+   The collapsed footer reserves a constant area. Expanded descriptions cover
+   the bottom of the stage without resizing its canvas; graph mode has its own
+   fixed-height layout. */
+.frame{--tabs-height:44px;--formula-height:112px;--summary-height:calc(var(--tabs-height) + var(--formula-height));--timeline-height:46px;--law-height:clamp(150px,40dvh,350px);--handle-height:26px;--law-sheet-height:calc(var(--handle-height) + var(--tabs-height) + var(--law-height))}
+.name{cursor:default}
+.drawer.closed,.drawer.laws{flex:none;height:var(--summary-height)}
+/* Compact tiles have their own bounded row above the formulas. */
+.tabs{display:grid;grid-template-columns:repeat(var(--context-count,4),minmax(0,1fr));grid-template-rows:minmax(0,1fr);height:var(--tabs-height);min-height:0;align-items:stretch;gap:6px;padding:5px 10px;overflow:hidden;touch-action:manipulation}
+.tabs button{display:grid;place-items:center;min-width:0;min-height:0;height:100%;white-space:normal;overflow-wrap:anywhere;font-size:clamp(11px,2.7vw,13px);line-height:1.15;padding:2px 4px;border-radius:12px}
+.tabs button.on.primary{background:#204446;color:#aefff0}
+.tabs button.context-hint,.tabs button.on.context-hint{box-shadow:inset 0 0 0 2px var(--a)}
+@media(any-hover:hover){.frame :is(.tabs button,.chip,.arrow,.equations,.tools button,.rail button,.play):not(:disabled):hover{background:#204446;color:var(--a)}}
+/* The reserved formula band never follows the intrinsic math height. */
+.drawer.closed{display:grid;grid-template-rows:var(--tabs-height) var(--formula-height)}
+.drawer.closed .pager{height:var(--formula-height);min-height:0;padding:0 0 8px}
+.drawer.closed .equations{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);height:100%;min-height:0;padding:4px 0;overflow:visible}
+/* Expand over the stage, but keep the same net flex footprint.
+   Normal-flow grid rows prevent context buttons from entering the list. */
+.drawer.laws{height:var(--law-sheet-height);margin-top:calc(var(--summary-height) - var(--law-sheet-height));display:grid;grid-template-rows:var(--handle-height) var(--tabs-height) minmax(0,1fr);animation:none;background:#141b27;border:0;overflow:hidden;z-index:3}
+.drawer.laws .details{min-height:0;max-height:none;padding:8px 12px;overflow-x:hidden;overflow-y:auto}
+.drawer.laws .handle{height:100%;min-height:0}
+.frame:has(.drawer.laws) .rail{bottom:max(10px,calc(var(--law-sheet-height) + 6px - var(--summary-height)))}
+.frame:has(.drawer.laws) .rail:has(.camera-key.on){bottom:max(62px,calc(var(--law-sheet-height) + 58px - var(--summary-height)))}
+.drawer.graph .strip,.drawer.graph .strip.many{height:104px;flex:none}
+.row{flex:none;height:var(--timeline-height);z-index:4}
+@media(max-height:580px){.frame{--law-height:clamp(104px,34dvh,190px)}.drawer.graph .strip,.drawer.graph .strip.many{height:78px}}
 `;

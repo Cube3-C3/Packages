@@ -1,4 +1,4 @@
-import {MAX_INDEX,cylinder,clampNum,pt,add,scenario,ballModel,ballKeys,ballLane,ballSample,ballFrame,ballWorld,spin,motion,impact,rotor} from './model.mjs';
+import {MAX_INDEX,cylinder,clampNum,pt,add,scenario,ballModel,ballKeys,ballLane,ballSample,ballFrame,ballWorld,spin,motion,impact,impactBodyShape,rotor} from './model.mjs';
 import {rotatePoint3D,createShapeMesh} from './mesh.mjs';
 import {BALL_COLORS, AXIS_COLORS, palette, stepSize} from './visual-style.mjs';
 const {cyan,pink,gold,mint,purple}=palette;
@@ -320,8 +320,11 @@ function renderActiveCategoryScene(cx,cy,k,u){
  }else if(s.category==='impulse'){
   const a=impact(s,t),A=pt(a.x1*8),B=pt(a.x2*8);
   line(pt(-200),pt(210),'#9db5d944');
+  // At impact the centres are 48 scene units apart. Both the spheres and
+  // the flat faces of the inelastic blocks therefore touch without overlap.
+  const form=impactBodyShape(id),scale=24/(form==='box'?50:44);
   [A,B].forEach((P,i)=>{
-   const c=i?pink:cyan;body('sphere',P,O,24/44,c);
+   const c=i?pink:cyan;body(form,P,O,scale,c);
    tag(P,String(i+1),c,0,6);
    layerDraw('energy',()=>tag(P,(i?'K₂ = ':'K₁ = ')+fmt(i?a.K2:a.K1)+' Дж',c,i?30:-30,-36));
    layerDraw('impulse',()=>arrow(P,add(P,pt((i?a.p2:a.p1)*9)),c,i?'p₂':'p₁'));
@@ -435,9 +438,9 @@ function drawSceneAxes(s,w,h,scale){
  ctx.restore()
 }
 function useScene(s,action){const old=state;state=s;try{return action()}finally{state=old}}
-function drawScene(canvas,s,compact=false){
- const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
- const dpr=Math.min(2,globalThis.devicePixelRatio||1),px=Math.round(w*dpr),py=Math.round(h*dpr);
+function drawScene(canvas,s,viewport){
+ const w=viewport?.width??canvas.clientWidth,h=viewport?.height??canvas.clientHeight;if(!w||!h)return;
+ const dpr=viewport?.dpr??Math.min(2,globalThis.devicePixelRatio||1),px=Math.round(w*dpr),py=Math.round(h*dpr);
  if(canvas.width!==px||canvas.height!==py){canvas.width=px;canvas.height=py;}
  const oldCtx=ctx;ctx=canvas.getContext('2d');
  try{useScene(s,()=>{

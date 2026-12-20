@@ -1,9 +1,29 @@
 export * from './studies.mjs';
+import {hasEmbeddedPoster} from './studies.mjs';
 
 const mobile=matchMedia('(hover:none), (pointer:coarse)');
 const reduced=matchMedia('(prefers-reduced-motion:reduce)');
 const cards=new Set(),paused=new Set();
-let returning=null,current=null,hover=null,focus=null,manual=null,timer,events,suspended=false;
+let returning=null,current=null,hover=null,focus=null,manual=null,timer,events,suspended=false,posterObserver;
+const posterCache=new Map();
+function posterKey(c){return [c.sceneId,c.phenomenon,c.shape].join(':')}
+function watchPoster(card){
+ if(card.img.src)return;
+ const key=posterKey(card.config);
+ if(posterCache.has(key)){card.img.src=posterCache.get(key);return}
+ posterObserver??=new IntersectionObserver(entries=>{
+  for(const entry of entries){
+   if(!entry.isIntersecting)continue;
+   const card=entry.target;posterObserver.unobserve(card);
+   import('./preview.mjs').then(({poster})=>{
+    const key=posterKey(card.config);
+    if(!posterCache.has(key))posterCache.set(key,poster(card.config));
+    if(card.isConnected)card.img.src=posterCache.get(key);
+   }).catch(()=>{card.img.alt=card.stage.getAttribute('aria-label')});
+  }
+ },{rootMargin:'100px'});
+ posterObserver.observe(card);
+}
 
 function stop(){
  const card=current;
@@ -100,7 +120,7 @@ function watch(){
 class StudyPreview extends HTMLElement{
  connectedCallback(){
   if(!cards.size)watch();
-  cards.add(this);
+  cards.add(this);watchPoster(this);
   const article=this.closest('article');
   this.listeners=new AbortController();
   const listen=(name,fn)=>article.addEventListener(name,fn,{signal:this.listeners.signal});
@@ -133,13 +153,13 @@ class StudyPreview extends HTMLElement{
  disconnectedCallback(){
   this.listeners.abort();
   if(returning===this)returning=null;
-  cards.delete(this);
+  cards.delete(this);posterObserver?.unobserve(this);
   if(current===this)stop();
   if(hover===this)hover=null;
   if(focus===this)focus=null;
   if(manual===this)manual=null;
   if(cards.size)schedule();
-  else{clearTimeout(timer);events.abort()}
+  else{clearTimeout(timer);events.abort();posterObserver?.disconnect();posterObserver=null}
  }
  toggle(on){
   this.play.textContent=on?'Ⅱ':'▶';
@@ -160,10 +180,10 @@ export function preview(config,title,open,t){
  img.loading='lazy';
  img.alt='';
  img.onerror=()=>{img.alt=title};
- img.src=new URL('./posters/'+config.sceneId+'.webp',import.meta.url);
+ if(hasEmbeddedPoster(config))img.src=new URL('./posters/'+config.sceneId+'.webp',import.meta.url);
  stage.append(img);
  play.className='study-play';
- Object.assign(card,{config,stage,play,error:t('Недоступно','Unavailable'),
+ Object.assign(card,{config,stage,play,img,error:t('Недоступно','Unavailable'),
   playLabel:t('Пуск превью','Play preview'),pauseLabel:t('Пауза превью','Pause preview')});
  card.toggle(false);
  card.append(stage,play);
