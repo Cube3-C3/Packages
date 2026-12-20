@@ -3,7 +3,7 @@
 // The canonical ES modules remain the standalone player's source. The handbook
 // embeds lazy module factories and posters so a downloaded HTML works on file://.
 const fs=require('node:fs'),path=require('node:path');
-const root=__dirname,scenes=path.join(root,'scenes'),index=path.join(root,'index.html');
+const root=__dirname,scenes=path.join(root,'scenes');
 const begin='<!-- BEGIN EMBEDDED PROJECTION SCENES -->',end='<!-- END EMBEDDED PROJECTION SCENES -->';
 const ids=fs.readdirSync(scenes).filter(n=>n.endsWith('.mjs')).sort();
 const known=new Set(ids);
@@ -43,14 +43,7 @@ const bundle=begin+'\n<script id="projection-scenes-bundle">\n(()=>{\'use strict
  + 'const exports={};initializing.add(id);try{factory(requireModule,exports,load,posterURL);Object.freeze(exports);cache.set(id,exports);return exports;}finally{initializing.delete(id);}}\n'
  + 'async function load(id){return requireModule(id);}\n'
  + 'globalThis.ProjectionSceneBundle=Object.freeze({load});\n})();\n</script>\n'+end;
-const old=fs.readFileSync(index,'utf8');
-const a=old.indexOf(begin),b=old.indexOf(end);
-if(a<0||b<a||old.indexOf(begin,a+begin.length)!==-1)throw Error('Missing or duplicated bundle boundary');
-const next=old.slice(0,a)+bundle+old.slice(b+end.length);
-if(process.argv.includes('--check')){
- if(next!==old)throw Error('Embedded scene bundle is stale; run node Projection/build-scenes.cjs');
- console.log('PASS scene bundle matches canonical modules and posters');
-}else{
- fs.writeFileSync(index,next);
- console.log('Embedded',ids.length,'modules,',Object.keys(posters).length,'posters;',Buffer.byteLength(bundle),'bytes');
-}
+module.exports=bundle;
+
+// Keep the existing scenes CLI as an entry point for the complete page.
+if(require.main===module)require('./build.cjs').run();
