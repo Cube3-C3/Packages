@@ -1,4 +1,4 @@
-import {createScene,bodies,scenario} from './model.mjs';
+import {createScene,scenario} from './model.mjs';
 import {graphOptions,contextOptions} from './graphs.mjs';
 export {bindings} from './handbook-adapter.mjs';
 import {data} from './scene-data.mjs';
@@ -13,34 +13,30 @@ function study({id,sceneId=id,name,domains,phenomenon,shape,min_grade,descriptio
  return {source:'etudes',key:'etudes:'+id,id,level:'etude',subject:'physics',
   raw:{name,domains,min_grade,description,feed_priority},sceneId,phenomenon,shape};
 }
-// One feed identity per configuration formerly reachable by the scenario/body
-// pickers. Camera presets are views of a configuration, not separate content.
-const names={straight:'Straight line',circle:'Circular motion',x:'X axis',y:'Y axis',z:'Z axis',
- elastic:'Elastic collision',inelastic:'Inelastic collision',transfer:'Momentum transfer',
- compare:'Comparison',single:'Single cylinder',vacuum_only:'In vacuum',medium_only:'With drag'};
-const shapeNames={box:'Block',sphere:'Sphere',cylinder:'Solid cylinder',ring:'Hollow cylinder',cone:'Cone',dumbbell:'Dumbbell'};
-function categoryStudies(c){
- const config={id:c.id,name:[c.label,c.label],domains:[],...c.study};
- const base=study(config),initial=c.phenomena.find(p=>p.id===base.phenomenon);
- const scenarios=[initial,...c.phenomena.filter(p=>p!==initial)];
- const forms=bodies(c.id),ordered=[forms.find(f=>f.id===base.shape),...forms.filter(f=>f.id!==base.shape)];
- return scenarios.flatMap(p=>{
-  const fixed=c.id==='impulse'||c.id==='inertia'&&p.id==='compare';
-  return (fixed?ordered.slice(0,1):ordered).map(f=>{
-   const original=p.id===base.phenomenon&&f.id===base.shape;
-   const scenarioName=p.label.replace('Среда vs Вакуум','Среда и вакуум');
-   const scenarioEn=c.id==='ballistics'&&p.id==='compare'?'Air and vacuum':names[p.id];
-   const shapeRu=c.id==='inertia'?(f.id==='ring'?'Полый цилиндр':'Сплошной цилиндр'):f.label;
-   const name=[config.name[0]+' · '+scenarioEn+(fixed?'':' · '+shapeNames[f.id]),
-    config.name[1]+' · '+scenarioName+(fixed?'':' · '+shapeRu)];
-   return study({...config,id:original?c.id:[c.id,p.id,f.id].join('-'),name,sceneId:c.id,phenomenon:p.id,shape:f.id});
-  });
- });
-}
-export const studies=data.categories.slice().sort((a,b)=>Number(!!b.study?.first)-Number(!!a.study?.first)).flatMap(categoryStudies);
-// Only the original five configurations have embedded static poster assets.
+// A curated set, not a Cartesian product of view/shape options. Each item
+// owns a distinct educational context; the underlying model IDs stay stable.
+const selected=[
+ ['ballistics','vacuum_only','sphere','Ballistics in vacuum','Баллистика в вакууме'],
+ ['ballistics','compare','sphere','Ballistics in air and vacuum','Баллистика в среде и вакууме'],
+ ['translational','straight','box','Straight-line translation','Прямолинейное поступательное движение'],
+ ['translational','circle','box','Circular translation','Поступательное движение по окружности'],
+ ['rotational','z','dumbbell','Rotation about the Z axis','Вращение вокруг оси Z'],
+ ['impulse','elastic','sphere','Elastic collision','Упругий удар'],
+ ['impulse','transfer','sphere','Momentum transfer','Передача импульса'],
+ ['impulse','inelastic','box','Inelastic collision','Неупругий удар'],
+ ['inertia','compare','cylinder','Moment of inertia: solid and hollow cylinders','Момент инерции: сплошной и полый цилиндры']
+];
+export const studies=selected.map(([sceneId,phenomenon,shape,en,ru])=>{
+ const category=data.categories.find(c=>c.id===sceneId);
+ return study({...category.study,id:[sceneId,phenomenon,shape].join('-'),sceneId,phenomenon,shape,name:[en,ru]});
+});
+// Poster assets are tied to the original model configurations, not to the
+// retired generic post IDs. Other configurations get exact lazy stills.
+const embeddedPosters=new Map(data.categories.map(c=>{
+ const model=createScene(c.id,c.study);return [c.id,{phenomenon:scenario(model),shape:model.shape}];
+}));
 export function hasEmbeddedPoster(row){
- const base=studies.find(s=>s.id===row.sceneId);
+ const base=embeddedPosters.get(row.sceneId);
  return !!base&&base.phenomenon===row.phenomenon&&base.shape===row.shape;
 }
 

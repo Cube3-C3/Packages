@@ -225,7 +225,7 @@ test('every classified item and form is reachable by first year in its subject',
  for(const row of snapshot.rows)assert.ok(year.keys.has(row.key),'Unreachable '+row.key);
  assert.equal(year.forms.size,402);
  assert.equal(year.roles.size,116);
- assert.equal(year.studies.size,56);
+ assert.equal(year.studies.size,11);
  assert.equal(year.posts.size,16);
  for(const row of snapshot.lawIndex.values()){
   assert.ok(Number.isInteger(row.raw.min_grade),row.key);

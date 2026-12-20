@@ -4,10 +4,13 @@ const fs=require('node:fs');
 const load=id=>import('../../Projection/scenes/'+id+'.mjs');
 const near=(a,b)=>assert(Math.abs(a-b)<1e-6,a+' ≠ '+b);
 test('equal masses, energy transfer, finite jumps and cylinder dynamics',async()=>{
- const {createScene,impact,spin,cylinder,rotor,motion}=await load('model');
+ const {createScene,impact,spin,cylinder,rotor,motion,impactBodyShape}=await load('model');
  const {graphSeries}=await load('graphs');
  for(const phenomenon of ['elastic','inelastic','transfer']){
   const s=createScene('impulse',{phenomenon}),before=impact(s,1.999),after=impact(s,2);
+  assert.equal(s.shape,impactBodyShape(phenomenon));
+  assert.equal(s.shape,phenomenon==='inelastic'?'box':'sphere');
+  if(phenomenon==='inelastic'){near(after.d,6);near(impact(s,5).d,6);near(after.p1,after.p2)}
   near(before.p,after.p);near(before.K,after.K+after.loss);
   near(after.delta,-after.delta2);assert.equal(after.loss>0,phenomenon==='inelastic');
   for(const id of ['balance','momenta'])for(const line of graphSeries(s,id)){
@@ -42,7 +45,7 @@ test('series use native units and distinct identities, coverage matrix follows r
  const {links,zones}=await load('studies');
  const {bindings}=await load('handbook-adapter');
  const catalog=require('./formula-catalog.fixture.cjs');
- const lines=['# Покрытие пяти физических этюдов','','Указаны идентификаторы применимых форм. Прочерк означает, что прямой связи с формулой нет. При показе справочник отбирает форму по профилю и условиям. Для P054 используется impulse, для P051 и P052 при неравномерном вращении — angular.','',
+ const lines=['# Покрытие пяти физических моделей','','Матрица охватывает все сценарии моделей, в том числе не включённые в девять роликов ленты. Указаны идентификаторы применимых форм. Прочерк означает, что прямой связи с формулой нет. При показе справочник отбирает форму по профилю и условиям. Для P054 используется impulse, для P051 и P052 при неравномерном вращении — angular.','',
  'В сравнении полётов 1 означает вакуум, 2 — среду. В сравнении инерции 1 означает сплошной цилиндр, 2 — полый. Σ относится ко всей системе. В P064 индексы обозначают состояния, в P122 — внутренний и наружный радиусы.','',
  '| Этюд | Сценарий | Выделение | Функция или мера | Формулы и ограничения |','|---|---|---|---|---|'];
  const seen=new Set();
@@ -81,4 +84,26 @@ test('series use native units and distinct identities, coverage matrix follows r
  const file=__dirname+'/../../Projection/scenes/COVERAGE.md',text=lines.join('\n')+'\n';
  if(process.env.WRITE_SCENE_MATRIX==='1')fs.writeFileSync(file,text);
  assert.equal(fs.readFileSync(file,'utf8'),text);
+});
+
+test('inelastic rendering uses two contact-aligned blocks; other collisions keep spherical bodies',async()=>{
+ const {createScene,scenario,pt,impact,impactBodyShape}=await load('model');
+ const {createShapeMesh}=await load('mesh');
+ const renderer=fs.readFileSync(__dirname+'/../../Projection/scenes/renderer.mjs','utf8');
+ const source=renderer.slice(renderer.indexOf('function renderActiveCategoryScene('),renderer.indexOf('// Model coordinates'));
+ for(const phenomenon of ['elastic','transfer','inelastic']){
+  const state=createScene('impulse',{phenomenon}),calls=[];
+  const noop=()=>{},ink=()=>({line:noop,tag:noop,dot:noop,measure:noop,arc:noop,arrow:noop,body:(...args)=>calls.push(args)});
+  const render=new Function('state','scenario','pt','impact','impactBodyShape','ink','layerDraw','cyan','pink','gold',source+'return renderActiveCategoryScene;')
+   (state,scenario,pt,impact,impactBodyShape,ink,noop,'cyan','pink','gold');
+  for(const time of [2,3,5]){
+   calls.length=0;render(0,0,1,time/state.duration);
+   assert.equal(calls.length,2);
+   const expected=phenomenon==='inelastic'?'box':'sphere';
+   assert(calls.every(c=>c[0]===expected));
+   const [a,b]=calls,mesh=createShapeMesh(expected,a[3]),xs=mesh.vertices.map(v=>v.x);
+   const span=Math.max(...xs)-Math.min(...xs);
+   if(phenomenon==='inelastic'||time===2)near(b[1].x-a[1].x,span);
+  }
+ }
 });

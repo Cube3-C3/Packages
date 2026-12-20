@@ -51,6 +51,7 @@ export function cylinder(s,i=0){
  const I=mass*(R*R+r*r)/2;
  return {mass,R,r,torque,I,eps:torque/I};
 }
+export const impactBodyShape=phenomenon=>phenomenon==='inelastic'?'box':'sphere';
 export function bodies(id){return id==='inertia'?shapes.filter(x=>['cylinder','ring'].includes(x.id)):shapes}
 function spin(s,t,i=0){
  if(s.category==='inertia'){
@@ -103,7 +104,7 @@ export function createScene(id, {phenomenon, mode, view, time=0, shape}={}){
  const ph=phenomenon??cat.phenomena[0].id;if(!cat.phenomena.some(x=>x.id===ph))throw Error('Unknown scenario: '+ph);
  const m=mode??modes[id][0];if(!modes[id].includes(m))throw Error('Unknown mode: '+m);
  const initialView=view??(id==='ballistics'?'xy':'3d'),v=VIEW_MODES.find(x=>x.id===initialView);if(!v)throw Error('Unknown view: '+initialView);
- const body=shape??(id==='ballistics'?'sphere':id==='inertia'?'cylinder':'box');if(!bodies(id).some(x=>x.id===body))throw Error('Unknown shape: '+body);
+ const body=shape??(id==='ballistics'?'sphere':id==='inertia'?'cylinder':id==='impulse'?impactBodyShape(ph):'box');if(!bodies(id).some(x=>x.id===body))throw Error('Unknown shape: '+body);
  if(!Number.isFinite(time))throw Error('Invalid time');
  return {duration,categories:[cat],category:id,phenomenonByCategory:{[id]:ph},shape:body,viewMode:v.id,camYaw:v.yaw,camPitch:v.pitch,camPersp:v.persp,targetYaw:v.yaw,targetPitch:v.pitch,targetPersp:v.persp,simTime:clampNum(time,0,duration),currentIndex:clampNum(time,0,duration)*MAX_INDEX/duration,projection:m,selected:new Set([m])};
 }

@@ -3785,6 +3785,7 @@ function cylinder(s,i=0){
  const I=mass*(R*R+r*r)/2;
  return {mass,R,r,torque,I,eps:torque/I};
 }
+const impactBodyShape=phenomenon=>phenomenon==='inelastic'?'box':'sphere';
 function bodies(id){return id==='inertia'?shapes.filter(x=>['cylinder','ring'].includes(x.id)):shapes}
 function spin(s,t,i=0){
  if(s.category==='inertia'){
@@ -3837,20 +3838,20 @@ function createScene(id, {phenomenon, mode, view, time=0, shape}={}){
  const ph=phenomenon??cat.phenomena[0].id;if(!cat.phenomena.some(x=>x.id===ph))throw Error('Unknown scenario: '+ph);
  const m=mode??modes[id][0];if(!modes[id].includes(m))throw Error('Unknown mode: '+m);
  const initialView=view??(id==='ballistics'?'xy':'3d'),v=VIEW_MODES.find(x=>x.id===initialView);if(!v)throw Error('Unknown view: '+initialView);
- const body=shape??(id==='ballistics'?'sphere':id==='inertia'?'cylinder':'box');if(!bodies(id).some(x=>x.id===body))throw Error('Unknown shape: '+body);
+ const body=shape??(id==='ballistics'?'sphere':id==='inertia'?'cylinder':id==='impulse'?impactBodyShape(ph):'box');if(!bodies(id).some(x=>x.id===body))throw Error('Unknown shape: '+body);
  if(!Number.isFinite(time))throw Error('Invalid time');
  return {duration,categories:[cat],category:id,phenomenonByCategory:{[id]:ph},shape:body,viewMode:v.id,camYaw:v.yaw,camPitch:v.pitch,camPersp:v.persp,targetYaw:v.yaw,targetPitch:v.pitch,targetPersp:v.persp,simTime:clampNum(time,0,duration),currentIndex:clampNum(time,0,duration)*MAX_INDEX/duration,projection:m,selected:new Set([m])};
 }
 function seek(s,time){if(!Number.isFinite(time))throw Error('Invalid time');s.simTime=clampNum(time,0,s.duration);s.currentIndex=s.simTime*MAX_INDEX/s.duration;return s;}
 
 
-Object.assign(exports,{VIEW_MODES,ballModel,ballKeys,ballLane,ballSample,ballFrame,ballWorld,spin,motion,impact,rotor,MAX_INDEX,duration,clampNum,categories,shapes,pt,add,scenario,cylinder,bodies,modes,createScene,seek});
+Object.assign(exports,{VIEW_MODES,ballModel,ballKeys,ballLane,ballSample,ballFrame,ballWorld,spin,motion,impact,rotor,MAX_INDEX,duration,clampNum,categories,shapes,pt,add,scenario,cylinder,impactBodyShape,bodies,modes,createScene,seek});
 },
 "player.mjs":function(requireModule,exports,load,posterURL){
 for(const key of ["createSession"])exports[key]=requireModule("portrait.mjs")[key];
 const {mountPortrait}=requireModule("portrait.mjs");
 const {camera}=requireModule("gestures.mjs");
-const {createScene,seek,categories,bodies,VIEW_MODES,clampNum,scenario}=requireModule("model.mjs");
+const {createScene,seek,categories,bodies,VIEW_MODES,clampNum,scenario,impactBodyShape}=requireModule("model.mjs");
 const {graphOptions,contextOptions}=requireModule("graphs.mjs");
 const {drawScene}=requireModule("renderer.mjs");
 const {createChart}=requireModule("chart.mjs");
@@ -3897,7 +3898,7 @@ class ScenePlayer extends HTMLElement{
   }
   choose(o.contextId,graphId);
   if(!o.lockScenario)controls.append(select(cat.phenomena,scenario(s),'Сценарий',v=>{
-   s.phenomenonByCategory[s.category]=v;choose(contextId,graphId);rebuild();paint();
+   s.phenomenonByCategory[s.category]=v;if(s.category==='impulse')s.shape=impactBodyShape(v);choose(contextId,graphId);rebuild();paint();
   }));
   controls.append(pickers,select(VIEW_MODES,s.viewMode,'Ракурс',v=>{const f=VIEW_MODES.find(x=>x.id===v);Object.assign(s,{viewMode:f.id,camYaw:f.yaw,camPitch:f.pitch,camPersp:f.persp,targetYaw:f.yaw,targetPitch:f.pitch,targetPersp:f.persp,panX:0,panY:0,zoom:1});paint()}));
   const shape=select(bodies(s.category),s.shape,'Форма',v=>{s.shape=v;rebuild();paint()});
@@ -4385,7 +4386,7 @@ function poster(config){
 Object.assign(exports,{previewScene,animate,poster});
 },
 "renderer.mjs":function(requireModule,exports,load,posterURL){
-const {MAX_INDEX,cylinder,clampNum,pt,add,scenario,ballModel,ballKeys,ballLane,ballSample,ballFrame,ballWorld,spin,motion,impact,rotor}=requireModule("model.mjs");
+const {MAX_INDEX,cylinder,clampNum,pt,add,scenario,ballModel,ballKeys,ballLane,ballSample,ballFrame,ballWorld,spin,motion,impact,impactBodyShape,rotor}=requireModule("model.mjs");
 const {rotatePoint3D,createShapeMesh}=requireModule("mesh.mjs");
 const {BALL_COLORS, AXIS_COLORS, palette, stepSize}=requireModule("visual-style.mjs");
 const {cyan,pink,gold,mint,purple}=palette;
@@ -4707,8 +4708,11 @@ function renderActiveCategoryScene(cx,cy,k,u){
  }else if(s.category==='impulse'){
   const a=impact(s,t),A=pt(a.x1*8),B=pt(a.x2*8);
   line(pt(-200),pt(210),'#9db5d944');
+  // At impact the centres are 48 scene units apart. Both the spheres and
+  // the flat faces of the inelastic blocks therefore touch without overlap.
+  const form=impactBodyShape(id),scale=24/(form==='box'?50:44);
   [A,B].forEach((P,i)=>{
-   const c=i?pink:cyan;body('sphere',P,O,24/44,c);
+   const c=i?pink:cyan;body(form,P,O,scale,c);
    tag(P,String(i+1),c,0,6);
    layerDraw('energy',()=>tag(P,(i?'K₂ = ':'K₁ = ')+fmt(i?a.K2:a.K1)+' Дж',c,i?30:-30,-36));
    layerDraw('impulse',()=>arrow(P,add(P,pt((i?a.p2:a.p1)*9)),c,i?'p₂':'p₁'));
@@ -5173,7 +5177,7 @@ const data=deepFreeze(source);
 Object.assign(exports,{data});
 },
 "studies.mjs":function(requireModule,exports,load,posterURL){
-const {createScene,bodies,scenario}=requireModule("model.mjs");
+const {createScene,scenario}=requireModule("model.mjs");
 const {graphOptions,contextOptions}=requireModule("graphs.mjs");
 for(const key of ["bindings"])exports[key]=requireModule("handbook-adapter.mjs")[key];
 const {data}=requireModule("scene-data.mjs");
@@ -5188,34 +5192,30 @@ function study({id,sceneId=id,name,domains,phenomenon,shape,min_grade,descriptio
  return {source:'etudes',key:'etudes:'+id,id,level:'etude',subject:'physics',
   raw:{name,domains,min_grade,description,feed_priority},sceneId,phenomenon,shape};
 }
-// One feed identity per configuration formerly reachable by the scenario/body
-// pickers. Camera presets are views of a configuration, not separate content.
-const names={straight:'Straight line',circle:'Circular motion',x:'X axis',y:'Y axis',z:'Z axis',
- elastic:'Elastic collision',inelastic:'Inelastic collision',transfer:'Momentum transfer',
- compare:'Comparison',single:'Single cylinder',vacuum_only:'In vacuum',medium_only:'With drag'};
-const shapeNames={box:'Block',sphere:'Sphere',cylinder:'Solid cylinder',ring:'Hollow cylinder',cone:'Cone',dumbbell:'Dumbbell'};
-function categoryStudies(c){
- const config={id:c.id,name:[c.label,c.label],domains:[],...c.study};
- const base=study(config),initial=c.phenomena.find(p=>p.id===base.phenomenon);
- const scenarios=[initial,...c.phenomena.filter(p=>p!==initial)];
- const forms=bodies(c.id),ordered=[forms.find(f=>f.id===base.shape),...forms.filter(f=>f.id!==base.shape)];
- return scenarios.flatMap(p=>{
-  const fixed=c.id==='impulse'||c.id==='inertia'&&p.id==='compare';
-  return (fixed?ordered.slice(0,1):ordered).map(f=>{
-   const original=p.id===base.phenomenon&&f.id===base.shape;
-   const scenarioName=p.label.replace('Среда vs Вакуум','Среда и вакуум');
-   const scenarioEn=c.id==='ballistics'&&p.id==='compare'?'Air and vacuum':names[p.id];
-   const shapeRu=c.id==='inertia'?(f.id==='ring'?'Полый цилиндр':'Сплошной цилиндр'):f.label;
-   const name=[config.name[0]+' · '+scenarioEn+(fixed?'':' · '+shapeNames[f.id]),
-    config.name[1]+' · '+scenarioName+(fixed?'':' · '+shapeRu)];
-   return study({...config,id:original?c.id:[c.id,p.id,f.id].join('-'),name,sceneId:c.id,phenomenon:p.id,shape:f.id});
-  });
- });
-}
-const studies=data.categories.slice().sort((a,b)=>Number(!!b.study?.first)-Number(!!a.study?.first)).flatMap(categoryStudies);
-// Only the original five configurations have embedded static poster assets.
+// A curated set, not a Cartesian product of view/shape options. Each item
+// owns a distinct educational context; the underlying model IDs stay stable.
+const selected=[
+ ['ballistics','vacuum_only','sphere','Ballistics in vacuum','Баллистика в вакууме'],
+ ['ballistics','compare','sphere','Ballistics in air and vacuum','Баллистика в среде и вакууме'],
+ ['translational','straight','box','Straight-line translation','Прямолинейное поступательное движение'],
+ ['translational','circle','box','Circular translation','Поступательное движение по окружности'],
+ ['rotational','z','dumbbell','Rotation about the Z axis','Вращение вокруг оси Z'],
+ ['impulse','elastic','sphere','Elastic collision','Упругий удар'],
+ ['impulse','transfer','sphere','Momentum transfer','Передача импульса'],
+ ['impulse','inelastic','box','Inelastic collision','Неупругий удар'],
+ ['inertia','compare','cylinder','Moment of inertia: solid and hollow cylinders','Момент инерции: сплошной и полый цилиндры']
+];
+const studies=selected.map(([sceneId,phenomenon,shape,en,ru])=>{
+ const category=data.categories.find(c=>c.id===sceneId);
+ return study({...category.study,id:[sceneId,phenomenon,shape].join('-'),sceneId,phenomenon,shape,name:[en,ru]});
+});
+// Poster assets are tied to the original model configurations, not to the
+// retired generic post IDs. Other configurations get exact lazy stills.
+const embeddedPosters=new Map(data.categories.map(c=>{
+ const model=createScene(c.id,c.study);return [c.id,{phenomenon:scenario(model),shape:model.shape}];
+}));
 function hasEmbeddedPoster(row){
- const base=studies.find(s=>s.id===row.sceneId);
+ const base=embeddedPosters.get(row.sceneId);
  return !!base&&base.phenomenon===row.phenomenon&&base.shape===row.shape;
 }
 
