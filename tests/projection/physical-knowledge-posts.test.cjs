@@ -34,7 +34,7 @@ for(const p of posts){
 assert.equal(seen.size,16);
 assert.ok(!seen.has('formulas:P100'),'Joule heating remains standalone');
 let checks=0;
-for(const grade of ['5','6','7','8','9','10','11','all']){
+for(const grade of ['5','6','7','8','9','10','11','12','all']){
  filter.grade=grade;
  const visible=rows.filter(api.gradeVisible),out=api.collapseKnowledgePosts(visible);
  const heatPost=out.find(r=>r.knowledgePost?.id==='quantity-of-heat');

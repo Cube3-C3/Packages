@@ -12,7 +12,7 @@ const api=new Function('D','filter','snapshot','subjects','topics','$','t','let 
 const hidden=new Function(chunk('function topicBarHidden(','let topicScrollAnchor=')+'return topicBarHidden;')();
 let checks=0;const check=(v,m)=>{assert.ok(v,m);checks++;};
 const groups=catalogs.filters.feed_context.groups;
-const expected={5:['arithmetic','geometry'],6:['arithmetic','geometry'],7:['physics','arithmetic','algebra','geometry'],8:['physics','arithmetic','algebra','geometry','logic'],9:['physics','arithmetic','algebra','geometry','logic'],10:['physics','arithmetic','algebra','geometry','logic'],11:['physics','arithmetic','algebra','geometry','logic'],all:groups.map(g=>g.id)};
+const expected={5:['arithmetic','geometry'],6:['arithmetic','geometry'],7:['physics','arithmetic','algebra','geometry'],8:['physics','arithmetic','algebra','geometry','logic'],9:['physics','arithmetic','algebra','geometry','logic'],10:['physics','arithmetic','algebra','geometry','logic'],11:['physics','arithmetic','algebra','geometry','logic'],12:groups.map(g=>g.id),all:groups.map(g=>g.id)};
 const key=(source,id)=>rows.find(r=>r.source===source&&r.id===id);
 for(const [g,ids] of Object.entries(expected)){
  filter.grade=g;
@@ -22,7 +22,8 @@ for(const [g,ids] of Object.entries(expected)){
  check(defs.every(d=>ids.includes(d.group)),'topic group horizon '+g);
  if(g!=='all'){
   check(defs.every(d=>d.min_grade<=Number(g)),'strict topic horizon '+g);
-  check(order.join()===catalogs.filters.feed_context.ranking[g].join(),'exact deterministic rank '+g);
+  const ranking=catalogs.filters.feed_context.ranking[g]??groups.flatMap(group=>(group.topics_source==='physics.feed_tags'?catalogs.filters.subjects.find(s=>s.id==='physics').feed_tags:group.topics||[]).map(t=>group.id+':'+t.id));
+  check(order.join()===ranking.join(),'exact deterministic rank '+g);
  }
  check(api.topicDefs().map(x=>x.key).join()===order.join(),'repeatable ranking '+g);
  const eligible=rows.filter(r=>api.gradeVisible(r)&&api.topicMatches(r));

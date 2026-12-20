@@ -18,10 +18,10 @@ const api=new Function('D','env','t',`let {filter,snapshot,subjects,topics,view,
 const usages=Object.values(catalogs.usages.usages).flat();
 assert.equal(usages.length,116);
 assert.equal(new Set(usages.map(u=>u.name_id)).size,usages.length);
-assert.ok(usages.every(u=>u.min_grade===null||Number.isInteger(u.min_grade)&&u.min_grade>=5&&u.min_grade<=11));
+assert.ok(usages.every(u=>u.min_grade===null||Number.isInteger(u.min_grade)&&u.min_grade>=5&&u.min_grade<=12));
 assert.equal(rows.length,78);
 assert.equal(rows.flatMap(r=>r.usages).length,116);
-const expected={5:[14,8],6:[29,20],7:[48,34],8:[64,40],9:[92,59],10:[103,68],11:[103,68],all:[116,78]};
+const expected={5:[14,8],6:[29,20],7:[48,34],8:[64,40],9:[92,59],10:[103,68],11:[103,68],12:[103,68],all:[116,78]};
 const roles=row=>api.quantityRoleChoices(row).map(x=>x.usageId);
 const byId=id=>rows.find(r=>r.id===id);
 const length=byId('Q008'),voltage=byId('Q012'),angle=byId('Q043');

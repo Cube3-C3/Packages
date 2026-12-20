@@ -178,7 +178,7 @@
 #gradeToggle[aria-expanded=true] .context-chevron{transform:rotate(180deg)}
 #menu{position:absolute;right:0;min-width:40px;min-height:44px;color:var(--muted);font-size:20px}
 .context-grades{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:10px 0}
-.context-grade{min-height:44px;font-size:16px;border-radius:7px;color:var(--muted)}
+.context-grade{min-height:44px;font-size:clamp(13px,4vw,16px);white-space:nowrap;padding-inline:1px;border-radius:7px;color:var(--muted)}
 .context-grade[aria-pressed=true]{color:var(--blue);background:#ffffff0b}
 #contextToggle[aria-expanded=true]{color:var(--cyan)}
 .context-menu #settings{margin:0;padding:10px 0 0;border:0}
@@ -422,7 +422,7 @@ study-preview{display:block;position:relative;width:min(100%,32vh,300px);margin:
 <div id="contextBackdrop" class="context-backdrop" hidden aria-hidden="true"></div>
 <section id="contextMenu" class="context-menu" aria-label="Контекст знаний" hidden>
  <div id="contextSubjects" class="context-subjects" role="group" aria-label="Предметы"></div>
- <div id="gradeOptions" class="context-grades" role="group" aria-label="Школьный класс" hidden></div>
+ <div id="gradeOptions" class="context-grades" role="group" aria-label="Уровень обучения" hidden></div>
  <div class="context-footer"><button id="gradeToggle" aria-controls="gradeOptions" aria-expanded="false"></button></div>
 </section>
 <nav class="dock" aria-label="Навигация"><button id="searchToggle" aria-controls="searchPanel" aria-pressed="false" aria-label="Поиск"><svg viewBox="0 0 32 32"><circle cx="13" cy="13" r="9"/><path d="m20 20 9 9"/></svg><span>Поиск</span></button><button id="contextToggle" aria-label="Лента и контекст знаний" aria-expanded="false" aria-controls="contextMenu"><svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M16 4H11L3 20l8 16h5 M24 4h5l8 10-9 6 9 6-8 10h-5"/></svg></button><button id="favToggle" aria-pressed="false" aria-label="Избранное"><svg viewBox="0 0 32 32"><path d="M16 28 4.5 16C-3 6 9 0 16 9 23 0 35 6 27.5 16Z"/></svg><span>Избранное</span></button></nav>
@@ -569,7 +569,11 @@ const ProjectionData = (() => {
         if(!response.ok)throw Error('HTTP '+response.status);
         const json=await response.json();
         if(!json||!checks[key](json))throw Error('Неожиданная структура JSON');
-        data[key]=json;
+        // Older refs still publish the original 5–11 policy. Extend the scale
+        // locally without assigning a level to any catalog entry.
+        if(key==='contentPolicy'&&json.school.max_grade===11){
+          data[key]={...json,school:{...json.school,max_grade:12}};
+        }else data[key]=json;
       }
       catch(e){errors[key]=e.name==='TimeoutError'?'Timeout (10 s)':String(e.message||e);}
     }));
@@ -5221,7 +5225,10 @@ const button=(text,handler,cls)=>{const b=make('button',text,cls);b.type='button
 const store=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}};
 const save=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value))}catch{}};
 const favs=new Set(store('projection-feed-favorites-v1',[]));
-let snapshot=null,rows=[],registry=null,unitEngine=null,people={},state={lang:'ru'},topics=new Set(),subjects=new Set(),view='feed',author='',limit=18,hits=[],filter={type:'all',author:'',period:'all',sort:'old',unit_sys:'SI',contentView:'general'};
+function defaultFilters(){
+ return {grade:'12',type:'all',author:'',period:'all',sort:'relevance',unit_sys:'SI',contentView:'general'};
+}
+let snapshot=null,rows=[],registry=null,unitEngine=null,people={},state={lang:'ru'},topics=new Set(),subjects=new Set(),view='feed',author='',limit=18,hits=[],filter=defaultFilters();
 
 function toggleFavorite(key){
  if(favs.has(key))favs.delete(key);
@@ -5252,9 +5259,26 @@ function schoolFormId(row,grade=filter.grade||'all'){
  if(row.source!=='formulas')return null;
  const p=row.raw.school_presentation;
  const policy=ProjectionContentPolicy.law_forms;
+ // Only the explicit presentation profile unlocks advanced primary forms.
+ const advanced=grade==='all'||Number(grade)===12;
+ if(filter.contentView==='scalar'){
+  // A scalar stage can generalize a special case (work at an arbitrary angle).
+  const stages=(p?.stages||[]).filter(s=>Number.isInteger(s.min_grade)&&(grade==='all'||s.min_grade<=Number(grade)))
+   .sort((a,b)=>b.min_grade-a.min_grade);
+  const forms=formsFor(row);
+  for(const id of [stages[0]?.form,p?.scalar_form,row.raw.forms?.views?.scalar]){
+   if(!id)continue;
+   const form=forms.find(f=>f.id===id);
+   if(!form||form.representation==='vector'||form.components?.some(c=>c.representation==='vector'))continue;
+   if(grade!=='all'&&Number.isInteger(form.min_grade)&&form.min_grade>Number(grade))continue;
+   if(!advanced&&id!==p?.scalar_form&&id!==stages[0]?.form&&!Number.isInteger(form.min_grade))continue;
+   return id;
+  }
+  // No registered scalar alternative. Keep the original operation intact.
+ }
  if(!p)return policy.default_without_profile;
- for(const mode of grade==='all'?policy.all_order:policy.school_order){
-  if(mode==='vector'&&grade!=='all'&&!(Number.isInteger(p.vector_min_grade)&&Number(grade)>=p.vector_min_grade))continue;
+ for(const mode of advanced?policy.all_order:policy.school_order){
+  if(mode==='vector'&&!advanced&&!(Number.isInteger(p.vector_min_grade)&&Number(grade)>=p.vector_min_grade))continue;
   if(mode==='stage'){
    const eligible=(p.stages||[]).filter(s=>Number.isInteger(s.min_grade)&&s.min_grade<=Number(grade));
    if(eligible.length)return eligible.sort((a,b)=>b.min_grade-a.min_grade)[0].form;
@@ -5266,10 +5290,9 @@ function schoolFormId(row,grade=filter.grade||'all'){
 }
 // Only an explicitly bound form can be opened from an alternative or reverse link.
 // The next-grade preview grants the default presentation alone.
-function availableForms(row){
- const id=schoolFormId(row),forms=formsFor(row),primary=forms.find(f=>f.id===id);
+function availableForms(row,grade=filter.grade||'all'){
+ const id=schoolFormId(row,grade),forms=formsFor(row),primary=forms.find(f=>f.id===id);
  if(!primary)return [];
- const grade=filter.grade||'all';
  const variants=forms.filter(f=>f.id!==id&&f.components?.length&&
   (grade==='all'||Number.isInteger(f.min_grade)&&f.min_grade<=Number(grade)));
  return [primary,...variants];
@@ -5707,7 +5730,7 @@ function activateC3(){
  if(open)renderContextMenu();
 }
 function selectContextGrade(grade){
- filter.grade=grade;filter.sort=grade==='all'?'old':'relevance';
+ filter.grade=grade;filter.sort='relevance';
  $('gradeOptions').hidden=true;$('gradeToggle').setAttribute('aria-expanded','false');
  scheduleContext();revealTopicBar();
  $('gradeToggle').focus({preventScroll:true});
@@ -5724,13 +5747,16 @@ function renderContextMenu(){
   b.dataset.subject=id;b.dataset.contextChoice='subject:'+id;
   b.setAttribute('aria-pressed',String(subjects.has(id)));if(!sameLayout)subjectBox.append(b);
  }
- const selected=filter.grade||'all';
- for(const id of ['all',...Array.from({length:ProjectionContentPolicy.school.max_grade-ProjectionContentPolicy.school.min_grade+1},(_,i)=>String(i+ProjectionContentPolicy.school.min_grade))]){
-  const b=button(id==='all'?t('Все','All'):id,()=>selectContextGrade(id),'context-grade');
+ const {min_grade,max_grade}=ProjectionContentPolicy.school;
+ const selected=filter.grade;
+ const gradeLabel=id=>id==='12'?t('1 курс','Year 1'):t(id+' класс','Grade '+id);
+ for(let level=min_grade;level<=max_grade;level++){
+  const id=String(level);
+  const b=button(id==='12'?gradeLabel(id):id,()=>selectContextGrade(id),'context-grade');
   b.dataset.contextChoice='grade:'+id;b.setAttribute('aria-pressed',String(id===selected));
-  b.setAttribute('aria-label',id==='all'?t('Все классы','All grades'):t(id+' класс','Grade '+id));gradeBox.append(b);
+  b.setAttribute('aria-label',gradeLabel(id));gradeBox.append(b);
  }
- const label=selected==='all'?t('Все классы','All grades'):t(selected+' класс','Grade '+selected);
+ const label=gradeLabel(selected);
  const toggle=$('gradeToggle');
  if(toggle.dataset.gradeLabel!==label){
   toggle.dataset.gradeLabel=label;
@@ -5748,7 +5774,7 @@ function renderFilters(){const box=$('filters');const focused=document.activeEle
  group('type',t('Тип контента','Content type'),[['etudes',t('Этюды','Études')],['laws',t('Формулы','Formulas')],['elements',t('Элементы','Elements')],
   ...['statements','resources'].filter(source=>rows.some(r=>r.source===source)).map(source=>[source,source==='resources'?t('Ресурсы','Resources'):t('Утверждения','Statements')])],v=>filter.type==='all'||filter.type===v,v=>{filter.type=filter.type===v?'all':v;});
  group('sort',t('Сортировка','Sorting'),[...((filter.grade||'all')==='all'?[]:[['relevance',t('По релевантности','By relevance')]]),['old',t('Историческая ↑','Chronological ↑')],['new',t('Историческая ↓','Chronological ↓')]],v=>filter.sort===v,v=>filter.sort=v);
- group('view',t('Вид величин','Quantity view'),[['general',t('Общий','General')],['scalar',t('Скалярный','Scalar')]],v=>filter.contentView===v,v=>{filter.contentView=v;});
+ group('view',t('Вид формул и величин','Formula and quantity view'),[['general',t('Общий','General')],['scalar',t('Скалярный','Scalar')]],v=>filter.contentView===v,v=>{filter.contentView=v;});
  if(focused)[...box.querySelectorAll('button')].find(b=>b.dataset.filterOption===focused)?.focus({preventScroll:true});
 }
 function mathFallback(text){const e=make('div');e.append(make('code',text));return e}
@@ -6933,7 +6959,7 @@ function registeredUnits(row){const U=snapshot?.data.units,dim=dimensionKey(row.
  return entries.filter(x=>dim!=='[]'||!x.roles?.length||x.roles.some(r=>roles.has(r))).map(x=>({id:x.id,symbol:resolveLabel(x,'symbol'),name:resolveLabel(x,'name'),dimension:row.raw.dimension,registered:true})).filter(x=>x.symbol);
 }
 function unitChoices(row,ctx){const list=registeredUnits(row),res=unitFor(row,ctx?.usageRole);if(res&&!res.error&&res.parts){const sym=ProjectionUnits.format(res,state.lang),id=res.parts.length===1&&res.parts[0].power===1?res.parts[0].key:null;const preferred=list.find(x=>x.id===id)||list.find(x=>x.symbol===sym);if(preferred)return [preferred,...list.filter(x=>x!==preferred)];if(sym)return [{id:'derived:'+dimensionKey(row.raw.dimension)+':'+sym,symbol:sym,name:t('Расчётная единица','Derived unit'),dimension:row.raw.dimension,registered:false},...list];}return list;}
-function quantityRoleChoices(row,context){const ctx=context||quantityTileContext(row);const list=gradeUsages(row).map(u=>({symbol:u.symbol,usageId:u.name_id||null,usageRole:u.role||null,name:u.name||null}));if(((filter.grade||'all')==='all'||ctx.lawKey)&&!list.some(u=>ctx.usageId?u.usageId===ctx.usageId:u.symbol===ctx.symbol&&u.usageRole===ctx.usageRole))list.unshift({symbol:ctx.symbol||row.id,usageId:ctx.usageId||null,usageRole:ctx.usageRole||null,name:ctx.name||null});return list;}
+function quantityRoleChoices(row,context){const ctx=context||quantityTileContext(row);const list=(filter.contentView==='scalar'?feedUsages(row):gradeUsages(row)).map(u=>({symbol:u.symbol,usageId:u.name_id||null,usageRole:u.role||null,name:u.name||null}));if(((filter.grade||'all')==='all'||ctx.lawKey)&&!list.some(u=>ctx.usageId?u.usageId===ctx.usageId:u.symbol===ctx.symbol&&u.usageRole===ctx.usageRole))list.unshift({symbol:ctx.symbol||row.id,usageId:ctx.usageId||null,usageRole:ctx.usageRole||null,name:ctx.name||null});return list;}
 function appendRoleSymbol(parent,symbol){const [base,...tail]=String(symbol||'').split('_');parent.append(document.createTextNode(base));if(tail.join('_'))parent.append(make('sub',tail.join('_').replace(/^\[|\]$/g,'')));}
 function unitFilterPage(row){const page=make('section',null,'unit-filter-page');page.dataset.key=row.key;const u=row.unit;page.append(make('h1',t('Единицы: ','Units: ')+'['+u.symbol+']'),make('p',u.name+' · '+u.dimension,'caption'),make('p',t('Совместимые величины и формулы с их участием. Единица не подставляется в формулы.','Compatible quantities and formulas involving them. Units are not substituted into formulas.'),'caption'));const quantities=rows.filter(q=>isQuantity(q)&&gradeVisible(q)&&feedUsages(q).length&&unitChoices(q,quantityTileContext(q)).some(x=>x.id===u.id)).sort((a,b)=>a.key.localeCompare(b.key));const ids=new Set(quantities.map(q=>q.id));page.append(make('h2',t('Величины','Quantities')+' · '+quantities.length));const grid=make('div',null,'quantity-grid');grid.append(...quantities.map(q=>quantityTile({row:q,context:{...quantityTileContext(q),unitId:u.id}})));page.append(grid);const laws=rows.filter(r=>r.source==='formulas'&&gradeVisible(r)&&(r.raw.components||[]).some(c=>ids.has(c.ref_id))).sort(compare);page.append(make('h2',t('Формулы','Formulas')+' · '+laws.length));for(const law of laws){const f=activeForm(law,true),b=button(null,()=>openPost(law,b,true,null,f?.id),'unit-filter-law'),zone=make('div',null,'formula-zone');renderMath(law,zone,{post:false,form:f});b.append(zone,make('span',title(law)));page.append(b);}return page;}
 function quantitySelector(row,context,article,hist){let ctx={...(context||quantityTileContext(row))};const roles=quantityRoleChoices(row,ctx);let ri=roles.findIndex(u=>ctx.usageId?u.usageId===ctx.usageId:u.symbol===ctx.symbol&&u.usageRole===ctx.usageRole);if(ri<0)ri=0;let units=unitChoices(row,ctx),ui=Math.max(0,units.findIndex(u=>u.id===ctx.unitId));let expandedSide=null;const root=make('section',null,'quantity-selector');root.setAttribute('aria-label',t('Обозначение и единица величины','Quantity notation and unit'));const center=make('div',null,'quantity-center'),roleWheel=make('div',null,'wheel-column role-wheel'),unitWheel=make('div',null,'wheel-column unit-wheel');roleWheel.dataset.wheel='role';unitWheel.dataset.wheel='unit';
@@ -7384,7 +7410,7 @@ document.addEventListener('pointerdown',e=>{
 });
 $('gradeToggle').onclick=()=>{const open=$('gradeOptions').hidden;$('gradeOptions').hidden=!open;$('gradeToggle').setAttribute('aria-expanded',String(open));};
 $('menu').onclick=()=>{const open=$('settings').hidden;setSettings(open);if(open){window.scrollTo(0,0);revealTopicBar();}};
-$('favToggle').onclick=()=>fromPost(()=>{setContextMenu(false);view=view==='favorites'?'feed':'favorites';author='';filter={...filter,search:'',type:'all',author:'',period:'all'};$('search').value='';$('searchPanel').hidden=true;$('searchToggle').setAttribute('aria-pressed','false');limit=18;render();window.scrollTo(0,0)});$('backAuthor').onclick=()=>{author='';render()};$('language').onclick=()=>{state.lang=state.lang==='ru'?'en':'ru';render()};$('reset').onclick=()=>{topics=new Set();subjects=new Set(contextGroups().map(x=>x.id));author='';view='feed';filter={type:'all',author:'',period:'all',sort:'old',unit_sys:'SI',contentView:'general'};rebuildUnits();$('search').value='';limit=18;render()};$('refresh').onclick=refresh;
+$('favToggle').onclick=()=>fromPost(()=>{setContextMenu(false);view=view==='favorites'?'feed':'favorites';author='';filter={...filter,search:'',type:'all',author:'',period:'all'};$('search').value='';$('searchPanel').hidden=true;$('searchToggle').setAttribute('aria-pressed','false');limit=18;render();window.scrollTo(0,0)});$('backAuthor').onclick=()=>{author='';render()};$('language').onclick=()=>{state.lang=state.lang==='ru'?'en':'ru';render()};$('reset').onclick=()=>{topics=new Set();subjects=new Set(contextGroups().map(x=>x.id));author='';view='feed';filter=defaultFilters();rebuildUnits();$('search').value='';limit=18;render()};$('refresh').onclick=refresh;
 
 // Keep frame identity independent of rendering and browser history events.
 function createPostHistory(session){

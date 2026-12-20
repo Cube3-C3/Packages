@@ -67,7 +67,7 @@ for (const post of posts) {
       assert.ok(row, 'Unknown rule ' + key);
       assert.ok(!bothSidesCase(row), 'Rule reserved for the both-sides post ' + key);
       assert.ok(!placements.has(key), 'Multiple primary posts for ' + key);
-      assert.ok(Number.isInteger(min_grade) && min_grade >= 5 && min_grade <= 11, key);
+      assert.ok(Number.isInteger(min_grade) && min_grade >= 5 && min_grade <= 12, key);
       placements.set(key, min_grade);
       membersById.set(id, (membersById.get(id) || 0) + 1);
     }
@@ -85,7 +85,7 @@ for (const row of rows) {
   assert.notEqual(placements.has(row.key), Boolean(bothSidesCase(row)), 'Unaccounted or duplicate rule ' + row.key);
 }
 
-const pilotCounts = { 5: 12, 6: 14, 7: 16, 8: 16, 9: 17, 10: 21, 11: 21, all: 21 };
+const pilotCounts = { 5: 12, 6: 14, 7: 16, 8: 16, 9: 17, 10: 21, 11: 21, 12: 21, all: 21 };
 for (const [grade, pilotCount] of Object.entries(pilotCounts)) {
   state.filter.grade = grade;
   const visible = rows.filter(gradeVisible);

@@ -30,14 +30,16 @@ for(const r of rows.filter(row=>Number(row.id.slice(1))<=48)){
   check(form.lines.length===1&&!['projection'].includes(form.representation)&&form.notation!=='expanded','one nonprojected line '+r.id+' '+id);
   check(!!ML.compile(form.lines[0],registry,{physics:true,symbolic:true}),'actual formula compiles '+r.id+' '+id);
  }
- for(const g of ['5','6','7','8','9','10','11','all']){
+ for(const g of ['5','6','7','8','9','10','11','12','all']){
   filter.grade=g;
-  const should=g==='all'&&p.extended_form?p.extended_form:g==='all'&&['P003','P004'].includes(r.id)?'vector':expected&&(g==='all'||expected[1]!==null&&Number(g)>=expected[1])?expected[0]:p.scalar_form;
+  const advanced=g==='12'||g==='all';
+  const general=advanced&&p.extended_form?p.extended_form:expected&&(advanced||expected[1]!==null&&Number(g)>=expected[1])?expected[0]:p.scalar_form;
   for(const view of ['general','scalar','expanded']){
    filter.contentView=view;
+   const should=view==='scalar'?(p.scalar_form||(advanced?'axis_delta':general)):general;
    check(api.schoolFormId(r)===should,'class selection '+r.id+' '+g);
    check((api.activeForm(r,true,'axes')?.id||null)===should,'old form request cannot override '+r.id+' '+g);
-   check(api.matchesContentView(r)===!!should,'content view cannot override '+r.id+' '+g);
+   check(api.matchesContentView(r)===!!should,'content view eligibility '+r.id+' '+g);
   }
  }
 }
@@ -51,10 +53,10 @@ check(api.presentationText(byId('P013'),'name')[1]==='Сила Архимеда'
 check(api.activeForm(byId('P009')).id==='source','Ohm law stays compact');
 for(const id of ['P003','P004']){
  const r=byId(id);
- for(const g of ['8','9','10','11','all']){
+ for(const g of ['8','9','10','11','12','all']){
   filter.grade=g;const f=api.activeForm(r);
-  check(g==='all'?f.lines[0].includes('Δvec(r)'):!f.lines[0].includes('vec(r)'),'extended form only all '+id+' '+g);
-  if(g!=='all')check(ML.normalize(f.lines[0],true).startsWith(Number(g)>=10?'vec(x)=vec(x_[0])+':'x=x_[0]+'),'coordinate form '+id+' '+g);
+  check(['all','12'].includes(g)?f.lines[0].includes('Δvec(r)'):!f.lines[0].includes('vec(r)'),'extended form in advanced profile '+id+' '+g);
+  if(!['all','12'].includes(g))check(ML.normalize(f.lines[0],true).startsWith(Number(g)>=10?'vec(x)=vec(x_[0])+':'x=x_[0]+'),'coordinate form '+id+' '+g);
  }
 }
 console.log('PASS',checks,'deterministic physical presentation checks');

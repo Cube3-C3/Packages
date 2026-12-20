@@ -140,7 +140,11 @@ const ProjectionData = (() => {
         if(!response.ok)throw Error('HTTP '+response.status);
         const json=await response.json();
         if(!json||!checks[key](json))throw Error('Неожиданная структура JSON');
-        data[key]=json;
+        // Older refs still publish the original 5–11 policy. Extend the scale
+        // locally without assigning a level to any catalog entry.
+        if(key==='contentPolicy'&&json.school.max_grade===11){
+          data[key]={...json,school:{...json.school,max_grade:12}};
+        }else data[key]=json;
       }
       catch(e){errors[key]=e.name==='TimeoutError'?'Timeout (10 s)':String(e.message||e);}
     }));

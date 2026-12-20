@@ -6,6 +6,7 @@
 |---|---|---|
 | Обновление и целостность данных | refresh → snapshot → data, validation, indexes | layers.test.cjs |
 | Поиск и переходы | search, selection | search-browser.cjs |
+| Уровни 5–12 и скалярный вид | state, forms, controls, ../content-policy.json | education-browser.cjs, layers.test.cjs |
 | Класс, темы и фильтры | controls → context-update, context | quantity-role-contexts.test.cjs |
 | Группировка и порядок карточек | compose-feed → composition, circuit-pairs | layers.test.cjs |
 | Отрисовка и подгрузка | feed → cards, post-views, post-tools | feed-pagination.test.cjs |

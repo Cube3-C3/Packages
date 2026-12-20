@@ -2,7 +2,7 @@
   "schema_version": "1.0.0",
   "school": {
     "min_grade": 5,
-    "max_grade": 11,
+    "max_grade": 12,
     "future_horizon": 1,
     "future_weight": 0.15,
     "past_decay": 0.5,

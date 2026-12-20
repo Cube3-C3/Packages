@@ -57,7 +57,7 @@ test('étude links use class forms with reviewed instantaneous and impulse forms
  // Straight motion starts at rest and does not reverse.
  assert.equal(api.activeForm(lawIndex.get('formulas:P004')).id,'vector');
  assert.equal(find('translational','P004').formId,'vector');
- for(const grade of ['all','7','8','9','10','11']){
+ for(const grade of ['all','7','8','9','10','11','12']){
   filter.grade=grade;
   for(const study of etudes.studies)for(const link of links(study.sceneId)){
    const expected=link.lawId==='P054'?'impulse':study.id==='rotational'&&['P051','P052'].includes(link.lawId)?'angular':api.activeForm(lawIndex.get('formulas:'+link.lawId)).id;

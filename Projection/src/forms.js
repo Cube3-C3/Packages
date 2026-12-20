@@ -9,9 +9,26 @@ function schoolFormId(row,grade=filter.grade||'all'){
  if(row.source!=='formulas')return null;
  const p=row.raw.school_presentation;
  const policy=ProjectionContentPolicy.law_forms;
+ // Only the explicit presentation profile unlocks advanced primary forms.
+ const advanced=grade==='all'||Number(grade)===12;
+ if(filter.contentView==='scalar'){
+  // A scalar stage can generalize a special case (work at an arbitrary angle).
+  const stages=(p?.stages||[]).filter(s=>Number.isInteger(s.min_grade)&&(grade==='all'||s.min_grade<=Number(grade)))
+   .sort((a,b)=>b.min_grade-a.min_grade);
+  const forms=formsFor(row);
+  for(const id of [stages[0]?.form,p?.scalar_form,row.raw.forms?.views?.scalar]){
+   if(!id)continue;
+   const form=forms.find(f=>f.id===id);
+   if(!form||form.representation==='vector'||form.components?.some(c=>c.representation==='vector'))continue;
+   if(grade!=='all'&&Number.isInteger(form.min_grade)&&form.min_grade>Number(grade))continue;
+   if(!advanced&&id!==p?.scalar_form&&id!==stages[0]?.form&&!Number.isInteger(form.min_grade))continue;
+   return id;
+  }
+  // No registered scalar alternative. Keep the original operation intact.
+ }
  if(!p)return policy.default_without_profile;
- for(const mode of grade==='all'?policy.all_order:policy.school_order){
-  if(mode==='vector'&&grade!=='all'&&!(Number.isInteger(p.vector_min_grade)&&Number(grade)>=p.vector_min_grade))continue;
+ for(const mode of advanced?policy.all_order:policy.school_order){
+  if(mode==='vector'&&!advanced&&!(Number.isInteger(p.vector_min_grade)&&Number(grade)>=p.vector_min_grade))continue;
   if(mode==='stage'){
    const eligible=(p.stages||[]).filter(s=>Number.isInteger(s.min_grade)&&s.min_grade<=Number(grade));
    if(eligible.length)return eligible.sort((a,b)=>b.min_grade-a.min_grade)[0].form;
@@ -23,10 +40,9 @@ function schoolFormId(row,grade=filter.grade||'all'){
 }
 // Only an explicitly bound form can be opened from an alternative or reverse link.
 // The next-grade preview grants the default presentation alone.
-function availableForms(row){
- const id=schoolFormId(row),forms=formsFor(row),primary=forms.find(f=>f.id===id);
+function availableForms(row,grade=filter.grade||'all'){
+ const id=schoolFormId(row,grade),forms=formsFor(row),primary=forms.find(f=>f.id===id);
  if(!primary)return [];
- const grade=filter.grade||'all';
  const variants=forms.filter(f=>f.id!==id&&f.components?.length&&
   (grade==='all'||Number.isInteger(f.min_grade)&&f.min_grade<=Number(grade)));
  return [primary,...variants];

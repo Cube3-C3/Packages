@@ -85,7 +85,7 @@ async function checkCorpus(page) {
     let count = 0;
     const missing = [];
     for (const law of laws().values()) {
-      for (const form of availableForms(law)) {
+      for (const form of availableForms(law, 'all')) {
         const zone = document.createElement('div');
         renderFormula(law, zone, form, true);
         count++;
@@ -234,7 +234,7 @@ async function checkQuantity(page) {
 async function checkEquations(page) {
   await page.click('#contextToggle');
   await page.click('#gradeToggle');
-  await page.click('[data-context-choice="grade:all"]');
+  await page.click('[data-context-choice="grade:12"]');
   await page.click('#contextToggle');
   await search(page, 'Действия над обеими частями');
   const chain = page.locator('#feed .both-sides-chain.relation-chain');

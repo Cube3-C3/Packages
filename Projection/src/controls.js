@@ -151,7 +151,7 @@ function activateC3(){
  if(open)renderContextMenu();
 }
 function selectContextGrade(grade){
- filter.grade=grade;filter.sort=grade==='all'?'old':'relevance';
+ filter.grade=grade;filter.sort='relevance';
  $('gradeOptions').hidden=true;$('gradeToggle').setAttribute('aria-expanded','false');
  scheduleContext();revealTopicBar();
  $('gradeToggle').focus({preventScroll:true});
@@ -168,13 +168,16 @@ function renderContextMenu(){
   b.dataset.subject=id;b.dataset.contextChoice='subject:'+id;
   b.setAttribute('aria-pressed',String(subjects.has(id)));if(!sameLayout)subjectBox.append(b);
  }
- const selected=filter.grade||'all';
- for(const id of ['all',...Array.from({length:ProjectionContentPolicy.school.max_grade-ProjectionContentPolicy.school.min_grade+1},(_,i)=>String(i+ProjectionContentPolicy.school.min_grade))]){
-  const b=button(id==='all'?t('Все','All'):id,()=>selectContextGrade(id),'context-grade');
+ const {min_grade,max_grade}=ProjectionContentPolicy.school;
+ const selected=filter.grade;
+ const gradeLabel=id=>id==='12'?t('1 курс','Year 1'):t(id+' класс','Grade '+id);
+ for(let level=min_grade;level<=max_grade;level++){
+  const id=String(level);
+  const b=button(id==='12'?gradeLabel(id):id,()=>selectContextGrade(id),'context-grade');
   b.dataset.contextChoice='grade:'+id;b.setAttribute('aria-pressed',String(id===selected));
-  b.setAttribute('aria-label',id==='all'?t('Все классы','All grades'):t(id+' класс','Grade '+id));gradeBox.append(b);
+  b.setAttribute('aria-label',gradeLabel(id));gradeBox.append(b);
  }
- const label=selected==='all'?t('Все классы','All grades'):t(selected+' класс','Grade '+selected);
+ const label=gradeLabel(selected);
  const toggle=$('gradeToggle');
  if(toggle.dataset.gradeLabel!==label){
   toggle.dataset.gradeLabel=label;
@@ -192,6 +195,6 @@ function renderFilters(){const box=$('filters');const focused=document.activeEle
  group('type',t('Тип контента','Content type'),[['etudes',t('Этюды','Études')],['laws',t('Формулы','Formulas')],['elements',t('Элементы','Elements')],
   ...['statements','resources'].filter(source=>rows.some(r=>r.source===source)).map(source=>[source,source==='resources'?t('Ресурсы','Resources'):t('Утверждения','Statements')])],v=>filter.type==='all'||filter.type===v,v=>{filter.type=filter.type===v?'all':v;});
  group('sort',t('Сортировка','Sorting'),[...((filter.grade||'all')==='all'?[]:[['relevance',t('По релевантности','By relevance')]]),['old',t('Историческая ↑','Chronological ↑')],['new',t('Историческая ↓','Chronological ↓')]],v=>filter.sort===v,v=>filter.sort=v);
- group('view',t('Вид величин','Quantity view'),[['general',t('Общий','General')],['scalar',t('Скалярный','Scalar')]],v=>filter.contentView===v,v=>{filter.contentView=v;});
+ group('view',t('Вид формул и величин','Formula and quantity view'),[['general',t('Общий','General')],['scalar',t('Скалярный','Scalar')]],v=>filter.contentView===v,v=>{filter.contentView=v;});
  if(focused)[...box.querySelectorAll('button')].find(b=>b.dataset.filterOption===focused)?.focus({preventScroll:true});
 }

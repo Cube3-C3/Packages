@@ -16,7 +16,7 @@ class Element{
 }
 const document={activeElement:null};
 const $=id=>{if(!elements.has(id))elements.set(id,new Element());return elements.get(id);};
-const filter={sort:'old'},subjects=new Set(['physics','arithmetic','algebra','geometry','logic']),topics=new Set(['physics:mechanics']);
+const filter={grade:'12',sort:'relevance'},subjects=new Set(['physics','arithmetic','algebra','geometry','logic']),topics=new Set(['physics:mechanics']);
 const code=chunk('function toggleSubject(group)','let topicSignature=')+chunk('function setSettings(open)','function renderFilters()');
 const api=new Function('$','document','filter','subjects','topics','make','button',`let author='',view='feed',limit=50,renders=0;
  const t=(ru,en)=>ru,globalSubjects=()=>[['physics','Физика'],['arithmetic','Арифметика'],['algebra','Алгебра'],['geometry','Геометрия'],['logic','Логика']];
@@ -29,8 +29,8 @@ api.setContextMenu(true);api.renderContextMenu();
 check(!$('contextMenu').hidden&&!$('contextBackdrop').hidden,'open menu and backdrop');
 check($('contextToggle').attrs['aria-expanded']==='true','expanded state');
 check($('contextSubjects').children.length===5,'all existing subjects preserved');
-check($('gradeOptions').children.length===8,'5–11 and all');
-check($('gradeToggle').textContent==='Все классы','initial profile label');
+check($('gradeOptions').children.map(b=>b.textContent).join()==='5,6,7,8,9,10,11,1 курс','levels 5–12');
+check($('gradeToggle').textContent==='1 курс','initial profile label');
 $('contextSubjects').children[0].onclick();
 check(!subjects.has('physics')&&!topics.has('physics:mechanics'),'subject toggle uses existing filtering');
 check($('contextSubjects').children[0].attrs['aria-pressed']==='false','subject state visible');
@@ -40,7 +40,7 @@ check(filter.grade==='7'&&filter.sort==='relevance','class enables relevance');
 check($('gradeToggle').textContent==='7 класс'&&$('gradeOptions').hidden,'grade label and collapse');
 check(api.getLimit()===18,'reset feed pagination on context change');
 check(document.activeElement===$('gradeToggle'),'focus restored');
-api.selectContextGrade('all');check(filter.sort==='old','all restores historical sort');
+api.selectContextGrade('12');check(filter.sort==='relevance'&&filter.grade==='12','first year uses relevance');
 api.setContextMenu(false);check($('settings').hidden&&$('gradeOptions').hidden&&$('contextBackdrop').hidden,'closing clears subordinate panels');
 check(!html.includes('scaleToggle')&&!html.includes('setScale(')&&!html.includes("['compact','normal','expanded']"),'old detail toggle and modes removed');
 check(!html.includes('let wheelLock=0')&&!html.includes('let pinch=null;'),'old feed zoom gestures removed');
