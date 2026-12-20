@@ -34,8 +34,9 @@ function run(html,records){
  const api=new Function('document','make','button','setTimeout','clearTimeout','performance','Event','window','cancelAnimationFrame','requestAnimationFrame','quantityRoleChoices','unitChoices','appendRoleSymbol','notationName','title','opened',
  "const cleanRule=s=>s.trim().replace(/\\s+/gu,'').replace(/−/g,'-');const t=(ru,en)=>ru,settle=()=>{},logicView=s=>make('span',s);"+core+"\n"+quantity+"\nreturn {bothSidesCase,bothSidesRows,bothSidesSelector,quantitySelector,collapseBothSides};")
  (doc,make,button,setTimer,clearTimer,{now:()=>now},class {constructor(type){this.type=type;}},{matchMedia:()=>({matches:true})},()=>{},()=>0,()=>roles,()=>units,(el,s)=>el.textContent=s,s=>s,()=>'',null);
- const members=records.filter(api.bothSidesCase);
- check(members.length===20,'source rules');check(api.collapseBothSides(records).length===records.length-19,'single post');
+ const members=records.filter(r=>api.bothSidesCase(r)?.collection==='both_sides');
+ const functions=records.filter(r=>api.bothSidesCase(r)?.collection==='functional_both_sides');
+ check(members.length===20,'source rules');check(functions.length===64,'functional source rules');check(api.collapseBothSides(records).length===records.length-19-63,'two posts');
  for(const sign of ['=','<','>','≤','≥'])for(const op of ['+','-','*','/'])for(const side of [null,'sign','op']){
  const rows=api.bothSidesRows(members,sign,op,side);check(rows.length===(side==='sign'?5:side==='op'?4:1),'row count');
  for(const row of rows){check((side==='sign'||row.sign===sign)&&(side==='op'||row.op===op),'fixed column');check(row.variants.length===((row.op==='*'||row.op==='/')&&row.sign!=='='?2:1),'conclusion count');check(row.variants.every(v=>v.sources.length),'provenance');}
@@ -56,6 +57,34 @@ function run(html,records){
  tick(200);root.emit('wheel',{target:zone('op'),deltaY:60});check(root.querySelectorAll('.both-sides-wheel')[1].dataset.value==='/','new wheel changes operation');
  for(const event of ['short','pointercancel','pointermove','second']){down(root,zone('sign'));if(event==='short'){tick(100);up();}else if(event==='second')doc.emit('pointerdown',{pointerId:2});else doc.emit(event,{clientY:65});tick(500);up();check(!root.dataset.expanded,event+' does not expand');}
  root.emit('keydown',{target:zone('sign'),key:'Enter'});check(root.dataset.expanded==='sign','keyboard opens');root.emit('keydown',{target:expanded()[0].querySelector('[data-both-chain="sign"]'),key:'Escape'});check(!root.dataset.expanded,'keyboard closes');
+ // The same selectors and gestures operate the independent functional post,
+ // while its variants keep the registered RHS, guard and transition.
+ const ops=ProjectionContentPolicy.collections.functional_both_sides.operation_order;
+ const opCounts=[2,1,1,1,2,2,2,2],eqCounts=[3,1,1,1,1,3,1,1];
+ for(const sign of ['=','<','>','≤','≥'])for(const [i,op] of ops.entries()){
+  const entry=api.bothSidesRows(functions,sign,op,null)[0];
+  check(entry.variants.length===(sign==='='?eqCounts[i]:opCounts[i]),'functional variant count '+sign+' '+op);
+  for(const v of entry.variants){
+   check(v.sources.length===1&&v.sources[0].raw.rewrite.includes(v.output),'registered output');
+   check(v.sources[0].raw.rewrite.includes(v.connection),'registered connection');
+   check(v.condition===(v.sources[0].raw.conditions||''),'registered guard');
+  }
+  check(api.bothSidesRows(functions,sign,op,'sign').length===5,'all relation rows');
+  check(api.bothSidesRows(functions,sign,op,'op').length===8,'all operation rows');
+ }
+ const functional=api.bothSidesSelector({operationMembers:functions,operationCollection:'functional_both_sides'},false);doc.append(functional);
+ const fzone=s=>functional.querySelector('[data-both-chain="'+s+'"]'),fexpanded=()=>functional.querySelectorAll('.both-sides-expanded-row');
+ const originalSelection=root.getAttribute('aria-label');
+ check(functional.querySelectorAll('.both-sides-result').length===3,'even-power equality branches');
+ check(functional.textContent.includes('⇒')&&functional.textContent.includes('⇔'),'implication is visibly distinct');
+ hold(functional,fzone('op'));check(functional.dataset.expanded==='op'&&fexpanded().length===8,'same hold opens eight operations');
+ fexpanded().find(r=>r.dataset.op==='logarithm').querySelector('[data-both-chain="op"]').onclick();
+ check(functional.querySelectorAll('.both-sides-wheel')[1].dataset.value==='logarithm','select logarithm');
+ check(root.getAttribute('aria-label')===originalSelection,'old carousel selection is independent');
+ hold(functional,fzone('sign'));check(fexpanded().length===5,'functional relation hold');
+ fexpanded().find(r=>r.dataset.sign==='<').querySelector('[data-both-chain="sign"]').onclick();
+ check(functional.querySelectorAll('.both-sides-result').length===2,'increasing and decreasing logarithm branches');
+ check(functional.textContent.includes('a > 1')&&functional.textContent.includes('a < 1'),'logarithm conditions');
  const q=api.quantitySelector({}, {symbol:'v',usageId:'v',unitId:'m/s'},make('article'),{});doc.append(q);
  hold(q,q.querySelector('.role-name'));check(q.dataset.expanded==='role'&&q.querySelectorAll('.chain-option').length===2,'quantity notation hold');
  hold(q,q.querySelector('.unit-main'));check(q.dataset.expanded==='unit'&&q.querySelectorAll('.chain-option').length===2,'quantity unit hold');
@@ -63,7 +92,7 @@ function run(html,records){
  down(q,q.querySelector('.role-name'));tick(100);up();tick(500);check(!q.dataset.expanded,'quantity short press');
  down(q,q.querySelector('.role-name'));doc.emit('pointercancel');tick(500);check(!q.dataset.expanded,'quantity cancel');
  hold(q,q.querySelector('.role-name'));q.querySelectorAll('.chain-option')[1].onclick();check(!q.dataset.expanded&&q.dataset.role==='a','quantity notation selection');
- check(timers.size===0,'no pending timers');return {checks:count,displayStates:60,gestureZones:4};
+ check(timers.size===0,'no pending timers');return {checks:count,displayStates:100,gestureZones:4};
 }
 
 const root=path.resolve(__dirname,'../..');

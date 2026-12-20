@@ -239,6 +239,60 @@
         "Series and parallel connections",
         "Последовательное и параллельное соединение"
       ]
+    },
+    "functional_both_sides": {
+      "title": [
+        "Operations on both sides · Functions",
+        "Действия над обеими частями · Функции"
+      ],
+      "operation_order": [
+        "power-even",
+        "power-odd",
+        "root-even",
+        "root-odd",
+        "reciprocal",
+        "absolute",
+        "exponential",
+        "logarithm"
+      ],
+      "operations": {
+        "power-even": {
+          "label": "x²ⁿ",
+          "expression": "{x} ^ (2 * n)"
+        },
+        "power-odd": {
+          "label": "x²ⁿ⁺¹",
+          "expression": "{x} ^ (2 * n + 1)"
+        },
+        "root-even": {
+          "label": "²ⁿ√x",
+          "expression": "root({x}; 2 * n)"
+        },
+        "root-odd": {
+          "label": "²ⁿ⁺¹√x",
+          "expression": "root({x}; 2 * n + 1)"
+        },
+        "reciprocal": {
+          "label": "1/x",
+          "expression": "1 / {x}"
+        },
+        "absolute": {
+          "label": "|x|",
+          "expression": "|{x}|"
+        },
+        "exponential": {
+          "label": "aˣ",
+          "expression": "a ^ {x}"
+        },
+        "logarithm": {
+          "label": "logₐ x",
+          "expression": "log(a; {x})"
+        }
+      },
+      "search": [
+        "equation inequality power root reciprocal absolute exponential logarithm",
+        "уравнение неравенство степень корень обратное число модуль потенцирование логарифм"
+      ]
     }
   },
   "legacy_algebra_families": [

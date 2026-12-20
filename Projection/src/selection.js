@@ -24,7 +24,7 @@ function matches(row){
  const query=normalizeSearch(filter.search);
  return !query||searchText(row).includes(query);
 }
-function matchesContext(row){if(filter.type==='etudes'&&row.source!=='etudes')return false;if(!gradeVisible(row)||!schoolTopicMatches(row,false)||row.source==='quantities'&&!feedUsages(row).length)return false;if(view==='favorites'&&!favs.has(row.key)&&!knowledgeRefs(row).some(p=>!p.scene&&!p.static_series&&favs.has(knowledgeKey(p)))&&!(favs.has(bothSidesKey)&&bothSidesCase(row)))return false;if(!matchesContentView(row)||(!author&&view!=='favorites'&&!topicMatches(row)))return false;const hist=history(row),person=author||filter.author;if(person&&!hist.allCredits.some(c=>c.person_id===person))return false;if(filter.type==='constants'&&!(row.source==='quantities'&&!isQuantity(row)))return false;if(filter.type==='quantities'&&!(isQuantity(row)))return false;if(filter.type==='laws'&&(row.level!=='law'||['statements','resources'].includes(row.source)))return false;
+function matchesContext(row){if(filter.type==='etudes'&&row.source!=='etudes')return false;if(!gradeVisible(row)||!schoolTopicMatches(row,false)||row.source==='quantities'&&!feedUsages(row).length)return false;if(view==='favorites'&&!favs.has(row.key)&&!knowledgeRefs(row).some(p=>!p.scene&&!p.static_series&&favs.has(knowledgeKey(p)))&&!(bothSidesCase(row)&&favs.has(bothSidesCollectionKey(bothSidesCase(row).collection))))return false;if(!matchesContentView(row)||(!author&&view!=='favorites'&&!topicMatches(row)))return false;const hist=history(row),person=author||filter.author;if(person&&!hist.allCredits.some(c=>c.person_id===person))return false;if(filter.type==='constants'&&!(row.source==='quantities'&&!isQuantity(row)))return false;if(filter.type==='quantities'&&!(isQuantity(row)))return false;if(filter.type==='laws'&&(row.level!=='law'||['statements','resources'].includes(row.source)))return false;
  if(['statements','resources'].includes(filter.type)&&row.source!==filter.type)return false;if(filter.type==='blocks'&&row.source!=='blocks')return false;if(filter.type==='elements'&&row.level!=='element')return false;const y=dateYear(hist.date);if(filter.period==='unknown'&&y!==null||filter.period==='ancient'&&!(y!==null&&y<0)||filter.period==='early'&&!(y!==null&&y>0&&y<1600)||filter.period==='modern'&&!(y!==null&&y>=1600&&y<1800)||filter.period==='late'&&!(y!==null&&y>=1800))return false;
  return true;
 }
@@ -40,7 +40,8 @@ function searchText(row){
   fields.push(...availableForms(row).flatMap(f=>[...f.lines,f.name,...(f.components||[]).map(c=>c.symbol)]));
   fields.push(...topicDefs().filter(d=>d.group==='physics'&&d.allowed.has(row.raw.domain)).map(d=>d.name));
  }
- if(bothSidesCase(row))fields.push(bothSidesTitle(),t('уравнение неравенство сложение вычитание умножение деление','equation inequality addition subtraction multiplication division'));
+ const sides=bothSidesCase(row);
+ if(sides)fields.push(bothSidesTitleFor(sides.collection),sides.collection==='functional_both_sides'?label(ProjectionContentPolicy.collections[sides.collection].search):t('уравнение неравенство сложение вычитание умножение деление','equation inequality addition subtraction multiplication division'));
  if(circuitMeta(row))fields.push(circuitTitle(),circuitMeta(row).symbol);
  for(const p of knowledgeRefs(row))fields.push(p.id,label(p.name),label(p.description),...p.groups.filter(g=>g.rules.some(r=>r.source===row.source&&r.id===row.id)).map(g=>label(g.name)));
  return fields.map(normalizeSearch).join('\n');

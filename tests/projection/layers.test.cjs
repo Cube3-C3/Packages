@@ -284,13 +284,29 @@ test('both-sides collection follows classified members and uses their highest re
  api.install(snapshot);
  for(const [grade,equalities,inequalities] of [['5',0,0],['6',2,0],['7',5,3],['8',5,15],['12',5,15]]){
   api.filter.grade=grade;
-  const card=api.feed('').hits.find(r=>r.operationMembers);
+  const card=api.feed('').hits.find(r=>r.key==='collection:both-sides');
   assert.equal(!!card,!!(equalities+inequalities),grade);
   if(!card)continue;
   assert.equal(card.operationMembers.filter(r=>r.raw.min_grade===7).length,equalities,grade);
   assert.equal(card.operationMembers.filter(r=>r.raw.min_grade===8).length,inequalities,grade);
   assert.equal(api.relevanceWeight(card),Math.max(...card.operationMembers.map(api.relevanceWeight)),grade);
  }
+});
+
+test('functional both-sides post is separate, searchable, grade-aware and independently favoriteable',async()=>{
+ const api=model(),snapshot=await api.load(fetchLocal);
+ api.install(snapshot);
+ for(const [grade,count] of [['5',0],['6',0],['7',10],['8',46],['9',64],['12',64]]){
+  api.filter.grade=grade;
+  const card=api.feed('').hits.find(r=>r.key==='collection:both-sides-functions');
+  assert.equal(card?.operationMembers.length||0,count,grade);
+ }
+ api.filter.grade='12';
+ const card=api.feed('Действия над обеими частями · Функции').hits.find(r=>r.key==='collection:both-sides-functions');
+ assert.equal(card.operationMembers.length,64);
+ api.toggleFavorite(card.key);api.favorites();
+ assert.deepEqual(api.feed('').hits.map(r=>r.key),[card.key]);
+ api.toggleFavorite(card.key);
 });
 
 test('classified alternatives respect exact class independently of next-class preview',async()=>{

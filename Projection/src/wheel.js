@@ -95,19 +95,21 @@ function wheelMotion(root,step,pitch){
  return {wheel,stop,sample,release,moving:()=>!!frame};
 }
 function bothSidesRows(members,sign,op,expandedSide){
- const pairs=expandedSide==='sign'?relationSigns().map(s=>[s,op]):expandedSide==='op'?operationSigns().map(o=>[sign,o]):[[sign,op]];
+ const pairs=expandedSide==='sign'?relationSigns().map(s=>[s,op]):expandedSide==='op'?operationSigns(bothSidesCollection(members)).map(o=>[sign,o]):[[sign,op]];
  return pairs.map(([s,o])=>({sign:s,op:o,variants:bothSidesVariants(members,s,o)})).filter(r=>r.variants.length);
 }
 function bothSidesSelector(row,post){
  const members=row.operationMembers;
+ const collection=row.operationCollection||bothSidesCollection(members);
+ const selection=collection==='functional_both_sides'?functionalBothSidesSelection:bothSidesSelection;
  const signs=relationSigns().filter(s=>members.some(r=>bothSidesCase(r)?.sign===s));
- const opsFor=s=>operationSigns().filter(op=>bothSidesVariants(members,s,op).length);
- const root=make('section',null,'rule-projection both-sides-selector');
+ const opsFor=s=>operationSigns(collection).filter(op=>bothSidesVariants(members,s,op).length);
+ const root=make('section',null,'rule-projection both-sides-selector');root.dataset.bothCollection=collection;
  const equation=make('div',null,'both-sides-equation'),result=make('div',null,'both-sides-results'),list=make('div',null,'both-sides-expanded');
  const relLabel=t('Знак сравнения','Comparison sign'),opLabel=t('Операция над обеими частями','Operation on both sides');
- let sign=signs.includes(bothSidesSelection.sign)?bothSidesSelection.sign:signs[0];
- let op=opsFor(sign).includes(bothSidesSelection.op)?bothSidesSelection.op:opsFor(sign)[0],expandedSide=null;
- const opText=v=>({'*':'·','/':':','-':'−','+':'+'}[v]||'')+'t';
+ let sign=signs.includes(selection.sign)?selection.sign:signs[0];
+ let op=opsFor(sign).includes(selection.op)?selection.op:opsFor(sign)[0],expandedSide=null;
+ const opText=v=>collection==='functional_both_sides'?ProjectionContentPolicy.collections[collection].operations[v].label:({'*':'·','/':':','-':'−','+':'+'}[v]||'')+'t';
  const labelFor=side=>side==='sign'?relLabel:opLabel;
  function zone(side){
   const node=make('div',null,'both-sides-chain '+(side==='sign'?'relation-chain':'operation-chain'));
@@ -136,8 +138,8 @@ function bothSidesSelector(row,post){
  relZone.append(make('span','l','both-sides-variable'),rel.node,make('span','r','both-sides-variable'));
  opZone.append(operation.node);equation.append(relZone,make('span','|','both-sides-bar'),opZone);root.append(equation,result,list);
  function select(s,o,duration){
-  sign=s;const ops=opsFor(sign);op=ops.includes(o)?o:ops[0];bothSidesSelection={sign,op};paint(duration);
-  document.querySelectorAll('.both-sides-selector').forEach(el=>{if(el!==root)el.dispatchEvent(new Event('both-sides-change'));});
+  sign=s;const ops=opsFor(sign);op=ops.includes(o)?o:ops[0];Object.assign(selection,{sign,op});paint(duration);
+  document.querySelectorAll('.both-sides-selector').forEach(el=>{if(el!==root&&el.dataset.bothCollection===collection)el.dispatchEvent(new Event('both-sides-change'));});
  }
  function focusSide(side){(side==='sign'?relZone:opZone).focus({preventScroll:true});}
  function close(side,focus=false){
@@ -159,7 +161,7 @@ function bothSidesSelector(row,post){
   target.replaceChildren();
   for(const v of entry?.variants||[]){
    const line=make('div',null,'both-sides-result');
-   line.append(make('span',v.connection,'rule-relation'),logicView('l'+entry.op+'t'+v.end+'r'+entry.op+'t'));
+   line.append(make('span',v.connection,'rule-relation'),logicView(v.output||'l'+entry.op+'t'+v.end+'r'+entry.op+'t'));
    const caption=[v.condition,v.derived?t('Вывод из зарегистрированного правила','Derived from registered rule'):''].filter(Boolean).join(' · ');
    if(caption)line.append(make('span',caption,'both-sides-condition'));
    line.title=v.sources.map(s=>s.id).join(', ');target.append(line);
@@ -250,7 +252,7 @@ function bothSidesSelector(row,post){
   if(!['ArrowUp','ArrowDown'].includes(e.key))return;
   e.preventDefault();e.stopPropagation();const wasExpanded=!!expandedSide;step(side,e.key==='ArrowDown'?1:-1);if(wasExpanded)focusSide(side);
  });
- root.addEventListener('both-sides-change',()=>{motion.stop();sign=signs.includes(bothSidesSelection.sign)?bothSidesSelection.sign:sign;const ops=opsFor(sign);op=ops.includes(bothSidesSelection.op)?bothSidesSelection.op:ops[0];paint();});
+ root.addEventListener('both-sides-change',()=>{motion.stop();sign=signs.includes(selection.sign)?selection.sign:sign;const ops=opsFor(sign);op=ops.includes(selection.op)?selection.op:ops[0];paint();});
  paint();return root;
 }
 

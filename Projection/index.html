@@ -592,7 +592,7 @@ const ProjectionData = (() => {
       &&map(f?.priority_overrides)&&Object.values(f.priority_overrides).every(Number.isFinite)&&Number.isFinite(f.default_law_priority)&&Number.isFinite(f.default_other_priority)
       &&labels(a?.families_ru)&&labels(a?.roles_ru)&&labels(a?.representations_ru)&&labels(a?.unit_symbols_ru)&&Array.isArray(a?.related_law_groups)&&a.related_law_groups.length===4&&a.related_law_groups.every(bilingual)
       &&strings(n?.irrational_ids)&&strings(n?.unknown_ids)&&strings(n?.approximate_ids)&&integer(n.compact_decimal_digits,1,5)&&integer(n.irrational_digits,n.compact_decimal_digits,5)&&Number.isFinite(n.scientific_min)&&n.scientific_min>0&&Number.isFinite(n.scientific_max)&&n.scientific_max>n.scientific_min&&integer(n.finite_decimal_limit,1,4096)&&integer(n.periodic_decimal_limit,1,4096)
-      &&labels(p.customary_metric_reference)&&bilingual(c?.both_sides?.title)&&order(c.both_sides.relation_order,['>','≥','=','≤','<'])&&order(c.both_sides.operation_order,['+','-','*','/'])&&bilingual(c?.series_parallel?.title)&&strings(p.legacy_algebra_families);
+      &&labels(p.customary_metric_reference)&&bilingual(c?.both_sides?.title)&&order(c.both_sides.relation_order,['>','≥','=','≤','<'])&&order(c.both_sides.operation_order,['+','-','*','/'])&&bilingual(c?.functional_both_sides?.title)&&bilingual(c.functional_both_sides.search)&&order(c.functional_both_sides.operation_order,['power-even','power-odd','root-even','root-odd','reciprocal','absolute','exponential','logarithm'])&&map(c.functional_both_sides.operations)&&c.functional_both_sides.operation_order.every(id=>{const x=c.functional_both_sides.operations[id];return typeof x?.label==='string'&&x.label.length>0&&typeof x.expression==='string'&&x.expression.split('{x}').length===2;})&&bilingual(c?.series_parallel?.title)&&strings(p.legacy_algebra_families);
   }
   const checks = {quantities:d=>d.quantities && typeof d.quantities==='object', usages:d=>d.usages && typeof d.usages==='object', units:d=>d.units && typeof d.units==='object', domains:d=>d.domains && typeof d.domains==='object', formulas:d=>Array.isArray(d.formulas), filters:d=>Array.isArray(d.subjects)&&d.subjects.length>0, presentation:d=>d.tree&&typeof d.tree==='object', blocks:d=>d.blocks&&typeof d.blocks==='object', transformations:d=>Array.isArray(d.rules), inference:d=>Array.isArray(d.rules), knowledgeContexts:d=>Array.isArray(d.posts),contentPolicy:validContentPolicy};
   async function load(branch=DEFAULT_REF,fetcher=globalThis.fetch,previous=null,local=false){
@@ -5371,13 +5371,9 @@ function migrateFavorites(records){
  let changed=false;
  const aliases=[['collection:series-parallel',circuitKey],...knowledgePosts().filter(p=>p.scene||p.static_series).map(p=>[knowledgeKey(p),'etudes:'+p.id])];
  for(const [old,key] of aliases)if(favs.delete(old)){favs.add(key);changed=true;}
- for(const [key,belongs] of [[bothSidesKey,bothSidesCase]]){
-  for(const row of records){
-   if(!favs.has(row.key)||!belongs(row))continue;
-   favs.delete(row.key);
-   favs.add(key);
-   changed=true;
-  }
+ for(const row of records){
+  const c=bothSidesCase(row);if(!c||!favs.has(row.key))continue;
+  favs.delete(row.key);favs.add(bothSidesCollectionKey(c.collection));changed=true;
  }
  if(changed)save('projection-feed-favorites-v1',[...favs]);
 }
@@ -5533,7 +5529,7 @@ function renderFormula(row,zone,form,post){
 
 const label=(s)=>D.pick(s,state.lang);const notationName=(s)=>D.usageName(s,state.lang);const familyNames=()=>ProjectionContentPolicy.labels.families_ru;
 const familyName=k=>state.lang==='ru'?(familyNames()[k]||k):k?.replaceAll('_',' ');
-function title(row){if(row.source==='etudes')return label(row.raw.name);if(row.knowledgePost)return label(row.knowledgePost.name);if(row.circuitPairs)return circuitTitle();if(row.operationMembers)return bothSidesTitle();if(row.source==='unit-filter')return t('Единицы: ','Units: ')+row.unit.symbol;if(row.source==='collection')return t('Величины','Quantities');const r=row.raw;if(row.source==='quantities')return notationName(relevanceUsages(row,feedUsages(row))[0]?.name)||row.id;if(row.source==='blocks')return label(r.name)||row.id;if(row.source==='formulas')return label(presentationText(row,'name'))||row.id;if(['geometry','statements','resources'].includes(row.source))return label(r.name)||row.id;return familyName(r.family)||row.id;}
+function title(row){if(row.source==='etudes')return label(row.raw.name);if(row.knowledgePost)return label(row.knowledgePost.name);if(row.circuitPairs)return circuitTitle();if(row.operationMembers)return bothSidesTitleFor(row.operationCollection);if(row.source==='unit-filter')return t('Единицы: ','Units: ')+row.unit.symbol;if(row.source==='collection')return t('Величины','Quantities');const r=row.raw;if(row.source==='quantities')return notationName(relevanceUsages(row,feedUsages(row))[0]?.name)||row.id;if(row.source==='blocks')return label(r.name)||row.id;if(row.source==='formulas')return label(presentationText(row,'name'))||row.id;if(['geometry','statements','resources'].includes(row.source))return label(r.name)||row.id;return familyName(r.family)||row.id;}
 function isQuantity(row){return row.source==='quantities'&&row.type==='физическая величина'&&row.status!=='фундаментальная константа';}
 function category(row){
  if(row.source==='resources')return t('Ресурс','Resource');
@@ -5675,7 +5671,7 @@ function matches(row){
  const query=normalizeSearch(filter.search);
  return !query||searchText(row).includes(query);
 }
-function matchesContext(row){if(filter.type==='etudes'&&row.source!=='etudes')return false;if(!gradeVisible(row)||!schoolTopicMatches(row,false)||row.source==='quantities'&&!feedUsages(row).length)return false;if(view==='favorites'&&!favs.has(row.key)&&!knowledgeRefs(row).some(p=>!p.scene&&!p.static_series&&favs.has(knowledgeKey(p)))&&!(favs.has(bothSidesKey)&&bothSidesCase(row)))return false;if(!matchesContentView(row)||(!author&&view!=='favorites'&&!topicMatches(row)))return false;const hist=history(row),person=author||filter.author;if(person&&!hist.allCredits.some(c=>c.person_id===person))return false;if(filter.type==='constants'&&!(row.source==='quantities'&&!isQuantity(row)))return false;if(filter.type==='quantities'&&!(isQuantity(row)))return false;if(filter.type==='laws'&&(row.level!=='law'||['statements','resources'].includes(row.source)))return false;
+function matchesContext(row){if(filter.type==='etudes'&&row.source!=='etudes')return false;if(!gradeVisible(row)||!schoolTopicMatches(row,false)||row.source==='quantities'&&!feedUsages(row).length)return false;if(view==='favorites'&&!favs.has(row.key)&&!knowledgeRefs(row).some(p=>!p.scene&&!p.static_series&&favs.has(knowledgeKey(p)))&&!(bothSidesCase(row)&&favs.has(bothSidesCollectionKey(bothSidesCase(row).collection))))return false;if(!matchesContentView(row)||(!author&&view!=='favorites'&&!topicMatches(row)))return false;const hist=history(row),person=author||filter.author;if(person&&!hist.allCredits.some(c=>c.person_id===person))return false;if(filter.type==='constants'&&!(row.source==='quantities'&&!isQuantity(row)))return false;if(filter.type==='quantities'&&!(isQuantity(row)))return false;if(filter.type==='laws'&&(row.level!=='law'||['statements','resources'].includes(row.source)))return false;
  if(['statements','resources'].includes(filter.type)&&row.source!==filter.type)return false;if(filter.type==='blocks'&&row.source!=='blocks')return false;if(filter.type==='elements'&&row.level!=='element')return false;const y=dateYear(hist.date);if(filter.period==='unknown'&&y!==null||filter.period==='ancient'&&!(y!==null&&y<0)||filter.period==='early'&&!(y!==null&&y>0&&y<1600)||filter.period==='modern'&&!(y!==null&&y>=1600&&y<1800)||filter.period==='late'&&!(y!==null&&y>=1800))return false;
  return true;
 }
@@ -5691,7 +5687,8 @@ function searchText(row){
   fields.push(...availableForms(row).flatMap(f=>[...f.lines,f.name,...(f.components||[]).map(c=>c.symbol)]));
   fields.push(...topicDefs().filter(d=>d.group==='physics'&&d.allowed.has(row.raw.domain)).map(d=>d.name));
  }
- if(bothSidesCase(row))fields.push(bothSidesTitle(),t('уравнение неравенство сложение вычитание умножение деление','equation inequality addition subtraction multiplication division'));
+ const sides=bothSidesCase(row);
+ if(sides)fields.push(bothSidesTitleFor(sides.collection),sides.collection==='functional_both_sides'?label(ProjectionContentPolicy.collections[sides.collection].search):t('уравнение неравенство сложение вычитание умножение деление','equation inequality addition subtraction multiplication division'));
  if(circuitMeta(row))fields.push(circuitTitle(),circuitMeta(row).symbol);
  for(const p of knowledgeRefs(row))fields.push(p.id,label(p.name),label(p.description),...p.groups.filter(g=>g.rules.some(r=>r.source===row.source&&r.id===row.id)).map(g=>label(g.name)));
  return fields.map(normalizeSearch).join('\n');
@@ -5954,49 +5951,74 @@ const cleanRule=s=>s.trim().replace(/\s+/gu,'').replace(/−/g,'-');
 function bothSidesOperation(before,after){const a=cleanRule(before),b=cleanRule(after);if(a==='x+a=b'&&b==='x=b-a')return ['−','a'];if(a==='a/b=c'&&b==='a=b*c')return ['·','b'];const rel=a.match(/^([a-z])([=<>≤≥])([a-z])$/);if(!rel)return null;const [,l,op,r]=rel,flip={'=':'=','<':'>','>':'<','≤':'≥','≥':'≤'}[op];for(const [raw,show] of [['+','+'],['-','−'],['*','·'],['/',':']]){if(b===l+raw+'t'+op+r+raw+'t'||(raw==='*'&&b===l+raw+'t'+flip+r+raw+'t'))return [show,'t'];}return null;}
 
 // Relation and operation chains are a projection of registered rules, not a second catalog.
-const bothSidesKey='collection:both-sides';
+const bothSidesKey='collection:both-sides',functionalBothSidesKey='collection:both-sides-functions';
 const relationSigns=()=>ProjectionContentPolicy.collections.both_sides.relation_order;
-const operationSigns=()=>ProjectionContentPolicy.collections.both_sides.operation_order;
+const operationSigns=(collection='both_sides')=>ProjectionContentPolicy.collections[collection].operation_order;
+const bothSidesCollectionKey=collection=>collection==='functional_both_sides'?functionalBothSidesKey:bothSidesKey;
 const relationFlip={'=':'=','>':'<','<':'>','≥':'≤','≤':'≥'};
 function bothSidesCase(row){
  if(!['transformations','inference'].includes(row.source))return null;
  const r=row.raw;let before,after,connection;
  if(row.source==='transformations'){
-  const parts=String(r.rewrite||'').split('⇔');if(parts.length!==2)return null;
-  [before,after]=parts;connection='⇔';
+  const parts=String(r.rewrite||'').split(/(⇔|⇒)/u);if(parts.length!==3)return null;
+  [before,connection,after]=parts;
  }else{before=r.input;after=r.output;connection=r.connection==='equivalence'?'⇔':'⇒';}
  if(typeof before!=='string'||typeof after!=='string')return null;
  const m=cleanRule(before).match(/^([a-z])([=<>≤≥])([a-z])$/u);if(!m)return null;
  const [,left,sign,right]=m, output=cleanRule(after);
  const condition=cleanRule(String(r.conditions||''));
+ // The functional post projects only the exact registered result, including
+ // its original transition and condition. No equation or guard is manufactured.
+ const functional=ProjectionContentPolicy.collections.functional_both_sides;
+ for(const op of functional.operation_order){
+  const pattern=functional.operations[op].expression;
+  const apply=x=>cleanRule(pattern.replace('{x}',x));
+  for(const end of new Set([sign,relationFlip[sign]])){
+   if(output!==apply(left)+end+apply(right))continue;
+   if(left!=='l'||right!=='r')continue;
+   return {row,sign,op,end,condition:String(r.conditions||'').trim(),connection,output:after.trim(),collection:'functional_both_sides'};
+  }
+ }
+ if(connection!=='⇔')return null;
  for(const op of operationSigns()){
   for(const end of new Set([sign,relationFlip[sign]])){
    if(output!==left+op+'t'+end+right+op+'t')continue;
    // Only the precise real-number equivalences used by this family are folded.
    if((op==='+'||op==='-')&&(condition||end!==sign))continue;
    if((op==='*'||op==='/')&&(sign==='='?condition!=='t≠0':!(condition==='t>0'&&end===sign||condition==='t<0'&&end===relationFlip[sign])))continue;
-   return {row,sign,op,end,condition,connection};
+   return {row,sign,op,end,condition,connection,collection:'both_sides'};
   }
  }
  return null;
 }
+function bothSidesCollection(members){return members.map(bothSidesCase).find(Boolean)?.collection||'both_sides';}
 function bothSidesVariants(members,sign,op){
  const cases=members.map(bothSidesCase).filter(c=>c&&c.sign===sign);
  const direct=cases.filter(c=>c.op===op),derived=op==='-'?cases.filter(c=>c.op==='+'):op==='/'?cases.filter(c=>c.op==='*'):[];
  const variants=new Map();
  for(const c of [...direct,...derived]){
-  const key=c.end+'|'+c.condition;
+  // Different implication/equivalence results are independent, not aliases.
+  const key=c.end+'|'+c.condition+(c.collection==='functional_both_sides'?'|'+c.connection:'');
   const old=variants.get(key);
   if(old){if(!old.sources.some(s=>s.key===c.row.key))old.sources.push(c.row);if(c.op===op){if(old.derived)old.connection=c.connection;else if(c.connection==='⇔')old.connection='⇔';old.derived=false;}continue;}
-  variants.set(key,{end:c.end,condition:c.condition,connection:c.connection,derived:c.op!==op,sources:[c.row]});
+  variants.set(key,{end:c.end,condition:c.condition,connection:c.connection,derived:c.op!==op,sources:[c.row],...(c.output?{output:c.output}:{})});
  }
  return [...variants.values()].sort((a,b)=>a.condition.localeCompare(b.condition));
 }
 function collapseBothSides(records){
- const members=records.filter(r=>bothSidesCase(r));if(!members.length)return records;
- const first=members[0],memberSet=new Set(members.map(r=>r.key));
- const group={...first,key:bothSidesKey,id:'both-sides',operationMembers:members};
- return records.flatMap(r=>r===first?[group]:memberSet.has(r.key)?[]:[r]);
+ const groups=new Map(),classified=new Map();
+ for(const row of records){
+  const c=bothSidesCase(row);if(!c)continue;
+  classified.set(row,c.collection);
+  if(!groups.has(c.collection))groups.set(c.collection,[]);
+  groups.get(c.collection).push(row);
+ }
+ return records.flatMap(row=>{
+  const collection=classified.get(row);if(!collection)return [row];
+  const members=groups.get(collection);if(row!==members[0])return [];
+  const key=bothSidesCollectionKey(collection);
+  return [{...row,key,id:key.slice('collection:'.length),operationMembers:members,operationCollection:collection}];
+ });
 }
 function knowledgeKey(p){return 'knowledge-post:'+p.id;}
 function knowledgePosts(){return snapshot?.data.knowledgeContexts?.posts||[];}
@@ -6039,7 +6061,10 @@ function collapseKnowledgePosts(records){
  return records.flatMap(r=>[...(at.get(r)||[]),...(visible.has(r)?[r]:[])]);
 }
 function bothSidesTitle(){return t(ProjectionContentPolicy.collections.both_sides.title[1],ProjectionContentPolicy.collections.both_sides.title[0]);}
-let bothSidesSelection={sign:'=',op:'+'};
+function bothSidesTitleFor(collection='both_sides'){
+ const title=ProjectionContentPolicy.collections[collection].title;return t(title[1],title[0]);
+}
+const bothSidesSelection={sign:'=',op:'+'},functionalBothSidesSelection={sign:'=',op:'power-even'};
 
 // Both chains use the same hold threshold as the quantity selector.
 const CHAIN_HOLD_MS=480;
@@ -6139,19 +6164,21 @@ function wheelMotion(root,step,pitch){
  return {wheel,stop,sample,release,moving:()=>!!frame};
 }
 function bothSidesRows(members,sign,op,expandedSide){
- const pairs=expandedSide==='sign'?relationSigns().map(s=>[s,op]):expandedSide==='op'?operationSigns().map(o=>[sign,o]):[[sign,op]];
+ const pairs=expandedSide==='sign'?relationSigns().map(s=>[s,op]):expandedSide==='op'?operationSigns(bothSidesCollection(members)).map(o=>[sign,o]):[[sign,op]];
  return pairs.map(([s,o])=>({sign:s,op:o,variants:bothSidesVariants(members,s,o)})).filter(r=>r.variants.length);
 }
 function bothSidesSelector(row,post){
  const members=row.operationMembers;
+ const collection=row.operationCollection||bothSidesCollection(members);
+ const selection=collection==='functional_both_sides'?functionalBothSidesSelection:bothSidesSelection;
  const signs=relationSigns().filter(s=>members.some(r=>bothSidesCase(r)?.sign===s));
- const opsFor=s=>operationSigns().filter(op=>bothSidesVariants(members,s,op).length);
- const root=make('section',null,'rule-projection both-sides-selector');
+ const opsFor=s=>operationSigns(collection).filter(op=>bothSidesVariants(members,s,op).length);
+ const root=make('section',null,'rule-projection both-sides-selector');root.dataset.bothCollection=collection;
  const equation=make('div',null,'both-sides-equation'),result=make('div',null,'both-sides-results'),list=make('div',null,'both-sides-expanded');
  const relLabel=t('Знак сравнения','Comparison sign'),opLabel=t('Операция над обеими частями','Operation on both sides');
- let sign=signs.includes(bothSidesSelection.sign)?bothSidesSelection.sign:signs[0];
- let op=opsFor(sign).includes(bothSidesSelection.op)?bothSidesSelection.op:opsFor(sign)[0],expandedSide=null;
- const opText=v=>({'*':'·','/':':','-':'−','+':'+'}[v]||'')+'t';
+ let sign=signs.includes(selection.sign)?selection.sign:signs[0];
+ let op=opsFor(sign).includes(selection.op)?selection.op:opsFor(sign)[0],expandedSide=null;
+ const opText=v=>collection==='functional_both_sides'?ProjectionContentPolicy.collections[collection].operations[v].label:({'*':'·','/':':','-':'−','+':'+'}[v]||'')+'t';
  const labelFor=side=>side==='sign'?relLabel:opLabel;
  function zone(side){
   const node=make('div',null,'both-sides-chain '+(side==='sign'?'relation-chain':'operation-chain'));
@@ -6180,8 +6207,8 @@ function bothSidesSelector(row,post){
  relZone.append(make('span','l','both-sides-variable'),rel.node,make('span','r','both-sides-variable'));
  opZone.append(operation.node);equation.append(relZone,make('span','|','both-sides-bar'),opZone);root.append(equation,result,list);
  function select(s,o,duration){
-  sign=s;const ops=opsFor(sign);op=ops.includes(o)?o:ops[0];bothSidesSelection={sign,op};paint(duration);
-  document.querySelectorAll('.both-sides-selector').forEach(el=>{if(el!==root)el.dispatchEvent(new Event('both-sides-change'));});
+  sign=s;const ops=opsFor(sign);op=ops.includes(o)?o:ops[0];Object.assign(selection,{sign,op});paint(duration);
+  document.querySelectorAll('.both-sides-selector').forEach(el=>{if(el!==root&&el.dataset.bothCollection===collection)el.dispatchEvent(new Event('both-sides-change'));});
  }
  function focusSide(side){(side==='sign'?relZone:opZone).focus({preventScroll:true});}
  function close(side,focus=false){
@@ -6203,7 +6230,7 @@ function bothSidesSelector(row,post){
   target.replaceChildren();
   for(const v of entry?.variants||[]){
    const line=make('div',null,'both-sides-result');
-   line.append(make('span',v.connection,'rule-relation'),logicView('l'+entry.op+'t'+v.end+'r'+entry.op+'t'));
+   line.append(make('span',v.connection,'rule-relation'),logicView(v.output||'l'+entry.op+'t'+v.end+'r'+entry.op+'t'));
    const caption=[v.condition,v.derived?t('Вывод из зарегистрированного правила','Derived from registered rule'):''].filter(Boolean).join(' · ');
    if(caption)line.append(make('span',caption,'both-sides-condition'));
    line.title=v.sources.map(s=>s.id).join(', ');target.append(line);
@@ -6294,7 +6321,7 @@ function bothSidesSelector(row,post){
   if(!['ArrowUp','ArrowDown'].includes(e.key))return;
   e.preventDefault();e.stopPropagation();const wasExpanded=!!expandedSide;step(side,e.key==='ArrowDown'?1:-1);if(wasExpanded)focusSide(side);
  });
- root.addEventListener('both-sides-change',()=>{motion.stop();sign=signs.includes(bothSidesSelection.sign)?bothSidesSelection.sign:sign;const ops=opsFor(sign);op=ops.includes(bothSidesSelection.op)?bothSidesSelection.op:ops[0];paint();});
+ root.addEventListener('both-sides-change',()=>{motion.stop();sign=signs.includes(selection.sign)?selection.sign:sign;const ops=opsFor(sign);op=ops.includes(selection.op)?selection.op:ops[0];paint();});
  paint();return root;
 }
 
@@ -6745,7 +6772,7 @@ function bothSidesCard(row,post){
  const el=make('article',null,'knowledge both-sides-card');el.dataset.key=row.key;el.dataset.format='object';
  postHeader(el,row,post);
  const zone=make('div',null,'formula-zone');zone.append(bothSidesSelector(row,post));el.append(zone);
- const bottom=make('div',null,'card-bottom'),heading=post?make('h1',bothSidesTitle(),'knowledge-title'):button(bothSidesTitle(),()=>openPost(row,el),'knowledge-title');if(!post)heading.setAttribute('aria-haspopup','dialog');bottom.append(heading);el.append(bottom);
+ const bottom=make('div',null,'card-bottom'),heading=post?make('h1',bothSidesTitleFor(row.operationCollection),'knowledge-title'):button(bothSidesTitleFor(row.operationCollection),()=>openPost(row,el),'knowledge-title');if(!post)heading.setAttribute('aria-haspopup','dialog');bottom.append(heading);el.append(bottom);
  if(!post){
   el.dataset.openable='';el.addEventListener('click',e=>{if(e.target.closest('button,a,input,select,summary,details,[data-both-chain]')||getSelection()?.toString())return;openPost(row,el);});
  }

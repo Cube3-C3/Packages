@@ -30,7 +30,7 @@ function bothSidesCard(row,post){
  const el=make('article',null,'knowledge both-sides-card');el.dataset.key=row.key;el.dataset.format='object';
  postHeader(el,row,post);
  const zone=make('div',null,'formula-zone');zone.append(bothSidesSelector(row,post));el.append(zone);
- const bottom=make('div',null,'card-bottom'),heading=post?make('h1',bothSidesTitle(),'knowledge-title'):button(bothSidesTitle(),()=>openPost(row,el),'knowledge-title');if(!post)heading.setAttribute('aria-haspopup','dialog');bottom.append(heading);el.append(bottom);
+ const bottom=make('div',null,'card-bottom'),heading=post?make('h1',bothSidesTitleFor(row.operationCollection),'knowledge-title'):button(bothSidesTitleFor(row.operationCollection),()=>openPost(row,el),'knowledge-title');if(!post)heading.setAttribute('aria-haspopup','dialog');bottom.append(heading);el.append(bottom);
  if(!post){
   el.dataset.openable='';el.addEventListener('click',e=>{if(e.target.closest('button,a,input,select,summary,details,[data-both-chain]')||getSelection()?.toString())return;openPost(row,el);});
  }

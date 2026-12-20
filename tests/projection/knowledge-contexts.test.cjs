@@ -106,9 +106,10 @@ for (const [grade, pilotCount] of Object.entries(pilotCounts)) {
   const operations=rows.filter(bothSidesCase);
   const expectedOperations=operations.filter(r=>grade==='all'||r.raw.min_grade<=Number(grade)+1);
   assert.deepEqual(grouped.filter(bothSidesCase).map(r=>r.key), expectedOperations.map(r=>r.key));
-  assert.equal(operations.length,20);
-  assert.equal(expectedOperations.length,grade==='all'||Number(grade)>=7?20:Number(grade)===6?5:0);
+  assert.equal(operations.length,84);
+  assert.equal(operations.filter(r=>bothSidesCase(r).collection==='functional_both_sides').length,64);
+  assert.equal(expectedOperations.length,(grade==='all'||Number(grade)>=7?20:Number(grade)===6?5:0)+(grade==='all'||Number(grade)>=9?64:Number(grade)>=7?46:0));
 }
 
 console.log(posts.length + ' posts, ' + placements.size + ' classified rules, ' +
-  rows.filter(bothSidesCase).length + ' rules in the existing both-sides post');
+  rows.filter(bothSidesCase).length + ' rules in the two both-sides posts');
