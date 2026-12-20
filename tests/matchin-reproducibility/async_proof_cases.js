@@ -63,9 +63,10 @@
 
   for(const [expected,inputs] of [
     [true,['1+1=2','1/2=2/4','0,1+0,2=0,3','√4=2','lg(100)=2','1м=100см',
-      '1=1∧2=2','1=2∨2=2','1=1∧(2=2∨3=4)','x^2+1=0','x=x+1','x=1∧x=2']],
+      '1=1∧2=2','1=2∨2=2','1=1∧(2=2∨3=4)','x^2+1=0','0x=0','x-x=0','x=1∧x=2']],
     [false,['1=2','1/3=0,333','2<1','1м=2м','1м=1с','1/0=1/0',
-      '1=1∧2=3','1=2∨2=3','1=1⇒2=3','1=1∧(2=3∨3=4)']]
+      '1=1∧2=3','1=2∨2=3','1=1⇒2=3','1=1∧(2=3∨3=4)',
+      '0x=1','x-x=1','x=x+1','0*(1/0)=0','x/x=2','0x>1']]
   ])for(const text of inputs)await record('ASSERTION '+text,async()=>{
     const field=Matchin.createField(100,320);
     edit(field,text);
@@ -253,6 +254,32 @@
     same(proofs().length, before + 1, 'Промежуточный системный ввод попал в очередь');
     const operations = field.transformationHistory.entries[0].operations;
     assert(operations.length === 1 && operations[0].proof.fullyVerified, 'Операция не аннотирована');
+  });
+
+  await record('NORMALIZED-CONTRADICTION-AFTER-START',async()=>{
+    const field=await start('x^2+1=0');
+    edit(field,'0x=1');await done(field);
+    assert(field.transformationHistory.lastResult.fullyVerified,field.state.title);
+  });
+
+  for(const operand of ['/0','/(1/0)','/1/0','/(0/2)','*0','/x'])await record('SYSTEM-OPERATION-GUARD '+operand,async()=>{
+    const field=await start('2*x+1=5');
+    const original=field.editor.view(),count=proofs().length;
+    assert(field.toggleOperation(),'Нет мини-каретки');
+    field.operationSurface.act({type:'INSERT',text:operand,origin:'PASTE'});
+    assert(!field.applyBothSides(),'Применён недопустимый операнд '+operand);
+    same(field.editor.view().text,original.text,'Изменено исходное выражение');
+    same(field.editor.view().map.map(row=>row.id),original.map.map(row=>row.id),'Изменены исходные токены');
+    same(rows(field),[original.text],'Изменена история');
+    same(proofs().length,count,'Запущена проверка недопустимой операции');
+  });
+  for(const [source,operation] of [['2*x+1=5','/(2/3)'],['1/x=2','/x'],['2*x+1=5','+0']])await record('SYSTEM-OPERATION-DEFINED '+operation+' '+source,async()=>{
+    const field=await start(source);
+    assert(field.toggleOperation(),'Нет мини-каретки');
+    field.operationSurface.act({type:'INSERT',text:operation,origin:'PASTE'});
+    assert(field.applyBothSides(),field.lastSystemOperation?.reason||'Не применена допустимая операция');
+    await done(field);
+    assert(field.transformationHistory.lastResult.fullyVerified,field.state.title);
   });
 
   await record('FRACTION-SYSTEM-OPERATION-UNDO', async () => {

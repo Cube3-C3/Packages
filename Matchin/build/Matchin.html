@@ -4729,7 +4729,13 @@ function treeMatch(reference,candidate,target,options={}){
     return {id:'trees',implemented:true,ok,status:ok?'match':'different',reason:ok?'Нормализованные деревья совпали':'Нормализованные деревья различаются',mode:a.kind===b.kind?a.kind:'different-forms',target:target?.label||null,preparedReference:prepared[0],preparedCandidate:prepared[1],work:algebra.work};
   }catch(error){return {id:'trees',implemented:true,ok:false,status:'unknown',reason:error.message,target:target?.label||null};}
 }
-return {Algebra,treeMatch,chooseTarget,recordKey,hasRecord,unwrap,variableInfo};
+// Exact scalar normalization is shared by admission and system operations.
+// The caller must prove definedness on the original tree before trusting a value.
+function normalizeScalar(tree,options={}){
+  const algebra=new Algebra(options);
+  return algebra.value(algebra.expression(tree));
+}
+return {Algebra,treeMatch,normalizeScalar,chooseTarget,recordKey,hasRecord,unwrap,variableInfo};
 };
 </script>
 <script data-proof-runtime>'use strict';
@@ -15779,8 +15785,29 @@ function statementProofEngine(reference,candidate,options={}){
     return syntax.exact(predicate)??fallback?.(predicate)??null;
   }
 
-  function closedTruth(claim){
+  function closedTruth(claim,normalizeOpen=false){
     const open=n=>Array.isArray(n)&&(n[0]==='atom'||n.slice(1).some(open));
+    // Admission must distinguish a genuinely open equation from a constant
+    // assertion written with cancelled variables. Do not use the assertion as
+    // evidence for itself, or discard the definedness of the authored terms.
+    if(normalizeOpen&&open(claim)&&valid&&!options.physical){
+      let known;
+      const normalize=node=>{
+        if(mainPredicates.includes(node[0]))return [node[0],...node.slice(1).map(normalize)];
+        if(!Object.hasOwn(glyphs,node[0])||!open(node)||
+           !node.slice(1).every(term=>syntax.scalarSafe(term,settings)))return node;
+        try{
+          const [,a,b]=node;
+          const value=algebra.normalizeScalar(rt.fromAST(['sub',a,b]),settings);
+          if(!value)return node;
+          known??=makeContext([]);
+          if(known.status!=='ready'||!dimensions.accepts(known.dimensions,[tree(node)])||!defined([node],known).ok)return node;
+          const constant=value.d===1n?['int',String(value.n)]:['rat',String(value.n),String(value.d)];
+          return [node[0],constant,zero];
+        }catch{return node;}
+      };
+      claim=normalize(claim);
+    }
     if(open(claim))return {status:'open'};
     // No premises from the assertion itself. An unproved atom stays unknown.
     const value=exact(claim,atom=>{
@@ -15932,7 +15959,7 @@ function statementProofEngine(reference,candidate,options={}){
     ...(dimensionStatus.reason==='dimension-budget'&&{limit:'dimensions'}),input:from,output:to,trace:[],metrics:{}});
 
   return {input,output,scope,ambient,dimensionAnchor,dimensionStatus,limits,
-    intervalProof,closedTruth:()=>closedTruth(output),
+    intervalProof,closedTruth:normalizeOpen=>closedTruth(output,normalizeOpen),
     familyProof(){
       if(!valid||options.physical||symbols.size||explicit.length||inherited.conditions?.length)return null;
       const law=cat.transformations.statementLaws?.find(rule=>rule.family==='quadratic');
@@ -16095,9 +16122,9 @@ function evaluateStatements(reference,candidate,target,options,choices){
   // Reflexivity certifies equivalence, never the truth of an assertion.
   // A contradiction can still be the equivalent result of solving an open equation.
   if(engine&&proof.equivalent&&numeric.ok){
-    const truth=engine.closedTruth();
-    numeric.truth=truth;
     const admission=options.admission??(!options.previousTree&&recordKey(reference)===recordKey(candidate));
+    const truth=engine.closedTruth(admission);
+    numeric.truth=truth;
     if(admission&&['false','unknown'].includes(truth.status)){
       numeric.ok=false;
       numeric.status=truth.status==='false'?'different':'unknown';
@@ -16120,6 +16147,33 @@ function evaluateStatements(reference,candidate,target,options,choices){
       compatibleMeanings:[],assumptions:choices.assumptions};
   }
   return result;
+}
+
+// A system operation must be defined throughout the preserved source domain.
+// Multiplication and division also require a nonzero operand (reversibility).
+// Inspect a synthetic reciprocal only for its ODZ; never edit the user's tree.
+function checkOperationOperand(operand,operator,options={}){
+  const reject=reason=>({ok:false,reason});
+  if(!operand||!['+','-','*','/'].includes(operator))return reject('Некорректный операнд');
+  const registry=options.registry||measurementRegistry;
+  const settings={...options,registry};
+  const nonzero=operator==='*'||operator==='/';
+  try{
+    const one=mathRuntime.fromAST(['int','1']);
+    const source=options.domain||deriveRestrictions(options.reference||one,registry,settings);
+    if(source.pending||source.impossible||source.unsupported.length)return reject('Исходная ОДЗ не подтверждена');
+    const probe=nonzero?{kind:'binod',operator:'/',children:[one,operand]}:operand;
+    const required=deriveRestrictions(probe,registry,{...settings,domain:source});
+    if(required.pending||required.impossible||required.unsupported.length)
+      return reject(nonzero?'Операнд не определён или равен нулю':'Операнд не определён');
+    const inclusion=solutionRangeMatch(one,one,null,{...settings,initialDomain:source,candidateDomain:required});
+    if(!inclusion.ok)return reject(nonzero?'Операнд должен быть определён и ненулевым на исходной ОДЗ':'Операнд не определён на всей исходной ОДЗ');
+    // Keep an exact check as well: algebra must evaluate the original nested
+    // operands before cancellation can erase a zero divisor.
+    const value=algebra.normalizeScalar(operand,settings);
+    if(nonzero&&value&&value.n===0n)return reject('Нельзя умножать или делить обе части на ноль');
+    return {ok:true};
+  }catch(error){return reject(error.message||'Не удалось проверить операнд');}
 }
 
 const criteria={
@@ -16266,7 +16320,7 @@ function evaluate(reference,candidate,target=chooseTarget(reference),options={})
   return result;
 }
 
-return {evaluate,logic,canConfirmTrees,chooseTarget,criteria,recordKey,hasRecord,deriveRestrictions,mathRuntime,
+return {evaluate,logic,checkOperationOperand,canConfirmTrees,chooseTarget,criteria,recordKey,hasRecord,deriveRestrictions,mathRuntime,
   denominatorRestrictions,constructionRestrictions,accumulateDomains,physicalRestrictions};
 };
 </script>
@@ -18521,7 +18575,7 @@ const systemAutopilot=(()=>{
     const operator=root.meta.operator,expression=root.parts[1],nodes=expression.parts.filter(isNode),node=nodes[0];
     if(!operator||nodes.length!==1)return {ok:false,reason:'Завершите операнд'};
     const operand=[...characters(expression)].map(t=>t.char).join('');
-    return {ok:true,operator,operand,kind:node.kind,grouped:!!expression.meta.grouped||!!node.meta.grouped,text:operator+operand,tree:structuredClone(expression),sourceTokenIds:v.map.map(m=>m.id),registryVersion:editor.registry.version};
+    return {ok:true,operator,operand,kind:node.kind,grouped:!!expression.meta.grouped||!!node.meta.grouped,text:operator+operand,tree:structuredClone(expression),semanticOperand:structuredClone(v.expressionTree?.children?.[0]),sourceTokenIds:v.map.map(m=>m.id),registryVersion:editor.registry.version};
   };
   const parse=(text,registry=measurementRegistry)=>{
     const editor=create(registry),input=String(text).replace(/\s/gu,'');
@@ -18537,9 +18591,12 @@ const systemAutopilot=(()=>{
     const spans=sides.map(side=>{const entries=[...characters(side)].map(t=>positions.get(t.id)).filter(Boolean);return entries.length?{id:side.id,start:entries[0].start,end:entries.at(-1).end}:null;});
     return spans.every(Boolean)?{left:spans[0],right:spans[1],view}:null;
   };
-  const apply=(editor,source)=>{
-    const operation=typeof source==='string'?parse(source,editor instanceof FieldsEditor?measurementRegistry:editor.registry):read(source);if(!operation.ok)return operation;
+  const apply=(editor,source,options={})=>{
+    const registry=editor instanceof FieldsEditor?measurementRegistry:editor.registry;
+    const operation=typeof source==='string'?parse(source,registry):read(source);if(!operation.ok)return operation;
     const pair=parts(editor);if(!pair)return {ok:false,reason:'Нужно завершённое уравнение с одним знаком ='};
+    const guard=equivalence.checkOperationOperand(operation.semanticOperand,operation.operator,{...options,registry,reference:pair.view.expressionTree});
+    if(!guard.ok)return guard;
     const protect=!operation.grouped&&(operation.kind==='unod'||operation.kind==='binod'&&['*','/'].includes(operation.operator));
     const suffix=operation.operator+(protect?'('+operation.operand+')':operation.operand),insert=(position,text)=>({type:'INSERT',position,text,origin:'SYSTEM'}),wrap=operation.operator==='*'||operation.operator==='/';
     const edits=wrap?[insert(pair.right.start,'('),insert(pair.right.end+1,')'+suffix),insert(pair.left.start,'('),insert(pair.left.end+1,')'+suffix)]:[insert(pair.right.end,suffix),insert(pair.left.end,suffix)];
@@ -19675,7 +19732,7 @@ function installTransformationHistory(field){
 function installBothSidesOperation(field,button){
   const panel=el('section','operation-panel');
   panel.hidden=true;panel.id='operation-panel-'+field.id;panel.setAttribute('aria-label','Операция к обеим частям уравнения');field.root.append(panel);field.operationPanel=panel;field.operationComposing=false;
-  const surface=createField(0,0,false,{owner:field,host:panel,registry:systemAutopilot.registryFor(field.editor instanceof FieldsEditor?measurementRegistry:field.editor.registry),onEnter:()=>field.applyBothSides(),onEscape:()=>{field.closeOperation();field.focus();},onEdit:()=>{panel.classList.remove('operation-error');}});
+  const surface=createField(0,0,false,{owner:field,host:panel,registry:systemAutopilot.registryFor(field.editor instanceof FieldsEditor?measurementRegistry:field.editor.registry),onEnter:()=>field.applyBothSides(),onEscape:()=>{field.closeOperation();field.focus();},onEdit:()=>{panel.classList.remove('operation-error');panel.removeAttribute('title');}});
   field.operationSurface=surface;field.operationInput=surface.input;field.operationEditor=surface.editor;
   surface.input.id='operation-input-'+field.id;surface.input.setAttribute('aria-label','Оператор и операнд');surface.input.removeAttribute('aria-describedby');
   field.closeOperation=(clear=false)=>{
@@ -19693,8 +19750,12 @@ function installBothSidesOperation(field,button){
     if(!surface.editor.view().text&&!surface.editor.view().rejection){field.closeOperation();field.focus();return true;}
     const parsed=systemAutopilot.read(surface.editor);if(!parsed.ok){panel.classList.add('operation-error');surface.input.setAttribute('aria-invalid','true');surface.focus();return false;}
     const beforeTree=field.editor.view().expressionTree,operationView=surface.editor.view();
-    const result=systemAutopilot.apply(field.editor,surface.editor);field.lastSystemOperation=result;
-    if(!result.ok){panel.classList.add('operation-error');surface.input.setAttribute('aria-invalid','true');surface.focus();return false;}
+    const session=field.transformationHistory,previous=transformationRecords.latest(session);
+    const result=systemAutopilot.apply(field.editor,surface.editor,{
+      domain:previous?.proof.preservedSemanticDomain||session.initialSemanticDomain||session.initialDomain,
+      physicsSession:field.physicsSession
+    });field.lastSystemOperation=result;
+    if(!result.ok){panel.classList.add('operation-error');panel.title=result.reason||'Операция недопустима';surface.input.setAttribute('aria-invalid','true');surface.focus();return false;}
     field.anchor=field.head=result.view.caret;field.pin=null;field.preferredX=null;
     field.render();field.processTransformation({type:'SYSTEM_OPERATION',origin:'SYSTEM',beforeTree,operationView,operation:result.operation});field.closeOperation(true);field.focus();return true;
   };
