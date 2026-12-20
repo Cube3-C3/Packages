@@ -45,4 +45,3 @@ function create(data,registry,system='SI'){const U=data.units;if(!U?.units)throw
 const supers=p=>String(p).replace(/[0-9-]/g,c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'['0123456789'.indexOf(c)]||'⁻');
 function format(result,lang='ru'){if(!result?.parts)return '';const atom=p=>pick(p.symbol,lang)+(Math.abs(p.power)===1?'':supers(Math.abs(p.power)));const a=result.parts.filter(p=>p.power>0).map(atom),b=result.parts.filter(p=>p.power<0).map(atom);return (a.join('·')||'1')+(b.length?'/'+(b.length>1?'('+b.join('·')+')':b[0]):'');}
 return Object.freeze({create,format,parseDimension});})();
-
