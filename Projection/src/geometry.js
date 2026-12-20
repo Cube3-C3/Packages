@@ -2,9 +2,9 @@
 function knowledgeMemberProjection(member){
  if(['statements','resources'].includes(member.source))return make('p',title(member)+' · '+label(member.raw.description),'caption');
  if(member.source==='geometry')return make('div',member.raw.conclusion,'geometry-conclusion');
- if(member.source!=='formulas')return ruleProjection(member);
+ if(!['formulas','blocks'].includes(member.source))return ruleProjection(member);
  const zone=make('div',null,'knowledge-context-formula');
- renderMath(member,zone,{post:false,form:activeForm(member)});
+ renderMath(member,zone,{post:false,form:member.source==='formulas'?activeForm(member):null});
  return zone;
 }
 function knowledgeMemberConditions(member){

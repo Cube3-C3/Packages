@@ -72,11 +72,52 @@ test('catalog composes cards and quantity contexts without DOM and keeps favorit
   assert.deepEqual(api.feed('').hits,[]);
 });
 
+test('all registered structural blocks form one list without invented school levels',async()=>{
+ const api=model(),snapshot=await api.load(fetchLocal);
+ api.install(snapshot);
+ const ids=snapshot.rows.filter(r=>r.source==='blocks').map(r=>r.key).sort();
+ for(const grade of ['12','all']){
+  api.filter.grade=grade;
+  api.type('blocks');
+  const hits=api.feed('').hits;
+  assert.equal(hits.length,1,grade);
+  const post=hits[0];assert.equal(post.key,'knowledge-post:structure-blocks',grade);
+  assert.deepEqual(post.knowledgeGroups.flatMap(g=>g.members.map(m=>m.key)).sort(),ids,grade);
+  assert.equal(new Set(ids).size,19);
+  assert.ok(post.knowledgeGroups.every(g=>g.rules.every(r=>r.min_grade==null)));
+  assert.equal(api.feed('structure-blocks').hits[0].key,post.key);
+ }
+ api.filter.grade='5';api.scope('arithmetic');
+ const junior=api.feed('').hits;
+ assert.equal(junior.length,1);
+ assert.ok(junior[0].knowledgeGroups.flatMap(g=>g.members).some(m=>m.id==='number'));
+ assert.ok(junior[0].knowledgeGroups.flatMap(g=>g.members).every(m=>m.definition.feed_group==='arithmetic'||['numeric','operation'].includes(m.raw.family)));
+});
+
+test('a static series of blocks is registered by JSON alone with unclassified members',async()=>{
+ const api=model(),scenes=await import('../../Projection/scenes/studies.mjs');
+ const snapshot=await api.load(async url=>{
+  const data=await (await fetchLocal(url)).json();
+  if(url.endsWith('/knowledge.contexts.json'))data.posts.push({
+   id:'audit-block-series',name:['Blocks','Блоки'],description:['Probe','Проверка'],static_series:true,keep_members:true,
+   groups:[{id:'structure',name:['Structure','Структура'],rules:[{source:'blocks',id:'number'},{source:'blocks',id:'function'}]}]
+  });
+  return {ok:true,json:async()=>data};
+ },scenes);
+ api.install(snapshot);
+ for(const grade of ['12','all']){
+  api.filter.grade=grade;
+  const item=api.feed('audit-block-series').studies.find(s=>s.id==='audit-block-series');
+  assert.ok(item,grade);
+  assert.deepEqual(item.series.groups.flatMap(g=>g.members.map(m=>m.key)),['blocks:number','blocks:function']);
+  assert.ok(item.weight>0);
+ }
+});
 test('construction migration preserves source addresses and old favorites',async()=>{
  const api=model(),snapshot=await api.load(fetchLocal);
  api.install(snapshot);api.filter.grade='all';
  const all=api.feed('');
- assert.deepEqual(all.hits.filter(r=>r.knowledgePost).length,16);
+ assert.deepEqual(all.hits.filter(r=>r.knowledgePost).length,17);
  assert.equal(all.studies.filter(r=>r.key==='etudes:series-parallel').length,1);
  assert.equal(all.studies.filter(r=>r.key==='etudes:triangle-congruence').length,1);
  for(const id of ['P029','P030','P047','P048']){
@@ -226,7 +267,7 @@ test('every classified item and form is reachable by first year in its subject',
  assert.equal(year.forms.size,403);
  assert.equal(year.roles.size,116);
  assert.equal(year.studies.size,11);
- assert.equal(year.posts.size,16);
+ assert.equal(year.posts.size,17);
  for(const row of snapshot.lawIndex.values()){
   assert.ok(Number.isInteger(row.raw.min_grade),row.key);
   for(const f of api.formsFor(row))assert.ok(Number.isInteger(f.min_grade),row.key+'/'+f.id);

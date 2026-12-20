@@ -1737,6 +1737,154 @@
           ]
         }
       ]
+    },
+    {
+      "id": "structure-blocks",
+      "name": [
+        "Structural blocks",
+        "Компоненты структуры"
+      ],
+      "description": [
+        "Structural components of mathematical expressions, quantities and relations.",
+        "Блоки, из которых собираются математические выражения, величины и отношения."
+      ],
+      "preview_count": 2,
+      "preview": [
+        "expression",
+        "number"
+      ],
+      "groups": [
+        {
+          "id": "operands",
+          "name": [
+            "Operands",
+            "Операнды"
+          ],
+          "rules": [
+            {
+              "source": "blocks",
+              "id": "number"
+            },
+            {
+              "source": "blocks",
+              "id": "variable"
+            },
+            {
+              "source": "blocks",
+              "id": "function"
+            },
+            {
+              "source": "blocks",
+              "id": "quantity"
+            }
+          ]
+        },
+        {
+          "id": "numeric-parts",
+          "name": [
+            "Number structure",
+            "Структура числа"
+          ],
+          "rules": [
+            {
+              "source": "blocks",
+              "id": "integer"
+            },
+            {
+              "source": "blocks",
+              "id": "fractional"
+            },
+            {
+              "source": "blocks",
+              "id": "periodic"
+            }
+          ]
+        },
+        {
+          "id": "names-and-lists",
+          "name": [
+            "Names and lists",
+            "Имена и списки"
+          ],
+          "rules": [
+            {
+              "source": "blocks",
+              "id": "variable_base"
+            },
+            {
+              "source": "blocks",
+              "id": "function_name"
+            },
+            {
+              "source": "blocks",
+              "id": "index_list"
+            },
+            {
+              "source": "blocks",
+              "id": "argument_list"
+            }
+          ]
+        },
+        {
+          "id": "operators-and-expressions",
+          "name": [
+            "Operators and expressions",
+            "Операторы и выражения"
+          ],
+          "rules": [
+            {
+              "source": "blocks",
+              "id": "unod"
+            },
+            {
+              "source": "blocks",
+              "id": "binod"
+            },
+            {
+              "source": "blocks",
+              "id": "expression"
+            }
+          ]
+        },
+        {
+          "id": "relations-and-collections",
+          "name": [
+            "Relations and collections",
+            "Отношения и коллекции"
+          ],
+          "rules": [
+            {
+              "source": "blocks",
+              "id": "relation"
+            },
+            {
+              "source": "blocks",
+              "id": "domain"
+            },
+            {
+              "source": "blocks",
+              "id": "collection"
+            }
+          ]
+        },
+        {
+          "id": "units",
+          "name": [
+            "Measurement units",
+            "Единицы измерения"
+          ],
+          "rules": [
+            {
+              "source": "blocks",
+              "id": "unit_name"
+            },
+            {
+              "source": "blocks",
+              "id": "compound_unit"
+            }
+          ]
+        }
+      ]
     }
   ],
   "geometry_rules": [

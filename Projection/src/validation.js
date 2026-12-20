@@ -81,7 +81,10 @@ function validateContent(records,contexts){
    if(!Array.isArray(g.rules)||!g.rules.length)throw Error('Empty group: '+p.id);
    for(const ref of g.rules){
     const key=ref.source+':'+ref.id,member=index.get(key);
-    if(!member||member.level!=='law'||checkGeometry&&ref.source!=='geometry')throw Error(p.id+' → '+key);
+    // Lists and generic static series share the member projection. Structural blocks
+    // are elements, not laws; quantity cards still belong to their separate shelf.
+    const supported=member?.level==='law'||member?.level==='element'&&member.source==='blocks';
+    if(!supported||checkGeometry&&ref.source!=='geometry')throw Error(p.id+' → '+key);
     if(checkGeometry)checkGeometry(member.raw);
     members.add(ref.id);
    }

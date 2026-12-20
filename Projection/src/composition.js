@@ -50,7 +50,7 @@ function collapseBothSides(records){
 function knowledgeKey(p){return 'knowledge-post:'+p.id;}
 function knowledgePosts(){return snapshot?.data.knowledgeContexts?.posts||[];}
 function knowledgeRefs(row){return knowledgePosts().filter(p=>p.groups.some(g=>g.rules.some(r=>r.source===row.source&&r.id===row.id)));}
-function gradeVisible(row){const grade=filter.grade||'all';if(grade==='all')return true;if(row.operationMembers)return row.operationMembers.some(gradeVisible);if(row.raw?.min_grade!=null&&!['formulas','quantities'].includes(row.source))return classWeight(row.raw.min_grade,grade)>0;if(row.circuitPairs)return row.circuitPairs.some(p=>gradeVisible(p.series)&&gradeVisible(p.parallel));if(row.source==='formulas')return classWeight(row.raw.min_grade,grade)>0&&!!schoolFormId(row,grade);if(row.source==='quantities')return gradeUsages(row).length>0;const refs=knowledgeRefs(row).flatMap(p=>p.groups.flatMap(g=>g.rules.filter(r=>r.source===row.source&&r.id===row.id)));return !refs.length||refs.some(r=>classWeight(r.min_grade,grade)>0);}
+function gradeVisible(row){const grade=filter.grade||'all';if(grade==='all')return true;if(row.operationMembers)return row.operationMembers.some(gradeVisible);if(row.raw?.min_grade!=null&&!['formulas','quantities'].includes(row.source))return classWeight(row.raw.min_grade,grade)>0;if(row.circuitPairs)return row.circuitPairs.some(p=>gradeVisible(p.series)&&gradeVisible(p.parallel));if(row.source==='formulas')return classWeight(row.raw.min_grade,grade)>0&&!!schoolFormId(row,grade);if(row.source==='quantities')return gradeUsages(row).length>0;const refs=knowledgeRefs(row).flatMap(p=>p.groups.flatMap(g=>g.rules.filter(r=>r.source===row.source&&r.id===row.id)));return !refs.length||refs.some(r=>r.min_grade==null||classWeight(r.min_grade,grade)>0);}
 function relevanceWeight(row){
  if(row.source==='etudes')return row.weight;
  const grade=filter.grade||'all';
@@ -62,7 +62,7 @@ function relevanceWeight(row){
  if(row.source==='quantities')return Math.max(...feedUsages(row).map(u=>classWeight(u.min_grade,grade)),0);
  const refs=knowledgeRefs(row).flatMap(p=>p.groups.flatMap(g=>g.rules.filter(r=>r.source===row.source&&r.id===row.id)));
  // Existing unclassified content remains reachable; no invented grade.
- return refs.length?Math.max(...refs.map(r=>classWeight(r.min_grade,grade))):ProjectionContentPolicy.school.unclassified_weight;
+ return refs.length?Math.max(...refs.map(r=>r.min_grade==null?ProjectionContentPolicy.school.unclassified_weight:classWeight(r.min_grade,grade))):ProjectionContentPolicy.school.unclassified_weight;
 }
 function relevanceRows(records){return relevanceActive()?weightedSequence(records,relevanceWeight,r=>r.key):records;}
 function relevanceUsages(row,usages){return relevanceActive()?weightedSequence(usages,u=>classWeight(u.min_grade,filter.grade||'all'),u=>row.key+':'+u.name_id):usages;}

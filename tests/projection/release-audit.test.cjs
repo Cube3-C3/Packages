@@ -55,6 +55,20 @@ test('same immutable SHA reuses the loaded snapshot inside a tab; changed SHA fe
  await assert.rejects(D.load('projection/content-registration',fetcher(b,[], 'units'),first),/404/);
  assert.equal(first.revision,a);assert.equal(Object.keys(first.data).length,12);
 });
+test('list and generic static series share the law/block member contract; specialized scenes and quantities remain constrained',()=>{
+ const d=fresh();
+ const post=ctx(d).posts.find(p=>p.id==='structure-blocks');
+ const keys=post.groups.flatMap(g=>g.rules.map(r=>r.source+':'+r.id));
+ assert.deepEqual([...keys].sort(),rows(d).filter(r=>r.source==='blocks').map(r=>r.key).sort());
+ assert.equal(new Set(keys).size,keys.length);
+ const entry=(id,rules,extra={})=>({id,name:['Probe','Проверка'],groups:[{name:['Members','Участники'],rules}],...extra});
+ add(d,'posts',entry('auditMixed',[{source:'blocks',id:'number'},{source:'formulas',id:'P035'}]));
+ add(d,'posts',entry('auditStaticBlocks',[{source:'blocks',id:'expression'},{source:'blocks',id:'function'}],{static_series:true}));
+ assert.doesNotThrow(()=>check(d));
+ const missing=fresh();add(missing,'posts',entry('auditMissingBlock',[{source:'blocks',id:'missing'}]));assert.throws(()=>check(missing),/auditMissingBlock → blocks:missing/);
+ const quantity=fresh();add(quantity,'posts',entry('auditQuantity',[{source:'quantities',id:'Q001'}]));assert.throws(()=>check(quantity),/auditQuantity → quantities:Q001/);
+ const geometric=fresh(),scene=ctx(geometric).posts.find(p=>p.scene);scene.groups[0].rules[0]={source:'blocks',id:'number'};assert.throws(()=>check(geometric),/blocks:number/);
+});
 test('new study registrations are isolated and a law can bind to two scenarios',async()=>{
  const {studyCatalog,studies}=await import('../../Projection/scenes/studies.mjs');
  const base=studyCatalog(ctx(fresh()),source.formulas.formulas);
@@ -92,6 +106,22 @@ test('public Pages registry requests allow HTTP cache storage across visits',asy
 test('all registry downloads have a finite timeout/abort signal',async()=>{
  const requests=[];await D.load('dev',fetcher('a'.repeat(40),requests));assert.equal(requests.length,13);
  assert(requests.every(r=>r.signal instanceof AbortSignal),'catalogue GETs have no timeout signal');
+});
+test('registered blocks use their normal named projection in a list and a series, never ruleProjection',()=>{
+ class El {constructor(tag,text,cls){Object.assign(this,{tag,text,cls,children:[]});}append(...es){this.children.push(...es)}}
+ const make=(...args)=>new El(...args);
+ const label=x=>Array.isArray(x)?x[1]:x;
+ const forbidden=()=>{throw Error('A block is not a law or inference rule');};
+ const projection=new Function('make','title','label','ruleProjection','activeForm','const registry=null;\n'+
+  chunk('function mathFallback(','// Presentation-only logical layout')+
+  chunk('function renderMath(','function svgEl(')+
+  chunk('function knowledgeMemberProjection(','// Scene data describes')+
+  'return knowledgeMemberProjection;')(make,r=>label(r.raw.name),label,forbidden,forbidden);
+ for(const block of rows(fresh()).filter(r=>r.source==='blocks')){
+  const node=projection(block);
+  assert.equal(node.cls,'knowledge-context-formula');
+  assert.equal(node.children[0].children[0].text,block.raw.name,block.key);
+ }
 });
 test('generic static series exposes the same keyboard and gesture navigation as triangle series',()=>{
  class El{constructor(tag,text,cls){Object.assign(this,{tag,text,cls,children:[]});}append(...es){this.children.push(...es)}replaceChildren(...es){this.children=es}setAttribute(){}classList={toggle(){},add(){}}};
