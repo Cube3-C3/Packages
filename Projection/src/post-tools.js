@@ -2,9 +2,10 @@ function postHeader(el,row,post){
  const top=make('div',null,'card-head');
  const heart=button(null,()=>{
   heart.setAttribute('aria-pressed',String(toggleFavorite(row.key)));
-  if(post)syncFavorite(row.key);
+  if(post||opened)syncFavorite(row.key);
   else if(view==='favorites')render();
  },'icon-btn heart');
+ heart.dataset.favoriteKey=row.key;
  heart.setAttribute('aria-label',t('В избранное','Favorite'));
  heart.setAttribute('aria-pressed',String(favs.has(row.key)));
  heart.append(heartIcon());

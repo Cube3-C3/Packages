@@ -1,6 +1,6 @@
 import {createScene,scenario} from './model.mjs';
 import {graphOptions,contextOptions} from './graphs.mjs';
-export {bindings} from './handbook-adapter.mjs';
+export {bindings,selectScenes} from './handbook-adapter.mjs';
 import {data} from './scene-data.mjs';
 import {bindings,selectScenes} from './handbook-adapter.mjs';
 

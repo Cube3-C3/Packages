@@ -104,7 +104,10 @@ export function mountPortrait(host,root,o){
    const chip=control(g.name,g.symbol+(g.columns?'':'(t)'),()=>selectGraph(g),'chip');
    chip.dataset.graph=g.id;return chip;
   }));
-  choose(primary);
+  // Apply the originating law once. Reconnecting a frame keeps the user's selection.
+  const initial=!s.graphId&&o.initialLaw&&options.find(g=>g.laws.some(l=>l.lawId===o.initialLaw));
+  if(initial)selectGraph(initial);
+  else choose(primary);
  }
  function choose(group){
   const choices=group.functions;

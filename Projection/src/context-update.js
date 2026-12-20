@@ -1,6 +1,7 @@
 // Give immediate feedback on controls, commit only the last state in a burst.
 let contextTimer,resetPosition=false;
 function scheduleContext(resetScroll=true){
+ saveContext();
  limit=18;
  resetPosition||=resetScroll;
  clearTimeout(contextTimer);

@@ -119,34 +119,25 @@ function relatedContent(row,container){
   link.dataset.related=target.key;container.append(link);
  }
 }
-function details(row,hist,context=null,form=null,post=false){const e=make('div',null,'details'),r=row.raw,restrictedRoles=row.source==='quantities'&&gradeUsages(row).length<(row.usages||[]).length,description=restrictedRoles?'':label(row.source==='formulas'?presentationText(row,'description',form||activeForm(row)):r.description)||r.notes,conditions=label(row.source==='formulas'?presentationText(row,'conditions',form||activeForm(row)):r.conditions);if(description)e.append(make('p',description));if(conditions&&!['formulas','transformations','inference'].includes(row.source))e.append(make('p',t('Условия: ','Conditions: ')+conditions));if(row.source==='quantities'&&r.dimension){e.append(make('p',t('Размерность: ','Dimension: ')+r.dimension));const conversions=usConversions(row);if(conversions)e.append(conversions);}const components=form?.components||r.components;if(row.source==='formulas'&&components?.length){const d=make('details');d.append(make('summary',t('Компоненты · ','Components · ')+components.length));const list=make('ul');const seen=new Set();for(const c of components){const q=quantityIndex.get(c.ref_id);if(!q)continue;const ctx=usageContext(q,[c]),key=q.id+'|'+c.symbol+'|'+c.role;if(seen.has(key))continue;seen.add(key);const item=make('li');const display=unvector(c.symbol)||ctx.symbol,componentName=c.context_name?notationName(c.context_name):roleLabel(q,c);item.append(post?button(display+' · '+componentName,()=>navigateComponent(row,[c],form||activeForm(row),display,item),'component-reference'):make('span',display+' · '+componentName));if(q.subject==='physics'){const u=unitView(q,ctx.usageRole);if(u)item.append(u);}list.append(item);}d.firstElementChild.textContent=t('Компоненты · ','Components · ')+seen.size;d.append(list);e.append(d);}if(hist.h.notes||(!post&&hist.credits.length)||(hist.topics||[]).length||(hist.h.events||[]).length){const d=make('details');d.append(make('summary',t('История знания','History of knowledge')));if(hist.h.notes)d.append(make('p',hist.h.notes));if(hist.date)d.append(make('p',dateText(hist.date),'caption'));for(const c of post?[]:hist.credits){const p=make('p');p.append(button(personName(c.person_id),()=>openAuthor(c.person_id),'small-btn'),document.createTextNode(' · '+c.role+(c.year?' · '+c.year:'')));if(c.source_url&&/^https:\/\//.test(c.source_url)){const a=make('a',t('Источник','Source'));a.href=c.source_url;a.target='_blank';a.rel='noopener';p.append(document.createTextNode(' · '),a)}d.append(p);}for(const topic of hist.topics){const date=dateText(topic.date);d.append(make('p',label(topic.name)+(date?' · '+date:''),'caption'));}for(const ev of hist.h.events||[])d.append(make('p',dateText(ev),'caption'));e.append(d);}const f=form||activeForm(row);if(row.source==='formulas'){
- if(f?.id!=='source')e.append(make('p',label(f.name),'caption'));
- if(conditions&&f?.condition_scope!=='replace')e.append(make('p',t('Условия: ','Conditions: ')+conditions));
- const formConditions=label(f?.conditions);
- if(formConditions&&(f?.condition_scope==='replace'||formConditions!==conditions))e.append(make('p',formConditions,'caption'));
- const alternatives=post?distinctFormAlternatives(row,f):[];
- if(alternatives.length){
-  const more=make('details',null,'law-variants');
-  more.append(make('summary',t('Другие записи','Other forms')+' · '+alternatives.length));
-  // Defer building hidden math, especially on posts with several long variants.
-  more.addEventListener('toggle',()=>{
-   if(!more.open||more.children.length>1)return;
-   for(const variant of alternatives){
-    const b=button(label(variant.name),()=>openPost(row,b,true,null,variant),'component-reference');
-    b.dataset.form=variant.id;
-    const zone=make('div',null,'formula-zone');
-    renderFormula(row,zone,variant,true);
-    more.append(b,zone);
-    if(variant.conditions)more.append(make('p',label(variant.conditions),'caption'));
-   }
-   settle(more);
-  });
-  e.append(more);
+function details(row,hist,context=null,form=null,post=false){
+ const e=make('div',null,'details'),r=row.raw;
+ const restrictedRoles=row.source==='quantities'&&gradeUsages(row).length<(row.usages||[]).length;
+ const f=form||activeForm(row);
+ const field=key=>label(row.source==='formulas'?presentationText(row,key,f):r[key]);
+ const description=restrictedRoles?'':field('description')||r.notes;
+ const conditions=field('conditions');
+ if(description)e.append(make('p',description));
+ if(conditions&&!['transformations','inference'].includes(row.source)&&f?.condition_scope!=='replace'){
+  e.append(make('p',t('Условия: ','Conditions: ')+conditions));
  }
-}if(post)relatedContent(row,e);if(row.source==='quantities')e.append(relatedLaws(row,context));
- // Scene availability is resolved by the canonical law and current presentation.
- if(post&&row.source==='formulas'&&etudes&&gradeVisible(row)&&f?.id){
-  const sceneContext={registry:etudes.bindings,source:row.source,id:row.id,visible:true,formId:f.id,unitSystem:filter.unit_sys,lang:state.lang};
-  globalThis.ProjectionSceneBundle.load('handbook-adapter.mjs').then(m=>{if(e.isConnected)m.attachHandbookScene(e,sceneContext)}).catch(()=>{});
+ if(row.source==='quantities'&&r.dimension)e.append(make('p',t('Размерность: ','Dimension: ')+r.dimension));
+ if(row.source==='formulas'&&f){
+  if(f.id!=='source')e.append(make('p',label(f.name),'caption'));
+  const formConditions=label(f.conditions);
+  if(formConditions&&(f.condition_scope==='replace'||formConditions!==conditions))e.append(make('p',formConditions,'caption'));
  }
- return e;}
+ if(post)relatedContent(row,e);
+ if(row.source==='quantities')e.append(relatedLaws(row,context));
+ if(post&&row.source==='formulas'&&f)appendRelatedStudies(e,row,f);
+ return e;
+}

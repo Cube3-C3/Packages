@@ -31,15 +31,7 @@ function bothSidesCard(row,post){
  postHeader(el,row,post);
  const zone=make('div',null,'formula-zone');zone.append(bothSidesSelector(row,post));el.append(zone);
  const bottom=make('div',null,'card-bottom'),heading=post?make('h1',bothSidesTitle(),'knowledge-title'):button(bothSidesTitle(),()=>openPost(row,el),'knowledge-title');if(!post)heading.setAttribute('aria-haspopup','dialog');bottom.append(heading);el.append(bottom);
- if(post){
-  const extra=make('div',null,'details'),source=make('details');source.append(make('summary',t('Правила преобразования','Transformation rules')));
-  for(const member of row.operationMembers){
-   const item=make('div',null,'knowledge-context-rule'),r=member.raw;
-   const link=button(null,()=>openPost(member,link),'knowledge-rule-open');link.dataset.member=member.key;link.append(ruleProjection(member));item.append(link);
-   if(r.conditions)item.append(make('p',t('Условия: ','Conditions: ')+r.conditions,'caption'));source.append(item);
-  }
-  extra.append(source);el.append(extra);
- }else{
+ if(!post){
   el.dataset.openable='';el.addEventListener('click',e=>{if(e.target.closest('button,a,input,select,summary,details,[data-both-chain]')||getSelection()?.toString())return;openPost(row,el);});
  }
  return el;

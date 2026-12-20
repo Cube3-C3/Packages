@@ -19,6 +19,7 @@ async function run(browser,width){
   }else await page.goto(pathToFileURL(path.join(root,'Projection/index.html')).href);
  const cover=page.locator('[data-key="etudes:triangle-congruence"] .series-cover');
  await cover.click();
+ await page.locator('.post-layer').evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished)));
  const header=await page.locator('.series > header').boundingBox(),back=page.locator('.post-layer .post-back'),heart=page.locator('.post-layer .heart');
  const b=await back.boundingBox(),h=await heart.boundingBox();
  assert.equal(header.height,64);assert.equal(header.y,width===390?0:15);

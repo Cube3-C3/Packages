@@ -442,3 +442,13 @@ study-preview{display:block;position:relative;width:min(100%,32vh,300px);margin:
 .study-view .series-body > .rule-projection{align-self:center;justify-self:center;min-width:0}
 .study-view .series-context-description{align-self:start}
 @media(max-height:520px){.series-body{gap:4px;grid-template-rows:29px minmax(0,1fr) 77px;padding:2px 0}.series-context-info{gap:2px}.series-context-description{font-size:12px}}
+
+.post-bar{gap:6px;padding:0;min-height:60px;color:white}
+.post-bar .post-back{color:white;width:40px;height:46px;flex:none;font:28px/1 system-ui;padding:0}
+.post-bar .post-trail{color:white;font-size:14px;max-width:35%}
+.post-bar .card-head{margin-left:auto;padding:0;min-width:0;color:white}
+.post-bar .category{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.post-bar .heart{flex:none}
+.post-layer .etude-track .study{border:1px solid #56565e;border-radius:12px;background:var(--panel)}
+.post-layer .etude-track .study .card-head{padding-inline:7px}
+.post-layer .etude-track .knowledge-title{cursor:pointer}

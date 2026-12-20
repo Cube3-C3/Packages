@@ -64,8 +64,17 @@ async function run(browser){
  await dialog.locator('[data-law="formulas:runLaw"]').first().click();
  await opened('formulas:runLaw');
  await dialog.locator('math [data-quantity="runLength"]').first().waitFor();
- await dialog.locator('summary').filter({hasText:'Интерактивная сцена'}).click();
+ assert.equal(await dialog.locator('details').count(),0);
+ await dialog.locator('.post-bar .category').waitFor();
+ await dialog.locator('.post-bar .heart').click();
+ await dialog.locator('.etude-track [data-key="etudes:runStudy"] .study-stage').click();
  await dialog.locator('projection-scene-player canvas').waitFor();
+ assert.equal(await dialog.locator('projection-scene-player').evaluate(n=>n.control.getState().graphId),'s');
+ assert.equal(await dialog.locator('[data-law-id="runLaw"]').getAttribute('data-active'),'true');
+ await back();
+ await opened('formulas:runLaw');
+ assert.equal(await dialog.locator('.post-bar .heart').getAttribute('aria-pressed'),'true');
+ await dialog.locator('.post-bar .heart').click();
  await back();await back();
  for(const key of ['blocks:silverSymbol','quantities:silverRatio','transformations:doubleSum','inference:squareEquality','geometry:equalRadii']){
   await search(key.split(':')[1]);
@@ -150,7 +159,7 @@ async function run(browser){
  await tile('etudes:runSeries').locator('.series-cover').click();
  await stage.focus();
  await page.keyboard.press(firstSeries?'ArrowDown':'ArrowUp');
- await opened(neighborKey);
+ await dialog.locator('.study-view:not(.study-neighbor)[data-key="'+neighborKey+'"]').waitFor();
  await back();
  await click('[data-filter-option="type:etudes"]');
  await search('');

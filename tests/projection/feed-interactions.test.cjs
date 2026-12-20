@@ -19,7 +19,7 @@ assert.equal((html.match(/id="settings"/g)||[]).length,1);
 assert.ok(!chunk('<section id="contextMenu"','<nav class="dock"').includes('id="menu"'));
 assert.ok(html.includes('if(!post&&hist.credits.length)identity.append(authorAvatar(hist))'));
 assert.ok(html.includes('info.append(toggle);if(!post&&hist.credits.length){const authors='));
-assert.ok(html.includes('for(const c of post?[]:hist.credits)'));
+assert.doesNotMatch(chunk('function details(row,','return e;'),/make\('details'|attachHandbookScene|hist\.credits/);
 const rect={left:100,right:200,top:100,bottom:200,width:100,height:100};
 const near=new Function(chunk('function pointNearRect','function closeContextOnScroll')+'return pointNearRect')();
 for(const [x,y,want] of [[70,70,true],[230,230,true],[69,100,false],[150,231,false],[150,150,true]])assert.equal(near(x,y,rect),want);

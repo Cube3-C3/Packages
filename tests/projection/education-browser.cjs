@@ -61,6 +61,39 @@ const base=process.env.PROJECTION_SCENES_URL||'http://127.0.0.1:8765/Projection/
   await view('general');
   assert.equal(await role.count(),1);
   assert.match(await search('P024'),/vec.*×.*vec/);
+  await back();
+  const key='projection-context-v1';
+  const read=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
+  const reload=async()=>{
+   await page.reload();
+   await page.waitForFunction(()=>!document.querySelector('#refresh').disabled);
+  };
+  await page.evaluate(()=>{
+   for(const selector of ['[data-subject="arithmetic"]','[data-context-choice="grade:9"]',
+    '[data-topic-key^="physics:"]','[data-filter-option="type:laws"]','[data-filter-option="view:scalar"]',
+    '[data-filter-option="units:CGS"]','[data-filter-option="sort:new"]'])document.querySelector(selector).click();
+  });
+  const selected=await read();
+  assert.equal(selected.topics.length,1);
+  assert(!selected.subjects.includes('arithmetic'));
+  await page.evaluate(k=>{
+   const value=JSON.parse(localStorage.getItem(k));
+   value.topics.push('physics:removed');value.subjects.push('removed');
+   localStorage.setItem(k,JSON.stringify({...value,search:'P024'}));
+  },key);
+  await reload();
+  assert.deepEqual(await read(),selected);
+  assert.equal(await page.inputValue('#search'),'');
+  assert.match(await page.textContent('#gradeToggle'),/9 класс/);
+  for(const id of ['type:laws','view:scalar','units:CGS','sort:new']){
+   assert.equal(await page.getAttribute('[data-filter-option="'+id+'"]','aria-pressed'),'true');
+  }
+  assert.equal(await page.getAttribute('[data-topic-key="'+selected.topics[0]+'"]','aria-pressed'),'true');
+  await page.click('#menu');
+  await page.click('#reset');
+  await reload();
+  assert.equal(await read(),null);
+  assert.match(await page.textContent('#gradeToggle'),/1 курс/);
   assert.deepEqual(errors,[]);
   console.log('PASS first year, refresh, scalar and vector forms, quantities, component history');
  }finally{await browser.close();}

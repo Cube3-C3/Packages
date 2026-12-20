@@ -43,9 +43,9 @@ test('étude links use class forms with reviewed instantaneous and impulse forms
  const etudes=await import('../../Projection/scenes/studies.mjs');
  const catalog=require('./formula-catalog.fixture.cjs'),filter={grade:'7',unit_sys:'SI'};
  const lawIndex=new Map(catalog.formulas.map(raw=>['formulas:'+raw.law_id,{source:'formulas',id:raw.law_id,key:'formulas:'+raw.law_id,raw}]));
- const code=chunk('const formsFor=','function matchesContentView(')+chunk('function classWeight(','let relevanceSeed=')+chunk('function studyLinks(','function studyRecords(');
+ const code=chunk('const formsFor=','function matchesContentView(')+chunk('function classWeight(','let relevanceSeed=')+chunk('function relatedStudies(','function appendRelatedStudies(')+chunk('function studyLinks(','function studyRecords(');
  const api=new Function('etudes','lawIndex','filter',
-  "const view='feed';const schoolTopicMatches=()=>true;const gradeVisible=law=>classWeight(law.raw.min_grade,filter.grade)>0&&!!schoolFormId(law);const relevanceWeight=law=>classWeight(law.raw.min_grade,filter.grade);"+code+'return {studyLinks,activeForm};')(etudes,lawIndex,filter);
+  "const view='feed';const schoolTopicMatches=()=>true;const gradeVisible=law=>law.source==='etudes'||classWeight(law.raw.min_grade,filter.grade)>0&&!!schoolFormId(law);const relevanceWeight=law=>classWeight(law.raw.min_grade,filter.grade);"+code+'return {studyLinks,activeForm,relatedStudies};')(etudes,lawIndex,filter);
  const links=(id)=>api.studyLinks({sceneId:id});
  const find=(id,law)=>links(id).find(x=>x.lawId===law);
  assert.equal(find('ballistics','P056').formId,'source');
@@ -70,7 +70,16 @@ test('étude links use class forms with reviewed instantaneous and impulse forms
  assert(!scoped('ballistics','medium_only','sphere').includes('P064'));
  assert(scoped('inertia','single','ring').includes('P122'));
  assert(!scoped('inertia','single','ring').includes('P121'));
+ const law=lawIndex.get('formulas:P056'),form=api.activeForm(law);
+ const related=api.relatedStudies(law,form);
+ assert(related.some(r=>r.sceneId==='ballistics'));
+ assert.equal(new Set(related.map(r=>r.key)).size,related.length);
+ assert.deepEqual(api.relatedStudies(law,{id:'axis'}),[]);
+ filter.grade='7';
+ assert.deepEqual(api.relatedStudies(law,form),[]);
+ assert(api.relatedStudies(law,api.activeForm(law)).length);
  filter.unit_sys='CGS';assert.deepEqual(links('ballistics'),[]);
+ assert.deepEqual(api.relatedStudies(law,api.activeForm(law)),[]);
 });
 
 test('étude context rank is deterministic and follows the class profile, preserving model order on ties',()=>{
@@ -123,7 +132,8 @@ test('horizontal attention rejects clipped cards and follows the nearest visible
  assert(start>=0&&end>start);
  const distance=new Function('innerWidth','innerHeight',feed.slice(start,end)+'\nreturn distance;')(390,844);
  const track={left:20,right:370};
- const card=(left,top=320)=>({isConnected:true,stage:{getBoundingClientRect:()=>({left,right:left+100,top,bottom:top+178,width:100,height:178})},closest:()=>({getBoundingClientRect:()=>track})});
+ const card=(left,top=320)=>({isConnected:true,stage:{getBoundingClientRect:()=>({left,right:left+100,top,bottom:top+178,width:100,height:178})},closest:selector=>selector==='.etude-track'?{getBoundingClientRect:()=>track}:null});
+ assert.equal(distance({...card(145),closest:()=>({inert:true})}),Infinity);
  assert.equal(distance(card(-60)),Infinity);
  assert.equal(distance(card(340)),Infinity);
  assert(distance(card(145),true)<distance(card(25),true));

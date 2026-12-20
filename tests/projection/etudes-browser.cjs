@@ -7,6 +7,7 @@ const base=process.env.PROJECTION_SCENES_URL||'http://localhost:8765/Projection/
 
 // Switching context and paging through expressions cannot resize either band.
 async function checkSummaryGeometry(player){
+ await player.evaluate(el=>Promise.all(el.closest('.post-layer').getAnimations().map(a=>a.finished)));
  const tabs=player.locator('.tabs'),pager=player.locator('.pager'),canvas=player.locator('canvas');
  const stable=await Promise.all([tabs.boundingBox(),pager.boundingBox(),canvas.boundingBox()]);
  assert.equal(stable[0].height,44);assert.equal(stable[1].height,112);
@@ -158,6 +159,7 @@ async function run(browser,width){
  await stage.click();
  await player.locator('canvas').waitFor();
  assert.equal(await player.locator('header select,header .name:is(button),dialog').count(),0);
+ await page.locator('.post-layer').evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished)));
  const header=await player.locator('header').boundingBox(),back=page.locator('.post-layer .post-back'),heart=page.locator('.post-layer .heart');
  const backBox=await back.boundingBox(),heartBox=await heart.boundingBox(),rail=await player.locator('.rail').boundingBox();
  assert.equal(header.height,64);
@@ -373,6 +375,12 @@ async function run(browser,width){
   });
   await page.reload();
   await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('12/12 JSON'));
+  assert.equal(await page.getAttribute('[data-filter-option="units:CGS"]','aria-pressed'),'true');
+  assert.equal(await cards.count(),0);
+  await page.click('#menu');
+  await page.click('[data-filter-option="units:SI"]');
+  await cards.first().waitFor();
+  await page.click('#menu');
   await page.click('#searchToggle');await page.fill('#search','ballistics-vacuum_only-sphere');await page.click('#applySearch');
   await stage.waitFor();await center(stage);await play.click();
   await page.waitForFunction(()=>document.querySelector('.study-play')?.disabled);

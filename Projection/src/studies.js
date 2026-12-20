@@ -14,17 +14,41 @@ function renderStudyShelf(records,oldScroll=$('feed').querySelector('.etude-trac
  if(unavailable)shelf.append(make('p',t('Этюды пока доступны только в СИ.','Études are currently available only in SI.'),'caption'));
  else if(failed)shelf.append(make('p',t('Не удалось загрузить этюды.','Could not load études.'),'caption'),button(t('Перезагрузить страницу','Reload page'),()=>location.reload(),'small-btn'));
  else{
-  const track=make('div',null,'etude-track');track.tabIndex=0;track.setAttribute('aria-label',t('Горизонтальная подборка этюдов','Horizontal étude collection'));
-  track.append(...studyEntries.map(row=>card(row)));shelf.append(track);wireHorizontalTrack(track);
+  shelf.append(studyPreviews(studyEntries));
  }
  // Place after two knowledge posts, or after the last if the filtered queue is shorter.
  feed.insertBefore(shelf,feed.children[2]||null);
  if(preserve){const track=shelf.querySelector('.etude-track');if(track)track.scrollLeft=oldScroll;}
 }
-function studyLinks(row){
+function studyPreviews(records,context=null){
+ const track=make('div',null,'etude-track');
+ track.tabIndex=0;
+ track.setAttribute('aria-label',t('Горизонтальная подборка этюдов','Horizontal étude collection'));
+ track.append(...records.map(row=>card(row,false,context)));
+ wireHorizontalTrack(track);
+ return track;
+}
+function relatedStudies(law,form){
+ if(!etudes?.bindings[law.id]||!gradeVisible(law)||!availableForms(law).some(f=>f.id===form.id))return [];
+ const bindings=etudes.selectScenes({registry:etudes.bindings,source:law.source,id:law.id,
+  visible:true,formId:form.id,unitSystem:filter.unit_sys});
+ return etudes.studies.filter(row=>gradeVisible(row)&&bindings.some(b=>studyBindingMatches(row,b)));
+}
+function appendRelatedStudies(container,law,form){
+ const studies=relatedStudies(law,form);
+ if(!studies.length)return;
+ const shelf=make('section',null,'etude-shelf');
+ shelf.append(make('h2',t('Связанные этюды','Related studies'),'collection-heading'),
+  studyPreviews(studies,{studies,law,form}));
+ container.append(shelf);
+}
+function studyLinks(row,context=null){
  return etudes.links(row.sceneId,id=>{
   const law=lawIndex.get('formulas:'+id);
-  if(!law||!gradeVisible(law)||!schoolTopicMatches(law,view!=='favorites'))return null;
+  if(!law||!gradeVisible(law))return null;
+  if(context?.law===law)return {source:law.source,visible:true,unitSystem:filter.unit_sys,
+   formIds:[context.form.id],weight:relevanceWeight(law)};
+  if(!schoolTopicMatches(law,view!=='favorites'))return null;
   const form=activeForm(law);
   if(!form)return null;
   return {source:law.source,visible:true,unitSystem:filter.unit_sys,
@@ -94,11 +118,11 @@ function pageTrack(node,axis,neighbor,commit){
  }
  return {drag,finish};
 }
-function studyTrack(el,index){
+function studyTrack(el,index,context=null){
  return pageTrack(el,'Y',d=>{
-  const row=studyEntries[index+d];
+  const row=(context?.studies||studyEntries)[index+d];
   if(!row)return null;
-  const next=card(row,true);
+  const next=card(row,true,context);
   next.previewOnly=true;
   const back=postBack.cloneNode(true);
   (next.querySelector('.series > header')||next).prepend(back);
@@ -240,10 +264,10 @@ function studyRecords(){
 }
 // Scene changes replace the current history entry. The original shelf stays mounted.
 function changeStudy(index,session){
- const frame=opened,row=studyEntries[index];
+ const frame=opened,row=(frame?.context?.studies||studyEntries)[index];
  if(!row||frame?.row.source!=='etudes'||row.key===frame.key)return;
 
- const node=card(row,true);
+ const node=card(row,true,frame.context);
  if(row.series||row.circuitPairs)session?.playback.enter(row.id);
  node.studySession=session;
  Object.assign(frame,{node,row,key:row.key,scroll:0,focus:null});
@@ -272,22 +296,23 @@ function studyLawEntries(groups,resolve){
  }
  return [...index.values()];
 }
-function studyPost(el,row){
+function studyPost(el,row,context){
  const heart=el.querySelector('.heart'),laws=make('div',null,'study-laws'),summary=make('span',null,'study-summary');
  el.className='study-view';
  const loading=make('p',t('Загрузка…','Loading…'));
  el.replaceChildren(loading);
  const description=make('section',null,'study-overview');
  description.append(laws);
- const index=studyEntries.findIndex(r=>r.key===row.key);
- const vertical=studyTrack(el,index);
+ const records=context?.studies||studyEntries;
+ const index=records.findIndex(r=>r.key===row.key);
+ const vertical=studyTrack(el,index,context);
  heart.slot='favorite';description.slot='description';summary.slot='summary';
  const labels={period:['Период','Period'],path:['Траектория','Path'],measure:['Высота','Height'],forces:['Силы','Forces'],
   energy:['Энергия','Energy'],speed:['Скорость','Speed'],acceleration:['Ускорение','Acceleration'],
   rotation:['Вращение','Rotation'],radius:['Радиус','Radius'],torque:['Момент силы','Torque'],
   impulse:['Импульс','Momentum'],distance:['Расстояние','Distance'],change:['Изменение','Change']};
  let groups,renderedGroups,entries=[],selectedContexts=new Set(),lawWidth=0;
- const linked=studyLinks(row);
+ const linked=studyLinks(row,context);
  function zones(phenomenon,graphs,shape){
   groups=etudes.zones(row.sceneId,phenomenon,graphs,linked,rankStudyItems,shape);
   return groups;
@@ -341,7 +366,7 @@ function studyPost(el,row){
  globalThis.ProjectionSceneBundle.load('player.mjs').then(({createPlayer,createSession})=>{
   const session=el.studySession??=createSession();
   const player=createPlayer({sceneId:row.sceneId,studyId:row.id,phenomenon:row.phenomenon,shape:row.shape,session,
-   feedOrder:studyEntries.map(title),current:studyEntries.findIndex(r=>r.key===row.key),
+   feedOrder:records.map(title),current:index,initialLaw:context?.law.id,
    previewOnly:el.previewOnly,vertical,zones,onSelection,contextLabel:id=>t(...labels[id])});
   player.append(heart,summary,description);
   const back=el.querySelector('.post-back');if(back)player.prepend(back);
@@ -373,14 +398,14 @@ function staticSeries(el,row){
  el.navigateScene=move;draw();
  return el;
 }
-function studyCard(el,top,row,post){
+function studyCard(el,top,row,post,context){
  if(post&&row.circuitPairs)return circuitSeries(el,row);
  if(post&&row.series?.post.static_series)return staticSeries(el,row);
  if(post&&row.series)return triangleSeries(el,row);
- if(post){studyPost(el,row);return el}
+ if(post){studyPost(el,row,context);return el}
  el.classList.add('study');
  const name=title(row);
- const heading=button(name,()=>openPost(row,heading),'knowledge-title');
+ const heading=button(name,()=>openPost(row,heading,true,context),'knowledge-title');
  top.prepend(heading);
  if(row.series||row.circuitPairs){
   const cover=button(null,()=>openPost(row,cover),'study-stage series-cover');
@@ -389,6 +414,6 @@ function studyCard(el,top,row,post){
   el.append(cover);return el;
  }
  top.append(make('span',t('Этюд · СИ','Study · SI'),'caption'));
- el.append(etudes.preview(row,name,e=>openPost(row,e.currentTarget),t));
+ el.append(etudes.preview(row,name,e=>openPost(row,e.currentTarget,true,context),t));
  return el;
 }

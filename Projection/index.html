@@ -443,6 +443,16 @@ study-preview{display:block;position:relative;width:min(100%,32vh,300px);margin:
 .study-view .series-body > .rule-projection{align-self:center;justify-self:center;min-width:0}
 .study-view .series-context-description{align-self:start}
 @media(max-height:520px){.series-body{gap:4px;grid-template-rows:29px minmax(0,1fr) 77px;padding:2px 0}.series-context-info{gap:2px}.series-context-description{font-size:12px}}
+
+.post-bar{gap:6px;padding:0;min-height:60px;color:white}
+.post-bar .post-back{color:white;width:40px;height:46px;flex:none;font:28px/1 system-ui;padding:0}
+.post-bar .post-trail{color:white;font-size:14px;max-width:35%}
+.post-bar .card-head{margin-left:auto;padding:0;min-width:0;color:white}
+.post-bar .category{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.post-bar .heart{flex:none}
+.post-layer .etude-track .study{border:1px solid #56565e;border-radius:12px;background:var(--panel)}
+.post-layer .etude-track .study .card-head{padding-inline:7px}
+.post-layer .etude-track .knowledge-title{cursor:pointer}
 </style></head><body><main class="app"><header id="topicBar" class="topic-bar"><section id="searchPanel" role="search" hidden>
  <div class="search-row">
   <input id="search" type="search" autocomplete="off" placeholder="Формула, величина, исследователь…" aria-label="Поиск знаний" aria-controls="searchResults">
@@ -3278,7 +3288,7 @@ async function start(card){
 }
 
 function distance(card,auto=false){
- if(!card?.isConnected)return Infinity;
+ if(!card?.isConnected||card.closest('[inert]'))return Infinity;
  const r=card.stage.getBoundingClientRect();
  const track=card.closest('.etude-track')?.getBoundingClientRect();
  const left=Math.max(0,track?.left??0),right=Math.min(innerWidth,track?.right??innerWidth);
@@ -4208,7 +4218,10 @@ function mountPortrait(host,root,o){
    const chip=control(g.name,g.symbol+(g.columns?'':'(t)'),()=>selectGraph(g),'chip');
    chip.dataset.graph=g.id;return chip;
   }));
-  choose(primary);
+  // Apply the originating law once. Reconnecting a frame keeps the user's selection.
+  const initial=!s.graphId&&o.initialLaw&&options.find(g=>g.laws.some(l=>l.lawId===o.initialLaw));
+  if(initial)selectGraph(initial);
+  else choose(primary);
  }
  function choose(group){
   const choices=group.functions;
@@ -5206,7 +5219,7 @@ Object.assign(exports,{data});
 "studies.mjs":function(requireModule,exports,load,posterURL){
 const {createScene,scenario}=requireModule("model.mjs");
 const {graphOptions,contextOptions}=requireModule("graphs.mjs");
-for(const key of ["bindings"])exports[key]=requireModule("handbook-adapter.mjs")[key];
+for(const key of ["bindings","selectScenes"])exports[key]=requireModule("handbook-adapter.mjs")[key];
 const {data}=requireModule("scene-data.mjs");
 const {bindings,selectScenes}=requireModule("handbook-adapter.mjs");
 
@@ -5366,6 +5379,32 @@ function migrateFavorites(records){
   }
  }
  if(changed)save('projection-feed-favorites-v1',[...favs]);
+}
+
+const contextKey='projection-context-v1';
+function saveContext(){
+ if(!snapshot)return;
+ const {grade,type,unit_sys,contentView,sort}=filter;
+ save(contextKey,{grade,type,unit_sys,contentView,sort,subjects:[...subjects],topics:[...topics]});
+}
+function restoreContext(firstLoad){
+ const saved=firstLoad?store(contextKey,null):null;
+ const source=saved||filter,defaults=defaultFilters();
+ const {min_grade,max_grade}=ProjectionContentPolicy.school;
+ const grades=Array.from({length:max_grade-min_grade+1},(_,i)=>String(min_grade+i));
+ const types=['all','laws','elements','etudes',...['statements','resources'].filter(id=>rows.some(r=>r.source===id))];
+ const choices={grade:grades,type:types,unit_sys:unitSystemOptions().map(([id])=>id),sort:['relevance','old','new'],contentView:['general','scalar']};
+ for(const [key,allowed] of Object.entries(choices)){
+  filter[key]=allowed.includes(source[key])?source[key]:defaults[key];
+ }
+ const groups=contextGroups().map(g=>g.id);
+ const selected=firstLoad?saved?.subjects:[...subjects];
+ subjects=new Set(Array.isArray(selected)?groups.filter(id=>selected.includes(id)):groups);
+ if(selected?.length&&!subjects.size)subjects=new Set(groups);
+ const valid=new Set(topicDefs(true).filter(t=>subjects.has(t.group)).map(t=>t.key));
+ const keys=firstLoad?saved?.topics:[...topics];
+ topics=new Set(Array.isArray(keys)?keys.filter(key=>valid.has(key)):[]);
+ if(saved||!firstLoad)saveContext();
 }
 const formsFor=row=>row.source==='formulas'?[{
  id:'source',name:['Source','Исходная'],notation:'source',representation:row.raw.components?.[0]?.representation,
@@ -6290,9 +6329,10 @@ function postHeader(el,row,post){
  const top=make('div',null,'card-head');
  const heart=button(null,()=>{
   heart.setAttribute('aria-pressed',String(toggleFavorite(row.key)));
-  if(post)syncFavorite(row.key);
+  if(post||opened)syncFavorite(row.key);
   else if(view==='favorites')render();
  },'icon-btn heart');
+ heart.dataset.favoriteKey=row.key;
  heart.setAttribute('aria-label',t('В избранное','Favorite'));
  heart.setAttribute('aria-pressed',String(favs.has(row.key)));
  heart.append(heartIcon());
@@ -6705,15 +6745,7 @@ function bothSidesCard(row,post){
  postHeader(el,row,post);
  const zone=make('div',null,'formula-zone');zone.append(bothSidesSelector(row,post));el.append(zone);
  const bottom=make('div',null,'card-bottom'),heading=post?make('h1',bothSidesTitle(),'knowledge-title'):button(bothSidesTitle(),()=>openPost(row,el),'knowledge-title');if(!post)heading.setAttribute('aria-haspopup','dialog');bottom.append(heading);el.append(bottom);
- if(post){
-  const extra=make('div',null,'details'),source=make('details');source.append(make('summary',t('Правила преобразования','Transformation rules')));
-  for(const member of row.operationMembers){
-   const item=make('div',null,'knowledge-context-rule'),r=member.raw;
-   const link=button(null,()=>openPost(member,link),'knowledge-rule-open');link.dataset.member=member.key;link.append(ruleProjection(member));item.append(link);
-   if(r.conditions)item.append(make('p',t('Условия: ','Conditions: ')+r.conditions,'caption'));source.append(item);
-  }
-  extra.append(source);el.append(extra);
- }else{
+ if(!post){
   el.dataset.openable='';el.addEventListener('click',e=>{if(e.target.closest('button,a,input,select,summary,details,[data-both-chain]')||getSelection()?.toString())return;openPost(row,el);});
  }
  return el;
@@ -6752,7 +6784,6 @@ function numericSpan(integer,frac,kind,full,{exponent=null,onToggle=null}={}){
 }
 function decimalFraction(value){const str=String(value),m=str.match(/^([+-]?)(\d+)(?:\.(\d+))?(?:e([+-]?\d+))?$/i);if(!m)throw Error('Not a finite decimal');const frac=m[3]||'',exp=Number(m[4]||0)-frac.length;let n=BigInt(m[2]+frac)*(m[1]==='-'?-1n:1n),d=1n;if(exp>=0)n*=10n**BigInt(exp);else d=10n**BigInt(-exp);return reduceFraction(n,d);}
 function reduceFraction(n,d){if(!d)throw Error('Zero denominator');if(d<0n){n=-n;d=-d;}let a=n<0n?-n:n,b=d;while(b){const x=a%b;a=b;b=x;}return {n:n/a,d:d/a};}
-function scaleFraction(s){if(s.exactScale){const r=reduceFraction(BigInt(s.exactScale.numerator),BigInt(s.exactScale.denominator));if(!(r.n>0n))throw Error('Invalid scale');return r;}return decimalFraction(s.factor);}
 function decimalExpansion(r){const {n,d}=reduceFraction(r.n,r.d),abs=n<0n?-n:n;let remaining=abs%d,frac='',q=d;while(q%2n===0n)q/=2n;while(q%5n===0n)q/=5n;const finite=q===1n;const integer=(n<0n?'−':'')+String(abs/d);for(let i=0;remaining&&i<(finite?ProjectionContentPolicy.numbers.finite_decimal_limit:ProjectionContentPolicy.numbers.periodic_decimal_limit);i++){remaining*=10n;frac+=String(remaining/d);remaining%=d;}
  const exact=finite&&!remaining;return {integer,frac,kind:exact?'finite':'periodic',full:exact?integer+(frac?'.'+frac:''):String(n)+'/'+String(d)};
 }
@@ -6766,17 +6797,6 @@ function constantLine(row,context){const raw=row.raw;if(raw.value===undefined||r
  if(typeof val==='number'&&Number.isFinite(val)){const irrational=raw.number_kind==='irrational'||knownIrrational(row.id),kind=irrational?'irrational':ProjectionContentPolicy.numbers.unknown_ids.includes(row.id)?'unknown':'finite';const scientific=val!==0&&(Math.abs(val)>=ProjectionContentPolicy.numbers.scientific_max||Math.abs(val)<ProjectionContentPolicy.numbers.scientific_min);const [mantissa,exp]=scientific?val.toExponential().split('e'):[String(val),'0'];const v=decimalExpansion(decimalFraction(mantissa)),exponent=Number(exp),intrinsicallyApprox=irrational||raw.exact===false||ProjectionContentPolicy.numbers.approximate_ids.includes(row.id);const setRelation=expanded=>{relation.textContent=intrinsicallyApprox||(!expanded&&v.frac.length>ProjectionContentPolicy.numbers.compact_decimal_digits)?'≈':'=';};setRelation(false);line.append(numericSpan(v.integer,v.frac,kind,localizedNumberString(String(val)),{exponent,onToggle:setRelation}));}else{try{line.append(MatchinML.render(String(val),registry,{symbolic:true}));}catch{line.append(make('span',String(val)));}}
  if(unit)line.append(unit);return line;
 }
-function usConversions(row){const U=snapshot?.data.units,ids=new Set(U?.groups?.us_customary?.scale_ids||[]);if(!ids.size||row.subject!=='physics'||row.source!=='quantities'||!Object.hasOwn(ProjectionContentPolicy.customary_metric_reference,row.id))return null;
- const source=U.units?.[row.raw.dimension]||[],targets=source.filter(s=>ids.has(s.id)&&s.exactScale&&!s.offset);if(!targets.length)return null;
- const block=make('details',null,'scale-conversions');block.append(make('summary',t('Американские единицы','US customary units')+' · '+targets.length));
- // Display a familiar metric comparison scale for length/volume; it is not the canonical basis.
- const metricId=ProjectionContentPolicy.customary_metric_reference[row.id];
- const metric=source.find(s=>s.id===metricId);if(!metric)return null;const baseSymbol=metric.symbol?label(metric.symbol):t('кг','kg');
- const base=scaleFraction(metric);
- for(const unit of targets){try{const u=scaleFraction(unit),forward=reduceFraction(u.n*base.d,u.d*base.n),inverse=reduceFraction(forward.d,forward.n),a=decimalExpansion(forward),b=decimalExpansion(inverse),sym=label(unit.symbol);const d=make('details',null,'scale-conversion-row');d.dataset.scaleId=unit.id;const summary=make('summary');const line=make('span',null,'scale-conversion-line');line.append(make('span','1 '+sym),make('span',a.frac.length>ProjectionContentPolicy.numbers.compact_decimal_digits?'≈':'='),numericSpan(a.integer,a.frac,a.kind,localizedNumberString(a.full)),make('span',baseSymbol));summary.append(line);d.append(summary);const full=make('div',null,'conversion-full');full.append(make('div',t('Точно: ','Exact: ')+'1 '+sym+' = '+localizedNumberString(a.full)+' '+baseSymbol));const back=make('div',null,'scale-conversion-line');back.append(make('span','1 '+baseSymbol),make('span',b.frac.length>ProjectionContentPolicy.numbers.compact_decimal_digits?'≈':'='),numericSpan(b.integer,b.frac,b.kind,localizedNumberString(b.full)),make('span',sym));full.append(back);if(b.kind==='periodic')full.append(make('div',t('Периодическая дробь; точное отношение: ','Repeating decimal; exact ratio: ')+b.full,'numeric-note'));else full.append(make('div',t('Точно: ','Exact: ')+localizedNumberString(b.full)+' '+sym,'numeric-note'));d.append(full);block.append(d);}catch{}}
- return block.childElementCount>1?block:null;
-}
-
 function renderMath(row,zone,{post=false,context=null,form=null}={}){
  if(['statements','resources','geometry'].includes(row.source)){
   zone.append(make('p',row.raw.conclusion||category(row)+(post?'':' · '+label(row.raw.description)),'caption'));return;
@@ -6929,37 +6949,28 @@ function relatedContent(row,container){
   link.dataset.related=target.key;container.append(link);
  }
 }
-function details(row,hist,context=null,form=null,post=false){const e=make('div',null,'details'),r=row.raw,restrictedRoles=row.source==='quantities'&&gradeUsages(row).length<(row.usages||[]).length,description=restrictedRoles?'':label(row.source==='formulas'?presentationText(row,'description',form||activeForm(row)):r.description)||r.notes,conditions=label(row.source==='formulas'?presentationText(row,'conditions',form||activeForm(row)):r.conditions);if(description)e.append(make('p',description));if(conditions&&!['formulas','transformations','inference'].includes(row.source))e.append(make('p',t('Условия: ','Conditions: ')+conditions));if(row.source==='quantities'&&r.dimension){e.append(make('p',t('Размерность: ','Dimension: ')+r.dimension));const conversions=usConversions(row);if(conversions)e.append(conversions);}const components=form?.components||r.components;if(row.source==='formulas'&&components?.length){const d=make('details');d.append(make('summary',t('Компоненты · ','Components · ')+components.length));const list=make('ul');const seen=new Set();for(const c of components){const q=quantityIndex.get(c.ref_id);if(!q)continue;const ctx=usageContext(q,[c]),key=q.id+'|'+c.symbol+'|'+c.role;if(seen.has(key))continue;seen.add(key);const item=make('li');const display=unvector(c.symbol)||ctx.symbol,componentName=c.context_name?notationName(c.context_name):roleLabel(q,c);item.append(post?button(display+' · '+componentName,()=>navigateComponent(row,[c],form||activeForm(row),display,item),'component-reference'):make('span',display+' · '+componentName));if(q.subject==='physics'){const u=unitView(q,ctx.usageRole);if(u)item.append(u);}list.append(item);}d.firstElementChild.textContent=t('Компоненты · ','Components · ')+seen.size;d.append(list);e.append(d);}if(hist.h.notes||(!post&&hist.credits.length)||(hist.topics||[]).length||(hist.h.events||[]).length){const d=make('details');d.append(make('summary',t('История знания','History of knowledge')));if(hist.h.notes)d.append(make('p',hist.h.notes));if(hist.date)d.append(make('p',dateText(hist.date),'caption'));for(const c of post?[]:hist.credits){const p=make('p');p.append(button(personName(c.person_id),()=>openAuthor(c.person_id),'small-btn'),document.createTextNode(' · '+c.role+(c.year?' · '+c.year:'')));if(c.source_url&&/^https:\/\//.test(c.source_url)){const a=make('a',t('Источник','Source'));a.href=c.source_url;a.target='_blank';a.rel='noopener';p.append(document.createTextNode(' · '),a)}d.append(p);}for(const topic of hist.topics){const date=dateText(topic.date);d.append(make('p',label(topic.name)+(date?' · '+date:''),'caption'));}for(const ev of hist.h.events||[])d.append(make('p',dateText(ev),'caption'));e.append(d);}const f=form||activeForm(row);if(row.source==='formulas'){
- if(f?.id!=='source')e.append(make('p',label(f.name),'caption'));
- if(conditions&&f?.condition_scope!=='replace')e.append(make('p',t('Условия: ','Conditions: ')+conditions));
- const formConditions=label(f?.conditions);
- if(formConditions&&(f?.condition_scope==='replace'||formConditions!==conditions))e.append(make('p',formConditions,'caption'));
- const alternatives=post?distinctFormAlternatives(row,f):[];
- if(alternatives.length){
-  const more=make('details',null,'law-variants');
-  more.append(make('summary',t('Другие записи','Other forms')+' · '+alternatives.length));
-  // Defer building hidden math, especially on posts with several long variants.
-  more.addEventListener('toggle',()=>{
-   if(!more.open||more.children.length>1)return;
-   for(const variant of alternatives){
-    const b=button(label(variant.name),()=>openPost(row,b,true,null,variant),'component-reference');
-    b.dataset.form=variant.id;
-    const zone=make('div',null,'formula-zone');
-    renderFormula(row,zone,variant,true);
-    more.append(b,zone);
-    if(variant.conditions)more.append(make('p',label(variant.conditions),'caption'));
-   }
-   settle(more);
-  });
-  e.append(more);
+function details(row,hist,context=null,form=null,post=false){
+ const e=make('div',null,'details'),r=row.raw;
+ const restrictedRoles=row.source==='quantities'&&gradeUsages(row).length<(row.usages||[]).length;
+ const f=form||activeForm(row);
+ const field=key=>label(row.source==='formulas'?presentationText(row,key,f):r[key]);
+ const description=restrictedRoles?'':field('description')||r.notes;
+ const conditions=field('conditions');
+ if(description)e.append(make('p',description));
+ if(conditions&&!['transformations','inference'].includes(row.source)&&f?.condition_scope!=='replace'){
+  e.append(make('p',t('Условия: ','Conditions: ')+conditions));
  }
-}if(post)relatedContent(row,e);if(row.source==='quantities')e.append(relatedLaws(row,context));
- // Scene availability is resolved by the canonical law and current presentation.
- if(post&&row.source==='formulas'&&etudes&&gradeVisible(row)&&f?.id){
-  const sceneContext={registry:etudes.bindings,source:row.source,id:row.id,visible:true,formId:f.id,unitSystem:filter.unit_sys,lang:state.lang};
-  globalThis.ProjectionSceneBundle.load('handbook-adapter.mjs').then(m=>{if(e.isConnected)m.attachHandbookScene(e,sceneContext)}).catch(()=>{});
+ if(row.source==='quantities'&&r.dimension)e.append(make('p',t('Размерность: ','Dimension: ')+r.dimension));
+ if(row.source==='formulas'&&f){
+  if(f.id!=='source')e.append(make('p',label(f.name),'caption'));
+  const formConditions=label(f.conditions);
+  if(formConditions&&(f.condition_scope==='replace'||formConditions!==conditions))e.append(make('p',formConditions,'caption'));
  }
- return e;}
+ if(post)relatedContent(row,e);
+ if(row.source==='quantities')e.append(relatedLaws(row,context));
+ if(post&&row.source==='formulas'&&f)appendRelatedStudies(e,row,f);
+ return e;
+}
 function heartIcon(){const s=svgEl('svg',{viewBox:'0 0 32 32','aria-hidden':'true'});s.append(svgEl('path',{d:'M16 28 4.5 16C-3 6 9 0 16 9 23 0 35 6 27.5 16Z'}));return s;}
 
 // The two chains are presentation state only. Unit selection never changes the global SI/CGS basis.
@@ -7103,7 +7114,7 @@ function quantitySelector(row,context,article,hist){let ctx={...(context||quanti
  renderHeader();return root;
 }
 
-function card(row,post=false,context=null,preferredForm=null){if(row.knowledgePost)return knowledgeCard(row,post);if(row.operationMembers)return bothSidesCard(row,post);if(row.source==='unit-filter')return unitFilterPage(row);if(row.source==='collection')return collectionPage(row);const hist=history(row),el=make('article',null,'knowledge');el.dataset.key=row.key;el.dataset.format=row.source==='etudes'?(row.series||row.circuitPairs?'construction':'video'):'object';const top=postHeader(el,row,post);if(row.source==='etudes')return studyCard(el,top,row,post);if(post&&row.subject==='physics'){const tags=renderPhysicsTags(row);if(tags)el.append(tags);}if(post&&isQuantity(row)){el.classList.add('quantity-detail');el.append(quantitySelector(row,context,el,hist));el.append(details(row,hist,context,null,true));return el;}const zone=make('div',null,'formula-zone');const f=activeForm(row,post,preferredForm);renderMath(row,zone,{post,context,form:f});if(context&&row.source==='quantities'){const glyph=zone.querySelector('mi');if(glyph)glyph.classList.add('quantity-symbol');}el.append(zone);if(f?.notation==='axis')el.append(make('div',label(f.name),'projection-axis-label'));const bottom=make('div',null,'card-bottom');if(isQuantity(row)){el.classList.add('quantity-detail');bottom.append(make('h1',context?contextTitle(row,context):title(row),'knowledge-title'));el.append(bottom);el.append(details(row,hist,context,f,post));return el;}const identity=make('div',null,'knowledge-identity');if(!post&&hist.credits.length)identity.append(authorAvatar(hist));else identity.classList.add('no-credits');const info=make('div',null,'identity-text');const toggle=post?make('h1',context?contextTitle(row,context):title(row),'knowledge-title'):button(title(row),()=>openPost(row,el),'knowledge-title');if(!post)toggle.setAttribute('aria-haspopup','dialog');info.append(toggle);if(!post&&hist.credits.length){const authors=make('div',null,'authors');hist.credits.forEach((c,i)=>{if(i)authors.append(document.createTextNode(' · '));authors.append(button(personName(c.person_id),()=>openAuthor(c.person_id)));});if(hist.context)authors.append(make('span',t(' · исторический контекст',' · historical context'),'context-credit'));info.append(authors);}identity.append(info);if(hist.date){const year=make('span',dateText(hist.date),'year');year.setAttribute('aria-label',dateText(hist.date));identity.append(year);}bottom.append(identity);el.append(bottom);if(post)el.append(details(row,hist,context,f,post));if(!post){el.dataset.openable='';el.addEventListener('click',e=>{if(e.target.closest('button,a,input,select,summary,details,[data-component-link],[data-component-container]')||getSelection()?.toString())return;openPost(row,el)})}return el;}
+function card(row,post=false,context=null,preferredForm=null){if(row.knowledgePost)return knowledgeCard(row,post);if(row.operationMembers)return bothSidesCard(row,post);if(row.source==='unit-filter')return unitFilterPage(row);if(row.source==='collection')return collectionPage(row);const hist=history(row),el=make('article',null,'knowledge');el.dataset.key=row.key;el.dataset.format=row.source==='etudes'?(row.series||row.circuitPairs?'construction':'video'):'object';const top=postHeader(el,row,post);if(row.source==='etudes')return studyCard(el,top,row,post,context);if(post&&isQuantity(row)){el.classList.add('quantity-detail');el.append(quantitySelector(row,context,el,hist));el.append(details(row,hist,context,null,true));return el;}const zone=make('div',null,'formula-zone');const f=activeForm(row,post,preferredForm);renderMath(row,zone,{post,context,form:f});if(context&&row.source==='quantities'){const glyph=zone.querySelector('mi');if(glyph)glyph.classList.add('quantity-symbol');}el.append(zone);if(f?.notation==='axis')el.append(make('div',label(f.name),'projection-axis-label'));const bottom=make('div',null,'card-bottom');if(isQuantity(row)){el.classList.add('quantity-detail');bottom.append(make('h1',context?contextTitle(row,context):title(row),'knowledge-title'));el.append(bottom);el.append(details(row,hist,context,f,post));return el;}const identity=make('div',null,'knowledge-identity');if(!post&&hist.credits.length)identity.append(authorAvatar(hist));else identity.classList.add('no-credits');const info=make('div',null,'identity-text');const toggle=post?make('h1',context?contextTitle(row,context):title(row),'knowledge-title'):button(title(row),()=>openPost(row,el),'knowledge-title');if(!post)toggle.setAttribute('aria-haspopup','dialog');info.append(toggle);if(!post&&hist.credits.length){const authors=make('div',null,'authors');hist.credits.forEach((c,i)=>{if(i)authors.append(document.createTextNode(' · '));authors.append(button(personName(c.person_id),()=>openAuthor(c.person_id)));});if(hist.context)authors.append(make('span',t(' · исторический контекст',' · historical context'),'context-credit'));info.append(authors);}identity.append(info);if(hist.date){const year=make('span',dateText(hist.date),'year');year.setAttribute('aria-label',dateText(hist.date));identity.append(year);}bottom.append(identity);el.append(bottom);if(post)el.append(details(row,hist,context,f,post));if(!post){el.dataset.openable='';el.addEventListener('click',e=>{if(e.target.closest('button,a,input,select,summary,details,[data-component-link],[data-component-container]')||getSelection()?.toString())return;openPost(row,el)})}return el;}
 function settleComponentHits(el){
  for(const hit of el.querySelectorAll('.component-hit'))hit.remove();
  if(!matchMedia('(max-width: 600px), (pointer: coarse)').matches)return;
@@ -7239,6 +7250,7 @@ function renderAuthor(){const h=$('authorHead');h.hidden=!author;h.replaceChildr
 // Give immediate feedback on controls, commit only the last state in a burst.
 let contextTimer,resetPosition=false;
 function scheduleContext(resetScroll=true){
+ saveContext();
  limit=18;
  resetPosition||=resetScroll;
  clearTimeout(contextTimer);
@@ -7455,7 +7467,7 @@ document.addEventListener('pointerdown',e=>{
 });
 $('gradeToggle').onclick=()=>{const open=$('gradeOptions').hidden;$('gradeOptions').hidden=!open;$('gradeToggle').setAttribute('aria-expanded',String(open));};
 $('menu').onclick=()=>{const open=$('settings').hidden;setSettings(open);if(open){window.scrollTo(0,0);revealTopicBar();}};
-$('favToggle').onclick=()=>fromPost(()=>{setContextMenu(false);view=view==='favorites'?'feed':'favorites';author='';filter={...filter,search:'',type:'all',author:'',period:'all'};$('search').value='';$('searchPanel').hidden=true;$('searchToggle').setAttribute('aria-pressed','false');limit=18;render();window.scrollTo(0,0)});$('backAuthor').onclick=()=>{author='';render()};$('language').onclick=()=>{state.lang=state.lang==='ru'?'en':'ru';render()};$('reset').onclick=()=>{topics=new Set();subjects=new Set(contextGroups().map(x=>x.id));author='';view='feed';filter=defaultFilters();rebuildUnits();$('search').value='';limit=18;render()};$('refresh').onclick=refresh;
+$('favToggle').onclick=()=>fromPost(()=>{setContextMenu(false);view=view==='favorites'?'feed':'favorites';author='';filter={...filter,search:'',type:'all',author:'',period:'all'};$('search').value='';$('searchPanel').hidden=true;$('searchToggle').setAttribute('aria-pressed','false');limit=18;render();window.scrollTo(0,0)});$('backAuthor').onclick=()=>{author='';render()};$('language').onclick=()=>{state.lang=state.lang==='ru'?'en':'ru';render()};$('reset').onclick=()=>{try{localStorage.removeItem(contextKey)}catch{}topics=new Set();subjects=new Set(contextGroups().map(x=>x.id));author='';view='feed';filter=defaultFilters();rebuildUnits();$('search').value='';limit=18;render()};$('refresh').onclick=refresh;
 
 // Keep frame identity independent of rendering and browser history events.
 function createPostHistory(session){
@@ -7480,14 +7492,22 @@ function createPostHistory(session){
 }
 let opened=null,afterClose=null,feedOrigin=null,feedFocus=null,feedY=0;
 const frames=createPostHistory('projection-'+Date.now());
-const postLayer=make('section',null,'post-layer');postLayer.hidden=true;postLayer.setAttribute('role','dialog');postLayer.setAttribute('aria-modal','false');postLayer.setAttribute('aria-label','Пост');const postShell=make('div',null,'post-shell'),postBar=make('header',null,'post-bar'),postBack=button('← Назад',()=>closePost(),'post-back'),postTrail=make('span',null,'post-trail'),postContent=make('div',null,'feed');postBar.append(postBack,postTrail);postShell.append(postBar,postContent);postLayer.append(postShell);document.body.append(postLayer);const app=document.querySelector('.app');
+const postLayer=make('section',null,'post-layer');postLayer.hidden=true;postLayer.setAttribute('role','dialog');postLayer.setAttribute('aria-modal','false');postLayer.setAttribute('aria-label','Пост');const postShell=make('div',null,'post-shell'),postBar=make('header',null,'post-bar'),postBack=button('‹',()=>closePost(),'post-back'),postTrail=make('span',null,'post-trail'),postContent=make('div',null,'feed');postBar.append(postBack,postTrail);postShell.append(postBar,postContent);postLayer.append(postShell);document.body.append(postLayer);const app=document.querySelector('.app');
 postLayer.addEventListener('keydown',e=>{
  const move=opened?.node.navigateScene;
  if(e.defaultPrevented||!move||e.altKey||e.ctrlKey||e.metaKey)return;
  const step={ArrowLeft:['x',-1],ArrowRight:['x',1],ArrowUp:['y',-1],ArrowDown:['y',1]}[e.key];
  if(step){e.preventDefault();move(...step);}
 });
-function syncFavorite(key){for(const el of [...$('feed').querySelectorAll('[data-key]'),...[...frames.values()].map(f=>f.node)])if(el?.dataset.key===key)el.querySelector('.heart')?.setAttribute('aria-pressed',String(favs.has(key)))}
+function syncFavorite(key){
+ const pressed=String(favs.has(key));
+ const containers=[$('feed'),postBar,...[...frames.values()].map(frame=>frame.node)];
+ for(const container of containers){
+  for(const heart of container.querySelectorAll('[data-favorite-key]')){
+   if(heart.dataset.favoriteKey===key)heart.setAttribute('aria-pressed',pressed);
+  }
+ }
+}
 function saveFrame(){if(opened){opened.scroll=postLayer.scrollTop;opened.focus=document.activeElement;}}
 function enterPanel(node,x,y){
  if(!motionEnabled(node))return;
@@ -7496,13 +7516,16 @@ function enterPanel(node,x,y){
 }
 function showFrame(frame){
  // A forward history entry can outlive the profile or unit system that created it.
- if(frame.row.source==='etudes'&&!studyRecords().some(r=>r.key===frame.key&&matches(r))){
+ if(frame.row.source==='etudes'&&!(frame.context?.studies
+  ?relatedStudies(frame.context.law,frame.context.form).some(r=>r.key===frame.key)
+  :studyRecords().some(r=>r.key===frame.key&&matches(r)))){
   restoreFeed();
   return;
  }
- etudes?.suspend(true);
+ etudes?.suspend(!frame.node.querySelector('.etude-track'));
  dismissAuthors();
  const previous=opened;
+ if(previous?.head)previous.node.prepend(previous.head);
  saveFrame();
  if(!previous){
   setContextMenu(false);setSettings(false);feedY=window.scrollY;feedOrigin=frame.rootOrigin;feedFocus=frame.entryOrigin;
@@ -7512,11 +7535,23 @@ function showFrame(frame){
  const vertical=frame.row.source==='etudes';
  postLayer.classList.toggle('vertical',vertical);
  postLayer.setAttribute('aria-label',vertical?title(frame.row):t('Пост','Post'));
- postBack.textContent=vertical?'‹':t('← Назад','← Back');
  postBack.setAttribute('aria-label',t('Назад','Back'));
  postBack.slot=vertical?'back':'';
  if(vertical)(frame.node.querySelector('projection-scene-player,.series > header')||frame.node).prepend(postBack);
- else postBar.prepend(postBack);
+ else {
+  const head=frame.node.querySelector(':scope > .card-head');
+  postBar.replaceChildren(postBack,postTrail);
+  if(head){
+   frame.head=head;
+   if(!head.querySelector('.category')){
+    const row=frame.row;
+    const tags=row.subject==='physics'&&row.raw?renderPhysicsTags(row)?.textContent:null;
+    const domain=tags||(row.knowledgePost||row.operationMembers?title(row):category(row));
+    head.prepend(make('span',domain,'category'));
+   }
+   postBar.append(head);
+  }
+ }
  postContent.replaceChildren(frame.node);
  const parent=frames.get(frame.parent);
  postTrail.textContent=parent?title(rows.find(r=>r.key===parent.key)||parent.row):t('Лента','Feed');
@@ -7533,7 +7568,7 @@ function openPost(row,origin,push=true,context=null,preferredForm=null){if(!row)
  const node=card(row,true,context,preferredForm);
  const frame=frames.create(parent,row,context,preferredForm,rootOrigin,origin,node);
  showFrame(frame);if(parent&&origin?.isConnected===false)parent.focus=origin;if(push)window.history.pushState({...window.history.state,projectionPost:row.key,projectionEntry:frame.id},'');}
-function restoreFeed(){if(!opened)return;opened.node.saveScene?.();dismissAuthors();saveFrame();opened=null;postLayer.hidden=true;postContent.replaceChildren();app.inert=false;document.body.classList.remove('post-open');if(view==='favorites'){for(const el of [...$('feed').children])if(el.dataset.key&&!favs.has(el.dataset.key))el.remove();hits=hits.filter(r=>favs.has(r.key));if(shelfEntries.some(e=>!favs.has(e.row.key)))renderQuantityShelf(composeQuantities(rows.filter(matches)));if(studyEntries.some(r=>!favs.has(r.key)))renderStudyShelf(composeStudies(studyRecords()));updateFeedCount();if(!hits.length&&!shelfEntries.length&&!$('etudeShelf')&&!$('feed').querySelector('.empty'))$('feed').append(make('div',t('Нет знаний в выбранном контексте.','No knowledge in this context.'),'empty'));}settle($('feed'));window.scrollTo(0,feedY);revealTopicBar();const focus=feedFocus?.isConnected&&feedFocus.matches?.('button,[tabindex]')?feedFocus:feedOrigin?.isConnected?(feedOrigin.querySelector('.knowledge-title')||feedOrigin):null;focus?.focus?.({preventScroll:true});const cb=afterClose;afterClose=null;if(cb)cb();if($('searchPanel').hidden)enterPanel(app,0,-12);etudes?.suspend(false);syncFeedEnd();}
+function restoreFeed(){if(!opened)return;opened.node.saveScene?.();dismissAuthors();saveFrame();if(opened.head)opened.node.prepend(opened.head);opened=null;postLayer.hidden=true;postContent.replaceChildren();app.inert=false;document.body.classList.remove('post-open');if(view==='favorites'){for(const el of [...$('feed').children])if(el.dataset.key&&!favs.has(el.dataset.key))el.remove();hits=hits.filter(r=>favs.has(r.key));if(shelfEntries.some(e=>!favs.has(e.row.key)))renderQuantityShelf(composeQuantities(rows.filter(matches)));if(studyEntries.some(r=>!favs.has(r.key)))renderStudyShelf(composeStudies(studyRecords()));updateFeedCount();if(!hits.length&&!shelfEntries.length&&!$('etudeShelf')&&!$('feed').querySelector('.empty'))$('feed').append(make('div',t('Нет знаний в выбранном контексте.','No knowledge in this context.'),'empty'));}settle($('feed'));window.scrollTo(0,feedY);revealTopicBar();const focus=feedFocus?.isConnected&&feedFocus.matches?.('button,[tabindex]')?feedFocus:feedOrigin?.isConnected?(feedOrigin.querySelector('.knowledge-title')||feedOrigin):null;focus?.focus?.({preventScroll:true});const cb=afterClose;afterClose=null;if(cb)cb();if($('searchPanel').hidden)enterPanel(app,0,-12);etudes?.suspend(false);syncFeedEnd();}
 function closePost(cb){if(!opened||afterClose)return;if(cb)afterClose=cb;const entry=window.history.state?.projectionEntry;if(entry===opened.id)window.history.go(cb?-opened.depth:-1);else if(!cb&&opened.parent&&frames.has(opened.parent))showFrame(frames.get(opened.parent));else restoreFeed();}
 window.addEventListener('popstate',e=>{const frame=frames.get(e.state?.projectionEntry);if(frame&&!afterClose)showFrame(frame);else if(frame&&afterClose){window.history.go(-frame.depth)}else restoreFeed()});document.addEventListener('keydown',e=>{if(e.defaultPrevented)return;if(e.key==='Escape'&&opened&&!e.defaultPrevented){e.preventDefault();closePost()}else if(e.key==='Escape'&&!$('settings').hidden){e.preventDefault();setSettings(false);$('menu').focus({preventScroll:true});}else if(e.key==='Escape'&&!$('contextMenu').hidden){e.preventDefault();setContextMenu(false);$('contextToggle').focus({preventScroll:true});}});
 
@@ -7585,17 +7620,41 @@ function renderStudyShelf(records,oldScroll=$('feed').querySelector('.etude-trac
  if(unavailable)shelf.append(make('p',t('Этюды пока доступны только в СИ.','Études are currently available only in SI.'),'caption'));
  else if(failed)shelf.append(make('p',t('Не удалось загрузить этюды.','Could not load études.'),'caption'),button(t('Перезагрузить страницу','Reload page'),()=>location.reload(),'small-btn'));
  else{
-  const track=make('div',null,'etude-track');track.tabIndex=0;track.setAttribute('aria-label',t('Горизонтальная подборка этюдов','Horizontal étude collection'));
-  track.append(...studyEntries.map(row=>card(row)));shelf.append(track);wireHorizontalTrack(track);
+  shelf.append(studyPreviews(studyEntries));
  }
  // Place after two knowledge posts, or after the last if the filtered queue is shorter.
  feed.insertBefore(shelf,feed.children[2]||null);
  if(preserve){const track=shelf.querySelector('.etude-track');if(track)track.scrollLeft=oldScroll;}
 }
-function studyLinks(row){
+function studyPreviews(records,context=null){
+ const track=make('div',null,'etude-track');
+ track.tabIndex=0;
+ track.setAttribute('aria-label',t('Горизонтальная подборка этюдов','Horizontal étude collection'));
+ track.append(...records.map(row=>card(row,false,context)));
+ wireHorizontalTrack(track);
+ return track;
+}
+function relatedStudies(law,form){
+ if(!etudes?.bindings[law.id]||!gradeVisible(law)||!availableForms(law).some(f=>f.id===form.id))return [];
+ const bindings=etudes.selectScenes({registry:etudes.bindings,source:law.source,id:law.id,
+  visible:true,formId:form.id,unitSystem:filter.unit_sys});
+ return etudes.studies.filter(row=>gradeVisible(row)&&bindings.some(b=>studyBindingMatches(row,b)));
+}
+function appendRelatedStudies(container,law,form){
+ const studies=relatedStudies(law,form);
+ if(!studies.length)return;
+ const shelf=make('section',null,'etude-shelf');
+ shelf.append(make('h2',t('Связанные этюды','Related studies'),'collection-heading'),
+  studyPreviews(studies,{studies,law,form}));
+ container.append(shelf);
+}
+function studyLinks(row,context=null){
  return etudes.links(row.sceneId,id=>{
   const law=lawIndex.get('formulas:'+id);
-  if(!law||!gradeVisible(law)||!schoolTopicMatches(law,view!=='favorites'))return null;
+  if(!law||!gradeVisible(law))return null;
+  if(context?.law===law)return {source:law.source,visible:true,unitSystem:filter.unit_sys,
+   formIds:[context.form.id],weight:relevanceWeight(law)};
+  if(!schoolTopicMatches(law,view!=='favorites'))return null;
   const form=activeForm(law);
   if(!form)return null;
   return {source:law.source,visible:true,unitSystem:filter.unit_sys,
@@ -7665,11 +7724,11 @@ function pageTrack(node,axis,neighbor,commit){
  }
  return {drag,finish};
 }
-function studyTrack(el,index){
+function studyTrack(el,index,context=null){
  return pageTrack(el,'Y',d=>{
-  const row=studyEntries[index+d];
+  const row=(context?.studies||studyEntries)[index+d];
   if(!row)return null;
-  const next=card(row,true);
+  const next=card(row,true,context);
   next.previewOnly=true;
   const back=postBack.cloneNode(true);
   (next.querySelector('.series > header')||next).prepend(back);
@@ -7811,10 +7870,10 @@ function studyRecords(){
 }
 // Scene changes replace the current history entry. The original shelf stays mounted.
 function changeStudy(index,session){
- const frame=opened,row=studyEntries[index];
+ const frame=opened,row=(frame?.context?.studies||studyEntries)[index];
  if(!row||frame?.row.source!=='etudes'||row.key===frame.key)return;
 
- const node=card(row,true);
+ const node=card(row,true,frame.context);
  if(row.series||row.circuitPairs)session?.playback.enter(row.id);
  node.studySession=session;
  Object.assign(frame,{node,row,key:row.key,scroll:0,focus:null});
@@ -7843,22 +7902,23 @@ function studyLawEntries(groups,resolve){
  }
  return [...index.values()];
 }
-function studyPost(el,row){
+function studyPost(el,row,context){
  const heart=el.querySelector('.heart'),laws=make('div',null,'study-laws'),summary=make('span',null,'study-summary');
  el.className='study-view';
  const loading=make('p',t('Загрузка…','Loading…'));
  el.replaceChildren(loading);
  const description=make('section',null,'study-overview');
  description.append(laws);
- const index=studyEntries.findIndex(r=>r.key===row.key);
- const vertical=studyTrack(el,index);
+ const records=context?.studies||studyEntries;
+ const index=records.findIndex(r=>r.key===row.key);
+ const vertical=studyTrack(el,index,context);
  heart.slot='favorite';description.slot='description';summary.slot='summary';
  const labels={period:['Период','Period'],path:['Траектория','Path'],measure:['Высота','Height'],forces:['Силы','Forces'],
   energy:['Энергия','Energy'],speed:['Скорость','Speed'],acceleration:['Ускорение','Acceleration'],
   rotation:['Вращение','Rotation'],radius:['Радиус','Radius'],torque:['Момент силы','Torque'],
   impulse:['Импульс','Momentum'],distance:['Расстояние','Distance'],change:['Изменение','Change']};
  let groups,renderedGroups,entries=[],selectedContexts=new Set(),lawWidth=0;
- const linked=studyLinks(row);
+ const linked=studyLinks(row,context);
  function zones(phenomenon,graphs,shape){
   groups=etudes.zones(row.sceneId,phenomenon,graphs,linked,rankStudyItems,shape);
   return groups;
@@ -7912,7 +7972,7 @@ function studyPost(el,row){
  globalThis.ProjectionSceneBundle.load('player.mjs').then(({createPlayer,createSession})=>{
   const session=el.studySession??=createSession();
   const player=createPlayer({sceneId:row.sceneId,studyId:row.id,phenomenon:row.phenomenon,shape:row.shape,session,
-   feedOrder:studyEntries.map(title),current:studyEntries.findIndex(r=>r.key===row.key),
+   feedOrder:records.map(title),current:index,initialLaw:context?.law.id,
    previewOnly:el.previewOnly,vertical,zones,onSelection,contextLabel:id=>t(...labels[id])});
   player.append(heart,summary,description);
   const back=el.querySelector('.post-back');if(back)player.prepend(back);
@@ -7944,14 +8004,14 @@ function staticSeries(el,row){
  el.navigateScene=move;draw();
  return el;
 }
-function studyCard(el,top,row,post){
+function studyCard(el,top,row,post,context){
  if(post&&row.circuitPairs)return circuitSeries(el,row);
  if(post&&row.series?.post.static_series)return staticSeries(el,row);
  if(post&&row.series)return triangleSeries(el,row);
- if(post){studyPost(el,row);return el}
+ if(post){studyPost(el,row,context);return el}
  el.classList.add('study');
  const name=title(row);
- const heading=button(name,()=>openPost(row,heading),'knowledge-title');
+ const heading=button(name,()=>openPost(row,heading,true,context),'knowledge-title');
  top.prepend(heading);
  if(row.series||row.circuitPairs){
   const cover=button(null,()=>openPost(row,cover),'study-stage series-cover');
@@ -7960,7 +8020,7 @@ function studyCard(el,top,row,post){
   el.append(cover);return el;
  }
  top.append(make('span',t('Этюд · СИ','Study · SI'),'caption'));
- el.append(etudes.preview(row,name,e=>openPost(row,e.currentTarget),t));
+ el.append(etudes.preview(row,name,e=>openPost(row,e.currentTarget,true,context),t));
  return el;
 }
 let neighbors=new Map();
@@ -8087,13 +8147,13 @@ async function refresh(){if($('refresh').disabled)return false;$('refresh').disa
  const params=new URLSearchParams(location.search);
  const local=(location.hostname.endsWith('.github.io')||params.has('local'))&&!params.has('ref');
  const next=await loadKnowledge(branch,globalThis.fetch,snapshot,local,scenes);
- const oldGroups=new Set(contextGroups().map(g=>g.id));
+ const firstLoad=!snapshot;
  installKnowledge(next);
- for(const group of contextGroups())if(!oldGroups.has(group.id))subjects.add(group.id);
+ restoreContext(firstLoad);
  frames.clear();
  relevanceSeed=Math.floor(Math.random()*4294967296)>>>0;
  migrateFavorites(rows);
- if(!unitSystemOptions().some(([v])=>v===filter.unit_sys))filter.unit_sys='SI';rebuildUnits();const valid=new Set(topicDefs(true).map(x=>x.key));topics=new Set([...topics].filter(x=>valid.has(x)));$('status').textContent=Object.keys(next.data).length+'/'+Object.keys(D.FILES).length+' JSON · '+(next.local?'Pages':branch+' @ '+next.revision.slice(0,9))+ (registry?' · MatchinML '+registry.version:' · MatchinML недоступен');$('files').replaceChildren();for(const [k,path] of Object.entries(D.FILES)){const p=make('p',(next.data[k]?'✓ ':'× ')+path+(next.errors[k]?' · '+next.errors[k]:''));$('files').append(p)}render();return true;}catch(e){$('status').textContent=e.message;if(!snapshot){$('modeLabel').textContent=t('Не удалось загрузить данные','Data loading failed');$('feed').replaceChildren(make('p',t('Проверь подключение к GitHub и повтори загрузку.','Check GitHub connectivity and retry.'),'empty'),button(t('Повторить','Retry'),refresh,'small-btn'));}return false;}finally{$('refresh').disabled=false}}
+ rebuildUnits();$('status').textContent=Object.keys(next.data).length+'/'+Object.keys(D.FILES).length+' JSON · '+(next.local?'Pages':branch+' @ '+next.revision.slice(0,9))+ (registry?' · MatchinML '+registry.version:' · MatchinML недоступен');$('files').replaceChildren();for(const [k,path] of Object.entries(D.FILES)){const p=make('p',(next.data[k]?'✓ ':'× ')+path+(next.errors[k]?' · '+next.errors[k]:''));$('files').append(p)}render();return true;}catch(e){$('status').textContent=e.message;if(!snapshot){$('modeLabel').textContent=t('Не удалось загрузить данные','Data loading failed');$('feed').replaceChildren(make('p',t('Проверь подключение к GitHub и повтори загрузку.','Check GitHub connectivity and retry.'),'empty'),button(t('Повторить','Retry'),refresh,'small-btn'));}return false;}finally{$('refresh').disabled=false}}
 refresh();
 })();
 </script></body></html>

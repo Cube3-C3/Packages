@@ -110,10 +110,10 @@ async function checkCorpus(page) {
 }
 
 async function checkVariants(page) {
-  await search(page, 'P022');
-  await page.click('#feed [data-key="formulas:P022"] .knowledge-title');
-  await page.click('.post-layer .law-variants summary');
-  await page.click('.post-layer .law-variants [data-form="particles"]');
+  await search(page, 'Q022');
+  await page.click('#quantityShelf [data-key="quantities:Q022"]');
+  await page.click('.post-layer [data-law="formulas:P022"][data-form="particles"] .related-open');
+  assert.equal(await page.locator('.post-layer details').count(),0);
   const post=page.locator('.post-layer .knowledge');
   await post.locator(':scope > .formula-zone [data-quantity="Q022"]').last().click();
   await page.waitForSelector('.post-layer [data-key="quantities:Q022"]');

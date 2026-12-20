@@ -58,7 +58,7 @@ async function start(card){
 }
 
 function distance(card,auto=false){
- if(!card?.isConnected)return Infinity;
+ if(!card?.isConnected||card.closest('[inert]'))return Infinity;
  const r=card.stage.getBoundingClientRect();
  const track=card.closest('.etude-track')?.getBoundingClientRect();
  const left=Math.max(0,track?.left??0),right=Math.min(innerWidth,track?.right??innerWidth);
