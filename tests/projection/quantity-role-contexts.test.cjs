@@ -82,7 +82,7 @@ check(geometry.every(api.topicMatches),'measurement topic');
 env.topics.clear();env.subjects.clear();env.subjects.add('physics');
 check(geometry.every(r=>!api.topicMatches(r)),'no geometry leakage into physics');
 check(!api.feedUsages(length).some(u=>u.name_id==='S202'),'perimeter is not a physics-only tile');
-const criteria=D.records({knowledgeContexts:catalogs.knowledgeContexts}).filter(r=>r.source==='geometry');
+const criteria=D.records({knowledgeContexts:catalogs.knowledgeContexts}).filter(r=>r.source==='geometry'&&/^TC/.test(r.id));
 check(criteria.length===9,'nine geometry criteria');
 env.filter.grade='7';env.subjects.clear();env.subjects.add('geometry');env.topics.clear();env.topics.add('geometry:measurements');env.filter.search='Равенство треугольников';
 check(criteria.every(api.matches),'congruence post searchable in geometry');

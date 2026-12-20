@@ -1952,6 +1952,299 @@
       ]
     },
     {
+      "id": "line-angle-pairs",
+      "name": [
+        "Angles formed by lines",
+        "Углы при пересечении прямых"
+      ],
+      "description": [
+        "Two models: intersecting lines and parallel lines with a transversal. Select a property; select it again to cycle through all its angle pairs.",
+        "Две модели: пересекающиеся прямые и параллельные прямые с секущей. Выберите свойство; повторное нажатие переключает пару углов."
+      ],
+      "preview_count": 1,
+      "preview": [
+        "AP001"
+      ],
+      "scene": {
+        "schema_version": "1.0",
+        "kind": "angle_pairs",
+        "view_box": [
+          0,
+          0,
+          390,
+          194
+        ],
+        "configurations": {
+          "intersecting": {
+            "points": {
+              "L": [
+                35,
+                97
+              ],
+              "R": [
+                355,
+                97
+              ],
+              "T": [
+                247,
+                19
+              ],
+              "U": [
+                143,
+                175
+              ],
+              "O": [
+                195,
+                97
+              ]
+            },
+            "lines": [
+              {
+                "id": "a",
+                "points": [
+                  "L",
+                  "R"
+                ],
+                "label": "a"
+              },
+              {
+                "id": "c",
+                "points": [
+                  "U",
+                  "T"
+                ],
+                "label": "c"
+              }
+            ],
+            "angles": [
+              {
+                "id": "angle-1",
+                "points": [
+                  "L",
+                  "O",
+                  "T"
+                ],
+                "label": "1"
+              },
+              {
+                "id": "angle-2",
+                "points": [
+                  "T",
+                  "O",
+                  "R"
+                ],
+                "label": "2"
+              },
+              {
+                "id": "angle-3",
+                "points": [
+                  "R",
+                  "O",
+                  "U"
+                ],
+                "label": "3"
+              },
+              {
+                "id": "angle-4",
+                "points": [
+                  "U",
+                  "O",
+                  "L"
+                ],
+                "label": "4"
+              }
+            ]
+          },
+          "parallel": {
+            "points": {
+              "L1": [
+                35,
+                58
+              ],
+              "R1": [
+                355,
+                58
+              ],
+              "L2": [
+                35,
+                136
+              ],
+              "R2": [
+                355,
+                136
+              ],
+              "T": [
+                246,
+                19
+              ],
+              "U": [
+                142,
+                175
+              ],
+              "P": [
+                220,
+                58
+              ],
+              "Q": [
+                168,
+                136
+              ]
+            },
+            "lines": [
+              {
+                "id": "a",
+                "points": [
+                  "L1",
+                  "R1"
+                ],
+                "label": "a"
+              },
+              {
+                "id": "b",
+                "points": [
+                  "L2",
+                  "R2"
+                ],
+                "label": "b"
+              },
+              {
+                "id": "c",
+                "points": [
+                  "U",
+                  "T"
+                ],
+                "label": "c"
+              }
+            ],
+            "angles": [
+              {
+                "id": "angle-1",
+                "points": [
+                  "L1",
+                  "P",
+                  "T"
+                ],
+                "label": "1"
+              },
+              {
+                "id": "angle-2",
+                "points": [
+                  "T",
+                  "P",
+                  "R1"
+                ],
+                "label": "2"
+              },
+              {
+                "id": "angle-3",
+                "points": [
+                  "R1",
+                  "P",
+                  "Q"
+                ],
+                "label": "3"
+              },
+              {
+                "id": "angle-4",
+                "points": [
+                  "Q",
+                  "P",
+                  "L1"
+                ],
+                "label": "4"
+              },
+              {
+                "id": "angle-5",
+                "points": [
+                  "L2",
+                  "Q",
+                  "P"
+                ],
+                "label": "5"
+              },
+              {
+                "id": "angle-6",
+                "points": [
+                  "P",
+                  "Q",
+                  "R2"
+                ],
+                "label": "6"
+              },
+              {
+                "id": "angle-7",
+                "points": [
+                  "R2",
+                  "Q",
+                  "U"
+                ],
+                "label": "7"
+              },
+              {
+                "id": "angle-8",
+                "points": [
+                  "U",
+                  "Q",
+                  "L2"
+                ],
+                "label": "8"
+              }
+            ],
+            "parallel": [
+              "a",
+              "b"
+            ]
+          }
+        },
+        "default_configuration": "intersecting"
+      },
+      "groups": [
+        {
+          "id": "intersecting",
+          "name": [
+            "Two intersecting lines",
+            "Две пересекающиеся прямые"
+          ],
+          "rules": [
+            {
+              "source": "geometry",
+              "id": "AP001",
+              "min_grade": 7
+            },
+            {
+              "source": "geometry",
+              "id": "AP002",
+              "min_grade": 7
+            }
+          ]
+        },
+        {
+          "id": "parallel",
+          "name": [
+            "Parallel lines and transversal",
+            "Параллельные прямые и секущая"
+          ],
+          "rules": [
+            {
+              "source": "geometry",
+              "id": "AP003",
+              "min_grade": 7
+            },
+            {
+              "source": "geometry",
+              "id": "AP004",
+              "min_grade": 7
+            },
+            {
+              "source": "geometry",
+              "id": "AP005",
+              "min_grade": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "structure-blocks",
       "name": [
         "Structural blocks",
@@ -2408,6 +2701,152 @@
         "Оба треугольника равносторонние."
       ],
       "conclusion": "△ABC = △A′B′C′"
+    },
+    {
+      "id": "AP001",
+      "name": [
+        "Adjacent supplementary angles",
+        "Смежные углы"
+      ],
+      "domain": "geometry",
+      "min_grade": 7,
+      "configuration": "intersecting",
+      "relation": "supplementary",
+      "pairs": [
+        [
+          "angle-1",
+          "angle-2"
+        ],
+        [
+          "angle-2",
+          "angle-3"
+        ],
+        [
+          "angle-3",
+          "angle-4"
+        ],
+        [
+          "angle-4",
+          "angle-1"
+        ]
+      ],
+      "conditions": [
+        "The angles form a linear pair: their non-common rays are opposite.",
+        "Углы смежные: одна сторона общая, две другие — противоположные лучи."
+      ],
+      "conclusion": "α + β = 180°"
+    },
+    {
+      "id": "AP002",
+      "name": [
+        "Vertical angles",
+        "Вертикальные углы"
+      ],
+      "domain": "geometry",
+      "min_grade": 7,
+      "configuration": "intersecting",
+      "relation": "equal",
+      "pairs": [
+        [
+          "angle-1",
+          "angle-3"
+        ],
+        [
+          "angle-2",
+          "angle-4"
+        ]
+      ],
+      "conditions": [
+        "The angles are vertical, formed by two intersecting lines.",
+        "Углы вертикальные, образованы двумя пересекающимися прямыми."
+      ],
+      "conclusion": "α = β"
+    },
+    {
+      "id": "AP003",
+      "name": [
+        "Alternate interior angles",
+        "Накрест лежащие углы"
+      ],
+      "domain": "geometry",
+      "min_grade": 7,
+      "configuration": "parallel",
+      "relation": "equal",
+      "pairs": [
+        [
+          "angle-3",
+          "angle-5"
+        ],
+        [
+          "angle-4",
+          "angle-6"
+        ]
+      ],
+      "conditions": [
+        "Two parallel lines cut by a transversal; alternate interior angles.",
+        "Две параллельные прямые пересечены секущей; углы накрест лежащие внутренние."
+      ],
+      "conclusion": "α = β"
+    },
+    {
+      "id": "AP004",
+      "name": [
+        "Corresponding angles",
+        "Соответственные углы"
+      ],
+      "domain": "geometry",
+      "min_grade": 7,
+      "configuration": "parallel",
+      "relation": "equal",
+      "pairs": [
+        [
+          "angle-1",
+          "angle-5"
+        ],
+        [
+          "angle-2",
+          "angle-6"
+        ],
+        [
+          "angle-3",
+          "angle-7"
+        ],
+        [
+          "angle-4",
+          "angle-8"
+        ]
+      ],
+      "conditions": [
+        "Two parallel lines cut by a transversal; corresponding angles.",
+        "Две параллельные прямые пересечены секущей; углы соответственные."
+      ],
+      "conclusion": "α = β"
+    },
+    {
+      "id": "AP005",
+      "name": [
+        "Same-side interior angles",
+        "Односторонние углы"
+      ],
+      "domain": "geometry",
+      "min_grade": 7,
+      "configuration": "parallel",
+      "relation": "supplementary",
+      "pairs": [
+        [
+          "angle-3",
+          "angle-6"
+        ],
+        [
+          "angle-4",
+          "angle-5"
+        ]
+      ],
+      "conditions": [
+        "Two parallel lines cut by a transversal; interior angles on the same side.",
+        "Две параллельные прямые пересечены секущей; углы односторонние внутренние."
+      ],
+      "conclusion": "α + β = 180°"
     }
   ]
 }

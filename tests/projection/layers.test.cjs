@@ -120,6 +120,16 @@ test('construction migration preserves source addresses and old favorites',async
  assert.deepEqual(all.hits.filter(r=>r.knowledgePost).length,18);
  assert.equal(all.studies.filter(r=>r.key==='etudes:series-parallel').length,1);
  assert.equal(all.studies.filter(r=>r.key==='etudes:triangle-congruence').length,1);
+ const angles=all.studies.filter(r=>r.key==='etudes:line-angle-pairs');
+ assert.equal(angles.length,1);
+ assert.deepEqual(angles[0].series.groups.map(g=>g.members.length),[2,3]);
+ assert.ok(api.feed('AP004').studies.some(r=>r.key==='etudes:line-angle-pairs'));
+ assert.ok(!api.feed('AP004').hits.some(r=>r.id==='AP004'));
+ api.scope('geometry');api.filter.grade='5';
+ assert.ok(!api.feed('').studies.some(r=>r.key==='etudes:line-angle-pairs'));
+ api.filter.grade='7';
+ assert.ok(api.feed('').studies.some(r=>r.key==='etudes:line-angle-pairs'));
+ api.filter.grade='all';api.scope('physics');
  for(const id of ['P029','P030','P047','P048']){
   const result=api.feed(id);
   assert.ok(result.ordinary.some(r=>r.id===id),'direct address '+id);
@@ -266,7 +276,7 @@ test('every classified item and form is reachable by first year in its subject',
  for(const row of snapshot.rows)assert.ok(year.keys.has(row.key),'Unreachable '+row.key);
  assert.equal(year.forms.size,403);
  assert.equal(year.roles.size,116);
- assert.equal(year.studies.size,11);
+ assert.equal(year.studies.size,12);
  assert.equal(year.posts.size,18);
  for(const row of snapshot.lawIndex.values()){
   assert.ok(Number.isInteger(row.raw.min_grade),row.key);
