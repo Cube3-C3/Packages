@@ -1,4 +1,4 @@
-import {createScene} from './model.mjs';
+import {createScene,bodies,scenario} from './model.mjs';
 import {graphOptions,contextOptions} from './graphs.mjs';
 export {bindings} from './handbook-adapter.mjs';
 import {data} from './scene-data.mjs';
@@ -6,14 +6,43 @@ import {bindings,selectScenes} from './handbook-adapter.mjs';
 
 export const schemaVersion=2;
 function study({id,sceneId=id,name,domains,phenomenon,shape,min_grade,description,feed_priority}){
- createScene(sceneId,{phenomenon,shape});
+ const model=createScene(sceneId,{phenomenon,shape});
+ phenomenon=scenario(model);shape=model.shape;
  if(!id||!Array.isArray(name)||!name.length||!Array.isArray(domains))
   throw Error('Invalid study: '+id);
  return {source:'etudes',key:'etudes:'+id,id,level:'etude',subject:'physics',
   raw:{name,domains,min_grade,description,feed_priority},sceneId,phenomenon,shape};
 }
-export const studies=data.categories.slice().sort((a,b)=>Number(!!b.study?.first)-Number(!!a.study?.first))
- .map(c=>study({id:c.id,name:[c.label,c.label],domains:[],...c.study}));
+// One feed identity per configuration formerly reachable by the scenario/body
+// pickers. Camera presets are views of a configuration, not separate content.
+const names={straight:'Straight line',circle:'Circular motion',x:'X axis',y:'Y axis',z:'Z axis',
+ elastic:'Elastic collision',inelastic:'Inelastic collision',transfer:'Momentum transfer',
+ compare:'Comparison',single:'Single cylinder',vacuum_only:'In vacuum',medium_only:'With drag'};
+const shapeNames={box:'Block',sphere:'Sphere',cylinder:'Solid cylinder',ring:'Hollow cylinder',cone:'Cone',dumbbell:'Dumbbell'};
+function categoryStudies(c){
+ const config={id:c.id,name:[c.label,c.label],domains:[],...c.study};
+ const base=study(config),initial=c.phenomena.find(p=>p.id===base.phenomenon);
+ const scenarios=[initial,...c.phenomena.filter(p=>p!==initial)];
+ const forms=bodies(c.id),ordered=[forms.find(f=>f.id===base.shape),...forms.filter(f=>f.id!==base.shape)];
+ return scenarios.flatMap(p=>{
+  const fixed=c.id==='impulse'||c.id==='inertia'&&p.id==='compare';
+  return (fixed?ordered.slice(0,1):ordered).map(f=>{
+   const original=p.id===base.phenomenon&&f.id===base.shape;
+   const scenarioName=p.label.replace('Среда vs Вакуум','Среда и вакуум');
+   const scenarioEn=c.id==='ballistics'&&p.id==='compare'?'Air and vacuum':names[p.id];
+   const shapeRu=c.id==='inertia'?(f.id==='ring'?'Полый цилиндр':'Сплошной цилиндр'):f.label;
+   const name=[config.name[0]+' · '+scenarioEn+(fixed?'':' · '+shapeNames[f.id]),
+    config.name[1]+' · '+scenarioName+(fixed?'':' · '+shapeRu)];
+   return study({...config,id:original?c.id:[c.id,p.id,f.id].join('-'),name,sceneId:c.id,phenomenon:p.id,shape:f.id});
+  });
+ });
+}
+export const studies=data.categories.slice().sort((a,b)=>Number(!!b.study?.first)-Number(!!a.study?.first)).flatMap(categoryStudies);
+// Only the original five configurations have embedded static poster assets.
+export function hasEmbeddedPoster(row){
+ const base=studies.find(s=>s.id===row.sceneId);
+ return !!base&&base.phenomenon===row.phenomenon&&base.shape===row.shape;
+}
 
 // Build a new registry per snapshot. Never mutate the embedded defaults on refresh.
 export function studyCatalog(contexts,laws){

@@ -15,7 +15,35 @@ function settleComponentHits(el){
   }
  }
 }
-function settle(el){for(const ink of el.querySelectorAll('.enclosure-ink,.component-hit'))ink.remove();try{MatchinML.settle(el)}catch{for(const n of el.querySelectorAll('.formula')){if(!n.querySelector('math')||n.querySelector('[data-component-link]'))continue;const fallback=mathFallback(n.getAttribute('aria-label')||n.textContent);n.replaceWith(fallback)}}settleComponentHits(el);}
+// Études have a fixed-width display, not a horizontally scrollable formula box.
+// Fit by adjusting actual math font sizes (rather than clipping or CSS transforms),
+// so Matchin's enclosure geometry is settled again in the final size.
+function fitStudyFormulas(el){
+ let changed=false;
+ for(const zone of el.querySelectorAll('.study-view :is(.formula-zone,.knowledge-context-formula),.study-view .series-body > .rule-projection')){
+  const directRule=zone.classList.contains('rule-projection');
+  const content=directRule?zone:zone.querySelector('.formula-lines,.rule-projection,.matchin-line,.formula');
+  if(!content)continue;
+  const frame=directRule?zone.parentElement:zone;
+  const cs=getComputedStyle(frame),width=frame.clientWidth-parseFloat(cs.paddingLeft||0)-parseFloat(cs.paddingRight||0)-4;
+  if(width<=0)continue; // collapsed panel: fitted when it opens
+  const items=[...zone.querySelectorAll('.formula')];
+  if(!items.length)continue;
+  const bases=items.map(f=>{f.style.removeProperty('--fs');return parseFloat(getComputedStyle(f).fontSize)});
+  const natural=content.getBoundingClientRect().width;
+  if(natural>width){
+   let ratio=width/natural;
+   for(let pass=0;pass<3;pass++){
+    items.forEach((f,i)=>f.style.setProperty('--fs',Math.max(1,bases[i]*ratio)+'px'));
+    const measured=content.getBoundingClientRect().width;
+    if(measured<=width+1)break;ratio*=width/measured;
+   }
+  }
+  changed=true;
+ }
+ return changed;
+}
+function settle(el){for(const ink of el.querySelectorAll('.enclosure-ink,.component-hit'))ink.remove();try{MatchinML.settle(el);if(fitStudyFormulas(el))MatchinML.settle(el)}catch{for(const n of el.querySelectorAll('.formula')){if(!n.querySelector('math')||n.querySelector('[data-component-link]'))continue;const fallback=mathFallback(n.getAttribute('aria-label')||n.textContent);n.replaceWith(fallback)}}settleComponentHits(el);}
 
 const TILE_DWELL_MS=500;
 const tileCarousels=new WeakMap();

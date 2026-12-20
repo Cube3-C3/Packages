@@ -60,10 +60,16 @@ test('étude links use class forms with reviewed instantaneous and impulse forms
  for(const grade of ['all','7','8','9','10','11','12']){
   filter.grade=grade;
   for(const study of etudes.studies)for(const link of links(study.sceneId)){
-   const expected=link.lawId==='P054'?'impulse':study.id==='rotational'&&['P051','P052'].includes(link.lawId)?'angular':api.activeForm(lawIndex.get('formulas:'+link.lawId)).id;
+   const expected=link.lawId==='P054'?'impulse':study.sceneId==='rotational'&&['P051','P052'].includes(link.lawId)?'angular':api.activeForm(lawIndex.get('formulas:'+link.lawId)).id;
    assert.equal(link.formId,expected);
   }
  }
+ filter.grade='all';
+ const scoped=(sceneId,phenomenon,shape)=>api.studyLinks({sceneId,phenomenon,shape}).map(x=>x.lawId);
+ assert(scoped('ballistics','vacuum_only','sphere').includes('P064'));
+ assert(!scoped('ballistics','medium_only','sphere').includes('P064'));
+ assert(scoped('inertia','single','ring').includes('P122'));
+ assert(!scoped('inertia','single','ring').includes('P121'));
  filter.unit_sys='CGS';assert.deepEqual(links('ballistics'),[]);
 });
 
@@ -99,4 +105,18 @@ test('horizontal attention rejects clipped cards and follows the nearest visible
  assert(distance(card(145),true)<distance(card(25),true));
  assert(distance(card(145,20))<Infinity);
  assert.equal(distance(card(145,0),true),Infinity);
+});
+
+
+test('oversize étude formula is fitted to the available width and grows back on resize',()=>{
+ let size=32;
+ const formula={style:{removeProperty(){size=32},setProperty(k,v){assert.equal(k,'--fs');size=parseFloat(v)}}};
+ const content={getBoundingClientRect:()=>({width:size*10})};
+ const zone={clientWidth:124,classList:{contains:()=>false},querySelector:()=>content,querySelectorAll:()=>[formula]};
+ const root={querySelectorAll:()=>[zone]};
+ const computed=n=>n===zone?{paddingLeft:'0px',paddingRight:'0px'}:{fontSize:size+'px'};
+ const fit=new Function('getComputedStyle',chunk('function fitStudyFormulas(', 'function settle(el)')+'return fitStudyFormulas;')(computed);
+ assert.equal(fit(root),true);assert.equal(size,12);assert(content.getBoundingClientRect().width<=zone.clientWidth);
+ zone.clientWidth=404;fit(root);assert.equal(size,32);
+ zone.clientWidth=0;assert.equal(fit(root),false);
 });

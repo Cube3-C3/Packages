@@ -54,6 +54,7 @@ async function run(browser,width){
   assert.equal(await page.locator('.series-position').getAttribute('aria-label'),'Модель '+(i+1)+' / '+post.groups.length);
   assert.equal(await page.locator('.series-dot.active').count(),1);
   assert.equal(await page.locator('.series-thumb').count(),group.rules.length);
+  const modelBounds=await stage.locator('figure').boundingBox();
   for(const ref of group.rules){
    const rule=data.geometry_rules.find(r=>r.id===ref.id);
    const thumb=page.locator('[data-rule="'+ref.id+'"]');
@@ -66,6 +67,7 @@ async function run(browser,width){
     assert.notDeepEqual(other,expected);
     await thumb.click();assert.deepEqual(await marks(stage),other);
    }
+   assert.deepEqual(await stage.locator('figure').boundingBox(),modelBounds,'context text must not move the model');
    assert.equal(await stage.locator('.series-context-description').innerText(),rule.name[1]);
    const formula=await stage.locator('.series-given').boundingBox(),caption=await stage.locator('.series-context-description').boundingBox();
    assert.ok(formula.y+formula.height<=caption.y,'context description is below expression');

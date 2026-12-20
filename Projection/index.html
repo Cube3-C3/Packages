@@ -314,7 +314,7 @@ body:has(.post-layer.vertical:not([hidden])) .dock{display:none}
 .vertical .post-back{width:36px;height:40px;padding:0;font:28px/1 system-ui;color:#dfe3ef;flex:none}
 .vertical .heart{flex:none}
 .vertical .study-view{background:#090c12}
-.study-summary{display:flex;flex-wrap:wrap;justify-content:flex-start;align-items:center;width:100%;gap:5px 16px}
+.study-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;width:100%;gap:5px 12px;min-width:0}.study-summary:has(> :only-child){grid-template-columns:minmax(0,1fr)}
 .study-summary .formula-zone{padding:0;min-height:0;font-size:19px;max-width:100%;pointer-events:none}
 .vertical .post-shell>.feed{position:relative;overflow:clip;display:block}
 .vertical .study-view{max-width:720px;margin:auto}
@@ -354,9 +354,9 @@ study-preview{display:block;position:relative;width:min(100%,32vh,300px);margin:
 .series h1{flex:1;text-align:left}
 /* Identical construction order: dots → model name → model → formula → context description → context tiles. */
 .series-stage{position:relative;overflow:hidden;min-height:0;touch-action:none}
-.series-body{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px;min-height:0;touch-action:none;user-select:none;padding:4px 0 min(2vh,16px);text-align:center}
-.series .series-model-title{color:inherit;line-height:1.25}
-.series-context-info{display:grid;justify-items:center;gap:6px;min-width:0}
+.series-body{height:100%;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:clamp(35px,5dvh,52px) minmax(0,1fr) clamp(86px,18dvh,150px);gap:10px;min-height:0;touch-action:none;user-select:none;padding:4px 0 min(2vh,16px);text-align:center;align-items:stretch}
+.series .series-model-title{color:inherit;line-height:1.25;align-self:center}
+.series-context-info{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:start;gap:6px;min-width:0;width:100%;min-height:0;margin:0;padding:0;overflow-wrap:anywhere}
 .series-context-description{display:block;color:#a8b5ca;font-size:clamp(12px,3vw,15px);line-height:1.4;margin:0;text-align:center;overflow-wrap:anywhere}
 /* Edge targets exist only on hover-capable devices; touch uses the model gestures. */
 .series-edge{display:none;position:absolute;top:10%;bottom:18%;width:46px;z-index:2;place-items:center}
@@ -419,6 +419,18 @@ study-preview{display:block;position:relative;width:min(100%,32vh,300px);margin:
 .circuit-law-open .formula-zone{padding:0;min-height:0}
 
 .circuit-focus{stroke:#87e8da;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* Formulae in études are fitted, not independently scrolled. The construction
+   keeps a reserved caption row, so switching context cannot move its model. */
+.study-view :is(.formula-zone,.knowledge-context-formula){width:100%;min-width:0;max-width:100%;overflow:visible;scrollbar-width:none;touch-action:inherit;padding:0;min-height:0}
+.study-view .formula-lines{width:max-content;max-width:none}
+.study-view .formula-zone{justify-items:center}
+.study-view .study-law .formula-zone{justify-items:start}
+.study-view .law-pick{width:100%;min-width:0;overflow-wrap:anywhere}
+.study-view .series-given{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.study-view .series-body > .rule-projection{align-self:center;justify-self:center;min-width:0}
+.study-view .series-context-description{align-self:start}
+@media(max-height:520px){.series-body{gap:4px;grid-template-rows:29px minmax(0,1fr) 77px;padding:2px 0}.series-context-info{gap:2px}.series-context-description{font-size:12px}}
 </style></head><body><main class="app"><header id="topicBar" class="topic-bar"><section id="searchPanel" role="search" hidden>
  <div class="search-row">
   <input id="search" type="search" autocomplete="off" placeholder="Формула, величина, исследователь…" aria-label="Поиск знаний" aria-controls="searchResults">
@@ -3195,11 +3207,31 @@ Object.assign(exports,{createChart});
 },
 "feed.mjs":function(requireModule,exports,load,posterURL){
 Object.assign(exports,requireModule("studies.mjs"));
+const {hasEmbeddedPoster}=requireModule("studies.mjs");
 
 const mobile=matchMedia('(hover:none), (pointer:coarse)');
 const reduced=matchMedia('(prefers-reduced-motion:reduce)');
 const cards=new Set(),paused=new Set();
-let returning=null,current=null,hover=null,focus=null,manual=null,timer,events,suspended=false;
+let returning=null,current=null,hover=null,focus=null,manual=null,timer,events,suspended=false,posterObserver;
+const posterCache=new Map();
+function posterKey(c){return [c.sceneId,c.phenomenon,c.shape].join(':')}
+function watchPoster(card){
+ if(card.img.src)return;
+ const key=posterKey(card.config);
+ if(posterCache.has(key)){card.img.src=posterCache.get(key);return}
+ posterObserver??=new IntersectionObserver(entries=>{
+  for(const entry of entries){
+   if(!entry.isIntersecting)continue;
+   const card=entry.target;posterObserver.unobserve(card);
+   load("preview.mjs").then(({poster})=>{
+    const key=posterKey(card.config);
+    if(!posterCache.has(key))posterCache.set(key,poster(card.config));
+    if(card.isConnected)card.img.src=posterCache.get(key);
+   }).catch(()=>{card.img.alt=card.stage.getAttribute('aria-label')});
+  }
+ },{rootMargin:'100px'});
+ posterObserver.observe(card);
+}
 
 function stop(){
  const card=current;
@@ -3296,7 +3328,7 @@ function watch(){
 class StudyPreview extends HTMLElement{
  connectedCallback(){
   if(!cards.size)watch();
-  cards.add(this);
+  cards.add(this);watchPoster(this);
   const article=this.closest('article');
   this.listeners=new AbortController();
   const listen=(name,fn)=>article.addEventListener(name,fn,{signal:this.listeners.signal});
@@ -3329,13 +3361,13 @@ class StudyPreview extends HTMLElement{
  disconnectedCallback(){
   this.listeners.abort();
   if(returning===this)returning=null;
-  cards.delete(this);
+  cards.delete(this);posterObserver?.unobserve(this);
   if(current===this)stop();
   if(hover===this)hover=null;
   if(focus===this)focus=null;
   if(manual===this)manual=null;
   if(cards.size)schedule();
-  else{clearTimeout(timer);events.abort()}
+  else{clearTimeout(timer);events.abort();posterObserver?.disconnect();posterObserver=null}
  }
  toggle(on){
   this.play.textContent=on?'Ⅱ':'▶';
@@ -3356,10 +3388,10 @@ function preview(config,title,open,t){
  img.loading='lazy';
  img.alt='';
  img.onerror=()=>{img.alt=title};
- img.src=posterURL(config.sceneId);
+ if(hasEmbeddedPoster(config))img.src=posterURL(config.sceneId);
  stage.append(img);
  play.className='study-play';
- Object.assign(card,{config,stage,play,error:t('Недоступно','Unavailable'),
+ Object.assign(card,{config,stage,play,img,error:t('Недоступно','Unavailable'),
   playLabel:t('Пуск превью','Play preview'),pauseLabel:t('Пауза превью','Pause preview')});
  card.toggle(false);
  card.append(stage,play);
@@ -3906,8 +3938,8 @@ button:disabled{opacity:.35;cursor:default}
 .frame header{justify-content:space-between;padding:18px 22px 4px;gap:6px}
 button,select{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button:hover{color:white;background:#ffffff0b}
-.name{font-weight:600;letter-spacing:-.03em;font-size:clamp(17px,4vw,23px);text-align:left;padding:0;line-height:1.2}
-.name:after{content:'⌄';font-size:15px;color:var(--dim);margin-left:7px;vertical-align:3px}
+.name{margin:0;font-weight:600;letter-spacing:-.03em;font-size:clamp(17px,4vw,23px);text-align:left;padding:0;line-height:1.2}
+
 select{max-width:40%;text-overflow:ellipsis;border:none;border-radius:10px;padding:8px;font-size:12px;background:#ffffff09;color:#c0ccdf}option{background:#161c28}
 .stage{flex:1;position:relative;min-height:0;touch-action:pan-y}
 .stage canvas{width:100%;height:100%;position:absolute;inset:0;cursor:grab}
@@ -4023,12 +4055,31 @@ dialog button{display:block;width:100%;padding:12px;text-align:left;border-radiu
 .chart-svg{font:11px system-ui}
 .tools button,.tabs button{flex:none}
 @media(max-width:420px){.frame header{gap:3px;padding-inline:5px}.frame header .scene-select{max-width:32%}.name{font-size:16px}}
+/* Scene coordinates no longer follow the number or height of formulas.
+   The collapsed footer reserves a constant area. Expanded descriptions cover
+   the bottom of the stage without resizing its canvas; graph mode has its own
+   fixed-height layout. */
+.frame{--summary-height:clamp(112px,15dvh,136px);--timeline-height:46px;--law-height:clamp(128px,32dvh,300px)}
+.name{cursor:default}
+.drawer.closed,.drawer.laws{flex:none;height:var(--summary-height)}
+.drawer.closed{display:grid;grid-template-rows:40px minmax(0,1fr)}
+.drawer.closed .pager{height:100%;min-height:0;padding:0 0 8px}
+.drawer.closed .equations{height:100%;padding:4px 0;overflow:visible}
+.drawer.laws{height:var(--summary-height);animation:none;background:transparent;border:0;overflow:visible;z-index:3}
+.drawer.laws .details{position:absolute;bottom:0;left:0;right:0;height:var(--law-height);max-height:none;background:#141b27;padding:8px 12px;overflow-x:hidden;overflow-y:auto}
+.drawer.laws .tabs{position:absolute;bottom:var(--law-height);left:0;right:0;height:40px;background:#141b27;z-index:2}
+.drawer.laws .handle{position:absolute;bottom:calc(var(--law-height) + 40px);left:0;background:#141b27;border-radius:20px 20px 0 0;z-index:1}
+.frame:has(.drawer.laws) .rail{bottom:max(10px,calc(var(--law-height) + 68px - var(--summary-height)))}
+.frame:has(.drawer.laws) .rail:has(.camera-key.on){bottom:max(62px,calc(var(--law-height) + 120px - var(--summary-height)))}
+.drawer.graph .strip,.drawer.graph .strip.many{height:104px;flex:none}
+.row{flex:none;height:var(--timeline-height);z-index:4}
+@media(max-height:580px){.frame{--summary-height:100px}.drawer.graph .strip,.drawer.graph .strip.many{height:78px}}
 `;
 
 Object.assign(exports,{portraitStyle});
 },
 "portrait.mjs":function(requireModule,exports,load,posterURL){
-const {createScene,seek,scenario,VIEW_MODES,bodies,ballKeys,clampNum}=requireModule("model.mjs");
+const {createScene,seek,scenario,VIEW_MODES,ballKeys,clampNum}=requireModule("model.mjs");
 const {graphOptions,contextOptions}=requireModule("graphs.mjs");
 const {drawScene}=requireModule("renderer.mjs");
 const {createChart}=requireModule("chart.mjs");
@@ -4052,10 +4103,6 @@ function control(label,text,fn,cls){
  return b;
 }
 function slot(name){const n=make('slot');n.name=name;return n}
-function selectControl(options,value,aria,onChange,kind){
- const s=make('select',null,'scene-select');s.dataset.control=kind;s.setAttribute('aria-label',aria);
- for(const o of options){const opt=make('option',o.label.replace('Среда vs Вакуум','Среда и вакуум').replace('Сравнение: центр vs край','Центр и край'));opt.value=o.id;s.append(opt)}s.value=value;s.addEventListener('change',()=>onChange(s.value));return s;
-}
 const fmt=v=>v==null?'—':Math.abs(v)>=100?v.toFixed(0):v.toFixed(1);
 
 // A session stores plain model states. Only the connected scene owns input and a clock.
@@ -4084,25 +4131,17 @@ function mountPortrait(host,root,o){
  const lane=make('span',null,'exit-lane'),handle=control('Свернуть','',()=>panel('closed'),'handle');
  const eq=control('Описание и формулы','',()=>panel('laws'),'equations'),pager=make('div',null,'pager');
  const prev=control('Назад по формулам','‹',()=>step(-1),'arrow'),next=control('Далее по формулам','›',()=>step(1),'arrow');
- const list=make('dialog'),nav=make('nav');
- const name=Array.from(feedOrder[current]);
- const title=control(feedOrder[current],name.length>25?name.slice(0,24).join('')+'…':feedOrder[current],()=>list.showModal(),'name');
- const phen=selectControl(s.categories[0].phenomena,scenario(s),'Сценарий',v=>{
-  s.phenomenonByCategory[id]=v;refresh();
- },'phenomenon');
- const shape=selectControl(bodies(id),s.shape,'Форма',v=>{s.shape=v;refresh()},'shape');
+ const nav=make('nav');
+ const title=make('h1',feedOrder[current],'name');
  for(const v of VIEW_MODES)tools.append(control(v.title,v.label,()=>{
   Object.assign(s,{viewMode:v.id,targetYaw:v.yaw,targetPitch:v.pitch,targetPersp:v.persp,zoom:1,panX:0,panY:0});
   paint();
  }));
- tools.append(shape);
  for(const d of [-1,1]){
   const b=control(d<0?'Предыдущая сцена':'Следующая сцена',d<0?'↑':'↓',()=>navigate(d));
   b.disabled=!feedOrder[current+d];nav.append(b);
  }
- feedOrder.forEach((name,i)=>list.append(control(name,name,()=>{list.close();navigate(i-current)},i===current?'on':'')));
- list.onclick=e=>{if(e.target===list)list.close()};
- header.append(slot('back'),title,phen,slot('favorite'));
+ header.append(slot('back'),title,slot('favorite'));
  canvas.tabIndex=0;canvas.setAttribute('aria-label',feedOrder[current]);
  rail.append(lane,fx,cam);stage.append(canvas,legend,tools,rail);
  eq.append(slot('summary'));pager.append(prev,eq,next);details.append(slot('description'));
@@ -4110,7 +4149,7 @@ function mountPortrait(host,root,o){
  track.append(progress,time);track.tabIndex=0;
  for(const [k,v] of Object.entries({role:'slider','aria-label':'Время, с','aria-valuemin':0,'aria-valuemax':s.duration}))track.setAttribute(k,v);
  frame.append(header,stage,drawer,timeline);
- root.append(make('style',portraitStyle),frame,nav,list);
+ root.append(make('style',portraitStyle),frame,nav);
 
  let raf=0,last=0,chart=null,captured=false,groups,options,page=0,pages=1;
  let kind=o.panel||'closed';
@@ -4122,7 +4161,6 @@ function mountPortrait(host,root,o){
   const primary=groups.find(g=>g.contextId===s.projection&&s.graphId)||
    groups.find(g=>g.functions.some(f=>f.laws.length))||groups[0];
   if(!s.graphId)s.selected.clear();
-  shape.hidden=id==='impulse'||id==='inertia'&&scenario(s)==='compare';
   legend.replaceChildren();
   const keys=id==='ballistics'?ballKeys(s):id==='impulse'?['1','2']:
    id==='inertia'&&scenario(s)==='compare'?['1 · Сплошной','2 · Полый']:[];
@@ -4258,15 +4296,16 @@ function mountPortrait(host,root,o){
   drawer.classList.remove('pulling');drawer.style.transform='';
   if(owner==='feed'&&!finished)navigate(0);
  }
+ function panelHeight(){return kind==='laws'?details.clientHeight+tabs.clientHeight+handle.clientHeight:drawer.clientHeight}
  const cmd={
-  enabled:()=>!list.open&&!signal.aborted,captured:()=>captured,capture:()=>camera(true),
+  enabled:()=>!signal.aborted,captured:()=>captured,capture:()=>camera(true),
   toggle,step,clear,slide,navigate,
   holdStart:()=>hold.begin(performance.now()),holdEnd:()=>hold.end(performance.now()),
   seek:x=>{const r=track.getBoundingClientRect();if(r.width)setTime(s.duration*(x-r.left)/r.width)},
   height:()=>frame.clientHeight,
   preview:dy=>o.vertical.drag(dy),
-  close:()=>panel('closed'),panelHeight:()=>drawer.clientHeight,
-  pull:d=>{drawer.classList.add('pulling');drawer.style.transform='translateY('+Math.min(d,drawer.clientHeight*.65)+'px)'},
+  close:()=>panel('closed'),panelHeight,
+  pull:d=>{drawer.classList.add('pulling');drawer.style.transform='translateY('+Math.min(d,panelHeight()*.65)+'px)'},
   orbit:(x,y)=>{s.targetYaw+=x*.011;s.targetPitch+=y*.011;s.viewMode='free';paint()},
   pan:(x,y,k)=>{s.panX=(s.panX||0)+x;s.panY=(s.panY||0)+y;s.zoom=clampNum((s.zoom||1)*k,.4,4);paint()}
  };
@@ -4286,7 +4325,7 @@ function mountPortrait(host,root,o){
  },{passive:false});
  host.addEventListener('keydown',e=>{
   const target=e.composedPath()[0],key=e.key;
-  if(e.altKey||e.ctrlKey||e.metaKey||target.matches('select,input')||list.open)return;
+  if(e.altKey||e.ctrlKey||e.metaKey||target.matches('select,input'))return;
   if(key==='Escape'){
    if(kind!=='closed')panel('closed');else if(captured)camera(false);else return;
    e.preventDefault();e.stopPropagation();return;
@@ -4310,7 +4349,7 @@ function mountPortrait(host,root,o){
  camera(false);refresh();panel(kind);
  const ro=new ResizeObserver(rebuild);ro.observe(canvas);ro.observe(svg);
  host.control={select:key=>selectGraph(options.find(g=>g.id===key)),play:()=>setPlaying(true),pause:()=>setPlaying(false),seek:setTime,
-  getState:()=>({sceneId:id,time:s.simTime,graphId:s.graphId,phenomenon:scenario(s),playing,captured,kind})};
+  getState:()=>({sceneId:id,studyId:key,shape:s.shape,time:s.simTime,graphId:s.graphId,phenomenon:scenario(s),playing,captured,kind})};
  return ()=>{stop();events.abort();ro.disconnect();root.replaceChildren();host.control=null;host.cleanup=null};
 }
 
@@ -4336,7 +4375,14 @@ function animate(canvas,config){
  return ()=>cancelAnimationFrame(raf);
 }
 
-Object.assign(exports,{previewScene,animate});
+// Render a matching still only on demand; no additional live canvas or clock.
+function poster(config){
+ const canvas=document.createElement('canvas');
+ drawScene(canvas,previewScene(config),{width:180,height:320,dpr:1});
+ return canvas.toDataURL('image/webp',.8);
+}
+
+Object.assign(exports,{previewScene,animate,poster});
 },
 "renderer.mjs":function(requireModule,exports,load,posterURL){
 const {MAX_INDEX,cylinder,clampNum,pt,add,scenario,ballModel,ballKeys,ballLane,ballSample,ballFrame,ballWorld,spin,motion,impact,rotor}=requireModule("model.mjs");
@@ -4776,9 +4822,9 @@ function drawSceneAxes(s,w,h,scale){
  ctx.restore()
 }
 function useScene(s,action){const old=state;state=s;try{return action()}finally{state=old}}
-function drawScene(canvas,s,compact=false){
- const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
- const dpr=Math.min(2,globalThis.devicePixelRatio||1),px=Math.round(w*dpr),py=Math.round(h*dpr);
+function drawScene(canvas,s,viewport){
+ const w=viewport?.width??canvas.clientWidth,h=viewport?.height??canvas.clientHeight;if(!w||!h)return;
+ const dpr=viewport?.dpr??Math.min(2,globalThis.devicePixelRatio||1),px=Math.round(w*dpr),py=Math.round(h*dpr);
  if(canvas.width!==px||canvas.height!==py){canvas.width=px;canvas.height=py;}
  const oldCtx=ctx;ctx=canvas.getContext('2d');
  try{useScene(s,()=>{
@@ -5127,7 +5173,7 @@ const data=deepFreeze(source);
 Object.assign(exports,{data});
 },
 "studies.mjs":function(requireModule,exports,load,posterURL){
-const {createScene}=requireModule("model.mjs");
+const {createScene,bodies,scenario}=requireModule("model.mjs");
 const {graphOptions,contextOptions}=requireModule("graphs.mjs");
 for(const key of ["bindings"])exports[key]=requireModule("handbook-adapter.mjs")[key];
 const {data}=requireModule("scene-data.mjs");
@@ -5135,14 +5181,43 @@ const {bindings,selectScenes}=requireModule("handbook-adapter.mjs");
 
 const schemaVersion=2;
 function study({id,sceneId=id,name,domains,phenomenon,shape,min_grade,description,feed_priority}){
- createScene(sceneId,{phenomenon,shape});
+ const model=createScene(sceneId,{phenomenon,shape});
+ phenomenon=scenario(model);shape=model.shape;
  if(!id||!Array.isArray(name)||!name.length||!Array.isArray(domains))
   throw Error('Invalid study: '+id);
  return {source:'etudes',key:'etudes:'+id,id,level:'etude',subject:'physics',
   raw:{name,domains,min_grade,description,feed_priority},sceneId,phenomenon,shape};
 }
-const studies=data.categories.slice().sort((a,b)=>Number(!!b.study?.first)-Number(!!a.study?.first))
- .map(c=>study({id:c.id,name:[c.label,c.label],domains:[],...c.study}));
+// One feed identity per configuration formerly reachable by the scenario/body
+// pickers. Camera presets are views of a configuration, not separate content.
+const names={straight:'Straight line',circle:'Circular motion',x:'X axis',y:'Y axis',z:'Z axis',
+ elastic:'Elastic collision',inelastic:'Inelastic collision',transfer:'Momentum transfer',
+ compare:'Comparison',single:'Single cylinder',vacuum_only:'In vacuum',medium_only:'With drag'};
+const shapeNames={box:'Block',sphere:'Sphere',cylinder:'Solid cylinder',ring:'Hollow cylinder',cone:'Cone',dumbbell:'Dumbbell'};
+function categoryStudies(c){
+ const config={id:c.id,name:[c.label,c.label],domains:[],...c.study};
+ const base=study(config),initial=c.phenomena.find(p=>p.id===base.phenomenon);
+ const scenarios=[initial,...c.phenomena.filter(p=>p!==initial)];
+ const forms=bodies(c.id),ordered=[forms.find(f=>f.id===base.shape),...forms.filter(f=>f.id!==base.shape)];
+ return scenarios.flatMap(p=>{
+  const fixed=c.id==='impulse'||c.id==='inertia'&&p.id==='compare';
+  return (fixed?ordered.slice(0,1):ordered).map(f=>{
+   const original=p.id===base.phenomenon&&f.id===base.shape;
+   const scenarioName=p.label.replace('Среда vs Вакуум','Среда и вакуум');
+   const scenarioEn=c.id==='ballistics'&&p.id==='compare'?'Air and vacuum':names[p.id];
+   const shapeRu=c.id==='inertia'?(f.id==='ring'?'Полый цилиндр':'Сплошной цилиндр'):f.label;
+   const name=[config.name[0]+' · '+scenarioEn+(fixed?'':' · '+shapeNames[f.id]),
+    config.name[1]+' · '+scenarioName+(fixed?'':' · '+shapeRu)];
+   return study({...config,id:original?c.id:[c.id,p.id,f.id].join('-'),name,sceneId:c.id,phenomenon:p.id,shape:f.id});
+  });
+ });
+}
+const studies=data.categories.slice().sort((a,b)=>Number(!!b.study?.first)-Number(!!a.study?.first)).flatMap(categoryStudies);
+// Only the original five configurations have embedded static poster assets.
+function hasEmbeddedPoster(row){
+ const base=studies.find(s=>s.id===row.sceneId);
+ return !!base&&base.phenomenon===row.phenomenon&&base.shape===row.shape;
+}
 
 // Build a new registry per snapshot. Never mutate the embedded defaults on refresh.
 function studyCatalog(contexts,laws){
@@ -5198,7 +5273,7 @@ function zones(sceneId,phenomenon,graphs,available,rank=items=>items,shape){
 }
 function peak(items){return items.length?Math.max(...items.map(x=>x.weight??0))||undefined:undefined}
 
-Object.assign(exports,{schemaVersion,studies,studyCatalog,links,zones});
+Object.assign(exports,{schemaVersion,studies,hasEmbeddedPoster,studyCatalog,links,zones});
 },
 "visual-style.mjs":function(requireModule,exports,load,posterURL){
 // Display semantics, not knowledge or relevance. Role colors are shared by scene and graph.
@@ -7018,7 +7093,35 @@ function settleComponentHits(el){
   }
  }
 }
-function settle(el){for(const ink of el.querySelectorAll('.enclosure-ink,.component-hit'))ink.remove();try{MatchinML.settle(el)}catch{for(const n of el.querySelectorAll('.formula')){if(!n.querySelector('math')||n.querySelector('[data-component-link]'))continue;const fallback=mathFallback(n.getAttribute('aria-label')||n.textContent);n.replaceWith(fallback)}}settleComponentHits(el);}
+// Études have a fixed-width display, not a horizontally scrollable formula box.
+// Fit by adjusting actual math font sizes (rather than clipping or CSS transforms),
+// so Matchin's enclosure geometry is settled again in the final size.
+function fitStudyFormulas(el){
+ let changed=false;
+ for(const zone of el.querySelectorAll('.study-view :is(.formula-zone,.knowledge-context-formula),.study-view .series-body > .rule-projection')){
+  const directRule=zone.classList.contains('rule-projection');
+  const content=directRule?zone:zone.querySelector('.formula-lines,.rule-projection,.matchin-line,.formula');
+  if(!content)continue;
+  const frame=directRule?zone.parentElement:zone;
+  const cs=getComputedStyle(frame),width=frame.clientWidth-parseFloat(cs.paddingLeft||0)-parseFloat(cs.paddingRight||0)-4;
+  if(width<=0)continue; // collapsed panel: fitted when it opens
+  const items=[...zone.querySelectorAll('.formula')];
+  if(!items.length)continue;
+  const bases=items.map(f=>{f.style.removeProperty('--fs');return parseFloat(getComputedStyle(f).fontSize)});
+  const natural=content.getBoundingClientRect().width;
+  if(natural>width){
+   let ratio=width/natural;
+   for(let pass=0;pass<3;pass++){
+    items.forEach((f,i)=>f.style.setProperty('--fs',Math.max(1,bases[i]*ratio)+'px'));
+    const measured=content.getBoundingClientRect().width;
+    if(measured<=width+1)break;ratio*=width/measured;
+   }
+  }
+  changed=true;
+ }
+ return changed;
+}
+function settle(el){for(const ink of el.querySelectorAll('.enclosure-ink,.component-hit'))ink.remove();try{MatchinML.settle(el);if(fitStudyFormulas(el))MatchinML.settle(el)}catch{for(const n of el.querySelectorAll('.formula')){if(!n.querySelector('math')||n.querySelector('[data-component-link]'))continue;const fallback=mathFallback(n.getAttribute('aria-label')||n.textContent);n.replaceWith(fallback)}}settleComponentHits(el);}
 
 const TILE_DWELL_MS=500;
 const tileCarousels=new WeakMap();
@@ -7463,8 +7566,9 @@ function studyLinks(row){
   if(!form)return null;
   return {source:law.source,visible:true,unitSystem:filter.unit_sys,
    formIds:etudes.bindings[id].some(b=>b.sceneId===row.sceneId&&!b.forms.includes('source'))?availableForms(law).map(f=>f.id):[form.id],weight:relevanceWeight(law)};
- });
+ }).filter(b=>studyBindingMatches(row,b));
 }
+function studyBindingMatches(row,b){return b.sceneId===row.sceneId&&(!row.phenomenon||b.phenomenon===row.phenomenon)&&(!row.shape||!b.shape||b.shape===row.shape)}
 function staticStudies(){
  const index=new Map(rows.map(r=>[r.key,r]));
  return knowledgePosts().filter(p=>p.scene?.triangles||p.static_series).flatMap(post=>{
@@ -7497,7 +7601,7 @@ function pageTrack(node,axis,neighbor,commit){
   reset();side=d;other=neighbor(d);
   if(!other)return;
   other.inert=true;other.classList.add('study-neighbor');
-  node.after(other);
+  node.after(other);settle(other);
  }
  function drag(delta){
   if(finishing||!motionEnabled(node))return;
@@ -7656,10 +7760,12 @@ function studyRecords(){
  const geometry=staticStudies();
  const circuit=circuitStudy(rows);if(circuit)geometry.push(circuit);
  if(!etudes||filter.unit_sys!=='SI')return geometry;
+ const sceneLinks=new Map();
  return geometry.concat(etudes.studies.flatMap(row=>{
-  const links=studyLinks(row);
+  if(!sceneLinks.has(row.sceneId))sceneLinks.set(row.sceneId,studyLinks({sceneId:row.sceneId}));
+  const links=sceneLinks.get(row.sceneId).filter(b=>studyBindingMatches(row,b));
   const laws=links.map(l=>lawIndex.get('formulas:'+l.lawId));
-  const classified=Object.values(etudes.bindings).some(bs=>bs.some(b=>b.sceneId===row.sceneId));
+  const classified=Object.values(etudes.bindings).some(bs=>bs.some(b=>studyBindingMatches(row,b)));
   if(classified&&!laws.length)return [];
   const weight=row.raw.min_grade!=null?classWeight(row.raw.min_grade,filter.grade||'all'):laws.length?Math.max(...links.map(l=>l.weight)):ProjectionContentPolicy.school.unclassified_weight;
   const priorities=laws.map(feedPriority);
@@ -7679,7 +7785,7 @@ function changeStudy(index,session){
  node.studySession=session;
  Object.assign(frame,{node,row,key:row.key,scroll:0,focus:null});
  (node.querySelector('.series > header')||node).prepend(postBack);
- postContent.replaceChildren(node);
+ postContent.replaceChildren(node);settle(node);
  postLayer.setAttribute('aria-label',title(row));
  window.history.replaceState({...window.history.state,projectionPost:row.key},'');
  postBack.focus({preventScroll:true});
@@ -7701,8 +7807,9 @@ function studyPost(el,row){
  const rank=items=>relevanceActive()?weightedSequence(items,
   x=>x.weight??ProjectionContentPolicy.school.unclassified_weight,x=>x.key):items;
  let groups;
+ const linked=studyLinks(row);
  function zones(phenomenon,graphs,shape){
-  groups=etudes.zones(row.sceneId,phenomenon,graphs,studyLinks(row),rank,shape);
+  groups=etudes.zones(row.sceneId,phenomenon,graphs,linked,rank,shape);
   return groups;
  }
  function onSelection({contextId,functionId,selected,page}){
@@ -7723,8 +7830,7 @@ function studyPost(el,row){
    pick.setAttribute('aria-pressed',String(g===primary));
    const zone=make('div',null,'formula-zone');
    renderFormula(law,zone,form,false);
-   const short=Array.from(name);
-   pick.append(zone,make('span',short.length>25?short.slice(0,24).join('')+'…':name));
+   pick.append(zone,make('span',name));
    const go=button('›',()=>openPost(law,go,true,null,form),'law-open');
    go.setAttribute('aria-label',name);
    link.append(pick,go);

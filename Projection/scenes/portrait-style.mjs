@@ -11,8 +11,8 @@ button:disabled{opacity:.35;cursor:default}
 .frame header{justify-content:space-between;padding:18px 22px 4px;gap:6px}
 button,select{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button:hover{color:white;background:#ffffff0b}
-.name{font-weight:600;letter-spacing:-.03em;font-size:clamp(17px,4vw,23px);text-align:left;padding:0;line-height:1.2}
-.name:after{content:'⌄';font-size:15px;color:var(--dim);margin-left:7px;vertical-align:3px}
+.name{margin:0;font-weight:600;letter-spacing:-.03em;font-size:clamp(17px,4vw,23px);text-align:left;padding:0;line-height:1.2}
+
 select{max-width:40%;text-overflow:ellipsis;border:none;border-radius:10px;padding:8px;font-size:12px;background:#ffffff09;color:#c0ccdf}option{background:#161c28}
 .stage{flex:1;position:relative;min-height:0;touch-action:pan-y}
 .stage canvas{width:100%;height:100%;position:absolute;inset:0;cursor:grab}
@@ -128,4 +128,23 @@ dialog button{display:block;width:100%;padding:12px;text-align:left;border-radiu
 .chart-svg{font:11px system-ui}
 .tools button,.tabs button{flex:none}
 @media(max-width:420px){.frame header{gap:3px;padding-inline:5px}.frame header .scene-select{max-width:32%}.name{font-size:16px}}
+/* Scene coordinates no longer follow the number or height of formulas.
+   The collapsed footer reserves a constant area. Expanded descriptions cover
+   the bottom of the stage without resizing its canvas; graph mode has its own
+   fixed-height layout. */
+.frame{--summary-height:clamp(112px,15dvh,136px);--timeline-height:46px;--law-height:clamp(128px,32dvh,300px)}
+.name{cursor:default}
+.drawer.closed,.drawer.laws{flex:none;height:var(--summary-height)}
+.drawer.closed{display:grid;grid-template-rows:40px minmax(0,1fr)}
+.drawer.closed .pager{height:100%;min-height:0;padding:0 0 8px}
+.drawer.closed .equations{height:100%;padding:4px 0;overflow:visible}
+.drawer.laws{height:var(--summary-height);animation:none;background:transparent;border:0;overflow:visible;z-index:3}
+.drawer.laws .details{position:absolute;bottom:0;left:0;right:0;height:var(--law-height);max-height:none;background:#141b27;padding:8px 12px;overflow-x:hidden;overflow-y:auto}
+.drawer.laws .tabs{position:absolute;bottom:var(--law-height);left:0;right:0;height:40px;background:#141b27;z-index:2}
+.drawer.laws .handle{position:absolute;bottom:calc(var(--law-height) + 40px);left:0;background:#141b27;border-radius:20px 20px 0 0;z-index:1}
+.frame:has(.drawer.laws) .rail{bottom:max(10px,calc(var(--law-height) + 68px - var(--summary-height)))}
+.frame:has(.drawer.laws) .rail:has(.camera-key.on){bottom:max(62px,calc(var(--law-height) + 120px - var(--summary-height)))}
+.drawer.graph .strip,.drawer.graph .strip.many{height:104px;flex:none}
+.row{flex:none;height:var(--timeline-height);z-index:4}
+@media(max-height:580px){.frame{--summary-height:100px}.drawer.graph .strip,.drawer.graph .strip.many{height:78px}}
 `;

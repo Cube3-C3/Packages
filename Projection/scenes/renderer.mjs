@@ -435,9 +435,9 @@ function drawSceneAxes(s,w,h,scale){
  ctx.restore()
 }
 function useScene(s,action){const old=state;state=s;try{return action()}finally{state=old}}
-function drawScene(canvas,s,compact=false){
- const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
- const dpr=Math.min(2,globalThis.devicePixelRatio||1),px=Math.round(w*dpr),py=Math.round(h*dpr);
+function drawScene(canvas,s,viewport){
+ const w=viewport?.width??canvas.clientWidth,h=viewport?.height??canvas.clientHeight;if(!w||!h)return;
+ const dpr=viewport?.dpr??Math.min(2,globalThis.devicePixelRatio||1),px=Math.round(w*dpr),py=Math.round(h*dpr);
  if(canvas.width!==px||canvas.height!==py){canvas.width=px;canvas.height=py;}
  const oldCtx=ctx;ctx=canvas.getContext('2d');
  try{useScene(s,()=>{

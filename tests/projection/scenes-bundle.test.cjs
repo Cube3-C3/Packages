@@ -32,8 +32,10 @@ test('the downloadable HTML contains the reproducible canonical runtime and five
  assert.deepEqual(feed.studies,source.studies);
  for(const study of feed.studies){
   const card=feed.preview(study,study.id,()=>{},(ru,en)=>ru);
-  const bytes=Buffer.from(card.stage.children[0].src.split(',')[1],'base64');
-  assert.deepEqual(bytes,fs.readFileSync(path.join(root,'Projection/scenes/posters',study.id+'.webp')));
+  if(source.hasEmbeddedPoster(study)){
+   const bytes=Buffer.from(card.stage.children[0].src.split(',')[1],'base64');
+   assert.deepEqual(bytes,fs.readFileSync(path.join(root,'Projection/scenes/posters',study.sceneId+'.webp')));
+  }else assert.equal(card.stage.children[0].src,undefined,'variant uses an exact lazy still, not a misleading generic poster');
  }
  const nativeModel=await import('../../Projection/scenes/model.mjs');
  const nativeGraphs=await import('../../Projection/scenes/graphs.mjs');

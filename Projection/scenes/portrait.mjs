@@ -1,4 +1,4 @@
-import {createScene,seek,scenario,VIEW_MODES,bodies,ballKeys,clampNum} from './model.mjs';
+import {createScene,seek,scenario,VIEW_MODES,ballKeys,clampNum} from './model.mjs';
 import {graphOptions,contextOptions} from './graphs.mjs';
 import {drawScene} from './renderer.mjs';
 import {createChart} from './chart.mjs';
@@ -22,10 +22,6 @@ function control(label,text,fn,cls){
  return b;
 }
 function slot(name){const n=make('slot');n.name=name;return n}
-function selectControl(options,value,aria,onChange,kind){
- const s=make('select',null,'scene-select');s.dataset.control=kind;s.setAttribute('aria-label',aria);
- for(const o of options){const opt=make('option',o.label.replace('Среда vs Вакуум','Среда и вакуум').replace('Сравнение: центр vs край','Центр и край'));opt.value=o.id;s.append(opt)}s.value=value;s.addEventListener('change',()=>onChange(s.value));return s;
-}
 const fmt=v=>v==null?'—':Math.abs(v)>=100?v.toFixed(0):v.toFixed(1);
 
 // A session stores plain model states. Only the connected scene owns input and a clock.
@@ -54,25 +50,17 @@ export function mountPortrait(host,root,o){
  const lane=make('span',null,'exit-lane'),handle=control('Свернуть','',()=>panel('closed'),'handle');
  const eq=control('Описание и формулы','',()=>panel('laws'),'equations'),pager=make('div',null,'pager');
  const prev=control('Назад по формулам','‹',()=>step(-1),'arrow'),next=control('Далее по формулам','›',()=>step(1),'arrow');
- const list=make('dialog'),nav=make('nav');
- const name=Array.from(feedOrder[current]);
- const title=control(feedOrder[current],name.length>25?name.slice(0,24).join('')+'…':feedOrder[current],()=>list.showModal(),'name');
- const phen=selectControl(s.categories[0].phenomena,scenario(s),'Сценарий',v=>{
-  s.phenomenonByCategory[id]=v;refresh();
- },'phenomenon');
- const shape=selectControl(bodies(id),s.shape,'Форма',v=>{s.shape=v;refresh()},'shape');
+ const nav=make('nav');
+ const title=make('h1',feedOrder[current],'name');
  for(const v of VIEW_MODES)tools.append(control(v.title,v.label,()=>{
   Object.assign(s,{viewMode:v.id,targetYaw:v.yaw,targetPitch:v.pitch,targetPersp:v.persp,zoom:1,panX:0,panY:0});
   paint();
  }));
- tools.append(shape);
  for(const d of [-1,1]){
   const b=control(d<0?'Предыдущая сцена':'Следующая сцена',d<0?'↑':'↓',()=>navigate(d));
   b.disabled=!feedOrder[current+d];nav.append(b);
  }
- feedOrder.forEach((name,i)=>list.append(control(name,name,()=>{list.close();navigate(i-current)},i===current?'on':'')));
- list.onclick=e=>{if(e.target===list)list.close()};
- header.append(slot('back'),title,phen,slot('favorite'));
+ header.append(slot('back'),title,slot('favorite'));
  canvas.tabIndex=0;canvas.setAttribute('aria-label',feedOrder[current]);
  rail.append(lane,fx,cam);stage.append(canvas,legend,tools,rail);
  eq.append(slot('summary'));pager.append(prev,eq,next);details.append(slot('description'));
@@ -80,7 +68,7 @@ export function mountPortrait(host,root,o){
  track.append(progress,time);track.tabIndex=0;
  for(const [k,v] of Object.entries({role:'slider','aria-label':'Время, с','aria-valuemin':0,'aria-valuemax':s.duration}))track.setAttribute(k,v);
  frame.append(header,stage,drawer,timeline);
- root.append(make('style',portraitStyle),frame,nav,list);
+ root.append(make('style',portraitStyle),frame,nav);
 
  let raf=0,last=0,chart=null,captured=false,groups,options,page=0,pages=1;
  let kind=o.panel||'closed';
@@ -92,7 +80,6 @@ export function mountPortrait(host,root,o){
   const primary=groups.find(g=>g.contextId===s.projection&&s.graphId)||
    groups.find(g=>g.functions.some(f=>f.laws.length))||groups[0];
   if(!s.graphId)s.selected.clear();
-  shape.hidden=id==='impulse'||id==='inertia'&&scenario(s)==='compare';
   legend.replaceChildren();
   const keys=id==='ballistics'?ballKeys(s):id==='impulse'?['1','2']:
    id==='inertia'&&scenario(s)==='compare'?['1 · Сплошной','2 · Полый']:[];
@@ -228,15 +215,16 @@ export function mountPortrait(host,root,o){
   drawer.classList.remove('pulling');drawer.style.transform='';
   if(owner==='feed'&&!finished)navigate(0);
  }
+ function panelHeight(){return kind==='laws'?details.clientHeight+tabs.clientHeight+handle.clientHeight:drawer.clientHeight}
  const cmd={
-  enabled:()=>!list.open&&!signal.aborted,captured:()=>captured,capture:()=>camera(true),
+  enabled:()=>!signal.aborted,captured:()=>captured,capture:()=>camera(true),
   toggle,step,clear,slide,navigate,
   holdStart:()=>hold.begin(performance.now()),holdEnd:()=>hold.end(performance.now()),
   seek:x=>{const r=track.getBoundingClientRect();if(r.width)setTime(s.duration*(x-r.left)/r.width)},
   height:()=>frame.clientHeight,
   preview:dy=>o.vertical.drag(dy),
-  close:()=>panel('closed'),panelHeight:()=>drawer.clientHeight,
-  pull:d=>{drawer.classList.add('pulling');drawer.style.transform='translateY('+Math.min(d,drawer.clientHeight*.65)+'px)'},
+  close:()=>panel('closed'),panelHeight,
+  pull:d=>{drawer.classList.add('pulling');drawer.style.transform='translateY('+Math.min(d,panelHeight()*.65)+'px)'},
   orbit:(x,y)=>{s.targetYaw+=x*.011;s.targetPitch+=y*.011;s.viewMode='free';paint()},
   pan:(x,y,k)=>{s.panX=(s.panX||0)+x;s.panY=(s.panY||0)+y;s.zoom=clampNum((s.zoom||1)*k,.4,4);paint()}
  };
@@ -256,7 +244,7 @@ export function mountPortrait(host,root,o){
  },{passive:false});
  host.addEventListener('keydown',e=>{
   const target=e.composedPath()[0],key=e.key;
-  if(e.altKey||e.ctrlKey||e.metaKey||target.matches('select,input')||list.open)return;
+  if(e.altKey||e.ctrlKey||e.metaKey||target.matches('select,input'))return;
   if(key==='Escape'){
    if(kind!=='closed')panel('closed');else if(captured)camera(false);else return;
    e.preventDefault();e.stopPropagation();return;
@@ -280,6 +268,6 @@ export function mountPortrait(host,root,o){
  camera(false);refresh();panel(kind);
  const ro=new ResizeObserver(rebuild);ro.observe(canvas);ro.observe(svg);
  host.control={select:key=>selectGraph(options.find(g=>g.id===key)),play:()=>setPlaying(true),pause:()=>setPlaying(false),seek:setTime,
-  getState:()=>({sceneId:id,time:s.simTime,graphId:s.graphId,phenomenon:scenario(s),playing,captured,kind})};
+  getState:()=>({sceneId:id,studyId:key,shape:s.shape,time:s.simTime,graphId:s.graphId,phenomenon:scenario(s),playing,captured,kind})};
  return ()=>{stop();events.abort();ro.disconnect();root.replaceChildren();host.control=null;host.cleanup=null};
 }
