@@ -34,7 +34,7 @@
     "interpolation": "Не экстраполировать автоматически; выбор соединения точек зависит от модели.",
     "sources": "Reference URLs support physical models, not the illustrative parameters or calculated sample rows."
   },
-  "record_count": 159,
+  "record_count": 160,
   "records": [
     {
       "context_id": "AP-P001",
@@ -4275,6 +4275,32 @@
         "source_url": "https://openstax.org/books/university-physics-volume-1/pages/10-key-equations"
       },
       "datasets": []
+    },
+    {
+      "context_id": "AP-P123",
+      "target": {
+        "kind": "formula",
+        "catalog": "Fis_data/physi_formulas.catalog.json",
+        "id": "P123"
+      },
+      "context_type": "applicability",
+      "boundary_type": "definition",
+      "summary": "Связь энергии одного фотона и его циклической частоты следует из E = hν, ω = 2πν и ℏ = h/(2π).",
+      "boundary": "ω > 0, одна система отсчёта; нет отдельного универсального порога применимости.",
+      "evidence": {
+        "basis": "editorial_summary_of_model_assumptions",
+        "source_url": "https://openstax.org/books/university-physics-volume-3/pages/6-key-equations"
+      },
+      "datasets": [],
+      "form_constraints": {
+        "source": [
+          {
+            "left": "ω",
+            "operator": ">",
+            "right": "0"
+          }
+        ]
+      }
     }
   ],
   "form_constraints_contract": {

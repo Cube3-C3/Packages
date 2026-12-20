@@ -10,7 +10,7 @@
     "domain_registry": "Fis_data/domains.json",
     "verification": "OpenStax University Physics; reference_url per record; geometry: OpenStax Prealgebra and MathWorld, reference_url per record"
   },
-  "formula_count": 171,
+  "formula_count": 172,
   "school_context": {
     "system": "RU",
     "status": "provisional",
@@ -13974,12 +13974,14 @@
           "context_name": [
             "vacuum permittivity",
             "электрическая постоянная"
-          ]
+          ],
+          "defines_unit": true
         },
         {
           "symbol": "S",
           "representation": "scalar",
-          "usage_id": "S110"
+          "usage_id": "S110",
+          "unit_basis": "base"
         },
         {
           "symbol": "d",
@@ -17578,6 +17580,68 @@
           "symbol": "R_[2]",
           "representation": "scalar",
           "usage_id": "S021"
+        }
+      ]
+    },
+    {
+      "law_id": "P123",
+      "min_grade": 12,
+      "level": "school",
+      "name": [
+        "Photon energy in terms of angular frequency",
+        "Энергия фотона через циклическую частоту"
+      ],
+      "domain": "quantum_mechanics",
+      "domains": [
+        "optics"
+      ],
+      "expression": "E=ℏω",
+      "forms": {
+        "variants": []
+      },
+      "description": [
+        "Energy of a photon in terms of angular frequency ω, with ω = 2πν and ℏ = h/(2π).",
+        "Энергия фотона через циклическую частоту ω, где ω = 2πν и ℏ = h/(2π)."
+      ],
+      "conditions": [
+        "ω > 0; frequency and energy in the same reference frame.",
+        "ω > 0; частота и энергия относятся к одной системе отсчёта."
+      ],
+      "reference_url": "https://openstax.org/books/university-physics-volume-3/pages/6-key-equations",
+      "history": {
+        "kind": "derived",
+        "contributors": [],
+        "review": "not_attributed",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        }
+      },
+      "related_laws": [
+        "P035"
+      ],
+      "components": [
+        {
+          "symbol": "E",
+          "role": "photon_energy",
+          "representation": "scalar",
+          "usage_id": "S001",
+          "context_name": [
+            "photon energy",
+            "энергия фотона"
+          ]
+        },
+        {
+          "symbol": "ℏ",
+          "representation": "scalar",
+          "usage_id": "S068",
+          "defines_unit": true
+        },
+        {
+          "symbol": "ω",
+          "representation": "scalar",
+          "usage_id": "S103",
+          "unit_basis": "base"
         }
       ]
     },

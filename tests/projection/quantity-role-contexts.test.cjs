@@ -70,7 +70,7 @@ check(api.gradeVisible(byId('M010')),'all retains first-year constant');
 const formulaRows=D.records({formulas:require('./formula-catalog.fixture.cjs')});
 const geometry=formulaRows.filter(r=>r.raw.domain==='geometry'),physics=formulaRows.filter(r=>r.raw.domain!=='geometry');
 check(geometry.length===49&&geometry.every(r=>r.subject==='mathematics'),'geometry subject');
-check(physics.length===122&&physics.every(r=>r.subject==='physics'),'physical subject unchanged');
+check(physics.length===123&&physics.every(r=>r.subject==='physics'),'physical subject unchanged');
 env.filter.grade='5';env.filter.search='';env.subjects.clear();env.subjects.add('geometry');env.topics.clear();
 check(geometry.every(api.topicMatches),'geometry domain selected');
 check(physics.every(r=>!api.topicMatches(r)),'no physics leakage into geometry');

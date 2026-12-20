@@ -13,7 +13,7 @@ const row=id=>({id,source:'formulas',raw:by(catalog,id)});
 const refs=[['P002','states','P002'],['P005','cartesian_vector','P005'],['P010','signed','P010'],['P018','states','P018'],['P023','magnitude','P023'],['P026','angle','P026'],['P028','states','P028'],['P048','source','P047'],['G003','parallelogram','G003'],['G004','rhombus','G004'],['G011','altitude','G010'],['G048','surfaces','G048']];
 test('12 redundant stored expressions have direct references; contexts and all law IDs survive',()=>{
  const form=(c,id,f)=>f==='source'?by(c,id):by(c,id).forms.variants.find(v=>v.id===f);
- assert.equal(raw.formulas.length,171);
+ assert.equal(raw.formulas.length,172);
  const found=raw.formulas.flatMap(l=>[l,...l.forms?.variants||[]].filter(f=>f.expression_ref));
  assert.equal(found.length,refs.length);
  for(const [id,f,target] of refs){
@@ -40,7 +40,7 @@ test('invalid expression reference (missing, conflicts, chained, cross-context a
  // A 1.3 catalogue without references remains readable.
  const previous=structuredClone(raw);previous.schema_version='1.3.0';delete previous.normalization.form_expression;
  for(const l of previous.formulas)for(const f of [l,...l.forms?.variants||[]])if(f.expression_ref){const [id]=f.expression_ref.split('/');f[f===l?'expression':'lines']=f===l?by(raw,id).expression:[by(raw,id).expression];delete f.expression_ref;delete f.same_context;}
- assert.equal(decode(previous,usages).formulas.length,171);
+ assert.equal(decode(previous,usages).formulas.length,172);
 });
 test('school profile picks finite changes and customary magnitudes; advanced forms remain addressable',()=>{
  filter.grade='9';assert.equal(api.activeForm(row('P004')).lines[0],'x=x_[0]+v_[0]t+(at^2)/(2)');
@@ -94,7 +94,7 @@ test('actual Matchin readPhysicalForm imports every hydrated source and variant'
   const result=core.physics.readPhysicalForm(l.law_id,f.id,bundle);
   assert.equal(result.trees.length,f.lines.length,l.law_id+'/'+f.id);forms++;lines+=result.trees.length;
  }
- assert.equal(forms,402);assert.equal(lines,412);
+ assert.equal(forms,403);assert.equal(lines,413);
  // Deleted rearrangements must not be reintroduced as runtime forms or choices.
  const retired=[['P004','school_coordinate','source'],['P010','image_distance','signed'],['P017','cosine','source'],['P022','pressure','source'],['P029','resolved','source'],['P036','balance','source'],['P066','mass','source'],['P066','volume','source'],['P067','force','source'],['P069','gain','source'],['P072','specific','source'],['P073','mass','source'],['P073','particles','count'],['P075','rms_energy','rms'],['P079','change','source'],['P080','specific','source'],['P080','mass','source'],['P082','ratio','source'],['P083','difference','source'],['P087','force','field'],['P089','energy','source'],['P090','work','source'],['P095','material','source'],['P097','inverse','source'],['P101','balance','source'],['P102','period','source'],['P104','wavelength','period'],['P104','frequency','source'],['P107','inverse','source'],['P109','speed','source'],['P110','focus','source'],['P112','angle','source'],['P116','mass','source']];
  for(const [id,oldId,canonical] of retired){

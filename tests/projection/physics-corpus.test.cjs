@@ -35,10 +35,10 @@ assert.equal(records.length,new Set(records.map(r=>r.context_id)).size);
 const positions=Object.entries({M:17,H:7,T:13,E:16,W:7,O:9})
   .flatMap(([prefix,count])=>Array.from({length:count},(_,i)=>prefix+String(i+1).padStart(2,'0')));
 assert.deepEqual(formulas.flatMap(l=>l.review_positions||[]).sort(),positions.sort());
-assert.equal(formulas.filter(l=>l.domain!=='geometry').length,122);
+assert.equal(formulas.filter(l=>l.domain!=='geometry').length,123);
 assert.equal(formulas.filter(l=>l.domain==='geometry').length,49);
-assert.equal(ids.size,171);
-for(let n=1;n<=122;n++)assert.ok(ids.has('P'+String(n).padStart(3,'0')));
+assert.equal(ids.size,172);
+for(let n=1;n<=123;n++)assert.ok(ids.has('P'+String(n).padStart(3,'0')));
 for(const r of records){
   const law=formulas.find(l=>l.law_id===r.target.id);
   assert.ok(law,r.context_id);
@@ -144,6 +144,19 @@ for(const law of formulas){
       assert.ok(visible.every(f=>f.representation!=='vector'),id);
     if(id==='P059')assert.equal(activeForm(row).id,['all','12'].includes(g)?'dot':Number(g)>=9?'source':'parallel');
   }
+}
+// Defining equations preserve the declared school units, not an arbitrary dimensional decomposition.
+const PU=new Function('MatchinML',require('node:fs').readFileSync(path.resolve(__dirname,'../../Projection/src/units.js'),'utf8')+'\nreturn ProjectionUnits;')(ML);
+const resolver=PU.create({quantities:{quantities},units:require('../../Fis_data/units.json'),formulas:catalog},registry);
+for(const [qid,lawId,unit] of [
+  ['C006','P093','Ф/м'],['C009','P123','Дж·с'],['C002','P035','Дж·с'],
+  ['Q016','P018','Дж/(кг·К)'],['Q017','P019','Дж/кг'],['Q018','P020','Дж/кг']
+]){
+  const result=resolver.resolve(qid);
+  assert.equal(result.kind,'from_formula',qid);
+  assert.equal(result.law_id,lawId,qid);
+  assert.equal(PU.format(result,'ru'),unit,qid);
+  assert.equal(result.factor,1,qid);
 }
 console.log({laws:ids.size,variants,lines,relations,errors:errors.length});
 if(errors.length){console.error(errors.slice(0,30));process.exitCode=1;}

@@ -223,7 +223,7 @@ test('every classified item and form is reachable by first year in its subject',
  const all=capture('all'),year=capture('12');
  for(const key of Object.keys(all))assert.deepEqual(year[key],all[key],key);
  for(const row of snapshot.rows)assert.ok(year.keys.has(row.key),'Unreachable '+row.key);
- assert.equal(year.forms.size,402);
+ assert.equal(year.forms.size,403);
  assert.equal(year.roles.size,116);
  assert.equal(year.studies.size,11);
  assert.equal(year.posts.size,16);
