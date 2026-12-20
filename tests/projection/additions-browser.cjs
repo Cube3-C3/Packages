@@ -109,7 +109,8 @@ async function run(browser){
  await position(2);
  await page.keyboard.press('ArrowLeft');
  await position(1);
- await dialog.locator('.series-arrow').last().click();
+ await dialog.locator('.series-next').hover();
+ await dialog.locator('.series-next').click();
  await position(2);
  await dialog.locator('.component-reference').click();
  await opened('statements:runTest');await back();await back();

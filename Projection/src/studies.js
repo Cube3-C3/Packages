@@ -133,40 +133,55 @@ function seriesPosition(count,page){
  nav.setAttribute('aria-label',t('Модель ','Model ')+(page+1)+' / '+count);
  return nav;
 }
-function triangleSeries(el,row){
- const {post,groups}=row.series,scene=post.scene,heart=el.querySelector('.heart');
- const header=make('header'),stage=make('div',null,'series-stage'),bar=make('div',null,'series-bar');
- const contexts=make('nav',null,'series-contexts'),section=make('h2');
+// One layout and one pair of navigation axes for every construction renderer.
+function seriesLayout(el,row,move,contextClass='series-contexts'){
+ const header=make('header'),bar=make('div',null,'series-bar'),stage=make('div',null,'series-stage');
+ const body=make('section',null,'series-body'),contexts=make('nav',null,contextClass);
  const index=studyEntries.findIndex(r=>r.key===row.key);
+ header.append(make('h1',title(row)),el.querySelector('.heart'));
+ stage.setAttribute('aria-live','polite');stage.tabIndex=0;
+ function arrow(axis,d,text,name,cls){
+  const b=button(text,()=>move(axis,d),cls);
+  b.setAttribute('aria-label',name);return b;
+ }
+ const left=arrow('x',-1,'‹',t('Предыдущая модель','Previous model'),'series-arrow series-prev');
+ const right=arrow('x',1,'›',t('Следующая модель','Next model'),'series-arrow series-next');
+ // These buttons are revealed by a mouse on their own edge, not by moving
+ // anywhere over the model. The stage still accepts horizontal gestures.
+ const leftEdge=make('div',null,'series-edge series-edge-left'),rightEdge=make('div',null,'series-edge series-edge-right');
+ leftEdge.append(left);rightEdge.append(right);
+ stage.append(body,leftEdge,rightEdge);
+ const steps=make('nav',null,'series-steps');steps.setAttribute('aria-label',t('Этюды','Études'));
+ for(const d of [-1,1]){
+  const b=arrow('y',d,d<0?'↑':'↓',d<0?t('Предыдущая сцена','Previous scene'):t('Следующая сцена','Next scene'),'series-step');
+  b.disabled=!studyEntries[index+d];steps.append(b);
+ }
+ el.className='study-view series';el.replaceChildren(header,bar,stage,contexts,steps);
+ return {body,stage,contexts,index,position(count,page){
+  bar.replaceChildren(seriesPosition(count,page));
+  left.disabled=page===0;right.disabled=page===count-1;
+ }};
+}
+function seriesPage(container,name,model,context){
+ container.replaceChildren(make('h2',name,'series-model-title'),model,context);
+}
+function seriesContext(formula,description,root=make('div')){
+ root.classList.add('series-context-info');
+ root.append(formula,make('span',description,'series-context-description caption'));
+ return root;
+}
+function triangleSeries(el,row){
+ const {post,groups}=row.series,scene=post.scene;
+ const {body,stage,contexts,index,position}=seriesLayout(el,row,move);
  const selected=new Map();
  let page=0;
  function move(axis,d){trackFor(axis).finish(d)}
- function arrow(axis,d,text,name){
-  const b=button(text,()=>move(axis,d),'series-arrow');
-  b.setAttribute('aria-label',name);return b;
- }
- const left=arrow('x',-1,'‹',t('Предыдущий подраздел','Previous section'));
- const right=arrow('x',1,'›',t('Следующий подраздел','Next section'));
- const labelBox=make('div',null,'series-label');labelBox.append(section);
- bar.append(left,labelBox,right);
- header.append(make('h1',title(row)),heart);
- const controls=make('nav',null,'series-steps');
- for(const d of [-1,1]){
-  const b=arrow('y',d,d<0?'↑':'↓',d<0?t('Предыдущая сцена','Previous scene'):t('Следующая сцена','Next scene'));
-  b.disabled=!studyEntries[index+d];controls.append(b);
- }
- el.className='study-view series';
- el.replaceChildren(header,bar,stage,contexts,controls);
- stage.setAttribute('aria-live','polite');stage.tabIndex=0;
  const vertical=studyTrack(el,index);
- const body=make('div',null,'series-body');
- stage.append(body);
  const variants=new Map(groups.flatMap(g=>g.members.map(r=>[r.id,triangleVariants(scene,r.raw)])));
  const chosen=i=>selected.get(groups[i].id)||variants.get(groups[i].members[0].id)[0];
- function paint(container,rule){
-  const statement=make('h3',label(rule.name));
+ function paint(container,rule,i=page){
   const given=make('div',geometryPremises(scene,rule).join(' · ')+' ⇒ '+rule.conclusion,'series-given');
-  container.replaceChildren(statement,fixedTriangle(scene,rule),given);
+  seriesPage(container,label(groups[i].name),fixedTriangle(scene,rule),seriesContext(given,label(rule.name)));
  }
  function choose(rule){
   selected.set(groups[page].id,rule);
@@ -186,10 +201,8 @@ function triangleSeries(el,row){
  }
  function draw(){
   const group=groups[page];
-  section.textContent=label(group.name);
-  labelBox.replaceChildren(section,seriesPosition(groups.length,page));
-  left.disabled=!page;right.disabled=page===groups.length-1;
-  contexts.setAttribute('aria-label',section.textContent);
+  position(groups.length,page);
+  contexts.setAttribute('aria-label',label(group.name));
   contexts.replaceChildren(...group.members.map(({id})=>{
    const b=button(null,()=>choose(b.nextRule),'series-thumb');
    b.dataset.rule=id;return b;
@@ -198,7 +211,7 @@ function triangleSeries(el,row){
  }
  const horizontal=pageTrack(body,'X',d=>{
   if(!groups[page+d])return null;
-  const next=make('div',null,'series-body');paint(next,chosen(page+d));return next;
+  const next=make('section',null,'series-body');paint(next,chosen(page+d),page+d);return next;
  },d=>{page+=d;draw()});
  const trackFor=axis=>axis==='y'?vertical:horizontal;
  bindSceneNavigation(stage,move,(axis,delta)=>trackFor(axis).drag(delta));
@@ -307,33 +320,24 @@ function studyPost(el,row){
 }
 function staticSeries(el,row){
  const members=row.series.groups.flatMap(g=>g.members);
- const header=make('header'),stage=make('div',null,'series-stage'),bar=make('nav',null,'series-bar');
- const body=make('section',null,'series-body'),footer=make('nav',null,'series-contexts');
- header.append(make('h1',title(row)),el.querySelector('.heart'));
- el.className='study-view series';
- stage.tabIndex=0;stage.ariaLive='polite';stage.append(body);
- el.replaceChildren(header,bar,stage,footer);
+ const {body,stage,contexts:footer,index,position}=seriesLayout(el,row,move);
  let page=0;
  function paint(container,member){
-  container.replaceChildren(make('p',label(row.series.post.description),'caption'),knowledgeMemberProjection(member));
+  seriesPage(container,title(member),knowledgeMemberProjection(member),make('p',label(row.series.post.description),'series-context-description caption'));
  }
  function draw(){
   const member=members[page];
   paint(body,member);
-  footer.replaceChildren(button(title(member),()=>openPost(member,footer.firstChild),'component-reference'));
-  labelBox.replaceChildren(seriesPosition(members.length,page));
-  left.disabled=page===0;right.disabled=page===members.length-1;
-  settle(body);
+  footer.replaceChildren(button(t('Открыть знание','Open knowledge'),()=>openPost(member,footer.firstChild),'component-reference'));
+  position(members.length,page);settle(body);
  }
- const vertical=studyTrack(el,studyEntries.indexOf(row));
+ const vertical=studyTrack(el,index);
  const horizontal=members.length>1?pageTrack(body,'X',d=>{
   if(!members[page+d])return null;
   const next=make('section',null,'series-body');paint(next,members[page+d]);return next;
  },d=>{if(members[page+d]){page+=d;draw()}}):null;
  const trackFor=axis=>axis==='y'?vertical:horizontal;
- const move=(axis,d)=>trackFor(axis)?.finish(d);
- const left=button('←',()=>move('x',-1),'series-arrow'),right=button('→',()=>move('x',1),'series-arrow');
- const labelBox=make('div',null,'series-label');bar.append(left,labelBox,right);
+ function move(axis,d){trackFor(axis)?.finish(d)}
  bindSceneNavigation(stage,move,(axis,delta)=>trackFor(axis)?.drag(delta));
  el.navigateScene=move;draw();
  return el;

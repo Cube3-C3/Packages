@@ -35,17 +35,11 @@ function circuitDiagram(topology,pair){
 }
 function circuitSeries(el,row){
  const pairs=row.circuitPairs,topologies=['series','parallel'],names=[t('Последовательно','Series'),t('Параллельно','Parallel')];
- const header=make('header'),bar=make('div',null,'series-bar'),labelBox=make('div',null,'series-label');
- const stage=make('div',null,'series-stage'),body=make('section',null,'series-body circuit-series-body'),contexts=make('nav',null,'series-contexts circuit-series-contexts');
+ const {body,stage,contexts,index,position}=seriesLayout(el,row,move,'series-contexts circuit-series-contexts');
  const query=normalizeSearch(filter.search);
  const matched=pairs.find(p=>query&&[p.symbol,p.series.id,p.parallel.id,circuitPairName(p)].some(v=>normalizeSearch(v)===query));
  let page=matched&&normalizeSearch(matched.parallel.id)===query?1:0,active=Math.max(0,pairs.findIndex(p=>p.id===(matched?.id||circuitChoice)));
- header.append(make('h1',title(row)),el.querySelector('.heart'));
- el.className='study-view series';el.replaceChildren(header,bar,stage,contexts);stage.append(body);stage.tabIndex=0;stage.setAttribute('aria-live','polite');
- const index=studyEntries.findIndex(r=>r.key===row.key),vertical=studyTrack(el,index);
- const left=button('‹',()=>move('x',-1),'series-arrow'),right=button('›',()=>move('x',1),'series-arrow');
- left.setAttribute('aria-label',t('Предыдущая модель','Previous model'));right.setAttribute('aria-label',t('Следующая модель','Next model'));
- bar.append(left,labelBox,right);
+ const vertical=studyTrack(el,index);
  const contextButtons=pairs.map((pair,i)=>{
   const b=button(pair.symbol,()=>{active=i;circuitChoice=pair.id;draw()},'series-thumb circuit-series-context');
   b.dataset.quantity=pair.id;b.setAttribute('aria-label',circuitPairName(pair));return b;
@@ -54,19 +48,17 @@ function circuitSeries(el,row){
   const pair=pairs[active],law=pair[topologies[i]],form=activeForm(law,true);
   const formula=button(null,()=>openPost(law,formula,true,null,form),'knowledge-rule-open circuit-law-open');
   formula.dataset.law=law.id;formula.setAttribute('aria-label',title(law));
-  const zone=make('div',null,'formula-zone');renderFormula(law,zone,form,false);formula.append(zone,make('span',title(law),'caption'));
-  target.replaceChildren(headingFor(names[i]),circuitDiagram(topologies[i],pair),formula);
+  const zone=make('div',null,'formula-zone');renderFormula(law,zone,form,false);
+  seriesPage(target,names[i],circuitDiagram(topologies[i],pair),seriesContext(zone,title(law),formula));
   settle(target);
  }
- function headingFor(name){return make('h3',name);}
  function draw(){
-  labelBox.replaceChildren(seriesPosition(2,page));
-  left.disabled=page===0;right.disabled=page===1;
+  position(2,page);
   contextButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===active)));
   paint(body,page);
  }
  const horizontal=pageTrack(body,'X',d=>{
-  if(!topologies[page+d])return null;const next=make('section',null,'series-body circuit-series-body');paint(next,page+d);return next;
+  if(!topologies[page+d])return null;const next=make('section',null,'series-body');paint(next,page+d);return next;
  },d=>{page+=d;draw()});
  const trackFor=axis=>axis==='y'?vertical:horizontal;
  function move(axis,d){trackFor(axis).finish(d);}

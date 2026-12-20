@@ -28,9 +28,29 @@ async function run(browser,width){
   await page.mouse.up();await page.waitForTimeout(330);
  }
  await page.waitForTimeout(300);
+ const left=page.locator('.series-prev'),right=page.locator('.series-next'),steps=page.locator('.series-steps'),model=page.locator('.series-model-title');
+ const opacity=el=>el.evaluate(n=>Number(getComputedStyle(n).opacity));
+ assert.equal(await steps.locator('button').count(),2);
+ if(width===390){
+  assert.equal(await left.isVisible(),false);assert.equal(await right.isVisible(),false);
+  assert.equal(await steps.isVisible(),false,'same narrow-screen behavior as portrait player');
+ }else{
+  assert.ok(await steps.isVisible());
+  const frame=await page.locator('.study-view.series').boundingBox(),rail=await steps.boundingBox();
+  assert.ok(rail.x>frame.x+frame.width,'vertical controls are beyond the right edge');
+  await page.mouse.move(frame.x+frame.width/2,50);
+  assert.equal(await opacity(left),0);assert.equal(await opacity(right),0);
+  await page.locator('.series-edge-right').hover();
+  assert.equal(await opacity(right),1);assert.equal(await opacity(left),0);
+  await page.mouse.move(frame.x+frame.width/2,50);
+  assert.equal(await opacity(right),0);assert.ok(await steps.isVisible());
+ }
+ const dotBox=await page.locator('.series-position').boundingBox(),nameBox=await model.boundingBox();
+ assert.ok(dotBox.y+dotBox.height<=nameBox.y,'title is below position dots');
+
  for(const [i,group] of post.groups.entries()){
   if(i)await swipe(-110,0);
-  assert.equal(await page.locator('.series-bar h2').innerText(),group.name[1]);
+  assert.equal(await page.locator('.series-model-title').innerText(),group.name[1]);
   assert.equal(await page.locator('.series-position').getAttribute('aria-label'),'Модель '+(i+1)+' / '+post.groups.length);
   assert.equal(await page.locator('.series-dot.active').count(),1);
   assert.equal(await page.locator('.series-thumb').count(),group.rules.length);
@@ -46,7 +66,9 @@ async function run(browser,width){
     assert.notDeepEqual(other,expected);
     await thumb.click();assert.deepEqual(await marks(stage),other);
    }
-   assert.equal(await stage.locator('h3').innerText(),rule.name[1]);
+   assert.equal(await stage.locator('.series-context-description').innerText(),rule.name[1]);
+   const formula=await stage.locator('.series-given').boundingBox(),caption=await stage.locator('.series-context-description').boundingBox();
+   assert.ok(formula.y+formula.height<=caption.y,'context description is below expression');
    assert.equal(await stage.locator('figure').getAttribute('data-case'),ref.id);
    assert.equal((await marks(stage)).length,rule.givens.length*2);
   }
