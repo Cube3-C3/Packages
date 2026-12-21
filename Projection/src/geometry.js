@@ -295,3 +295,46 @@ function bindSceneNavigation(stage,move,preview){
   if(Math.abs(total)>=32){spent=true;move(locked,Math.sign(total));}
  },{passive:false});
 }
+
+// Both the highlighted geometry and the displayed relation use the same pair.
+// Angle labels are model-local; no duplicated per-variant equations.
+function anglePairVariants(scene,rule){
+ return rule.pairs.map(pair=>({...rule,pair}));
+}
+function anglePairFormula(scene,rule){
+ const cfg=scene.configurations[rule.configuration];
+ const [a,b]=(rule.pair||rule.pairs[0]).map(id=>'∠'+cfg.angles.find(o=>o.id===id).label);
+ return rule.relation==='equal'?a+' = '+b:a+' + '+b+' = 180°';
+}
+function anglePairScene(scene,rule){
+ const cfg=scene.configurations[rule.configuration],pair=rule.pair||rule.pairs[0],selected=new Set(pair);
+ const figure=make('figure',null,'geometry-scene angle-pair-scene');
+ figure.dataset.case=rule.id;figure.dataset.configuration=rule.configuration;
+ const svg=geometrySvg('svg',{viewBox:scene.view_box.join(' '),role:'img',preserveAspectRatio:'xMidYMid meet',
+  'aria-label':label(rule.name)+' · '+anglePairFormula(scene,rule)});
+ figure.append(svg);
+ const point=id=>cfg.points[id];
+ for(const line of cfg.lines){
+  const [a,b]=line.points.map(point);
+  svg.append(geometrySvg('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],class:'angle-pair-line','data-line':line.id}));
+  const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy),ux=dx/d,uy=dy/d;
+  if(cfg.parallel?.includes(line.id)){
+   const x=a[0]+dx*.22,y=a[1]+dy*.22;
+   svg.append(geometrySvg('path',{d:'M '+[x-5*ux+4*uy,y-5*uy-4*ux].join(' ')+' L '+[x+3*ux,y+3*uy].join(' ')+' L '+[x-5*ux-4*uy,y-5*uy+4*ux].join(' '),class:'angle-pair-parallel'}));
+  }
+  svg.append(geometrySvg('text',{x:b[0]+8*ux+6*uy,y:b[1]+8*uy-6*ux,class:'angle-pair-line-label'},line.label));
+ }
+ for(const angle of cfg.angles){
+  const points=angle.points.map(point),[a,v,b]=points;
+  const unit=p=>{const x=p[0]-v[0],y=p[1]-v[1],d=Math.hypot(x,y);return [x/d,y/d]};
+  const u=unit(a),w=unit(b),bis=[u[0]+w[0],u[1]+w[1]],l=Math.hypot(...bis);
+  if(selected.has(angle.id)){
+   const arc=geometryAnglePath(points,20),mark=rule.relation==='supplementary'&&angle.id===pair[1]?'scene-mark-2':'scene-mark-1';
+   svg.append(geometrySvg('path',{d:arc.replace('M ','M '+v.join(' ')+' L ')+' Z',class:'angle-pair-fill '+mark}));
+   svg.append(geometrySvg('path',{d:arc,class:'scene-mark '+mark,'data-mark-for':angle.id,'data-object':angle.id}));
+  }
+  const r=30;
+  svg.append(geometrySvg('text',{x:v[0]+r*bis[0]/l,y:v[1]+r*bis[1]/l,class:'angle-pair-number'+(selected.has(angle.id)?' angle-pair-selected '+(rule.relation==='supplementary'&&angle.id===pair[1]?'scene-mark-2':'scene-mark-1'):''),'data-angle':angle.id},angle.label));
+ }
+ return figure;
+}

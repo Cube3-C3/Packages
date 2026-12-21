@@ -42,6 +42,53 @@ function validateContent(records,contexts){
  }
  function geometryResolver(scene,postId){
   function fail(id){throw Error('Invalid geometry: '+postId+' → '+id)}
+  if(scene.kind==='angle_pairs'){
+   if(!Array.isArray(scene.view_box)||scene.view_box.length!==4||!scene.view_box.every(Number.isFinite)||scene.view_box[2]<=0||scene.view_box[3]<=0)fail('view_box');
+   if(!Object.hasOwn(scene.configurations,scene.default_configuration))fail(scene.default_configuration);
+   const models=new Map();
+   for(const [id,cfg] of Object.entries(scene.configurations)){
+    if(!cfg.points||!Array.isArray(cfg.lines)||!Array.isArray(cfg.angles)||!cfg.lines.length||!cfg.angles.length)fail(id);
+    for(const [v,xy] of Object.entries(cfg.points))if(!Array.isArray(xy)||xy.length!==2||!xy.every(Number.isFinite))fail(v);
+    const lines=new Map(),angles=new Map(),labels=new Set();
+    function readPoints(o,n,registry){
+     if(!o.id||registry.has(o.id)||!o.label||!Array.isArray(o.points)||o.points.length!==n||
+      o.points.some(v=>!Object.hasOwn(cfg.points,v))||new Set(o.points).size!==n)fail(o.id);
+     return o.points.map(v=>cfg.points[v]);
+    }
+    for(const line of cfg.lines){
+     const [a,b]=readPoints(line,2,lines),dx=b[0]-a[0],dy=b[1]-a[1];
+     if(!Math.hypot(dx,dy))fail(line.id);
+     lines.set(line.id,{a,dx,dy});
+    }
+    if(cfg.parallel){
+     const [a,b]=cfg.parallel.map(k=>lines.get(k));
+     if(cfg.parallel.length!==2||!a||!b||a===b||Math.abs(a.dx*b.dy-a.dy*b.dx)>1e-8||
+      Math.abs(a.dx*(b.a[1]-a.a[1])-a.dy*(b.a[0]-a.a[0]))<1e-8)fail(id);
+    }
+    for(const angle of cfg.angles){
+     const [a,v,b]=readPoints(angle,3,angles),u=[a[0]-v[0],a[1]-v[1]],w=[b[0]-v[0],b[1]-v[1]];
+     const length=Math.hypot(...u)*Math.hypot(...w);
+     const measure=Math.acos(Math.max(-1,Math.min(1,(u[0]*w[0]+u[1]*w[1])/length)));
+     if(!Number.isFinite(measure)||measure<=1e-8||measure>=Math.PI-1e-8||labels.has(angle.label))fail(angle.id);
+     // Each angle's two rays must lie on distinct lines of the configuration.
+     function rayLines(p){return [...lines].filter(([,l])=>[p,v].every(q=>Math.abs(l.dx*(q[1]-l.a[1])-l.dy*(q[0]-l.a[0]))<1e-8)).map(([k])=>k)}
+     const x=rayLines(a),y=rayLines(b);
+     if(!x.length||!y.length||!x.some(k=>y.some(j=>j!==k)))fail(angle.id);
+     angles.set(angle.id,measure);labels.add(angle.label);
+    }
+    models.set(id,angles);
+   }
+   return rule=>{
+    const model=models.get(rule.configuration),seen=new Set();
+    if(!model||!['equal','supplementary'].includes(rule.relation)||!Array.isArray(rule.pairs)||!rule.pairs.length)fail(rule.id);
+    for(const pair of rule.pairs){
+     if(!Array.isArray(pair)||pair.length!==2||pair[0]===pair[1]||pair.some(id=>!model.has(id)))fail(rule.id);
+     const key=[...pair].sort().join('|'),[a,b]=pair.map(id=>model.get(id));
+     if(seen.has(key)||Math.abs(rule.relation==='equal'?a-b:a+b-Math.PI)>1e-8)fail(rule.id);
+     seen.add(key);
+    }
+   };
+  }
   const vertices=new Set(),objects=new Map();
   for(const v of scene.vertices){
    if(!v.id||vertices.has(v.id))fail(v.id);

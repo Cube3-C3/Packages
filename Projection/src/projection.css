@@ -452,3 +452,15 @@ study-preview{display:block;position:relative;width:min(100%,32vh,300px);margin:
 .post-layer .etude-track .study{border:1px solid #56565e;border-radius:12px;background:var(--panel)}
 .post-layer .etude-track .study .card-head{padding-inline:7px}
 .post-layer .etude-track .knowledge-title{cursor:pointer}
+
+/* Angle-pair construction uses one fixed coordinate frame per model. */
+.angle-pair-scene .angle-pair-line,.angle-pair-scene .angle-pair-parallel{stroke:#159c99;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.angle-pair-scene .angle-pair-parallel{stroke-width:2}
+.angle-pair-scene .angle-pair-fill{fill:var(--mark);fill-opacity:.24;stroke:none}
+.angle-pair-scene .angle-pair-number{font-size:14px;fill:var(--muted)}
+.angle-pair-scene .angle-pair-number.angle-pair-selected{fill:var(--mark);font-weight:650}
+.angle-pair-scene .angle-pair-line-label{font-size:13px;font-style:italic;fill:var(--muted)}
+.series-thumb .angle-pair-scene .scene-mark{stroke-width:4}
+@container (aspect-ratio < 1/1){
+ :is(.series-stage,.series-cover) .angle-pair-scene svg{position:static;width:100%;height:100%;overflow:visible}
+}

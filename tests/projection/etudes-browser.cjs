@@ -33,7 +33,7 @@ async function checkVertical(page,player,mobile){
  const wait=async i=>{
   await page.waitForFunction(id=>document.querySelector('.post-layer .study-view:not(.study-neighbor)')?.dataset.key==='etudes:'+id,ids[i]);
   await page.waitForTimeout(260);
-  if(['triangle-congruence','series-parallel'].includes(ids[i])){
+  if(['triangle-congruence','series-parallel','line-angle-pairs'].includes(ids[i])){
    assert.equal(await current.locator('.series-stage').count(),1);
    assert.equal(await player.count(),0);
   }else{

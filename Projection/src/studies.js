@@ -58,7 +58,7 @@ function studyLinks(row,context=null){
 function studyBindingMatches(row,b){return b.sceneId===row.sceneId&&(!row.phenomenon||b.phenomenon===row.phenomenon)&&(!row.shape||!b.shape||b.shape===row.shape)}
 function staticStudies(){
  const index=new Map(rows.map(r=>[r.key,r]));
- return knowledgePosts().filter(p=>p.scene?.triangles||p.static_series).flatMap(post=>{
+ return knowledgePosts().filter(p=>p.scene?.triangles||p.scene?.kind==='angle_pairs'||p.static_series).flatMap(post=>{
   const groups=post.groups.map(g=>({...g,members:g.rules.map(ref=>index.get(ref.source+':'+ref.id))
    .filter(r=>r&&gradeVisible(r)&&matchesContentView(r)&&schoolTopicMatches(r,!author&&view!=='favorites'))})).filter(g=>g.members.length);
   const members=groups.flatMap(g=>g.members);
@@ -195,18 +195,23 @@ function seriesContext(formula,description,root=make('div')){
  root.append(formula,make('span',description,'series-context-description caption'));
  return root;
 }
-function triangleSeries(el,row){
- const {post,groups}=row.series,scene=post.scene;
+function triangleSeries(el,row){return constructionSeries(el,row)}
+function constructionSeries(el,row){
+ const {post,groups}=row.series,scene=post.scene,anglePairs=scene.kind==='angle_pairs';
+ const variantsFor=anglePairs?anglePairVariants:triangleVariants;
+ const figureFor=anglePairs?anglePairScene:fixedTriangle;
+ const formulaFor=rule=>anglePairs?anglePairFormula(scene,rule):geometryPremises(scene,rule).join(' · ')+' ⇒ '+rule.conclusion;
+ const previewFor=rule=>anglePairs?anglePairFormula(scene,rule):geometryPremises(scene,rule).join(', ');
  const {body,stage,contexts,index,position}=seriesLayout(el,row,move);
  const selected=new Map();
  let page=0;
  function move(axis,d){trackFor(axis).finish(d)}
  const vertical=studyTrack(el,index);
- const variants=new Map(groups.flatMap(g=>g.members.map(r=>[r.id,triangleVariants(scene,r.raw)])));
+ const variants=new Map(groups.flatMap(g=>g.members.map(r=>[r.id,variantsFor(scene,r.raw)])));
  const chosen=i=>selected.get(groups[i].id)||variants.get(groups[i].members[0].id)[0];
  function paint(container,rule,i=page){
-  const given=make('div',geometryPremises(scene,rule).join(' · ')+' ⇒ '+rule.conclusion,'series-given');
-  seriesPage(container,label(groups[i].name),fixedTriangle(scene,rule),seriesContext(given,label(rule.name)));
+  const given=make('div',formulaFor(rule),'series-given');
+  seriesPage(container,label(groups[i].name),figureFor(scene,rule),seriesContext(given,label(rule.name)));
  }
  function choose(rule){
   selected.set(groups[page].id,rule);
@@ -218,9 +223,9 @@ function triangleSeries(el,row){
    const active=b.dataset.rule===rule.id,choices=variants.get(b.dataset.rule);
    b.setAttribute('aria-pressed',String(active));
    b.nextRule=choices[active?(choices.indexOf(rule)+1)%choices.length:0];
-   b.setAttribute('aria-label',label(b.nextRule.name)+' · '+geometryPremises(scene,b.nextRule).join(', '));
-   const mini=fixedTriangle(scene,b.nextRule);
-   mini.querySelector('svg').setAttribute('viewBox','8 12 174 148');
+   b.setAttribute('aria-label',label(b.nextRule.name)+' · '+previewFor(b.nextRule));
+   const mini=figureFor(scene,b.nextRule);
+   if(!anglePairs)mini.querySelector('svg').setAttribute('viewBox','8 12 174 148');
    b.replaceChildren(mini);
   }
  }
@@ -401,7 +406,7 @@ function staticSeries(el,row){
 function studyCard(el,top,row,post,context){
  if(post&&row.circuitPairs)return circuitSeries(el,row);
  if(post&&row.series?.post.static_series)return staticSeries(el,row);
- if(post&&row.series)return triangleSeries(el,row);
+ if(post&&row.series)return row.series.post.scene.kind==='angle_pairs'?constructionSeries(el,row):triangleSeries(el,row);
  if(post){studyPost(el,row,context);return el}
  el.classList.add('study');
  const name=title(row);
@@ -410,7 +415,7 @@ function studyCard(el,top,row,post,context){
  if(row.series||row.circuitPairs){
   const cover=button(null,()=>openPost(row,cover),'study-stage series-cover');
   cover.setAttribute('aria-label',name);
-  cover.append(row.circuitPairs?circuitDiagram('series',row.circuitPairs[0]):row.series.post.static_series?knowledgeMemberProjection(row.series.groups[0].members[0]):fixedTriangle(row.series.post.scene,row.series.groups[0].members[0].raw));
+  cover.append(row.circuitPairs?circuitDiagram('series',row.circuitPairs[0]):row.series.post.static_series?knowledgeMemberProjection(row.series.groups[0].members[0]):(row.series.post.scene.kind==='angle_pairs'?anglePairScene:fixedTriangle)(row.series.post.scene,row.series.groups[0].members[0].raw));
   el.append(cover);return el;
  }
  top.append(make('span',t('Этюд · СИ','Study · SI'),'caption'));
