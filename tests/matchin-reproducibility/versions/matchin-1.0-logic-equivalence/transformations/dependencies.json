@@ -1,0 +1,815 @@
+{
+  "orientation": "target -> rule used by a verified witness",
+  "nodes": [
+    {
+      "id": "A001",
+      "family": "arithmetic",
+      "mode": "normalize"
+    },
+    {
+      "id": "A003",
+      "family": "arithmetic",
+      "mode": "normalize"
+    },
+    {
+      "id": "A004",
+      "family": "arithmetic",
+      "mode": "normalize"
+    },
+    {
+      "id": "A005",
+      "family": "arithmetic",
+      "mode": "normalize"
+    },
+    {
+      "id": "A006",
+      "family": "arithmetic",
+      "mode": "normalize"
+    },
+    {
+      "id": "A007",
+      "family": "arithmetic",
+      "mode": "normalize"
+    },
+    {
+      "id": "A009",
+      "family": "arithmetic",
+      "mode": "normalize"
+    },
+    {
+      "id": "A011",
+      "family": "arithmetic",
+      "mode": "normalize"
+    },
+    {
+      "id": "A012",
+      "family": "arithmetic",
+      "mode": "normalize"
+    },
+    {
+      "id": "A013",
+      "family": "arithmetic",
+      "mode": "normalize"
+    },
+    {
+      "id": "A015",
+      "family": "arithmetic",
+      "mode": "normalize"
+    },
+    {
+      "id": "R001",
+      "family": "rational",
+      "mode": "normalize"
+    },
+    {
+      "id": "R002",
+      "family": "rational",
+      "mode": "normalize"
+    },
+    {
+      "id": "R003",
+      "family": "rational",
+      "mode": "normalize"
+    },
+    {
+      "id": "R004",
+      "family": "rational",
+      "mode": "normalize"
+    },
+    {
+      "id": "R005",
+      "family": "rational",
+      "mode": "normalize"
+    },
+    {
+      "id": "R006",
+      "family": "rational",
+      "mode": "normalize"
+    },
+    {
+      "id": "R007",
+      "family": "rational",
+      "mode": "normalize"
+    },
+    {
+      "id": "R008",
+      "family": "rational",
+      "mode": "normalize"
+    },
+    {
+      "id": "R009",
+      "family": "rational",
+      "mode": "normalize"
+    },
+    {
+      "id": "P001",
+      "family": "powers",
+      "mode": "normalize"
+    },
+    {
+      "id": "P002",
+      "family": "powers",
+      "mode": "normalize"
+    },
+    {
+      "id": "P003",
+      "family": "powers",
+      "mode": "normalize"
+    },
+    {
+      "id": "P004",
+      "family": "powers",
+      "mode": "normalize"
+    },
+    {
+      "id": "P005",
+      "family": "powers",
+      "mode": "normalize"
+    },
+    {
+      "id": "P006",
+      "family": "powers",
+      "mode": "normalize"
+    },
+    {
+      "id": "P007",
+      "family": "powers",
+      "mode": "normalize"
+    },
+    {
+      "id": "P008",
+      "family": "powers",
+      "mode": "normalize"
+    },
+    {
+      "id": "P009",
+      "family": "powers",
+      "mode": "normalize"
+    },
+    {
+      "id": "P010",
+      "family": "powers",
+      "mode": "normalize"
+    },
+    {
+      "id": "S001",
+      "family": "roots",
+      "mode": "normalize"
+    },
+    {
+      "id": "S002",
+      "family": "roots",
+      "mode": "normalize"
+    },
+    {
+      "id": "S003",
+      "family": "roots",
+      "mode": "normalize"
+    },
+    {
+      "id": "S004",
+      "family": "roots",
+      "mode": "normalize"
+    },
+    {
+      "id": "S005",
+      "family": "absolute",
+      "mode": "normalize"
+    },
+    {
+      "id": "S006",
+      "family": "absolute",
+      "mode": "normalize"
+    },
+    {
+      "id": "S007",
+      "family": "absolute",
+      "mode": "normalize"
+    },
+    {
+      "id": "S008",
+      "family": "absolute",
+      "mode": "normalize"
+    },
+    {
+      "id": "T001",
+      "family": "trigonometry",
+      "mode": "normalize"
+    },
+    {
+      "id": "T002",
+      "family": "trigonometry",
+      "mode": "normalize"
+    },
+    {
+      "id": "T003",
+      "family": "trigonometry",
+      "mode": "normalize"
+    },
+    {
+      "id": "T004",
+      "family": "trigonometry",
+      "mode": "normalize"
+    },
+    {
+      "id": "T005",
+      "family": "trigonometry",
+      "mode": "normalize"
+    },
+    {
+      "id": "L001",
+      "family": "logarithms",
+      "mode": "normalize"
+    },
+    {
+      "id": "L002",
+      "family": "logarithms",
+      "mode": "normalize"
+    },
+    {
+      "id": "L003",
+      "family": "logarithms",
+      "mode": "normalize"
+    },
+    {
+      "id": "L004",
+      "family": "logarithms",
+      "mode": "normalize"
+    },
+    {
+      "id": "L005",
+      "family": "logarithms",
+      "mode": "normalize"
+    },
+    {
+      "id": "L006",
+      "family": "logarithms",
+      "mode": "normalize"
+    },
+    {
+      "id": "L007",
+      "family": "logarithms",
+      "mode": "normalize"
+    },
+    {
+      "id": "E001",
+      "family": "equations",
+      "mode": "manual_only"
+    },
+    {
+      "id": "E002",
+      "family": "equations",
+      "mode": "manual_only"
+    },
+    {
+      "id": "E003",
+      "family": "equations",
+      "mode": "manual_only"
+    },
+    {
+      "id": "E004",
+      "family": "equations",
+      "mode": "manual_only"
+    },
+    {
+      "id": "E005",
+      "family": "equations",
+      "mode": "manual_only"
+    },
+    {
+      "id": "E006",
+      "family": "equations",
+      "mode": "manual_only"
+    },
+    {
+      "id": "ILT01",
+      "family": "inequalities",
+      "mode": "manual_only"
+    },
+    {
+      "id": "ILT02",
+      "family": "inequalities",
+      "mode": "manual_only"
+    },
+    {
+      "id": "ILT03",
+      "family": "inequalities",
+      "mode": "manual_only"
+    },
+    {
+      "id": "ILE01",
+      "family": "inequalities",
+      "mode": "manual_only"
+    },
+    {
+      "id": "ILE02",
+      "family": "inequalities",
+      "mode": "manual_only"
+    },
+    {
+      "id": "ILE03",
+      "family": "inequalities",
+      "mode": "manual_only"
+    },
+    {
+      "id": "IGT01",
+      "family": "inequalities",
+      "mode": "manual_only"
+    },
+    {
+      "id": "IGT02",
+      "family": "inequalities",
+      "mode": "manual_only"
+    },
+    {
+      "id": "IGT03",
+      "family": "inequalities",
+      "mode": "manual_only"
+    },
+    {
+      "id": "IGE01",
+      "family": "inequalities",
+      "mode": "manual_only"
+    },
+    {
+      "id": "IGE02",
+      "family": "inequalities",
+      "mode": "manual_only"
+    },
+    {
+      "id": "IGE03",
+      "family": "inequalities",
+      "mode": "manual_only"
+    },
+    {
+      "id": "L008",
+      "family": "logarithms",
+      "mode": "normalize"
+    },
+    {
+      "id": "L009",
+      "family": "logarithms",
+      "mode": "normalize"
+    },
+    {
+      "id": "L010",
+      "family": "logarithms",
+      "mode": "normalize"
+    },
+    {
+      "id": "L011",
+      "family": "logarithms",
+      "mode": "normalize"
+    },
+    {
+      "id": "L012",
+      "family": "logarithms",
+      "mode": "normalize"
+    },
+    {
+      "id": "L013",
+      "family": "logarithms",
+      "mode": "normalize"
+    },
+    {
+      "id": "L014",
+      "family": "logarithms",
+      "mode": "normalize"
+    },
+    {
+      "id": "L015",
+      "family": "logarithms",
+      "mode": "normalize"
+    },
+    {
+      "id": "L016",
+      "family": "logarithms",
+      "mode": "manual_only"
+    },
+    {
+      "id": "L017",
+      "family": "logarithms",
+      "mode": "manual_only"
+    },
+    {
+      "id": "L018",
+      "family": "logarithms",
+      "mode": "normalize"
+    }
+  ],
+  "edges": [
+    {
+      "target": "A003",
+      "uses": "A012",
+      "mode": "directed",
+      "side": "left",
+      "step": 1
+    },
+    {
+      "target": "A003",
+      "uses": "A011",
+      "mode": "directed",
+      "side": "left",
+      "step": 2
+    },
+    {
+      "target": "A003",
+      "uses": "A001",
+      "mode": "directed",
+      "side": "left",
+      "step": 3
+    },
+    {
+      "target": "A003",
+      "uses": "A012",
+      "mode": "common",
+      "side": "left",
+      "step": 1
+    },
+    {
+      "target": "A003",
+      "uses": "A011",
+      "mode": "common",
+      "side": "left",
+      "step": 2
+    },
+    {
+      "target": "A003",
+      "uses": "A001",
+      "mode": "common",
+      "side": "left",
+      "step": 3
+    },
+    {
+      "target": "A003",
+      "uses": "A012",
+      "mode": "native",
+      "side": "left",
+      "step": 1
+    },
+    {
+      "target": "A004",
+      "uses": "A012",
+      "mode": "directed",
+      "side": "left",
+      "step": 1
+    },
+    {
+      "target": "A004",
+      "uses": "A005",
+      "mode": "directed",
+      "side": "left",
+      "step": 2
+    },
+    {
+      "target": "A004",
+      "uses": "A012",
+      "mode": "common",
+      "side": "left",
+      "step": 1
+    },
+    {
+      "target": "A004",
+      "uses": "A005",
+      "mode": "common",
+      "side": "left",
+      "step": 2
+    },
+    {
+      "target": "A004",
+      "uses": "A012",
+      "mode": "native",
+      "side": "left",
+      "step": 1
+    },
+    {
+      "target": "R005",
+      "uses": "R007",
+      "mode": "native",
+      "side": "left",
+      "step": 1
+    },
+    {
+      "target": "R006",
+      "uses": "A012",
+      "mode": "native",
+      "side": "left",
+      "step": 1
+    },
+    {
+      "target": "P010",
+      "uses": "A012",
+      "mode": "common",
+      "side": "left",
+      "step": 1
+    },
+    {
+      "target": "P010",
+      "uses": "P009",
+      "mode": "common",
+      "side": "left",
+      "step": 2
+    },
+    {
+      "target": "P010",
+      "uses": "A013",
+      "mode": "common",
+      "side": "left",
+      "step": 3
+    },
+    {
+      "target": "P010",
+      "uses": "P008",
+      "mode": "common",
+      "side": "left",
+      "step": 4
+    },
+    {
+      "target": "P010",
+      "uses": "A012",
+      "mode": "common",
+      "side": "right",
+      "step": 1
+    },
+    {
+      "target": "L008",
+      "uses": "L006",
+      "mode": "directed",
+      "side": "left",
+      "step": 1
+    },
+    {
+      "target": "L008",
+      "uses": "L005",
+      "mode": "directed",
+      "side": "left",
+      "step": 2
+    },
+    {
+      "target": "L008",
+      "uses": "R002",
+      "mode": "directed",
+      "side": "left",
+      "step": 3
+    },
+    {
+      "target": "L008",
+      "uses": "L006",
+      "mode": "common",
+      "side": "left",
+      "step": 1
+    },
+    {
+      "target": "L008",
+      "uses": "L005",
+      "mode": "common",
+      "side": "left",
+      "step": 2
+    },
+    {
+      "target": "L008",
+      "uses": "R002",
+      "mode": "common",
+      "side": "left",
+      "step": 3
+    },
+    {
+      "target": "L008",
+      "uses": "L006",
+      "mode": "native",
+      "side": "left",
+      "step": 1
+    },
+    {
+      "target": "L009",
+      "uses": "L006",
+      "mode": "directed",
+      "side": "left",
+      "step": 1
+    },
+    {
+      "target": "L009",
+      "uses": "R003",
+      "mode": "directed",
+      "side": "left",
+      "step": 2
+    },
+    {
+      "target": "L009",
+      "uses": "L006",
+      "mode": "common",
+      "side": "left",
+      "step": 1
+    },
+    {
+      "target": "L009",
+      "uses": "R003",
+      "mode": "common",
+      "side": "left",
+      "step": 2
+    },
+    {
+      "target": "L009",
+      "uses": "L006",
+      "mode": "native",
+      "side": "left",
+      "step": 1
+    },
+    {
+      "target": "L014",
+      "uses": "L012",
+      "mode": "directed",
+      "side": "left",
+      "step": 1
+    },
+    {
+      "target": "L014",
+      "uses": "L009",
+      "mode": "directed",
+      "side": "left",
+      "step": 2
+    },
+    {
+      "target": "L014",
+      "uses": "A007",
+      "mode": "directed",
+      "side": "left",
+      "step": 3
+    },
+    {
+      "target": "L014",
+      "uses": "L012",
+      "mode": "common",
+      "side": "left",
+      "step": 1
+    },
+    {
+      "target": "L014",
+      "uses": "L009",
+      "mode": "common",
+      "side": "left",
+      "step": 2
+    },
+    {
+      "target": "L014",
+      "uses": "A007",
+      "mode": "common",
+      "side": "left",
+      "step": 3
+    },
+    {
+      "target": "L014",
+      "uses": "L012",
+      "mode": "native",
+      "side": "left",
+      "step": 1
+    },
+    {
+      "target": "L014",
+      "uses": "L006",
+      "mode": "native",
+      "side": "left",
+      "step": 2
+    },
+    {
+      "target": "L016",
+      "uses": "L006",
+      "mode": "native",
+      "side": "left",
+      "step": 1
+    },
+    {
+      "target": "L016",
+      "uses": "L006",
+      "mode": "native",
+      "side": "right",
+      "step": 1
+    },
+    {
+      "target": "L017",
+      "uses": "L006",
+      "mode": "common",
+      "side": "left",
+      "step": 1
+    },
+    {
+      "target": "L017",
+      "uses": "L006",
+      "mode": "common",
+      "side": "right",
+      "step": 1
+    },
+    {
+      "target": "L017",
+      "uses": "L006",
+      "mode": "common",
+      "side": "right",
+      "step": 2
+    },
+    {
+      "target": "L017",
+      "uses": "R009",
+      "mode": "common",
+      "side": "right",
+      "step": 3
+    },
+    {
+      "target": "L017",
+      "uses": "R004",
+      "mode": "common",
+      "side": "right",
+      "step": 4
+    },
+    {
+      "target": "L017",
+      "uses": "L006",
+      "mode": "native",
+      "side": "left",
+      "step": 1
+    },
+    {
+      "target": "L017",
+      "uses": "L006",
+      "mode": "native",
+      "side": "right",
+      "step": 1
+    },
+    {
+      "target": "L017",
+      "uses": "L006",
+      "mode": "native",
+      "side": "right",
+      "step": 2
+    },
+    {
+      "target": "L018",
+      "uses": "L011",
+      "mode": "directed",
+      "side": "left",
+      "step": 1
+    },
+    {
+      "target": "L018",
+      "uses": "A012",
+      "mode": "directed",
+      "side": "left",
+      "step": 2
+    },
+    {
+      "target": "L018",
+      "uses": "L008",
+      "mode": "directed",
+      "side": "left",
+      "step": 3
+    },
+    {
+      "target": "L018",
+      "uses": "A001",
+      "mode": "directed",
+      "side": "left",
+      "step": 4
+    },
+    {
+      "target": "L018",
+      "uses": "L011",
+      "mode": "common",
+      "side": "left",
+      "step": 1
+    },
+    {
+      "target": "L018",
+      "uses": "A012",
+      "mode": "common",
+      "side": "left",
+      "step": 2
+    },
+    {
+      "target": "L018",
+      "uses": "L008",
+      "mode": "common",
+      "side": "left",
+      "step": 3
+    },
+    {
+      "target": "L018",
+      "uses": "A001",
+      "mode": "common",
+      "side": "left",
+      "step": 4
+    },
+    {
+      "target": "L018",
+      "uses": "L011",
+      "mode": "native",
+      "side": "left",
+      "step": 1
+    },
+    {
+      "target": "L018",
+      "uses": "L008",
+      "mode": "native",
+      "side": "left",
+      "step": 2
+    }
+  ]
+}

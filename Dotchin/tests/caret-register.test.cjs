@@ -1,0 +1,14 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const ui=fs.readFileSync(path.join(__dirname,'../interface.js'),'utf8');
+const api=new Function('rect',ui.slice(ui.indexOf('const CARET_SCRIPTS='),ui.indexOf('function mainLinePoint'))+';return {caretRegister,caretRegisterHeight,caretLine,caretLineAxis}') (n=>n.r);
+const node=(localName,top,bottom,...children)=>{const n={localName,r:{top,bottom,height:bottom-top},children,firstElementChild:children[0],lastElementChild:children.at(-1),classList:{contains:()=>false}};for(const c of children)c.parentElement=n;return n};
+const a=node('mi',30,64),b=node('mn',0,34),c=node('mn',72,106),fraction=node('mfrac',0,106,b,c);
+const exp=node('mn',4,28),sub=node('mi',54,78),nested=node('mn',0,19),inner=node('msup',0,28,exp,nested);
+const power=node('msubsup',0,78,a,sub,inner),row=node('mrow',0,106,power,fraction),formula=node('math',0,106,row);
+assert.equal(api.caretRegister(a,formula),0);assert.equal(api.caretRegister(b,formula),0);assert.equal(api.caretRegister(c,formula),0);
+assert.equal(api.caretRegister(exp,formula),1);assert.equal(api.caretRegister(sub,formula),1);assert.equal(api.caretRegister(nested,formula),2);
+assert.equal(api.caretRegisterHeight(34,.72,.56,0),40.1);assert.equal(api.caretRegisterHeight(34,.72,.56,1),28.9);assert.equal(api.caretRegisterHeight(34,.72,.56,2),22.5);
+assert.equal(api.caretLine(b,formula),b);assert.equal(api.caretLine(c,formula),c);assert.equal(api.caretLine(exp,formula),inner);assert.equal(api.caretLine(sub,formula),sub);assert.equal(api.caretLine(a,formula),row);
+assert.equal(api.caretLineAxis(fraction),53);assert.equal(api.caretLineAxis(power),47);assert.equal(api.caretLineAxis(b),17);assert.equal(api.caretLineAxis(c),89);
+console.log('PASS: 18 caret register/axis checks');

@@ -1,13 +1,20 @@
 {
   "meta": {
-    "version": "0.4",
-    "description": "Контекстные употребления обозначений. Группировка по quantity_id (как в старом symbols.json). name_id — стабильный ключ употребления. Имена и символы живут здесь; domains[] + role дают контекст.",
+    "version": "0.9",
+    "description": "Одна запись на физическую величину и самостоятельное обозначение. Индексы определяются общей семантикой notation; физический контекст хранится в компонентах формул. name_id — устойчивый идентификатор обозначения.",
     "created": "2026-08-13",
     "language_order": [
       "en",
       "ru"
     ],
-    "notes": "Перестроен на группировку по id величины. symbols.json удалён. | v0.4: числовое выражение употребления переопределяет величину; ℏ = h/(2π), не h."
+    "notes": "Перестроен на группировку по id величины. symbols.json удалён. | v0.4: добавлены контексты Q045–Q047 и напряжение; уточнение скалярного r.",
+    "school_context": {
+      "system": "RU",
+      "status": "provisional",
+      "policy": "cumulative_min_grade",
+      "null_policy": "all_only",
+      "basis": "Projection/KNOWLEDGE_CONTEXTS_INVENTORY.md (ФРП 2025, thematic alignment; provisional role-level estimates, not an official grade assignment)"
+    }
   },
   "usages": {
     "Q001": [
@@ -21,24 +28,24 @@
         "domains": [
           "general",
           "mechanics",
-          "special_relativity"
+          "special_relativity",
+          "electromagnetism",
+          "continuum_mechanics",
+          "statistical_physics",
+          "quantum_physics"
         ],
         "role": "energy",
-        "notes": "Основное обозначение энергии"
-      },
-      {
-        "name_id": "S002",
-        "symbol": "ℰ",
-        "name": [
-          "energy (script)",
-          "энергия (скрипт)"
-        ],
-        "domains": [
-          "electromagnetism",
-          "continuum_mechanics"
-        ],
-        "role": "energy_script",
-        "notes": "Альтернативное"
+        "min_grade": 7,
+        "notation_kind": "compositional",
+        "domain_min_grade": {
+          "general": 7,
+          "mechanics": 7,
+          "special_relativity": 7,
+          "electromagnetism": 7,
+          "continuum_mechanics": 7,
+          "statistical_physics": 10,
+          "quantum_physics": 11
+        }
       },
       {
         "name_id": "S012",
@@ -51,7 +58,9 @@
           "thermodynamics"
         ],
         "role": "internal_energy",
-        "notes": "Внутренняя энергия"
+        "notes": "Внутренняя энергия",
+        "min_grade": 8,
+        "notation_kind": "compositional"
       },
       {
         "name_id": "S013",
@@ -64,7 +73,28 @@
           "particle_physics"
         ],
         "role": "particle_energy",
-        "notes": "Энергия частицы"
+        "notes": "Энергия частицы",
+        "min_grade": 11,
+        "notation_kind": "compositional"
+      },
+      {
+        "name_id": "S138",
+        "symbol": "W",
+        "name": [
+          "energy",
+          "энергия"
+        ],
+        "domains": [
+          "electrostatics",
+          "electrodynamics"
+        ],
+        "role": "energy",
+        "min_grade": 10,
+        "notation_kind": "compositional",
+        "domain_min_grade": {
+          "electrostatics": 10,
+          "electrodynamics": 11
+        }
       }
     ],
     "Q002": [
@@ -78,10 +108,18 @@
         "domains": [
           "general",
           "mechanics",
-          "quantum_mechanics"
+          "quantum_mechanics",
+          "quantum_physics"
         ],
         "role": "momentum",
-        "notes": "Импульс"
+        "min_grade": 9,
+        "notation_kind": "compositional",
+        "domain_min_grade": {
+          "general": 9,
+          "mechanics": 9,
+          "quantum_mechanics": 9,
+          "quantum_physics": 11
+        }
       }
     ],
     "Q003": [
@@ -94,10 +132,33 @@
         ],
         "domains": [
           "general",
-          "mechanics"
+          "mechanics",
+          "statistical_physics",
+          "thermodynamics"
         ],
         "role": "mass",
-        "notes": "Масса"
+        "min_grade": 5,
+        "notation_kind": "compositional",
+        "domain_min_grade": {
+          "general": 5,
+          "mechanics": 5,
+          "statistical_physics": 10,
+          "thermodynamics": 8
+        }
+      },
+      {
+        "name_id": "S145",
+        "symbol": "M",
+        "name": [
+          "mass",
+          "масса"
+        ],
+        "domains": [
+          "gravitation"
+        ],
+        "role": "mass",
+        "min_grade": 9,
+        "notation_kind": "compositional"
       }
     ],
     "Q004": [
@@ -110,10 +171,35 @@
         ],
         "domains": [
           "mechanics",
-          "dynamics"
+          "dynamics",
+          "gravitation",
+          "electrostatics",
+          "fluid_mechanics"
         ],
         "role": "force",
-        "notes": "Основное обозначение силы"
+        "min_grade": 7,
+        "notation_kind": "compositional",
+        "domain_min_grade": {
+          "mechanics": 7,
+          "dynamics": 7,
+          "gravitation": 7,
+          "electrostatics": 10,
+          "fluid_mechanics": 7
+        }
+      },
+      {
+        "name_id": "S147",
+        "symbol": "N",
+        "name": [
+          "normal force",
+          "реакция опоры"
+        ],
+        "domains": [
+          "dynamics"
+        ],
+        "role": "normal_reaction",
+        "min_grade": 9,
+        "notation_kind": "compositional"
       }
     ],
     "Q005": [
@@ -126,24 +212,44 @@
         ],
         "domains": [
           "general",
-          "kinematics"
+          "kinematics",
+          "statistical_physics",
+          "oscillations_and_waves",
+          "geometrical_optics",
+          "fluid_mechanics"
         ],
         "role": "velocity",
-        "notes": "Скорость"
+        "min_grade": 7,
+        "notation_kind": "compositional",
+        "domain_min_grade": {
+          "general": 7,
+          "kinematics": 7,
+          "statistical_physics": 10,
+          "oscillations_and_waves": 9,
+          "geometrical_optics": 9,
+          "fluid_mechanics": 10
+        }
       },
       {
         "name_id": "S011",
         "symbol": "u",
         "name": [
-          "flow / initial velocity",
-          "скорость потока / начальная"
+          "velocity",
+          "скорость"
         ],
         "domains": [
           "fluid_mechanics",
-          "kinematics"
+          "kinematics",
+          "dynamics"
         ],
-        "role": "flow_velocity",
-        "notes": "Начальная или скорость потока"
+        "role": "velocity",
+        "min_grade": 9,
+        "notation_kind": "compositional",
+        "domain_min_grade": {
+          "fluid_mechanics": 10,
+          "kinematics": 9,
+          "dynamics": 9
+        }
       }
     ],
     "Q006": [
@@ -159,16 +265,22 @@
           "kinematics"
         ],
         "role": "acceleration",
-        "notes": "Ускорение"
+        "min_grade": 9,
+        "notation_kind": "compositional",
+        "domain_min_grade": {
+          "general": 9,
+          "kinematics": 9
+        }
       },
       {
-        "name_id": "S049",
+        "name_id": "S116",
         "symbol": "g",
         "name": [
           "free-fall acceleration",
           "ускорение свободного падения"
         ],
         "domains": [
+          "gravitation",
           "mechanics",
           "dynamics",
           "kinematics",
@@ -176,7 +288,10 @@
           "oscillations"
         ],
         "role": "free_fall_acceleration",
-        "notes": "Ускорение свободного падения (модуль g ≈ 9.8 м/с² у поверхности Земли); в формулах маятника, Архимеда, потенциальной энергии."
+        "representation": "magnitude",
+        "notes": "Ускорение свободного падения (модуль g ≈ 9.8 м/с² у поверхности Земли); в формулах маятника, Архимеда, потенциальной энергии.",
+        "min_grade": 7,
+        "notation_kind": "compositional"
       }
     ],
     "Q007": [
@@ -188,10 +303,22 @@
           "время"
         ],
         "domains": [
-          "general"
+          "general",
+          "kinematics",
+          "mechanics",
+          "thermodynamics",
+          "circuit_theory"
         ],
         "role": "time",
-        "notes": "Время"
+        "min_grade": 5,
+        "notation_kind": "compositional",
+        "domain_min_grade": {
+          "general": 5,
+          "kinematics": 9,
+          "mechanics": 7,
+          "thermodynamics": 7,
+          "circuit_theory": 7
+        }
       },
       {
         "name_id": "S019",
@@ -204,7 +331,24 @@
           "oscillations_and_waves"
         ],
         "role": "period",
-        "notes": "Период"
+        "notes": "Период",
+        "min_grade": 9,
+        "notation_kind": "compositional"
+      },
+      {
+        "name_id": "S107",
+        "symbol": "τ",
+        "name": [
+          "time",
+          "время"
+        ],
+        "domains": [
+          "general"
+        ],
+        "role": "time",
+        "notes": "Альтернативное обозначение времени, в том числе длительности.",
+        "min_grade": 5,
+        "notation_kind": "compositional"
       }
     ],
     "Q008": [
@@ -216,10 +360,13 @@
           "длина"
         ],
         "domains": [
-          "general"
+          "general",
+          "geometry"
         ],
         "role": "length",
-        "notes": "Длина"
+        "notes": "Длина",
+        "min_grade": 5,
+        "notation_kind": "compositional"
       },
       {
         "name_id": "S008",
@@ -233,7 +380,9 @@
           "kinematics"
         ],
         "role": "coordinate",
-        "notes": "Координата"
+        "notes": "Координата",
+        "min_grade": 9,
+        "notation_kind": "compositional"
       },
       {
         "name_id": "S009",
@@ -244,24 +393,44 @@
         ],
         "domains": [
           "kinematics",
-          "general"
+          "general",
+          "mechanics"
         ],
         "role": "path_length",
-        "notes": "Путь"
+        "min_grade": 7,
+        "notation_kind": "compositional",
+        "domain_min_grade": {
+          "kinematics": 7,
+          "general": 7,
+          "mechanics": 9
+        }
       },
       {
         "name_id": "S020",
         "symbol": "r",
         "name": [
-          "radius vector / inter-center distance",
-          "радиус-вектор"
+          "radial coordinate / distance",
+          "радиальная координата / расстояние"
         ],
         "domains": [
           "general",
-          "mechanics"
+          "mechanics",
+          "dynamics",
+          "kinematics",
+          "electrostatics",
+          "geometry"
         ],
-        "role": "radius_vector",
-        "notes": "Радиус-вектор"
+        "role": "radial_distance",
+        "min_grade": 9,
+        "notation_kind": "compositional",
+        "domain_min_grade": {
+          "general": 9,
+          "mechanics": 9,
+          "dynamics": 9,
+          "kinematics": 9,
+          "electrostatics": 10,
+          "geometry": 9
+        }
       },
       {
         "name_id": "S021",
@@ -271,10 +440,18 @@
           "радиус"
         ],
         "domains": [
-          "general"
+          "general",
+          "geometry",
+          "gravitation"
         ],
         "role": "radius",
-        "notes": "Радиус"
+        "min_grade": 5,
+        "notation_kind": "compositional",
+        "domain_min_grade": {
+          "general": 5,
+          "geometry": 5,
+          "gravitation": 9
+        }
       },
       {
         "name_id": "S022",
@@ -285,10 +462,21 @@
         ],
         "domains": [
           "general",
-          "mechanics"
+          "mechanics",
+          "geometry",
+          "geometrical_optics",
+          "fluid_mechanics"
         ],
         "role": "height",
-        "notes": "Высота"
+        "min_grade": 5,
+        "notation_kind": "compositional",
+        "domain_min_grade": {
+          "general": 5,
+          "mechanics": 5,
+          "geometry": 5,
+          "geometrical_optics": 11,
+          "fluid_mechanics": 7
+        }
       },
       {
         "name_id": "S023",
@@ -300,10 +488,20 @@
         "domains": [
           "general",
           "optics",
-          "geometrical_optics"
+          "geometrical_optics",
+          "electrostatics",
+          "geometry"
         ],
         "role": "distance",
-        "notes": "Расстояние"
+        "min_grade": 6,
+        "notation_kind": "compositional",
+        "domain_min_grade": {
+          "general": 8,
+          "optics": 8,
+          "geometrical_optics": 8,
+          "electrostatics": 10,
+          "geometry": 6
+        }
       },
       {
         "name_id": "S025",
@@ -316,7 +514,9 @@
           "oscillations_and_waves"
         ],
         "role": "amplitude",
-        "notes": "Амплитуда"
+        "notes": "Амплитуда",
+        "min_grade": 9,
+        "notation_kind": "compositional"
       },
       {
         "name_id": "S026",
@@ -327,10 +527,17 @@
         ],
         "domains": [
           "oscillations_and_waves",
-          "wave_optics"
+          "wave_optics",
+          "quantum_physics"
         ],
         "role": "wavelength",
-        "notes": "Длина волны"
+        "min_grade": 9,
+        "notation_kind": "compositional",
+        "domain_min_grade": {
+          "oscillations_and_waves": 9,
+          "wave_optics": 9,
+          "quantum_physics": 11
+        }
       },
       {
         "name_id": "S102",
@@ -345,7 +552,9 @@
           "oscillations_and_waves"
         ],
         "role": "path_difference",
-        "notes": "Оптическая разность хода; в интерференции Δ = kλ, Δ = (2k+1)λ/2"
+        "notes": "Оптическая разность хода; в интерференции Δ = kλ, Δ = (2k+1)λ/2",
+        "min_grade": 11,
+        "notation_kind": "compositional"
       },
       {
         "name_id": "S027",
@@ -359,7 +568,9 @@
           "geometrical_optics"
         ],
         "role": "focal_length",
-        "notes": "Фокусное расстояние"
+        "notes": "Фокусное расстояние",
+        "min_grade": 8,
+        "notation_kind": "compositional"
       },
       {
         "name_id": "S028",
@@ -373,7 +584,38 @@
           "geometrical_optics"
         ],
         "role": "image_distance",
-        "notes": "Расстояние до изображения"
+        "notes": "Расстояние до изображения",
+        "min_grade": 8,
+        "notation_kind": "compositional"
+      },
+      {
+        "name_id": "S172",
+        "symbol": "H",
+        "name": [
+          "height",
+          "высота"
+        ],
+        "domains": [
+          "geometrical_optics"
+        ],
+        "role": "height",
+        "min_grade": 11,
+        "notation_kind": "compositional"
+      },
+      {
+        "name_id": "S202",
+        "symbol": "P",
+        "name": [
+          "perimeter",
+          "периметр"
+        ],
+        "domains": [
+          "geometry"
+        ],
+        "role": "perimeter",
+        "min_grade": 5,
+        "notation_kind": "compositional",
+        "notes": "Длина границы многоугольника. Полупериметр и индексированные периметры — локальные контексты."
       }
     ],
     "Q009": [
@@ -386,10 +628,25 @@
         ],
         "domains": [
           "mechanics",
-          "dynamics"
+          "dynamics",
+          "photoelectric_effect",
+          "thermodynamics",
+          "circuit_theory",
+          "electrostatics",
+          "gravitation"
         ],
         "role": "work",
-        "notes": "Работа"
+        "min_grade": 7,
+        "notation_kind": "compositional",
+        "domain_min_grade": {
+          "mechanics": 7,
+          "dynamics": 7,
+          "photoelectric_effect": 11,
+          "thermodynamics": 10,
+          "circuit_theory": 8,
+          "electrostatics": 8,
+          "gravitation": 9
+        }
       },
       {
         "name_id": "S016",
@@ -403,7 +660,9 @@
           "circuit_theory"
         ],
         "role": "electrical_work",
-        "notes": "Работа тока"
+        "notes": "Работа тока",
+        "min_grade": 8,
+        "notation_kind": "compositional"
       }
     ],
     "Q010": [
@@ -415,10 +674,16 @@
           "количество теплоты"
         ],
         "domains": [
-          "thermodynamics"
+          "thermodynamics",
+          "circuit_theory"
         ],
         "role": "heat",
-        "notes": "Количество теплоты"
+        "min_grade": 8,
+        "notation_kind": "compositional",
+        "domain_min_grade": {
+          "thermodynamics": 8,
+          "circuit_theory": 8
+        }
       }
     ],
     "Q011": [
@@ -435,7 +700,13 @@
           "circuit_theory"
         ],
         "role": "power",
-        "notes": "Мощность"
+        "min_grade": 7,
+        "notation_kind": "compositional",
+        "domain_min_grade": {
+          "general": 7,
+          "mechanics": 7,
+          "circuit_theory": 7
+        }
       },
       {
         "name_id": "S030",
@@ -449,24 +720,12 @@
           "dynamics"
         ],
         "role": "mechanical_power",
-        "notes": "Механическая мощность"
+        "notes": "Механическая мощность",
+        "min_grade": 7,
+        "notation_kind": "compositional"
       }
     ],
     "Q012": [
-      {
-        "name_id": "S031",
-        "symbol": "U",
-        "name": [
-          "electric potential / EMF",
-          "электрический потенциал / ЭДС"
-        ],
-        "domains": [
-          "electrostatics",
-          "circuit_theory"
-        ],
-        "role": "potential_emf",
-        "notes": "Потенциал и ЭДС"
-      },
       {
         "name_id": "S032",
         "symbol": "ε",
@@ -476,10 +735,17 @@
         ],
         "domains": [
           "circuit_theory",
-          "electromagnetism"
+          "electromagnetism",
+          "electrodynamics"
         ],
         "role": "emf",
-        "notes": "ЭДС"
+        "min_grade": 10,
+        "notation_kind": "compositional",
+        "domain_min_grade": {
+          "circuit_theory": 10,
+          "electromagnetism": 10,
+          "electrodynamics": 11
+        }
       },
       {
         "name_id": "S033",
@@ -492,7 +758,25 @@
           "electrostatics"
         ],
         "role": "potential_phi",
-        "notes": "Потенциал"
+        "notes": "Потенциал",
+        "min_grade": 10,
+        "notation_kind": "compositional"
+      },
+      {
+        "name_id": "S106",
+        "symbol": "U",
+        "name": [
+          "voltage",
+          "напряжение"
+        ],
+        "domains": [
+          "circuit_theory",
+          "electrodynamics"
+        ],
+        "role": "voltage",
+        "notes": "Разность потенциалов на участке цепи в электростатическом или квазистационарном приближении.",
+        "min_grade": 8,
+        "notation_kind": "compositional"
       }
     ],
     "Q013": [
@@ -508,7 +792,9 @@
           "mechanics"
         ],
         "role": "spring_constant",
-        "notes": "Жёсткость пружины"
+        "notes": "Жёсткость пружины",
+        "min_grade": 7,
+        "notation_kind": "compositional"
       }
     ],
     "Q014": [
@@ -524,7 +810,9 @@
           "dynamics"
         ],
         "role": "friction_coefficient",
-        "notes": "Коэффициент трения"
+        "notes": "Коэффициент трения",
+        "min_grade": 7,
+        "notation_kind": "compositional"
       }
     ],
     "Q015": [
@@ -540,7 +828,9 @@
           "geometrical_optics"
         ],
         "role": "refractive_index",
-        "notes": "Показатель преломления"
+        "notes": "Показатель преломления",
+        "min_grade": 8,
+        "notation_kind": "compositional"
       }
     ],
     "Q016": [
@@ -555,7 +845,9 @@
           "thermodynamics"
         ],
         "role": "specific_heat",
-        "notes": "Удельная теплоёмкость"
+        "notes": "Удельная теплоёмкость",
+        "min_grade": 8,
+        "notation_kind": "compositional"
       }
     ],
     "Q017": [
@@ -570,7 +862,9 @@
           "thermodynamics"
         ],
         "role": "latent_heat_fusion",
-        "notes": "Удельная теплота плавления"
+        "notes": "Удельная теплота плавления",
+        "min_grade": 8,
+        "notation_kind": "compositional"
       }
     ],
     "Q018": [
@@ -585,7 +879,9 @@
           "thermodynamics"
         ],
         "role": "latent_heat_vaporization",
-        "notes": "Удельная теплота парообразования"
+        "notes": "Удельная теплота парообразования",
+        "min_grade": 8,
+        "notation_kind": "compositional"
       }
     ],
     "Q019": [
@@ -601,20 +897,9 @@
           "electromagnetism"
         ],
         "role": "permittivity",
-        "notes": "Диэлектрическая проницаемость"
-      },
-      {
-        "name_id": "S043",
-        "symbol": "ε_r",
-        "name": [
-          "relative permittivity",
-          "относительная диэлектрическая проницаемость"
-        ],
-        "domains": [
-          "electrostatics"
-        ],
-        "role": "relative_permittivity",
-        "notes": "Относительная"
+        "notes": "Диэлектрическая проницаемость",
+        "min_grade": 10,
+        "notation_kind": "compositional"
       }
     ],
     "Q020": [
@@ -630,20 +915,9 @@
           "electromagnetism"
         ],
         "role": "permeability",
-        "notes": "Магнитная проницаемость"
-      },
-      {
-        "name_id": "S045",
-        "symbol": "μ_r",
-        "name": [
-          "relative permeability",
-          "относительная магнитная проницаемость"
-        ],
-        "domains": [
-          "magnetostatics"
-        ],
-        "role": "relative_permeability",
-        "notes": "Относительная"
+        "notes": "Магнитная проницаемость",
+        "min_grade": 11,
+        "notation_kind": "compositional"
       }
     ],
     "Q021": [
@@ -659,7 +933,9 @@
           "statistical_physics"
         ],
         "role": "molar_mass",
-        "notes": "Молярная масса"
+        "notes": "Молярная масса",
+        "min_grade": 10,
+        "notation_kind": "compositional"
       },
       {
         "name_id": "S047",
@@ -672,7 +948,9 @@
           "thermodynamics"
         ],
         "role": "molar_mass_alt",
-        "notes": "Часто M"
+        "notes": "Часто M",
+        "min_grade": 10,
+        "notation_kind": "compositional"
       }
     ],
     "Q022": [
@@ -688,7 +966,9 @@
           "general"
         ],
         "role": "particle_number",
-        "notes": "Число частиц / молекул"
+        "notes": "Число частиц / молекул",
+        "min_grade": 10,
+        "notation_kind": "compositional"
       }
     ],
     "Q023": [
@@ -704,7 +984,9 @@
           "continuum_mechanics"
         ],
         "role": "number_density",
-        "notes": "Концентрация частиц"
+        "notes": "Концентрация частиц",
+        "min_grade": 10,
+        "notation_kind": "compositional"
       }
     ],
     "Q024": [
@@ -720,7 +1002,9 @@
           "general"
         ],
         "role": "amount_of_substance",
-        "notes": "Количество вещества (моль)"
+        "notes": "Количество вещества (моль)",
+        "min_grade": 10,
+        "notation_kind": "compositional"
       },
       {
         "name_id": "S051",
@@ -733,7 +1017,9 @@
           "thermodynamics"
         ],
         "role": "amount_of_substance_alt",
-        "notes": "Иногда n"
+        "notes": "Иногда n",
+        "min_grade": 10,
+        "notation_kind": "compositional"
       }
     ],
     "Q025": [
@@ -749,7 +1035,9 @@
           "general"
         ],
         "role": "density",
-        "notes": "Плотность"
+        "notes": "Плотность",
+        "min_grade": 7,
+        "notation_kind": "compositional"
       }
     ],
     "Q026": [
@@ -765,7 +1053,9 @@
           "mechanics"
         ],
         "role": "torque",
-        "notes": "Момент силы"
+        "notes": "Момент силы",
+        "min_grade": 7,
+        "notation_kind": "compositional"
       },
       {
         "name_id": "S054",
@@ -779,7 +1069,9 @@
           "mechanics"
         ],
         "role": "torque_tau",
-        "notes": "Часто τ"
+        "notes": "Часто τ",
+        "min_grade": 7,
+        "notation_kind": "compositional"
       }
     ],
     "Q027": [
@@ -796,7 +1088,13 @@
           "thermodynamics"
         ],
         "role": "pressure",
-        "notes": "Давление"
+        "min_grade": 7,
+        "notation_kind": "compositional",
+        "domain_min_grade": {
+          "continuum_mechanics": 7,
+          "fluid_mechanics": 7,
+          "thermodynamics": 7
+        }
       }
     ],
     "Q028": [
@@ -810,10 +1108,13 @@
         "domains": [
           "general",
           "continuum_mechanics",
-          "thermodynamics"
+          "thermodynamics",
+          "geometry"
         ],
         "role": "volume",
-        "notes": "Объём"
+        "notes": "Объём",
+        "min_grade": 5,
+        "notation_kind": "compositional"
       }
     ],
     "Q029": [
@@ -828,7 +1129,24 @@
           "thermodynamics"
         ],
         "role": "temperature",
-        "notes": "Абсолютная температура"
+        "notes": "Абсолютная температура",
+        "min_grade": 10,
+        "notation_kind": "compositional"
+      },
+      {
+        "name_id": "S109",
+        "symbol": "t",
+        "name": [
+          "temperature",
+          "температура"
+        ],
+        "domains": [
+          "thermodynamics"
+        ],
+        "role": "temperature_celsius",
+        "notes": "Температура по шкале Цельсия; T — абсолютная температура.",
+        "min_grade": 6,
+        "notation_kind": "compositional"
       }
     ],
     "Q030": [
@@ -844,7 +1162,9 @@
           "electromagnetism"
         ],
         "role": "electric_charge",
-        "notes": "Заряд"
+        "notes": "Заряд",
+        "min_grade": 8,
+        "notation_kind": "compositional"
       }
     ],
     "Q031": [
@@ -860,7 +1180,12 @@
           "circuit_theory"
         ],
         "role": "electric_current",
-        "notes": "Сила тока"
+        "min_grade": 8,
+        "notation_kind": "compositional",
+        "domain_min_grade": {
+          "electrodynamics": 8,
+          "circuit_theory": 8
+        }
       }
     ],
     "Q032": [
@@ -876,7 +1201,9 @@
           "electromagnetism"
         ],
         "role": "magnetic_induction",
-        "notes": "Магнитная индукция"
+        "notes": "Магнитная индукция",
+        "min_grade": 9,
+        "notation_kind": "compositional"
       }
     ],
     "Q033": [
@@ -892,7 +1219,9 @@
           "electromagnetism"
         ],
         "role": "magnetic_flux",
-        "notes": "Магнитный поток"
+        "notes": "Магнитный поток",
+        "min_grade": 11,
+        "notation_kind": "compositional"
       }
     ],
     "Q034": [
@@ -908,7 +1237,9 @@
           "circuit_theory"
         ],
         "role": "capacitance",
-        "notes": "Электрическая ёмкость"
+        "notes": "Электрическая ёмкость",
+        "min_grade": 10,
+        "notation_kind": "compositional"
       }
     ],
     "Q035": [
@@ -924,7 +1255,9 @@
           "circuit_theory"
         ],
         "role": "inductance",
-        "notes": "Индуктивность"
+        "notes": "Индуктивность",
+        "min_grade": 11,
+        "notation_kind": "compositional"
       }
     ],
     "Q036": [
@@ -940,7 +1273,9 @@
           "geometrical_optics"
         ],
         "role": "optical_power",
-        "notes": "Оптическая сила линзы"
+        "notes": "Оптическая сила линзы",
+        "min_grade": 8,
+        "notation_kind": "compositional"
       }
     ],
     "Q037": [
@@ -953,10 +1288,17 @@
         ],
         "domains": [
           "oscillations_and_waves",
-          "general"
+          "general",
+          "quantum_physics"
         ],
         "role": "frequency",
-        "notes": "Частота"
+        "min_grade": 9,
+        "notation_kind": "compositional",
+        "domain_min_grade": {
+          "oscillations_and_waves": 9,
+          "general": 9,
+          "quantum_physics": 11
+        }
       },
       {
         "name_id": "S077",
@@ -969,7 +1311,9 @@
           "oscillations_and_waves"
         ],
         "role": "frequency_f",
-        "notes": "Часто используют f"
+        "notes": "Часто используют f",
+        "min_grade": 9,
+        "notation_kind": "compositional"
       }
     ],
     "Q038": [
@@ -985,7 +1329,26 @@
           "circuit_theory"
         ],
         "role": "resistance",
-        "notes": "Электрическое сопротивление"
+        "min_grade": 8,
+        "notation_kind": "compositional",
+        "domain_min_grade": {
+          "electrodynamics": 8,
+          "circuit_theory": 8
+        }
+      },
+      {
+        "name_id": "S201",
+        "symbol": "r",
+        "name": [
+          "internal resistance",
+          "внутреннее сопротивление"
+        ],
+        "domains": [
+          "circuit_theory"
+        ],
+        "role": "internal_resistance",
+        "min_grade": 10,
+        "notation_kind": "compositional"
       }
     ],
     "Q039": [
@@ -1001,7 +1364,9 @@
           "circuit_theory"
         ],
         "role": "conductance",
-        "notes": "Электрическая проводимость"
+        "notes": "Электрическая проводимость",
+        "min_grade": 8,
+        "notation_kind": "compositional"
       }
     ],
     "Q040": [
@@ -1016,7 +1381,9 @@
           "electrodynamics"
         ],
         "role": "resistivity",
-        "notes": "Удельное электрическое сопротивление (не путать с плотностью)"
+        "notes": "Удельное электрическое сопротивление (не путать с плотностью)",
+        "min_grade": 8,
+        "notation_kind": "compositional"
       }
     ],
     "Q041": [
@@ -1031,7 +1398,9 @@
           "electrodynamics"
         ],
         "role": "conductivity",
-        "notes": "Удельная электропроводность"
+        "notes": "Удельная электропроводность",
+        "min_grade": 8,
+        "notation_kind": "compositional"
       }
     ],
     "C001": [
@@ -1048,7 +1417,9 @@
           "general"
         ],
         "role": "speed_of_light",
-        "notes": "Скорость света"
+        "notes": "Скорость света",
+        "min_grade": 8,
+        "notation_kind": "fixed"
       }
     ],
     "C002": [
@@ -1063,47 +1434,9 @@
           "quantum_mechanics"
         ],
         "role": "planck_constant",
-        "notes": "Постоянная Планка"
-      },
-      {
-        "name_id": "S068",
-        "symbol": "ℏ",
-        "name": [
-          "reduced Planck constant",
-          "редуцированная постоянная Планка"
-        ],
-        "domains": [
-          "quantum_mechanics"
-        ],
-        "role": "reduced_planck",
-        "notes": "h-bar",
-        "coefficient_value": {
-          "expression": [
-            "/",
-            [
-              "ref",
-              "constant",
-              "C002"
-            ],
-            [
-              "*",
-              [
-                "integer",
-                "2"
-              ],
-              [
-                "symbol",
-                "pi"
-              ]
-            ]
-          ],
-          "unit_system": "SI",
-          "exact": true,
-          "source": {
-            "edition": "SI 2019; ℏ = h/(2π)",
-            "url": "https://physics.nist.gov/cgi-bin/cuu/Value?hbar"
-          }
-        }
+        "notes": "Постоянная Планка",
+        "min_grade": 11,
+        "notation_kind": "fixed"
       }
     ],
     "C003": [
@@ -1115,11 +1448,14 @@
           "гравитационная постоянная"
         ],
         "domains": [
+          "gravitation",
           "general_relativity",
           "mechanics"
         ],
         "role": "gravitational_constant",
-        "notes": "Гравитационная постоянная"
+        "notes": "Гравитационная постоянная",
+        "min_grade": 9,
+        "notation_kind": "fixed"
       }
     ],
     "C004": [
@@ -1135,7 +1471,9 @@
           "statistical_physics"
         ],
         "role": "gas_constant",
-        "notes": "Универсальная газовая постоянная"
+        "notes": "Универсальная газовая постоянная",
+        "min_grade": 10,
+        "notation_kind": "fixed"
       }
     ],
     "C005": [
@@ -1151,20 +1489,15 @@
           "thermodynamics"
         ],
         "role": "boltzmann_constant",
-        "notes": "Постоянная Больцмана"
-      },
-      {
-        "name_id": "S072",
-        "symbol": "k_B",
-        "name": [
-          "Boltzmann constant (k_B)",
-          "постоянная Больцмана (k_B)"
+        "min_grade": 10,
+        "notation_kind": "fixed",
+        "aliases": [
+          "k_B"
         ],
-        "domains": [
-          "statistical_physics"
-        ],
-        "role": "boltzmann_constant_alt",
-        "notes": "Часто k_B"
+        "domain_min_grade": {
+          "statistical_physics": 10,
+          "thermodynamics": 10
+        }
       }
     ],
     "C006": [
@@ -1180,7 +1513,15 @@
           "electromagnetism"
         ],
         "role": "electric_constant",
-        "notes": "Электрическая постоянная"
+        "min_grade": 10,
+        "notation_kind": "fixed",
+        "aliases": [
+          "ε_0"
+        ],
+        "domain_min_grade": {
+          "electrostatics": 10,
+          "electromagnetism": 10
+        }
       }
     ],
     "C007": [
@@ -1196,7 +1537,9 @@
           "electromagnetism"
         ],
         "role": "magnetic_constant",
-        "notes": "Магнитная постоянная"
+        "notes": "Магнитная постоянная",
+        "min_grade": 11,
+        "notation_kind": "fixed"
       }
     ],
     "M001": [
@@ -1208,23 +1551,17 @@
           "пи"
         ],
         "domains": [
-          "mathematics"
+          "mathematics",
+          "geometry"
         ],
         "role": "pi",
-        "notes": "Пи"
-      },
-      {
-        "name_id": "S083",
-        "symbol": "pi",
-        "name": [
-          "pi (text)",
-          "пи (текст)"
-        ],
-        "domains": [
-          "mathematics"
-        ],
-        "role": "pi_text",
-        "notes": "Текстовое написание"
+        "notes": "Пи; pi — текстовая запись при вводе.",
+        "min_grade": 6,
+        "notation_kind": "fixed",
+        "domain_min_grade": {
+          "mathematics": 6,
+          "geometry": 6
+        }
       }
     ],
     "M002": [
@@ -1239,7 +1576,9 @@
           "mathematics"
         ],
         "role": "eulers_number",
-        "notes": "Число Эйлера"
+        "notes": "Число Эйлера",
+        "min_grade": 10,
+        "notation_kind": "fixed"
       }
     ],
     "M003": [
@@ -1254,20 +1593,9 @@
           "mathematics"
         ],
         "role": "golden_ratio",
-        "notes": "Золотое сечение"
-      },
-      {
-        "name_id": "S087",
-        "symbol": "ϕ",
-        "name": [
-          "golden ratio (ϕ)",
-          "золотое сечение (ϕ)"
-        ],
-        "domains": [
-          "mathematics"
-        ],
-        "role": "golden_ratio_alt",
-        "notes": "Вариант написания"
+        "notes": "Золотое сечение; ϕ — вариант начертания φ.",
+        "min_grade": 8,
+        "notation_kind": "fixed"
       }
     ],
     "M004": [
@@ -1282,7 +1610,9 @@
           "mathematics"
         ],
         "role": "euler_mascheroni",
-        "notes": "Постоянная Эйлера-Маскерони"
+        "notes": "Постоянная Эйлера-Маскерони",
+        "min_grade": 12,
+        "notation_kind": "fixed"
       }
     ],
     "M009": [
@@ -1297,7 +1627,9 @@
           "mathematics"
         ],
         "role": "two_pi",
-        "notes": "Два пи"
+        "notes": "Два пи",
+        "min_grade": 10,
+        "notation_kind": "fixed"
       },
       {
         "name_id": "S098",
@@ -1310,7 +1642,9 @@
           "mathematics"
         ],
         "role": "tau",
-        "notes": "Тау = 2π"
+        "notes": "Тау = 2π",
+        "min_grade": 6,
+        "notation_kind": "fixed"
       }
     ],
     "M010": [
@@ -1325,7 +1659,9 @@
           "mathematics"
         ],
         "role": "imaginary_unit",
-        "notes": "Мнимая единица"
+        "notes": "Мнимая единица",
+        "min_grade": 12,
+        "notation_kind": "fixed"
       },
       {
         "name_id": "S100",
@@ -1339,12 +1675,14 @@
           "circuit_theory"
         ],
         "role": "imaginary_unit_j",
-        "notes": "Часто j вместо i"
+        "notes": "Часто j вместо i",
+        "min_grade": 12,
+        "notation_kind": "fixed"
       }
     ],
     "Q042": [
       {
-        "name_id": "S042",
+        "name_id": "S110",
         "symbol": "S",
         "name": [
           "area",
@@ -1357,12 +1695,14 @@
           "geometry"
         ],
         "role": "area",
-        "notes": "Площадь контура/поверхности; в магнитном потоке Φ = B S cos α."
+        "notes": "Площадь контура/поверхности; в магнитном потоке Φ = B S cos α.",
+        "min_grade": 5,
+        "notation_kind": "compositional"
       }
     ],
     "Q043": [
       {
-        "name_id": "S043",
+        "name_id": "S111",
         "symbol": "α",
         "name": [
           "angle",
@@ -1372,26 +1712,43 @@
           "mechanics",
           "electromagnetism",
           "optics",
-          "wave_physics"
+          "wave_physics",
+          "geometrical_optics",
+          "geometry"
         ],
         "role": "angle",
-        "notes": "Угол между физическими направлениями или угол падения/дифракции."
+        "min_grade": 5,
+        "notation_kind": "compositional",
+        "domain_min_grade": {
+          "mechanics": 5,
+          "electromagnetism": 5,
+          "optics": 5,
+          "wave_physics": 5,
+          "geometrical_optics": 9,
+          "geometry": 5
+        }
       },
       {
-        "name_id": "S044",
+        "name_id": "S112",
         "symbol": "β",
         "name": [
-          "refracted angle",
-          "угол преломления"
+          "angle",
+          "угол"
         ],
         "domains": [
-          "optics"
+          "optics",
+          "geometrical_optics"
         ],
-        "role": "refracted_angle",
-        "notes": "Угол преломлённого луча."
+        "role": "angle",
+        "min_grade": 8,
+        "notation_kind": "compositional",
+        "domain_min_grade": {
+          "optics": 8,
+          "geometrical_optics": 9
+        }
       },
       {
-        "name_id": "S045",
+        "name_id": "S113",
         "symbol": "φ",
         "name": [
           "phase",
@@ -1403,12 +1760,47 @@
           "optics"
         ],
         "role": "phase",
-        "notes": "Фазовый угол гармонического колебания."
+        "notes": "Фазовый угол гармонического колебания.",
+        "min_grade": 10,
+        "notation_kind": "compositional"
+      },
+      {
+        "name_id": "S108",
+        "symbol": "γ",
+        "name": [
+          "angle",
+          "угол"
+        ],
+        "domains": [
+          "mechanics",
+          "electromagnetism",
+          "optics",
+          "wave_physics",
+          "geometry"
+        ],
+        "role": "angle",
+        "notes": "Альтернативное обозначение угла.",
+        "min_grade": 5,
+        "notation_kind": "compositional"
+      },
+      {
+        "name_id": "S205",
+        "symbol": "ϕ",
+        "name": [
+          "rotation angle",
+          "угол поворота"
+        ],
+        "domains": [
+          "kinematics"
+        ],
+        "role": "rotation_angle",
+        "min_grade": 10,
+        "notation_kind": "compositional"
       }
     ],
     "C008": [
       {
-        "name_id": "S047",
+        "name_id": "S114",
         "symbol": "e",
         "name": [
           "elementary charge",
@@ -1420,12 +1812,14 @@
           "photoelectric_effect"
         ],
         "role": "elementary_charge",
-        "notes": "Модуль заряда электрона; в фотоэффекте e участвует в связи энергии и запирающего напряжения, а в силе Лоренца заряд частицы задаётся q."
+        "notes": "Модуль заряда электрона; в фотоэффекте e участвует в связи энергии и запирающего напряжения, а в силе Лоренца заряд частицы задаётся q.",
+        "min_grade": 8,
+        "notation_kind": "fixed"
       }
     ],
     "Q044": [
       {
-        "name_id": "S048",
+        "name_id": "S115",
         "symbol": "k",
         "name": [
           "order",
@@ -1436,8 +1830,493 @@
           "wave_physics"
         ],
         "role": "order",
-        "notes": "Порядок интерференционного максимума / дифракции; обычно целое k."
+        "notes": "Порядок интерференционного максимума / дифракции; обычно целое k.",
+        "min_grade": 11,
+        "notation_kind": "compositional"
+      }
+    ],
+    "Q045": [
+      {
+        "name_id": "S103",
+        "symbol": "ω",
+        "name": [
+          "angular frequency",
+          "циклическая частота"
+        ],
+        "domains": [
+          "oscillations",
+          "wave_physics"
+        ],
+        "role": "angular_frequency",
+        "notes": "ω = 2πν; рад/с.",
+        "min_grade": 10,
+        "notation_kind": "compositional"
+      }
+    ],
+    "Q047": [
+      {
+        "name_id": "S105",
+        "symbol": "Ψ",
+        "name": [
+          "flux linkage",
+          "потокосцепление"
+        ],
+        "domains": [
+          "circuit_theory",
+          "electrodynamics"
+        ],
+        "role": "flux_linkage",
+        "notes": "Сумма ориентированных потоков через витки.",
+        "min_grade": 11,
+        "notation_kind": "compositional"
+      }
+    ],
+    "Q048": [
+      {
+        "name_id": "S043",
+        "symbol": "ε_r",
+        "name": [
+          "relative permittivity",
+          "относительная диэлектрическая проницаемость"
+        ],
+        "domains": [
+          "electrostatics"
+        ],
+        "role": "relative_permittivity",
+        "notes": "Относительная диэлектрическая проницаемость: отношение абсолютной проницаемости среды к электрической постоянной вакуума, ε_r = ε/ε₀.",
+        "min_grade": 10,
+        "notation_kind": "fixed"
+      }
+    ],
+    "Q049": [
+      {
+        "name_id": "S045",
+        "symbol": "μ_r",
+        "name": [
+          "relative permeability",
+          "относительная магнитная проницаемость"
+        ],
+        "domains": [
+          "magnetostatics"
+        ],
+        "role": "relative_permeability",
+        "notes": "Относительная магнитная проницаемость: отношение абсолютной проницаемости среды к магнитной постоянной вакуума, μ_r = μ/μ₀.",
+        "min_grade": 11,
+        "notation_kind": "fixed"
+      }
+    ],
+    "C009": [
+      {
+        "name_id": "S068",
+        "symbol": "ℏ",
+        "name": [
+          "reduced Planck constant",
+          "редуцированная постоянная Планка"
+        ],
+        "domains": [
+          "quantum_mechanics"
+        ],
+        "role": "reduced_planck",
+        "notes": "ℏ = h/(2π). Самостоятельная производная константа.",
+        "min_grade": 12,
+        "notation_kind": "fixed"
+      }
+    ],
+    "Q050": [
+      {
+        "name_id": "S117",
+        "symbol": "E",
+        "name": [
+          "electric field strength",
+          "напряжённость электрического поля"
+        ],
+        "domains": [
+          "electrostatics"
+        ],
+        "role": "field_strength",
+        "min_grade": 10,
+        "notation_kind": "compositional"
+      }
+    ],
+    "Q051": [
+      {
+        "name_id": "S118",
+        "symbol": "J",
+        "name": [
+          "impulse of force",
+          "импульс силы"
+        ],
+        "domains": [
+          "dynamics"
+        ],
+        "role": "force_impulse",
+        "min_grade": 9,
+        "notation_kind": "compositional"
+      }
+    ],
+    "Q052": [
+      {
+        "name_id": "S119",
+        "symbol": "η",
+        "name": [
+          "efficiency",
+          "КПД"
+        ],
+        "domains": [
+          "mechanics",
+          "thermodynamics"
+        ],
+        "role": "efficiency",
+        "min_grade": 7,
+        "notation_kind": "compositional",
+        "domain_min_grade": {
+          "mechanics": 7,
+          "thermodynamics": 10
+        }
+      }
+    ],
+    "Q053": [
+      {
+        "name_id": "S121",
+        "symbol": "Γ",
+        "name": [
+          "lateral magnification",
+          "линейное увеличение"
+        ],
+        "domains": [
+          "geometrical_optics"
+        ],
+        "role": "magnification",
+        "min_grade": 11,
+        "notation_kind": "compositional"
+      }
+    ],
+    "Q054": [
+      {
+        "name_id": "S122",
+        "symbol": "q",
+        "name": [
+          "specific heat of combustion",
+          "удельная теплота сгорания"
+        ],
+        "domains": [
+          "thermodynamics"
+        ],
+        "role": "heat_of_combustion",
+        "min_grade": 8,
+        "notation_kind": "compositional"
+      }
+    ],
+    "Q055": [
+      {
+        "name_id": "S123",
+        "symbol": "Q_V",
+        "name": [
+          "volume flow rate",
+          "объёмный расход"
+        ],
+        "domains": [
+          "fluid_mechanics"
+        ],
+        "role": "volume_flow",
+        "min_grade": 10,
+        "notation_kind": "fixed"
+      }
+    ],
+    "Q056": [
+      {
+        "name_id": "S124",
+        "symbol": "Q_m",
+        "name": [
+          "mass flow rate",
+          "массовый расход"
+        ],
+        "domains": [
+          "fluid_mechanics"
+        ],
+        "role": "mass_flow",
+        "min_grade": 10,
+        "notation_kind": "fixed"
+      }
+    ],
+    "Q057": [
+      {
+        "name_id": "S125",
+        "symbol": "k_т",
+        "name": [
+          "transformation ratio",
+          "коэффициент трансформации"
+        ],
+        "domains": [
+          "electrodynamics"
+        ],
+        "role": "turns_ratio",
+        "min_grade": 11,
+        "notation_kind": "fixed"
+      }
+    ],
+    "Q058": [
+      {
+        "name_id": "S126",
+        "symbol": "N",
+        "name": [
+          "count of objects or cycles",
+          "число объектов или циклов"
+        ],
+        "domains": [
+          "electrodynamics",
+          "oscillations_and_waves",
+          "geometry"
+        ],
+        "role": "count",
+        "min_grade": 9,
+        "notation_kind": "compositional",
+        "domain_min_grade": {
+          "electrodynamics": 11,
+          "oscillations_and_waves": 9,
+          "geometry": 9
+        }
+      }
+    ],
+    "Q059": [
+      {
+        "name_id": "S128",
+        "symbol": "ω",
+        "name": [
+          "angular velocity",
+          "угловая скорость"
+        ],
+        "domains": [
+          "kinematics"
+        ],
+        "role": "angular_velocity",
+        "min_grade": 10,
+        "notation_kind": "compositional"
+      }
+    ],
+    "Q060": [
+      {
+        "name_id": "S129",
+        "symbol": "e",
+        "name": [
+          "unit direction vector",
+          "единичный вектор направления"
+        ],
+        "domains": [
+          "gravitation",
+          "electrostatics",
+          "dynamics"
+        ],
+        "role": "unit_direction",
+        "min_grade": 10,
+        "notation_kind": "compositional",
+        "domain_min_grade": {
+          "gravitation": 10,
+          "electrostatics": 10,
+          "dynamics": 10
+        }
+      }
+    ],
+    "C010": [
+      {
+        "name_id": "S131",
+        "symbol": "N_A",
+        "name": [
+          "Avogadro constant",
+          "постоянная Авогадро"
+        ],
+        "domains": [
+          "statistical_physics"
+        ],
+        "role": "avogadro_constant",
+        "min_grade": 10,
+        "notation_kind": "fixed"
+      }
+    ],
+    "C011": [
+      {
+        "name_id": "S132",
+        "symbol": "k_e",
+        "name": [
+          "Coulomb constant",
+          "электростатическая постоянная"
+        ],
+        "domains": [
+          "electrostatics"
+        ],
+        "role": "coulomb_constant",
+        "min_grade": 10,
+        "notation_kind": "fixed"
+      }
+    ],
+    "Q061": [
+      {
+        "name_id": "S203",
+        "symbol": "I",
+        "name": [
+          "moment of inertia",
+          "момент инерции"
+        ],
+        "domains": [
+          "mechanics"
+        ],
+        "role": "moment_of_inertia",
+        "min_grade": 10,
+        "notation_kind": "compositional"
+      }
+    ],
+    "Q062": [
+      {
+        "name_id": "S204",
+        "symbol": "ε",
+        "name": [
+          "angular acceleration",
+          "угловое ускорение"
+        ],
+        "domains": [
+          "kinematics"
+        ],
+        "role": "angular_acceleration",
+        "min_grade": 10,
+        "notation_kind": "compositional"
       }
     ]
+  },
+  "notation": {
+    "schema_version": "2.0.0",
+    "identity": "quantity_id + name_id; each row is one notation, not an indexed or contextual instance",
+    "index_policy": {
+      "separator": ",",
+      "numeric": "ordinal",
+      "zero": "contextual_reference",
+      "composition": "ordered",
+      "unknown": "contextual",
+      "aliases": {
+        "min": "мин",
+        "max": "макс"
+      }
+    },
+    "index_semantics": {
+      "0": [
+        "Contextual reference or initial index",
+        "Опорный или начальный индекс; точный смысл задаёт контекст"
+      ],
+      "ordinal": [
+        "Object, state or member number",
+        "Номер объекта, состояния или члена; без фиксированного смысла начала или конца"
+      ],
+      "x": [
+        "Projection on x axis",
+        "Проекция на ось x"
+      ],
+      "y": [
+        "Projection on y axis",
+        "Проекция на ось y"
+      ],
+      "z": [
+        "Projection on z axis",
+        "Проекция на ось z"
+      ],
+      "ср": [
+        "Mean value",
+        "Среднее значение"
+      ],
+      "отн": [
+        "Relative value",
+        "Относительное значение"
+      ],
+      "кв": [
+        "Quadratic statistic",
+        "Квадратичная характеристика; смысл уточняется ролью"
+      ],
+      "мин": [
+        "Lower threshold",
+        "Минимум или нижняя граница"
+      ],
+      "макс": [
+        "Upper threshold",
+        "Максимум или верхняя граница"
+      ],
+      "min": [
+        "Lower threshold",
+        "Минимум или нижняя граница"
+      ],
+      "max": [
+        "Upper threshold",
+        "Максимум или верхняя граница"
+      ],
+      "пол": [
+        "Useful or received contribution",
+        "Полезная или полученная составляющая; различается ролью"
+      ],
+      "зат": [
+        "Input or expended contribution",
+        "Затраченная составляющая"
+      ],
+      "пот": [
+        "Loss",
+        "Потери"
+      ],
+      "рез": [
+        "Resultant or net contribution",
+        "Результирующая составляющая"
+      ],
+      "отд": [
+        "Released contribution",
+        "Отданная составляющая"
+      ],
+      "внеш": [
+        "External contribution",
+        "Внешняя составляющая"
+      ],
+      "изб": [
+        "Excess relative to reference",
+        "Избыточное значение относительно опоры"
+      ],
+      "атм": [
+        "Atmospheric context",
+        "Атмосферный контекст"
+      ],
+      "кр": [
+        "Critical value",
+        "Критическое значение"
+      ],
+      "кз": [
+        "Short circuit",
+        "Короткое замыкание"
+      ],
+      "p": [
+        "Context-dependent designation",
+        "Контекстный индекс, например потенциальная энергия"
+      ],
+      "k": [
+        "Context-dependent designation",
+        "Контекстный индекс, например кинетическая энергия"
+      ],
+      "n": [
+        "Normal direction or component",
+        "Нормальное направление или составляющая; уточняется ролью"
+      ],
+      "тр": [
+        "Friction",
+        "Трение"
+      ],
+      "т": [
+        "Context-dependent designation",
+        "Контекстный индекс, например тяжесть"
+      ],
+      "вых": [
+        "Emission or exit",
+        "Выход"
+      ],
+      "r": [
+        "Radial direction or context",
+        "Радиальное направление или иной контекст"
+      ],
+      "v": [
+        "Velocity direction or context",
+        "Направление скорости или иной контекст"
+      ]
+    }
   }
 }

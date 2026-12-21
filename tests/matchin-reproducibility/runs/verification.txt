@@ -1,0 +1,3 @@
+PASS 79 ablations, stock parity, witness paths, ODZ, blocked dimensions
+PASS exhausted depth and transitions distinguished from an exhausted frontier
+PASS 27 inference rules compile and execution is reported as BLOCKED

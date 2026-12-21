@@ -1,0 +1,40 @@
+{
+  "chromium": "156.0.8078.79",
+  "cases": [
+    {
+      "test": "desktop",
+      "status": "PASS",
+      "block_text": ""
+    },
+    {
+      "test": "mobile",
+      "status": "PASS",
+      "block_text": ""
+    },
+    {
+      "test": "native-blocks",
+      "status": "PASS",
+      "block_text": "x^2=4"
+    },
+    {
+      "test": "system-autopilot",
+      "status": "PASS",
+      "block_text": "(x)*2=(2)*2"
+    },
+    {
+      "test": "live-registry-loader",
+      "status": "PASS",
+      "block_text": "1/2"
+    },
+    {
+      "test": "packed-offline",
+      "status": "PASS",
+      "block_text": "x^2=4"
+    },
+    {
+      "test": "direct-file-url",
+      "status": "BLOCKED",
+      "reason": "ERR_BLOCKED_BY_ADMINISTRATOR"
+    }
+  ]
+}

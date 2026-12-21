@@ -1,0 +1,528 @@
+[
+  {
+    "revision": "current",
+    "task": "EX010",
+    "input": "y^(9-3)",
+    "text": "y^(9-3)",
+    "accepted": false,
+    "done": false,
+    "history": [
+      "y^9/y^3"
+    ],
+    "factors": [
+      {
+        "id": "trees",
+        "ok": false,
+        "status": "not-run",
+        "reason": "Размерностный класс первой записи не сохранён"
+      },
+      {
+        "id": "solutionRanges",
+        "ok": false,
+        "status": "not-run",
+        "reason": "Размерностный класс первой записи не сохранён"
+      },
+      {
+        "id": "dimensionalClasses",
+        "ok": false,
+        "status": "different",
+        "reason": "Размерностный класс первой записи не сохранён"
+      }
+    ]
+  },
+  {
+    "revision": "current",
+    "task": "EX010",
+    "input": "(y^3*y^6)/y^3",
+    "text": "(y^3*y^6)/y^3",
+    "accepted": true,
+    "done": false,
+    "history": [
+      "y^9/y^3",
+      "(y^3*y^6)/y^3"
+    ],
+    "factors": [
+      {
+        "id": "trees",
+        "ok": true,
+        "status": "match",
+        "reason": "Нормализованные деревья совпали"
+      },
+      {
+        "id": "solutionRanges",
+        "ok": true,
+        "status": "match",
+        "reason": "Исходная область допустимых значений включена в текущую"
+      },
+      {
+        "id": "dimensionalClasses",
+        "ok": true,
+        "status": "match",
+        "reason": "Размерностный класс первой записи сохранён"
+      },
+      {
+        "id": "numericIntegrity",
+        "ok": true,
+        "status": "match",
+        "reason": "Зарегистрированные диапазоны и числовые значения согласованы"
+      }
+    ]
+  },
+  {
+    "revision": "current",
+    "task": "EX010",
+    "input": "y^6",
+    "text": "y^6",
+    "accepted": true,
+    "done": true,
+    "history": [
+      "y^9/y^3",
+      "(y^3*y^6)/y^3",
+      "y^6"
+    ],
+    "factors": [
+      {
+        "id": "trees",
+        "ok": true,
+        "status": "match",
+        "reason": "Нормализованные деревья совпали"
+      },
+      {
+        "id": "solutionRanges",
+        "ok": true,
+        "status": "included",
+        "reason": "Исходная область допустимых значений включена в текущую"
+      },
+      {
+        "id": "dimensionalClasses",
+        "ok": true,
+        "status": "match",
+        "reason": "Размерностный класс первой записи сохранён"
+      },
+      {
+        "id": "numericIntegrity",
+        "ok": true,
+        "status": "match",
+        "reason": "Зарегистрированные диапазоны и числовые значения согласованы"
+      }
+    ]
+  },
+  {
+    "revision": "current",
+    "task": "EX022",
+    "input": "log(2;8)/log(2;6)",
+    "text": "log(2;8)/log(2;6)",
+    "accepted": true,
+    "done": false,
+    "history": [
+      "log(6;8)",
+      "log(2;8)/log(2;6)"
+    ],
+    "factors": [
+      {
+        "id": "trees",
+        "ok": true,
+        "status": "match",
+        "reason": "Явное преобразование подтверждено math_data"
+      },
+      {
+        "id": "solutionRanges",
+        "ok": true,
+        "status": "match",
+        "reason": "Исходная область допустимых значений включена в текущую"
+      },
+      {
+        "id": "dimensionalClasses",
+        "ok": true,
+        "status": "match",
+        "reason": "Размерностный класс первой записи сохранён"
+      },
+      {
+        "id": "numericIntegrity",
+        "ok": true,
+        "status": "match",
+        "reason": "Зарегистрированные диапазоны и числовые значения согласованы"
+      }
+    ]
+  },
+  {
+    "revision": "current",
+    "task": "EX022",
+    "input": "3/log(2;6)",
+    "text": "3/log(2;6)",
+    "accepted": false,
+    "done": false,
+    "history": [
+      "log(6;8)",
+      "log(2;8)/log(2;6)"
+    ],
+    "factors": [
+      {
+        "id": "trees",
+        "ok": false,
+        "status": "different",
+        "reason": "Нормализованные деревья различаются"
+      },
+      {
+        "id": "solutionRanges",
+        "ok": true,
+        "status": "match",
+        "reason": "Исходная область допустимых значений включена в текущую"
+      },
+      {
+        "id": "dimensionalClasses",
+        "ok": true,
+        "status": "match",
+        "reason": "Размерностный класс первой записи сохранён"
+      },
+      {
+        "id": "numericIntegrity",
+        "ok": false,
+        "status": "unknown",
+        "reason": "Не доказано соответствие числовых значений и условий компонентов"
+      }
+    ]
+  },
+  {
+    "revision": "current",
+    "task": "EX022",
+    "input": "log(3;8)/log(3;6)",
+    "text": "log(3;8)/log(3;6)",
+    "accepted": true,
+    "done": false,
+    "history": [
+      "log(6;8)",
+      "log(2;8)/log(2;6)",
+      "log(3;8)/log(3;6)"
+    ],
+    "factors": [
+      {
+        "id": "trees",
+        "ok": true,
+        "status": "match",
+        "reason": "Деревья совпали после преобразований math_data"
+      },
+      {
+        "id": "solutionRanges",
+        "ok": true,
+        "status": "match",
+        "reason": "Исходная область допустимых значений включена в текущую"
+      },
+      {
+        "id": "dimensionalClasses",
+        "ok": true,
+        "status": "match",
+        "reason": "Размерностный класс первой записи сохранён"
+      },
+      {
+        "id": "numericIntegrity",
+        "ok": true,
+        "status": "match",
+        "reason": "Зарегистрированные диапазоны и числовые значения согласованы"
+      }
+    ]
+  },
+  {
+    "revision": "current",
+    "task": "EX022",
+    "input": "log(10;8)/log(10;6)",
+    "text": "log(10;8)/log(10;6)",
+    "accepted": true,
+    "done": true,
+    "history": [
+      "log(6;8)",
+      "log(2;8)/log(2;6)",
+      "log(3;8)/log(3;6)",
+      "log(10;8)/log(10;6)"
+    ],
+    "factors": [
+      {
+        "id": "trees",
+        "ok": true,
+        "status": "match",
+        "reason": "Деревья совпали после преобразований math_data"
+      },
+      {
+        "id": "solutionRanges",
+        "ok": true,
+        "status": "match",
+        "reason": "Исходная область допустимых значений включена в текущую"
+      },
+      {
+        "id": "dimensionalClasses",
+        "ok": true,
+        "status": "match",
+        "reason": "Размерностный класс первой записи сохранён"
+      },
+      {
+        "id": "numericIntegrity",
+        "ok": true,
+        "status": "match",
+        "reason": "Зарегистрированные диапазоны и числовые значения согласованы"
+      }
+    ]
+  },
+  {
+    "revision": "before-merge",
+    "task": "EX010",
+    "input": "y^(9-3)",
+    "text": "y^(9-3)",
+    "accepted": false,
+    "done": false,
+    "history": [
+      "y^9/y^3"
+    ],
+    "factors": [
+      {
+        "id": "trees",
+        "ok": false,
+        "status": "not-run",
+        "reason": "Размерностный класс первой записи не сохранён"
+      },
+      {
+        "id": "solutionRanges",
+        "ok": false,
+        "status": "not-run",
+        "reason": "Размерностный класс первой записи не сохранён"
+      },
+      {
+        "id": "dimensionalClasses",
+        "ok": false,
+        "status": "different",
+        "reason": "Размерностный класс первой записи не сохранён"
+      }
+    ]
+  },
+  {
+    "revision": "before-merge",
+    "task": "EX010",
+    "input": "(y^3*y^6)/y^3",
+    "text": "(y^3*y^6)/y^3",
+    "accepted": true,
+    "done": false,
+    "history": [
+      "y^9/y^3",
+      "(y^3*y^6)/y^3"
+    ],
+    "factors": [
+      {
+        "id": "trees",
+        "ok": true,
+        "status": "match",
+        "reason": "Нормализованные деревья совпали"
+      },
+      {
+        "id": "solutionRanges",
+        "ok": true,
+        "status": "match",
+        "reason": "Исходная область допустимых значений включена в текущую"
+      },
+      {
+        "id": "dimensionalClasses",
+        "ok": true,
+        "status": "match",
+        "reason": "Размерностный класс первой записи сохранён"
+      },
+      {
+        "id": "numericIntegrity",
+        "ok": true,
+        "status": "match",
+        "reason": "Зарегистрированные диапазоны и числовые значения согласованы"
+      }
+    ]
+  },
+  {
+    "revision": "before-merge",
+    "task": "EX010",
+    "input": "y^6",
+    "text": "y^6",
+    "accepted": true,
+    "done": true,
+    "history": [
+      "y^9/y^3",
+      "(y^3*y^6)/y^3",
+      "y^6"
+    ],
+    "factors": [
+      {
+        "id": "trees",
+        "ok": true,
+        "status": "match",
+        "reason": "Нормализованные деревья совпали"
+      },
+      {
+        "id": "solutionRanges",
+        "ok": true,
+        "status": "included",
+        "reason": "Исходная область допустимых значений включена в текущую"
+      },
+      {
+        "id": "dimensionalClasses",
+        "ok": true,
+        "status": "match",
+        "reason": "Размерностный класс первой записи сохранён"
+      },
+      {
+        "id": "numericIntegrity",
+        "ok": true,
+        "status": "match",
+        "reason": "Зарегистрированные диапазоны и числовые значения согласованы"
+      }
+    ]
+  },
+  {
+    "revision": "before-merge",
+    "task": "EX022",
+    "input": "log(2;8)/log(2;6)",
+    "text": "log(2;8)/log(2;6)",
+    "accepted": true,
+    "done": false,
+    "history": [
+      "log(6;8)",
+      "log(2;8)/log(2;6)"
+    ],
+    "factors": [
+      {
+        "id": "trees",
+        "ok": true,
+        "status": "match",
+        "reason": "Явное преобразование подтверждено math_data"
+      },
+      {
+        "id": "solutionRanges",
+        "ok": true,
+        "status": "match",
+        "reason": "Исходная область допустимых значений включена в текущую"
+      },
+      {
+        "id": "dimensionalClasses",
+        "ok": true,
+        "status": "match",
+        "reason": "Размерностный класс первой записи сохранён"
+      },
+      {
+        "id": "numericIntegrity",
+        "ok": true,
+        "status": "match",
+        "reason": "Зарегистрированные диапазоны и числовые значения согласованы"
+      }
+    ]
+  },
+  {
+    "revision": "before-merge",
+    "task": "EX022",
+    "input": "3/log(2;6)",
+    "text": "3/log(2;6)",
+    "accepted": false,
+    "done": false,
+    "history": [
+      "log(6;8)",
+      "log(2;8)/log(2;6)"
+    ],
+    "factors": [
+      {
+        "id": "trees",
+        "ok": false,
+        "status": "different",
+        "reason": "Нормализованные деревья различаются"
+      },
+      {
+        "id": "solutionRanges",
+        "ok": true,
+        "status": "match",
+        "reason": "Исходная область допустимых значений включена в текущую"
+      },
+      {
+        "id": "dimensionalClasses",
+        "ok": true,
+        "status": "match",
+        "reason": "Размерностный класс первой записи сохранён"
+      },
+      {
+        "id": "numericIntegrity",
+        "ok": false,
+        "status": "unknown",
+        "reason": "Не доказано соответствие числовых значений и условий компонентов"
+      }
+    ]
+  },
+  {
+    "revision": "before-merge",
+    "task": "EX022",
+    "input": "log(3;8)/log(3;6)",
+    "text": "log(3;8)/log(3;6)",
+    "accepted": true,
+    "done": false,
+    "history": [
+      "log(6;8)",
+      "log(2;8)/log(2;6)",
+      "log(3;8)/log(3;6)"
+    ],
+    "factors": [
+      {
+        "id": "trees",
+        "ok": true,
+        "status": "match",
+        "reason": "Деревья совпали после преобразований math_data"
+      },
+      {
+        "id": "solutionRanges",
+        "ok": true,
+        "status": "match",
+        "reason": "Исходная область допустимых значений включена в текущую"
+      },
+      {
+        "id": "dimensionalClasses",
+        "ok": true,
+        "status": "match",
+        "reason": "Размерностный класс первой записи сохранён"
+      },
+      {
+        "id": "numericIntegrity",
+        "ok": true,
+        "status": "match",
+        "reason": "Зарегистрированные диапазоны и числовые значения согласованы"
+      }
+    ]
+  },
+  {
+    "revision": "before-merge",
+    "task": "EX022",
+    "input": "log(10;8)/log(10;6)",
+    "text": "log(10;8)/log(10;6)",
+    "accepted": true,
+    "done": true,
+    "history": [
+      "log(6;8)",
+      "log(2;8)/log(2;6)",
+      "log(3;8)/log(3;6)",
+      "log(10;8)/log(10;6)"
+    ],
+    "factors": [
+      {
+        "id": "trees",
+        "ok": true,
+        "status": "match",
+        "reason": "Деревья совпали после преобразований math_data"
+      },
+      {
+        "id": "solutionRanges",
+        "ok": true,
+        "status": "match",
+        "reason": "Исходная область допустимых значений включена в текущую"
+      },
+      {
+        "id": "dimensionalClasses",
+        "ok": true,
+        "status": "match",
+        "reason": "Размерностный класс первой записи сохранён"
+      },
+      {
+        "id": "numericIntegrity",
+        "ok": true,
+        "status": "match",
+        "reason": "Зарегистрированные диапазоны и числовые значения согласованы"
+      }
+    ]
+  }
+]

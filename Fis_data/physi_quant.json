@@ -1,6 +1,6 @@
 {
   "meta": {
-    "version": "0.14",
+    "version": "0.15",
     "description": "Хаб физических величин + математических констант. Имена и символы — в usages.json. Величина несёт dimension, math_kind, invariance. math_kind и invariance — [en, ru] (language_order). math_kind[0] ∈ {scalar, vector, pseudovector, complex} для математической валидации AST. category удалён (v0.12).",
     "created": "2026-08-13",
     "language_order": [
@@ -8,7 +8,7 @@
       "ru"
     ],
     "grouping": "type → status",
-    "notes": "v0.12: category удалён; math_kind и invariance стали двуязычными массивами [en, ru]. Физическая валидация — через dimension; математическая совместимость операций — через math_kind[0] + math_ops.json. | v0.13: integrated Q042–Q044, C008 from physi_quant_additions.json | v0.14: coefficient_value — структурное числовое выражение в СИ, точность, источник и стандартная неопределённость; точное R без усечения."
+    "notes": "v0.12: category удалён; math_kind и invariance стали двуязычными массивами [en, ru]. Физическая валидация — через dimension; математическая совместимость операций — через math_kind[0] + math_ops.json. | v0.13: integrated Q042–Q044, C008 from physi_quant_additions.json | v0.14: Q045 угловая частота, Q046 работа выхода, Q047 потокосцепление; уточнения физических смыслов."
   },
   "quantities": {
     "физическая величина": {
@@ -30,10 +30,10 @@
           "id": "Q009",
           "dimension": "[M L^2 T^{-2}]",
           "invariance": [
-            "depends on the reference frame",
-            "зависит от системы отсчёта"
+            "depends on context",
+            "зависит от контекста"
           ],
-          "notes": "Работа силы и работа тока",
+          "notes": "Работа силы и работа тока; работа выхода — минимальная положительная энергия удаления электрона из материала в вакуум. Работа силы зависит от системы отсчёта; работа выхода зависит от материала и состояния поверхности. Физический смысл определяется ролью.",
           "math_kind": [
             "scalar",
             "скаляр"
@@ -137,7 +137,7 @@
             "depends on the reference frame",
             "зависит от системы отсчёта"
           ],
-          "notes": "Длина, расстояние, координата, радиус, высота, амплитуда, λ, фокус и т.д.",
+          "notes": "Скалярные длины и одномерные координаты, перемещения, расстояния, радиусы, амплитуды, длины волн и фокусные расстояния. Радиус-вектор как вектор не относится к этой записи.",
           "math_kind": [
             "scalar",
             "скаляр"
@@ -163,7 +163,7 @@
             "depends on the reference frame",
             "зависит от системы отсчёта"
           ],
-          "notes": "Потенциал и ЭДС",
+          "notes": "Электрический потенциал, напряжение (разность потенциалов в соответствующем приближении) и ЭДС имеют одну размерность, но разные физические смыслы; различаются контекстными ролями.",
           "math_kind": [
             "scalar",
             "скаляр"
@@ -254,7 +254,7 @@
             "property of the medium",
             "свойство среды"
           ],
-          "notes": "Относительная ε_r часто безразмерна",
+          "notes": "Абсолютная диэлектрическая проницаемость среды. Относительная проницаемость ε_r — отдельная безразмерная величина Q048.",
           "math_kind": [
             "scalar",
             "скаляр"
@@ -267,7 +267,7 @@
             "property of the medium",
             "свойство среды"
           ],
-          "notes": "Относительная μ_r часто безразмерна",
+          "notes": "Абсолютная магнитная проницаемость среды. Относительная проницаемость μ_r — отдельная безразмерная величина Q049.",
           "math_kind": [
             "scalar",
             "скаляр"
@@ -436,7 +436,7 @@
             "depends on the system",
             "зависит от системы"
           ],
-          "notes": "",
+          "notes": "Ориентированный магнитный поток через поверхность. Потокосцепление многовитковой цепи выделено отдельно (Q047).",
           "math_kind": [
             "scalar",
             "скаляр"
@@ -488,7 +488,7 @@
             "depends on the reference frame",
             "зависит от системы отсчёта"
           ],
-          "notes": "Частота. Обратна периоду: ν = 1/T",
+          "notes": "Частота периодического процесса ν = 1/T, Гц. Циклическая частота ω — отдельная величина Q045.",
           "math_kind": [
             "scalar",
             "скаляр"
@@ -579,10 +579,231 @@
             "discrete index chosen by the interference/diffraction condition",
             "дискретный индекс, задаваемый условием интерференции/дифракции"
           ],
-          "notes": "Порядок интерференционного максимума или дифракции; обычно целое k.",
+          "notes": "Целочисленный порядок интерференционного или дифракционного экстремума; знак и допустимость нулевого порядка зависят от условия.",
           "math_kind": [
             "scalar",
             "скаляр"
+          ]
+        },
+        {
+          "id": "Q045",
+          "dimension": "[T^{-1}]",
+          "invariance": [
+            "depends on the oscillatory system and reference frame",
+            "зависит от колебательной системы и системы отсчёта"
+          ],
+          "notes": "Угловая (циклическая) частота ω = 2πν, рад/с; не тождественна обычной частоте ν.",
+          "math_kind": [
+            "scalar",
+            "скаляр"
+          ]
+        },
+        {
+          "id": "Q047",
+          "dimension": "[M L^2 T^{-2} I^{-1}]",
+          "invariance": [
+            "depends on circuit geometry and magnetic field",
+            "зависит от геометрии цепи и магнитного поля"
+          ],
+          "notes": "Потокосцепление Ψ — алгебраическая сумма магнитных потоков через витки; для N одинаково сцепленных витков Ψ = NΦ.",
+          "math_kind": [
+            "scalar",
+            "скаляр"
+          ]
+        },
+        {
+          "id": "Q048",
+          "dimension": "[1]",
+          "invariance": [
+            "property of the medium",
+            "свойство среды"
+          ],
+          "notes": "Относительная диэлектрическая проницаемость: отношение абсолютной проницаемости среды к электрической постоянной вакуума, ε_r = ε/ε₀.",
+          "math_kind": [
+            "scalar",
+            "скаляр"
+          ]
+        },
+        {
+          "id": "Q049",
+          "dimension": "[1]",
+          "invariance": [
+            "property of the medium",
+            "свойство среды"
+          ],
+          "notes": "Относительная магнитная проницаемость: отношение абсолютной проницаемости среды к магнитной постоянной вакуума, μ_r = μ/μ₀.",
+          "math_kind": [
+            "scalar",
+            "скаляр"
+          ]
+        },
+        {
+          "id": "Q050",
+          "dimension": "[M L T^{-3} I^{-1}]",
+          "invariance": [
+            "model dependent",
+            "зависит от модели"
+          ],
+          "notes": "Сила на единицу положительного пробного заряда в данной точке поля.",
+          "math_kind": [
+            "vector",
+            "вектор"
+          ]
+        },
+        {
+          "id": "Q051",
+          "dimension": "[M L T^{-1}]",
+          "invariance": [
+            "model dependent",
+            "зависит от модели"
+          ],
+          "notes": "Импульс силы за интервал времени. Для равнодействующей равен изменению импульса тела.",
+          "math_kind": [
+            "vector",
+            "вектор"
+          ]
+        },
+        {
+          "id": "Q052",
+          "dimension": "[1]",
+          "invariance": [
+            "model dependent",
+            "зависит от модели"
+          ],
+          "notes": "Доля подведённой энергии, перешедшая в полезную работу. Процент равен одной сотой.",
+          "math_kind": [
+            "scalar",
+            "скаляр"
+          ]
+        },
+        {
+          "id": "Q053",
+          "dimension": "[1]",
+          "invariance": [
+            "model dependent",
+            "зависит от модели"
+          ],
+          "notes": "Отношение поперечного размера изображения к размеру предмета с учётом ориентации.",
+          "math_kind": [
+            "scalar",
+            "скаляр"
+          ]
+        },
+        {
+          "id": "Q054",
+          "dimension": "[L^2 T^{-2}]",
+          "invariance": [
+            "model dependent",
+            "зависит от модели"
+          ],
+          "notes": "Теплота полного сгорания единицы массы топлива при заданных условиях.",
+          "math_kind": [
+            "scalar",
+            "скаляр"
+          ]
+        },
+        {
+          "id": "Q055",
+          "dimension": "[L^3 T^{-1}]",
+          "invariance": [
+            "model dependent",
+            "зависит от модели"
+          ],
+          "notes": "Объём, проходящий через поперечное сечение за единицу времени.",
+          "math_kind": [
+            "scalar",
+            "скаляр"
+          ]
+        },
+        {
+          "id": "Q056",
+          "dimension": "[M T^{-1}]",
+          "invariance": [
+            "model dependent",
+            "зависит от модели"
+          ],
+          "notes": "Масса, проходящая через поперечное сечение за единицу времени.",
+          "math_kind": [
+            "scalar",
+            "скаляр"
+          ]
+        },
+        {
+          "id": "Q057",
+          "dimension": "[1]",
+          "invariance": [
+            "model dependent",
+            "зависит от модели"
+          ],
+          "notes": "Отношение первичного напряжения к вторичному на холостом ходу.",
+          "math_kind": [
+            "scalar",
+            "скаляр"
+          ]
+        },
+        {
+          "id": "Q058",
+          "dimension": "[1]",
+          "invariance": [
+            "model dependent",
+            "зависит от модели"
+          ],
+          "notes": "Число повторяющихся элементов или полных циклов. Физические частицы учитываются отдельно в Q022.",
+          "math_kind": [
+            "scalar",
+            "скаляр"
+          ]
+        },
+        {
+          "id": "Q059",
+          "dimension": "[T^{-1}]",
+          "invariance": [
+            "model dependent",
+            "зависит от модели"
+          ],
+          "notes": "Угловая скорость вращения твёрдого тела. Направлена по оси вращения по правилу правой руки.",
+          "math_kind": [
+            "pseudovector",
+            "псевдовектор"
+          ]
+        },
+        {
+          "id": "Q060",
+          "dimension": "[1]",
+          "invariance": [
+            "model dependent",
+            "зависит от модели"
+          ],
+          "notes": "Единичный вектор, задающий направление.",
+          "math_kind": [
+            "vector",
+            "вектор"
+          ]
+        },
+        {
+          "id": "Q061",
+          "dimension": "[M L^2]",
+          "invariance": [
+            "model dependent",
+            "зависит от модели"
+          ],
+          "notes": "Момент инерции относительно заданной оси.",
+          "math_kind": [
+            "scalar",
+            "скаляр"
+          ]
+        },
+        {
+          "id": "Q062",
+          "dimension": "[T^{-2}]",
+          "invariance": [
+            "model dependent",
+            "зависит от модели"
+          ],
+          "notes": "Угловое ускорение относительно заданной оси.",
+          "math_kind": [
+            "pseudovector",
+            "псевдовектор"
           ]
         }
       ],
@@ -607,36 +828,46 @@
             "scalar",
             "скаляр"
           ],
-          "coefficient_value": {
-            "expression": [
-              "*",
-              [
-                "decimal",
-                "2.99792458"
-              ],
-              [
-                "^",
-                [
-                  "integer",
-                  "10"
-                ],
-                [
-                  "integer",
-                  "8"
-                ]
-              ]
-            ],
-            "unit_system": "SI",
-            "exact": true,
-            "standard_uncertainty": {
-              "mantissa": "0",
-              "exponent": "8",
-              "unit_system": "SI"
+          "history": {
+            "date": {
+              "precision": "year",
+              "year": 1676,
+              "kind": "first_finite_speed_evidence",
+              "approximate": false,
+              "source_url": "https://www.aps.org/apsnews/2010/07/fizeau-speed-of-light-experiment"
             },
-            "source": {
-              "edition": "SI 2019",
-              "url": "https://www.bipm.org/en/measurement-units/si-defining-constants"
-            }
+            "contributors": [
+              {
+                "person_id": "roemer",
+                "role": "first_astronomical_evidence",
+                "year": 1676,
+                "source_url": "https://www.aps.org/apsnews/2010/07/fizeau-speed-of-light-experiment"
+              },
+              {
+                "person_id": "fizeau",
+                "role": "first_terrestrial_measurement",
+                "year": 1849,
+                "source_url": "https://www.aps.org/apsnews/2010/07/fizeau-speed-of-light-experiment"
+              }
+            ],
+            "notes": "Рёмер установил конечность скорости света по затмениям Ио; Физо измерил её на Земле. Скорость света не была открыта в 1983 году.",
+            "events": [
+              {
+                "precision": "year",
+                "year": 1849,
+                "kind": "terrestrial_measurement",
+                "approximate": false,
+                "source_url": "https://www.aps.org/apsnews/2010/07/fizeau-speed-of-light-experiment"
+              },
+              {
+                "precision": "year",
+                "year": 1983,
+                "kind": "exact_si_definition",
+                "approximate": false,
+                "source_url": "https://www.nist.gov/pml/special-publication-330/sp-330-appendix-1"
+              }
+            ],
+            "review": "historical_sources"
           }
         },
         {
@@ -659,6 +890,34 @@
             "scalar",
             "скаляр"
           ],
+          "history": {
+            "date": {
+              "precision": "year",
+              "year": 1900,
+              "kind": "quantum_of_action",
+              "approximate": false,
+              "source_url": "https://www.aps.org/apsnews/2002/10/this-month-in-physics-history"
+            },
+            "contributors": [
+              {
+                "person_id": "planck",
+                "role": "introduction",
+                "year": 1900,
+                "source_url": "https://www.aps.org/apsnews/2002/10/this-month-in-physics-history"
+              }
+            ],
+            "notes": "Квант действия введён Планком в теории теплового излучения.",
+            "events": [
+              {
+                "precision": "year",
+                "year": 2019,
+                "kind": "exact_si_definition",
+                "approximate": false,
+                "source_url": "https://www.nist.gov/pml/special-publication-330/sp-330-section-2"
+              }
+            ],
+            "review": "historical_sources"
+          },
           "coefficient_value": {
             "expression": [
               "*",
@@ -712,36 +971,39 @@
             "scalar",
             "скаляр"
           ],
-          "coefficient_value": {
-            "expression": [
-              "*",
-              [
-                "decimal",
-                "6.67430"
-              ],
-              [
-                "^",
-                [
-                  "integer",
-                  "10"
-                ],
-                [
-                  "integer",
-                  "-11"
-                ]
-              ]
-            ],
-            "unit_system": "SI",
-            "exact": false,
-            "standard_uncertainty": {
-              "mantissa": "0.00015",
-              "exponent": "-11",
-              "unit_system": "SI"
+          "history": {
+            "date": {
+              "precision": "year",
+              "year": 1687,
+              "kind": "underlying_law",
+              "approximate": false,
+              "source_url": "https://www.si.edu/exhibitions/isaac-newton-and-principia-three-hundred-years-event-exhib-3996"
             },
-            "source": {
-              "edition": "CODATA 2022",
-              "url": "https://physics.nist.gov/cuu/Constants/"
-            }
+            "contributors": [
+              {
+                "person_id": "newton",
+                "role": "underlying_law",
+                "year": 1687,
+                "source_url": "https://academic.oup.com/nsr/article/7/12/1803/5874900"
+              },
+              {
+                "person_id": "cavendish",
+                "role": "earth_density_measurement",
+                "year": 1798,
+                "source_url": "https://www.aps.org/apsnews/2020/06/this-month-in-physics-history"
+              }
+            ],
+            "notes": "Кавендиш измерял плотность Земли, а не G в современной записи; G можно вычислить из его результатов. Современная константа появилась в записи позднее.",
+            "events": [
+              {
+                "precision": "year",
+                "year": 1798,
+                "kind": "indirect_measurement",
+                "approximate": false,
+                "source_url": "https://academic.oup.com/nsr/article/7/12/1803/5874900"
+              }
+            ],
+            "review": "historical_sources"
           }
         },
         {
@@ -759,27 +1021,43 @@
           "value": 8.31446261815324,
           "value_unit": "J·mol⁻¹·K⁻¹",
           "exact": true,
-          "notes_value": "Точное R = N_A k_B = 8.31446261815324 Дж/(моль·К), SI с 2019",
+          "notes_value": "Точное значение в СИ с 2019 года, R = Nₐkᵦ.",
           "math_kind": [
             "scalar",
             "скаляр"
           ],
-          "coefficient_value": {
-            "expression": [
-              "decimal",
-              "8.31446261815324"
-            ],
-            "unit_system": "SI",
-            "exact": true,
-            "standard_uncertainty": {
-              "mantissa": "0",
-              "exponent": "0",
-              "unit_system": "SI"
+          "history": {
+            "date": {
+              "precision": "year",
+              "year": 1834,
+              "kind": "underlying_equation_of_state",
+              "approximate": false,
+              "source_url": "https://www.materialinsights.org/science/ideal_gas_laws/sci-discovery/"
             },
-            "source": {
-              "edition": "SI 2019; R = N_A k_B",
-              "url": "https://www.bipm.org/en/measurement-units/si-defining-constants"
-            }
+            "contributors": [
+              {
+                "person_id": "clapeyron",
+                "role": "underlying_equation",
+                "year": 1834,
+                "source_url": "https://www.materialinsights.org/science/ideal_gas_laws/sci-discovery/"
+              },
+              {
+                "person_id": "mendeleev",
+                "role": "traditional_molar_form",
+                "source_url": "https://www.materialinsights.org/science/ideal_gas_laws/sci-discovery/"
+              }
+            ],
+            "notes": "Дата относится к уравнению состояния, а не к первому выделению универсальной молярной константы; исторический приоритет требует уточнения.",
+            "events": [
+              {
+                "precision": "year",
+                "year": 2019,
+                "kind": "exact_si_definition",
+                "approximate": false,
+                "source_url": "https://www.nist.gov/pml/special-publication-330/sp-330-section-2"
+              }
+            ],
+            "review": "partial"
           }
         },
         {
@@ -802,36 +1080,38 @@
             "scalar",
             "скаляр"
           ],
-          "coefficient_value": {
-            "expression": [
-              "*",
-              [
-                "decimal",
-                "1.380649"
-              ],
-              [
-                "^",
-                [
-                  "integer",
-                  "10"
-                ],
-                [
-                  "integer",
-                  "-23"
-                ]
-              ]
-            ],
-            "unit_system": "SI",
-            "exact": true,
-            "standard_uncertainty": {
-              "mantissa": "0",
-              "exponent": "-23",
-              "unit_system": "SI"
+          "history": {
+            "date": {
+              "precision": "year",
+              "year": 1900,
+              "kind": "explicit_constant_and_estimate",
+              "approximate": true,
+              "source_url": "https://doi.org/10.1017/s106279871300077x"
             },
-            "source": {
-              "edition": "SI 2019",
-              "url": "https://www.bipm.org/en/measurement-units/si-defining-constants"
-            }
+            "contributors": [
+              {
+                "person_id": "boltzmann",
+                "role": "statistical_theory_foundation",
+                "source_url": "https://doi.org/10.1140/epjh/s13129-026-00123-3"
+              },
+              {
+                "person_id": "planck",
+                "role": "explicit_constant_and_estimate",
+                "year": 1900,
+                "source_url": "https://doi.org/10.1017/s106279871300077x"
+              }
+            ],
+            "notes": "Названа в честь Больцмана; явное численное определение связано с Планком.",
+            "events": [
+              {
+                "precision": "year",
+                "year": 2019,
+                "kind": "exact_si_definition",
+                "approximate": false,
+                "source_url": "https://www.nist.gov/pml/special-publication-330/sp-330-section-2"
+              }
+            ],
+            "review": "historical_sources"
           }
         },
         {
@@ -854,36 +1134,30 @@
             "scalar",
             "скаляр"
           ],
-          "coefficient_value": {
-            "expression": [
-              "*",
-              [
-                "decimal",
-                "8.8541878128"
-              ],
-              [
-                "^",
-                [
-                  "integer",
-                  "10"
-                ],
-                [
-                  "integer",
-                  "-12"
-                ]
-              ]
-            ],
-            "unit_system": "SI",
-            "exact": false,
-            "standard_uncertainty": {
-              "mantissa": "0.0000000013",
-              "exponent": "-12",
-              "unit_system": "SI"
+          "history": {
+            "date": {
+              "precision": "century",
+              "century": 19,
+              "kind": "electromagnetic_theory_context"
             },
-            "source": {
-              "edition": "CODATA 2018",
-              "url": "https://physics.nist.gov/cuu/Constants/"
-            }
+            "contributors": [
+              {
+                "person_id": "maxwell",
+                "role": "theoretical_context",
+                "source_url": "https://www.nist.gov/pml/special-publication-330/sp-330-section-2"
+              }
+            ],
+            "notes": "Исторический контекст электромагнитной теории; дата первого введения ε₀ и персональный приоритет не установлены.",
+            "events": [
+              {
+                "precision": "year",
+                "year": 2019,
+                "kind": "si_status_change",
+                "approximate": false,
+                "source_url": "https://www.nist.gov/pml/special-publication-330/sp-330-section-2"
+              }
+            ],
+            "review": "partial"
           }
         },
         {
@@ -906,36 +1180,30 @@
             "scalar",
             "скаляр"
           ],
-          "coefficient_value": {
-            "expression": [
-              "*",
-              [
-                "decimal",
-                "1.25663706212"
-              ],
-              [
-                "^",
-                [
-                  "integer",
-                  "10"
-                ],
-                [
-                  "integer",
-                  "-6"
-                ]
-              ]
-            ],
-            "unit_system": "SI",
-            "exact": false,
-            "standard_uncertainty": {
-              "mantissa": "0.00000000019",
-              "exponent": "-6",
-              "unit_system": "SI"
+          "history": {
+            "date": {
+              "precision": "century",
+              "century": 19,
+              "kind": "electromagnetic_theory_context"
             },
-            "source": {
-              "edition": "CODATA 2018",
-              "url": "https://physics.nist.gov/cuu/Constants/"
-            }
+            "contributors": [
+              {
+                "person_id": "maxwell",
+                "role": "theoretical_context",
+                "source_url": "https://www.nist.gov/pml/special-publication-330/sp-330-section-2"
+              }
+            ],
+            "notes": "Исторический контекст электромагнитной теории; дата первого введения μ₀ и персональный приоритет не установлены. С 2019 года значение не фиксировано точно.",
+            "events": [
+              {
+                "precision": "year",
+                "year": 2019,
+                "kind": "si_status_change",
+                "approximate": false,
+                "source_url": "https://www.nist.gov/pml/special-publication-330/sp-330-section-2"
+              }
+            ],
+            "review": "partial"
           }
         },
         {
@@ -958,37 +1226,159 @@
             "scalar",
             "скаляр"
           ],
+          "history": {
+            "date": {
+              "precision": "year",
+              "year": 1874,
+              "kind": "elementary_charge_concept",
+              "approximate": false,
+              "source_url": "https://www.tcd.ie/physics/300/history/exhibition-gallery/george-stoney/"
+            },
+            "contributors": [
+              {
+                "person_id": "stoney",
+                "role": "concept_and_estimate",
+                "year": 1874,
+                "source_url": "https://www.tcd.ie/physics/300/history/exhibition-gallery/george-stoney/"
+              },
+              {
+                "person_id": "millikan",
+                "role": "precision_measurement",
+                "year": 1913,
+                "source_url": "https://physics.nist.gov/cuu/Constants/historical1.html"
+              }
+            ],
+            "notes": "Стони предложил элементарную единицу электричества; Милликен уточнил её величину.",
+            "events": [
+              {
+                "precision": "year",
+                "year": 1913,
+                "kind": "precision_measurement",
+                "approximate": false,
+                "source_url": "https://physics.nist.gov/cuu/Constants/historical1.html"
+              },
+              {
+                "precision": "year",
+                "year": 2019,
+                "kind": "exact_si_definition",
+                "approximate": false,
+                "source_url": "https://www.nist.gov/pml/special-publication-330/sp-330-section-2"
+              }
+            ],
+            "review": "historical_sources"
+          }
+        },
+        {
+          "id": "C009",
+          "dimension": "[M L^2 T^{-1}]",
+          "si_unit": [
+            "joule second",
+            "джоуль-секунда"
+          ],
+          "invariance": [
+            "invariant",
+            "инвариантна"
+          ],
+          "notes": "Редуцированная постоянная Планка — производная константа, ℏ = h/(2π).",
+          "value": 1.0545718176461565e-34,
+          "value_unit": "J·s",
+          "exact": false,
+          "notes_value": "Точное определение ℏ = h/(2π); поле value — численное приближение для отображения.",
+          "math_kind": [
+            "scalar",
+            "скаляр"
+          ],
           "coefficient_value": {
             "expression": [
-              "*",
+              "/",
               [
-                "decimal",
-                "1.602176634"
+                "ref",
+                "constant",
+                "C002"
               ],
               [
-                "^",
+                "*",
                 [
                   "integer",
-                  "10"
+                  "2"
                 ],
                 [
-                  "integer",
-                  "-19"
+                  "symbol",
+                  "pi"
                 ]
               ]
             ],
             "unit_system": "SI",
             "exact": true,
-            "standard_uncertainty": {
-              "mantissa": "0",
-              "exponent": "-19",
-              "unit_system": "SI"
+            "source": {
+              "edition": "SI 2019; ℏ = h/(2π)",
+              "url": "https://physics.nist.gov/cgi-bin/cuu/Value?hbar"
+            }
+          },
+          "history": {
+            "date": {
+              "precision": "unknown",
+              "kind": "unknown"
             },
+            "contributors": [],
+            "notes": "История введения редуцированной постоянной отдельно не проверялась.",
+            "events": [],
+            "review": "not_applicable"
+          }
+        },
+        {
+          "id": "C010",
+          "dimension": "[N^{-1}]",
+          "si_unit": [
+            "reciprocal mole",
+            "обратный моль"
+          ],
+          "invariance": [
+            "invariant",
+            "инвариантна"
+          ],
+          "notes": "Постоянная Авогадро. Число элементарных объектов в одном моле закреплено в СИ с 2019 года.",
+          "value": 6.02214076e+23,
+          "value_unit": "mol⁻¹",
+          "exact": true,
+          "math_kind": [
+            "scalar",
+            "скаляр"
+          ],
+          "reference_url": "https://physics.nist.gov/cgi-bin/cuu/Value?na",
+          "coefficient_value": {
+            "expression": [
+              "integer",
+              "602214076000000000000000"
+            ],
+            "unit_system": "SI",
+            "exact": true,
             "source": {
               "edition": "SI 2019",
-              "url": "https://www.bipm.org/en/measurement-units/si-defining-constants"
+              "url": "https://physics.nist.gov/cgi-bin/cuu/Value?na"
             }
           }
+        },
+        {
+          "id": "C011",
+          "dimension": "[M L^3 T^{-4} I^{-2}]",
+          "si_unit": [
+            "newton square metre per coulomb squared",
+            "ньютон на квадрат кулона, умноженный на квадрат метра"
+          ],
+          "invariance": [
+            "invariant",
+            "инвариантна"
+          ],
+          "notes": "Постоянная Кулона равна 1/(4πε₀). Численное приближение вычислено по C006 данного каталога.",
+          "value": 8987551792.261171,
+          "value_unit": "N·m²/C²",
+          "exact": false,
+          "math_kind": [
+            "scalar",
+            "скаляр"
+          ],
+          "reference_url": "https://physics.nist.gov/cgi-bin/cuu/Value?ep0"
         }
       ]
     },
@@ -1008,7 +1398,52 @@
           "math_kind": [
             "scalar",
             "скаляр"
-          ]
+          ],
+          "history": {
+            "date": {
+              "precision": "century",
+              "century": -3,
+              "kind": "classical_calculation",
+              "source_url": "https://mathshistory.st-andrews.ac.uk/HistTopics/Pi_through_the_ages/"
+            },
+            "contributors": [
+              {
+                "person_id": "archimedes",
+                "role": "rigorous_bounds",
+                "source_url": "https://mathshistory.st-andrews.ac.uk/HistTopics/Pi_through_the_ages/"
+              },
+              {
+                "person_id": "william_jones",
+                "role": "modern_symbol",
+                "year": 1706,
+                "source_url": "https://mathshistory.st-andrews.ac.uk/HistTopics/Pi_through_the_ages/"
+              },
+              {
+                "person_id": "euler",
+                "role": "notation_standardization",
+                "year": 1737,
+                "source_url": "https://mathshistory.st-andrews.ac.uk/HistTopics/Pi_through_the_ages/"
+              }
+            ],
+            "notes": "Отношение окружности к диаметру было известно задолго до Архимеда; III век до н. э. — ориентир строгого вычисления границ.",
+            "events": [
+              {
+                "precision": "year",
+                "year": 1706,
+                "kind": "modern_symbol",
+                "approximate": false,
+                "source_url": "https://mathshistory.st-andrews.ac.uk/HistTopics/Pi_through_the_ages/"
+              },
+              {
+                "precision": "year",
+                "year": 1737,
+                "kind": "notation_adoption",
+                "approximate": false,
+                "source_url": "https://mathshistory.st-andrews.ac.uk/HistTopics/Pi_through_the_ages/"
+              }
+            ],
+            "review": "historical_sources"
+          }
         },
         {
           "id": "M002",
@@ -1024,7 +1459,41 @@
           "math_kind": [
             "scalar",
             "скаляр"
-          ]
+          ],
+          "history": {
+            "date": {
+              "precision": "year",
+              "year": 1683,
+              "kind": "compound_interest_limit",
+              "approximate": false,
+              "source_url": "https://mathshistory.st-andrews.ac.uk/HistTopics/e/"
+            },
+            "contributors": [
+              {
+                "person_id": "euler",
+                "role": "notation_and_systematic_study",
+                "year": 1731,
+                "source_url": "https://mathshistory.st-andrews.ac.uk/HistTopics/e/"
+              },
+              {
+                "person_id": "jacob_bernoulli",
+                "role": "compound_interest_limit",
+                "year": 1683,
+                "source_url": "https://mathshistory.st-andrews.ac.uk/HistTopics/e/"
+              }
+            ],
+            "notes": "Бернулли исследовал предел сложных процентов; Эйлер закрепил обозначение и развил теорию.",
+            "events": [
+              {
+                "precision": "year",
+                "year": 1731,
+                "kind": "notation_documented",
+                "approximate": false,
+                "source_url": "https://mathshistory.st-andrews.ac.uk/HistTopics/e/"
+              }
+            ],
+            "review": "historical_sources"
+          }
         },
         {
           "id": "M003",
@@ -1040,7 +1509,26 @@
           "math_kind": [
             "scalar",
             "скаляр"
-          ]
+          ],
+          "history": {
+            "date": {
+              "precision": "year",
+              "year": -300,
+              "kind": "classical_geometric_formulation",
+              "approximate": true,
+              "source_url": "https://mathshistory.st-andrews.ac.uk/HistTopics/Golden_ratio/"
+            },
+            "contributors": [
+              {
+                "person_id": "euclid",
+                "role": "classical_geometric_formulation",
+                "source_url": "https://mathshistory.st-andrews.ac.uk/HistTopics/Golden_ratio/"
+              }
+            ],
+            "notes": "Евклид изложил деление в крайнем и среднем отношении; происхождение знания более раннее.",
+            "events": [],
+            "review": "historical_sources"
+          }
         },
         {
           "id": "M004",
@@ -1056,7 +1544,41 @@
           "math_kind": [
             "scalar",
             "скаляр"
-          ]
+          ],
+          "history": {
+            "date": {
+              "precision": "year",
+              "year": 1740,
+              "kind": "publication",
+              "approximate": false,
+              "source_url": "https://mathshistory.st-andrews.ac.uk/Miller/mathsym/constants/"
+            },
+            "contributors": [
+              {
+                "person_id": "euler",
+                "role": "introduction",
+                "year": 1740,
+                "source_url": "https://mathshistory.st-andrews.ac.uk/Miller/mathsym/constants/"
+              },
+              {
+                "person_id": "mascheroni",
+                "role": "numerical_calculation",
+                "year": 1790,
+                "source_url": "https://mathshistory.st-andrews.ac.uk/Miller/mathsym/constants/"
+              }
+            ],
+            "notes": "Работа Эйлера 1734–1735 годов опубликована в 1740-м; Маскерони вычислял константу в 1790-х.",
+            "events": [
+              {
+                "precision": "year",
+                "year": 1790,
+                "kind": "numerical_calculation",
+                "approximate": true,
+                "source_url": "https://mathshistory.st-andrews.ac.uk/Miller/mathsym/constants/"
+              }
+            ],
+            "review": "historical_sources"
+          }
         },
         {
           "id": "M009",
@@ -1072,7 +1594,17 @@
           "math_kind": [
             "scalar",
             "скаляр"
-          ]
+          ],
+          "history": {
+            "date": {
+              "precision": "unknown",
+              "kind": "unknown"
+            },
+            "contributors": [],
+            "notes": "2π — производная константа, не отдельное открытие; современное обозначение τ не датировано в этой ревизии.",
+            "events": [],
+            "review": "not_applicable"
+          }
         },
         {
           "id": "M010",
@@ -1088,9 +1620,158 @@
           "math_kind": [
             "complex",
             "комплексное"
-          ]
+          ],
+          "history": {
+            "date": {
+              "precision": "year",
+              "year": 1572,
+              "kind": "complex_arithmetic_publication",
+              "approximate": false,
+              "source_url": "https://mathshistory.st-andrews.ac.uk/Biographies/Bombelli/"
+            },
+            "contributors": [
+              {
+                "person_id": "bombelli",
+                "role": "complex_arithmetic",
+                "year": 1572,
+                "source_url": "https://mathshistory.st-andrews.ac.uk/Biographies/Bombelli/"
+              },
+              {
+                "person_id": "euler",
+                "role": "imaginary_unit_notation",
+                "year": 1777,
+                "source_url": "https://mathshistory.st-andrews.ac.uk/Biographies/Euler/"
+              }
+            ],
+            "notes": "Бомбелли систематизировал вычисления с комплексными числами; Эйлер ввёл обозначение i.",
+            "events": [
+              {
+                "precision": "year",
+                "year": 1777,
+                "kind": "notation",
+                "approximate": false,
+                "source_url": "https://mathshistory.st-andrews.ac.uk/Biographies/Euler/"
+              }
+            ],
+            "review": "historical_sources"
+          }
         }
       ]
     }
+  },
+  "history_people": {
+    "roemer": {
+      "name": [
+        "Ole Rømer",
+        "Оле Рёмер"
+      ]
+    },
+    "fizeau": {
+      "name": [
+        "Hippolyte Fizeau",
+        "Ипполит Физо"
+      ]
+    },
+    "newton": {
+      "name": [
+        "Isaac Newton",
+        "Исаак Ньютон"
+      ]
+    },
+    "cavendish": {
+      "name": [
+        "Henry Cavendish",
+        "Генри Кавендиш"
+      ]
+    },
+    "planck": {
+      "name": [
+        "Max Planck",
+        "Макс Планк"
+      ]
+    },
+    "boltzmann": {
+      "name": [
+        "Ludwig Boltzmann",
+        "Людвиг Больцман"
+      ]
+    },
+    "clapeyron": {
+      "name": [
+        "Émile Clapeyron",
+        "Эмиль Клапейрон"
+      ]
+    },
+    "mendeleev": {
+      "name": [
+        "Dmitri Mendeleev",
+        "Дмитрий Менделеев"
+      ]
+    },
+    "maxwell": {
+      "name": [
+        "James Clerk Maxwell",
+        "Джеймс Клерк Максвелл"
+      ]
+    },
+    "stoney": {
+      "name": [
+        "George Johnstone Stoney",
+        "Джордж Джонстон Стони"
+      ]
+    },
+    "millikan": {
+      "name": [
+        "Robert Millikan",
+        "Роберт Милликен"
+      ]
+    },
+    "archimedes": {
+      "name": [
+        "Archimedes",
+        "Архимед"
+      ]
+    },
+    "william_jones": {
+      "name": [
+        "William Jones",
+        "Уильям Джонс"
+      ]
+    },
+    "euler": {
+      "name": [
+        "Leonhard Euler",
+        "Леонард Эйлер"
+      ]
+    },
+    "jacob_bernoulli": {
+      "name": [
+        "Jacob Bernoulli",
+        "Якоб Бернулли"
+      ]
+    },
+    "euclid": {
+      "name": [
+        "Euclid",
+        "Евклид"
+      ]
+    },
+    "mascheroni": {
+      "name": [
+        "Lorenzo Mascheroni",
+        "Лоренцо Маскерони"
+      ]
+    },
+    "bombelli": {
+      "name": [
+        "Rafael Bombelli",
+        "Рафаэль Бомбелли"
+      ]
+    }
+  },
+  "history_metadata": {
+    "version": "0.2.0",
+    "description": "Historical credits and representative date; events distinguish definition, discovery, measurement and notation.",
+    "date_semantics": "date is a representative historical milestone, not necessarily the first discovery or modern expression publication. Signed year/century: negative means BCE; no year zero. Unknown is explicit. Topic dates are not dates of individual mathematical rules."
   }
 }

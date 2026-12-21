@@ -1,0 +1,26 @@
+{
+  "rules": 61,
+  "direct": {
+    "PASS": 79
+  },
+  "ablated": {
+    "established": 44,
+    "budget": 13,
+    "frontier": 22
+  },
+  "ablated_directions": {
+    "forward": {
+      "established": 35,
+      "frontier": 20,
+      "budget": 6
+    },
+    "backward": {
+      "established": 9,
+      "budget": 7,
+      "frontier": 2
+    }
+  },
+  "rules_fully_reproduced": 34,
+  "errors": [],
+  "wall_seconds": 55.562
+}

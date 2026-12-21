@@ -1,0 +1,308 @@
+{
+  "schema_version": "1.0.0",
+  "school": {
+    "min_grade": 5,
+    "max_grade": 12,
+    "future_horizon": 1,
+    "future_weight": 0.15,
+    "past_decay": 0.5,
+    "unclassified_weight": 0.1
+  },
+  "law_forms": {
+    "all_order": [
+      "extended",
+      "vector",
+      "scalar"
+    ],
+    "school_order": [
+      "vector",
+      "stage",
+      "scalar"
+    ],
+    "default_without_profile": "source"
+  },
+  "feed": {
+    "priority_overrides": {
+      "quantities:M002": 1,
+      "quantities:M001": 4
+    },
+    "default_law_priority": 20,
+    "default_other_priority": 30
+  },
+  "labels": {
+    "families_ru": {
+      "arithmetic": "Арифметика",
+      "rational": "Дроби",
+      "powers": "Степени",
+      "roots": "Корни",
+      "absolute": "Модуль",
+      "trigonometry": "Тригонометрия",
+      "logarithms": "Логарифмы",
+      "equations": "Уравнения",
+      "inequalities": "Неравенства",
+      "equality": "Равенство",
+      "order": "Порядок",
+      "logic": "Логика",
+      "numeric_membership": "Числовые множества"
+    },
+    "roles_ru": {
+      "speed": "скорость (модуль)",
+      "path_length": "пройденный путь",
+      "elapsed_time": "прошедшее время",
+      "average_acceleration": "среднее ускорение",
+      "final_velocity": "конечная скорость",
+      "initial_velocity": "начальная скорость",
+      "final_time": "конечный момент времени",
+      "initial_time": "начальный момент времени",
+      "coordinate": "координата",
+      "initial_coordinate": "начальная координата",
+      "velocity_projection": "проекция скорости",
+      "initial_velocity_projection": "проекция начальной скорости",
+      "acceleration_projection": "проекция ускорения",
+      "net_external_force": "равнодействующая внешних сил",
+      "mass": "масса",
+      "acceleration": "ускорение",
+      "gravitational_force_magnitude": "модуль силы тяготения",
+      "gravitational_constant": "гравитационная постоянная",
+      "intercenter_distance": "расстояние между центрами",
+      "kinetic_energy": "кинетическая энергия",
+      "elastic_potential_energy": "потенциальная энергия упругой деформации",
+      "spring_constant": "жёсткость пружины",
+      "deformation_coordinate": "координата деформации",
+      "electric_current": "сила тока",
+      "voltage": "напряжение",
+      "resistance": "сопротивление",
+      "focal_length": "фокусное расстояние",
+      "object_distance": "расстояние до предмета",
+      "image_distance": "расстояние до изображения",
+      "torque_magnitude": "модуль момента силы",
+      "force_magnitude": "модуль силы",
+      "distance_to_application_point": "расстояние до точки приложения силы",
+      "angle_between_position_and_force": "угол между радиус-вектором и силой",
+      "perpendicular_lever_arm": "перпендикулярное плечо силы",
+      "buoyant_force_magnitude": "модуль выталкивающей силы",
+      "fluid_density": "плотность жидкости",
+      "free_fall_acceleration_magnitude": "модуль ускорения свободного падения",
+      "displaced_fluid_volume": "объём вытесненной жидкости",
+      "restoring_force_projection": "проекция возвращающей силы",
+      "signed_deformation": "деформация со знаком",
+      "period": "период",
+      "pi": "число π",
+      "pendulum_length": "длина маятника",
+      "oscillating_mass": "масса колеблющегося тела",
+      "displacement_from_equilibrium": "смещение от равновесия",
+      "amplitude": "амплитуда",
+      "angular_frequency": "циклическая частота",
+      "initial_phase": "начальная фаза",
+      "heat": "количество теплоты",
+      "specific_heat_capacity": "удельная теплоёмкость",
+      "final_temperature": "конечная температура",
+      "initial_temperature": "начальная температура",
+      "absorbed_heat": "поглощённая теплота",
+      "specific_latent_heat_of_fusion": "удельная теплота плавления",
+      "melted_mass": "масса расплавленного вещества",
+      "specific_latent_heat_of_vaporization": "удельная теплота парообразования",
+      "vaporized_mass": "масса испарившегося вещества",
+      "pressure": "давление",
+      "number_density": "концентрация частиц",
+      "mean_translational_kinetic_energy": "средняя кинетическая энергия поступательного движения",
+      "volume": "объём",
+      "gas_mass": "масса газа",
+      "molar_mass": "молярная масса",
+      "gas_constant": "газовая постоянная",
+      "absolute_temperature": "абсолютная температура",
+      "ampere_force_magnitude": "модуль силы Ампера",
+      "magnetic_induction_magnitude": "модуль магнитной индукции",
+      "current_magnitude": "модуль силы тока",
+      "conductor_length": "длина проводника",
+      "angle_between_current_and_field": "угол между током и полем",
+      "magnetic_lorentz_force_magnitude": "модуль магнитной силы Лоренца",
+      "signed_electric_charge": "электрический заряд со знаком",
+      "angle_between_velocity_and_field": "угол между скоростью и полем",
+      "average_electric_current": "средняя сила тока",
+      "net_transferred_charge": "перенесённый заряд",
+      "magnetic_flux": "магнитный поток",
+      "area": "площадь",
+      "angle_between_field_and_normal": "угол между полем и нормалью",
+      "self_flux_linkage": "собственное потокосцепление",
+      "inductance": "индуктивность",
+      "average_induced_emf": "средняя ЭДС индукции",
+      "final_flux_linkage": "конечное потокосцепление",
+      "initial_flux_linkage": "начальное потокосцепление",
+      "equivalent_resistance": "эквивалентное сопротивление",
+      "branch_resistance": "сопротивление ветви",
+      "series_resistance": "сопротивление участка",
+      "incident_refractive_index": "показатель преломления первой среды",
+      "refracted_refractive_index": "показатель преломления второй среды",
+      "incident_angle": "угол падения",
+      "refracted_angle": "угол преломления",
+      "grating_period": "период решётки",
+      "diffraction_angle": "угол дифракции",
+      "diffraction_order": "порядок дифракции",
+      "wavelength": "длина волны",
+      "signed_path_difference": "разность хода со знаком",
+      "interference_order": "порядок интерференции",
+      "photon_energy": "энергия фотона",
+      "planck_constant": "постоянная Планка",
+      "frequency": "частота",
+      "maximum_photoelectron_kinetic_energy": "максимальная кинетическая энергия фотоэлектрона",
+      "work_function": "работа выхода"
+    },
+    "representations_ru": {
+      "scalar": "скаляр",
+      "vector": "вектор",
+      "magnitude": "модуль",
+      "projection": "проекция"
+    },
+    "unit_symbols_ru": {
+      "m": "м",
+      "s": "с",
+      "kg": "кг",
+      "J": "Дж",
+      "mol": "моль",
+      "K": "К",
+      "F": "Ф",
+      "H": "Гн",
+      "C": "Кл",
+      "A": "А",
+      "N": "Н",
+      "V": "В",
+      "Hz": "Гц"
+    },
+    "related_law_groups": [
+      [
+        "Current notation · expressed",
+        "Текущее обозначение · выражена"
+      ],
+      [
+        "Current notation · in formula",
+        "Текущее обозначение · входит в формулу"
+      ],
+      [
+        "Other notations · expressed",
+        "Другие обозначения · выражена"
+      ],
+      [
+        "Other notations · in formula",
+        "Другие обозначения · входят в формулу"
+      ]
+    ]
+  },
+  "numbers": {
+    "irrational_ids": [
+      "M001",
+      "M002",
+      "M003",
+      "M009"
+    ],
+    "unknown_ids": [
+      "M004"
+    ],
+    "approximate_ids": [
+      "C004"
+    ],
+    "compact_decimal_digits": 2,
+    "irrational_digits": 5,
+    "scientific_min": 0.1,
+    "scientific_max": 1000,
+    "finite_decimal_limit": 512,
+    "periodic_decimal_limit": 12
+  },
+  "customary_metric_reference": {
+    "Q003": "U005",
+    "Q008": "U004",
+    "Q028": "U041",
+    "Q042": "U013"
+  },
+  "collections": {
+    "both_sides": {
+      "title": [
+        "Operations on both sides",
+        "Действия над обеими частями"
+      ],
+      "relation_order": [
+        ">",
+        "≥",
+        "=",
+        "≤",
+        "<"
+      ],
+      "operation_order": [
+        "+",
+        "-",
+        "*",
+        "/"
+      ]
+    },
+    "series_parallel": {
+      "title": [
+        "Series and parallel connections",
+        "Последовательное и параллельное соединение"
+      ]
+    },
+    "functional_both_sides": {
+      "title": [
+        "Operations on both sides · Functions",
+        "Действия над обеими частями · Функции"
+      ],
+      "operation_order": [
+        "power-even",
+        "power-odd",
+        "root-even",
+        "root-odd",
+        "reciprocal",
+        "absolute",
+        "exponential",
+        "logarithm"
+      ],
+      "operations": {
+        "power-even": {
+          "label": "x²ⁿ",
+          "expression": "{x} ^ (2 * n)"
+        },
+        "power-odd": {
+          "label": "x²ⁿ⁺¹",
+          "expression": "{x} ^ (2 * n + 1)"
+        },
+        "root-even": {
+          "label": "²ⁿ√x",
+          "expression": "root({x}; 2 * n)"
+        },
+        "root-odd": {
+          "label": "²ⁿ⁺¹√x",
+          "expression": "root({x}; 2 * n + 1)"
+        },
+        "reciprocal": {
+          "label": "1/x",
+          "expression": "1 / {x}"
+        },
+        "absolute": {
+          "label": "|x|",
+          "expression": "|{x}|"
+        },
+        "exponential": {
+          "label": "aˣ",
+          "expression": "a ^ {x}"
+        },
+        "logarithm": {
+          "label": "logₐ x",
+          "expression": "log(a; {x})"
+        }
+      },
+      "search": [
+        "equation inequality power root reciprocal absolute exponential logarithm",
+        "уравнение неравенство степень корень обратное число модуль потенцирование логарифм"
+      ]
+    }
+  },
+  "legacy_algebra_families": [
+    "powers",
+    "rational",
+    "roots",
+    "absolute",
+    "trigonometry",
+    "logarithms",
+    "equations",
+    "inequalities"
+  ]
+}

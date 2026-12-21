@@ -1,0 +1,90 @@
+{
+  "baseline_fixture": {
+    "name": "Mathin-inference.html",
+    "sha256": "f570f29c61ccf443c9243661bd957b3d6d7e612eca7bfe99f5a4ce0037833b3c",
+    "chromium": "156.0.8078.79"
+  },
+  "new_fixture": {
+    "name": "Matchin-logic.html",
+    "sha256": "a4da5c31a36f9c6a24506bb6fe86d7714193725adcec831798faebc7f566fd56",
+    "chromium": "156.0.8078.79"
+  },
+  "limits": {
+    "max_states": 512,
+    "max_transitions": 2048,
+    "max_depth": 40
+  },
+  "transformations": {
+    "before": {
+      "directed": {
+        "NO_PATH": 67,
+        "PROVED": 6,
+        "UNVERIFIED": 6
+      },
+      "common": {
+        "NO_PATH": 65,
+        "PROVED": 8,
+        "UNVERIFIED": 6
+      },
+      "native": {
+        "PROVED": 40,
+        "NO_PATH": 33,
+        "UNVERIFIED": 6
+      }
+    },
+    "after": {
+      "directed": {
+        "NO_PATH": 67,
+        "PROVED": 6,
+        "UNVERIFIED": 6
+      },
+      "common": {
+        "NO_PATH": 65,
+        "PROVED": 8,
+        "UNVERIFIED": 6
+      },
+      "native": {
+        "PROVED": 40,
+        "NO_PATH": 33,
+        "UNVERIFIED": 6
+      }
+    }
+  },
+  "logic_previous": {
+    "BLOCKED": 27,
+    "PASS": 34
+  },
+  "logic_current": {
+    "rules": 61,
+    "direct": {
+      "PASS": 79
+    },
+    "ablated": {
+      "established": 44,
+      "budget": 13,
+      "frontier": 22
+    },
+    "ablated_directions": {
+      "forward": {
+        "established": 35,
+        "frontier": 20,
+        "budget": 6
+      },
+      "backward": {
+        "established": 9,
+        "budget": 7,
+        "frontier": 2
+      }
+    },
+    "rules_fully_reproduced": 34,
+    "errors": [],
+    "wall_seconds": 55.562
+  },
+  "membership": {
+    "before_pass": 26,
+    "after_pass": 26
+  },
+  "equivalence": {
+    "pass": 28
+  }
+}

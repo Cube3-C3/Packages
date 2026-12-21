@@ -1,0 +1,10 @@
+rule,family,catalog_mode,profile,status,source_domain,output_domain,output_dimensions,proof_depth,deepest_left,deepest_right,runtime_states,expanded_states,runtime_transitions,matcher_calls,matcher_work,observed_ms,dependencies,limits
+A003,arithmetic,normalize,directed,BUDGET_EXHAUSTED,True,match,match,,1,0,3,1,1,116,126,3.5,,depth
+A003,arithmetic,normalize,common,BUDGET_EXHAUSTED,True,match,match,,1,0,3,2,1,116,126,1.7,,depth
+A003,arithmetic,normalize,native,PROVED,True,match,match,1,0,0,2,0,1,73,78,4.6,A012,
+T005,trigonometry,normalize,directed,NO_PATH,True,included,match,,0,0,2,1,0,348,442,3,,
+T005,trigonometry,normalize,common,NO_PATH,True,included,match,,0,0,2,2,0,348,442,2.3,,
+T005,trigonometry,normalize,native,NO_PATH,True,included,match,,0,0,2,2,0,368,462,3.2,,
+L017,logarithms,manual_only,directed,BUDGET_EXHAUSTED,True,match,match,,1,0,3,1,1,118,154,7.6,,depth
+L017,logarithms,manual_only,common,BUDGET_EXHAUSTED,True,match,match,,1,0,3,2,2,235,295,4.6,,transitions
+L017,logarithms,manual_only,native,BUDGET_EXHAUSTED,True,match,match,,1,0,3,2,2,255,318,5,,transitions

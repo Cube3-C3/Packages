@@ -1,0 +1,2413 @@
+{
+  "schema_version": "0.1.0",
+  "id": "knowledge_contexts",
+  "description": "Presentation and educational context only; references canonical mathematical rules and physical laws, does not duplicate expressions or modify execution.",
+  "school_context": {
+    "system": "RU",
+    "status": "provisional",
+    "policy": "cumulative_min_grade",
+    "note": "Working initial exposure estimates; not yet validated against the official curriculum."
+  },
+  "posts": [
+    {
+      "id": "normalization",
+      "name": [
+        "Normalization",
+        "Нормализация"
+      ],
+      "description": [
+        "Remove structural redundancy while preserving mathematical value and original domain.",
+        "Устранение структурной избыточности с сохранением математического смысла и исходной ОДЗ."
+      ],
+      "preview_count": 2,
+      "preview": [
+        "A001",
+        "A009"
+      ],
+      "groups": [
+        {
+          "id": "neutral",
+          "name": [
+            "Neutral elements",
+            "Нейтральные элементы"
+          ],
+          "rules": [
+            {
+              "source": "transformations",
+              "id": "A001",
+              "min_grade": 5
+            },
+            {
+              "source": "transformations",
+              "id": "A003",
+              "min_grade": 5
+            },
+            {
+              "source": "transformations",
+              "id": "A007",
+              "min_grade": 5
+            },
+            {
+              "source": "transformations",
+              "id": "R001",
+              "min_grade": 5
+            },
+            {
+              "source": "transformations",
+              "id": "A015",
+              "min_grade": 7
+            }
+          ]
+        },
+        {
+          "id": "zero",
+          "name": [
+            "Collapse to zero",
+            "Свёртывание в ноль"
+          ],
+          "rules": [
+            {
+              "source": "transformations",
+              "id": "A004",
+              "min_grade": 5
+            },
+            {
+              "source": "transformations",
+              "id": "A005",
+              "min_grade": 6
+            },
+            {
+              "source": "transformations",
+              "id": "A009",
+              "min_grade": 5
+            },
+            {
+              "source": "transformations",
+              "id": "A011",
+              "min_grade": 6
+            },
+            {
+              "source": "transformations",
+              "id": "R002",
+              "min_grade": 5
+            },
+            {
+              "source": "transformations",
+              "id": "L008",
+              "min_grade": 11
+            }
+          ]
+        },
+        {
+          "id": "one",
+          "name": [
+            "Collapse to one",
+            "Свёртывание в единицу"
+          ],
+          "rules": [
+            {
+              "source": "transformations",
+              "id": "R003",
+              "min_grade": 5
+            },
+            {
+              "source": "transformations",
+              "id": "P001",
+              "min_grade": 7
+            },
+            {
+              "source": "transformations",
+              "id": "T005",
+              "min_grade": 10
+            },
+            {
+              "source": "transformations",
+              "id": "L009",
+              "min_grade": 11
+            }
+          ]
+        },
+        {
+          "id": "inverse",
+          "name": [
+            "Repeated and inverse operations",
+            "Повторные и обратные операции"
+          ],
+          "rules": [
+            {
+              "source": "transformations",
+              "id": "A006",
+              "min_grade": 6
+            },
+            {
+              "source": "transformations",
+              "id": "S001",
+              "min_grade": 8
+            },
+            {
+              "source": "transformations",
+              "id": "S002",
+              "min_grade": 8
+            },
+            {
+              "source": "transformations",
+              "id": "S006",
+              "min_grade": 6
+            },
+            {
+              "source": "transformations",
+              "id": "L014",
+              "min_grade": 11
+            },
+            {
+              "source": "transformations",
+              "id": "L015",
+              "min_grade": 11
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "number-sets",
+      "name": [
+        "Numbers and number sets",
+        "Числа и числовые множества"
+      ],
+      "description": [
+        "Track which sets numbers and the results of arithmetic operations belong to.",
+        "Принадлежность чисел множествам и замкнутость множеств относительно арифметических действий."
+      ],
+      "preview_count": 2,
+      "preview": [
+        "NUM005",
+        "NUM010"
+      ],
+      "groups": [
+        {
+          "id": "membership",
+          "name": [
+            "Membership and inclusion",
+            "Принадлежность и включение"
+          ],
+          "rules": [
+            {
+              "source": "inference",
+              "id": "NUM004",
+              "min_grade": 5
+            },
+            {
+              "source": "inference",
+              "id": "NUM005",
+              "min_grade": 5
+            },
+            {
+              "source": "inference",
+              "id": "NUM001",
+              "min_grade": 6
+            },
+            {
+              "source": "inference",
+              "id": "NUM002",
+              "min_grade": 7
+            },
+            {
+              "source": "inference",
+              "id": "NUM003",
+              "min_grade": 8
+            }
+          ]
+        },
+        {
+          "id": "sums-products",
+          "name": [
+            "Sums, differences and products",
+            "Суммы, разности и произведения"
+          ],
+          "rules": [
+            {
+              "source": "inference",
+              "id": "NUM010",
+              "min_grade": 5
+            },
+            {
+              "source": "inference",
+              "id": "NUM011",
+              "min_grade": 5
+            },
+            {
+              "source": "inference",
+              "id": "NUM020",
+              "min_grade": 6
+            },
+            {
+              "source": "inference",
+              "id": "NUM021",
+              "min_grade": 6
+            },
+            {
+              "source": "inference",
+              "id": "NUM022",
+              "min_grade": 6
+            },
+            {
+              "source": "inference",
+              "id": "NUM030",
+              "min_grade": 7
+            },
+            {
+              "source": "inference",
+              "id": "NUM031",
+              "min_grade": 7
+            },
+            {
+              "source": "inference",
+              "id": "NUM032",
+              "min_grade": 7
+            },
+            {
+              "source": "inference",
+              "id": "NUM040",
+              "min_grade": 9
+            },
+            {
+              "source": "inference",
+              "id": "NUM041",
+              "min_grade": 9
+            },
+            {
+              "source": "inference",
+              "id": "NUM042",
+              "min_grade": 9
+            }
+          ]
+        },
+        {
+          "id": "quotients",
+          "name": [
+            "Quotients",
+            "Частные"
+          ],
+          "rules": [
+            {
+              "source": "inference",
+              "id": "NUM033",
+              "min_grade": 7
+            },
+            {
+              "source": "inference",
+              "id": "NUM043",
+              "min_grade": 9
+            }
+          ]
+        },
+        {
+          "id": "opposites-magnitudes",
+          "name": [
+            "Opposite numbers and absolute values",
+            "Противоположные числа и модули"
+          ],
+          "rules": [
+            {
+              "source": "inference",
+              "id": "NUM024",
+              "min_grade": 6
+            },
+            {
+              "source": "inference",
+              "id": "NUM025",
+              "min_grade": 6
+            },
+            {
+              "source": "inference",
+              "id": "NUM034",
+              "min_grade": 7
+            },
+            {
+              "source": "inference",
+              "id": "NUM035",
+              "min_grade": 7
+            },
+            {
+              "source": "inference",
+              "id": "NUM044",
+              "min_grade": 9
+            },
+            {
+              "source": "inference",
+              "id": "NUM045",
+              "min_grade": 9
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "signed-operations",
+      "name": [
+        "Operations with signs",
+        "Операции и знаки"
+      ],
+      "description": [
+        "Rewrite subtraction as addition and move a minus sign across a product.",
+        "Запись вычитания через сложение и перенос знака минус в произведении."
+      ],
+      "preview_count": 2,
+      "preview": [
+        "A012",
+        "A013"
+      ],
+      "groups": [
+        {
+          "id": "subtraction",
+          "name": [
+            "Subtraction and the opposite number",
+            "Вычитание и противоположное число"
+          ],
+          "rules": [
+            {
+              "source": "transformations",
+              "id": "A012",
+              "min_grade": 6
+            }
+          ]
+        },
+        {
+          "id": "products",
+          "name": [
+            "Sign of a product",
+            "Знак произведения"
+          ],
+          "rules": [
+            {
+              "source": "transformations",
+              "id": "A013",
+              "min_grade": 6
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fraction-structures",
+      "name": [
+        "Fraction structures",
+        "Дробные структуры"
+      ],
+      "description": [
+        "Transform fractions while preserving the original denominator restrictions.",
+        "Преобразование дробей с сохранением исходных ограничений на знаменатели."
+      ],
+      "preview_count": 2,
+      "preview": [
+        "R004",
+        "R007"
+      ],
+      "groups": [
+        {
+          "id": "cancellation",
+          "name": [
+            "Common factors",
+            "Общие множители"
+          ],
+          "rules": [
+            {
+              "source": "transformations",
+              "id": "R004",
+              "min_grade": 5
+            }
+          ]
+        },
+        {
+          "id": "addition-subtraction",
+          "name": [
+            "Addition and subtraction",
+            "Сложение и вычитание"
+          ],
+          "rules": [
+            {
+              "source": "transformations",
+              "id": "R005",
+              "min_grade": 5
+            },
+            {
+              "source": "transformations",
+              "id": "R006",
+              "min_grade": 5
+            },
+            {
+              "source": "transformations",
+              "id": "R007",
+              "min_grade": 6
+            }
+          ]
+        },
+        {
+          "id": "multiplication-division",
+          "name": [
+            "Multiplication and division",
+            "Умножение и деление"
+          ],
+          "rules": [
+            {
+              "source": "transformations",
+              "id": "R008",
+              "min_grade": 5
+            },
+            {
+              "source": "transformations",
+              "id": "R009",
+              "min_grade": 6
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "power-structures",
+      "name": [
+        "Power structures",
+        "Степенные структуры"
+      ],
+      "description": [
+        "Combine powers and track what bases and exponents imply for the result.",
+        "Преобразование степеней и определение множества, которому принадлежит результат."
+      ],
+      "preview_count": 2,
+      "preview": [
+        "P006",
+        "P003"
+      ],
+      "groups": [
+        {
+          "id": "exponents",
+          "name": [
+            "Operations on exponents",
+            "Операции с показателями"
+          ],
+          "rules": [
+            {
+              "source": "transformations",
+              "id": "P003",
+              "min_grade": 8
+            },
+            {
+              "source": "transformations",
+              "id": "P004",
+              "min_grade": 8
+            },
+            {
+              "source": "transformations",
+              "id": "P005",
+              "min_grade": 8
+            }
+          ]
+        },
+        {
+          "id": "bases",
+          "name": [
+            "Powers of products and quotients",
+            "Степени произведений и частных"
+          ],
+          "rules": [
+            {
+              "source": "transformations",
+              "id": "P006",
+              "min_grade": 7
+            },
+            {
+              "source": "transformations",
+              "id": "P007",
+              "min_grade": 7
+            },
+            {
+              "source": "transformations",
+              "id": "P008",
+              "min_grade": 7
+            }
+          ]
+        },
+        {
+          "id": "reciprocal",
+          "name": [
+            "Negative exponents",
+            "Отрицательные показатели"
+          ],
+          "rules": [
+            {
+              "source": "transformations",
+              "id": "P002",
+              "min_grade": 8
+            }
+          ]
+        },
+        {
+          "id": "closure",
+          "name": [
+            "Number sets and powers",
+            "Принадлежность степени числовому множеству"
+          ],
+          "rules": [
+            {
+              "source": "inference",
+              "id": "NUM050",
+              "min_grade": 5
+            },
+            {
+              "source": "inference",
+              "id": "NUM051",
+              "min_grade": 7
+            },
+            {
+              "source": "inference",
+              "id": "NUM052",
+              "min_grade": 7
+            },
+            {
+              "source": "inference",
+              "id": "NUM053",
+              "min_grade": 8
+            },
+            {
+              "source": "inference",
+              "id": "NUM054",
+              "min_grade": 8
+            },
+            {
+              "source": "inference",
+              "id": "NUM055",
+              "min_grade": 8
+            },
+            {
+              "source": "inference",
+              "id": "NUM057",
+              "min_grade": 8
+            },
+            {
+              "source": "inference",
+              "id": "NUM058",
+              "min_grade": 8
+            },
+            {
+              "source": "inference",
+              "id": "NUM059",
+              "min_grade": 8
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "root-structures",
+      "name": [
+        "Square roots",
+        "Корневые структуры"
+      ],
+      "description": [
+        "Transform square roots and recover the real solutions of a square equation.",
+        "Преобразование квадратных корней и нахождение действительных решений уравнения с квадратом."
+      ],
+      "preview_count": 2,
+      "preview": [
+        "S003",
+        "POW002"
+      ],
+      "groups": [
+        {
+          "id": "products-quotients",
+          "name": [
+            "Roots of products and quotients",
+            "Корни произведений и частных"
+          ],
+          "rules": [
+            {
+              "source": "transformations",
+              "id": "S003",
+              "min_grade": 8
+            },
+            {
+              "source": "transformations",
+              "id": "S004",
+              "min_grade": 8
+            }
+          ]
+        },
+        {
+          "id": "square-equation",
+          "name": [
+            "Equation with a square",
+            "Уравнение с квадратом"
+          ],
+          "rules": [
+            {
+              "source": "inference",
+              "id": "POW002",
+              "min_grade": 8
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "absolute-value",
+      "name": [
+        "Absolute value",
+        "Модуль"
+      ],
+      "description": [
+        "Use the symmetry and product properties of absolute value and identify both branches of its equation.",
+        "Свойства модуля при смене знака, возведении в квадрат, умножении и решении уравнения."
+      ],
+      "preview_count": 2,
+      "preview": [
+        "S005",
+        "ABS002"
+      ],
+      "groups": [
+        {
+          "id": "symmetry",
+          "name": [
+            "Sign and symmetry",
+            "Знак и симметрия"
+          ],
+          "rules": [
+            {
+              "source": "transformations",
+              "id": "S005",
+              "min_grade": 6
+            },
+            {
+              "source": "transformations",
+              "id": "S007",
+              "min_grade": 7
+            }
+          ]
+        },
+        {
+          "id": "products",
+          "name": [
+            "Absolute value of a product",
+            "Модуль произведения"
+          ],
+          "rules": [
+            {
+              "source": "transformations",
+              "id": "S008",
+              "min_grade": 6
+            }
+          ]
+        },
+        {
+          "id": "branches",
+          "name": [
+            "Two branches of a solution",
+            "Две ветви решения"
+          ],
+          "rules": [
+            {
+              "source": "inference",
+              "id": "ABS002",
+              "min_grade": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "relations",
+      "name": [
+        "Equality and order",
+        "Равенство и порядок"
+      ],
+      "description": [
+        "Reorder relations, connect them into chains and isolate an unknown in a simple equation.",
+        "Симметрия равенства, смена направления сравнения, цепочки отношений и выделение неизвестного."
+      ],
+      "preview_count": 2,
+      "preview": [
+        "EQ002",
+        "ORD001"
+      ],
+      "groups": [
+        {
+          "id": "symmetry-direction",
+          "name": [
+            "Symmetry and reverse comparisons",
+            "Симметрия и обратные сравнения"
+          ],
+          "rules": [
+            {
+              "source": "transformations",
+              "id": "E001",
+              "min_grade": 5
+            },
+            {
+              "source": "inference",
+              "id": "EQ001",
+              "min_grade": 5
+            },
+            {
+              "source": "inference",
+              "id": "ORD005",
+              "min_grade": 5
+            },
+            {
+              "source": "inference",
+              "id": "ORD006",
+              "min_grade": 8
+            }
+          ]
+        },
+        {
+          "id": "transitivity",
+          "name": [
+            "Transitivity",
+            "Транзитивность"
+          ],
+          "rules": [
+            {
+              "source": "inference",
+              "id": "EQ002",
+              "min_grade": 5
+            },
+            {
+              "source": "inference",
+              "id": "ORD001",
+              "min_grade": 5
+            },
+            {
+              "source": "inference",
+              "id": "ORD002",
+              "min_grade": 8
+            },
+            {
+              "source": "inference",
+              "id": "ORD003",
+              "min_grade": 8
+            },
+            {
+              "source": "inference",
+              "id": "ORD004",
+              "min_grade": 8
+            }
+          ]
+        },
+        {
+          "id": "substitution",
+          "name": [
+            "Substitution of equals",
+            "Подстановка равных"
+          ],
+          "rules": [
+            {
+              "source": "inference",
+              "id": "EQ003",
+              "min_grade": 7
+            },
+            {
+              "source": "inference",
+              "id": "EQ004",
+              "min_grade": 7
+            }
+          ]
+        },
+        {
+          "id": "isolation",
+          "name": [
+            "Isolating a component",
+            "Выделение компонента уравнения"
+          ],
+          "rules": [
+            {
+              "source": "transformations",
+              "id": "E005",
+              "min_grade": 7
+            },
+            {
+              "source": "transformations",
+              "id": "E006",
+              "min_grade": 8
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "logical-structures",
+      "name": [
+        "Logical structures",
+        "Логические конструкции"
+      ],
+      "description": [
+        "Express a negated comparison or split a relation into alternative cases.",
+        "Отрицание сравнений и разложение отношения на альтернативные случаи."
+      ],
+      "preview_count": 2,
+      "preview": [
+        "NEG002",
+        "ORD008"
+      ],
+      "groups": [
+        {
+          "id": "negation",
+          "name": [
+            "Negation of relations",
+            "Отрицание отношений"
+          ],
+          "rules": [
+            {
+              "source": "inference",
+              "id": "NEG001",
+              "min_grade": 8
+            },
+            {
+              "source": "inference",
+              "id": "NEG002",
+              "min_grade": 8
+            },
+            {
+              "source": "inference",
+              "id": "NEG003",
+              "min_grade": 8
+            }
+          ]
+        },
+        {
+          "id": "alternatives",
+          "name": [
+            "Alternatives in the real order",
+            "Альтернативы в порядке действительных чисел"
+          ],
+          "rules": [
+            {
+              "source": "inference",
+              "id": "ORD007",
+              "min_grade": 8
+            },
+            {
+              "source": "inference",
+              "id": "ORD008",
+              "min_grade": 8
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trigonometric-functions",
+      "name": [
+        "Trigonometric functions",
+        "Тригонометрические функции"
+      ],
+      "description": [
+        "Use parity and express tangent and cotangent as quotients.",
+        "Чётность и нечётность тригонометрических функций, выражение тангенса и котангенса через частные."
+      ],
+      "preview_count": 2,
+      "preview": [
+        "T001",
+        "T003"
+      ],
+      "groups": [
+        {
+          "id": "parity",
+          "name": [
+            "Parity",
+            "Чётность и нечётность"
+          ],
+          "rules": [
+            {
+              "source": "transformations",
+              "id": "T001",
+              "min_grade": 10
+            },
+            {
+              "source": "transformations",
+              "id": "T002",
+              "min_grade": 10
+            }
+          ]
+        },
+        {
+          "id": "quotients",
+          "name": [
+            "Tangent and cotangent",
+            "Тангенс и котангенс"
+          ],
+          "rules": [
+            {
+              "source": "transformations",
+              "id": "T003",
+              "min_grade": 10
+            },
+            {
+              "source": "transformations",
+              "id": "T004",
+              "min_grade": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trigonometric-operations",
+      "name": [
+        "Trigonometric operations",
+        "Тригонометрические преобразования"
+      ],
+      "description": [
+        "Transform arguments, powers, sums and products of trigonometric functions.",
+        "Преобразования аргументов, степеней, сумм и произведений тригонометрических функций."
+      ],
+      "preview_count": 2,
+      "preview": [
+        "T006",
+        "T015"
+      ],
+      "groups": [
+        {
+          "id": "angle-sums",
+          "name": [
+            "Angle sum and difference",
+            "Сумма и разность аргументов"
+          ],
+          "rules": [
+            {
+              "source": "transformations",
+              "id": "T006",
+              "min_grade": 10
+            },
+            {
+              "source": "transformations",
+              "id": "T007",
+              "min_grade": 10
+            },
+            {
+              "source": "transformations",
+              "id": "T008",
+              "min_grade": 10
+            },
+            {
+              "source": "transformations",
+              "id": "T009",
+              "min_grade": 10
+            },
+            {
+              "source": "transformations",
+              "id": "T010",
+              "min_grade": 10
+            },
+            {
+              "source": "transformations",
+              "id": "T011",
+              "min_grade": 10
+            }
+          ]
+        },
+        {
+          "id": "double-angle",
+          "name": [
+            "Double angle",
+            "Двойной аргумент"
+          ],
+          "rules": [
+            {
+              "source": "transformations",
+              "id": "T012",
+              "min_grade": 10
+            },
+            {
+              "source": "transformations",
+              "id": "T013",
+              "min_grade": 10
+            },
+            {
+              "source": "transformations",
+              "id": "T014",
+              "min_grade": 10
+            }
+          ]
+        },
+        {
+          "id": "power-reduction",
+          "name": [
+            "Power reduction",
+            "Понижение степени"
+          ],
+          "rules": [
+            {
+              "source": "transformations",
+              "id": "T015",
+              "min_grade": 10
+            },
+            {
+              "source": "transformations",
+              "id": "T016",
+              "min_grade": 10
+            }
+          ]
+        },
+        {
+          "id": "sum-to-product",
+          "name": [
+            "Sum to product",
+            "Сумма и разность в произведение"
+          ],
+          "rules": [
+            {
+              "source": "transformations",
+              "id": "T017",
+              "min_grade": 10
+            },
+            {
+              "source": "transformations",
+              "id": "T018",
+              "min_grade": 10
+            },
+            {
+              "source": "transformations",
+              "id": "T019",
+              "min_grade": 10
+            },
+            {
+              "source": "transformations",
+              "id": "T020",
+              "min_grade": 10
+            }
+          ]
+        },
+        {
+          "id": "product-to-sum",
+          "name": [
+            "Product to sum",
+            "Произведение в сумму"
+          ],
+          "rules": [
+            {
+              "source": "transformations",
+              "id": "T021",
+              "min_grade": 10
+            },
+            {
+              "source": "transformations",
+              "id": "T022",
+              "min_grade": 10
+            },
+            {
+              "source": "transformations",
+              "id": "T023",
+              "min_grade": 10
+            }
+          ]
+        },
+        {
+          "id": "angle-reduction",
+          "name": [
+            "Angle reduction",
+            "Формулы приведения"
+          ],
+          "rules": [
+            {
+              "source": "transformations",
+              "id": "T024",
+              "min_grade": 10
+            },
+            {
+              "source": "transformations",
+              "id": "T025",
+              "min_grade": 10
+            },
+            {
+              "source": "transformations",
+              "id": "T026",
+              "min_grade": 10
+            },
+            {
+              "source": "transformations",
+              "id": "T027",
+              "min_grade": 10
+            },
+            {
+              "source": "transformations",
+              "id": "T028",
+              "min_grade": 10
+            },
+            {
+              "source": "transformations",
+              "id": "T029",
+              "min_grade": 10
+            },
+            {
+              "source": "transformations",
+              "id": "T030",
+              "min_grade": 10
+            },
+            {
+              "source": "transformations",
+              "id": "T031",
+              "min_grade": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "exponential-logarithmic-functions",
+      "name": [
+        "Exponential and logarithmic functions",
+        "Показательная функция и логарифмы"
+      ],
+      "description": [
+        "Transform arguments and bases and compare logarithms with attention to the base.",
+        "Преобразования аргументов и оснований, переход к показательной форме и сравнение логарифмов."
+      ],
+      "preview_count": 2,
+      "preview": [
+        "L010",
+        "LOG001"
+      ],
+      "groups": [
+        {
+          "id": "arguments",
+          "name": [
+            "Operations on arguments",
+            "Действия с аргументами"
+          ],
+          "rules": [
+            {
+              "source": "transformations",
+              "id": "L007",
+              "min_grade": 11
+            },
+            {
+              "source": "transformations",
+              "id": "L010",
+              "min_grade": 11
+            },
+            {
+              "source": "transformations",
+              "id": "L011",
+              "min_grade": 11
+            },
+            {
+              "source": "transformations",
+              "id": "L012",
+              "min_grade": 11
+            },
+            {
+              "source": "transformations",
+              "id": "L013",
+              "min_grade": 11
+            },
+            {
+              "source": "transformations",
+              "id": "L018",
+              "min_grade": 11
+            }
+          ]
+        },
+        {
+          "id": "bases",
+          "name": [
+            "Changing the base",
+            "Преобразования основания"
+          ],
+          "rules": [
+            {
+              "source": "transformations",
+              "id": "L016",
+              "min_grade": 11
+            },
+            {
+              "source": "transformations",
+              "id": "L017",
+              "min_grade": 11
+            },
+            {
+              "source": "transformations",
+              "id": "L019",
+              "min_grade": 11
+            },
+            {
+              "source": "transformations",
+              "id": "L020",
+              "min_grade": 11
+            }
+          ]
+        },
+        {
+          "id": "relations",
+          "name": [
+            "Equivalent equations and inequalities",
+            "Равносильные уравнения и неравенства"
+          ],
+          "rules": [
+            {
+              "source": "inference",
+              "id": "LOG001",
+              "min_grade": 11
+            },
+            {
+              "source": "inference",
+              "id": "LOG002",
+              "min_grade": 11
+            },
+            {
+              "source": "inference",
+              "id": "LOG003",
+              "min_grade": 11
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "expression-composition",
+      "name": [
+        "Composing and expanding expressions",
+        "Композиция выражений"
+      ],
+      "description": [
+        "Expand a square of a sum or difference, or recognize it in a polynomial.",
+        "Раскрытие квадрата суммы или разности и распознавание полного квадрата в многочлене."
+      ],
+      "preview_count": 2,
+      "preview": [
+        "P009",
+        "P010"
+      ],
+      "groups": [
+        {
+          "id": "binomial-squares",
+          "name": [
+            "Squares of binomials",
+            "Квадраты двучленов"
+          ],
+          "rules": [
+            {
+              "source": "transformations",
+              "id": "P009",
+              "min_grade": 7
+            },
+            {
+              "source": "transformations",
+              "id": "P010",
+              "min_grade": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "admissibility",
+      "name": [
+        "Admissibility",
+        "Допустимость"
+      ],
+      "description": [
+        "Infer necessary bounds on results and when a power can be known to be nonzero.",
+        "Необходимые ограничения на результаты и условие ненулевой степени."
+      ],
+      "preview_count": 2,
+      "preview": [
+        "POW001",
+        "ABS001"
+      ],
+      "groups": [
+        {
+          "id": "nonnegative-results",
+          "name": [
+            "Nonnegative results",
+            "Неотрицательные результаты"
+          ],
+          "rules": [
+            {
+              "source": "inference",
+              "id": "ABS001",
+              "min_grade": 7
+            },
+            {
+              "source": "inference",
+              "id": "POW001",
+              "min_grade": 8
+            }
+          ]
+        },
+        {
+          "id": "nonzero-results",
+          "name": [
+            "Nonzero results",
+            "Ненулевые результаты"
+          ],
+          "rules": [
+            {
+              "source": "inference",
+              "id": "NUM056",
+              "min_grade": 8
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "conservation-laws",
+      "name": [
+        "Conservation laws and equilibrium",
+        "Законы сохранения и равновесия"
+      ],
+      "description": [
+        "Conservation of momentum, mass flow and energy, energy balances and equilibrium conditions for levers and fluids. Equilibrium relations are not independent conservation laws.",
+        "Сохранение импульса, массы в потоке и энергии, энергетические балансы и условия равновесия рычага и жидкостей. Условия равновесия не являются самостоятельными законами сохранения."
+      ],
+      "preview_count": 2,
+      "preview": [
+        "P012",
+        "P055"
+      ],
+      "groups": [
+        {
+          "id": "mechanical-equilibrium",
+          "name": [
+            "Mechanical equilibrium",
+            "Механическое равновесие"
+          ],
+          "rules": [
+            {
+              "source": "formulas",
+              "id": "P012",
+              "min_grade": 7
+            }
+          ]
+        },
+        {
+          "id": "hydrostatic-equilibrium",
+          "name": [
+            "Hydrostatic equilibrium and pressure transmission",
+            "Гидростатическое равновесие и передача давления"
+          ],
+          "rules": [
+            {
+              "source": "formulas",
+              "id": "P069",
+              "min_grade": 7
+            },
+            {
+              "source": "formulas",
+              "id": "P070",
+              "min_grade": 7
+            }
+          ]
+        },
+        {
+          "id": "mechanics",
+          "name": [
+            "Momentum and mechanical energy",
+            "Импульс и механическая энергия"
+          ],
+          "rules": [
+            {
+              "source": "formulas",
+              "id": "P055",
+              "min_grade": 9
+            },
+            {
+              "source": "formulas",
+              "id": "P064",
+              "min_grade": 9
+            }
+          ]
+        },
+        {
+          "id": "thermal-energy",
+          "name": [
+            "Energy balance in thermodynamics",
+            "Баланс энергии в термодинамике"
+          ],
+          "rules": [
+            {
+              "source": "formulas",
+              "id": "P081",
+              "min_grade": 8
+            },
+            {
+              "source": "formulas",
+              "id": "P079",
+              "min_grade": 10
+            }
+          ]
+        },
+        {
+          "id": "fluid-flow",
+          "name": [
+            "Mass and energy conservation in fluid flow",
+            "Сохранение массы и энергии в потоке"
+          ],
+          "rules": [
+            {
+              "source": "formulas",
+              "id": "P071",
+              "min_grade": 10
+            },
+            {
+              "source": "formulas",
+              "id": "P072",
+              "min_grade": 12
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "efficiency",
+      "name": [
+        "Efficiency",
+        "КПД"
+      ],
+      "description": [
+        "The useful fraction of supplied energy or work; for heat engines, account for rejected heat and the reversible upper limit.",
+        "Доля полезной работы или энергии в затраченной. Для тепловых двигателей учитываются отданная теплота и предел обратимого цикла."
+      ],
+      "preview_count": 2,
+      "preview": [
+        "P065",
+        "P082"
+      ],
+      "groups": [
+        {
+          "id": "mechanical",
+          "name": [
+            "Mechanical efficiency",
+            "Механический КПД"
+          ],
+          "rules": [
+            {
+              "source": "formulas",
+              "id": "P065",
+              "min_grade": 7
+            }
+          ]
+        },
+        {
+          "id": "thermal",
+          "name": [
+            "Heat engines",
+            "Тепловые двигатели"
+          ],
+          "rules": [
+            {
+              "source": "formulas",
+              "id": "P082",
+              "min_grade": 10
+            },
+            {
+              "source": "formulas",
+              "id": "P083",
+              "min_grade": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quantity-of-heat",
+      "name": [
+        "Heat transfer and release",
+        "Теплопередача"
+      ],
+      "description": [
+        "Heat exchanged during heating or cooling, melting or crystallization, vaporization or condensation, and heat released during fuel combustion. These relations quantify heat exchange or release rather than its rate.",
+        "Количество теплоты при нагревании и охлаждении, плавлении и кристаллизации, парообразовании и конденсации, а также при сгорании топлива. Формулы определяют количество теплоты, а не скорость теплопередачи."
+      ],
+      "preview_count": 2,
+      "preview": [
+        "P018",
+        "P019"
+      ],
+      "groups": [
+        {
+          "id": "temperature",
+          "name": [
+            "Temperature change",
+            "Изменение температуры"
+          ],
+          "rules": [
+            {
+              "source": "formulas",
+              "id": "P018",
+              "min_grade": 8
+            }
+          ]
+        },
+        {
+          "id": "phase-transitions",
+          "name": [
+            "Phase transitions",
+            "Фазовые переходы"
+          ],
+          "rules": [
+            {
+              "source": "formulas",
+              "id": "P019",
+              "min_grade": 8
+            },
+            {
+              "source": "formulas",
+              "id": "P020",
+              "min_grade": 8
+            }
+          ]
+        },
+        {
+          "id": "released-heat",
+          "name": [
+            "Fuel combustion",
+            "Сгорание топлива"
+          ],
+          "rules": [
+            {
+              "source": "formulas",
+              "id": "P080",
+              "min_grade": 8
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "triangle-congruence",
+      "name": [
+        "Triangle congruence",
+        "Равенство треугольников"
+      ],
+      "description": [
+        "Congruent triangles coincide under a rigid motion. Select a criterion to see the corresponding sufficient elements. In the special cases the triangle type is already given.",
+        "Равные треугольники совмещаются движением. Выберите признак: на чертеже выделятся соответствующие элементы, достаточные для равенства. В частных случаях тип треугольника уже известен."
+      ],
+      "preview_count": 1,
+      "preview": [
+        "TC001"
+      ],
+      "scene": {
+        "schema_version": "1.0",
+        "triangles": [
+          [
+            "A",
+            "B",
+            "C"
+          ],
+          [
+            "A2",
+            "B2",
+            "C2"
+          ]
+        ],
+        "view_box": [
+          0,
+          -12,
+          390,
+          194
+        ],
+        "name": [
+          "Congruent triangles ABC and A′B′C′",
+          "Равные треугольники ABC и A′B′C′"
+        ],
+        "objects": [
+          {
+            "id": "AB",
+            "kind": "segment",
+            "points": [
+              "A",
+              "B"
+            ],
+            "label": "AB"
+          },
+          {
+            "id": "BC",
+            "kind": "segment",
+            "points": [
+              "B",
+              "C"
+            ],
+            "label": "BC"
+          },
+          {
+            "id": "AC",
+            "kind": "segment",
+            "points": [
+              "A",
+              "C"
+            ],
+            "label": "AC"
+          },
+          {
+            "id": "angle-A",
+            "kind": "angle",
+            "points": [
+              "B",
+              "A",
+              "C"
+            ],
+            "label": "∠A"
+          },
+          {
+            "id": "angle-B",
+            "kind": "angle",
+            "points": [
+              "A",
+              "B",
+              "C"
+            ],
+            "label": "∠B"
+          },
+          {
+            "id": "angle-C",
+            "kind": "angle",
+            "points": [
+              "A",
+              "C",
+              "B"
+            ],
+            "label": "∠C"
+          },
+          {
+            "id": "AB2",
+            "kind": "segment",
+            "points": [
+              "A2",
+              "B2"
+            ],
+            "label": "A′B′"
+          },
+          {
+            "id": "BC2",
+            "kind": "segment",
+            "points": [
+              "B2",
+              "C2"
+            ],
+            "label": "B′C′"
+          },
+          {
+            "id": "AC2",
+            "kind": "segment",
+            "points": [
+              "A2",
+              "C2"
+            ],
+            "label": "A′C′"
+          },
+          {
+            "id": "angle-A2",
+            "kind": "angle",
+            "points": [
+              "B2",
+              "A2",
+              "C2"
+            ],
+            "label": "∠A′"
+          },
+          {
+            "id": "angle-B2",
+            "kind": "angle",
+            "points": [
+              "A2",
+              "B2",
+              "C2"
+            ],
+            "label": "∠B′"
+          },
+          {
+            "id": "angle-C2",
+            "kind": "angle",
+            "points": [
+              "A2",
+              "C2",
+              "B2"
+            ],
+            "label": "∠C′"
+          }
+        ],
+        "vertices": [
+          {
+            "id": "A",
+            "label": "A",
+            "offset": [
+              -11,
+              16
+            ]
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "offset": [
+              0,
+              -11
+            ]
+          },
+          {
+            "id": "C",
+            "label": "C",
+            "offset": [
+              11,
+              16
+            ]
+          },
+          {
+            "id": "A2",
+            "label": "A′",
+            "offset": [
+              -11,
+              16
+            ]
+          },
+          {
+            "id": "B2",
+            "label": "B′",
+            "offset": [
+              0,
+              -11
+            ]
+          },
+          {
+            "id": "C2",
+            "label": "C′",
+            "offset": [
+              11,
+              16
+            ]
+          }
+        ],
+        "configurations": {
+          "general": {
+            "points": {
+              "A": [
+                28,
+                141
+              ],
+              "B": [
+                77,
+                32
+              ],
+              "C": [
+                163,
+                141
+              ],
+              "A2": [
+                228,
+                141
+              ],
+              "B2": [
+                277,
+                32
+              ],
+              "C2": [
+                363,
+                141
+              ]
+            },
+            "right_angles": []
+          },
+          "right": {
+            "points": {
+              "A": [
+                30,
+                141
+              ],
+              "B": [
+                30,
+                35
+              ],
+              "C": [
+                159,
+                141
+              ],
+              "A2": [
+                230,
+                141
+              ],
+              "B2": [
+                230,
+                35
+              ],
+              "C2": [
+                359,
+                141
+              ]
+            },
+            "right_angles": [
+              "angle-A",
+              "angle-A2"
+            ]
+          },
+          "equilateral": {
+            "points": {
+              "A": [
+                32,
+                141
+              ],
+              "B": [
+                95,
+                31.88079912316074
+              ],
+              "C": [
+                158,
+                141
+              ],
+              "A2": [
+                232,
+                141
+              ],
+              "B2": [
+                295,
+                31.88079912316074
+              ],
+              "C2": [
+                358,
+                141
+              ]
+            },
+            "right_angles": []
+          }
+        },
+        "default_configuration": "general",
+        "relation": {
+          "text": "=",
+          "x": 195,
+          "y": 88
+        }
+      },
+      "groups": [
+        {
+          "id": "general",
+          "name": [
+            "General criteria",
+            "Основные признаки"
+          ],
+          "rules": [
+            {
+              "source": "geometry",
+              "id": "TC001",
+              "min_grade": 7
+            },
+            {
+              "source": "geometry",
+              "id": "TC002",
+              "min_grade": 7
+            },
+            {
+              "source": "geometry",
+              "id": "TC003",
+              "min_grade": 7
+            }
+          ]
+        },
+        {
+          "id": "right",
+          "name": [
+            "Right triangles",
+            "Прямоугольные треугольники"
+          ],
+          "rules": [
+            {
+              "source": "geometry",
+              "id": "TC004",
+              "min_grade": 7
+            },
+            {
+              "source": "geometry",
+              "id": "TC005",
+              "min_grade": 7
+            },
+            {
+              "source": "geometry",
+              "id": "TC006",
+              "min_grade": 7
+            },
+            {
+              "source": "geometry",
+              "id": "TC007",
+              "min_grade": 7
+            },
+            {
+              "source": "geometry",
+              "id": "TC008",
+              "min_grade": 7
+            }
+          ]
+        },
+        {
+          "id": "equilateral",
+          "name": [
+            "Equilateral triangles",
+            "Равносторонние треугольники"
+          ],
+          "rules": [
+            {
+              "source": "geometry",
+              "id": "TC009",
+              "min_grade": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "structure-blocks",
+      "name": [
+        "Structural blocks",
+        "Компоненты структуры"
+      ],
+      "description": [
+        "Structural components of mathematical expressions, quantities and relations.",
+        "Блоки, из которых собираются математические выражения, величины и отношения."
+      ],
+      "preview_count": 2,
+      "preview": [
+        "expression",
+        "number"
+      ],
+      "groups": [
+        {
+          "id": "operands",
+          "name": [
+            "Operands",
+            "Операнды"
+          ],
+          "rules": [
+            {
+              "source": "blocks",
+              "id": "number"
+            },
+            {
+              "source": "blocks",
+              "id": "variable"
+            },
+            {
+              "source": "blocks",
+              "id": "function"
+            },
+            {
+              "source": "blocks",
+              "id": "quantity"
+            }
+          ]
+        },
+        {
+          "id": "numeric-parts",
+          "name": [
+            "Number structure",
+            "Структура числа"
+          ],
+          "rules": [
+            {
+              "source": "blocks",
+              "id": "integer"
+            },
+            {
+              "source": "blocks",
+              "id": "fractional"
+            },
+            {
+              "source": "blocks",
+              "id": "periodic"
+            }
+          ]
+        },
+        {
+          "id": "names-and-lists",
+          "name": [
+            "Names and lists",
+            "Имена и списки"
+          ],
+          "rules": [
+            {
+              "source": "blocks",
+              "id": "variable_base"
+            },
+            {
+              "source": "blocks",
+              "id": "function_name"
+            },
+            {
+              "source": "blocks",
+              "id": "index_list"
+            },
+            {
+              "source": "blocks",
+              "id": "argument_list"
+            }
+          ]
+        },
+        {
+          "id": "operators-and-expressions",
+          "name": [
+            "Operators and expressions",
+            "Операторы и выражения"
+          ],
+          "rules": [
+            {
+              "source": "blocks",
+              "id": "unod"
+            },
+            {
+              "source": "blocks",
+              "id": "binod"
+            },
+            {
+              "source": "blocks",
+              "id": "expression"
+            }
+          ]
+        },
+        {
+          "id": "relations-and-collections",
+          "name": [
+            "Relations and collections",
+            "Отношения и коллекции"
+          ],
+          "rules": [
+            {
+              "source": "blocks",
+              "id": "relation"
+            },
+            {
+              "source": "blocks",
+              "id": "domain"
+            },
+            {
+              "source": "blocks",
+              "id": "collection"
+            }
+          ]
+        },
+        {
+          "id": "units",
+          "name": [
+            "Measurement units",
+            "Единицы измерения"
+          ],
+          "rules": [
+            {
+              "source": "blocks",
+              "id": "unit_name"
+            },
+            {
+              "source": "blocks",
+              "id": "compound_unit"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "geometry_rules": [
+    {
+      "id": "TC001",
+      "name": [
+        "Two sides and the included angle",
+        "По двум сторонам и углу между ними"
+      ],
+      "domain": "geometry",
+      "min_grade": 7,
+      "configuration": "general",
+      "givens": [
+        {
+          "objects": [
+            "AB",
+            "AB2"
+          ]
+        },
+        {
+          "objects": [
+            "AC",
+            "AC2"
+          ]
+        },
+        {
+          "objects": [
+            "angle-A",
+            "angle-A2"
+          ]
+        }
+      ],
+      "conditions": [
+        "Nondegenerate triangles; corresponding vertices are ordered A↔A′, B↔B′, C↔C′.",
+        "Невырожденные треугольники; соответствие вершин A↔A′, B↔B′, C↔C′."
+      ],
+      "conclusion": "△ABC = △A′B′C′"
+    },
+    {
+      "id": "TC002",
+      "name": [
+        "A side and two adjacent angles",
+        "По стороне и двум прилежащим к ней углам"
+      ],
+      "domain": "geometry",
+      "min_grade": 7,
+      "configuration": "general",
+      "givens": [
+        {
+          "objects": [
+            "AB",
+            "AB2"
+          ]
+        },
+        {
+          "objects": [
+            "angle-A",
+            "angle-A2"
+          ]
+        },
+        {
+          "objects": [
+            "angle-B",
+            "angle-B2"
+          ]
+        }
+      ],
+      "conditions": [
+        "Nondegenerate triangles; corresponding vertices are ordered A↔A′, B↔B′, C↔C′.",
+        "Невырожденные треугольники; соответствие вершин A↔A′, B↔B′, C↔C′."
+      ],
+      "conclusion": "△ABC = △A′B′C′"
+    },
+    {
+      "id": "TC003",
+      "name": [
+        "Three sides",
+        "По трём сторонам"
+      ],
+      "domain": "geometry",
+      "min_grade": 7,
+      "configuration": "general",
+      "givens": [
+        {
+          "objects": [
+            "AB",
+            "AB2"
+          ]
+        },
+        {
+          "objects": [
+            "BC",
+            "BC2"
+          ]
+        },
+        {
+          "objects": [
+            "AC",
+            "AC2"
+          ]
+        }
+      ],
+      "conditions": [
+        "Nondegenerate triangles; corresponding vertices are ordered A↔A′, B↔B′, C↔C′.",
+        "Невырожденные треугольники; соответствие вершин A↔A′, B↔B′, C↔C′."
+      ],
+      "conclusion": "△ABC = △A′B′C′"
+    },
+    {
+      "id": "TC004",
+      "name": [
+        "Two legs",
+        "По двум катетам"
+      ],
+      "domain": "geometry",
+      "min_grade": 7,
+      "configuration": "right",
+      "givens": [
+        {
+          "objects": [
+            "angle-A",
+            "angle-A2"
+          ],
+          "value": "90°"
+        },
+        {
+          "objects": [
+            "AB",
+            "AB2"
+          ]
+        },
+        {
+          "objects": [
+            "AC",
+            "AC2"
+          ]
+        }
+      ],
+      "conditions": [
+        "Both triangles are right-angled at A and A′.",
+        "Оба треугольника прямоугольные: ∠A = ∠A′ = 90°."
+      ],
+      "conclusion": "△ABC = △A′B′C′"
+    },
+    {
+      "id": "TC005",
+      "name": [
+        "A leg and the adjacent acute angle",
+        "По катету и прилежащему острому углу"
+      ],
+      "domain": "geometry",
+      "min_grade": 7,
+      "configuration": "right",
+      "givens": [
+        {
+          "objects": [
+            "angle-A",
+            "angle-A2"
+          ],
+          "value": "90°"
+        },
+        {
+          "objects": [
+            "AB",
+            "AB2"
+          ]
+        },
+        {
+          "objects": [
+            "angle-B",
+            "angle-B2"
+          ]
+        }
+      ],
+      "conditions": [
+        "Both triangles are right-angled at A and A′.",
+        "Оба треугольника прямоугольные: ∠A = ∠A′ = 90°."
+      ],
+      "conclusion": "△ABC = △A′B′C′"
+    },
+    {
+      "id": "TC006",
+      "name": [
+        "A leg and the opposite acute angle",
+        "По катету и противолежащему острому углу"
+      ],
+      "domain": "geometry",
+      "min_grade": 7,
+      "configuration": "right",
+      "givens": [
+        {
+          "objects": [
+            "angle-A",
+            "angle-A2"
+          ],
+          "value": "90°"
+        },
+        {
+          "objects": [
+            "AB",
+            "AB2"
+          ]
+        },
+        {
+          "objects": [
+            "angle-C",
+            "angle-C2"
+          ]
+        }
+      ],
+      "conditions": [
+        "Both triangles are right-angled at A and A′.",
+        "Оба треугольника прямоугольные: ∠A = ∠A′ = 90°."
+      ],
+      "conclusion": "△ABC = △A′B′C′"
+    },
+    {
+      "id": "TC007",
+      "name": [
+        "The hypotenuse and an acute angle",
+        "По гипотенузе и острому углу"
+      ],
+      "domain": "geometry",
+      "min_grade": 7,
+      "configuration": "right",
+      "givens": [
+        {
+          "objects": [
+            "angle-A",
+            "angle-A2"
+          ],
+          "value": "90°"
+        },
+        {
+          "objects": [
+            "BC",
+            "BC2"
+          ]
+        },
+        {
+          "objects": [
+            "angle-B",
+            "angle-B2"
+          ]
+        }
+      ],
+      "conditions": [
+        "Both triangles are right-angled at A and A′.",
+        "Оба треугольника прямоугольные: ∠A = ∠A′ = 90°."
+      ],
+      "conclusion": "△ABC = △A′B′C′"
+    },
+    {
+      "id": "TC008",
+      "name": [
+        "The hypotenuse and a leg",
+        "По гипотенузе и катету"
+      ],
+      "domain": "geometry",
+      "min_grade": 7,
+      "configuration": "right",
+      "givens": [
+        {
+          "objects": [
+            "angle-A",
+            "angle-A2"
+          ],
+          "value": "90°"
+        },
+        {
+          "objects": [
+            "BC",
+            "BC2"
+          ]
+        },
+        {
+          "objects": [
+            "AB",
+            "AB2"
+          ]
+        }
+      ],
+      "conditions": [
+        "Both triangles are right-angled at A and A′.",
+        "Оба треугольника прямоугольные: ∠A = ∠A′ = 90°."
+      ],
+      "conclusion": "△ABC = △A′B′C′"
+    },
+    {
+      "id": "TC009",
+      "name": [
+        "A side of each equilateral triangle",
+        "По одной стороне равносторонних треугольников"
+      ],
+      "domain": "geometry",
+      "min_grade": 7,
+      "configuration": "equilateral",
+      "givens": [
+        {
+          "objects": [
+            "AC",
+            "AC2"
+          ]
+        }
+      ],
+      "conditions": [
+        "Both triangles are equilateral.",
+        "Оба треугольника равносторонние."
+      ],
+      "conclusion": "△ABC = △A′B′C′"
+    }
+  ]
+}

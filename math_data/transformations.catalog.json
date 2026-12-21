@@ -1,0 +1,4330 @@
+{
+  "schema_version": "3.1.0",
+  "id": "math_transformation_catalog",
+  "description": "Декларативный строковый каталог правил преобразования: единая запись перехода, отдельные условия и режим исполнения. AST строится при загрузке.",
+  "source": {
+    "rules": "math_data/transformations.json",
+    "domain_constraints": "math_data/constraints.json"
+  },
+  "rule_count": 165,
+  "rule_order": "Сохранён порядок правил исходного реестра; несколько эквивалентных порядков операндов не размножают одну запись.",
+  "expression_semantics": {
+    "rewrite": "Одна запись правила с корневым разделителем ⇔ или ⇒. Для двух выражений ⇔ обозначает метаязыковую эквивалентность значений при исходной ОДЗ и условиях; это не булева операция над числами. Для двух отношений/коллекций ⇔ обозначает равносильность утверждений, ⇒ — одностороннее следствие. Смешанные типы сторон запрещены. Компилятор разделяет правило по корневому оператору, затем строит дерево каждой стороны соответствующего типа.",
+    "metavariables": "x, y, a, b, c, d, l, r, m, n и t — шаблонные операнды, а не конкретные именованные переменные.",
+    "log_notation": "В log(a; b) основание a положительно и отлично от единицы, аргумент b положителен. Сокращения ln(b) и lg(b) раскрываются в log(exp(1); b) и log(10; b).",
+    "conditions": "null или одна строка логической коллекции. Все прежние массивы условий интерпретируются как конъюнкции.",
+    "direction": "Порядок сторон задаёт штатное направление применения слева направо. mode=normalize — автоматическая нормализация; mode=manual_only — подтверждённое действие. ⇔ само по себе не разрешает автоматическое обратное раскрытие.",
+    "presentation": "Для эквивалентности двух выражений справочник может отображать корневой ⇔ как привычное =. Для отношений и коллекций сохраняется ⇔ или ⇒. Проекция не меняет исходное правило.",
+    "parameters": "Параметры, если объявлены, связываются до применения. Шаблонные переменные и условия сохраняют прежнюю семантику."
+  },
+  "operator_laws": {
+    "scope": "default_number_domain R: scalar real arithmetic only",
+    "properties": {
+      "add": [
+        "associative",
+        "commutative"
+      ],
+      "mul": [
+        "associative",
+        "commutative"
+      ]
+    },
+    "matching": "Rule patterns are matched modulo the declared associative and commutative laws. One canonical rule covers equivalent operand orderings and associative groupings.",
+    "type_safety": "These laws apply only when operands satisfy the scalar real-number domain. Do not infer commutativity of multiplication for vectors, matrices, or other non-scalar operands."
+  },
+  "pattern_matching": {
+    "mode": "associative_commutative",
+    "meaning": "Сопоставление правил допускает перестановку и перегруппировку операндов для операторов, объявленных коммутативными и сочетательными.",
+    "scope": "Только область действительных скаляров R. Свойства не переносятся автоматически на векторы, матрицы и другие типы.",
+    "canonical_form": "Каждое правило записывается одной канонической строкой. Генерация дублирующих правил и перебор перестановок не требуются."
+  },
+  "rules": [
+    {
+      "rule_id": "A001",
+      "family": "arithmetic",
+      "mode": "normalize",
+      "rewrite": "x + 0 ⇔ x",
+      "conditions": null,
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "arithmetic"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "arithmetic"
+        ]
+      }
+    },
+    {
+      "rule_id": "A003",
+      "family": "arithmetic",
+      "mode": "normalize",
+      "rewrite": "x − 0 ⇔ x",
+      "conditions": null,
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "arithmetic"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "arithmetic"
+        ]
+      }
+    },
+    {
+      "rule_id": "A004",
+      "family": "arithmetic",
+      "mode": "normalize",
+      "rewrite": "x − x ⇔ 0",
+      "conditions": null,
+      "history": {
+        "kind": "documented_historical_analogue",
+        "contributors": [
+          {
+            "person_id": "brahmagupta",
+            "role": "historical_arithmetic",
+            "source_url": "https://mathshistory.st-andrews.ac.uk/Biographies/Brahmagupta/",
+            "year": 628
+          }
+        ],
+        "topic_ids": [
+          "arithmetic"
+        ],
+        "review": "historical_sources",
+        "notes": "Исторический аналог правила, не авторство современной символической записи.",
+        "date": {
+          "precision": "year",
+          "year": 628,
+          "kind": "historical_analogue",
+          "approximate": false,
+          "source_url": "https://mathshistory.st-andrews.ac.uk/Biographies/Brahmagupta/"
+        },
+        "context_dates": [
+          "arithmetic"
+        ]
+      }
+    },
+    {
+      "rule_id": "A005",
+      "family": "arithmetic",
+      "mode": "normalize",
+      "rewrite": "x + −x ⇔ 0",
+      "conditions": null,
+      "history": {
+        "kind": "documented_historical_analogue",
+        "contributors": [
+          {
+            "person_id": "brahmagupta",
+            "role": "historical_arithmetic",
+            "source_url": "https://mathshistory.st-andrews.ac.uk/Biographies/Brahmagupta/",
+            "year": 628
+          }
+        ],
+        "topic_ids": [
+          "arithmetic"
+        ],
+        "review": "historical_sources",
+        "notes": "Исторический аналог правила, не авторство современной символической записи.",
+        "date": {
+          "precision": "year",
+          "year": 628,
+          "kind": "historical_analogue",
+          "approximate": false,
+          "source_url": "https://mathshistory.st-andrews.ac.uk/Biographies/Brahmagupta/"
+        },
+        "context_dates": [
+          "arithmetic"
+        ]
+      }
+    },
+    {
+      "rule_id": "A006",
+      "family": "arithmetic",
+      "mode": "normalize",
+      "rewrite": "−−x ⇔ x",
+      "conditions": null,
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "arithmetic"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "arithmetic"
+        ]
+      }
+    },
+    {
+      "rule_id": "A007",
+      "family": "arithmetic",
+      "mode": "normalize",
+      "rewrite": "x * 1 ⇔ x",
+      "conditions": null,
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "arithmetic"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "arithmetic"
+        ]
+      }
+    },
+    {
+      "rule_id": "A009",
+      "family": "arithmetic",
+      "mode": "normalize",
+      "rewrite": "x * 0 ⇔ 0",
+      "conditions": null,
+      "history": {
+        "kind": "documented_historical_analogue",
+        "contributors": [
+          {
+            "person_id": "brahmagupta",
+            "role": "historical_arithmetic",
+            "source_url": "https://mathshistory.st-andrews.ac.uk/Biographies/Brahmagupta/",
+            "year": 628
+          }
+        ],
+        "topic_ids": [
+          "arithmetic"
+        ],
+        "review": "historical_sources",
+        "notes": "Исторический аналог правила, не авторство современной символической записи.",
+        "date": {
+          "precision": "year",
+          "year": 628,
+          "kind": "historical_analogue",
+          "approximate": false,
+          "source_url": "https://mathshistory.st-andrews.ac.uk/Biographies/Brahmagupta/"
+        },
+        "context_dates": [
+          "arithmetic"
+        ]
+      }
+    },
+    {
+      "rule_id": "A011",
+      "family": "arithmetic",
+      "mode": "normalize",
+      "rewrite": "−0 ⇔ 0",
+      "conditions": null,
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "arithmetic"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "arithmetic"
+        ]
+      }
+    },
+    {
+      "rule_id": "A012",
+      "family": "arithmetic",
+      "mode": "normalize",
+      "rewrite": "x − y ⇔ x + −y",
+      "conditions": null,
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "arithmetic"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "arithmetic"
+        ]
+      }
+    },
+    {
+      "rule_id": "A013",
+      "family": "arithmetic",
+      "mode": "normalize",
+      "rewrite": "−x * y ⇔ −(x * y)",
+      "conditions": null,
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "arithmetic"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "arithmetic"
+        ]
+      }
+    },
+    {
+      "rule_id": "A015",
+      "family": "arithmetic",
+      "mode": "normalize",
+      "rewrite": "x ^ 1 ⇔ x",
+      "conditions": null,
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "arithmetic"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "arithmetic"
+        ]
+      }
+    },
+    {
+      "rule_id": "R001",
+      "family": "rational",
+      "mode": "normalize",
+      "rewrite": "x / 1 ⇔ x",
+      "conditions": null,
+      "history": {
+        "kind": "unattributed",
+        "contributors": [],
+        "topic_ids": [],
+        "review": "not_applicable",
+        "notes": "Персональная атрибуция не установлена.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": []
+      }
+    },
+    {
+      "rule_id": "R002",
+      "family": "rational",
+      "mode": "normalize",
+      "rewrite": "0 / x ⇔ 0",
+      "conditions": "x ≠ 0",
+      "history": {
+        "kind": "unattributed",
+        "contributors": [],
+        "topic_ids": [],
+        "review": "not_applicable",
+        "notes": "Персональная атрибуция не установлена.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": []
+      }
+    },
+    {
+      "rule_id": "R003",
+      "family": "rational",
+      "mode": "normalize",
+      "rewrite": "x / x ⇔ 1",
+      "conditions": "x ≠ 0",
+      "history": {
+        "kind": "unattributed",
+        "contributors": [],
+        "topic_ids": [],
+        "review": "not_applicable",
+        "notes": "Персональная атрибуция не установлена.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": []
+      }
+    },
+    {
+      "rule_id": "R004",
+      "family": "rational",
+      "mode": "normalize",
+      "rewrite": "a * b / (a * c) ⇔ b / c",
+      "conditions": "a ≠ 0 ∧ c ≠ 0",
+      "history": {
+        "kind": "unattributed",
+        "contributors": [],
+        "topic_ids": [],
+        "review": "not_applicable",
+        "notes": "Персональная атрибуция не установлена.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": []
+      }
+    },
+    {
+      "rule_id": "R005",
+      "family": "rational",
+      "mode": "normalize",
+      "rewrite": "a / c + b / c ⇔ (a + b) / c",
+      "conditions": "c ≠ 0",
+      "history": {
+        "kind": "unattributed",
+        "contributors": [],
+        "topic_ids": [],
+        "review": "not_applicable",
+        "notes": "Персональная атрибуция не установлена.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": []
+      }
+    },
+    {
+      "rule_id": "R006",
+      "family": "rational",
+      "mode": "normalize",
+      "rewrite": "a / c − b / c ⇔ (a − b) / c",
+      "conditions": "c ≠ 0",
+      "history": {
+        "kind": "unattributed",
+        "contributors": [],
+        "topic_ids": [],
+        "review": "not_applicable",
+        "notes": "Персональная атрибуция не установлена.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": []
+      }
+    },
+    {
+      "rule_id": "R007",
+      "family": "rational",
+      "mode": "normalize",
+      "rewrite": "a / b + c / d ⇔ (a * d + c * b) / (b * d)",
+      "conditions": "b ≠ 0 ∧ d ≠ 0",
+      "history": {
+        "kind": "unattributed",
+        "contributors": [],
+        "topic_ids": [],
+        "review": "not_applicable",
+        "notes": "Персональная атрибуция не установлена.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": []
+      }
+    },
+    {
+      "rule_id": "R008",
+      "family": "rational",
+      "mode": "normalize",
+      "rewrite": "a / b * (c / d) ⇔ a * c / (b * d)",
+      "conditions": "b ≠ 0 ∧ d ≠ 0",
+      "history": {
+        "kind": "unattributed",
+        "contributors": [],
+        "topic_ids": [],
+        "review": "not_applicable",
+        "notes": "Персональная атрибуция не установлена.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": []
+      }
+    },
+    {
+      "rule_id": "R009",
+      "family": "rational",
+      "mode": "normalize",
+      "rewrite": "a / b / (c / d) ⇔ a * d / (b * c)",
+      "conditions": "b ≠ 0 ∧ c ≠ 0 ∧ d ≠ 0",
+      "history": {
+        "kind": "unattributed",
+        "contributors": [],
+        "topic_ids": [],
+        "review": "not_applicable",
+        "notes": "Персональная атрибуция не установлена.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": []
+      }
+    },
+    {
+      "rule_id": "P001",
+      "family": "powers",
+      "mode": "normalize",
+      "rewrite": "x ^ 0 ⇔ 1",
+      "conditions": "x ≠ 0",
+      "history": {
+        "kind": "unattributed",
+        "contributors": [],
+        "topic_ids": [],
+        "review": "not_applicable",
+        "notes": "Персональная атрибуция не установлена.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": []
+      }
+    },
+    {
+      "rule_id": "P002",
+      "family": "powers",
+      "mode": "normalize",
+      "rewrite": "x ^ −n ⇔ 1 / x ^ n",
+      "conditions": "n ∈ N ∧ x ≠ 0",
+      "history": {
+        "kind": "unattributed",
+        "contributors": [],
+        "topic_ids": [],
+        "review": "not_applicable",
+        "notes": "Персональная атрибуция не установлена.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": []
+      }
+    },
+    {
+      "rule_id": "P003",
+      "family": "powers",
+      "mode": "normalize",
+      "rewrite": "x ^ m * x ^ n ⇔ x ^ (m + n)",
+      "conditions": "x ≠ 0 ∧ m ∈ Z ∧ n ∈ Z",
+      "history": {
+        "kind": "unattributed",
+        "contributors": [],
+        "topic_ids": [],
+        "review": "not_applicable",
+        "notes": "Персональная атрибуция не установлена.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": []
+      }
+    },
+    {
+      "rule_id": "P004",
+      "family": "powers",
+      "mode": "normalize",
+      "rewrite": "x ^ m / x ^ n ⇔ x ^ (m − n)",
+      "conditions": "x ≠ 0 ∧ m ∈ Z ∧ n ∈ Z",
+      "history": {
+        "kind": "unattributed",
+        "contributors": [],
+        "topic_ids": [],
+        "review": "not_applicable",
+        "notes": "Персональная атрибуция не установлена.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": []
+      }
+    },
+    {
+      "rule_id": "P005",
+      "family": "powers",
+      "mode": "normalize",
+      "rewrite": "(x ^ m) ^ n ⇔ x ^ (m * n)",
+      "conditions": "x ≠ 0 ∧ m ∈ Z ∧ n ∈ Z",
+      "history": {
+        "kind": "unattributed",
+        "contributors": [],
+        "topic_ids": [],
+        "review": "not_applicable",
+        "notes": "Персональная атрибуция не установлена.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": []
+      }
+    },
+    {
+      "rule_id": "P006",
+      "family": "powers",
+      "mode": "normalize",
+      "rewrite": "(x * y) ^ n ⇔ x ^ n * y ^ n",
+      "conditions": "n ∈ N",
+      "history": {
+        "kind": "unattributed",
+        "contributors": [],
+        "topic_ids": [],
+        "review": "not_applicable",
+        "notes": "Персональная атрибуция не установлена.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": []
+      }
+    },
+    {
+      "rule_id": "P007",
+      "family": "powers",
+      "mode": "normalize",
+      "rewrite": "(x / y) ^ n ⇔ x ^ n / y ^ n",
+      "conditions": "n ∈ N ∧ y ≠ 0",
+      "history": {
+        "kind": "unattributed",
+        "contributors": [],
+        "topic_ids": [],
+        "review": "not_applicable",
+        "notes": "Персональная атрибуция не установлена.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": []
+      }
+    },
+    {
+      "rule_id": "P008",
+      "family": "powers",
+      "mode": "normalize",
+      "rewrite": "(-x) ^ 2 ⇔ x ^ 2",
+      "conditions": null,
+      "history": {
+        "kind": "unattributed",
+        "contributors": [],
+        "topic_ids": [],
+        "review": "not_applicable",
+        "notes": "Персональная атрибуция не установлена.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": []
+      }
+    },
+    {
+      "rule_id": "P009",
+      "family": "powers",
+      "mode": "normalize",
+      "rewrite": "(x + y) ^ 2 ⇔ x ^ 2 + 2 * x * y + y ^ 2",
+      "conditions": null,
+      "history": {
+        "kind": "unattributed",
+        "contributors": [],
+        "topic_ids": [],
+        "review": "not_applicable",
+        "notes": "Персональная атрибуция не установлена.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": []
+      }
+    },
+    {
+      "rule_id": "P010",
+      "family": "powers",
+      "mode": "normalize",
+      "rewrite": "(x − y) ^ 2 ⇔ x ^ 2 − 2 * x * y + y ^ 2",
+      "conditions": null,
+      "history": {
+        "kind": "unattributed",
+        "contributors": [],
+        "topic_ids": [],
+        "review": "not_applicable",
+        "notes": "Персональная атрибуция не установлена.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": []
+      }
+    },
+    {
+      "rule_id": "S001",
+      "family": "roots",
+      "mode": "normalize",
+      "rewrite": "sqrt(x ^ 2) ⇔ |x|",
+      "conditions": "x ∈ R",
+      "history": {
+        "kind": "unattributed",
+        "contributors": [],
+        "topic_ids": [],
+        "review": "not_applicable",
+        "notes": "Персональная атрибуция не установлена.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": []
+      }
+    },
+    {
+      "rule_id": "S002",
+      "family": "roots",
+      "mode": "normalize",
+      "rewrite": "sqrt(x) ^ 2 ⇔ x",
+      "conditions": "x ≥ 0",
+      "history": {
+        "kind": "unattributed",
+        "contributors": [],
+        "topic_ids": [],
+        "review": "not_applicable",
+        "notes": "Персональная атрибуция не установлена.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": []
+      }
+    },
+    {
+      "rule_id": "S003",
+      "family": "roots",
+      "mode": "normalize",
+      "rewrite": "sqrt(a * b) ⇔ sqrt(a) * sqrt(b)",
+      "conditions": "a ≥ 0 ∧ b ≥ 0",
+      "history": {
+        "kind": "unattributed",
+        "contributors": [],
+        "topic_ids": [],
+        "review": "not_applicable",
+        "notes": "Персональная атрибуция не установлена.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": []
+      }
+    },
+    {
+      "rule_id": "S004",
+      "family": "roots",
+      "mode": "normalize",
+      "rewrite": "sqrt(a / b) ⇔ sqrt(a) / sqrt(b)",
+      "conditions": "a ≥ 0 ∧ b > 0",
+      "history": {
+        "kind": "unattributed",
+        "contributors": [],
+        "topic_ids": [],
+        "review": "not_applicable",
+        "notes": "Персональная атрибуция не установлена.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": []
+      }
+    },
+    {
+      "rule_id": "S005",
+      "family": "absolute",
+      "mode": "normalize",
+      "rewrite": "|−x| ⇔ |x|",
+      "conditions": null,
+      "history": {
+        "kind": "unattributed",
+        "contributors": [],
+        "topic_ids": [],
+        "review": "not_applicable",
+        "notes": "Персональная атрибуция не установлена.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": []
+      }
+    },
+    {
+      "rule_id": "S006",
+      "family": "absolute",
+      "mode": "normalize",
+      "rewrite": "||x|| ⇔ |x|",
+      "conditions": null,
+      "history": {
+        "kind": "unattributed",
+        "contributors": [],
+        "topic_ids": [],
+        "review": "not_applicable",
+        "notes": "Персональная атрибуция не установлена.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": []
+      }
+    },
+    {
+      "rule_id": "S007",
+      "family": "absolute",
+      "mode": "normalize",
+      "rewrite": "|x| ^ 2 ⇔ x ^ 2",
+      "conditions": "x ∈ R",
+      "history": {
+        "kind": "unattributed",
+        "contributors": [],
+        "topic_ids": [],
+        "review": "not_applicable",
+        "notes": "Персональная атрибуция не установлена.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": []
+      }
+    },
+    {
+      "rule_id": "S008",
+      "family": "absolute",
+      "mode": "normalize",
+      "rewrite": "|a * b| ⇔ |a| * |b|",
+      "conditions": "a ∈ R ∧ b ∈ R",
+      "history": {
+        "kind": "unattributed",
+        "contributors": [],
+        "topic_ids": [],
+        "review": "not_applicable",
+        "notes": "Персональная атрибуция не установлена.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": []
+      }
+    },
+    {
+      "rule_id": "T001",
+      "family": "trigonometry",
+      "mode": "normalize",
+      "rewrite": "sin(−x) ⇔ −sin x",
+      "conditions": "x ∈ R",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "trigonometry"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "trigonometry"
+        ]
+      }
+    },
+    {
+      "rule_id": "T002",
+      "family": "trigonometry",
+      "mode": "normalize",
+      "rewrite": "cos(−x) ⇔ cos x",
+      "conditions": "x ∈ R",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "trigonometry"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "trigonometry"
+        ]
+      }
+    },
+    {
+      "rule_id": "T003",
+      "family": "trigonometry",
+      "mode": "normalize",
+      "rewrite": "tan x ⇔ sin x / cos x",
+      "conditions": "cos x ≠ 0",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "trigonometry"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "trigonometry"
+        ]
+      }
+    },
+    {
+      "rule_id": "T004",
+      "family": "trigonometry",
+      "mode": "normalize",
+      "rewrite": "cot x ⇔ cos x / sin x",
+      "conditions": "sin x ≠ 0",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "trigonometry"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "trigonometry"
+        ]
+      }
+    },
+    {
+      "rule_id": "T005",
+      "family": "trigonometry",
+      "mode": "normalize",
+      "rewrite": "sin^2 x + cos^2 x ⇔ 1",
+      "conditions": "x ∈ R",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "trigonometry"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "trigonometry"
+        ]
+      }
+    },
+    {
+      "rule_id": "T006",
+      "family": "trigonometry",
+      "mode": "manual_only",
+      "rewrite": "sin(a + b) ⇔ sin a * cos b + cos a * sin b",
+      "conditions": "a ∈ R ∧ b ∈ R",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "trigonometry"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "trigonometry"
+        ]
+      }
+    },
+    {
+      "rule_id": "T007",
+      "family": "trigonometry",
+      "mode": "manual_only",
+      "rewrite": "sin(a − b) ⇔ sin a * cos b − cos a * sin b",
+      "conditions": "a ∈ R ∧ b ∈ R",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "trigonometry"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "trigonometry"
+        ]
+      }
+    },
+    {
+      "rule_id": "T008",
+      "family": "trigonometry",
+      "mode": "manual_only",
+      "rewrite": "cos(a + b) ⇔ cos a * cos b − sin a * sin b",
+      "conditions": "a ∈ R ∧ b ∈ R",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "trigonometry"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "trigonometry"
+        ]
+      }
+    },
+    {
+      "rule_id": "T009",
+      "family": "trigonometry",
+      "mode": "manual_only",
+      "rewrite": "cos(a − b) ⇔ cos a * cos b + sin a * sin b",
+      "conditions": "a ∈ R ∧ b ∈ R",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "trigonometry"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "trigonometry"
+        ]
+      }
+    },
+    {
+      "rule_id": "T010",
+      "family": "trigonometry",
+      "mode": "manual_only",
+      "rewrite": "tan(a + b) ⇔ (tan a + tan b) / (1 − tan a tan b)",
+      "conditions": "a ∈ R ∧ b ∈ R ∧ cos a ≠ 0 ∧ cos b ≠ 0 ∧ cos(a + b) ≠ 0",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "trigonometry"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "trigonometry"
+        ]
+      }
+    },
+    {
+      "rule_id": "T011",
+      "family": "trigonometry",
+      "mode": "manual_only",
+      "rewrite": "tan(a − b) ⇔ (tan a − tan b) / (1 + tan a tan b)",
+      "conditions": "a ∈ R ∧ b ∈ R ∧ cos a ≠ 0 ∧ cos b ≠ 0 ∧ cos(a − b) ≠ 0",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "trigonometry"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "trigonometry"
+        ]
+      }
+    },
+    {
+      "rule_id": "T012",
+      "family": "trigonometry",
+      "mode": "manual_only",
+      "rewrite": "sin 2x ⇔ 2 sin x cos x",
+      "conditions": "x ∈ R",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "trigonometry"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "trigonometry"
+        ]
+      }
+    },
+    {
+      "rule_id": "T013",
+      "family": "trigonometry",
+      "mode": "manual_only",
+      "rewrite": "cos 2x ⇔ cos^2 x − sin^2 x",
+      "conditions": "x ∈ R",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "trigonometry"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "trigonometry"
+        ]
+      }
+    },
+    {
+      "rule_id": "T014",
+      "family": "trigonometry",
+      "mode": "manual_only",
+      "rewrite": "tan 2x ⇔ 2 * tan x / (1 − tan^2 x)",
+      "conditions": "x ∈ R ∧ cos x ≠ 0 ∧ cos 2x ≠ 0",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "trigonometry"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "trigonometry"
+        ]
+      }
+    },
+    {
+      "rule_id": "T015",
+      "family": "trigonometry",
+      "mode": "manual_only",
+      "rewrite": "sin^2 x ⇔ (1 − cos 2x) / 2",
+      "conditions": "x ∈ R",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "trigonometry"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "trigonometry"
+        ]
+      }
+    },
+    {
+      "rule_id": "T016",
+      "family": "trigonometry",
+      "mode": "manual_only",
+      "rewrite": "cos^2 x ⇔ (1 + cos 2x) / 2",
+      "conditions": "x ∈ R",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "trigonometry"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "trigonometry"
+        ]
+      }
+    },
+    {
+      "rule_id": "T017",
+      "family": "trigonometry",
+      "mode": "manual_only",
+      "rewrite": "sin a + sin b ⇔ 2 sin((a + b) / 2) cos((a − b) / 2)",
+      "conditions": "a ∈ R ∧ b ∈ R",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "trigonometry"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "trigonometry"
+        ]
+      }
+    },
+    {
+      "rule_id": "T018",
+      "family": "trigonometry",
+      "mode": "manual_only",
+      "rewrite": "sin a − sin b ⇔ 2 cos((a + b) / 2) sin((a − b) / 2)",
+      "conditions": "a ∈ R ∧ b ∈ R",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "trigonometry"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "trigonometry"
+        ]
+      }
+    },
+    {
+      "rule_id": "T019",
+      "family": "trigonometry",
+      "mode": "manual_only",
+      "rewrite": "cos a + cos b ⇔ 2 cos((a + b) / 2) cos((a − b) / 2)",
+      "conditions": "a ∈ R ∧ b ∈ R",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "trigonometry"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "trigonometry"
+        ]
+      }
+    },
+    {
+      "rule_id": "T020",
+      "family": "trigonometry",
+      "mode": "manual_only",
+      "rewrite": "cos a − cos b ⇔ −2 * sin((a + b) / 2) * sin((a − b) / 2)",
+      "conditions": "a ∈ R ∧ b ∈ R",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "trigonometry"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "trigonometry"
+        ]
+      }
+    },
+    {
+      "rule_id": "T021",
+      "family": "trigonometry",
+      "mode": "manual_only",
+      "rewrite": "sin a * sin b ⇔ (cos(a − b) − cos(a + b)) / 2",
+      "conditions": "a ∈ R ∧ b ∈ R",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "trigonometry"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "trigonometry"
+        ]
+      }
+    },
+    {
+      "rule_id": "T022",
+      "family": "trigonometry",
+      "mode": "manual_only",
+      "rewrite": "cos a * cos b ⇔ (cos(a − b) + cos(a + b)) / 2",
+      "conditions": "a ∈ R ∧ b ∈ R",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "trigonometry"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "trigonometry"
+        ]
+      }
+    },
+    {
+      "rule_id": "T023",
+      "family": "trigonometry",
+      "mode": "manual_only",
+      "rewrite": "sin a * cos b ⇔ (sin(a + b) + sin(a − b)) / 2",
+      "conditions": "a ∈ R ∧ b ∈ R",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "trigonometry"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "trigonometry"
+        ]
+      }
+    },
+    {
+      "rule_id": "T024",
+      "family": "trigonometry",
+      "mode": "manual_only",
+      "rewrite": "sin(π / 2 + x) ⇔ cos x",
+      "conditions": "x ∈ R",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "trigonometry"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "trigonometry"
+        ]
+      }
+    },
+    {
+      "rule_id": "T025",
+      "family": "trigonometry",
+      "mode": "manual_only",
+      "rewrite": "sin(π / 2 − x) ⇔ cos x",
+      "conditions": "x ∈ R",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "trigonometry"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "trigonometry"
+        ]
+      }
+    },
+    {
+      "rule_id": "T026",
+      "family": "trigonometry",
+      "mode": "manual_only",
+      "rewrite": "cos(π / 2 + x) ⇔ −sin x",
+      "conditions": "x ∈ R",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "trigonometry"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "trigonometry"
+        ]
+      }
+    },
+    {
+      "rule_id": "T027",
+      "family": "trigonometry",
+      "mode": "manual_only",
+      "rewrite": "cos(π / 2 − x) ⇔ sin x",
+      "conditions": "x ∈ R",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "trigonometry"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "trigonometry"
+        ]
+      }
+    },
+    {
+      "rule_id": "T028",
+      "family": "trigonometry",
+      "mode": "manual_only",
+      "rewrite": "sin(π + x) ⇔ −sin x",
+      "conditions": "x ∈ R",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "trigonometry"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "trigonometry"
+        ]
+      }
+    },
+    {
+      "rule_id": "T029",
+      "family": "trigonometry",
+      "mode": "manual_only",
+      "rewrite": "sin(π − x) ⇔ sin x",
+      "conditions": "x ∈ R",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "trigonometry"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "trigonometry"
+        ]
+      }
+    },
+    {
+      "rule_id": "T030",
+      "family": "trigonometry",
+      "mode": "manual_only",
+      "rewrite": "cos(π + x) ⇔ −cos x",
+      "conditions": "x ∈ R",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "trigonometry"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "trigonometry"
+        ]
+      }
+    },
+    {
+      "rule_id": "T031",
+      "family": "trigonometry",
+      "mode": "manual_only",
+      "rewrite": "cos(π − x) ⇔ −cos x",
+      "conditions": "x ∈ R",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "trigonometry"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "trigonometry"
+        ]
+      }
+    },
+    {
+      "rule_id": "L007",
+      "family": "logarithms",
+      "mode": "normalize",
+      "rewrite": "exp(a + b) ⇔ exp(a) * exp(b)",
+      "conditions": "a ∈ R ∧ b ∈ R",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "logarithms"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "logarithms"
+        ]
+      }
+    },
+    {
+      "rule_id": "E001",
+      "family": "equations",
+      "mode": "manual_only",
+      "rewrite": "l = r ⇔ r = l",
+      "conditions": null,
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "algebra",
+          "equality"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "algebra",
+          "equality"
+        ]
+      }
+    },
+    {
+      "rule_id": "E002",
+      "family": "equations",
+      "mode": "manual_only",
+      "rewrite": "l = r ⇔ l + t = r + t",
+      "conditions": null,
+      "parameters": [
+        "t"
+      ],
+      "history": {
+        "kind": "documented_historical_analogue",
+        "contributors": [
+          {
+            "person_id": "euclid",
+            "role": "classical_formulation",
+            "source_url": "https://www.maths.tcd.ie/~dwilkins/Euclid/Elements_Heath1908/bk01_BookI/EuclidElementsBk01CommonNotions_Heath1908.php"
+          }
+        ],
+        "topic_ids": [
+          "algebra",
+          "equality"
+        ],
+        "review": "historical_sources",
+        "notes": "Исторический аналог правила, не авторство современной символической записи.",
+        "date": {
+          "precision": "year",
+          "year": -300,
+          "kind": "classical_formulation",
+          "approximate": true,
+          "source_url": "https://www.maths.tcd.ie/~dwilkins/Euclid/Elements_Heath1908/bk01_BookI/EuclidElementsBk01CommonNotions_Heath1908.php"
+        },
+        "context_dates": [
+          "algebra",
+          "equality"
+        ]
+      },
+      "min_grade": 7
+    },
+    {
+      "rule_id": "E003",
+      "family": "equations",
+      "mode": "manual_only",
+      "rewrite": "l = r ⇔ l * t = r * t",
+      "conditions": "t ≠ 0",
+      "parameters": [
+        "t"
+      ],
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "algebra",
+          "equality"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "algebra",
+          "equality"
+        ]
+      },
+      "min_grade": 7
+    },
+    {
+      "rule_id": "E004",
+      "family": "equations",
+      "mode": "manual_only",
+      "rewrite": "l = r ⇔ l / t = r / t",
+      "conditions": "t ≠ 0",
+      "parameters": [
+        "t"
+      ],
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "algebra",
+          "equality"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "algebra",
+          "equality"
+        ]
+      },
+      "min_grade": 7
+    },
+    {
+      "rule_id": "E005",
+      "family": "equations",
+      "mode": "manual_only",
+      "rewrite": "x + a = b ⇔ x = b − a",
+      "conditions": null,
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "algebra",
+          "equality"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "algebra",
+          "equality"
+        ]
+      }
+    },
+    {
+      "rule_id": "E006",
+      "family": "equations",
+      "mode": "manual_only",
+      "rewrite": "a / b = c ⇔ a = b * c",
+      "conditions": "b ≠ 0",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "algebra",
+          "equality"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "algebra",
+          "equality"
+        ]
+      }
+    },
+    {
+      "rule_id": "ILT01",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l < r ⇔ l + t < r + t",
+      "conditions": null,
+      "parameters": [
+        "t"
+      ],
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "order_notation"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
+      },
+      "min_grade": 8
+    },
+    {
+      "rule_id": "ILT02",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l < r ⇔ l * t < r * t",
+      "conditions": "t > 0",
+      "parameters": [
+        "t"
+      ],
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "order_notation"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
+      },
+      "min_grade": 8
+    },
+    {
+      "rule_id": "ILT03",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l < r ⇔ l * t > r * t",
+      "conditions": "t < 0",
+      "parameters": [
+        "t"
+      ],
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "order_notation"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
+      },
+      "min_grade": 8
+    },
+    {
+      "rule_id": "ILE01",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l ≤ r ⇔ l + t ≤ r + t",
+      "conditions": null,
+      "parameters": [
+        "t"
+      ],
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "order_notation"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
+      },
+      "min_grade": 8
+    },
+    {
+      "rule_id": "ILE02",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l ≤ r ⇔ l * t ≤ r * t",
+      "conditions": "t > 0",
+      "parameters": [
+        "t"
+      ],
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "order_notation"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
+      },
+      "min_grade": 8
+    },
+    {
+      "rule_id": "ILE03",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l ≤ r ⇔ l * t ≥ r * t",
+      "conditions": "t < 0",
+      "parameters": [
+        "t"
+      ],
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "order_notation"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
+      },
+      "min_grade": 8
+    },
+    {
+      "rule_id": "IGT01",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l > r ⇔ l + t > r + t",
+      "conditions": null,
+      "parameters": [
+        "t"
+      ],
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "order_notation"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
+      },
+      "min_grade": 8
+    },
+    {
+      "rule_id": "IGT02",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l > r ⇔ l * t > r * t",
+      "conditions": "t > 0",
+      "parameters": [
+        "t"
+      ],
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "order_notation"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
+      },
+      "min_grade": 8
+    },
+    {
+      "rule_id": "IGT03",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l > r ⇔ l * t < r * t",
+      "conditions": "t < 0",
+      "parameters": [
+        "t"
+      ],
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "order_notation"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
+      },
+      "min_grade": 8
+    },
+    {
+      "rule_id": "IGE01",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l ≥ r ⇔ l + t ≥ r + t",
+      "conditions": null,
+      "parameters": [
+        "t"
+      ],
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "order_notation"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
+      },
+      "min_grade": 8
+    },
+    {
+      "rule_id": "IGE02",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l ≥ r ⇔ l * t ≥ r * t",
+      "conditions": "t > 0",
+      "parameters": [
+        "t"
+      ],
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "order_notation"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
+      },
+      "min_grade": 8
+    },
+    {
+      "rule_id": "IGE03",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l ≥ r ⇔ l * t ≤ r * t",
+      "conditions": "t < 0",
+      "parameters": [
+        "t"
+      ],
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "order_notation"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
+      },
+      "min_grade": 8
+    },
+    {
+      "rule_id": "L008",
+      "family": "logarithms",
+      "mode": "normalize",
+      "rewrite": "log(a; 1) ⇔ 0",
+      "conditions": "a > 0 ∧ a ≠ 1",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "logarithms"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "logarithms"
+        ]
+      }
+    },
+    {
+      "rule_id": "L009",
+      "family": "logarithms",
+      "mode": "normalize",
+      "rewrite": "log(a; a) ⇔ 1",
+      "conditions": "a > 0 ∧ a ≠ 1",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "logarithms"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "logarithms"
+        ]
+      }
+    },
+    {
+      "rule_id": "L010",
+      "family": "logarithms",
+      "mode": "normalize",
+      "rewrite": "log(a; b * c) ⇔ log(a; b) + log(a; c)",
+      "conditions": "a > 0 ∧ a ≠ 1 ∧ b > 0 ∧ c > 0",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "logarithms"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "logarithms"
+        ]
+      }
+    },
+    {
+      "rule_id": "L011",
+      "family": "logarithms",
+      "mode": "normalize",
+      "rewrite": "log(a; b / c) ⇔ log(a; b) − log(a; c)",
+      "conditions": "a > 0 ∧ a ≠ 1 ∧ b > 0 ∧ c > 0",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "logarithms"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "logarithms"
+        ]
+      }
+    },
+    {
+      "rule_id": "L012",
+      "family": "logarithms",
+      "mode": "normalize",
+      "rewrite": "log(a; b ^ x) ⇔ x * log(a; b)",
+      "conditions": "a > 0 ∧ a ≠ 1 ∧ b > 0 ∧ x ∈ R",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "logarithms"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "logarithms"
+        ]
+      }
+    },
+    {
+      "rule_id": "L013",
+      "family": "logarithms",
+      "mode": "normalize",
+      "rewrite": "log(a; sqrt(b)) ⇔ (1 / 2) * log(a; b)",
+      "conditions": "a > 0 ∧ a ≠ 1 ∧ b > 0",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "logarithms"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "logarithms"
+        ]
+      }
+    },
+    {
+      "rule_id": "L014",
+      "family": "logarithms",
+      "mode": "normalize",
+      "rewrite": "log(a; a ^ x) ⇔ x",
+      "conditions": "a > 0 ∧ a ≠ 1 ∧ x ∈ R",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "logarithms"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "logarithms"
+        ]
+      }
+    },
+    {
+      "rule_id": "L015",
+      "family": "logarithms",
+      "mode": "normalize",
+      "rewrite": "a ^ (log(a; b)) ⇔ b",
+      "conditions": "a > 0 ∧ a ≠ 1 ∧ b > 0",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "logarithms"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "logarithms"
+        ]
+      }
+    },
+    {
+      "rule_id": "L016",
+      "family": "logarithms",
+      "mode": "manual_only",
+      "rewrite": "log(a; b) ⇔ 1 / log(b; a)",
+      "conditions": "a > 0 ∧ a ≠ 1 ∧ b > 0 ∧ b ≠ 1",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "logarithms"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "logarithms"
+        ]
+      }
+    },
+    {
+      "rule_id": "L017",
+      "family": "logarithms",
+      "mode": "manual_only",
+      "rewrite": "log(a; b) ⇔ log(c; b) / log(c; a)",
+      "conditions": "a > 0 ∧ a ≠ 1 ∧ b > 0 ∧ c > 0 ∧ c ≠ 1",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "logarithms"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "logarithms"
+        ]
+      }
+    },
+    {
+      "rule_id": "L018",
+      "family": "logarithms",
+      "mode": "normalize",
+      "rewrite": "log(a; 1 / b) ⇔ −log(a; b)",
+      "conditions": "a > 0 ∧ a ≠ 1 ∧ b > 0",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "logarithms"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "logarithms"
+        ]
+      }
+    },
+    {
+      "rule_id": "L019",
+      "family": "logarithms",
+      "mode": "normalize",
+      "rewrite": "log(a ^ x; b) ⇔ log(a; b) / x",
+      "conditions": "a > 0 ∧ a ≠ 1 ∧ b > 0 ∧ x ∈ R ∧ x ≠ 0",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "logarithms"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "logarithms"
+        ]
+      }
+    },
+    {
+      "rule_id": "L020",
+      "family": "logarithms",
+      "mode": "manual_only",
+      "rewrite": "log(a; b) / x ⇔ log(a ^ x; b)",
+      "conditions": "a > 0 ∧ a ≠ 1 ∧ b > 0 ∧ x ∈ R ∧ x ≠ 0",
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "logarithms"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "logarithms"
+        ]
+      },
+      "presentation_alias_of": "L019"
+    },
+    {
+      "rule_id": "FBS001",
+      "family": "equations",
+      "mode": "manual_only",
+      "rewrite": "l = r ⇒ l ^ (2 * n) = r ^ (2 * n)",
+      "conditions": "n ∈ N",
+      "min_grade": 8,
+      "parameters": [
+        "n"
+      ],
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "algebra",
+          "equality"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "algebra",
+          "equality"
+        ]
+      }
+    },
+    {
+      "rule_id": "FBS002",
+      "family": "equations",
+      "mode": "manual_only",
+      "rewrite": "l = r ⇔ l ^ (2 * n) = r ^ (2 * n)",
+      "conditions": "n ∈ N ∧ l ≥ 0 ∧ r ≥ 0",
+      "min_grade": 8,
+      "parameters": [
+        "n"
+      ],
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "algebra",
+          "equality"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "algebra",
+          "equality"
+        ]
+      }
+    },
+    {
+      "rule_id": "FBS003",
+      "family": "equations",
+      "mode": "manual_only",
+      "rewrite": "l = r ⇔ l ^ (2 * n) = r ^ (2 * n)",
+      "conditions": "n ∈ N ∧ l ≤ 0 ∧ r ≤ 0",
+      "min_grade": 8,
+      "parameters": [
+        "n"
+      ],
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "algebra",
+          "equality"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "algebra",
+          "equality"
+        ]
+      }
+    },
+    {
+      "rule_id": "FBS004",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l > r ⇔ l ^ (2 * n) > r ^ (2 * n)",
+      "conditions": "n ∈ N ∧ l ≥ 0 ∧ r ≥ 0",
+      "min_grade": 8,
+      "parameters": [
+        "n"
+      ],
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "order_notation"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
+      }
+    },
+    {
+      "rule_id": "FBS005",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l > r ⇔ l ^ (2 * n) < r ^ (2 * n)",
+      "conditions": "n ∈ N ∧ l ≤ 0 ∧ r ≤ 0",
+      "min_grade": 8,
+      "parameters": [
+        "n"
+      ],
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "order_notation"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
+      }
+    },
+    {
+      "rule_id": "FBS006",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l ≥ r ⇔ l ^ (2 * n) ≥ r ^ (2 * n)",
+      "conditions": "n ∈ N ∧ l ≥ 0 ∧ r ≥ 0",
+      "min_grade": 8,
+      "parameters": [
+        "n"
+      ],
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "order_notation"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
+      }
+    },
+    {
+      "rule_id": "FBS007",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l ≥ r ⇔ l ^ (2 * n) ≤ r ^ (2 * n)",
+      "conditions": "n ∈ N ∧ l ≤ 0 ∧ r ≤ 0",
+      "min_grade": 8,
+      "parameters": [
+        "n"
+      ],
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "order_notation"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
+      }
+    },
+    {
+      "rule_id": "FBS008",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l ≤ r ⇔ l ^ (2 * n) ≤ r ^ (2 * n)",
+      "conditions": "n ∈ N ∧ l ≥ 0 ∧ r ≥ 0",
+      "min_grade": 8,
+      "parameters": [
+        "n"
+      ],
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "order_notation"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
+      }
+    },
+    {
+      "rule_id": "FBS009",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l ≤ r ⇔ l ^ (2 * n) ≥ r ^ (2 * n)",
+      "conditions": "n ∈ N ∧ l ≤ 0 ∧ r ≤ 0",
+      "min_grade": 8,
+      "parameters": [
+        "n"
+      ],
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "order_notation"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
+      }
+    },
+    {
+      "rule_id": "FBS010",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l < r ⇔ l ^ (2 * n) < r ^ (2 * n)",
+      "conditions": "n ∈ N ∧ l ≥ 0 ∧ r ≥ 0",
+      "min_grade": 8,
+      "parameters": [
+        "n"
+      ],
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "order_notation"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
+      }
+    },
+    {
+      "rule_id": "FBS011",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l < r ⇔ l ^ (2 * n) > r ^ (2 * n)",
+      "conditions": "n ∈ N ∧ l ≤ 0 ∧ r ≤ 0",
+      "min_grade": 8,
+      "parameters": [
+        "n"
+      ],
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "order_notation"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
+      }
+    },
+    {
+      "rule_id": "FBS012",
+      "family": "equations",
+      "mode": "manual_only",
+      "rewrite": "l = r ⇔ l ^ (2 * n + 1) = r ^ (2 * n + 1)",
+      "conditions": "n ∈ N",
+      "min_grade": 8,
+      "parameters": [
+        "n"
+      ],
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "algebra",
+          "equality"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "algebra",
+          "equality"
+        ]
+      }
+    },
+    {
+      "rule_id": "FBS013",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l > r ⇔ l ^ (2 * n + 1) > r ^ (2 * n + 1)",
+      "conditions": "n ∈ N",
+      "min_grade": 8,
+      "parameters": [
+        "n"
+      ],
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "order_notation"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
+      }
+    },
+    {
+      "rule_id": "FBS014",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l ≥ r ⇔ l ^ (2 * n + 1) ≥ r ^ (2 * n + 1)",
+      "conditions": "n ∈ N",
+      "min_grade": 8,
+      "parameters": [
+        "n"
+      ],
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "order_notation"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
+      }
+    },
+    {
+      "rule_id": "FBS015",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l ≤ r ⇔ l ^ (2 * n + 1) ≤ r ^ (2 * n + 1)",
+      "conditions": "n ∈ N",
+      "min_grade": 8,
+      "parameters": [
+        "n"
+      ],
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "order_notation"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
+      }
+    },
+    {
+      "rule_id": "FBS016",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l < r ⇔ l ^ (2 * n + 1) < r ^ (2 * n + 1)",
+      "conditions": "n ∈ N",
+      "min_grade": 8,
+      "parameters": [
+        "n"
+      ],
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "order_notation"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
+      }
+    },
+    {
+      "rule_id": "FBS017",
+      "family": "equations",
+      "mode": "manual_only",
+      "rewrite": "l = r ⇔ root(l; 2 * n) = root(r; 2 * n)",
+      "conditions": "n ∈ N ∧ l ≥ 0 ∧ r ≥ 0",
+      "min_grade": 8,
+      "parameters": [
+        "n"
+      ],
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "algebra",
+          "equality"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "algebra",
+          "equality"
+        ]
+      }
+    },
+    {
+      "rule_id": "FBS018",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l > r ⇔ root(l; 2 * n) > root(r; 2 * n)",
+      "conditions": "n ∈ N ∧ l ≥ 0 ∧ r ≥ 0",
+      "min_grade": 8,
+      "parameters": [
+        "n"
+      ],
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "order_notation"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
+      }
+    },
+    {
+      "rule_id": "FBS019",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l ≥ r ⇔ root(l; 2 * n) ≥ root(r; 2 * n)",
+      "conditions": "n ∈ N ∧ l ≥ 0 ∧ r ≥ 0",
+      "min_grade": 8,
+      "parameters": [
+        "n"
+      ],
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "order_notation"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
+      }
+    },
+    {
+      "rule_id": "FBS020",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l ≤ r ⇔ root(l; 2 * n) ≤ root(r; 2 * n)",
+      "conditions": "n ∈ N ∧ l ≥ 0 ∧ r ≥ 0",
+      "min_grade": 8,
+      "parameters": [
+        "n"
+      ],
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "order_notation"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
+      }
+    },
+    {
+      "rule_id": "FBS021",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l < r ⇔ root(l; 2 * n) < root(r; 2 * n)",
+      "conditions": "n ∈ N ∧ l ≥ 0 ∧ r ≥ 0",
+      "min_grade": 8,
+      "parameters": [
+        "n"
+      ],
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "order_notation"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
+      }
+    },
+    {
+      "rule_id": "FBS022",
+      "family": "equations",
+      "mode": "manual_only",
+      "rewrite": "l = r ⇔ root(l; 2 * n + 1) = root(r; 2 * n + 1)",
+      "conditions": "n ∈ N",
+      "min_grade": 8,
+      "parameters": [
+        "n"
+      ],
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "algebra",
+          "equality"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "algebra",
+          "equality"
+        ]
+      }
+    },
+    {
+      "rule_id": "FBS023",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l > r ⇔ root(l; 2 * n + 1) > root(r; 2 * n + 1)",
+      "conditions": "n ∈ N",
+      "min_grade": 8,
+      "parameters": [
+        "n"
+      ],
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "order_notation"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
+      }
+    },
+    {
+      "rule_id": "FBS024",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l ≥ r ⇔ root(l; 2 * n + 1) ≥ root(r; 2 * n + 1)",
+      "conditions": "n ∈ N",
+      "min_grade": 8,
+      "parameters": [
+        "n"
+      ],
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "order_notation"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
+      }
+    },
+    {
+      "rule_id": "FBS025",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l ≤ r ⇔ root(l; 2 * n + 1) ≤ root(r; 2 * n + 1)",
+      "conditions": "n ∈ N",
+      "min_grade": 8,
+      "parameters": [
+        "n"
+      ],
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "order_notation"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
+      }
+    },
+    {
+      "rule_id": "FBS026",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l < r ⇔ root(l; 2 * n + 1) < root(r; 2 * n + 1)",
+      "conditions": "n ∈ N",
+      "min_grade": 8,
+      "parameters": [
+        "n"
+      ],
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "order_notation"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
+      }
+    },
+    {
+      "rule_id": "FBS027",
+      "family": "equations",
+      "mode": "manual_only",
+      "rewrite": "l = r ⇔ 1 / l = 1 / r",
+      "conditions": "l ≠ 0 ∧ r ≠ 0",
+      "min_grade": 8,
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "algebra",
+          "equality"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "algebra",
+          "equality"
+        ]
+      }
+    },
+    {
+      "rule_id": "FBS028",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l > r ⇔ 1 / l < 1 / r",
+      "conditions": "l * r > 0",
+      "min_grade": 8,
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "order_notation"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
+      }
+    },
+    {
+      "rule_id": "FBS029",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l > r ⇔ 1 / l > 1 / r",
+      "conditions": "l * r < 0",
+      "min_grade": 8,
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "order_notation"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
+      }
+    },
+    {
+      "rule_id": "FBS030",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l ≥ r ⇔ 1 / l ≤ 1 / r",
+      "conditions": "l * r > 0",
+      "min_grade": 8,
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "order_notation"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
+      }
+    },
+    {
+      "rule_id": "FBS031",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l ≥ r ⇔ 1 / l ≥ 1 / r",
+      "conditions": "l * r < 0",
+      "min_grade": 8,
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "order_notation"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
+      }
+    },
+    {
+      "rule_id": "FBS032",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l ≤ r ⇔ 1 / l ≥ 1 / r",
+      "conditions": "l * r > 0",
+      "min_grade": 8,
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "order_notation"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
+      }
+    },
+    {
+      "rule_id": "FBS033",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l ≤ r ⇔ 1 / l ≤ 1 / r",
+      "conditions": "l * r < 0",
+      "min_grade": 8,
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "order_notation"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
+      }
+    },
+    {
+      "rule_id": "FBS034",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l < r ⇔ 1 / l > 1 / r",
+      "conditions": "l * r > 0",
+      "min_grade": 8,
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "order_notation"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
+      }
+    },
+    {
+      "rule_id": "FBS035",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l < r ⇔ 1 / l < 1 / r",
+      "conditions": "l * r < 0",
+      "min_grade": 8,
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "order_notation"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
+      }
+    },
+    {
+      "rule_id": "FBS036",
+      "family": "equations",
+      "mode": "manual_only",
+      "rewrite": "l = r ⇒ |l| = |r|",
+      "conditions": null,
+      "min_grade": 8,
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "algebra",
+          "equality"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "algebra",
+          "equality"
+        ]
+      }
+    },
+    {
+      "rule_id": "FBS037",
+      "family": "equations",
+      "mode": "manual_only",
+      "rewrite": "l = r ⇔ |l| = |r|",
+      "conditions": "l ≥ 0 ∧ r ≥ 0",
+      "min_grade": 8,
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "algebra",
+          "equality"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "algebra",
+          "equality"
+        ]
+      }
+    },
+    {
+      "rule_id": "FBS038",
+      "family": "equations",
+      "mode": "manual_only",
+      "rewrite": "l = r ⇔ |l| = |r|",
+      "conditions": "l ≤ 0 ∧ r ≤ 0",
+      "min_grade": 8,
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "algebra",
+          "equality"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "algebra",
+          "equality"
+        ]
+      }
+    },
+    {
+      "rule_id": "FBS039",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l > r ⇔ |l| > |r|",
+      "conditions": "l ≥ 0 ∧ r ≥ 0",
+      "min_grade": 8,
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "order_notation"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
+      }
+    },
+    {
+      "rule_id": "FBS040",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l > r ⇔ |l| < |r|",
+      "conditions": "l ≤ 0 ∧ r ≤ 0",
+      "min_grade": 8,
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "order_notation"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
+      }
+    },
+    {
+      "rule_id": "FBS041",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l ≥ r ⇔ |l| ≥ |r|",
+      "conditions": "l ≥ 0 ∧ r ≥ 0",
+      "min_grade": 8,
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "order_notation"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
+      }
+    },
+    {
+      "rule_id": "FBS042",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l ≥ r ⇔ |l| ≤ |r|",
+      "conditions": "l ≤ 0 ∧ r ≤ 0",
+      "min_grade": 8,
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "order_notation"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
+      }
+    },
+    {
+      "rule_id": "FBS043",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l ≤ r ⇔ |l| ≤ |r|",
+      "conditions": "l ≥ 0 ∧ r ≥ 0",
+      "min_grade": 8,
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "order_notation"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
+      }
+    },
+    {
+      "rule_id": "FBS044",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l ≤ r ⇔ |l| ≥ |r|",
+      "conditions": "l ≤ 0 ∧ r ≤ 0",
+      "min_grade": 8,
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "order_notation"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
+      }
+    },
+    {
+      "rule_id": "FBS045",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l < r ⇔ |l| < |r|",
+      "conditions": "l ≥ 0 ∧ r ≥ 0",
+      "min_grade": 8,
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "order_notation"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
+      }
+    },
+    {
+      "rule_id": "FBS046",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l < r ⇔ |l| > |r|",
+      "conditions": "l ≤ 0 ∧ r ≤ 0",
+      "min_grade": 8,
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "order_notation"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
+      }
+    },
+    {
+      "rule_id": "FBS047",
+      "family": "equations",
+      "mode": "manual_only",
+      "rewrite": "l = r ⇔ a ^ l = a ^ r",
+      "conditions": "a > 0 ∧ a ≠ 1",
+      "min_grade": 10,
+      "parameters": [
+        "a"
+      ],
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "algebra",
+          "equality"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "algebra",
+          "equality"
+        ]
+      }
+    },
+    {
+      "rule_id": "FBS048",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l > r ⇔ a ^ l > a ^ r",
+      "conditions": "a > 1",
+      "min_grade": 10,
+      "parameters": [
+        "a"
+      ],
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "order_notation"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
+      }
+    },
+    {
+      "rule_id": "FBS049",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l > r ⇔ a ^ l < a ^ r",
+      "conditions": "a > 0 ∧ a < 1",
+      "min_grade": 10,
+      "parameters": [
+        "a"
+      ],
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "order_notation"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
+      }
+    },
+    {
+      "rule_id": "FBS050",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l ≥ r ⇔ a ^ l ≥ a ^ r",
+      "conditions": "a > 1",
+      "min_grade": 10,
+      "parameters": [
+        "a"
+      ],
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "order_notation"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
+      }
+    },
+    {
+      "rule_id": "FBS051",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l ≥ r ⇔ a ^ l ≤ a ^ r",
+      "conditions": "a > 0 ∧ a < 1",
+      "min_grade": 10,
+      "parameters": [
+        "a"
+      ],
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "order_notation"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
+      }
+    },
+    {
+      "rule_id": "FBS052",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l ≤ r ⇔ a ^ l ≤ a ^ r",
+      "conditions": "a > 1",
+      "min_grade": 10,
+      "parameters": [
+        "a"
+      ],
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "order_notation"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
+      }
+    },
+    {
+      "rule_id": "FBS053",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l ≤ r ⇔ a ^ l ≥ a ^ r",
+      "conditions": "a > 0 ∧ a < 1",
+      "min_grade": 10,
+      "parameters": [
+        "a"
+      ],
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "order_notation"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
+      }
+    },
+    {
+      "rule_id": "FBS054",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l < r ⇔ a ^ l < a ^ r",
+      "conditions": "a > 1",
+      "min_grade": 10,
+      "parameters": [
+        "a"
+      ],
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "order_notation"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
+      }
+    },
+    {
+      "rule_id": "FBS055",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l < r ⇔ a ^ l > a ^ r",
+      "conditions": "a > 0 ∧ a < 1",
+      "min_grade": 10,
+      "parameters": [
+        "a"
+      ],
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "order_notation"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
+      }
+    },
+    {
+      "rule_id": "FBS056",
+      "family": "equations",
+      "mode": "manual_only",
+      "rewrite": "l = r ⇔ log(a; l) = log(a; r)",
+      "conditions": "l > 0 ∧ r > 0 ∧ a > 0 ∧ a ≠ 1",
+      "min_grade": 10,
+      "parameters": [
+        "a"
+      ],
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "algebra",
+          "equality"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "algebra",
+          "equality"
+        ]
+      }
+    },
+    {
+      "rule_id": "FBS057",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l > r ⇔ log(a; l) > log(a; r)",
+      "conditions": "l > 0 ∧ r > 0 ∧ a > 1",
+      "min_grade": 10,
+      "parameters": [
+        "a"
+      ],
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "order_notation"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
+      }
+    },
+    {
+      "rule_id": "FBS058",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l > r ⇔ log(a; l) < log(a; r)",
+      "conditions": "l > 0 ∧ r > 0 ∧ a > 0 ∧ a < 1",
+      "min_grade": 10,
+      "parameters": [
+        "a"
+      ],
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "order_notation"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
+      }
+    },
+    {
+      "rule_id": "FBS059",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l ≥ r ⇔ log(a; l) ≥ log(a; r)",
+      "conditions": "l > 0 ∧ r > 0 ∧ a > 1",
+      "min_grade": 10,
+      "parameters": [
+        "a"
+      ],
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "order_notation"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
+      }
+    },
+    {
+      "rule_id": "FBS060",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l ≥ r ⇔ log(a; l) ≤ log(a; r)",
+      "conditions": "l > 0 ∧ r > 0 ∧ a > 0 ∧ a < 1",
+      "min_grade": 10,
+      "parameters": [
+        "a"
+      ],
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "order_notation"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
+      }
+    },
+    {
+      "rule_id": "FBS061",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l ≤ r ⇔ log(a; l) ≤ log(a; r)",
+      "conditions": "l > 0 ∧ r > 0 ∧ a > 1",
+      "min_grade": 10,
+      "parameters": [
+        "a"
+      ],
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "order_notation"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
+      }
+    },
+    {
+      "rule_id": "FBS062",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l ≤ r ⇔ log(a; l) ≥ log(a; r)",
+      "conditions": "l > 0 ∧ r > 0 ∧ a > 0 ∧ a < 1",
+      "min_grade": 10,
+      "parameters": [
+        "a"
+      ],
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "order_notation"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
+      }
+    },
+    {
+      "rule_id": "FBS063",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l < r ⇔ log(a; l) < log(a; r)",
+      "conditions": "l > 0 ∧ r > 0 ∧ a > 1",
+      "min_grade": 10,
+      "parameters": [
+        "a"
+      ],
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "order_notation"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
+      }
+    },
+    {
+      "rule_id": "FBS064",
+      "family": "inequalities",
+      "mode": "manual_only",
+      "rewrite": "l < r ⇔ log(a; l) > log(a; r)",
+      "conditions": "l > 0 ∧ r > 0 ∧ a > 0 ∧ a < 1",
+      "min_grade": 10,
+      "parameters": [
+        "a"
+      ],
+      "history": {
+        "kind": "topic_context",
+        "contributors": [],
+        "topic_ids": [
+          "order_notation"
+        ],
+        "review": "context_only",
+        "notes": "История соответствующей области; не персональное авторство данного правила.",
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "context_dates": [
+          "order_notation"
+        ]
+      }
+    }
+  ],
+  "collection_semantics": {
+    "syntax": "Одна строка — дерево логической коллекции. Атомы: отношения =, ≠, <, >, ≤, ≥; принадлежность x ∈ R/Z/Q/N (N — положительные целые). Группировка круглыми скобками.",
+    "logical_operators": {
+      "¬": {
+        "priority": 50,
+        "arity": 1
+      },
+      "∧": {
+        "priority": 40,
+        "arity": "variadic"
+      },
+      "⊕": {
+        "priority": 30,
+        "arity": 2
+      },
+      "∨": {
+        "priority": 20,
+        "arity": "variadic"
+      },
+      "⇒": {
+        "priority": 10,
+        "arity": 2,
+        "associativity": "right"
+      },
+      "⇔": {
+        "priority": 5,
+        "arity": 2
+      }
+    },
+    "conditions": "null — нет дополнительных условий; строка — единая коллекция, истинность которой необходимо доказать в текущем контексте. Неизвестность не считается доказательством. Исходная ОДЗ и размерностная корректность проверяются отдельно.",
+    "definedness": "Определённость всех выражений и подставленных параметров проверяется исполнителем системно, без явного предиката в правилах. Преобразование не должно молча сужать исходную ОДЗ. Выводы понимаются в области действительных скаляров и при совместимых размерностях. Внутри альтернатив условия ветки проверяются до зависимых выражений; локальная ОДЗ ветки не становится глобальным ограничением. Неопределённость вычисления не отождествляется с ложью."
+  },
+  "history_topics": {
+    "arithmetic": {
+      "name": [
+        "Arithmetic of signed numbers and zero",
+        "Арифметика знаковых чисел и нуля"
+      ],
+      "contributors": [
+        {
+          "person_id": "brahmagupta",
+          "role": "historical_arithmetic",
+          "source_url": "https://mathshistory.st-andrews.ac.uk/Biographies/Brahmagupta/",
+          "year": 628
+        }
+      ],
+      "date": {
+        "precision": "year",
+        "year": 628,
+        "kind": "historical_arithmetic",
+        "approximate": false,
+        "source_url": "https://mathshistory.st-andrews.ac.uk/Biographies/Brahmagupta/"
+      }
+    },
+    "trigonometry": {
+      "name": [
+        "History of trigonometry",
+        "История тригонометрии"
+      ],
+      "contributors": [
+        {
+          "person_id": "aryabhata",
+          "role": "sine_tables",
+          "source_url": "https://mathshistory.st-andrews.ac.uk/HistTopics/Trigonometric_functions/"
+        },
+        {
+          "person_id": "hipparchus",
+          "role": "chord_trigonometry",
+          "source_url": "https://mathshistory.st-andrews.ac.uk/HistTopics/Trigonometric_functions/"
+        },
+        {
+          "person_id": "ptolemy",
+          "role": "chord_trigonometry",
+          "source_url": "https://mathshistory.st-andrews.ac.uk/HistTopics/Trigonometric_functions/"
+        },
+        {
+          "person_id": "euler",
+          "role": "analytic_function_theory",
+          "source_url": "https://www.amsi.org.au/ESA_Senior_Years/SeniorTopic2/2d/2d_4history.html",
+          "year": 1748
+        }
+      ],
+      "date": {
+        "precision": "century",
+        "century": -2,
+        "kind": "chord_trigonometry",
+        "source_url": "https://mathshistory.st-andrews.ac.uk/HistTopics/Trigonometric_functions/"
+      }
+    },
+    "logarithms": {
+      "name": [
+        "History of logarithms",
+        "История логарифмов"
+      ],
+      "contributors": [
+        {
+          "person_id": "napier",
+          "role": "early_publication",
+          "source_url": "https://mathshistory.st-andrews.ac.uk/Biographies/Napier/",
+          "year": 1614
+        },
+        {
+          "person_id": "burgi",
+          "role": "independent_development",
+          "source_url": "https://www.numdam.org/item/RHM_2012__18_2_223_0/",
+          "year": 1620
+        },
+        {
+          "person_id": "briggs",
+          "role": "development_of_tables",
+          "source_url": "https://mathshistory.st-andrews.ac.uk/Extras/Gibson_history_4/",
+          "year": 1624
+        },
+        {
+          "person_id": "euler",
+          "role": "analytic_function_theory",
+          "source_url": "https://mathshistory.st-andrews.ac.uk/Biographies/Euler/",
+          "year": 1748
+        }
+      ],
+      "date": {
+        "precision": "year",
+        "year": 1614,
+        "kind": "early_publication",
+        "approximate": false,
+        "source_url": "https://mathshistory.st-andrews.ac.uk/Biographies/Napier/"
+      }
+    },
+    "algebra": {
+      "name": [
+        "Algebraic equation solving",
+        "Алгебраическое решение уравнений"
+      ],
+      "contributors": [
+        {
+          "person_id": "al_khwarizmi",
+          "role": "algebraic_method",
+          "source_url": "https://mathshistory.st-andrews.ac.uk/Biographies/Al-Khwarizmi/"
+        },
+        {
+          "person_id": "brahmagupta",
+          "role": "historical_arithmetic",
+          "source_url": "https://mathshistory.st-andrews.ac.uk/Biographies/Brahmagupta/",
+          "year": 628
+        }
+      ],
+      "date": {
+        "precision": "century",
+        "century": 9,
+        "kind": "algebraic_method",
+        "source_url": "https://mathshistory.st-andrews.ac.uk/Biographies/Al-Khwarizmi/"
+      }
+    },
+    "equality": {
+      "name": [
+        "Classical common notions",
+        "Общие понятия Евклида"
+      ],
+      "contributors": [
+        {
+          "person_id": "euclid",
+          "role": "classical_formulation",
+          "source_url": "https://www.maths.tcd.ie/~dwilkins/Euclid/Elements_Heath1908/bk01_BookI/EuclidElementsBk01CommonNotions_Heath1908.php"
+        }
+      ],
+      "date": {
+        "precision": "year",
+        "year": -300,
+        "kind": "classical_formulation",
+        "approximate": true,
+        "source_url": "https://www.maths.tcd.ie/~dwilkins/Euclid/Elements_Heath1908/bk01_BookI/EuclidElementsBk01CommonNotions_Heath1908.php"
+      }
+    },
+    "order_notation": {
+      "name": [
+        "Inequality notation",
+        "Обозначения неравенств"
+      ],
+      "contributors": [
+        {
+          "person_id": "harriot",
+          "role": "notation",
+          "source_url": "https://mathshistory.st-andrews.ac.uk/Miller/mathsym/relation/",
+          "year": 1631
+        }
+      ],
+      "date": {
+        "precision": "year",
+        "year": 1631,
+        "kind": "notation_publication",
+        "approximate": false,
+        "source_url": "https://mathshistory.st-andrews.ac.uk/Miller/mathsym/relation/"
+      }
+    }
+  },
+  "history_people": {
+    "al_khwarizmi": {
+      "name": [
+        "Al-Khwarizmi",
+        "Аль-Хорезми"
+      ]
+    },
+    "aryabhata": {
+      "name": [
+        "Aryabhata",
+        "Ариабхата"
+      ]
+    },
+    "brahmagupta": {
+      "name": [
+        "Brahmagupta",
+        "Брахмагупта"
+      ]
+    },
+    "briggs": {
+      "name": [
+        "Henry Briggs",
+        "Генри Бригс"
+      ]
+    },
+    "burgi": {
+      "name": [
+        "Joost Bürgi",
+        "Йост Бюрги"
+      ]
+    },
+    "euclid": {
+      "name": [
+        "Euclid",
+        "Евклид"
+      ]
+    },
+    "euler": {
+      "name": [
+        "Leonhard Euler",
+        "Леонард Эйлер"
+      ]
+    },
+    "harriot": {
+      "name": [
+        "Thomas Harriot",
+        "Томас Хэрриот"
+      ]
+    },
+    "hipparchus": {
+      "name": [
+        "Hipparchus",
+        "Гиппарх"
+      ]
+    },
+    "napier": {
+      "name": [
+        "John Napier",
+        "Джон Непер"
+      ]
+    },
+    "ptolemy": {
+      "name": [
+        "Claudius Ptolemy",
+        "Клавдий Птолемей"
+      ]
+    }
+  },
+  "history_metadata": {
+    "version": "0.2.0",
+    "description": "Ordered historical credits. Rule contributors and topic contributors are separate; topic credits must never be displayed as literal authors of every rule. Empty direct credits mean no individual attribution asserted. Order is editorial, not quantitative merit. Dates identify publication or documented historical milestone.",
+    "date_semantics": "date is a representative historical milestone, not necessarily the first discovery or modern expression publication. Signed year/century: negative means BCE; no year zero. Unknown is explicit. Topic dates are not dates of individual mathematical rules."
+  }
+}

@@ -1,14 +1,20 @@
 {
   "meta": {
-    "version": "0.20",
+    "version": "0.24",
     "description": "prefixes + units[dim]→scales + groups. Display labels from scales (composed=prefix×root); base_components optional fallback only.",
     "created": "2026-08-16",
-    "updated": "2026-09-06",
+    "updated": "2026-12-14",
     "language_order": [
       "en",
       "ru"
     ],
-    "notes": "v0.20: подписи единиц — только assembleScaleLabel / coherent SI scales; base_components — fallback алгебры (порядок баз), не источник UI-имён. formatUnit/listNamedUnits/factor remainder идут через шкалы U*."
+    "notes": "v0.20: подписи единиц — только assembleScaleLabel / coherent SI scales; base_components — fallback алгебры (порядок баз), не источник UI-имён. formatUnit/listNamedUnits/factor remainder идут через шкалы U*. | v0.21: named CGS scales U033–U035; shared K, mol, rad, Hz for thermomechanical use; same SI conversion-factor contract. | v0.22: common named metric scales, coherent cubic metre, display_priority applies at equal dimension/factor/offset; disable direct prefixes on square metre because prefix must be raised to power 2. | v0.23: US customary scales with exact rational SI coefficients; retain SI canonical dimensions.",
+    "scale_preference": {
+      "order": "explicit requested symbol or ID first; then highest display_priority among equal dimension, factor and offset; default 0; then generated prefix form",
+      "preserve_coherent": true,
+      "equivalent_expression": "Bilingual display-only equivalent; factor and dimension remain authoritative."
+    },
+    "us_customary_reference": "https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors"
   },
   "base_components": {
     "M": {
@@ -136,7 +142,7 @@
         "exa",
         "экса"
       ],
-      "factor": 1e+18
+      "factor": 1000000000000000000
     },
     {
       "symbol": [
@@ -147,7 +153,7 @@
         "peta",
         "пета"
       ],
-      "factor": 1000000000000000.0
+      "factor": 1000000000000000
     },
     {
       "symbol": [
@@ -158,7 +164,7 @@
         "tera",
         "тера"
       ],
-      "factor": 1000000000000.0
+      "factor": 1000000000000
     },
     {
       "symbol": [
@@ -169,7 +175,7 @@
         "giga",
         "гига"
       ],
-      "factor": 1000000000.0
+      "factor": 1000000000
     },
     {
       "symbol": [
@@ -180,7 +186,7 @@
         "mega",
         "мега"
       ],
-      "factor": 1000000.0
+      "factor": 1000000
     },
     {
       "symbol": [
@@ -191,7 +197,7 @@
         "kilo",
         "кило"
       ],
-      "factor": 1000.0
+      "factor": 1000
     },
     {
       "symbol": [
@@ -202,7 +208,7 @@
         "hecto",
         "гекто"
       ],
-      "factor": 100.0
+      "factor": 100
     },
     {
       "symbol": [
@@ -213,7 +219,7 @@
         "deca",
         "дека"
       ],
-      "factor": 10.0
+      "factor": 10
     },
     {
       "symbol": [
@@ -394,6 +400,23 @@
           "phase"
         ],
         "notes": "1° = π/180 rad"
+      },
+      {
+        "id": "U059",
+        "name": [
+          "percent",
+          "процент"
+        ],
+        "symbol": [
+          "%",
+          "%"
+        ],
+        "factor": 0.01,
+        "prefixable": false,
+        "roles": [
+          "efficiency",
+          "heat_engine_efficiency"
+        ]
       }
     ],
     "[L]": [
@@ -450,6 +473,74 @@
         ],
         "factor": 299792458,
         "notes": "Natural-units length anchor: distance light travels in 1 s (= c m). With U006 → c ≡ 1"
+      },
+      {
+        "id": "U043",
+        "name": [
+          "inch",
+          "дюйм"
+        ],
+        "symbol": [
+          "in",
+          "дюйм"
+        ],
+        "factor": 0.0254,
+        "exactScale": {
+          "numerator": "254",
+          "denominator": "10000"
+        },
+        "prefixable": false
+      },
+      {
+        "id": "U044",
+        "name": [
+          "foot",
+          "фут"
+        ],
+        "symbol": [
+          "ft",
+          "фт"
+        ],
+        "factor": 0.3048,
+        "exactScale": {
+          "numerator": "3048",
+          "denominator": "10000"
+        },
+        "prefixable": false
+      },
+      {
+        "id": "U045",
+        "name": [
+          "yard",
+          "ярд"
+        ],
+        "symbol": [
+          "yd",
+          "ярд"
+        ],
+        "factor": 0.9144,
+        "exactScale": {
+          "numerator": "9144",
+          "denominator": "10000"
+        },
+        "prefixable": false
+      },
+      {
+        "id": "U046",
+        "name": [
+          "international mile",
+          "миля"
+        ],
+        "symbol": [
+          "mi",
+          "миля"
+        ],
+        "factor": 1609.344,
+        "exactScale": {
+          "numerator": "1609344",
+          "denominator": "1000"
+        },
+        "prefixable": false
       }
     ],
     "[M]": [
@@ -477,6 +568,96 @@
         "prefixable": true,
         "notes": "Mass root scale (CGS coherent; SI uses kilo×gram → kg)",
         "root": true
+      },
+      {
+        "id": "U036",
+        "name": [
+          "tonne",
+          "тонна"
+        ],
+        "symbol": [
+          "t",
+          "т"
+        ],
+        "factor": 1000,
+        "prefixable": false,
+        "display_priority": 100,
+        "equivalent_expression": [
+          "Mg",
+          "Мг"
+        ]
+      },
+      {
+        "id": "U037",
+        "name": [
+          "metric quintal",
+          "центнер"
+        ],
+        "symbol": [
+          "q",
+          "ц"
+        ],
+        "factor": 100,
+        "prefixable": false,
+        "display_priority": 100,
+        "equivalent_expression": [
+          "100 kg",
+          "100 кг"
+        ]
+      },
+      {
+        "id": "U047",
+        "name": [
+          "avoirdupois ounce",
+          "унция"
+        ],
+        "symbol": [
+          "oz",
+          "унц"
+        ],
+        "factor": 0.028349523125,
+        "exactScale": {
+          "numerator": "28349523125",
+          "denominator": "1000000000000"
+        },
+        "prefixable": false
+      },
+      {
+        "id": "U048",
+        "name": [
+          "avoirdupois pound",
+          "фунт"
+        ],
+        "symbol": [
+          "lb",
+          "фунт"
+        ],
+        "factor": 0.45359237,
+        "exactScale": {
+          "numerator": "45359237",
+          "denominator": "100000000"
+        },
+        "prefixable": false
+      },
+      {
+        "id": "U049",
+        "name": [
+          "US short ton",
+          "короткая тонна США"
+        ],
+        "symbol": [
+          "short ton",
+          "короткая тонна"
+        ],
+        "factor": 907.18474,
+        "exactScale": {
+          "numerator": "90718474",
+          "denominator": "100000"
+        },
+        "prefixable": false,
+        "aliases": [
+          "shton"
+        ]
       }
     ],
     "[T]": [
@@ -597,7 +778,60 @@
         "roles": [
           "area"
         ],
-        "prefixable": true
+        "prefixable": false
+      },
+      {
+        "id": "U038",
+        "name": [
+          "are",
+          "ар"
+        ],
+        "symbol": [
+          "a",
+          "а"
+        ],
+        "factor": 100,
+        "prefixable": false,
+        "display_priority": 100,
+        "equivalent_expression": [
+          "dam²",
+          "дам²"
+        ]
+      },
+      {
+        "id": "U039",
+        "name": [
+          "hectare",
+          "гектар"
+        ],
+        "symbol": [
+          "ha",
+          "га"
+        ],
+        "factor": 10000,
+        "prefixable": false,
+        "display_priority": 100,
+        "equivalent_expression": [
+          "hm²",
+          "гм²"
+        ]
+      },
+      {
+        "id": "U050",
+        "name": [
+          "acre (international foot)",
+          "акр"
+        ],
+        "symbol": [
+          "acre",
+          "акр"
+        ],
+        "factor": 4046.8564224,
+        "exactScale": {
+          "numerator": "40468564224",
+          "denominator": "10000000"
+        },
+        "prefixable": false
       }
     ],
     "[L^{-1}]": [
@@ -627,6 +861,23 @@
         ],
         "factor": 1,
         "prefixable": true
+      },
+      {
+        "id": "U065",
+        "name": [
+          "radian per second",
+          "радиан в секунду"
+        ],
+        "symbol": [
+          "rad/s",
+          "рад/с"
+        ],
+        "factor": 1,
+        "prefixable": false,
+        "roles": [
+          "angular_velocity",
+          "angular_frequency"
+        ]
       }
     ],
     "[M L T^{-2}]": [
@@ -642,6 +893,19 @@
         ],
         "factor": 1,
         "prefixable": true
+      },
+      {
+        "id": "U033",
+        "name": [
+          "dyne",
+          "дина"
+        ],
+        "symbol": [
+          "dyn",
+          "дин"
+        ],
+        "factor": 1e-05,
+        "prefixable": false
       }
     ],
     "[M L^2 T^{-2}]": [
@@ -663,6 +927,24 @@
           "torque"
         ],
         "prefixable": true
+      },
+      {
+        "id": "U034",
+        "name": [
+          "erg",
+          "эрг"
+        ],
+        "symbol": [
+          "erg",
+          "эрг"
+        ],
+        "factor": 1e-07,
+        "prefixable": false,
+        "roles": [
+          "energy",
+          "work",
+          "heat"
+        ]
       }
     ],
     "[M L^2 T^{-3}]": [
@@ -693,6 +975,37 @@
         ],
         "factor": 1,
         "prefixable": true
+      },
+      {
+        "id": "U035",
+        "name": [
+          "barye",
+          "бария"
+        ],
+        "symbol": [
+          "Ba",
+          "Ба"
+        ],
+        "factor": 0.1,
+        "prefixable": false
+      },
+      {
+        "id": "U042",
+        "name": [
+          "bar",
+          "бар"
+        ],
+        "symbol": [
+          "bar",
+          "бар"
+        ],
+        "factor": 100000,
+        "prefixable": false,
+        "display_priority": 100,
+        "equivalent_expression": [
+          "100 kPa",
+          "100 кПа"
+        ]
       }
     ],
     "[T I]": [
@@ -814,6 +1127,279 @@
         "factor": 1,
         "prefixable": true
       }
+    ],
+    "[L^3]": [
+      {
+        "id": "U040",
+        "name": [
+          "cubic metre",
+          "кубический метр"
+        ],
+        "symbol": [
+          "m³",
+          "м³"
+        ],
+        "factor": 1,
+        "prefixable": false
+      },
+      {
+        "id": "U041",
+        "name": [
+          "litre",
+          "литр"
+        ],
+        "symbol": [
+          "L",
+          "л"
+        ],
+        "factor": 0.001,
+        "prefixable": true,
+        "aliases": [
+          "l"
+        ],
+        "display_priority": 100,
+        "equivalent_expression": [
+          "dm³",
+          "дм³"
+        ]
+      },
+      {
+        "id": "U051",
+        "name": [
+          "US liquid gallon",
+          "галлон США"
+        ],
+        "symbol": [
+          "gal",
+          "гал"
+        ],
+        "factor": 0.003785411784,
+        "exactScale": {
+          "numerator": "3785411784",
+          "denominator": "1000000000000"
+        },
+        "prefixable": false
+      },
+      {
+        "id": "U052",
+        "name": [
+          "US liquid quart",
+          "кварта США"
+        ],
+        "symbol": [
+          "qt",
+          "кварта"
+        ],
+        "factor": 0.000946352946,
+        "exactScale": {
+          "numerator": "946352946",
+          "denominator": "1000000000000"
+        },
+        "prefixable": false
+      },
+      {
+        "id": "U053",
+        "name": [
+          "US liquid pint",
+          "пинта США"
+        ],
+        "symbol": [
+          "pt",
+          "пинта"
+        ],
+        "factor": 0.000473176473,
+        "exactScale": {
+          "numerator": "473176473",
+          "denominator": "1000000000000"
+        },
+        "prefixable": false
+      },
+      {
+        "id": "U054",
+        "name": [
+          "US customary cup",
+          "чашка США"
+        ],
+        "symbol": [
+          "cup",
+          "чашка"
+        ],
+        "factor": 0.0002365882365,
+        "exactScale": {
+          "numerator": "2365882365",
+          "denominator": "10000000000000"
+        },
+        "prefixable": false
+      },
+      {
+        "id": "U055",
+        "name": [
+          "US fluid ounce",
+          "жидкая унция США"
+        ],
+        "symbol": [
+          "fl oz",
+          "жидк унц"
+        ],
+        "factor": 2.95735295625e-05,
+        "exactScale": {
+          "numerator": "295735295625",
+          "denominator": "10000000000000000"
+        },
+        "prefixable": false,
+        "aliases": [
+          "floz",
+          "жунц"
+        ]
+      }
+    ],
+    "[M L T^{-3} I^{-1}]": [
+      {
+        "id": "U056",
+        "name": [
+          "newton per coulomb",
+          "ньютон на кулон"
+        ],
+        "symbol": [
+          "N/C",
+          "Н/Кл"
+        ],
+        "factor": 1,
+        "prefixable": false
+      },
+      {
+        "id": "U057",
+        "name": [
+          "volt per metre",
+          "вольт на метр"
+        ],
+        "symbol": [
+          "V/m",
+          "В/м"
+        ],
+        "factor": 1,
+        "prefixable": false
+      }
+    ],
+    "[M L T^{-1}]": [
+      {
+        "id": "U058",
+        "name": [
+          "newton second",
+          "ньютон-секунда"
+        ],
+        "symbol": [
+          "N·s",
+          "Н·с"
+        ],
+        "factor": 1,
+        "prefixable": false
+      }
+    ],
+    "[L^2 T^{-2}]": [
+      {
+        "id": "U060",
+        "name": [
+          "joule per kilogram",
+          "джоуль на килограмм"
+        ],
+        "symbol": [
+          "J/kg",
+          "Дж/кг"
+        ],
+        "factor": 1,
+        "prefixable": false
+      }
+    ],
+    "[L^3 T^{-1}]": [
+      {
+        "id": "U061",
+        "name": [
+          "cubic metre per second",
+          "кубический метр в секунду"
+        ],
+        "symbol": [
+          "m³/s",
+          "м³/с"
+        ],
+        "factor": 1,
+        "prefixable": false
+      }
+    ],
+    "[M T^{-1}]": [
+      {
+        "id": "U062",
+        "name": [
+          "kilogram per second",
+          "килограмм в секунду"
+        ],
+        "symbol": [
+          "kg/s",
+          "кг/с"
+        ],
+        "factor": 1,
+        "prefixable": false
+      }
+    ],
+    "[N^{-1}]": [
+      {
+        "id": "U063",
+        "name": [
+          "reciprocal mole",
+          "обратный моль"
+        ],
+        "symbol": [
+          "mol⁻¹",
+          "моль⁻¹"
+        ],
+        "factor": 1,
+        "prefixable": false
+      }
+    ],
+    "[M L^3 T^{-4} I^{-2}]": [
+      {
+        "id": "U064",
+        "name": [
+          "Coulomb unit product",
+          "ньютон-квадратный метр на квадрат кулона"
+        ],
+        "symbol": [
+          "N·m²/C²",
+          "Н·м²/Кл²"
+        ],
+        "factor": 1,
+        "prefixable": false
+      }
+    ],
+    "[M L^2]": [
+      {
+        "id": "U066",
+        "name": [
+          "kilogram square metre",
+          "килограмм-метр в квадрате"
+        ],
+        "symbol": [
+          "kg·m²",
+          "кг·м²"
+        ],
+        "factor": 1,
+        "prefixable": false
+      }
+    ],
+    "[T^{-2}]": [
+      {
+        "id": "U067",
+        "name": [
+          "radian per second squared",
+          "радиан на секунду в квадрате"
+        ],
+        "symbol": [
+          "rad/s²",
+          "рад/с²"
+        ],
+        "factor": 1,
+        "prefixable": false
+      }
     ]
   },
   "groups": {
@@ -847,7 +1433,8 @@
         "U024",
         "U025",
         "U026",
-        "U027"
+        "U027",
+        "U040"
       ]
     },
     "temperature_scales": {
@@ -881,7 +1468,11 @@
       "kind": "system",
       "scale_ids": [
         "U003",
-        "U009"
+        "U009",
+        "U036",
+        "U039",
+        "U041",
+        "U042"
       ]
     },
     "cgs": {
@@ -893,9 +1484,17 @@
       "scale_ids": [
         "U028",
         "U029",
-        "U006"
+        "U006",
+        "U001",
+        "U002",
+        "U015",
+        "U008",
+        "U011",
+        "U033",
+        "U034",
+        "U035"
       ],
-      "notes": "Mechanical CGS: cm, g, s. Derived (dyn, erg) via dimension, not stored."
+      "notes": "Mechanical CGS: cm, g, s; coherent named dyne, erg, barye. Shared dimensionless/angle/frequency scales and K, mol permit thermomechanical calculations. Electromagnetic quantities are outside this group (SI fallback; no CGS-ESU/EMU/Gaussian conversion)."
     },
     "natural": {
       "name": [
@@ -908,6 +1507,46 @@
         "U006"
       ],
       "notes": "Length = light-second, time = second → c = 1 by scale factors. ħ=1 etc. later."
+    },
+    "common_named": {
+      "name": [
+        "Common named metric units",
+        "Привычные именованные метрические единицы"
+      ],
+      "kind": "scale_family",
+      "scale_ids": [
+        "U036",
+        "U037",
+        "U038",
+        "U039",
+        "U041",
+        "U042"
+      ],
+      "notes": "Prefer named units only for the same dimension, factor and offset. Not a coherent basis; never replace kg/m²/m³/Pa at factor 1. Centner and are are included as common metric units, not classified as coherent SI."
+    },
+    "us_customary": {
+      "name": [
+        "US customary",
+        "Американские единицы"
+      ],
+      "kind": "system",
+      "scale_ids": [
+        "U043",
+        "U044",
+        "U045",
+        "U046",
+        "U047",
+        "U048",
+        "U049",
+        "U050",
+        "U051",
+        "U052",
+        "U053",
+        "U054",
+        "U055",
+        "U006"
+      ],
+      "notes": "International inch, foot, yard and mile; avoirdupois mass; acre based on international foot; US liquid volume, not Imperial or dry measures. A family of scales, not a coherent replacement of the SI basis."
     }
   }
 }

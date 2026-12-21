@@ -1,0 +1,40 @@
+{
+  "Fis_data/physi_quant.json": {
+    "quantities": {
+      "математическая константа":{"фундаментальная":[{"id":"silverRatio","dimension":"[1]","value":2.414213562373095,"exact":false,"number_kind":"irrational","math_kind":["scalar","скаляр"]}]},
+      "физическая величина": {"наблюдаемая величина": [
+      {"id":"runLength","dimension":"[L]","math_kind":["scalar","скаляр"],"invariance":["frame dependent","зависит от системы отсчёта"]}
+    ]}}
+  },
+  "Fis_data/usages.json": {
+    "usages":{
+      "silverRatio":[{"name_id":"silverUsage","symbol":"δ","name":["Silver ratio","Серебряное сечение"],"role":"silver_ratio","domains":["mathematics","geometry"],"min_grade":9,"notation_kind":"fixed"}],
+      "runLength":[{"name_id":"runUsage","symbol":"s","name":["Run-up distance","Длина разбега"],"domains":["kinematics"],"role":"path_length","min_grade":9,"notation_kind":"compositional"}]}
+  },
+  "Fis_data/physi_formulas.catalog.json": {
+    "formulas":[{
+      "law_id":"runLaw","name":["Run from rest","Разбег из состояния покоя"],"min_grade":9,"domain":"kinematics",
+      "expression":"s = (a t^2) / 2","conditions":["Constant positive acceleration along the track, t ≥ 0","Прямолинейное движение с постоянным положительным ускорением, t ≥ 0"],
+      "components":[{"symbol":"s","usage_id":"runUsage"},{"symbol":"a","usage_id":"S035"},{"symbol":"t","usage_id":"S018"}],
+      "scene_bindings":[{"sceneId":"translational","phenomenon":"straight","graphIds":["s"],"forms":["source"]}]
+    }]
+  },
+  "math_data/block_registry.json":{"dotchin_profile":{"blocks":{"silverSymbol":{"name":"δ","family":"operand","feed_group":"arithmetic","slots":["base"]}}}},
+  "math_data/transformations.catalog.json":{"rules":[{"rule_id":"doubleSum","family":"arithmetic","mode":"normalize","rewrite":"(x + x) + x ⇔ 3 x","min_grade":6}]},
+  "math_data/inference.catalog.json":{"rules":[{"rule_id":"squareEquality","family":"equality","mode":"inference","input":"a = b","output":"a^2 = b^2","connection":"implication","min_grade":7}]},
+  "math_data/knowledge.contexts.json": {
+    "geometry_rules":[{"id":"equalRadii","name":["Equal radii","Равенство радиусов"],"domain":"geometry","min_grade":7,"conclusion":"OA = OB","conditions":["A and B lie on the circle centered at O","A и B лежат на окружности с центром O"]}],
+    "statements":[
+      {"id":"runDef","kind":"definition","subject":"physics","domain":"kinematics","min_grade":9,"name":["Run-up","Разбег"],"description":["Motion before takeoff","Движение до отрыва от опоры."]},
+      {"id":"runProp","kind":"property","subject":"physics","domain":"kinematics","min_grade":9,"name":["Quadratic growth","Квадратичный рост"],"description":["Doubling time quadruples distance from rest at constant acceleration.","При разгоне из покоя с постоянным ускорением удвоение времени увеличивает путь вчетверо."]},
+      {"id":"runTest","kind":"criterion","subject":"physics","domain":"kinematics","min_grade":9,"name":["Velocity criterion","Признак постоянства ускорения"],"description":["A straight velocity component graph indicates constant acceleration along that axis.","Прямая на графике проекции скорости от времени означает постоянство проекции ускорения."]}
+    ],
+    "posts":[
+      {"id":"runPost","keep_members":true,"name":["Start analysis","Анализ старта"],"description":["From rest","Из состояния покоя"],"groups":[{"name":["Motion","Движение"],"rules":[{"source":"statements","id":"runDef"},{"source":"formulas","id":"runLaw"}]}]},
+      {"id":"runSeries","keep_members":true,"static_series":true,"name":["Track cards","Карточки дорожки"],"description":["Two observations","Два наблюдения"],"groups":[{"name":["Observations","Наблюдения"],"rules":[{"source":"statements","id":"runProp"},{"source":"statements","id":"runTest"},{"source":"statements","id":"runDef"}]}]}
+    ],
+    "studies":[{"id":"runStudy","shape":"cylinder","sceneId":"translational","phenomenon":"straight","name":["Start experiment","Опыт на старте"],"domains":["kinematics"],"min_grade":9}],
+    "resources":[{"id":"runBook","subject":"physics","domain":"kinematics","min_grade":9,"name":["OpenStax kinematics","Кинематика OpenStax"],"description":["Constant acceleration","Постоянное ускорение"],"url":"https://openstax.org/books/university-physics-volume-1/pages/3-4-motion-with-constant-acceleration"}],
+    "links":[["blocks:silverSymbol","quantities:silverRatio"],["geometry:equalRadii","inference:squareEquality"],["transformations:doubleSum","inference:squareEquality"],["resources:runBook","statements:runDef"],["statements:runDef","quantities:runLength"],["statements:runTest","statements:runProp"],["statements:runProp","formulas:runLaw"]]
+  }
+}

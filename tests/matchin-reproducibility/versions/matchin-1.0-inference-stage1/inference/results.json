@@ -1,0 +1,7213 @@
+{
+  "schema_version": 1,
+  "suite": "inference",
+  "fixture": {
+    "name": "Mathin-inference.html",
+    "sha256": "f570f29c61ccf443c9243661bd957b3d6d7e612eca7bfe99f5a4ce0037833b3c",
+    "chromium": "156.0.8078.79"
+  },
+  "source": {
+    "repo": "Cube3-C3/Packages",
+    "branch": "dev",
+    "revision": "75ccb9574427a9e01b9c56b2f175c59ba83ce895",
+    "constraints_revision": "3ec619dcf63c30048a7d2f81bed311fe7ab9a5f7",
+    "sha256": {
+      "transformations.catalog.json": "0a12c8e3bc57102032b6fcc07beca5516f77403844d5dab61a6ef8bbbd4a0706",
+      "inference.catalog.json": "c7ab5693f546dd1053a896e7ba76a8704d04496062700b73f8adeabcacdcf9bd",
+      "constraints.json": "f1f8fcb44b4afa18b59db79171879b3fccccab0b2a1d719ba9d929e0475f0e9f"
+    }
+  },
+  "limits": {
+    "max_states": 512,
+    "max_transitions": 2048,
+    "max_depth": 40
+  },
+  "catalogue": {
+    "id": "math_transformation_catalog",
+    "schema_version": "3.1.0",
+    "rule_count": 79
+  },
+  "strategies": [
+    {
+      "id": "N001",
+      "family": "structure",
+      "handler": "flatten_associative"
+    },
+    {
+      "id": "N002",
+      "family": "structure",
+      "handler": "sort_commutative"
+    },
+    {
+      "id": "N003",
+      "family": "arithmetic",
+      "handler": "exact_rational"
+    },
+    {
+      "id": "N004",
+      "family": "polynomial",
+      "handler": "distribute_products"
+    },
+    {
+      "id": "N005",
+      "family": "polynomial",
+      "handler": "collect_like_terms"
+    },
+    {
+      "id": "N006",
+      "family": "rational",
+      "handler": "normalize_rational"
+    },
+    {
+      "id": "N007",
+      "family": "rational",
+      "handler": "cancel_common_factor"
+    },
+    {
+      "id": "N008",
+      "family": "powers",
+      "handler": "normalize_integer_powers"
+    },
+    {
+      "id": "N009",
+      "family": "relations",
+      "handler": "normalize_relation"
+    }
+  ],
+  "inference": {
+    "status": "NUMERIC_MEMBERSHIP_ODZ",
+    "id": "math_inference_catalog",
+    "schema_version": "1.2.0",
+    "rule_count": 61,
+    "rules": [
+      {
+        "id": "EQ001",
+        "family": "equality",
+        "mode": "inference",
+        "connection": "equivalence",
+        "kind": "statement",
+        "lhs": [
+          "eq",
+          "$a",
+          "$b"
+        ],
+        "rhs": [
+          "eq",
+          "$b",
+          "$a"
+        ],
+        "guards": [],
+        "condition": null,
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "a = b",
+        "catalog_output": "b = a",
+        "catalog_conditions": null
+      },
+      {
+        "id": "EQ002",
+        "family": "equality",
+        "mode": "inference",
+        "connection": "implication",
+        "kind": "statement",
+        "lhs": [
+          "logic:∧",
+          [
+            "eq",
+            "$a",
+            "$b"
+          ],
+          [
+            "eq",
+            "$b",
+            "$c"
+          ]
+        ],
+        "rhs": [
+          "eq",
+          "$a",
+          "$c"
+        ],
+        "guards": [],
+        "condition": null,
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "a = b ∧ b = c",
+        "catalog_output": "a = c",
+        "catalog_conditions": null
+      },
+      {
+        "id": "EQ003",
+        "family": "equality",
+        "mode": "inference",
+        "connection": "implication",
+        "kind": "statement",
+        "lhs": [
+          "logic:∧",
+          [
+            "eq",
+            "$a",
+            "$b"
+          ],
+          [
+            "gt",
+            "$b",
+            "$c"
+          ]
+        ],
+        "rhs": [
+          "gt",
+          "$a",
+          "$c"
+        ],
+        "guards": [],
+        "condition": null,
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "a = b ∧ b > c",
+        "catalog_output": "a > c",
+        "catalog_conditions": null
+      },
+      {
+        "id": "EQ004",
+        "family": "equality",
+        "mode": "inference",
+        "connection": "implication",
+        "kind": "statement",
+        "lhs": [
+          "logic:∧",
+          [
+            "eq",
+            "$a",
+            "$b"
+          ],
+          [
+            "lt",
+            "$b",
+            "$c"
+          ]
+        ],
+        "rhs": [
+          "lt",
+          "$a",
+          "$c"
+        ],
+        "guards": [],
+        "condition": null,
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "a = b ∧ b < c",
+        "catalog_output": "a < c",
+        "catalog_conditions": null
+      },
+      {
+        "id": "EQ005",
+        "family": "equality",
+        "mode": "inference",
+        "connection": "equivalence",
+        "kind": "statement",
+        "lhs": [
+          "eq",
+          "$a",
+          "$b"
+        ],
+        "rhs": [
+          "eq",
+          [
+            "add",
+            "$a",
+            "$t"
+          ],
+          [
+            "add",
+            "$b",
+            "$t"
+          ]
+        ],
+        "guards": [],
+        "condition": null,
+        "parameters": [
+          "$t"
+        ],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "a = b",
+        "catalog_output": "a + t = b + t",
+        "catalog_conditions": null
+      },
+      {
+        "id": "EQ006",
+        "family": "equality",
+        "mode": "inference",
+        "connection": "equivalence",
+        "kind": "statement",
+        "lhs": [
+          "eq",
+          "$a",
+          "$b"
+        ],
+        "rhs": [
+          "eq",
+          [
+            "mul",
+            "$a",
+            "$t"
+          ],
+          [
+            "mul",
+            "$b",
+            "$t"
+          ]
+        ],
+        "guards": [
+          [
+            "neq",
+            "$t",
+            [
+              "int",
+              "0"
+            ]
+          ]
+        ],
+        "condition": [
+          "neq",
+          "$t",
+          [
+            "int",
+            "0"
+          ]
+        ],
+        "parameters": [
+          "$t"
+        ],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "a = b",
+        "catalog_output": "a * t = b * t",
+        "catalog_conditions": "t ≠ 0"
+      },
+      {
+        "id": "ORD001",
+        "family": "order",
+        "mode": "inference",
+        "connection": "implication",
+        "kind": "statement",
+        "lhs": [
+          "logic:∧",
+          [
+            "gt",
+            "$a",
+            "$b"
+          ],
+          [
+            "gt",
+            "$b",
+            "$c"
+          ]
+        ],
+        "rhs": [
+          "gt",
+          "$a",
+          "$c"
+        ],
+        "guards": [],
+        "condition": null,
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "a > b ∧ b > c",
+        "catalog_output": "a > c",
+        "catalog_conditions": null
+      },
+      {
+        "id": "ORD002",
+        "family": "order",
+        "mode": "inference",
+        "connection": "implication",
+        "kind": "statement",
+        "lhs": [
+          "logic:∧",
+          [
+            "ge",
+            "$a",
+            "$b"
+          ],
+          [
+            "ge",
+            "$b",
+            "$c"
+          ]
+        ],
+        "rhs": [
+          "ge",
+          "$a",
+          "$c"
+        ],
+        "guards": [],
+        "condition": null,
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "a ≥ b ∧ b ≥ c",
+        "catalog_output": "a ≥ c",
+        "catalog_conditions": null
+      },
+      {
+        "id": "ORD003",
+        "family": "order",
+        "mode": "inference",
+        "connection": "implication",
+        "kind": "statement",
+        "lhs": [
+          "logic:∧",
+          [
+            "gt",
+            "$a",
+            "$b"
+          ],
+          [
+            "ge",
+            "$b",
+            "$c"
+          ]
+        ],
+        "rhs": [
+          "gt",
+          "$a",
+          "$c"
+        ],
+        "guards": [],
+        "condition": null,
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "a > b ∧ b ≥ c",
+        "catalog_output": "a > c",
+        "catalog_conditions": null
+      },
+      {
+        "id": "ORD004",
+        "family": "order",
+        "mode": "inference",
+        "connection": "implication",
+        "kind": "statement",
+        "lhs": [
+          "logic:∧",
+          [
+            "ge",
+            "$a",
+            "$b"
+          ],
+          [
+            "gt",
+            "$b",
+            "$c"
+          ]
+        ],
+        "rhs": [
+          "gt",
+          "$a",
+          "$c"
+        ],
+        "guards": [],
+        "condition": null,
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "a ≥ b ∧ b > c",
+        "catalog_output": "a > c",
+        "catalog_conditions": null
+      },
+      {
+        "id": "ORD005",
+        "family": "order",
+        "mode": "inference",
+        "connection": "equivalence",
+        "kind": "statement",
+        "lhs": [
+          "lt",
+          "$a",
+          "$b"
+        ],
+        "rhs": [
+          "gt",
+          "$b",
+          "$a"
+        ],
+        "guards": [],
+        "condition": null,
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "a < b",
+        "catalog_output": "b > a",
+        "catalog_conditions": null
+      },
+      {
+        "id": "ORD006",
+        "family": "order",
+        "mode": "inference",
+        "connection": "equivalence",
+        "kind": "statement",
+        "lhs": [
+          "le",
+          "$a",
+          "$b"
+        ],
+        "rhs": [
+          "ge",
+          "$b",
+          "$a"
+        ],
+        "guards": [],
+        "condition": null,
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "a ≤ b",
+        "catalog_output": "b ≥ a",
+        "catalog_conditions": null
+      },
+      {
+        "id": "ORD007",
+        "family": "order",
+        "mode": "inference",
+        "connection": "equivalence",
+        "kind": "statement",
+        "lhs": [
+          "ge",
+          "$a",
+          "$b"
+        ],
+        "rhs": [
+          "logic:∨",
+          [
+            "gt",
+            "$a",
+            "$b"
+          ],
+          [
+            "eq",
+            "$a",
+            "$b"
+          ]
+        ],
+        "guards": [],
+        "condition": null,
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "a ≥ b",
+        "catalog_output": "a > b ∨ a = b",
+        "catalog_conditions": null
+      },
+      {
+        "id": "ORD008",
+        "family": "order",
+        "mode": "inference",
+        "connection": "equivalence",
+        "kind": "statement",
+        "lhs": [
+          "neq",
+          "$a",
+          "$b"
+        ],
+        "rhs": [
+          "logic:∨",
+          [
+            "gt",
+            "$a",
+            "$b"
+          ],
+          [
+            "lt",
+            "$a",
+            "$b"
+          ]
+        ],
+        "guards": [],
+        "condition": null,
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "a ≠ b",
+        "catalog_output": "a > b ∨ a < b",
+        "catalog_conditions": null
+      },
+      {
+        "id": "ORD009",
+        "family": "order",
+        "mode": "inference",
+        "connection": "equivalence",
+        "kind": "statement",
+        "lhs": [
+          "gt",
+          "$a",
+          "$b"
+        ],
+        "rhs": [
+          "gt",
+          [
+            "add",
+            "$a",
+            "$t"
+          ],
+          [
+            "add",
+            "$b",
+            "$t"
+          ]
+        ],
+        "guards": [],
+        "condition": null,
+        "parameters": [
+          "$t"
+        ],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "a > b",
+        "catalog_output": "a + t > b + t",
+        "catalog_conditions": null
+      },
+      {
+        "id": "ORD010",
+        "family": "order",
+        "mode": "inference",
+        "connection": "equivalence",
+        "kind": "statement",
+        "lhs": [
+          "gt",
+          "$a",
+          "$b"
+        ],
+        "rhs": [
+          "gt",
+          [
+            "mul",
+            "$a",
+            "$t"
+          ],
+          [
+            "mul",
+            "$b",
+            "$t"
+          ]
+        ],
+        "guards": [
+          [
+            "gt",
+            "$t",
+            [
+              "int",
+              "0"
+            ]
+          ]
+        ],
+        "condition": [
+          "gt",
+          "$t",
+          [
+            "int",
+            "0"
+          ]
+        ],
+        "parameters": [
+          "$t"
+        ],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "a > b",
+        "catalog_output": "a * t > b * t",
+        "catalog_conditions": "t > 0"
+      },
+      {
+        "id": "ORD011",
+        "family": "order",
+        "mode": "inference",
+        "connection": "equivalence",
+        "kind": "statement",
+        "lhs": [
+          "gt",
+          "$a",
+          "$b"
+        ],
+        "rhs": [
+          "lt",
+          [
+            "mul",
+            "$a",
+            "$t"
+          ],
+          [
+            "mul",
+            "$b",
+            "$t"
+          ]
+        ],
+        "guards": [
+          [
+            "lt",
+            "$t",
+            [
+              "int",
+              "0"
+            ]
+          ]
+        ],
+        "condition": [
+          "lt",
+          "$t",
+          [
+            "int",
+            "0"
+          ]
+        ],
+        "parameters": [
+          "$t"
+        ],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "a > b",
+        "catalog_output": "a * t < b * t",
+        "catalog_conditions": "t < 0"
+      },
+      {
+        "id": "NEG001",
+        "family": "logic",
+        "mode": "inference",
+        "connection": "equivalence",
+        "kind": "statement",
+        "lhs": [
+          "logic:¬",
+          [
+            "eq",
+            "$a",
+            "$b"
+          ]
+        ],
+        "rhs": [
+          "neq",
+          "$a",
+          "$b"
+        ],
+        "guards": [],
+        "condition": null,
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "¬(a = b)",
+        "catalog_output": "a ≠ b",
+        "catalog_conditions": null
+      },
+      {
+        "id": "NEG002",
+        "family": "logic",
+        "mode": "inference",
+        "connection": "equivalence",
+        "kind": "statement",
+        "lhs": [
+          "logic:¬",
+          [
+            "gt",
+            "$a",
+            "$b"
+          ]
+        ],
+        "rhs": [
+          "le",
+          "$a",
+          "$b"
+        ],
+        "guards": [],
+        "condition": null,
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "¬(a > b)",
+        "catalog_output": "a ≤ b",
+        "catalog_conditions": null
+      },
+      {
+        "id": "NEG003",
+        "family": "logic",
+        "mode": "inference",
+        "connection": "equivalence",
+        "kind": "statement",
+        "lhs": [
+          "logic:¬",
+          [
+            "ge",
+            "$a",
+            "$b"
+          ]
+        ],
+        "rhs": [
+          "lt",
+          "$a",
+          "$b"
+        ],
+        "guards": [],
+        "condition": null,
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "¬(a ≥ b)",
+        "catalog_output": "a < b",
+        "catalog_conditions": null
+      },
+      {
+        "id": "POW001",
+        "family": "powers",
+        "mode": "inference",
+        "connection": "implication",
+        "kind": "statement",
+        "lhs": [
+          "eq",
+          [
+            "pow",
+            "$x",
+            [
+              "int",
+              "2"
+            ]
+          ],
+          "$a"
+        ],
+        "rhs": [
+          "ge",
+          "$a",
+          [
+            "int",
+            "0"
+          ]
+        ],
+        "guards": [],
+        "condition": null,
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "x ^ 2 = a",
+        "catalog_output": "a ≥ 0",
+        "catalog_conditions": null
+      },
+      {
+        "id": "POW002",
+        "family": "powers",
+        "mode": "inference",
+        "connection": "equivalence",
+        "kind": "statement",
+        "lhs": [
+          "eq",
+          [
+            "pow",
+            "$x",
+            [
+              "int",
+              "2"
+            ]
+          ],
+          "$a"
+        ],
+        "rhs": [
+          "logic:∨",
+          [
+            "eq",
+            "$x",
+            [
+              "sqrt",
+              "$a"
+            ]
+          ],
+          [
+            "eq",
+            "$x",
+            [
+              "neg",
+              [
+                "sqrt",
+                "$a"
+              ]
+            ]
+          ]
+        ],
+        "guards": [
+          [
+            "ge",
+            "$a",
+            [
+              "int",
+              "0"
+            ]
+          ]
+        ],
+        "condition": [
+          "ge",
+          "$a",
+          [
+            "int",
+            "0"
+          ]
+        ],
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "x ^ 2 = a",
+        "catalog_output": "x = sqrt(a) ∨ x = −sqrt(a)",
+        "catalog_conditions": "a ≥ 0"
+      },
+      {
+        "id": "ABS001",
+        "family": "absolute",
+        "mode": "inference",
+        "connection": "implication",
+        "kind": "statement",
+        "lhs": [
+          "eq",
+          [
+            "abs",
+            "$x"
+          ],
+          "$a"
+        ],
+        "rhs": [
+          "ge",
+          "$a",
+          [
+            "int",
+            "0"
+          ]
+        ],
+        "guards": [],
+        "condition": null,
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "|x| = a",
+        "catalog_output": "a ≥ 0",
+        "catalog_conditions": null
+      },
+      {
+        "id": "ABS002",
+        "family": "absolute",
+        "mode": "inference",
+        "connection": "equivalence",
+        "kind": "statement",
+        "lhs": [
+          "eq",
+          [
+            "abs",
+            "$x"
+          ],
+          "$a"
+        ],
+        "rhs": [
+          "logic:∨",
+          [
+            "eq",
+            "$x",
+            "$a"
+          ],
+          [
+            "eq",
+            "$x",
+            [
+              "neg",
+              "$a"
+            ]
+          ]
+        ],
+        "guards": [
+          [
+            "ge",
+            "$a",
+            [
+              "int",
+              "0"
+            ]
+          ]
+        ],
+        "condition": [
+          "ge",
+          "$a",
+          [
+            "int",
+            "0"
+          ]
+        ],
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "|x| = a",
+        "catalog_output": "x = a ∨ x = −a",
+        "catalog_conditions": "a ≥ 0"
+      },
+      {
+        "id": "LOG001",
+        "family": "logarithms",
+        "mode": "inference",
+        "connection": "equivalence",
+        "kind": "statement",
+        "lhs": [
+          "eq",
+          [
+            "log",
+            "$a",
+            "$x"
+          ],
+          "$y"
+        ],
+        "rhs": [
+          "eq",
+          [
+            "pow",
+            "$a",
+            "$y"
+          ],
+          "$x"
+        ],
+        "guards": [
+          [
+            "and",
+            [
+              "and",
+              [
+                "gt",
+                "$a",
+                [
+                  "int",
+                  "0"
+                ]
+              ],
+              [
+                "neq",
+                "$a",
+                [
+                  "int",
+                  "1"
+                ]
+              ]
+            ],
+            [
+              "gt",
+              "$x",
+              [
+                "int",
+                "0"
+              ]
+            ]
+          ]
+        ],
+        "condition": [
+          "logic:∧",
+          [
+            "logic:∧",
+            [
+              "gt",
+              "$a",
+              [
+                "int",
+                "0"
+              ]
+            ],
+            [
+              "neq",
+              "$a",
+              [
+                "int",
+                "1"
+              ]
+            ]
+          ],
+          [
+            "gt",
+            "$x",
+            [
+              "int",
+              "0"
+            ]
+          ]
+        ],
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "log(a; x) = y",
+        "catalog_output": "a ^ y = x",
+        "catalog_conditions": "a > 0 ∧ a ≠ 1 ∧ x > 0"
+      },
+      {
+        "id": "LOG002",
+        "family": "logarithms",
+        "mode": "inference",
+        "connection": "equivalence",
+        "kind": "statement",
+        "lhs": [
+          "gt",
+          [
+            "log",
+            "$a",
+            "$x"
+          ],
+          [
+            "log",
+            "$a",
+            "$y"
+          ]
+        ],
+        "rhs": [
+          "logic:∨",
+          [
+            "logic:group",
+            [
+              "logic:∧",
+              [
+                "gt",
+                "$a",
+                [
+                  "int",
+                  "1"
+                ]
+              ],
+              [
+                "gt",
+                "$x",
+                "$y"
+              ]
+            ]
+          ],
+          [
+            "logic:group",
+            [
+              "logic:∧",
+              [
+                "logic:∧",
+                [
+                  "lt",
+                  [
+                    "int",
+                    "0"
+                  ],
+                  "$a"
+                ],
+                [
+                  "lt",
+                  "$a",
+                  [
+                    "int",
+                    "1"
+                  ]
+                ]
+              ],
+              [
+                "lt",
+                "$x",
+                "$y"
+              ]
+            ]
+          ]
+        ],
+        "guards": [
+          [
+            "and",
+            [
+              "and",
+              [
+                "and",
+                [
+                  "gt",
+                  "$a",
+                  [
+                    "int",
+                    "0"
+                  ]
+                ],
+                [
+                  "neq",
+                  "$a",
+                  [
+                    "int",
+                    "1"
+                  ]
+                ]
+              ],
+              [
+                "gt",
+                "$x",
+                [
+                  "int",
+                  "0"
+                ]
+              ]
+            ],
+            [
+              "gt",
+              "$y",
+              [
+                "int",
+                "0"
+              ]
+            ]
+          ]
+        ],
+        "condition": [
+          "logic:∧",
+          [
+            "logic:∧",
+            [
+              "logic:∧",
+              [
+                "gt",
+                "$a",
+                [
+                  "int",
+                  "0"
+                ]
+              ],
+              [
+                "neq",
+                "$a",
+                [
+                  "int",
+                  "1"
+                ]
+              ]
+            ],
+            [
+              "gt",
+              "$x",
+              [
+                "int",
+                "0"
+              ]
+            ]
+          ],
+          [
+            "gt",
+            "$y",
+            [
+              "int",
+              "0"
+            ]
+          ]
+        ],
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "log(a; x) > log(a; y)",
+        "catalog_output": "(a > 1 ∧ x > y) ∨ (0 < a ∧ a < 1 ∧ x < y)",
+        "catalog_conditions": "a > 0 ∧ a ≠ 1 ∧ x > 0 ∧ y > 0"
+      },
+      {
+        "id": "LOG003",
+        "family": "logarithms",
+        "mode": "inference",
+        "connection": "equivalence",
+        "kind": "statement",
+        "lhs": [
+          "eq",
+          [
+            "log",
+            "$a",
+            "$x"
+          ],
+          [
+            "log",
+            "$a",
+            "$y"
+          ]
+        ],
+        "rhs": [
+          "eq",
+          "$x",
+          "$y"
+        ],
+        "guards": [
+          [
+            "and",
+            [
+              "and",
+              [
+                "and",
+                [
+                  "gt",
+                  "$a",
+                  [
+                    "int",
+                    "0"
+                  ]
+                ],
+                [
+                  "neq",
+                  "$a",
+                  [
+                    "int",
+                    "1"
+                  ]
+                ]
+              ],
+              [
+                "gt",
+                "$x",
+                [
+                  "int",
+                  "0"
+                ]
+              ]
+            ],
+            [
+              "gt",
+              "$y",
+              [
+                "int",
+                "0"
+              ]
+            ]
+          ]
+        ],
+        "condition": [
+          "logic:∧",
+          [
+            "logic:∧",
+            [
+              "logic:∧",
+              [
+                "gt",
+                "$a",
+                [
+                  "int",
+                  "0"
+                ]
+              ],
+              [
+                "neq",
+                "$a",
+                [
+                  "int",
+                  "1"
+                ]
+              ]
+            ],
+            [
+              "gt",
+              "$x",
+              [
+                "int",
+                "0"
+              ]
+            ]
+          ],
+          [
+            "gt",
+            "$y",
+            [
+              "int",
+              "0"
+            ]
+          ]
+        ],
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "log(a; x) = log(a; y)",
+        "catalog_output": "x = y",
+        "catalog_conditions": "a > 0 ∧ a ≠ 1 ∧ x > 0 ∧ y > 0"
+      },
+      {
+        "id": "NUM001",
+        "family": "numeric_membership",
+        "mode": "inference",
+        "connection": "implication",
+        "kind": "statement",
+        "lhs": [
+          "membership",
+          "named",
+          "ℕ",
+          null,
+          null,
+          1,
+          "$x"
+        ],
+        "rhs": [
+          "membership",
+          "named",
+          "ℤ",
+          null,
+          null,
+          1,
+          "$x"
+        ],
+        "guards": [],
+        "condition": null,
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "x ∈ N",
+        "catalog_output": "x ∈ Z",
+        "catalog_conditions": null
+      },
+      {
+        "id": "NUM002",
+        "family": "numeric_membership",
+        "mode": "inference",
+        "connection": "implication",
+        "kind": "statement",
+        "lhs": [
+          "membership",
+          "named",
+          "ℤ",
+          null,
+          null,
+          1,
+          "$x"
+        ],
+        "rhs": [
+          "membership",
+          "named",
+          "ℚ",
+          null,
+          null,
+          1,
+          "$x"
+        ],
+        "guards": [],
+        "condition": null,
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "x ∈ Z",
+        "catalog_output": "x ∈ Q",
+        "catalog_conditions": null
+      },
+      {
+        "id": "NUM003",
+        "family": "numeric_membership",
+        "mode": "inference",
+        "connection": "implication",
+        "kind": "statement",
+        "lhs": [
+          "membership",
+          "named",
+          "ℚ",
+          null,
+          null,
+          1,
+          "$x"
+        ],
+        "rhs": [
+          "membership",
+          "named",
+          "ℝ",
+          null,
+          null,
+          1,
+          "$x"
+        ],
+        "guards": [],
+        "condition": null,
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "x ∈ Q",
+        "catalog_output": "x ∈ R",
+        "catalog_conditions": null
+      },
+      {
+        "id": "NUM004",
+        "family": "numeric_membership",
+        "mode": "inference",
+        "connection": "implication",
+        "kind": "statement",
+        "lhs": [
+          "membership",
+          "named",
+          "ℕ",
+          null,
+          null,
+          1,
+          "$x"
+        ],
+        "rhs": [
+          "ge",
+          "$x",
+          [
+            "int",
+            "1"
+          ]
+        ],
+        "guards": [],
+        "condition": null,
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "x ∈ N",
+        "catalog_output": "x ≥ 1",
+        "catalog_conditions": null
+      },
+      {
+        "id": "NUM005",
+        "family": "numeric_membership",
+        "mode": "inference",
+        "connection": "implication",
+        "kind": "statement",
+        "lhs": [
+          "membership",
+          "named",
+          "ℕ",
+          null,
+          null,
+          1,
+          "$x"
+        ],
+        "rhs": [
+          "gt",
+          "$x",
+          [
+            "int",
+            "0"
+          ]
+        ],
+        "guards": [],
+        "condition": null,
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "x ∈ N",
+        "catalog_output": "x > 0",
+        "catalog_conditions": null
+      },
+      {
+        "id": "NUM010",
+        "family": "numeric_membership",
+        "mode": "inference",
+        "connection": "implication",
+        "kind": "statement",
+        "lhs": [
+          "logic:∧",
+          [
+            "membership",
+            "named",
+            "ℕ",
+            null,
+            null,
+            1,
+            "$x"
+          ],
+          [
+            "membership",
+            "named",
+            "ℕ",
+            null,
+            null,
+            1,
+            "$y"
+          ]
+        ],
+        "rhs": [
+          "membership",
+          "named",
+          "ℕ",
+          null,
+          null,
+          1,
+          [
+            "add",
+            "$x",
+            "$y"
+          ]
+        ],
+        "guards": [],
+        "condition": null,
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "x ∈ N ∧ y ∈ N",
+        "catalog_output": "x + y ∈ N",
+        "catalog_conditions": null
+      },
+      {
+        "id": "NUM011",
+        "family": "numeric_membership",
+        "mode": "inference",
+        "connection": "implication",
+        "kind": "statement",
+        "lhs": [
+          "logic:∧",
+          [
+            "membership",
+            "named",
+            "ℕ",
+            null,
+            null,
+            1,
+            "$x"
+          ],
+          [
+            "membership",
+            "named",
+            "ℕ",
+            null,
+            null,
+            1,
+            "$y"
+          ]
+        ],
+        "rhs": [
+          "membership",
+          "named",
+          "ℕ",
+          null,
+          null,
+          1,
+          [
+            "mul",
+            "$x",
+            "$y"
+          ]
+        ],
+        "guards": [],
+        "condition": null,
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "x ∈ N ∧ y ∈ N",
+        "catalog_output": "x * y ∈ N",
+        "catalog_conditions": null
+      },
+      {
+        "id": "NUM020",
+        "family": "numeric_membership",
+        "mode": "inference",
+        "connection": "implication",
+        "kind": "statement",
+        "lhs": [
+          "logic:∧",
+          [
+            "membership",
+            "named",
+            "ℤ",
+            null,
+            null,
+            1,
+            "$x"
+          ],
+          [
+            "membership",
+            "named",
+            "ℤ",
+            null,
+            null,
+            1,
+            "$y"
+          ]
+        ],
+        "rhs": [
+          "membership",
+          "named",
+          "ℤ",
+          null,
+          null,
+          1,
+          [
+            "add",
+            "$x",
+            "$y"
+          ]
+        ],
+        "guards": [],
+        "condition": null,
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "x ∈ Z ∧ y ∈ Z",
+        "catalog_output": "x + y ∈ Z",
+        "catalog_conditions": null
+      },
+      {
+        "id": "NUM021",
+        "family": "numeric_membership",
+        "mode": "inference",
+        "connection": "implication",
+        "kind": "statement",
+        "lhs": [
+          "logic:∧",
+          [
+            "membership",
+            "named",
+            "ℤ",
+            null,
+            null,
+            1,
+            "$x"
+          ],
+          [
+            "membership",
+            "named",
+            "ℤ",
+            null,
+            null,
+            1,
+            "$y"
+          ]
+        ],
+        "rhs": [
+          "membership",
+          "named",
+          "ℤ",
+          null,
+          null,
+          1,
+          [
+            "sub",
+            "$x",
+            "$y"
+          ]
+        ],
+        "guards": [],
+        "condition": null,
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "x ∈ Z ∧ y ∈ Z",
+        "catalog_output": "x − y ∈ Z",
+        "catalog_conditions": null
+      },
+      {
+        "id": "NUM022",
+        "family": "numeric_membership",
+        "mode": "inference",
+        "connection": "implication",
+        "kind": "statement",
+        "lhs": [
+          "logic:∧",
+          [
+            "membership",
+            "named",
+            "ℤ",
+            null,
+            null,
+            1,
+            "$x"
+          ],
+          [
+            "membership",
+            "named",
+            "ℤ",
+            null,
+            null,
+            1,
+            "$y"
+          ]
+        ],
+        "rhs": [
+          "membership",
+          "named",
+          "ℤ",
+          null,
+          null,
+          1,
+          [
+            "mul",
+            "$x",
+            "$y"
+          ]
+        ],
+        "guards": [],
+        "condition": null,
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "x ∈ Z ∧ y ∈ Z",
+        "catalog_output": "x * y ∈ Z",
+        "catalog_conditions": null
+      },
+      {
+        "id": "NUM024",
+        "family": "numeric_membership",
+        "mode": "inference",
+        "connection": "implication",
+        "kind": "statement",
+        "lhs": [
+          "membership",
+          "named",
+          "ℤ",
+          null,
+          null,
+          1,
+          "$x"
+        ],
+        "rhs": [
+          "membership",
+          "named",
+          "ℤ",
+          null,
+          null,
+          1,
+          [
+            "neg",
+            "$x"
+          ]
+        ],
+        "guards": [],
+        "condition": null,
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "x ∈ Z",
+        "catalog_output": "−x ∈ Z",
+        "catalog_conditions": null
+      },
+      {
+        "id": "NUM025",
+        "family": "numeric_membership",
+        "mode": "inference",
+        "connection": "implication",
+        "kind": "statement",
+        "lhs": [
+          "membership",
+          "named",
+          "ℤ",
+          null,
+          null,
+          1,
+          "$x"
+        ],
+        "rhs": [
+          "membership",
+          "named",
+          "ℤ",
+          null,
+          null,
+          1,
+          [
+            "abs",
+            "$x"
+          ]
+        ],
+        "guards": [],
+        "condition": null,
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "x ∈ Z",
+        "catalog_output": "|x| ∈ Z",
+        "catalog_conditions": null
+      },
+      {
+        "id": "NUM030",
+        "family": "numeric_membership",
+        "mode": "inference",
+        "connection": "implication",
+        "kind": "statement",
+        "lhs": [
+          "logic:∧",
+          [
+            "membership",
+            "named",
+            "ℚ",
+            null,
+            null,
+            1,
+            "$x"
+          ],
+          [
+            "membership",
+            "named",
+            "ℚ",
+            null,
+            null,
+            1,
+            "$y"
+          ]
+        ],
+        "rhs": [
+          "membership",
+          "named",
+          "ℚ",
+          null,
+          null,
+          1,
+          [
+            "add",
+            "$x",
+            "$y"
+          ]
+        ],
+        "guards": [],
+        "condition": null,
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "x ∈ Q ∧ y ∈ Q",
+        "catalog_output": "x + y ∈ Q",
+        "catalog_conditions": null
+      },
+      {
+        "id": "NUM031",
+        "family": "numeric_membership",
+        "mode": "inference",
+        "connection": "implication",
+        "kind": "statement",
+        "lhs": [
+          "logic:∧",
+          [
+            "membership",
+            "named",
+            "ℚ",
+            null,
+            null,
+            1,
+            "$x"
+          ],
+          [
+            "membership",
+            "named",
+            "ℚ",
+            null,
+            null,
+            1,
+            "$y"
+          ]
+        ],
+        "rhs": [
+          "membership",
+          "named",
+          "ℚ",
+          null,
+          null,
+          1,
+          [
+            "sub",
+            "$x",
+            "$y"
+          ]
+        ],
+        "guards": [],
+        "condition": null,
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "x ∈ Q ∧ y ∈ Q",
+        "catalog_output": "x − y ∈ Q",
+        "catalog_conditions": null
+      },
+      {
+        "id": "NUM032",
+        "family": "numeric_membership",
+        "mode": "inference",
+        "connection": "implication",
+        "kind": "statement",
+        "lhs": [
+          "logic:∧",
+          [
+            "membership",
+            "named",
+            "ℚ",
+            null,
+            null,
+            1,
+            "$x"
+          ],
+          [
+            "membership",
+            "named",
+            "ℚ",
+            null,
+            null,
+            1,
+            "$y"
+          ]
+        ],
+        "rhs": [
+          "membership",
+          "named",
+          "ℚ",
+          null,
+          null,
+          1,
+          [
+            "mul",
+            "$x",
+            "$y"
+          ]
+        ],
+        "guards": [],
+        "condition": null,
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "x ∈ Q ∧ y ∈ Q",
+        "catalog_output": "x * y ∈ Q",
+        "catalog_conditions": null
+      },
+      {
+        "id": "NUM033",
+        "family": "numeric_membership",
+        "mode": "inference",
+        "connection": "implication",
+        "kind": "statement",
+        "lhs": [
+          "logic:∧",
+          [
+            "membership",
+            "named",
+            "ℚ",
+            null,
+            null,
+            1,
+            "$x"
+          ],
+          [
+            "membership",
+            "named",
+            "ℚ",
+            null,
+            null,
+            1,
+            "$y"
+          ]
+        ],
+        "rhs": [
+          "membership",
+          "named",
+          "ℚ",
+          null,
+          null,
+          1,
+          [
+            "div",
+            "$x",
+            "$y"
+          ]
+        ],
+        "guards": [
+          [
+            "neq",
+            "$y",
+            [
+              "int",
+              "0"
+            ]
+          ]
+        ],
+        "condition": [
+          "neq",
+          "$y",
+          [
+            "int",
+            "0"
+          ]
+        ],
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "x ∈ Q ∧ y ∈ Q",
+        "catalog_output": "x / y ∈ Q",
+        "catalog_conditions": "y ≠ 0"
+      },
+      {
+        "id": "NUM034",
+        "family": "numeric_membership",
+        "mode": "inference",
+        "connection": "implication",
+        "kind": "statement",
+        "lhs": [
+          "membership",
+          "named",
+          "ℚ",
+          null,
+          null,
+          1,
+          "$x"
+        ],
+        "rhs": [
+          "membership",
+          "named",
+          "ℚ",
+          null,
+          null,
+          1,
+          [
+            "neg",
+            "$x"
+          ]
+        ],
+        "guards": [],
+        "condition": null,
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "x ∈ Q",
+        "catalog_output": "−x ∈ Q",
+        "catalog_conditions": null
+      },
+      {
+        "id": "NUM035",
+        "family": "numeric_membership",
+        "mode": "inference",
+        "connection": "implication",
+        "kind": "statement",
+        "lhs": [
+          "membership",
+          "named",
+          "ℚ",
+          null,
+          null,
+          1,
+          "$x"
+        ],
+        "rhs": [
+          "membership",
+          "named",
+          "ℚ",
+          null,
+          null,
+          1,
+          [
+            "abs",
+            "$x"
+          ]
+        ],
+        "guards": [],
+        "condition": null,
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "x ∈ Q",
+        "catalog_output": "|x| ∈ Q",
+        "catalog_conditions": null
+      },
+      {
+        "id": "NUM040",
+        "family": "numeric_membership",
+        "mode": "inference",
+        "connection": "implication",
+        "kind": "statement",
+        "lhs": [
+          "logic:∧",
+          [
+            "membership",
+            "named",
+            "ℝ",
+            null,
+            null,
+            1,
+            "$x"
+          ],
+          [
+            "membership",
+            "named",
+            "ℝ",
+            null,
+            null,
+            1,
+            "$y"
+          ]
+        ],
+        "rhs": [
+          "membership",
+          "named",
+          "ℝ",
+          null,
+          null,
+          1,
+          [
+            "add",
+            "$x",
+            "$y"
+          ]
+        ],
+        "guards": [],
+        "condition": null,
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "x ∈ R ∧ y ∈ R",
+        "catalog_output": "x + y ∈ R",
+        "catalog_conditions": null
+      },
+      {
+        "id": "NUM041",
+        "family": "numeric_membership",
+        "mode": "inference",
+        "connection": "implication",
+        "kind": "statement",
+        "lhs": [
+          "logic:∧",
+          [
+            "membership",
+            "named",
+            "ℝ",
+            null,
+            null,
+            1,
+            "$x"
+          ],
+          [
+            "membership",
+            "named",
+            "ℝ",
+            null,
+            null,
+            1,
+            "$y"
+          ]
+        ],
+        "rhs": [
+          "membership",
+          "named",
+          "ℝ",
+          null,
+          null,
+          1,
+          [
+            "sub",
+            "$x",
+            "$y"
+          ]
+        ],
+        "guards": [],
+        "condition": null,
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "x ∈ R ∧ y ∈ R",
+        "catalog_output": "x − y ∈ R",
+        "catalog_conditions": null
+      },
+      {
+        "id": "NUM042",
+        "family": "numeric_membership",
+        "mode": "inference",
+        "connection": "implication",
+        "kind": "statement",
+        "lhs": [
+          "logic:∧",
+          [
+            "membership",
+            "named",
+            "ℝ",
+            null,
+            null,
+            1,
+            "$x"
+          ],
+          [
+            "membership",
+            "named",
+            "ℝ",
+            null,
+            null,
+            1,
+            "$y"
+          ]
+        ],
+        "rhs": [
+          "membership",
+          "named",
+          "ℝ",
+          null,
+          null,
+          1,
+          [
+            "mul",
+            "$x",
+            "$y"
+          ]
+        ],
+        "guards": [],
+        "condition": null,
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "x ∈ R ∧ y ∈ R",
+        "catalog_output": "x * y ∈ R",
+        "catalog_conditions": null
+      },
+      {
+        "id": "NUM043",
+        "family": "numeric_membership",
+        "mode": "inference",
+        "connection": "implication",
+        "kind": "statement",
+        "lhs": [
+          "logic:∧",
+          [
+            "membership",
+            "named",
+            "ℝ",
+            null,
+            null,
+            1,
+            "$x"
+          ],
+          [
+            "membership",
+            "named",
+            "ℝ",
+            null,
+            null,
+            1,
+            "$y"
+          ]
+        ],
+        "rhs": [
+          "membership",
+          "named",
+          "ℝ",
+          null,
+          null,
+          1,
+          [
+            "div",
+            "$x",
+            "$y"
+          ]
+        ],
+        "guards": [
+          [
+            "neq",
+            "$y",
+            [
+              "int",
+              "0"
+            ]
+          ]
+        ],
+        "condition": [
+          "neq",
+          "$y",
+          [
+            "int",
+            "0"
+          ]
+        ],
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "x ∈ R ∧ y ∈ R",
+        "catalog_output": "x / y ∈ R",
+        "catalog_conditions": "y ≠ 0"
+      },
+      {
+        "id": "NUM044",
+        "family": "numeric_membership",
+        "mode": "inference",
+        "connection": "implication",
+        "kind": "statement",
+        "lhs": [
+          "membership",
+          "named",
+          "ℝ",
+          null,
+          null,
+          1,
+          "$x"
+        ],
+        "rhs": [
+          "membership",
+          "named",
+          "ℝ",
+          null,
+          null,
+          1,
+          [
+            "neg",
+            "$x"
+          ]
+        ],
+        "guards": [],
+        "condition": null,
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "x ∈ R",
+        "catalog_output": "−x ∈ R",
+        "catalog_conditions": null
+      },
+      {
+        "id": "NUM045",
+        "family": "numeric_membership",
+        "mode": "inference",
+        "connection": "implication",
+        "kind": "statement",
+        "lhs": [
+          "membership",
+          "named",
+          "ℝ",
+          null,
+          null,
+          1,
+          "$x"
+        ],
+        "rhs": [
+          "membership",
+          "named",
+          "ℝ",
+          null,
+          null,
+          1,
+          [
+            "abs",
+            "$x"
+          ]
+        ],
+        "guards": [],
+        "condition": null,
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "x ∈ R",
+        "catalog_output": "|x| ∈ R",
+        "catalog_conditions": null
+      },
+      {
+        "id": "NUM050",
+        "family": "numeric_membership",
+        "mode": "inference",
+        "connection": "implication",
+        "kind": "statement",
+        "lhs": [
+          "logic:∧",
+          [
+            "membership",
+            "named",
+            "ℕ",
+            null,
+            null,
+            1,
+            "$x"
+          ],
+          [
+            "membership",
+            "named",
+            "ℕ",
+            null,
+            null,
+            1,
+            "$n"
+          ]
+        ],
+        "rhs": [
+          "membership",
+          "named",
+          "ℕ",
+          null,
+          null,
+          1,
+          [
+            "pow",
+            "$x",
+            "$n"
+          ]
+        ],
+        "guards": [],
+        "condition": null,
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "x ∈ N ∧ n ∈ N",
+        "catalog_output": "x ^ n ∈ N",
+        "catalog_conditions": null
+      },
+      {
+        "id": "NUM051",
+        "family": "numeric_membership",
+        "mode": "inference",
+        "connection": "implication",
+        "kind": "statement",
+        "lhs": [
+          "logic:∧",
+          [
+            "membership",
+            "named",
+            "ℤ",
+            null,
+            null,
+            1,
+            "$x"
+          ],
+          [
+            "membership",
+            "named",
+            "ℕ",
+            null,
+            null,
+            1,
+            "$n"
+          ]
+        ],
+        "rhs": [
+          "membership",
+          "named",
+          "ℤ",
+          null,
+          null,
+          1,
+          [
+            "pow",
+            "$x",
+            "$n"
+          ]
+        ],
+        "guards": [],
+        "condition": null,
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "x ∈ Z ∧ n ∈ N",
+        "catalog_output": "x ^ n ∈ Z",
+        "catalog_conditions": null
+      },
+      {
+        "id": "NUM052",
+        "family": "numeric_membership",
+        "mode": "inference",
+        "connection": "implication",
+        "kind": "statement",
+        "lhs": [
+          "logic:∧",
+          [
+            "membership",
+            "named",
+            "ℚ",
+            null,
+            null,
+            1,
+            "$x"
+          ],
+          [
+            "membership",
+            "named",
+            "ℕ",
+            null,
+            null,
+            1,
+            "$n"
+          ]
+        ],
+        "rhs": [
+          "membership",
+          "named",
+          "ℚ",
+          null,
+          null,
+          1,
+          [
+            "pow",
+            "$x",
+            "$n"
+          ]
+        ],
+        "guards": [],
+        "condition": null,
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "x ∈ Q ∧ n ∈ N",
+        "catalog_output": "x ^ n ∈ Q",
+        "catalog_conditions": null
+      },
+      {
+        "id": "NUM053",
+        "family": "numeric_membership",
+        "mode": "inference",
+        "connection": "implication",
+        "kind": "statement",
+        "lhs": [
+          "logic:∧",
+          [
+            "membership",
+            "named",
+            "ℚ",
+            null,
+            null,
+            1,
+            "$x"
+          ],
+          [
+            "membership",
+            "named",
+            "ℤ",
+            null,
+            null,
+            1,
+            "$n"
+          ]
+        ],
+        "rhs": [
+          "membership",
+          "named",
+          "ℚ",
+          null,
+          null,
+          1,
+          [
+            "pow",
+            "$x",
+            "$n"
+          ]
+        ],
+        "guards": [
+          [
+            "neq",
+            "$x",
+            [
+              "int",
+              "0"
+            ]
+          ]
+        ],
+        "condition": [
+          "neq",
+          "$x",
+          [
+            "int",
+            "0"
+          ]
+        ],
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "x ∈ Q ∧ n ∈ Z",
+        "catalog_output": "x ^ n ∈ Q",
+        "catalog_conditions": "x ≠ 0"
+      },
+      {
+        "id": "NUM054",
+        "family": "numeric_membership",
+        "mode": "inference",
+        "connection": "implication",
+        "kind": "statement",
+        "lhs": [
+          "logic:∧",
+          [
+            "membership",
+            "named",
+            "ℝ",
+            null,
+            null,
+            1,
+            "$x"
+          ],
+          [
+            "membership",
+            "named",
+            "ℕ",
+            null,
+            null,
+            1,
+            "$n"
+          ]
+        ],
+        "rhs": [
+          "membership",
+          "named",
+          "ℝ",
+          null,
+          null,
+          1,
+          [
+            "pow",
+            "$x",
+            "$n"
+          ]
+        ],
+        "guards": [],
+        "condition": null,
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "x ∈ R ∧ n ∈ N",
+        "catalog_output": "x ^ n ∈ R",
+        "catalog_conditions": null
+      },
+      {
+        "id": "NUM055",
+        "family": "numeric_membership",
+        "mode": "inference",
+        "connection": "implication",
+        "kind": "statement",
+        "lhs": [
+          "logic:∧",
+          [
+            "membership",
+            "named",
+            "ℝ",
+            null,
+            null,
+            1,
+            "$x"
+          ],
+          [
+            "membership",
+            "named",
+            "ℤ",
+            null,
+            null,
+            1,
+            "$n"
+          ]
+        ],
+        "rhs": [
+          "membership",
+          "named",
+          "ℝ",
+          null,
+          null,
+          1,
+          [
+            "pow",
+            "$x",
+            "$n"
+          ]
+        ],
+        "guards": [
+          [
+            "neq",
+            "$x",
+            [
+              "int",
+              "0"
+            ]
+          ]
+        ],
+        "condition": [
+          "neq",
+          "$x",
+          [
+            "int",
+            "0"
+          ]
+        ],
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "x ∈ R ∧ n ∈ Z",
+        "catalog_output": "x ^ n ∈ R",
+        "catalog_conditions": "x ≠ 0"
+      },
+      {
+        "id": "NUM056",
+        "family": "numeric_membership",
+        "mode": "inference",
+        "connection": "implication",
+        "kind": "statement",
+        "lhs": [
+          "logic:∧",
+          [
+            "neq",
+            "$x",
+            [
+              "int",
+              "0"
+            ]
+          ],
+          [
+            "membership",
+            "named",
+            "ℤ",
+            null,
+            null,
+            1,
+            "$n"
+          ]
+        ],
+        "rhs": [
+          "neq",
+          [
+            "pow",
+            "$x",
+            "$n"
+          ],
+          [
+            "int",
+            "0"
+          ]
+        ],
+        "guards": [],
+        "condition": null,
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "x ≠ 0 ∧ n ∈ Z",
+        "catalog_output": "x ^ n ≠ 0",
+        "catalog_conditions": null
+      },
+      {
+        "id": "NUM057",
+        "family": "numeric_membership",
+        "mode": "inference",
+        "connection": "implication",
+        "kind": "statement",
+        "lhs": [
+          "membership",
+          "named",
+          "ℝ",
+          null,
+          null,
+          1,
+          "$x"
+        ],
+        "rhs": [
+          "membership",
+          "named",
+          "ℕ",
+          null,
+          null,
+          1,
+          [
+            "pow",
+            "$x",
+            [
+              "int",
+              "0"
+            ]
+          ]
+        ],
+        "guards": [
+          [
+            "neq",
+            "$x",
+            [
+              "int",
+              "0"
+            ]
+          ]
+        ],
+        "condition": [
+          "neq",
+          "$x",
+          [
+            "int",
+            "0"
+          ]
+        ],
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "x ∈ R",
+        "catalog_output": "x ^ 0 ∈ N",
+        "catalog_conditions": "x ≠ 0"
+      },
+      {
+        "id": "NUM058",
+        "family": "numeric_membership",
+        "mode": "inference",
+        "connection": "implication",
+        "kind": "statement",
+        "lhs": [
+          "logic:∧",
+          [
+            "membership",
+            "named",
+            "ℕ",
+            null,
+            null,
+            1,
+            "$x"
+          ],
+          [
+            "membership",
+            "named",
+            "ℤ",
+            null,
+            null,
+            1,
+            "$n"
+          ]
+        ],
+        "rhs": [
+          "membership",
+          "named",
+          "ℕ",
+          null,
+          null,
+          1,
+          [
+            "pow",
+            "$x",
+            "$n"
+          ]
+        ],
+        "guards": [
+          [
+            "ge",
+            "$n",
+            [
+              "int",
+              "0"
+            ]
+          ]
+        ],
+        "condition": [
+          "ge",
+          "$n",
+          [
+            "int",
+            "0"
+          ]
+        ],
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "x ∈ N ∧ n ∈ Z",
+        "catalog_output": "x ^ n ∈ N",
+        "catalog_conditions": "n ≥ 0"
+      },
+      {
+        "id": "NUM059",
+        "family": "numeric_membership",
+        "mode": "inference",
+        "connection": "implication",
+        "kind": "statement",
+        "lhs": [
+          "logic:∧",
+          [
+            "membership",
+            "named",
+            "ℤ",
+            null,
+            null,
+            1,
+            "$x"
+          ],
+          [
+            "membership",
+            "named",
+            "ℤ",
+            null,
+            null,
+            1,
+            "$n"
+          ]
+        ],
+        "rhs": [
+          "membership",
+          "named",
+          "ℤ",
+          null,
+          null,
+          1,
+          [
+            "pow",
+            "$x",
+            "$n"
+          ]
+        ],
+        "guards": [
+          [
+            "and",
+            [
+              "ge",
+              "$n",
+              [
+                "int",
+                "0"
+              ]
+            ],
+            [
+              "neq",
+              "$x",
+              [
+                "int",
+                "0"
+              ]
+            ]
+          ]
+        ],
+        "condition": [
+          "logic:∧",
+          [
+            "ge",
+            "$n",
+            [
+              "int",
+              "0"
+            ]
+          ],
+          [
+            "neq",
+            "$x",
+            [
+              "int",
+              "0"
+            ]
+          ]
+        ],
+        "parameters": [],
+        "inferredParameters": [],
+        "source": "inference.catalog.json",
+        "catalog_input": "x ∈ Z ∧ n ∈ Z",
+        "catalog_output": "x ^ n ∈ Z",
+        "catalog_conditions": "n ≥ 0 ∧ x ≠ 0"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": "EQ001",
+      "status": "BLOCKED",
+      "reason": "FAMILY_NOT_CONNECTED"
+    },
+    {
+      "id": "EQ002",
+      "status": "BLOCKED",
+      "reason": "FAMILY_NOT_CONNECTED"
+    },
+    {
+      "id": "EQ003",
+      "status": "BLOCKED",
+      "reason": "FAMILY_NOT_CONNECTED"
+    },
+    {
+      "id": "EQ004",
+      "status": "BLOCKED",
+      "reason": "FAMILY_NOT_CONNECTED"
+    },
+    {
+      "id": "EQ005",
+      "status": "BLOCKED",
+      "reason": "FAMILY_NOT_CONNECTED"
+    },
+    {
+      "id": "EQ006",
+      "status": "BLOCKED",
+      "reason": "FAMILY_NOT_CONNECTED"
+    },
+    {
+      "id": "ORD001",
+      "status": "BLOCKED",
+      "reason": "FAMILY_NOT_CONNECTED"
+    },
+    {
+      "id": "ORD002",
+      "status": "BLOCKED",
+      "reason": "FAMILY_NOT_CONNECTED"
+    },
+    {
+      "id": "ORD003",
+      "status": "BLOCKED",
+      "reason": "FAMILY_NOT_CONNECTED"
+    },
+    {
+      "id": "ORD004",
+      "status": "BLOCKED",
+      "reason": "FAMILY_NOT_CONNECTED"
+    },
+    {
+      "id": "ORD005",
+      "status": "BLOCKED",
+      "reason": "FAMILY_NOT_CONNECTED"
+    },
+    {
+      "id": "ORD006",
+      "status": "BLOCKED",
+      "reason": "FAMILY_NOT_CONNECTED"
+    },
+    {
+      "id": "ORD007",
+      "status": "BLOCKED",
+      "reason": "FAMILY_NOT_CONNECTED"
+    },
+    {
+      "id": "ORD008",
+      "status": "BLOCKED",
+      "reason": "FAMILY_NOT_CONNECTED"
+    },
+    {
+      "id": "ORD009",
+      "status": "BLOCKED",
+      "reason": "FAMILY_NOT_CONNECTED"
+    },
+    {
+      "id": "ORD010",
+      "status": "BLOCKED",
+      "reason": "FAMILY_NOT_CONNECTED"
+    },
+    {
+      "id": "ORD011",
+      "status": "BLOCKED",
+      "reason": "FAMILY_NOT_CONNECTED"
+    },
+    {
+      "id": "NEG001",
+      "status": "BLOCKED",
+      "reason": "FAMILY_NOT_CONNECTED"
+    },
+    {
+      "id": "NEG002",
+      "status": "BLOCKED",
+      "reason": "FAMILY_NOT_CONNECTED"
+    },
+    {
+      "id": "NEG003",
+      "status": "BLOCKED",
+      "reason": "FAMILY_NOT_CONNECTED"
+    },
+    {
+      "id": "POW001",
+      "status": "BLOCKED",
+      "reason": "FAMILY_NOT_CONNECTED"
+    },
+    {
+      "id": "POW002",
+      "status": "BLOCKED",
+      "reason": "FAMILY_NOT_CONNECTED"
+    },
+    {
+      "id": "ABS001",
+      "status": "BLOCKED",
+      "reason": "FAMILY_NOT_CONNECTED"
+    },
+    {
+      "id": "ABS002",
+      "status": "BLOCKED",
+      "reason": "FAMILY_NOT_CONNECTED"
+    },
+    {
+      "id": "LOG001",
+      "status": "BLOCKED",
+      "reason": "FAMILY_NOT_CONNECTED"
+    },
+    {
+      "id": "LOG002",
+      "status": "BLOCKED",
+      "reason": "FAMILY_NOT_CONNECTED"
+    },
+    {
+      "id": "LOG003",
+      "status": "BLOCKED",
+      "reason": "FAMILY_NOT_CONNECTED"
+    },
+    {
+      "id": "NUM001",
+      "premises": [
+        [
+          "positive_integer",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ]
+        ]
+      ],
+      "conclusion": [
+        "integer",
+        [
+          "atom",
+          "[\"var\",\"x\",[]]"
+        ]
+      ],
+      "proof": {
+        "predicate": [
+          "integer",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ]
+        ],
+        "result": "established",
+        "trace": [
+          {
+            "goal": [
+              "positive_integer",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ]
+            ],
+            "result": "established",
+            "source": "catalogue-hypothesis",
+            "fact": [
+              "positive_integer",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ]
+            ]
+          },
+          {
+            "goal": [
+              "integer",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ]
+            ],
+            "result": "established",
+            "rule": "NUM001",
+            "premises": [
+              [
+                "positive_integer",
+                [
+                  "atom",
+                  "[\"var\",\"x\",[]]"
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "NUM002",
+      "premises": [
+        [
+          "integer",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ]
+        ]
+      ],
+      "conclusion": [
+        "rational",
+        [
+          "atom",
+          "[\"var\",\"x\",[]]"
+        ]
+      ],
+      "proof": {
+        "predicate": [
+          "rational",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ]
+        ],
+        "result": "established",
+        "trace": [
+          {
+            "goal": [
+              "integer",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ]
+            ],
+            "result": "established",
+            "source": "catalogue-hypothesis",
+            "fact": [
+              "integer",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ]
+            ]
+          },
+          {
+            "goal": [
+              "rational",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ]
+            ],
+            "result": "established",
+            "rule": "NUM002",
+            "premises": [
+              [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"x\",[]]"
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "NUM003",
+      "premises": [
+        [
+          "rational",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ]
+        ]
+      ],
+      "conclusion": [
+        "real",
+        [
+          "atom",
+          "[\"var\",\"x\",[]]"
+        ]
+      ],
+      "proof": {
+        "predicate": [
+          "real",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ]
+        ],
+        "result": "established",
+        "trace": [
+          {
+            "goal": [
+              "rational",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ]
+            ],
+            "result": "established",
+            "source": "catalogue-hypothesis",
+            "fact": [
+              "rational",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ]
+            ]
+          },
+          {
+            "goal": [
+              "real",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ]
+            ],
+            "result": "established",
+            "rule": "NUM003",
+            "premises": [
+              [
+                "rational",
+                [
+                  "atom",
+                  "[\"var\",\"x\",[]]"
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "NUM004",
+      "premises": [
+        [
+          "positive_integer",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ]
+        ]
+      ],
+      "conclusion": [
+        "ge",
+        [
+          "atom",
+          "[\"var\",\"x\",[]]"
+        ],
+        [
+          "int",
+          "1"
+        ]
+      ],
+      "proof": {
+        "predicate": [
+          "ge",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ],
+          [
+            "int",
+            "1"
+          ]
+        ],
+        "result": "established",
+        "trace": [
+          {
+            "goal": [
+              "positive_integer",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ]
+            ],
+            "result": "established",
+            "source": "catalogue-hypothesis",
+            "fact": [
+              "positive_integer",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ]
+            ]
+          },
+          {
+            "goal": [
+              "ge",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ],
+              [
+                "int",
+                "1"
+              ]
+            ],
+            "result": "established",
+            "rule": "NUM004",
+            "premises": [
+              [
+                "positive_integer",
+                [
+                  "atom",
+                  "[\"var\",\"x\",[]]"
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "NUM005",
+      "premises": [
+        [
+          "positive_integer",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ]
+        ]
+      ],
+      "conclusion": [
+        "gt",
+        [
+          "atom",
+          "[\"var\",\"x\",[]]"
+        ],
+        [
+          "int",
+          "0"
+        ]
+      ],
+      "proof": {
+        "predicate": [
+          "gt",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ],
+          [
+            "int",
+            "0"
+          ]
+        ],
+        "result": "established",
+        "trace": [
+          {
+            "goal": [
+              "positive_integer",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ]
+            ],
+            "result": "established",
+            "source": "catalogue-hypothesis",
+            "fact": [
+              "positive_integer",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ]
+            ]
+          },
+          {
+            "goal": [
+              "gt",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ],
+              [
+                "int",
+                "0"
+              ]
+            ],
+            "result": "established",
+            "rule": "NUM005",
+            "premises": [
+              [
+                "positive_integer",
+                [
+                  "atom",
+                  "[\"var\",\"x\",[]]"
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "NUM010",
+      "premises": [
+        [
+          "positive_integer",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ]
+        ],
+        [
+          "positive_integer",
+          [
+            "atom",
+            "[\"var\",\"y\",[]]"
+          ]
+        ]
+      ],
+      "conclusion": [
+        "positive_integer",
+        [
+          "add",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ],
+          [
+            "atom",
+            "[\"var\",\"y\",[]]"
+          ]
+        ]
+      ],
+      "proof": {
+        "predicate": [
+          "positive_integer",
+          [
+            "add",
+            [
+              "atom",
+              "[\"var\",\"x\",[]]"
+            ],
+            [
+              "atom",
+              "[\"var\",\"y\",[]]"
+            ]
+          ]
+        ],
+        "result": "established",
+        "trace": [
+          {
+            "goal": [
+              "positive_integer",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ]
+            ],
+            "result": "established",
+            "source": "catalogue-hypothesis",
+            "fact": [
+              "positive_integer",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ]
+            ]
+          },
+          {
+            "goal": [
+              "positive_integer",
+              [
+                "atom",
+                "[\"var\",\"y\",[]]"
+              ]
+            ],
+            "result": "established",
+            "source": "catalogue-hypothesis",
+            "fact": [
+              "positive_integer",
+              [
+                "atom",
+                "[\"var\",\"y\",[]]"
+              ]
+            ]
+          },
+          {
+            "goal": [
+              "positive_integer",
+              [
+                "add",
+                [
+                  "atom",
+                  "[\"var\",\"x\",[]]"
+                ],
+                [
+                  "atom",
+                  "[\"var\",\"y\",[]]"
+                ]
+              ]
+            ],
+            "result": "established",
+            "rule": "NUM010",
+            "premises": [
+              [
+                "and",
+                [
+                  "positive_integer",
+                  [
+                    "atom",
+                    "[\"var\",\"x\",[]]"
+                  ]
+                ],
+                [
+                  "positive_integer",
+                  [
+                    "atom",
+                    "[\"var\",\"y\",[]]"
+                  ]
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "NUM011",
+      "premises": [
+        [
+          "positive_integer",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ]
+        ],
+        [
+          "positive_integer",
+          [
+            "atom",
+            "[\"var\",\"y\",[]]"
+          ]
+        ]
+      ],
+      "conclusion": [
+        "positive_integer",
+        [
+          "mul",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ],
+          [
+            "atom",
+            "[\"var\",\"y\",[]]"
+          ]
+        ]
+      ],
+      "proof": {
+        "predicate": [
+          "positive_integer",
+          [
+            "mul",
+            [
+              "atom",
+              "[\"var\",\"x\",[]]"
+            ],
+            [
+              "atom",
+              "[\"var\",\"y\",[]]"
+            ]
+          ]
+        ],
+        "result": "established",
+        "trace": [
+          {
+            "goal": [
+              "positive_integer",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ]
+            ],
+            "result": "established",
+            "source": "catalogue-hypothesis",
+            "fact": [
+              "positive_integer",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ]
+            ]
+          },
+          {
+            "goal": [
+              "positive_integer",
+              [
+                "atom",
+                "[\"var\",\"y\",[]]"
+              ]
+            ],
+            "result": "established",
+            "source": "catalogue-hypothesis",
+            "fact": [
+              "positive_integer",
+              [
+                "atom",
+                "[\"var\",\"y\",[]]"
+              ]
+            ]
+          },
+          {
+            "goal": [
+              "positive_integer",
+              [
+                "mul",
+                [
+                  "atom",
+                  "[\"var\",\"x\",[]]"
+                ],
+                [
+                  "atom",
+                  "[\"var\",\"y\",[]]"
+                ]
+              ]
+            ],
+            "result": "established",
+            "rule": "NUM011",
+            "premises": [
+              [
+                "and",
+                [
+                  "positive_integer",
+                  [
+                    "atom",
+                    "[\"var\",\"x\",[]]"
+                  ]
+                ],
+                [
+                  "positive_integer",
+                  [
+                    "atom",
+                    "[\"var\",\"y\",[]]"
+                  ]
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "NUM020",
+      "premises": [
+        [
+          "integer",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ]
+        ],
+        [
+          "integer",
+          [
+            "atom",
+            "[\"var\",\"y\",[]]"
+          ]
+        ]
+      ],
+      "conclusion": [
+        "integer",
+        [
+          "add",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ],
+          [
+            "atom",
+            "[\"var\",\"y\",[]]"
+          ]
+        ]
+      ],
+      "proof": {
+        "predicate": [
+          "integer",
+          [
+            "add",
+            [
+              "atom",
+              "[\"var\",\"x\",[]]"
+            ],
+            [
+              "atom",
+              "[\"var\",\"y\",[]]"
+            ]
+          ]
+        ],
+        "result": "established",
+        "trace": [
+          {
+            "goal": [
+              "integer",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ]
+            ],
+            "result": "established",
+            "source": "catalogue-hypothesis",
+            "fact": [
+              "integer",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ]
+            ]
+          },
+          {
+            "goal": [
+              "integer",
+              [
+                "atom",
+                "[\"var\",\"y\",[]]"
+              ]
+            ],
+            "result": "established",
+            "source": "catalogue-hypothesis",
+            "fact": [
+              "integer",
+              [
+                "atom",
+                "[\"var\",\"y\",[]]"
+              ]
+            ]
+          },
+          {
+            "goal": [
+              "integer",
+              [
+                "add",
+                [
+                  "atom",
+                  "[\"var\",\"x\",[]]"
+                ],
+                [
+                  "atom",
+                  "[\"var\",\"y\",[]]"
+                ]
+              ]
+            ],
+            "result": "established",
+            "rule": "NUM020",
+            "premises": [
+              [
+                "and",
+                [
+                  "integer",
+                  [
+                    "atom",
+                    "[\"var\",\"x\",[]]"
+                  ]
+                ],
+                [
+                  "integer",
+                  [
+                    "atom",
+                    "[\"var\",\"y\",[]]"
+                  ]
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "NUM021",
+      "premises": [
+        [
+          "integer",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ]
+        ],
+        [
+          "integer",
+          [
+            "atom",
+            "[\"var\",\"y\",[]]"
+          ]
+        ]
+      ],
+      "conclusion": [
+        "integer",
+        [
+          "sub",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ],
+          [
+            "atom",
+            "[\"var\",\"y\",[]]"
+          ]
+        ]
+      ],
+      "proof": {
+        "predicate": [
+          "integer",
+          [
+            "sub",
+            [
+              "atom",
+              "[\"var\",\"x\",[]]"
+            ],
+            [
+              "atom",
+              "[\"var\",\"y\",[]]"
+            ]
+          ]
+        ],
+        "result": "established",
+        "trace": [
+          {
+            "goal": [
+              "integer",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ]
+            ],
+            "result": "established",
+            "source": "catalogue-hypothesis",
+            "fact": [
+              "integer",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ]
+            ]
+          },
+          {
+            "goal": [
+              "integer",
+              [
+                "atom",
+                "[\"var\",\"y\",[]]"
+              ]
+            ],
+            "result": "established",
+            "source": "catalogue-hypothesis",
+            "fact": [
+              "integer",
+              [
+                "atom",
+                "[\"var\",\"y\",[]]"
+              ]
+            ]
+          },
+          {
+            "goal": [
+              "integer",
+              [
+                "sub",
+                [
+                  "atom",
+                  "[\"var\",\"x\",[]]"
+                ],
+                [
+                  "atom",
+                  "[\"var\",\"y\",[]]"
+                ]
+              ]
+            ],
+            "result": "established",
+            "rule": "NUM021",
+            "premises": [
+              [
+                "and",
+                [
+                  "integer",
+                  [
+                    "atom",
+                    "[\"var\",\"x\",[]]"
+                  ]
+                ],
+                [
+                  "integer",
+                  [
+                    "atom",
+                    "[\"var\",\"y\",[]]"
+                  ]
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "NUM022",
+      "premises": [
+        [
+          "integer",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ]
+        ],
+        [
+          "integer",
+          [
+            "atom",
+            "[\"var\",\"y\",[]]"
+          ]
+        ]
+      ],
+      "conclusion": [
+        "integer",
+        [
+          "mul",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ],
+          [
+            "atom",
+            "[\"var\",\"y\",[]]"
+          ]
+        ]
+      ],
+      "proof": {
+        "predicate": [
+          "integer",
+          [
+            "mul",
+            [
+              "atom",
+              "[\"var\",\"x\",[]]"
+            ],
+            [
+              "atom",
+              "[\"var\",\"y\",[]]"
+            ]
+          ]
+        ],
+        "result": "established",
+        "trace": [
+          {
+            "goal": [
+              "integer",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ]
+            ],
+            "result": "established",
+            "source": "catalogue-hypothesis",
+            "fact": [
+              "integer",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ]
+            ]
+          },
+          {
+            "goal": [
+              "integer",
+              [
+                "atom",
+                "[\"var\",\"y\",[]]"
+              ]
+            ],
+            "result": "established",
+            "source": "catalogue-hypothesis",
+            "fact": [
+              "integer",
+              [
+                "atom",
+                "[\"var\",\"y\",[]]"
+              ]
+            ]
+          },
+          {
+            "goal": [
+              "integer",
+              [
+                "mul",
+                [
+                  "atom",
+                  "[\"var\",\"x\",[]]"
+                ],
+                [
+                  "atom",
+                  "[\"var\",\"y\",[]]"
+                ]
+              ]
+            ],
+            "result": "established",
+            "rule": "NUM022",
+            "premises": [
+              [
+                "and",
+                [
+                  "integer",
+                  [
+                    "atom",
+                    "[\"var\",\"x\",[]]"
+                  ]
+                ],
+                [
+                  "integer",
+                  [
+                    "atom",
+                    "[\"var\",\"y\",[]]"
+                  ]
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "NUM024",
+      "premises": [
+        [
+          "integer",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ]
+        ]
+      ],
+      "conclusion": [
+        "integer",
+        [
+          "neg",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ]
+        ]
+      ],
+      "proof": {
+        "predicate": [
+          "integer",
+          [
+            "neg",
+            [
+              "atom",
+              "[\"var\",\"x\",[]]"
+            ]
+          ]
+        ],
+        "result": "established",
+        "trace": [
+          {
+            "goal": [
+              "integer",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ]
+            ],
+            "result": "established",
+            "source": "catalogue-hypothesis",
+            "fact": [
+              "integer",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ]
+            ]
+          },
+          {
+            "goal": [
+              "integer",
+              [
+                "neg",
+                [
+                  "atom",
+                  "[\"var\",\"x\",[]]"
+                ]
+              ]
+            ],
+            "result": "established",
+            "rule": "NUM024",
+            "premises": [
+              [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"x\",[]]"
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "NUM025",
+      "premises": [
+        [
+          "integer",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ]
+        ]
+      ],
+      "conclusion": [
+        "integer",
+        [
+          "abs",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ]
+        ]
+      ],
+      "proof": {
+        "predicate": [
+          "integer",
+          [
+            "abs",
+            [
+              "atom",
+              "[\"var\",\"x\",[]]"
+            ]
+          ]
+        ],
+        "result": "established",
+        "trace": [
+          {
+            "goal": [
+              "integer",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ]
+            ],
+            "result": "established",
+            "source": "catalogue-hypothesis",
+            "fact": [
+              "integer",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ]
+            ]
+          },
+          {
+            "goal": [
+              "integer",
+              [
+                "abs",
+                [
+                  "atom",
+                  "[\"var\",\"x\",[]]"
+                ]
+              ]
+            ],
+            "result": "established",
+            "rule": "NUM025",
+            "premises": [
+              [
+                "integer",
+                [
+                  "atom",
+                  "[\"var\",\"x\",[]]"
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "NUM030",
+      "premises": [
+        [
+          "rational",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ]
+        ],
+        [
+          "rational",
+          [
+            "atom",
+            "[\"var\",\"y\",[]]"
+          ]
+        ]
+      ],
+      "conclusion": [
+        "rational",
+        [
+          "add",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ],
+          [
+            "atom",
+            "[\"var\",\"y\",[]]"
+          ]
+        ]
+      ],
+      "proof": {
+        "predicate": [
+          "rational",
+          [
+            "add",
+            [
+              "atom",
+              "[\"var\",\"x\",[]]"
+            ],
+            [
+              "atom",
+              "[\"var\",\"y\",[]]"
+            ]
+          ]
+        ],
+        "result": "established",
+        "trace": [
+          {
+            "goal": [
+              "rational",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ]
+            ],
+            "result": "established",
+            "source": "catalogue-hypothesis",
+            "fact": [
+              "rational",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ]
+            ]
+          },
+          {
+            "goal": [
+              "rational",
+              [
+                "atom",
+                "[\"var\",\"y\",[]]"
+              ]
+            ],
+            "result": "established",
+            "source": "catalogue-hypothesis",
+            "fact": [
+              "rational",
+              [
+                "atom",
+                "[\"var\",\"y\",[]]"
+              ]
+            ]
+          },
+          {
+            "goal": [
+              "rational",
+              [
+                "add",
+                [
+                  "atom",
+                  "[\"var\",\"x\",[]]"
+                ],
+                [
+                  "atom",
+                  "[\"var\",\"y\",[]]"
+                ]
+              ]
+            ],
+            "result": "established",
+            "rule": "NUM030",
+            "premises": [
+              [
+                "and",
+                [
+                  "rational",
+                  [
+                    "atom",
+                    "[\"var\",\"x\",[]]"
+                  ]
+                ],
+                [
+                  "rational",
+                  [
+                    "atom",
+                    "[\"var\",\"y\",[]]"
+                  ]
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "NUM031",
+      "premises": [
+        [
+          "rational",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ]
+        ],
+        [
+          "rational",
+          [
+            "atom",
+            "[\"var\",\"y\",[]]"
+          ]
+        ]
+      ],
+      "conclusion": [
+        "rational",
+        [
+          "sub",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ],
+          [
+            "atom",
+            "[\"var\",\"y\",[]]"
+          ]
+        ]
+      ],
+      "proof": {
+        "predicate": [
+          "rational",
+          [
+            "sub",
+            [
+              "atom",
+              "[\"var\",\"x\",[]]"
+            ],
+            [
+              "atom",
+              "[\"var\",\"y\",[]]"
+            ]
+          ]
+        ],
+        "result": "established",
+        "trace": [
+          {
+            "goal": [
+              "rational",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ]
+            ],
+            "result": "established",
+            "source": "catalogue-hypothesis",
+            "fact": [
+              "rational",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ]
+            ]
+          },
+          {
+            "goal": [
+              "rational",
+              [
+                "atom",
+                "[\"var\",\"y\",[]]"
+              ]
+            ],
+            "result": "established",
+            "source": "catalogue-hypothesis",
+            "fact": [
+              "rational",
+              [
+                "atom",
+                "[\"var\",\"y\",[]]"
+              ]
+            ]
+          },
+          {
+            "goal": [
+              "rational",
+              [
+                "sub",
+                [
+                  "atom",
+                  "[\"var\",\"x\",[]]"
+                ],
+                [
+                  "atom",
+                  "[\"var\",\"y\",[]]"
+                ]
+              ]
+            ],
+            "result": "established",
+            "rule": "NUM031",
+            "premises": [
+              [
+                "and",
+                [
+                  "rational",
+                  [
+                    "atom",
+                    "[\"var\",\"x\",[]]"
+                  ]
+                ],
+                [
+                  "rational",
+                  [
+                    "atom",
+                    "[\"var\",\"y\",[]]"
+                  ]
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "NUM032",
+      "premises": [
+        [
+          "rational",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ]
+        ],
+        [
+          "rational",
+          [
+            "atom",
+            "[\"var\",\"y\",[]]"
+          ]
+        ]
+      ],
+      "conclusion": [
+        "rational",
+        [
+          "mul",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ],
+          [
+            "atom",
+            "[\"var\",\"y\",[]]"
+          ]
+        ]
+      ],
+      "proof": {
+        "predicate": [
+          "rational",
+          [
+            "mul",
+            [
+              "atom",
+              "[\"var\",\"x\",[]]"
+            ],
+            [
+              "atom",
+              "[\"var\",\"y\",[]]"
+            ]
+          ]
+        ],
+        "result": "established",
+        "trace": [
+          {
+            "goal": [
+              "rational",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ]
+            ],
+            "result": "established",
+            "source": "catalogue-hypothesis",
+            "fact": [
+              "rational",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ]
+            ]
+          },
+          {
+            "goal": [
+              "rational",
+              [
+                "atom",
+                "[\"var\",\"y\",[]]"
+              ]
+            ],
+            "result": "established",
+            "source": "catalogue-hypothesis",
+            "fact": [
+              "rational",
+              [
+                "atom",
+                "[\"var\",\"y\",[]]"
+              ]
+            ]
+          },
+          {
+            "goal": [
+              "rational",
+              [
+                "mul",
+                [
+                  "atom",
+                  "[\"var\",\"x\",[]]"
+                ],
+                [
+                  "atom",
+                  "[\"var\",\"y\",[]]"
+                ]
+              ]
+            ],
+            "result": "established",
+            "rule": "NUM032",
+            "premises": [
+              [
+                "and",
+                [
+                  "rational",
+                  [
+                    "atom",
+                    "[\"var\",\"x\",[]]"
+                  ]
+                ],
+                [
+                  "rational",
+                  [
+                    "atom",
+                    "[\"var\",\"y\",[]]"
+                  ]
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "NUM033",
+      "premises": [
+        [
+          "rational",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ]
+        ],
+        [
+          "rational",
+          [
+            "atom",
+            "[\"var\",\"y\",[]]"
+          ]
+        ],
+        [
+          "neq",
+          [
+            "atom",
+            "[\"var\",\"y\",[]]"
+          ],
+          [
+            "int",
+            "0"
+          ]
+        ]
+      ],
+      "conclusion": [
+        "rational",
+        [
+          "div",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ],
+          [
+            "atom",
+            "[\"var\",\"y\",[]]"
+          ]
+        ]
+      ],
+      "proof": {
+        "predicate": [
+          "rational",
+          [
+            "div",
+            [
+              "atom",
+              "[\"var\",\"x\",[]]"
+            ],
+            [
+              "atom",
+              "[\"var\",\"y\",[]]"
+            ]
+          ]
+        ],
+        "result": "established",
+        "trace": [
+          {
+            "goal": [
+              "rational",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ]
+            ],
+            "result": "established",
+            "source": "catalogue-hypothesis",
+            "fact": [
+              "rational",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ]
+            ]
+          },
+          {
+            "goal": [
+              "rational",
+              [
+                "atom",
+                "[\"var\",\"y\",[]]"
+              ]
+            ],
+            "result": "established",
+            "source": "catalogue-hypothesis",
+            "fact": [
+              "rational",
+              [
+                "atom",
+                "[\"var\",\"y\",[]]"
+              ]
+            ]
+          },
+          {
+            "goal": [
+              "neq",
+              [
+                "atom",
+                "[\"var\",\"y\",[]]"
+              ],
+              [
+                "int",
+                "0"
+              ]
+            ],
+            "result": "established",
+            "source": "catalogue-hypothesis",
+            "fact": [
+              "neq",
+              [
+                "atom",
+                "[\"var\",\"y\",[]]"
+              ],
+              [
+                "int",
+                "0"
+              ]
+            ]
+          },
+          {
+            "goal": [
+              "rational",
+              [
+                "div",
+                [
+                  "atom",
+                  "[\"var\",\"x\",[]]"
+                ],
+                [
+                  "atom",
+                  "[\"var\",\"y\",[]]"
+                ]
+              ]
+            ],
+            "result": "established",
+            "rule": "NUM033",
+            "premises": [
+              [
+                "and",
+                [
+                  "rational",
+                  [
+                    "atom",
+                    "[\"var\",\"x\",[]]"
+                  ]
+                ],
+                [
+                  "rational",
+                  [
+                    "atom",
+                    "[\"var\",\"y\",[]]"
+                  ]
+                ]
+              ],
+              [
+                "neq",
+                [
+                  "atom",
+                  "[\"var\",\"y\",[]]"
+                ],
+                [
+                  "int",
+                  "0"
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "NUM034",
+      "premises": [
+        [
+          "rational",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ]
+        ]
+      ],
+      "conclusion": [
+        "rational",
+        [
+          "neg",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ]
+        ]
+      ],
+      "proof": {
+        "predicate": [
+          "rational",
+          [
+            "neg",
+            [
+              "atom",
+              "[\"var\",\"x\",[]]"
+            ]
+          ]
+        ],
+        "result": "established",
+        "trace": [
+          {
+            "goal": [
+              "rational",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ]
+            ],
+            "result": "established",
+            "source": "catalogue-hypothesis",
+            "fact": [
+              "rational",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ]
+            ]
+          },
+          {
+            "goal": [
+              "rational",
+              [
+                "neg",
+                [
+                  "atom",
+                  "[\"var\",\"x\",[]]"
+                ]
+              ]
+            ],
+            "result": "established",
+            "rule": "NUM034",
+            "premises": [
+              [
+                "rational",
+                [
+                  "atom",
+                  "[\"var\",\"x\",[]]"
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "NUM035",
+      "premises": [
+        [
+          "rational",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ]
+        ]
+      ],
+      "conclusion": [
+        "rational",
+        [
+          "abs",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ]
+        ]
+      ],
+      "proof": {
+        "predicate": [
+          "rational",
+          [
+            "abs",
+            [
+              "atom",
+              "[\"var\",\"x\",[]]"
+            ]
+          ]
+        ],
+        "result": "established",
+        "trace": [
+          {
+            "goal": [
+              "rational",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ]
+            ],
+            "result": "established",
+            "source": "catalogue-hypothesis",
+            "fact": [
+              "rational",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ]
+            ]
+          },
+          {
+            "goal": [
+              "rational",
+              [
+                "abs",
+                [
+                  "atom",
+                  "[\"var\",\"x\",[]]"
+                ]
+              ]
+            ],
+            "result": "established",
+            "rule": "NUM035",
+            "premises": [
+              [
+                "rational",
+                [
+                  "atom",
+                  "[\"var\",\"x\",[]]"
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "NUM040",
+      "premises": [
+        [
+          "real",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ]
+        ],
+        [
+          "real",
+          [
+            "atom",
+            "[\"var\",\"y\",[]]"
+          ]
+        ]
+      ],
+      "conclusion": [
+        "real",
+        [
+          "add",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ],
+          [
+            "atom",
+            "[\"var\",\"y\",[]]"
+          ]
+        ]
+      ],
+      "proof": {
+        "predicate": [
+          "real",
+          [
+            "add",
+            [
+              "atom",
+              "[\"var\",\"x\",[]]"
+            ],
+            [
+              "atom",
+              "[\"var\",\"y\",[]]"
+            ]
+          ]
+        ],
+        "result": "established",
+        "trace": [
+          {
+            "goal": [
+              "real",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ]
+            ],
+            "result": "established",
+            "source": "catalogue-hypothesis",
+            "fact": [
+              "real",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ]
+            ]
+          },
+          {
+            "goal": [
+              "real",
+              [
+                "atom",
+                "[\"var\",\"y\",[]]"
+              ]
+            ],
+            "result": "established",
+            "source": "catalogue-hypothesis",
+            "fact": [
+              "real",
+              [
+                "atom",
+                "[\"var\",\"y\",[]]"
+              ]
+            ]
+          },
+          {
+            "goal": [
+              "real",
+              [
+                "add",
+                [
+                  "atom",
+                  "[\"var\",\"x\",[]]"
+                ],
+                [
+                  "atom",
+                  "[\"var\",\"y\",[]]"
+                ]
+              ]
+            ],
+            "result": "established",
+            "rule": "NUM040",
+            "premises": [
+              [
+                "and",
+                [
+                  "real",
+                  [
+                    "atom",
+                    "[\"var\",\"x\",[]]"
+                  ]
+                ],
+                [
+                  "real",
+                  [
+                    "atom",
+                    "[\"var\",\"y\",[]]"
+                  ]
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "NUM041",
+      "premises": [
+        [
+          "real",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ]
+        ],
+        [
+          "real",
+          [
+            "atom",
+            "[\"var\",\"y\",[]]"
+          ]
+        ]
+      ],
+      "conclusion": [
+        "real",
+        [
+          "sub",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ],
+          [
+            "atom",
+            "[\"var\",\"y\",[]]"
+          ]
+        ]
+      ],
+      "proof": {
+        "predicate": [
+          "real",
+          [
+            "sub",
+            [
+              "atom",
+              "[\"var\",\"x\",[]]"
+            ],
+            [
+              "atom",
+              "[\"var\",\"y\",[]]"
+            ]
+          ]
+        ],
+        "result": "established",
+        "trace": [
+          {
+            "goal": [
+              "real",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ]
+            ],
+            "result": "established",
+            "source": "catalogue-hypothesis",
+            "fact": [
+              "real",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ]
+            ]
+          },
+          {
+            "goal": [
+              "real",
+              [
+                "atom",
+                "[\"var\",\"y\",[]]"
+              ]
+            ],
+            "result": "established",
+            "source": "catalogue-hypothesis",
+            "fact": [
+              "real",
+              [
+                "atom",
+                "[\"var\",\"y\",[]]"
+              ]
+            ]
+          },
+          {
+            "goal": [
+              "real",
+              [
+                "sub",
+                [
+                  "atom",
+                  "[\"var\",\"x\",[]]"
+                ],
+                [
+                  "atom",
+                  "[\"var\",\"y\",[]]"
+                ]
+              ]
+            ],
+            "result": "established",
+            "rule": "NUM041",
+            "premises": [
+              [
+                "and",
+                [
+                  "real",
+                  [
+                    "atom",
+                    "[\"var\",\"x\",[]]"
+                  ]
+                ],
+                [
+                  "real",
+                  [
+                    "atom",
+                    "[\"var\",\"y\",[]]"
+                  ]
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "NUM042",
+      "premises": [
+        [
+          "real",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ]
+        ],
+        [
+          "real",
+          [
+            "atom",
+            "[\"var\",\"y\",[]]"
+          ]
+        ]
+      ],
+      "conclusion": [
+        "real",
+        [
+          "mul",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ],
+          [
+            "atom",
+            "[\"var\",\"y\",[]]"
+          ]
+        ]
+      ],
+      "proof": {
+        "predicate": [
+          "real",
+          [
+            "mul",
+            [
+              "atom",
+              "[\"var\",\"x\",[]]"
+            ],
+            [
+              "atom",
+              "[\"var\",\"y\",[]]"
+            ]
+          ]
+        ],
+        "result": "established",
+        "trace": [
+          {
+            "goal": [
+              "real",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ]
+            ],
+            "result": "established",
+            "source": "catalogue-hypothesis",
+            "fact": [
+              "real",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ]
+            ]
+          },
+          {
+            "goal": [
+              "real",
+              [
+                "atom",
+                "[\"var\",\"y\",[]]"
+              ]
+            ],
+            "result": "established",
+            "source": "catalogue-hypothesis",
+            "fact": [
+              "real",
+              [
+                "atom",
+                "[\"var\",\"y\",[]]"
+              ]
+            ]
+          },
+          {
+            "goal": [
+              "real",
+              [
+                "mul",
+                [
+                  "atom",
+                  "[\"var\",\"x\",[]]"
+                ],
+                [
+                  "atom",
+                  "[\"var\",\"y\",[]]"
+                ]
+              ]
+            ],
+            "result": "established",
+            "rule": "NUM042",
+            "premises": [
+              [
+                "and",
+                [
+                  "real",
+                  [
+                    "atom",
+                    "[\"var\",\"x\",[]]"
+                  ]
+                ],
+                [
+                  "real",
+                  [
+                    "atom",
+                    "[\"var\",\"y\",[]]"
+                  ]
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "NUM043",
+      "premises": [
+        [
+          "real",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ]
+        ],
+        [
+          "real",
+          [
+            "atom",
+            "[\"var\",\"y\",[]]"
+          ]
+        ],
+        [
+          "neq",
+          [
+            "atom",
+            "[\"var\",\"y\",[]]"
+          ],
+          [
+            "int",
+            "0"
+          ]
+        ]
+      ],
+      "conclusion": [
+        "real",
+        [
+          "div",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ],
+          [
+            "atom",
+            "[\"var\",\"y\",[]]"
+          ]
+        ]
+      ],
+      "proof": {
+        "predicate": [
+          "real",
+          [
+            "div",
+            [
+              "atom",
+              "[\"var\",\"x\",[]]"
+            ],
+            [
+              "atom",
+              "[\"var\",\"y\",[]]"
+            ]
+          ]
+        ],
+        "result": "established",
+        "trace": [
+          {
+            "goal": [
+              "real",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ]
+            ],
+            "result": "established",
+            "source": "catalogue-hypothesis",
+            "fact": [
+              "real",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ]
+            ]
+          },
+          {
+            "goal": [
+              "real",
+              [
+                "atom",
+                "[\"var\",\"y\",[]]"
+              ]
+            ],
+            "result": "established",
+            "source": "catalogue-hypothesis",
+            "fact": [
+              "real",
+              [
+                "atom",
+                "[\"var\",\"y\",[]]"
+              ]
+            ]
+          },
+          {
+            "goal": [
+              "neq",
+              [
+                "atom",
+                "[\"var\",\"y\",[]]"
+              ],
+              [
+                "int",
+                "0"
+              ]
+            ],
+            "result": "established",
+            "source": "catalogue-hypothesis",
+            "fact": [
+              "neq",
+              [
+                "atom",
+                "[\"var\",\"y\",[]]"
+              ],
+              [
+                "int",
+                "0"
+              ]
+            ]
+          },
+          {
+            "goal": [
+              "real",
+              [
+                "div",
+                [
+                  "atom",
+                  "[\"var\",\"x\",[]]"
+                ],
+                [
+                  "atom",
+                  "[\"var\",\"y\",[]]"
+                ]
+              ]
+            ],
+            "result": "established",
+            "rule": "NUM043",
+            "premises": [
+              [
+                "and",
+                [
+                  "real",
+                  [
+                    "atom",
+                    "[\"var\",\"x\",[]]"
+                  ]
+                ],
+                [
+                  "real",
+                  [
+                    "atom",
+                    "[\"var\",\"y\",[]]"
+                  ]
+                ]
+              ],
+              [
+                "neq",
+                [
+                  "atom",
+                  "[\"var\",\"y\",[]]"
+                ],
+                [
+                  "int",
+                  "0"
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "NUM044",
+      "premises": [
+        [
+          "real",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ]
+        ]
+      ],
+      "conclusion": [
+        "real",
+        [
+          "neg",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ]
+        ]
+      ],
+      "proof": {
+        "predicate": [
+          "real",
+          [
+            "neg",
+            [
+              "atom",
+              "[\"var\",\"x\",[]]"
+            ]
+          ]
+        ],
+        "result": "established",
+        "trace": [
+          {
+            "goal": [
+              "real",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ]
+            ],
+            "result": "established",
+            "source": "catalogue-hypothesis",
+            "fact": [
+              "real",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ]
+            ]
+          },
+          {
+            "goal": [
+              "real",
+              [
+                "neg",
+                [
+                  "atom",
+                  "[\"var\",\"x\",[]]"
+                ]
+              ]
+            ],
+            "result": "established",
+            "rule": "NUM044",
+            "premises": [
+              [
+                "real",
+                [
+                  "atom",
+                  "[\"var\",\"x\",[]]"
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "NUM045",
+      "premises": [
+        [
+          "real",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ]
+        ]
+      ],
+      "conclusion": [
+        "real",
+        [
+          "abs",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ]
+        ]
+      ],
+      "proof": {
+        "predicate": [
+          "real",
+          [
+            "abs",
+            [
+              "atom",
+              "[\"var\",\"x\",[]]"
+            ]
+          ]
+        ],
+        "result": "established",
+        "trace": [
+          {
+            "goal": [
+              "real",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ]
+            ],
+            "result": "established",
+            "source": "catalogue-hypothesis",
+            "fact": [
+              "real",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ]
+            ]
+          },
+          {
+            "goal": [
+              "real",
+              [
+                "abs",
+                [
+                  "atom",
+                  "[\"var\",\"x\",[]]"
+                ]
+              ]
+            ],
+            "result": "established",
+            "rule": "NUM045",
+            "premises": [
+              [
+                "real",
+                [
+                  "atom",
+                  "[\"var\",\"x\",[]]"
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "NUM050",
+      "premises": [
+        [
+          "positive_integer",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ]
+        ],
+        [
+          "positive_integer",
+          [
+            "atom",
+            "[\"var\",\"n\",[]]"
+          ]
+        ]
+      ],
+      "conclusion": [
+        "positive_integer",
+        [
+          "pow",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ],
+          [
+            "atom",
+            "[\"var\",\"n\",[]]"
+          ]
+        ]
+      ],
+      "proof": {
+        "predicate": [
+          "positive_integer",
+          [
+            "pow",
+            [
+              "atom",
+              "[\"var\",\"x\",[]]"
+            ],
+            [
+              "atom",
+              "[\"var\",\"n\",[]]"
+            ]
+          ]
+        ],
+        "result": "established",
+        "trace": [
+          {
+            "goal": [
+              "positive_integer",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ]
+            ],
+            "result": "established",
+            "source": "catalogue-hypothesis",
+            "fact": [
+              "positive_integer",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ]
+            ]
+          },
+          {
+            "goal": [
+              "positive_integer",
+              [
+                "atom",
+                "[\"var\",\"n\",[]]"
+              ]
+            ],
+            "result": "established",
+            "source": "catalogue-hypothesis",
+            "fact": [
+              "positive_integer",
+              [
+                "atom",
+                "[\"var\",\"n\",[]]"
+              ]
+            ]
+          },
+          {
+            "goal": [
+              "positive_integer",
+              [
+                "pow",
+                [
+                  "atom",
+                  "[\"var\",\"x\",[]]"
+                ],
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ]
+              ]
+            ],
+            "result": "established",
+            "rule": "NUM050",
+            "premises": [
+              [
+                "and",
+                [
+                  "positive_integer",
+                  [
+                    "atom",
+                    "[\"var\",\"x\",[]]"
+                  ]
+                ],
+                [
+                  "positive_integer",
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "NUM051",
+      "premises": [
+        [
+          "integer",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ]
+        ],
+        [
+          "positive_integer",
+          [
+            "atom",
+            "[\"var\",\"n\",[]]"
+          ]
+        ]
+      ],
+      "conclusion": [
+        "integer",
+        [
+          "pow",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ],
+          [
+            "atom",
+            "[\"var\",\"n\",[]]"
+          ]
+        ]
+      ],
+      "proof": {
+        "predicate": [
+          "integer",
+          [
+            "pow",
+            [
+              "atom",
+              "[\"var\",\"x\",[]]"
+            ],
+            [
+              "atom",
+              "[\"var\",\"n\",[]]"
+            ]
+          ]
+        ],
+        "result": "established",
+        "trace": [
+          {
+            "goal": [
+              "integer",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ]
+            ],
+            "result": "established",
+            "source": "catalogue-hypothesis",
+            "fact": [
+              "integer",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ]
+            ]
+          },
+          {
+            "goal": [
+              "positive_integer",
+              [
+                "atom",
+                "[\"var\",\"n\",[]]"
+              ]
+            ],
+            "result": "established",
+            "source": "catalogue-hypothesis",
+            "fact": [
+              "positive_integer",
+              [
+                "atom",
+                "[\"var\",\"n\",[]]"
+              ]
+            ]
+          },
+          {
+            "goal": [
+              "integer",
+              [
+                "pow",
+                [
+                  "atom",
+                  "[\"var\",\"x\",[]]"
+                ],
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ]
+              ]
+            ],
+            "result": "established",
+            "rule": "NUM051",
+            "premises": [
+              [
+                "and",
+                [
+                  "integer",
+                  [
+                    "atom",
+                    "[\"var\",\"x\",[]]"
+                  ]
+                ],
+                [
+                  "positive_integer",
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "NUM052",
+      "premises": [
+        [
+          "rational",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ]
+        ],
+        [
+          "positive_integer",
+          [
+            "atom",
+            "[\"var\",\"n\",[]]"
+          ]
+        ]
+      ],
+      "conclusion": [
+        "rational",
+        [
+          "pow",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ],
+          [
+            "atom",
+            "[\"var\",\"n\",[]]"
+          ]
+        ]
+      ],
+      "proof": {
+        "predicate": [
+          "rational",
+          [
+            "pow",
+            [
+              "atom",
+              "[\"var\",\"x\",[]]"
+            ],
+            [
+              "atom",
+              "[\"var\",\"n\",[]]"
+            ]
+          ]
+        ],
+        "result": "established",
+        "trace": [
+          {
+            "goal": [
+              "rational",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ]
+            ],
+            "result": "established",
+            "source": "catalogue-hypothesis",
+            "fact": [
+              "rational",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ]
+            ]
+          },
+          {
+            "goal": [
+              "positive_integer",
+              [
+                "atom",
+                "[\"var\",\"n\",[]]"
+              ]
+            ],
+            "result": "established",
+            "source": "catalogue-hypothesis",
+            "fact": [
+              "positive_integer",
+              [
+                "atom",
+                "[\"var\",\"n\",[]]"
+              ]
+            ]
+          },
+          {
+            "goal": [
+              "rational",
+              [
+                "pow",
+                [
+                  "atom",
+                  "[\"var\",\"x\",[]]"
+                ],
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ]
+              ]
+            ],
+            "result": "established",
+            "rule": "NUM052",
+            "premises": [
+              [
+                "and",
+                [
+                  "rational",
+                  [
+                    "atom",
+                    "[\"var\",\"x\",[]]"
+                  ]
+                ],
+                [
+                  "positive_integer",
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "NUM053",
+      "premises": [
+        [
+          "rational",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ]
+        ],
+        [
+          "integer",
+          [
+            "atom",
+            "[\"var\",\"n\",[]]"
+          ]
+        ],
+        [
+          "neq",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ],
+          [
+            "int",
+            "0"
+          ]
+        ]
+      ],
+      "conclusion": [
+        "rational",
+        [
+          "pow",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ],
+          [
+            "atom",
+            "[\"var\",\"n\",[]]"
+          ]
+        ]
+      ],
+      "proof": {
+        "predicate": [
+          "rational",
+          [
+            "pow",
+            [
+              "atom",
+              "[\"var\",\"x\",[]]"
+            ],
+            [
+              "atom",
+              "[\"var\",\"n\",[]]"
+            ]
+          ]
+        ],
+        "result": "established",
+        "trace": [
+          {
+            "goal": [
+              "rational",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ]
+            ],
+            "result": "established",
+            "source": "catalogue-hypothesis",
+            "fact": [
+              "rational",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ]
+            ]
+          },
+          {
+            "goal": [
+              "integer",
+              [
+                "atom",
+                "[\"var\",\"n\",[]]"
+              ]
+            ],
+            "result": "established",
+            "source": "catalogue-hypothesis",
+            "fact": [
+              "integer",
+              [
+                "atom",
+                "[\"var\",\"n\",[]]"
+              ]
+            ]
+          },
+          {
+            "goal": [
+              "neq",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ],
+              [
+                "int",
+                "0"
+              ]
+            ],
+            "result": "established",
+            "source": "catalogue-hypothesis",
+            "fact": [
+              "neq",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ],
+              [
+                "int",
+                "0"
+              ]
+            ]
+          },
+          {
+            "goal": [
+              "rational",
+              [
+                "pow",
+                [
+                  "atom",
+                  "[\"var\",\"x\",[]]"
+                ],
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ]
+              ]
+            ],
+            "result": "established",
+            "rule": "NUM053",
+            "premises": [
+              [
+                "and",
+                [
+                  "rational",
+                  [
+                    "atom",
+                    "[\"var\",\"x\",[]]"
+                  ]
+                ],
+                [
+                  "integer",
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              ],
+              [
+                "neq",
+                [
+                  "atom",
+                  "[\"var\",\"x\",[]]"
+                ],
+                [
+                  "int",
+                  "0"
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "NUM054",
+      "premises": [
+        [
+          "real",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ]
+        ],
+        [
+          "positive_integer",
+          [
+            "atom",
+            "[\"var\",\"n\",[]]"
+          ]
+        ]
+      ],
+      "conclusion": [
+        "real",
+        [
+          "pow",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ],
+          [
+            "atom",
+            "[\"var\",\"n\",[]]"
+          ]
+        ]
+      ],
+      "proof": {
+        "predicate": [
+          "real",
+          [
+            "pow",
+            [
+              "atom",
+              "[\"var\",\"x\",[]]"
+            ],
+            [
+              "atom",
+              "[\"var\",\"n\",[]]"
+            ]
+          ]
+        ],
+        "result": "established",
+        "trace": [
+          {
+            "goal": [
+              "real",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ]
+            ],
+            "result": "established",
+            "source": "catalogue-hypothesis",
+            "fact": [
+              "real",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ]
+            ]
+          },
+          {
+            "goal": [
+              "positive_integer",
+              [
+                "atom",
+                "[\"var\",\"n\",[]]"
+              ]
+            ],
+            "result": "established",
+            "source": "catalogue-hypothesis",
+            "fact": [
+              "positive_integer",
+              [
+                "atom",
+                "[\"var\",\"n\",[]]"
+              ]
+            ]
+          },
+          {
+            "goal": [
+              "real",
+              [
+                "pow",
+                [
+                  "atom",
+                  "[\"var\",\"x\",[]]"
+                ],
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ]
+              ]
+            ],
+            "result": "established",
+            "rule": "NUM054",
+            "premises": [
+              [
+                "and",
+                [
+                  "real",
+                  [
+                    "atom",
+                    "[\"var\",\"x\",[]]"
+                  ]
+                ],
+                [
+                  "positive_integer",
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "NUM055",
+      "premises": [
+        [
+          "real",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ]
+        ],
+        [
+          "integer",
+          [
+            "atom",
+            "[\"var\",\"n\",[]]"
+          ]
+        ],
+        [
+          "neq",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ],
+          [
+            "int",
+            "0"
+          ]
+        ]
+      ],
+      "conclusion": [
+        "real",
+        [
+          "pow",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ],
+          [
+            "atom",
+            "[\"var\",\"n\",[]]"
+          ]
+        ]
+      ],
+      "proof": {
+        "predicate": [
+          "real",
+          [
+            "pow",
+            [
+              "atom",
+              "[\"var\",\"x\",[]]"
+            ],
+            [
+              "atom",
+              "[\"var\",\"n\",[]]"
+            ]
+          ]
+        ],
+        "result": "established",
+        "trace": [
+          {
+            "goal": [
+              "real",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ]
+            ],
+            "result": "established",
+            "source": "catalogue-hypothesis",
+            "fact": [
+              "real",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ]
+            ]
+          },
+          {
+            "goal": [
+              "integer",
+              [
+                "atom",
+                "[\"var\",\"n\",[]]"
+              ]
+            ],
+            "result": "established",
+            "source": "catalogue-hypothesis",
+            "fact": [
+              "integer",
+              [
+                "atom",
+                "[\"var\",\"n\",[]]"
+              ]
+            ]
+          },
+          {
+            "goal": [
+              "neq",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ],
+              [
+                "int",
+                "0"
+              ]
+            ],
+            "result": "established",
+            "source": "catalogue-hypothesis",
+            "fact": [
+              "neq",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ],
+              [
+                "int",
+                "0"
+              ]
+            ]
+          },
+          {
+            "goal": [
+              "real",
+              [
+                "pow",
+                [
+                  "atom",
+                  "[\"var\",\"x\",[]]"
+                ],
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ]
+              ]
+            ],
+            "result": "established",
+            "rule": "NUM055",
+            "premises": [
+              [
+                "and",
+                [
+                  "real",
+                  [
+                    "atom",
+                    "[\"var\",\"x\",[]]"
+                  ]
+                ],
+                [
+                  "integer",
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              ],
+              [
+                "neq",
+                [
+                  "atom",
+                  "[\"var\",\"x\",[]]"
+                ],
+                [
+                  "int",
+                  "0"
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "NUM056",
+      "premises": [
+        [
+          "neq",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ],
+          [
+            "int",
+            "0"
+          ]
+        ],
+        [
+          "integer",
+          [
+            "atom",
+            "[\"var\",\"n\",[]]"
+          ]
+        ]
+      ],
+      "conclusion": [
+        "neq",
+        [
+          "pow",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ],
+          [
+            "atom",
+            "[\"var\",\"n\",[]]"
+          ]
+        ],
+        [
+          "int",
+          "0"
+        ]
+      ],
+      "proof": {
+        "predicate": [
+          "neq",
+          [
+            "pow",
+            [
+              "atom",
+              "[\"var\",\"x\",[]]"
+            ],
+            [
+              "atom",
+              "[\"var\",\"n\",[]]"
+            ]
+          ],
+          [
+            "int",
+            "0"
+          ]
+        ],
+        "result": "established",
+        "trace": [
+          {
+            "goal": [
+              "neq",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ],
+              [
+                "int",
+                "0"
+              ]
+            ],
+            "result": "established",
+            "source": "catalogue-hypothesis",
+            "fact": [
+              "neq",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ],
+              [
+                "int",
+                "0"
+              ]
+            ]
+          },
+          {
+            "goal": [
+              "integer",
+              [
+                "atom",
+                "[\"var\",\"n\",[]]"
+              ]
+            ],
+            "result": "established",
+            "source": "catalogue-hypothesis",
+            "fact": [
+              "integer",
+              [
+                "atom",
+                "[\"var\",\"n\",[]]"
+              ]
+            ]
+          },
+          {
+            "goal": [
+              "neq",
+              [
+                "pow",
+                [
+                  "atom",
+                  "[\"var\",\"x\",[]]"
+                ],
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ]
+              ],
+              [
+                "int",
+                "0"
+              ]
+            ],
+            "result": "established",
+            "rule": "NUM056",
+            "premises": [
+              [
+                "and",
+                [
+                  "neq",
+                  [
+                    "atom",
+                    "[\"var\",\"x\",[]]"
+                  ],
+                  [
+                    "int",
+                    "0"
+                  ]
+                ],
+                [
+                  "integer",
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "NUM057",
+      "premises": [
+        [
+          "real",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ]
+        ],
+        [
+          "neq",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ],
+          [
+            "int",
+            "0"
+          ]
+        ]
+      ],
+      "conclusion": [
+        "positive_integer",
+        [
+          "pow",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ],
+          [
+            "int",
+            "0"
+          ]
+        ]
+      ],
+      "proof": {
+        "predicate": [
+          "positive_integer",
+          [
+            "pow",
+            [
+              "atom",
+              "[\"var\",\"x\",[]]"
+            ],
+            [
+              "int",
+              "0"
+            ]
+          ]
+        ],
+        "result": "established",
+        "trace": [
+          {
+            "goal": [
+              "real",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ]
+            ],
+            "result": "established",
+            "source": "catalogue-hypothesis",
+            "fact": [
+              "real",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ]
+            ]
+          },
+          {
+            "goal": [
+              "neq",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ],
+              [
+                "int",
+                "0"
+              ]
+            ],
+            "result": "established",
+            "source": "catalogue-hypothesis",
+            "fact": [
+              "neq",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ],
+              [
+                "int",
+                "0"
+              ]
+            ]
+          },
+          {
+            "goal": [
+              "positive_integer",
+              [
+                "pow",
+                [
+                  "atom",
+                  "[\"var\",\"x\",[]]"
+                ],
+                [
+                  "int",
+                  "0"
+                ]
+              ]
+            ],
+            "result": "established",
+            "rule": "NUM057",
+            "premises": [
+              [
+                "real",
+                [
+                  "atom",
+                  "[\"var\",\"x\",[]]"
+                ]
+              ],
+              [
+                "neq",
+                [
+                  "atom",
+                  "[\"var\",\"x\",[]]"
+                ],
+                [
+                  "int",
+                  "0"
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "NUM058",
+      "premises": [
+        [
+          "positive_integer",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ]
+        ],
+        [
+          "integer",
+          [
+            "atom",
+            "[\"var\",\"n\",[]]"
+          ]
+        ],
+        [
+          "ge",
+          [
+            "atom",
+            "[\"var\",\"n\",[]]"
+          ],
+          [
+            "int",
+            "0"
+          ]
+        ]
+      ],
+      "conclusion": [
+        "positive_integer",
+        [
+          "pow",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ],
+          [
+            "atom",
+            "[\"var\",\"n\",[]]"
+          ]
+        ]
+      ],
+      "proof": {
+        "predicate": [
+          "positive_integer",
+          [
+            "pow",
+            [
+              "atom",
+              "[\"var\",\"x\",[]]"
+            ],
+            [
+              "atom",
+              "[\"var\",\"n\",[]]"
+            ]
+          ]
+        ],
+        "result": "established",
+        "trace": [
+          {
+            "goal": [
+              "positive_integer",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ]
+            ],
+            "result": "established",
+            "source": "catalogue-hypothesis",
+            "fact": [
+              "positive_integer",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ]
+            ]
+          },
+          {
+            "goal": [
+              "integer",
+              [
+                "atom",
+                "[\"var\",\"n\",[]]"
+              ]
+            ],
+            "result": "established",
+            "source": "catalogue-hypothesis",
+            "fact": [
+              "integer",
+              [
+                "atom",
+                "[\"var\",\"n\",[]]"
+              ]
+            ]
+          },
+          {
+            "goal": [
+              "ge",
+              [
+                "atom",
+                "[\"var\",\"n\",[]]"
+              ],
+              [
+                "int",
+                "0"
+              ]
+            ],
+            "result": "established",
+            "source": "catalogue-hypothesis",
+            "fact": [
+              "ge",
+              [
+                "atom",
+                "[\"var\",\"n\",[]]"
+              ],
+              [
+                "int",
+                "0"
+              ]
+            ]
+          },
+          {
+            "goal": [
+              "positive_integer",
+              [
+                "pow",
+                [
+                  "atom",
+                  "[\"var\",\"x\",[]]"
+                ],
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ]
+              ]
+            ],
+            "result": "established",
+            "rule": "NUM058",
+            "premises": [
+              [
+                "and",
+                [
+                  "positive_integer",
+                  [
+                    "atom",
+                    "[\"var\",\"x\",[]]"
+                  ]
+                ],
+                [
+                  "integer",
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              ],
+              [
+                "ge",
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ],
+                [
+                  "int",
+                  "0"
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "NUM059",
+      "premises": [
+        [
+          "integer",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ]
+        ],
+        [
+          "integer",
+          [
+            "atom",
+            "[\"var\",\"n\",[]]"
+          ]
+        ],
+        [
+          "ge",
+          [
+            "atom",
+            "[\"var\",\"n\",[]]"
+          ],
+          [
+            "int",
+            "0"
+          ]
+        ],
+        [
+          "neq",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ],
+          [
+            "int",
+            "0"
+          ]
+        ]
+      ],
+      "conclusion": [
+        "integer",
+        [
+          "pow",
+          [
+            "atom",
+            "[\"var\",\"x\",[]]"
+          ],
+          [
+            "atom",
+            "[\"var\",\"n\",[]]"
+          ]
+        ]
+      ],
+      "proof": {
+        "predicate": [
+          "integer",
+          [
+            "pow",
+            [
+              "atom",
+              "[\"var\",\"x\",[]]"
+            ],
+            [
+              "atom",
+              "[\"var\",\"n\",[]]"
+            ]
+          ]
+        ],
+        "result": "established",
+        "trace": [
+          {
+            "goal": [
+              "integer",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ]
+            ],
+            "result": "established",
+            "source": "catalogue-hypothesis",
+            "fact": [
+              "integer",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ]
+            ]
+          },
+          {
+            "goal": [
+              "integer",
+              [
+                "atom",
+                "[\"var\",\"n\",[]]"
+              ]
+            ],
+            "result": "established",
+            "source": "catalogue-hypothesis",
+            "fact": [
+              "integer",
+              [
+                "atom",
+                "[\"var\",\"n\",[]]"
+              ]
+            ]
+          },
+          {
+            "goal": [
+              "ge",
+              [
+                "atom",
+                "[\"var\",\"n\",[]]"
+              ],
+              [
+                "int",
+                "0"
+              ]
+            ],
+            "result": "established",
+            "source": "catalogue-hypothesis",
+            "fact": [
+              "ge",
+              [
+                "atom",
+                "[\"var\",\"n\",[]]"
+              ],
+              [
+                "int",
+                "0"
+              ]
+            ]
+          },
+          {
+            "goal": [
+              "neq",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ],
+              [
+                "int",
+                "0"
+              ]
+            ],
+            "result": "established",
+            "source": "catalogue-hypothesis",
+            "fact": [
+              "neq",
+              [
+                "atom",
+                "[\"var\",\"x\",[]]"
+              ],
+              [
+                "int",
+                "0"
+              ]
+            ]
+          },
+          {
+            "goal": [
+              "integer",
+              [
+                "pow",
+                [
+                  "atom",
+                  "[\"var\",\"x\",[]]"
+                ],
+                [
+                  "atom",
+                  "[\"var\",\"n\",[]]"
+                ]
+              ]
+            ],
+            "result": "established",
+            "rule": "NUM059",
+            "premises": [
+              [
+                "and",
+                [
+                  "integer",
+                  [
+                    "atom",
+                    "[\"var\",\"x\",[]]"
+                  ]
+                ],
+                [
+                  "integer",
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ]
+                ]
+              ],
+              [
+                "and",
+                [
+                  "ge",
+                  [
+                    "atom",
+                    "[\"var\",\"n\",[]]"
+                  ],
+                  [
+                    "int",
+                    "0"
+                  ]
+                ],
+                [
+                  "neq",
+                  [
+                    "atom",
+                    "[\"var\",\"x\",[]]"
+                  ],
+                  [
+                    "int",
+                    "0"
+                  ]
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "status": "PASS"
+    }
+  ],
+  "wall_seconds": 11.212
+}

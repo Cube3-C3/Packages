@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#191c1d"><meta name="description" content="Математическое поле с дробями, корнями, степенями и единицами измерения. Реестровая надстройка размерностей и представление в СИ.">
+<meta name="matchin-version" content="Mathin 1.0">
+<title>Mathin 1.0</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M10 5H5v22h5m12-22h5v22h-5' fill='none' stroke='%23d8aa62' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../Dotchin/dotchin.css">
+<link rel="stylesheet" href="./matchin.css">
+</head>
+<body>
+<a id="reference" aria-label="Справочник" title="Справочник" href="../Projection/">
+  <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>
+</a>
+<main id="workspace" aria-label="Рабочее поле">
+  <span id="workspace-hint" class="workspace-hint">Двойное нажатие — новое поле</span>
+</main>
+<script type="application/json" id="role-ontology" data-src="../Fis_data/Ontology/filter_ontology.json"></script>
+<script type="application/json" id="task-catalog" data-src="./tasks.catalog.json"></script>
+<script data-proof-runtime src="./numeric-inference.js"></script>
+<script data-proof-runtime src="./logic-inference.js"></script>
+<script data-proof-runtime src="./algebra.js"></script>
+<script data-proof-runtime src="../Dotchin/editor-core.js"></script>
+<script data-proof-runtime src="./editor-core.js"></script>
+<script data-proof-runtime src="./registry-reader.js"></script>
+<script data-proof-runtime src="../math_data/statement-laws.js"></script>
+<script data-proof-runtime src="./registered-rules.js"></script>
+<script data-proof-runtime src="./domain.js"></script>
+<script data-proof-runtime src="./dimensions.js"></script>
+<script data-proof-runtime src="./physical-checks.js"></script>
+<script data-proof-runtime src="./solution-sets.js"></script>
+<script data-proof-runtime src="./statement-proof.js"></script>
+<script data-proof-runtime src="./equivalence.js"></script>
+<script data-proof-runtime src="./proof-queue.js"></script>
+<script type="application/json" id="school-policy" data-src="../Projection/content-policy.json"></script>
+<script src="../shared/education-profile.js"></script>
+<script src="../shared/class-weight.js"></script>
+<script src="./tasks.js"></script>
+<script src="../Dotchin/interface.js"></script>
+<script src="./interface.js"></script>
+<script data-proof-runtime src="./matchin.js"></script>
+</body>
+</html>

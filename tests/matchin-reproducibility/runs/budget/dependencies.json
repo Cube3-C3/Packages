@@ -1,0 +1,33 @@
+{
+  "orientation": "target -> rule used by a verified witness",
+  "nodes": [
+    {
+      "id": "A003",
+      "family": "arithmetic",
+      "mode": "normalize"
+    },
+    {
+      "id": "T005",
+      "family": "trigonometry",
+      "mode": "normalize"
+    },
+    {
+      "id": "L017",
+      "family": "logarithms",
+      "mode": "manual_only"
+    },
+    {
+      "id": "A012",
+      "tested": false
+    }
+  ],
+  "edges": [
+    {
+      "target": "A003",
+      "uses": "A012",
+      "mode": "native",
+      "side": "left",
+      "step": 1
+    }
+  ]
+}

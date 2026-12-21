@@ -1,0 +1,3236 @@
+{
+  "commit": "9aa88f82559fe1abd499b86757a4c83424991257",
+  "chromium": "156.0.8078.79",
+  "standaloneSHA256": "6375e44cb8c350591b68f6c0aa262e10125da761a57c2da6ed48724dd340d38f",
+  "counts": {
+    "PASS": 50,
+    "FAIL": 3
+  },
+  "cases": [
+    {
+      "build": "module",
+      "variant": "chain",
+      "id": "EQ002",
+      "source": "7*y+6=2*y+21",
+      "steps": [
+        {
+          "depth": 1,
+          "input": "7*y-2*y=21-6",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "solution-set-normalization",
+            "classification": "equivalent",
+            "narrowed": false,
+            "factors": [],
+            "conditions": []
+          },
+          "editorText": "7*y-2*y=21-6",
+          "goal": false,
+          "history": [
+            "7*y+6=2*y+21",
+            "7*y-2*y=21-6"
+          ],
+          "done": false,
+          "rejection": null,
+          "fatal": null
+        },
+        {
+          "depth": 2,
+          "input": "5*y=15",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "solution-set-normalization",
+            "classification": "equivalent",
+            "narrowed": false,
+            "factors": [],
+            "conditions": []
+          },
+          "editorText": "5*y=15",
+          "goal": false,
+          "history": [
+            "7*y+6=2*y+21",
+            "7*y-2*y=21-6",
+            "5*y=15"
+          ],
+          "done": false,
+          "rejection": null,
+          "fatal": null
+        },
+        {
+          "depth": 3,
+          "input": "y=3",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "solution-set-normalization",
+            "classification": "equivalent",
+            "narrowed": false,
+            "factors": [],
+            "conditions": []
+          },
+          "editorText": "y=3",
+          "goal": true,
+          "history": [
+            "7*y+6=2*y+21",
+            "7*y-2*y=21-6",
+            "5*y=15",
+            "y=3"
+          ],
+          "done": true,
+          "rejection": null,
+          "fatal": null
+        }
+      ],
+      "nextTask": "log(4;4^4)",
+      "status": "PASS"
+    },
+    {
+      "build": "module",
+      "variant": "jump-2",
+      "id": "EQ002",
+      "source": "7*y+6=2*y+21",
+      "steps": [
+        {
+          "depth": 2,
+          "input": "5*y=15",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "solution-set-normalization",
+            "classification": "equivalent",
+            "narrowed": false,
+            "factors": [],
+            "conditions": []
+          },
+          "editorText": "5*y=15",
+          "goal": false,
+          "history": [
+            "7*y+6=2*y+21",
+            "5*y=15"
+          ],
+          "done": false,
+          "rejection": null,
+          "fatal": null
+        },
+        {
+          "depth": 3,
+          "input": "y=3",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "solution-set-normalization",
+            "classification": "equivalent",
+            "narrowed": false,
+            "factors": [],
+            "conditions": []
+          },
+          "editorText": "y=3",
+          "goal": true,
+          "history": [
+            "7*y+6=2*y+21",
+            "5*y=15",
+            "y=3"
+          ],
+          "done": true,
+          "rejection": null,
+          "fatal": null
+        }
+      ],
+      "nextTask": "log(4;4^4)",
+      "status": "PASS"
+    },
+    {
+      "build": "module",
+      "variant": "jump-3",
+      "id": "EQ002",
+      "source": "7*y+6=2*y+21",
+      "steps": [
+        {
+          "depth": 3,
+          "input": "y=3",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "solution-set-normalization",
+            "classification": "equivalent",
+            "narrowed": false,
+            "factors": [],
+            "conditions": []
+          },
+          "editorText": "y=3",
+          "goal": true,
+          "history": [
+            "7*y+6=2*y+21",
+            "y=3"
+          ],
+          "done": true,
+          "rejection": null,
+          "fatal": null
+        }
+      ],
+      "nextTask": "log(4;4^4)",
+      "status": "PASS"
+    },
+    {
+      "build": "module",
+      "variant": "chain",
+      "id": "EQ003",
+      "source": "5*(z+4)=45",
+      "steps": [
+        {
+          "depth": 1,
+          "input": "(5*(z+4))/5=(45)/5",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "solution-set-normalization",
+            "classification": "equivalent",
+            "narrowed": false,
+            "factors": [],
+            "conditions": []
+          },
+          "editorText": "(5*(z+4))/5=(45)/5",
+          "goal": false,
+          "history": [
+            "5*(z+4)=45"
+          ],
+          "done": false,
+          "rejection": null,
+          "fatal": null
+        },
+        {
+          "depth": 2,
+          "input": "z+4=9",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "solution-set-normalization",
+            "classification": "equivalent",
+            "narrowed": false,
+            "factors": [],
+            "conditions": []
+          },
+          "editorText": "z+4=9",
+          "goal": false,
+          "history": [
+            "5*(z+4)=45",
+            "z+4=9"
+          ],
+          "done": false,
+          "rejection": null,
+          "fatal": null
+        },
+        {
+          "depth": 3,
+          "input": "z=5",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "solution-set-normalization",
+            "classification": "equivalent",
+            "narrowed": false,
+            "factors": [],
+            "conditions": []
+          },
+          "editorText": "z=5",
+          "goal": true,
+          "history": [
+            "5*(z+4)=45",
+            "z+4=9",
+            "z=5"
+          ],
+          "done": true,
+          "rejection": null,
+          "fatal": null
+        }
+      ],
+      "nextTask": "log(4;4^4)",
+      "status": "PASS"
+    },
+    {
+      "build": "module",
+      "variant": "jump-2",
+      "id": "EQ003",
+      "source": "5*(z+4)=45",
+      "steps": [
+        {
+          "depth": 2,
+          "input": "z+4=9",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "solution-set-normalization",
+            "classification": "equivalent",
+            "narrowed": false,
+            "factors": [],
+            "conditions": []
+          },
+          "editorText": "z+4=9",
+          "goal": false,
+          "history": [
+            "5*(z+4)=45",
+            "z+4=9"
+          ],
+          "done": false,
+          "rejection": null,
+          "fatal": null
+        },
+        {
+          "depth": 3,
+          "input": "z=5",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "solution-set-normalization",
+            "classification": "equivalent",
+            "narrowed": false,
+            "factors": [],
+            "conditions": []
+          },
+          "editorText": "z=5",
+          "goal": true,
+          "history": [
+            "5*(z+4)=45",
+            "z+4=9",
+            "z=5"
+          ],
+          "done": true,
+          "rejection": null,
+          "fatal": null
+        }
+      ],
+      "nextTask": "log(4;4^4)",
+      "status": "PASS"
+    },
+    {
+      "build": "module",
+      "variant": "jump-3",
+      "id": "EQ003",
+      "source": "5*(z+4)=45",
+      "steps": [
+        {
+          "depth": 3,
+          "input": "z=5",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "solution-set-normalization",
+            "classification": "equivalent",
+            "narrowed": false,
+            "factors": [],
+            "conditions": []
+          },
+          "editorText": "z=5",
+          "goal": true,
+          "history": [
+            "5*(z+4)=45",
+            "z=5"
+          ],
+          "done": true,
+          "rejection": null,
+          "fatal": null
+        }
+      ],
+      "nextTask": "log(4;4^4)",
+      "status": "PASS"
+    },
+    {
+      "build": "module",
+      "variant": "chain",
+      "id": "EQ005",
+      "source": "18/x=4",
+      "steps": [
+        {
+          "depth": 1,
+          "input": "18=4*x",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "bidirectional-logic",
+            "classification": "equivalent",
+            "narrowed": false,
+            "factors": [],
+            "conditions": [
+              "x ≠ 0"
+            ]
+          },
+          "editorText": "18=4*x",
+          "goal": false,
+          "history": [
+            "18/x=4",
+            "18=4*x"
+          ],
+          "done": false,
+          "rejection": null,
+          "fatal": null
+        },
+        {
+          "depth": 2,
+          "input": "x=18/4",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "bidirectional-logic",
+            "classification": "equivalent",
+            "narrowed": false,
+            "factors": [],
+            "conditions": [
+              "x ≠ 0"
+            ]
+          },
+          "editorText": "x=18/4",
+          "goal": false,
+          "history": [
+            "18/x=4",
+            "18=4*x",
+            "x=18/4"
+          ],
+          "done": false,
+          "rejection": null,
+          "fatal": null
+        },
+        {
+          "depth": 3,
+          "input": "x=0",
+          "expected": "reject",
+          "actual": {
+            "accepted": false,
+            "verified": false,
+            "userConfirmation": false,
+            "method": "bidirectional-logic",
+            "classification": "backward-only",
+            "narrowed": false,
+            "factors": [
+              [
+                "trees",
+                "different",
+                "Найден точный контрпример для одного из направлений"
+              ],
+              [
+                "solutionRanges",
+                "unknown",
+                "Включение множеств решений не подтверждено в обоих направлениях"
+              ],
+              [
+                "dimensionalClasses",
+                "unknown",
+                "Размерности проверены в контекстах доказанных переходов"
+              ],
+              [
+                "numericIntegrity",
+                "unknown",
+                "Двустороннее числовое подтверждение отсутствует"
+              ]
+            ],
+            "conditions": null
+          },
+          "history": [
+            "18/x=4",
+            "18=4*x",
+            "x=18/4"
+          ]
+        },
+        {
+          "depth": 3,
+          "input": "x=9/2",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "bidirectional-logic",
+            "classification": "equivalent",
+            "narrowed": false,
+            "factors": [],
+            "conditions": [
+              "x ≠ 0"
+            ]
+          },
+          "editorText": "x=9/2",
+          "goal": true,
+          "history": [
+            "18/x=4",
+            "18=4*x",
+            "x=18/4",
+            "x=9/2"
+          ],
+          "done": true,
+          "rejection": null,
+          "fatal": null
+        }
+      ],
+      "nextTask": "log(4;4^4)",
+      "status": "PASS"
+    },
+    {
+      "build": "module",
+      "variant": "jump-2",
+      "id": "EQ005",
+      "source": "18/x=4",
+      "steps": [
+        {
+          "depth": 2,
+          "input": "x=18/4",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "bidirectional-logic",
+            "classification": "equivalent",
+            "narrowed": false,
+            "factors": [],
+            "conditions": [
+              "x ≠ 0"
+            ]
+          },
+          "editorText": "x=18/4",
+          "goal": false,
+          "history": [
+            "18/x=4",
+            "x=18/4"
+          ],
+          "done": false,
+          "rejection": null,
+          "fatal": null
+        },
+        {
+          "depth": 3,
+          "input": "x=9/2",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "bidirectional-logic",
+            "classification": "equivalent",
+            "narrowed": false,
+            "factors": [],
+            "conditions": [
+              "x ≠ 0"
+            ]
+          },
+          "editorText": "x=9/2",
+          "goal": true,
+          "history": [
+            "18/x=4",
+            "x=18/4",
+            "x=9/2"
+          ],
+          "done": true,
+          "rejection": null,
+          "fatal": null
+        }
+      ],
+      "nextTask": "log(4;4^4)",
+      "status": "PASS"
+    },
+    {
+      "build": "module",
+      "variant": "jump-3",
+      "id": "EQ005",
+      "source": "18/x=4",
+      "steps": [
+        {
+          "depth": 3,
+          "input": "x=9/2",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "bidirectional-logic",
+            "classification": "equivalent",
+            "narrowed": false,
+            "factors": [],
+            "conditions": [
+              "x ≠ 0"
+            ]
+          },
+          "editorText": "x=9/2",
+          "goal": true,
+          "history": [
+            "18/x=4",
+            "x=9/2"
+          ],
+          "done": true,
+          "rejection": null,
+          "fatal": null
+        }
+      ],
+      "nextTask": "log(4;4^4)",
+      "status": "PASS"
+    },
+    {
+      "build": "module",
+      "variant": "chain",
+      "id": "EQ007",
+      "source": "(z+2)^2=36",
+      "steps": [
+        {
+          "depth": 1,
+          "input": "z+2=6∨z+2=-6",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "solution-set-normalization",
+            "classification": "equivalent",
+            "narrowed": false,
+            "factors": [],
+            "conditions": []
+          },
+          "editorText": "z+2=6∨z+2=-6",
+          "goal": false,
+          "history": [
+            "(z+2)^2=36",
+            "z+2=6∨z+2=-6"
+          ],
+          "done": false,
+          "rejection": null,
+          "fatal": null
+        },
+        {
+          "depth": 2,
+          "input": "z=6-2∨z=-6-2",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "solution-set-normalization",
+            "classification": "equivalent",
+            "narrowed": false,
+            "factors": [],
+            "conditions": []
+          },
+          "editorText": "z=6-2∨z=-6-2",
+          "goal": false,
+          "history": [
+            "(z+2)^2=36",
+            "z+2=6∨z+2=-6",
+            "z=6-2∨z=-6-2"
+          ],
+          "done": false,
+          "rejection": null,
+          "fatal": null
+        },
+        {
+          "depth": 3,
+          "input": "z=4",
+          "expected": "reject",
+          "actual": {
+            "accepted": false,
+            "verified": false,
+            "userConfirmation": false,
+            "method": "solution-set-normalization",
+            "classification": "backward-only",
+            "narrowed": false,
+            "factors": [
+              [
+                "trees",
+                "different",
+                "Найден точный контрпример для одного из направлений"
+              ],
+              [
+                "solutionRanges",
+                "unknown",
+                "Включение множеств решений не подтверждено в обоих направлениях"
+              ],
+              [
+                "dimensionalClasses",
+                "unknown",
+                "Размерности проверены в контекстах доказанных переходов"
+              ],
+              [
+                "numericIntegrity",
+                "unknown",
+                "Двустороннее числовое подтверждение отсутствует"
+              ]
+            ],
+            "conditions": null
+          },
+          "history": [
+            "(z+2)^2=36",
+            "z+2=6∨z+2=-6",
+            "z=6-2∨z=-6-2"
+          ]
+        },
+        {
+          "depth": 3,
+          "input": "z=4∨z=-8",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "solution-set-normalization",
+            "classification": "equivalent",
+            "narrowed": false,
+            "factors": [],
+            "conditions": []
+          },
+          "editorText": "z=4∨z=-8",
+          "goal": true,
+          "history": [
+            "(z+2)^2=36",
+            "z+2=6∨z+2=-6",
+            "z=6-2∨z=-6-2",
+            "z=4∨z=-8"
+          ],
+          "done": true,
+          "rejection": null,
+          "fatal": null
+        }
+      ],
+      "nextTask": "log(4;4^4)",
+      "status": "PASS"
+    },
+    {
+      "build": "module",
+      "variant": "jump-2",
+      "id": "EQ007",
+      "source": "(z+2)^2=36",
+      "steps": [
+        {
+          "depth": 2,
+          "input": "z=6-2∨z=-6-2",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "solution-set-normalization",
+            "classification": "equivalent",
+            "narrowed": false,
+            "factors": [],
+            "conditions": []
+          },
+          "editorText": "z=6-2∨z=-6-2",
+          "goal": false,
+          "history": [
+            "(z+2)^2=36",
+            "z=6-2∨z=-6-2"
+          ],
+          "done": false,
+          "rejection": null,
+          "fatal": null
+        },
+        {
+          "depth": 3,
+          "input": "z=4∨z=-8",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "solution-set-normalization",
+            "classification": "equivalent",
+            "narrowed": false,
+            "factors": [],
+            "conditions": []
+          },
+          "editorText": "z=4∨z=-8",
+          "goal": true,
+          "history": [
+            "(z+2)^2=36",
+            "z=6-2∨z=-6-2",
+            "z=4∨z=-8"
+          ],
+          "done": true,
+          "rejection": null,
+          "fatal": null
+        }
+      ],
+      "nextTask": "log(4;4^4)",
+      "status": "PASS"
+    },
+    {
+      "build": "module",
+      "variant": "jump-3",
+      "id": "EQ007",
+      "source": "(z+2)^2=36",
+      "steps": [
+        {
+          "depth": 3,
+          "input": "z=4∨z=-8",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "solution-set-normalization",
+            "classification": "equivalent",
+            "narrowed": false,
+            "factors": [],
+            "conditions": []
+          },
+          "editorText": "z=4∨z=-8",
+          "goal": true,
+          "history": [
+            "(z+2)^2=36",
+            "z=4∨z=-8"
+          ],
+          "done": true,
+          "rejection": null,
+          "fatal": null
+        }
+      ],
+      "nextTask": "log(4;4^4)",
+      "status": "PASS"
+    },
+    {
+      "build": "module",
+      "variant": "chain",
+      "id": "EQ009",
+      "source": "|y-7|=3",
+      "steps": [
+        {
+          "depth": 1,
+          "input": "y-7=3∨y-7=-3",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "solution-set-normalization",
+            "classification": "equivalent",
+            "narrowed": false,
+            "factors": [],
+            "conditions": []
+          },
+          "editorText": "y-7=3∨y-7=-3",
+          "goal": false,
+          "history": [
+            "|y-7|=3",
+            "y-7=3∨y-7=-3"
+          ],
+          "done": false,
+          "rejection": null,
+          "fatal": null
+        },
+        {
+          "depth": 2,
+          "input": "y=10∨y=4",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "solution-set-normalization",
+            "classification": "equivalent",
+            "narrowed": false,
+            "factors": [],
+            "conditions": []
+          },
+          "editorText": "y=10∨y=4",
+          "goal": true,
+          "history": [
+            "|y-7|=3",
+            "y-7=3∨y-7=-3",
+            "y=10∨y=4"
+          ],
+          "done": true,
+          "rejection": null,
+          "fatal": null
+        }
+      ],
+      "nextTask": "log(4;4^4)",
+      "status": "PASS"
+    },
+    {
+      "build": "module",
+      "variant": "jump-2",
+      "id": "EQ009",
+      "source": "|y-7|=3",
+      "steps": [
+        {
+          "depth": 2,
+          "input": "y=10∨y=4",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "solution-set-normalization",
+            "classification": "equivalent",
+            "narrowed": false,
+            "factors": [],
+            "conditions": []
+          },
+          "editorText": "y=10∨y=4",
+          "goal": true,
+          "history": [
+            "|y-7|=3",
+            "y=10∨y=4"
+          ],
+          "done": true,
+          "rejection": null,
+          "fatal": null
+        }
+      ],
+      "nextTask": "log(4;4^4)",
+      "status": "PASS"
+    },
+    {
+      "build": "module",
+      "variant": "chain",
+      "id": "EQ010",
+      "source": "log(3;z)=4",
+      "steps": [
+        {
+          "depth": 1,
+          "input": "3^4=z",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "solution-set-normalization",
+            "classification": "equivalent",
+            "narrowed": false,
+            "factors": [],
+            "conditions": [
+              "3 > 0",
+              "3 ≠ 1",
+              "z > 0"
+            ]
+          },
+          "editorText": "3^4=z",
+          "goal": false,
+          "history": [
+            "log(3;z)=4",
+            "3^4=z"
+          ],
+          "done": false,
+          "rejection": null,
+          "fatal": null
+        },
+        {
+          "depth": 2,
+          "input": "z=81",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "solution-set-normalization",
+            "classification": "equivalent",
+            "narrowed": false,
+            "factors": [],
+            "conditions": [
+              "3 > 0",
+              "3 ≠ 1",
+              "z > 0"
+            ]
+          },
+          "editorText": "z=81",
+          "goal": true,
+          "history": [
+            "log(3;z)=4",
+            "3^4=z",
+            "z=81"
+          ],
+          "done": true,
+          "rejection": null,
+          "fatal": null
+        }
+      ],
+      "nextTask": "log(4;4^4)",
+      "status": "PASS"
+    },
+    {
+      "build": "module",
+      "variant": "jump-2",
+      "id": "EQ010",
+      "source": "log(3;z)=4",
+      "steps": [
+        {
+          "depth": 2,
+          "input": "z=81",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "solution-set-normalization",
+            "classification": "equivalent",
+            "narrowed": false,
+            "factors": [],
+            "conditions": [
+              "3 > 0",
+              "3 ≠ 1",
+              "z > 0"
+            ]
+          },
+          "editorText": "z=81",
+          "goal": true,
+          "history": [
+            "log(3;z)=4",
+            "z=81"
+          ],
+          "done": true,
+          "rejection": null,
+          "fatal": null
+        }
+      ],
+      "nextTask": "log(4;4^4)",
+      "status": "PASS"
+    },
+    {
+      "build": "module",
+      "variant": "chain",
+      "id": "EQ011",
+      "source": "log(4;y+6)=log(4;19)",
+      "steps": [
+        {
+          "depth": 1,
+          "input": "y+6=19",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "solution-set-normalization",
+            "classification": "equivalent",
+            "narrowed": false,
+            "factors": [],
+            "conditions": [
+              "4 > 0",
+              "4 ≠ 1",
+              "(y+6) > 0",
+              "19 > 0"
+            ]
+          },
+          "editorText": "y+6=19",
+          "goal": false,
+          "history": [
+            "log(4;y+6)=log(4;19)",
+            "y+6=19"
+          ],
+          "done": false,
+          "rejection": null,
+          "fatal": null
+        },
+        {
+          "depth": 2,
+          "input": "y=19-6",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "solution-set-normalization",
+            "classification": "equivalent",
+            "narrowed": false,
+            "factors": [],
+            "conditions": [
+              "4 > 0",
+              "4 ≠ 1",
+              "(y+6) > 0",
+              "19 > 0"
+            ]
+          },
+          "editorText": "y=19-6",
+          "goal": false,
+          "history": [
+            "log(4;y+6)=log(4;19)",
+            "y+6=19",
+            "y=19-6"
+          ],
+          "done": false,
+          "rejection": null,
+          "fatal": null
+        },
+        {
+          "depth": 3,
+          "input": "y=13",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "solution-set-normalization",
+            "classification": "equivalent",
+            "narrowed": false,
+            "factors": [],
+            "conditions": [
+              "4 > 0",
+              "4 ≠ 1",
+              "(y+6) > 0",
+              "19 > 0"
+            ]
+          },
+          "editorText": "y=13",
+          "goal": true,
+          "history": [
+            "log(4;y+6)=log(4;19)",
+            "y+6=19",
+            "y=19-6",
+            "y=13"
+          ],
+          "done": true,
+          "rejection": null,
+          "fatal": null
+        }
+      ],
+      "nextTask": "log(4;4^4)",
+      "status": "PASS"
+    },
+    {
+      "build": "module",
+      "variant": "jump-2",
+      "id": "EQ011",
+      "source": "log(4;y+6)=log(4;19)",
+      "steps": [
+        {
+          "depth": 2,
+          "input": "y=19-6",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "solution-set-normalization",
+            "classification": "equivalent",
+            "narrowed": false,
+            "factors": [],
+            "conditions": [
+              "4 > 0",
+              "4 ≠ 1",
+              "(y+6) > 0",
+              "19 > 0"
+            ]
+          },
+          "editorText": "y=19-6",
+          "goal": false,
+          "history": [
+            "log(4;y+6)=log(4;19)",
+            "y=19-6"
+          ],
+          "done": false,
+          "rejection": null,
+          "fatal": null
+        },
+        {
+          "depth": 3,
+          "input": "y=13",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "solution-set-normalization",
+            "classification": "equivalent",
+            "narrowed": false,
+            "factors": [],
+            "conditions": [
+              "4 > 0",
+              "4 ≠ 1",
+              "(y+6) > 0",
+              "19 > 0"
+            ]
+          },
+          "editorText": "y=13",
+          "goal": true,
+          "history": [
+            "log(4;y+6)=log(4;19)",
+            "y=19-6",
+            "y=13"
+          ],
+          "done": true,
+          "rejection": null,
+          "fatal": null
+        }
+      ],
+      "nextTask": "log(4;4^4)",
+      "status": "PASS"
+    },
+    {
+      "build": "module",
+      "variant": "jump-3",
+      "id": "EQ011",
+      "source": "log(4;y+6)=log(4;19)",
+      "steps": [
+        {
+          "depth": 3,
+          "input": "y=13",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "solution-set-normalization",
+            "classification": "equivalent",
+            "narrowed": false,
+            "factors": [],
+            "conditions": [
+              "4 > 0",
+              "4 ≠ 1",
+              "(y+6) > 0",
+              "19 > 0"
+            ]
+          },
+          "editorText": "y=13",
+          "goal": true,
+          "history": [
+            "log(4;y+6)=log(4;19)",
+            "y=13"
+          ],
+          "done": true,
+          "rejection": null,
+          "fatal": null
+        }
+      ],
+      "nextTask": "log(4;4^4)",
+      "status": "PASS"
+    },
+    {
+      "build": "module",
+      "variant": "chain",
+      "id": "EQ012",
+      "source": "sqrt(z+7)=5",
+      "steps": [
+        {
+          "depth": 1,
+          "input": "z+7=5^2",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "solution-set-normalization",
+            "classification": "equivalent",
+            "narrowed": false,
+            "factors": [],
+            "conditions": [
+              "(z+7) ≥ 0"
+            ]
+          },
+          "editorText": "z+7=5^2",
+          "goal": false,
+          "history": [
+            "sqrt(z+7)=5",
+            "z+7=5^2"
+          ],
+          "done": false,
+          "rejection": null,
+          "fatal": null
+        },
+        {
+          "depth": 2,
+          "input": "z+7=25",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "solution-set-normalization",
+            "classification": "equivalent",
+            "narrowed": false,
+            "factors": [],
+            "conditions": [
+              "(z+7) ≥ 0"
+            ]
+          },
+          "editorText": "z+7=25",
+          "goal": false,
+          "history": [
+            "sqrt(z+7)=5",
+            "z+7=5^2",
+            "z+7=25"
+          ],
+          "done": false,
+          "rejection": null,
+          "fatal": null
+        },
+        {
+          "depth": 3,
+          "input": "z=18",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "solution-set-normalization",
+            "classification": "equivalent",
+            "narrowed": false,
+            "factors": [],
+            "conditions": [
+              "(z+7) ≥ 0"
+            ]
+          },
+          "editorText": "z=18",
+          "goal": true,
+          "history": [
+            "sqrt(z+7)=5",
+            "z+7=5^2",
+            "z+7=25",
+            "z=18"
+          ],
+          "done": true,
+          "rejection": null,
+          "fatal": null
+        }
+      ],
+      "nextTask": "log(4;4^4)",
+      "status": "PASS"
+    },
+    {
+      "build": "module",
+      "variant": "jump-2",
+      "id": "EQ012",
+      "source": "sqrt(z+7)=5",
+      "steps": [
+        {
+          "depth": 2,
+          "input": "z+7=25",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "solution-set-normalization",
+            "classification": "equivalent",
+            "narrowed": false,
+            "factors": [],
+            "conditions": [
+              "(z+7) ≥ 0"
+            ]
+          },
+          "editorText": "z+7=25",
+          "goal": false,
+          "history": [
+            "sqrt(z+7)=5",
+            "z+7=25"
+          ],
+          "done": false,
+          "rejection": null,
+          "fatal": null
+        },
+        {
+          "depth": 3,
+          "input": "z=18",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "solution-set-normalization",
+            "classification": "equivalent",
+            "narrowed": false,
+            "factors": [],
+            "conditions": [
+              "(z+7) ≥ 0"
+            ]
+          },
+          "editorText": "z=18",
+          "goal": true,
+          "history": [
+            "sqrt(z+7)=5",
+            "z+7=25",
+            "z=18"
+          ],
+          "done": true,
+          "rejection": null,
+          "fatal": null
+        }
+      ],
+      "nextTask": "log(4;4^4)",
+      "status": "PASS"
+    },
+    {
+      "build": "module",
+      "variant": "jump-3",
+      "id": "EQ012",
+      "source": "sqrt(z+7)=5",
+      "steps": [
+        {
+          "depth": 3,
+          "input": "z=18",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "solution-set-normalization",
+            "classification": "equivalent",
+            "narrowed": false,
+            "factors": [],
+            "conditions": [
+              "(z+7) ≥ 0"
+            ]
+          },
+          "editorText": "z=18",
+          "goal": true,
+          "history": [
+            "sqrt(z+7)=5",
+            "z=18"
+          ],
+          "done": true,
+          "rejection": null,
+          "fatal": null
+        }
+      ],
+      "nextTask": "log(4;4^4)",
+      "status": "PASS"
+    },
+    {
+      "build": "module",
+      "variant": "chain",
+      "id": "EX002",
+      "source": "5/6+7/8",
+      "steps": [
+        {
+          "depth": 1,
+          "input": "20/24+21/24",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "algebraic",
+            "classification": null,
+            "narrowed": false,
+            "factors": [],
+            "conditions": [
+              "6 ≠ 0",
+              "8 ≠ 0",
+              "24 ≠ 0"
+            ]
+          },
+          "editorText": "20/24+21/24",
+          "goal": false,
+          "history": [
+            "5/6+7/8",
+            "20/24+21/24"
+          ],
+          "done": false,
+          "rejection": null,
+          "fatal": null
+        },
+        {
+          "depth": 2,
+          "input": "(20+21)/24",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "algebraic",
+            "classification": null,
+            "narrowed": false,
+            "factors": [],
+            "conditions": [
+              "6 ≠ 0",
+              "8 ≠ 0",
+              "24 ≠ 0"
+            ]
+          },
+          "editorText": "(20+21)/24",
+          "goal": false,
+          "history": [
+            "5/6+7/8",
+            "20/24+21/24",
+            "(20+21)/24"
+          ],
+          "done": false,
+          "rejection": null,
+          "fatal": null
+        },
+        {
+          "depth": 3,
+          "input": "41/24",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "algebraic",
+            "classification": null,
+            "narrowed": false,
+            "factors": [],
+            "conditions": [
+              "6 ≠ 0",
+              "8 ≠ 0",
+              "24 ≠ 0"
+            ]
+          },
+          "editorText": "41/24",
+          "goal": true,
+          "history": [
+            "5/6+7/8",
+            "20/24+21/24",
+            "(20+21)/24",
+            "41/24"
+          ],
+          "done": true,
+          "rejection": null,
+          "fatal": null
+        }
+      ],
+      "nextTask": "log(4;4^4)",
+      "status": "PASS"
+    },
+    {
+      "build": "module",
+      "variant": "jump-2",
+      "id": "EX002",
+      "source": "5/6+7/8",
+      "steps": [
+        {
+          "depth": 2,
+          "input": "(20+21)/24",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "algebraic",
+            "classification": null,
+            "narrowed": false,
+            "factors": [],
+            "conditions": [
+              "6 ≠ 0",
+              "8 ≠ 0",
+              "24 ≠ 0"
+            ]
+          },
+          "editorText": "(20+21)/24",
+          "goal": false,
+          "history": [
+            "5/6+7/8",
+            "(20+21)/24"
+          ],
+          "done": false,
+          "rejection": null,
+          "fatal": null
+        },
+        {
+          "depth": 3,
+          "input": "41/24",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "algebraic",
+            "classification": null,
+            "narrowed": false,
+            "factors": [],
+            "conditions": [
+              "6 ≠ 0",
+              "8 ≠ 0",
+              "24 ≠ 0"
+            ]
+          },
+          "editorText": "41/24",
+          "goal": true,
+          "history": [
+            "5/6+7/8",
+            "(20+21)/24",
+            "41/24"
+          ],
+          "done": true,
+          "rejection": null,
+          "fatal": null
+        }
+      ],
+      "nextTask": "log(4;4^4)",
+      "status": "PASS"
+    },
+    {
+      "build": "module",
+      "variant": "jump-3",
+      "id": "EX002",
+      "source": "5/6+7/8",
+      "steps": [
+        {
+          "depth": 3,
+          "input": "41/24",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "algebraic",
+            "classification": null,
+            "narrowed": false,
+            "factors": [],
+            "conditions": [
+              "6 ≠ 0",
+              "8 ≠ 0",
+              "24 ≠ 0"
+            ]
+          },
+          "editorText": "41/24",
+          "goal": true,
+          "history": [
+            "5/6+7/8",
+            "41/24"
+          ],
+          "done": true,
+          "rejection": null,
+          "fatal": null
+        }
+      ],
+      "nextTask": "log(4;4^4)",
+      "status": "PASS"
+    },
+    {
+      "build": "module",
+      "variant": "chain",
+      "id": "EX003",
+      "source": "(6*7)/(6*8)",
+      "steps": [
+        {
+          "depth": 1,
+          "input": "42/48",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "algebraic",
+            "classification": null,
+            "narrowed": false,
+            "factors": [],
+            "conditions": [
+              "48 ≠ 0"
+            ]
+          },
+          "editorText": "42/48",
+          "goal": false,
+          "history": [
+            "(6*7)/(6*8)",
+            "42/48"
+          ],
+          "done": false,
+          "rejection": null,
+          "fatal": null
+        },
+        {
+          "depth": 2,
+          "input": "21/24",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "algebraic",
+            "classification": null,
+            "narrowed": false,
+            "factors": [],
+            "conditions": [
+              "48 ≠ 0",
+              "24 ≠ 0"
+            ]
+          },
+          "editorText": "21/24",
+          "goal": false,
+          "history": [
+            "(6*7)/(6*8)",
+            "42/48",
+            "21/24"
+          ],
+          "done": false,
+          "rejection": null,
+          "fatal": null
+        },
+        {
+          "depth": 3,
+          "input": "7/8",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "algebraic",
+            "classification": null,
+            "narrowed": false,
+            "factors": [],
+            "conditions": [
+              "48 ≠ 0",
+              "24 ≠ 0",
+              "8 ≠ 0"
+            ]
+          },
+          "editorText": "7/8",
+          "goal": true,
+          "history": [
+            "(6*7)/(6*8)",
+            "42/48",
+            "21/24",
+            "7/8"
+          ],
+          "done": true,
+          "rejection": null,
+          "fatal": null
+        }
+      ],
+      "nextTask": "log(4;4^4)",
+      "status": "PASS"
+    },
+    {
+      "build": "module",
+      "variant": "jump-2",
+      "id": "EX003",
+      "source": "(6*7)/(6*8)",
+      "steps": [
+        {
+          "depth": 2,
+          "input": "21/24",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "algebraic",
+            "classification": null,
+            "narrowed": false,
+            "factors": [],
+            "conditions": [
+              "48 ≠ 0",
+              "24 ≠ 0"
+            ]
+          },
+          "editorText": "21/24",
+          "goal": false,
+          "history": [
+            "(6*7)/(6*8)",
+            "21/24"
+          ],
+          "done": false,
+          "rejection": null,
+          "fatal": null
+        },
+        {
+          "depth": 3,
+          "input": "7/8",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "algebraic",
+            "classification": null,
+            "narrowed": false,
+            "factors": [],
+            "conditions": [
+              "48 ≠ 0",
+              "24 ≠ 0",
+              "8 ≠ 0"
+            ]
+          },
+          "editorText": "7/8",
+          "goal": true,
+          "history": [
+            "(6*7)/(6*8)",
+            "21/24",
+            "7/8"
+          ],
+          "done": true,
+          "rejection": null,
+          "fatal": null
+        }
+      ],
+      "nextTask": "log(4;4^4)",
+      "status": "PASS"
+    },
+    {
+      "build": "module",
+      "variant": "jump-3",
+      "id": "EX003",
+      "source": "(6*7)/(6*8)",
+      "steps": [
+        {
+          "depth": 3,
+          "input": "7/8",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "algebraic",
+            "classification": null,
+            "narrowed": false,
+            "factors": [],
+            "conditions": [
+              "48 ≠ 0",
+              "8 ≠ 0"
+            ]
+          },
+          "editorText": "7/8",
+          "goal": true,
+          "history": [
+            "(6*7)/(6*8)",
+            "7/8"
+          ],
+          "done": true,
+          "rejection": null,
+          "fatal": null
+        }
+      ],
+      "nextTask": "log(4;4^4)",
+      "status": "PASS"
+    },
+    {
+      "build": "module",
+      "variant": "chain",
+      "id": "EX006",
+      "source": "4*y+4*u",
+      "steps": [
+        {
+          "depth": 1,
+          "input": "2*(2*y+2*u)",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "algebraic",
+            "classification": null,
+            "narrowed": false,
+            "factors": [],
+            "conditions": []
+          },
+          "editorText": "2*(2*y+2*u)",
+          "goal": false,
+          "history": [
+            "4*y+4*u",
+            "2*(2*y+2*u)"
+          ],
+          "done": false,
+          "rejection": null,
+          "fatal": null
+        },
+        {
+          "depth": 2,
+          "input": "4*(y+u)",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "algebraic",
+            "classification": null,
+            "narrowed": false,
+            "factors": [],
+            "conditions": []
+          },
+          "editorText": "4*(y+u)",
+          "goal": true,
+          "history": [
+            "4*y+4*u",
+            "2*(2*y+2*u)",
+            "4*(y+u)"
+          ],
+          "done": true,
+          "rejection": null,
+          "fatal": null
+        }
+      ],
+      "nextTask": "log(4;4^4)",
+      "status": "PASS"
+    },
+    {
+      "build": "module",
+      "variant": "jump-2",
+      "id": "EX006",
+      "source": "4*y+4*u",
+      "steps": [
+        {
+          "depth": 2,
+          "input": "4*(y+u)",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "algebraic",
+            "classification": null,
+            "narrowed": false,
+            "factors": [],
+            "conditions": []
+          },
+          "editorText": "4*(y+u)",
+          "goal": true,
+          "history": [
+            "4*y+4*u",
+            "4*(y+u)"
+          ],
+          "done": true,
+          "rejection": null,
+          "fatal": null
+        }
+      ],
+      "nextTask": "log(4;4^4)",
+      "status": "PASS"
+    },
+    {
+      "build": "module",
+      "variant": "chain",
+      "id": "EX007",
+      "source": "(4*z+3)^2",
+      "steps": [
+        {
+          "depth": 1,
+          "input": "(4*z+3)*(4*z+3)",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "algebraic",
+            "classification": null,
+            "narrowed": false,
+            "factors": [],
+            "conditions": []
+          },
+          "editorText": "(4*z+3)*(4*z+3)",
+          "goal": false,
+          "history": [
+            "(4*z+3)^2",
+            "(4*z+3)*(4*z+3)"
+          ],
+          "done": false,
+          "rejection": null,
+          "fatal": null
+        },
+        {
+          "depth": 2,
+          "input": "(4*z)^2+2*(4*z)*3+3^2",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "algebraic",
+            "classification": null,
+            "narrowed": false,
+            "factors": [],
+            "conditions": []
+          },
+          "editorText": "(4*z)^2+2*(4*z)*3+3^2",
+          "goal": false,
+          "history": [
+            "(4*z+3)^2",
+            "(4*z+3)*(4*z+3)",
+            "(4*z)^2+2*(4*z)*3+3^2"
+          ],
+          "done": false,
+          "rejection": null,
+          "fatal": null
+        },
+        {
+          "depth": 3,
+          "input": "16*z^2+24*z+9",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "algebraic",
+            "classification": null,
+            "narrowed": false,
+            "factors": [],
+            "conditions": []
+          },
+          "editorText": "16*z^2+24*z+9",
+          "goal": true,
+          "history": [
+            "(4*z+3)^2",
+            "(4*z+3)*(4*z+3)",
+            "(4*z)^2+2*(4*z)*3+3^2",
+            "16*z^2+24*z+9"
+          ],
+          "done": true,
+          "rejection": null,
+          "fatal": null
+        }
+      ],
+      "nextTask": "log(4;4^4)",
+      "status": "PASS"
+    },
+    {
+      "build": "module",
+      "variant": "jump-2",
+      "id": "EX007",
+      "source": "(4*z+3)^2",
+      "steps": [
+        {
+          "depth": 2,
+          "input": "(4*z)^2+2*(4*z)*3+3^2",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "algebraic",
+            "classification": null,
+            "narrowed": false,
+            "factors": [],
+            "conditions": []
+          },
+          "editorText": "(4*z)^2+2*(4*z)*3+3^2",
+          "goal": false,
+          "history": [
+            "(4*z+3)^2",
+            "(4*z)^2+2*(4*z)*3+3^2"
+          ],
+          "done": false,
+          "rejection": null,
+          "fatal": null
+        },
+        {
+          "depth": 3,
+          "input": "16*z^2+24*z+9",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "algebraic",
+            "classification": null,
+            "narrowed": false,
+            "factors": [],
+            "conditions": []
+          },
+          "editorText": "16*z^2+24*z+9",
+          "goal": true,
+          "history": [
+            "(4*z+3)^2",
+            "(4*z)^2+2*(4*z)*3+3^2",
+            "16*z^2+24*z+9"
+          ],
+          "done": true,
+          "rejection": null,
+          "fatal": null
+        }
+      ],
+      "nextTask": "log(4;4^4)",
+      "status": "PASS"
+    },
+    {
+      "build": "module",
+      "variant": "jump-3",
+      "id": "EX007",
+      "source": "(4*z+3)^2",
+      "steps": [
+        {
+          "depth": 3,
+          "input": "16*z^2+24*z+9",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "algebraic",
+            "classification": null,
+            "narrowed": false,
+            "factors": [],
+            "conditions": []
+          },
+          "editorText": "16*z^2+24*z+9",
+          "goal": true,
+          "history": [
+            "(4*z+3)^2",
+            "16*z^2+24*z+9"
+          ],
+          "done": true,
+          "rejection": null,
+          "fatal": null
+        }
+      ],
+      "nextTask": "log(4;4^4)",
+      "status": "PASS"
+    },
+    {
+      "build": "module",
+      "variant": "chain",
+      "id": "EX010",
+      "source": "y^9/y^3",
+      "steps": [
+        {
+          "depth": 1,
+          "input": "y^(9-3)",
+          "expected": "accept",
+          "actual": {
+            "accepted": false,
+            "verified": false,
+            "userConfirmation": false,
+            "method": null,
+            "classification": null,
+            "narrowed": false,
+            "factors": [
+              [
+                "trees",
+                "not-run",
+                "Размерностный класс первой записи не сохранён"
+              ],
+              [
+                "solutionRanges",
+                "not-run",
+                "Размерностный класс первой записи не сохранён"
+              ],
+              [
+                "dimensionalClasses",
+                "different",
+                "Размерностный класс первой записи не сохранён"
+              ]
+            ],
+            "conditions": null
+          },
+          "editorText": "y^(9-3)",
+          "goal": false,
+          "history": [
+            "y^9/y^3"
+          ],
+          "done": false,
+          "rejection": null,
+          "fatal": null
+        }
+      ],
+      "status": "FAIL",
+      "error": "Proof not fully accepted: {'accepted': False, 'verified': False, 'userConfirmation': False, 'method': None, 'classification': None, 'narrowed': False, 'factors': [['trees', 'not-run', 'Размерностный класс первой записи не сохранён'], ['solutionRanges', 'not-run', 'Размерностный класс первой записи не сохранён'], ['dimensionalClasses', 'different', 'Размерностный класс первой записи не сохранён']], 'conditions': None}"
+    },
+    {
+      "build": "module",
+      "variant": "jump-2",
+      "id": "EX010",
+      "source": "y^9/y^3",
+      "steps": [
+        {
+          "depth": 2,
+          "input": "y^6",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "algebraic",
+            "classification": null,
+            "narrowed": false,
+            "factors": [],
+            "conditions": [
+              "y ≠ 0"
+            ]
+          },
+          "editorText": "y^6",
+          "goal": true,
+          "history": [
+            "y^9/y^3",
+            "y^6"
+          ],
+          "done": true,
+          "rejection": null,
+          "fatal": null
+        }
+      ],
+      "nextTask": "log(4;4^4)",
+      "status": "PASS"
+    },
+    {
+      "build": "module",
+      "variant": "chain",
+      "id": "EX014",
+      "source": "sqrt((6*z+5)^2)",
+      "steps": [
+        {
+          "depth": 1,
+          "input": "sqrt((5+6*z)^2)",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "algebraic",
+            "classification": null,
+            "narrowed": false,
+            "factors": [],
+            "conditions": [
+              "(((6·z)+5)^2) ≥ 0",
+              "(((6·z)+5)^2) ≥ 0",
+              "((5+(6·z))^2) ≥ 0",
+              "((5+(6·z))^2) ≥ 0"
+            ]
+          },
+          "editorText": "sqrt((5+6*z)^2)",
+          "goal": false,
+          "history": [
+            "sqrt((6*z+5)^2)",
+            "sqrt((5+6*z)^2)"
+          ],
+          "done": false,
+          "rejection": null,
+          "fatal": null
+        },
+        {
+          "depth": 2,
+          "input": "|6*z+5|",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "algebraic",
+            "classification": null,
+            "narrowed": false,
+            "factors": [],
+            "conditions": [
+              "(((6·z)+5)^2) ≥ 0",
+              "(((6·z)+5)^2) ≥ 0",
+              "((5+(6·z))^2) ≥ 0",
+              "((5+(6·z))^2) ≥ 0"
+            ]
+          },
+          "editorText": "|6*z+5|",
+          "goal": true,
+          "history": [
+            "sqrt((6*z+5)^2)",
+            "sqrt((5+6*z)^2)",
+            "|6*z+5|"
+          ],
+          "done": true,
+          "rejection": null,
+          "fatal": null
+        }
+      ],
+      "nextTask": "log(4;4^4)",
+      "status": "PASS"
+    },
+    {
+      "build": "module",
+      "variant": "jump-2",
+      "id": "EX014",
+      "source": "sqrt((6*z+5)^2)",
+      "steps": [
+        {
+          "depth": 2,
+          "input": "|6*z+5|",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "algebraic",
+            "classification": null,
+            "narrowed": false,
+            "factors": [],
+            "conditions": [
+              "(((6·z)+5)^2) ≥ 0",
+              "(((6·z)+5)^2) ≥ 0"
+            ]
+          },
+          "editorText": "|6*z+5|",
+          "goal": true,
+          "history": [
+            "sqrt((6*z+5)^2)",
+            "|6*z+5|"
+          ],
+          "done": true,
+          "rejection": null,
+          "fatal": null
+        }
+      ],
+      "nextTask": "log(4;4^4)",
+      "status": "PASS"
+    },
+    {
+      "build": "module",
+      "variant": "chain",
+      "id": "EX015",
+      "source": "sqrt(5*y+8)^2",
+      "steps": [
+        {
+          "depth": 1,
+          "input": "sqrt(8+5*y)^2",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "algebraic",
+            "classification": null,
+            "narrowed": false,
+            "factors": [],
+            "conditions": [
+              "((5·y)+8) ≥ 0",
+              "(8+(5·y)) ≥ 0"
+            ]
+          },
+          "editorText": "sqrt(8+5*y)^2",
+          "goal": false,
+          "history": [
+            "sqrt(5*y+8)^2",
+            "sqrt(8+5*y)^2"
+          ],
+          "done": false,
+          "rejection": null,
+          "fatal": null
+        },
+        {
+          "depth": 2,
+          "input": "5*y+2^3",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "algebraic",
+            "classification": null,
+            "narrowed": false,
+            "factors": [],
+            "conditions": [
+              "((5·y)+8) ≥ 0",
+              "(8+(5·y)) ≥ 0"
+            ]
+          },
+          "editorText": "5*y+2^3",
+          "goal": false,
+          "history": [
+            "sqrt(5*y+8)^2",
+            "sqrt(8+5*y)^2",
+            "5*y+2^3"
+          ],
+          "done": false,
+          "rejection": null,
+          "fatal": null
+        },
+        {
+          "depth": 3,
+          "input": "5*y+8",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "algebraic",
+            "classification": null,
+            "narrowed": false,
+            "factors": [],
+            "conditions": [
+              "((5·y)+8) ≥ 0",
+              "(8+(5·y)) ≥ 0"
+            ]
+          },
+          "editorText": "5*y+8",
+          "goal": true,
+          "history": [
+            "sqrt(5*y+8)^2",
+            "sqrt(8+5*y)^2",
+            "5*y+2^3",
+            "5*y+8"
+          ],
+          "done": true,
+          "rejection": null,
+          "fatal": null
+        }
+      ],
+      "nextTask": "log(4;4^4)",
+      "status": "PASS"
+    },
+    {
+      "build": "module",
+      "variant": "jump-2",
+      "id": "EX015",
+      "source": "sqrt(5*y+8)^2",
+      "steps": [
+        {
+          "depth": 2,
+          "input": "5*y+2^3",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "algebraic",
+            "classification": null,
+            "narrowed": false,
+            "factors": [],
+            "conditions": [
+              "((5·y)+8) ≥ 0"
+            ]
+          },
+          "editorText": "5*y+2^3",
+          "goal": false,
+          "history": [
+            "sqrt(5*y+8)^2",
+            "5*y+2^3"
+          ],
+          "done": false,
+          "rejection": null,
+          "fatal": null
+        },
+        {
+          "depth": 3,
+          "input": "5*y+8",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "algebraic",
+            "classification": null,
+            "narrowed": false,
+            "factors": [],
+            "conditions": [
+              "((5·y)+8) ≥ 0"
+            ]
+          },
+          "editorText": "5*y+8",
+          "goal": true,
+          "history": [
+            "sqrt(5*y+8)^2",
+            "5*y+2^3",
+            "5*y+8"
+          ],
+          "done": true,
+          "rejection": null,
+          "fatal": null
+        }
+      ],
+      "nextTask": "log(4;4^4)",
+      "status": "PASS"
+    },
+    {
+      "build": "module",
+      "variant": "jump-3",
+      "id": "EX015",
+      "source": "sqrt(5*y+8)^2",
+      "steps": [
+        {
+          "depth": 3,
+          "input": "5*y+8",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "algebraic",
+            "classification": null,
+            "narrowed": false,
+            "factors": [],
+            "conditions": [
+              "((5·y)+8) ≥ 0"
+            ]
+          },
+          "editorText": "5*y+8",
+          "goal": true,
+          "history": [
+            "sqrt(5*y+8)^2",
+            "5*y+8"
+          ],
+          "done": true,
+          "rejection": null,
+          "fatal": null
+        }
+      ],
+      "nextTask": "log(4;4^4)",
+      "status": "PASS"
+    },
+    {
+      "build": "module",
+      "variant": "chain",
+      "id": "EX017",
+      "source": "sin(5*z)^2+cos(5*z)^2",
+      "steps": [
+        {
+          "depth": 1,
+          "input": "cos(5*z)^2+sin(5*z)^2",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "algebraic",
+            "classification": null,
+            "narrowed": false,
+            "factors": [],
+            "conditions": []
+          },
+          "editorText": "cos(5*z)^2+sin(5*z)^2",
+          "goal": false,
+          "history": [
+            "sin(5*z)^2+cos(5*z)^2",
+            "cos(5*z)^2+sin(5*z)^2"
+          ],
+          "done": false,
+          "rejection": null,
+          "fatal": null
+        },
+        {
+          "depth": 2,
+          "input": "(sin(5*z)^2+cos(5*z)^2)*1",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "algebraic",
+            "classification": null,
+            "narrowed": false,
+            "factors": [],
+            "conditions": []
+          },
+          "editorText": "(sin(5*z)^2+cos(5*z)^2)*1",
+          "goal": false,
+          "history": [
+            "sin(5*z)^2+cos(5*z)^2",
+            "cos(5*z)^2+sin(5*z)^2",
+            "(sin(5*z)^2+cos(5*z)^2)*1"
+          ],
+          "done": false,
+          "rejection": null,
+          "fatal": null
+        },
+        {
+          "depth": 3,
+          "input": "1",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "algebraic",
+            "classification": null,
+            "narrowed": false,
+            "factors": [],
+            "conditions": []
+          },
+          "editorText": "1",
+          "goal": true,
+          "history": [
+            "sin(5*z)^2+cos(5*z)^2",
+            "cos(5*z)^2+sin(5*z)^2",
+            "(sin(5*z)^2+cos(5*z)^2)*1",
+            "1"
+          ],
+          "done": true,
+          "rejection": null,
+          "fatal": null
+        }
+      ],
+      "nextTask": "log(4;4^4)",
+      "status": "PASS"
+    },
+    {
+      "build": "module",
+      "variant": "jump-2",
+      "id": "EX017",
+      "source": "sin(5*z)^2+cos(5*z)^2",
+      "steps": [
+        {
+          "depth": 2,
+          "input": "(sin(5*z)^2+cos(5*z)^2)*1",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "algebraic",
+            "classification": null,
+            "narrowed": false,
+            "factors": [],
+            "conditions": []
+          },
+          "editorText": "(sin(5*z)^2+cos(5*z)^2)*1",
+          "goal": false,
+          "history": [
+            "sin(5*z)^2+cos(5*z)^2",
+            "(sin(5*z)^2+cos(5*z)^2)*1"
+          ],
+          "done": false,
+          "rejection": null,
+          "fatal": null
+        },
+        {
+          "depth": 3,
+          "input": "1",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "algebraic",
+            "classification": null,
+            "narrowed": false,
+            "factors": [],
+            "conditions": []
+          },
+          "editorText": "1",
+          "goal": true,
+          "history": [
+            "sin(5*z)^2+cos(5*z)^2",
+            "(sin(5*z)^2+cos(5*z)^2)*1",
+            "1"
+          ],
+          "done": true,
+          "rejection": null,
+          "fatal": null
+        }
+      ],
+      "nextTask": "log(4;4^4)",
+      "status": "PASS"
+    },
+    {
+      "build": "module",
+      "variant": "jump-3",
+      "id": "EX017",
+      "source": "sin(5*z)^2+cos(5*z)^2",
+      "steps": [
+        {
+          "depth": 3,
+          "input": "1",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "algebraic",
+            "classification": null,
+            "narrowed": false,
+            "factors": [],
+            "conditions": []
+          },
+          "editorText": "1",
+          "goal": true,
+          "history": [
+            "sin(5*z)^2+cos(5*z)^2",
+            "1"
+          ],
+          "done": true,
+          "rejection": null,
+          "fatal": null
+        }
+      ],
+      "nextTask": "log(4;4^4)",
+      "status": "PASS"
+    },
+    {
+      "build": "module",
+      "variant": "chain",
+      "id": "EX019",
+      "source": "log(7;3)+log(7;4)",
+      "steps": [
+        {
+          "depth": 1,
+          "input": "log(7;4)+log(7;3)",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "algebraic",
+            "classification": null,
+            "narrowed": false,
+            "factors": [],
+            "conditions": [
+              "7 > 0",
+              "7 ≠ 1",
+              "3 > 0",
+              "4 > 0"
+            ]
+          },
+          "editorText": "log(7;4)+log(7;3)",
+          "goal": false,
+          "history": [
+            "log(7;3)+log(7;4)",
+            "log(7;4)+log(7;3)"
+          ],
+          "done": false,
+          "rejection": null,
+          "fatal": null
+        },
+        {
+          "depth": 2,
+          "input": "log(7;12)",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "algebraic",
+            "classification": null,
+            "narrowed": false,
+            "factors": [],
+            "conditions": [
+              "7 > 0",
+              "7 ≠ 1",
+              "3 > 0",
+              "4 > 0",
+              "12 > 0"
+            ]
+          },
+          "editorText": "log(7;12)",
+          "goal": true,
+          "history": [
+            "log(7;3)+log(7;4)",
+            "log(7;4)+log(7;3)",
+            "log(7;12)"
+          ],
+          "done": true,
+          "rejection": null,
+          "fatal": null
+        }
+      ],
+      "nextTask": "log(4;4^4)",
+      "status": "PASS"
+    },
+    {
+      "build": "module",
+      "variant": "jump-2",
+      "id": "EX019",
+      "source": "log(7;3)+log(7;4)",
+      "steps": [
+        {
+          "depth": 2,
+          "input": "log(7;12)",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "algebraic",
+            "classification": null,
+            "narrowed": false,
+            "factors": [],
+            "conditions": [
+              "7 > 0",
+              "7 ≠ 1",
+              "3 > 0",
+              "4 > 0",
+              "12 > 0"
+            ]
+          },
+          "editorText": "log(7;12)",
+          "goal": true,
+          "history": [
+            "log(7;3)+log(7;4)",
+            "log(7;12)"
+          ],
+          "done": true,
+          "rejection": null,
+          "fatal": null
+        }
+      ],
+      "nextTask": "log(4;4^4)",
+      "status": "PASS"
+    },
+    {
+      "build": "module",
+      "variant": "chain",
+      "id": "EX020",
+      "source": "log(6;10)-log(6;4)",
+      "steps": [
+        {
+          "depth": 1,
+          "input": "log(6;20)-log(6;8)",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "algebraic",
+            "classification": null,
+            "narrowed": false,
+            "factors": [],
+            "conditions": [
+              "6 > 0",
+              "6 ≠ 1",
+              "10 > 0",
+              "4 > 0",
+              "20 > 0",
+              "8 > 0"
+            ]
+          },
+          "editorText": "log(6;20)-log(6;8)",
+          "goal": false,
+          "history": [
+            "log(6;10)-log(6;4)",
+            "log(6;20)-log(6;8)"
+          ],
+          "done": false,
+          "rejection": null,
+          "fatal": null
+        },
+        {
+          "depth": 2,
+          "input": "log(6;5/2)",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "algebraic",
+            "classification": null,
+            "narrowed": false,
+            "factors": [],
+            "conditions": [
+              "6 > 0",
+              "6 ≠ 1",
+              "10 > 0",
+              "4 > 0",
+              "20 > 0",
+              "8 > 0",
+              "2 ≠ 0",
+              "(5/2) > 0"
+            ]
+          },
+          "editorText": "log(6;5/2)",
+          "goal": true,
+          "history": [
+            "log(6;10)-log(6;4)",
+            "log(6;20)-log(6;8)",
+            "log(6;5/2)"
+          ],
+          "done": true,
+          "rejection": null,
+          "fatal": null
+        }
+      ],
+      "nextTask": "log(4;4^4)",
+      "status": "PASS"
+    },
+    {
+      "build": "module",
+      "variant": "jump-2",
+      "id": "EX020",
+      "source": "log(6;10)-log(6;4)",
+      "steps": [
+        {
+          "depth": 2,
+          "input": "log(6;5/2)",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "algebraic",
+            "classification": null,
+            "narrowed": false,
+            "factors": [],
+            "conditions": [
+              "6 > 0",
+              "6 ≠ 1",
+              "10 > 0",
+              "4 > 0",
+              "2 ≠ 0",
+              "(5/2) > 0"
+            ]
+          },
+          "editorText": "log(6;5/2)",
+          "goal": true,
+          "history": [
+            "log(6;10)-log(6;4)",
+            "log(6;5/2)"
+          ],
+          "done": true,
+          "rejection": null,
+          "fatal": null
+        }
+      ],
+      "nextTask": "log(4;4^4)",
+      "status": "PASS"
+    },
+    {
+      "build": "module",
+      "variant": "chain",
+      "id": "EX021",
+      "source": "3*log(7;5)",
+      "steps": [
+        {
+          "depth": 1,
+          "input": "log(7;5)+2*log(7;5)",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "algebraic",
+            "classification": null,
+            "narrowed": false,
+            "factors": [],
+            "conditions": [
+              "7 > 0",
+              "7 ≠ 1",
+              "5 > 0"
+            ]
+          },
+          "editorText": "log(7;5)+2*log(7;5)",
+          "goal": false,
+          "history": [
+            "3*log(7;5)",
+            "log(7;5)+2*log(7;5)"
+          ],
+          "done": false,
+          "rejection": null,
+          "fatal": null
+        },
+        {
+          "depth": 2,
+          "input": "log(7;5)+log(7;25)",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "algebraic",
+            "classification": null,
+            "narrowed": false,
+            "factors": [],
+            "conditions": [
+              "7 > 0",
+              "7 ≠ 1",
+              "5 > 0",
+              "25 > 0"
+            ]
+          },
+          "editorText": "log(7;5)+log(7;25)",
+          "goal": false,
+          "history": [
+            "3*log(7;5)",
+            "log(7;5)+2*log(7;5)",
+            "log(7;5)+log(7;25)"
+          ],
+          "done": false,
+          "rejection": null,
+          "fatal": null
+        },
+        {
+          "depth": 3,
+          "input": "log(7;125)",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "algebraic",
+            "classification": null,
+            "narrowed": false,
+            "factors": [],
+            "conditions": [
+              "7 > 0",
+              "7 ≠ 1",
+              "5 > 0",
+              "25 > 0",
+              "125 > 0"
+            ]
+          },
+          "editorText": "log(7;125)",
+          "goal": true,
+          "history": [
+            "3*log(7;5)",
+            "log(7;5)+2*log(7;5)",
+            "log(7;5)+log(7;25)",
+            "log(7;125)"
+          ],
+          "done": true,
+          "rejection": null,
+          "fatal": null
+        }
+      ],
+      "nextTask": "log(4;4^4)",
+      "status": "PASS"
+    },
+    {
+      "build": "module",
+      "variant": "jump-2",
+      "id": "EX021",
+      "source": "3*log(7;5)",
+      "steps": [
+        {
+          "depth": 2,
+          "input": "log(7;5)+log(7;25)",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "algebraic",
+            "classification": null,
+            "narrowed": false,
+            "factors": [],
+            "conditions": [
+              "7 > 0",
+              "7 ≠ 1",
+              "5 > 0",
+              "25 > 0"
+            ]
+          },
+          "editorText": "log(7;5)+log(7;25)",
+          "goal": false,
+          "history": [
+            "3*log(7;5)",
+            "log(7;5)+log(7;25)"
+          ],
+          "done": false,
+          "rejection": null,
+          "fatal": null
+        },
+        {
+          "depth": 3,
+          "input": "log(7;125)",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "algebraic",
+            "classification": null,
+            "narrowed": false,
+            "factors": [],
+            "conditions": [
+              "7 > 0",
+              "7 ≠ 1",
+              "5 > 0",
+              "25 > 0",
+              "125 > 0"
+            ]
+          },
+          "editorText": "log(7;125)",
+          "goal": true,
+          "history": [
+            "3*log(7;5)",
+            "log(7;5)+log(7;25)",
+            "log(7;125)"
+          ],
+          "done": true,
+          "rejection": null,
+          "fatal": null
+        }
+      ],
+      "nextTask": "log(4;4^4)",
+      "status": "PASS"
+    },
+    {
+      "build": "module",
+      "variant": "jump-3",
+      "id": "EX021",
+      "source": "3*log(7;5)",
+      "steps": [
+        {
+          "depth": 3,
+          "input": "log(7;125)",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "algebraic",
+            "classification": null,
+            "narrowed": false,
+            "factors": [],
+            "conditions": [
+              "7 > 0",
+              "7 ≠ 1",
+              "5 > 0",
+              "125 > 0"
+            ]
+          },
+          "editorText": "log(7;125)",
+          "goal": true,
+          "history": [
+            "3*log(7;5)",
+            "log(7;125)"
+          ],
+          "done": true,
+          "rejection": null,
+          "fatal": null
+        }
+      ],
+      "nextTask": "log(4;4^4)",
+      "status": "PASS"
+    },
+    {
+      "build": "module",
+      "variant": "chain",
+      "id": "EX022",
+      "source": "log(6;8)",
+      "steps": [
+        {
+          "depth": 1,
+          "input": "log(2;8)/log(2;6)",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "algebraic",
+            "classification": null,
+            "narrowed": false,
+            "factors": [],
+            "conditions": [
+              "6 > 0",
+              "6 ≠ 1",
+              "8 > 0",
+              "2 > 0",
+              "2 ≠ 1"
+            ]
+          },
+          "editorText": "log(2;8)/log(2;6)",
+          "goal": false,
+          "history": [
+            "log(6;8)",
+            "log(2;8)/log(2;6)"
+          ],
+          "done": false,
+          "rejection": null,
+          "fatal": null
+        },
+        {
+          "depth": 2,
+          "input": "3/log(2;6)",
+          "expected": "accept",
+          "actual": {
+            "accepted": false,
+            "verified": false,
+            "userConfirmation": false,
+            "method": "algebraic",
+            "classification": null,
+            "narrowed": false,
+            "factors": [
+              [
+                "trees",
+                "different",
+                "Нормализованные деревья различаются"
+              ],
+              [
+                "numericIntegrity",
+                "unknown",
+                "Не доказано соответствие числовых значений и условий компонентов"
+              ]
+            ],
+            "conditions": null
+          },
+          "editorText": "3/log(2;6)",
+          "goal": false,
+          "history": [
+            "log(6;8)",
+            "log(2;8)/log(2;6)"
+          ],
+          "done": false,
+          "rejection": null,
+          "fatal": null
+        }
+      ],
+      "status": "FAIL",
+      "error": "Proof not fully accepted: {'accepted': False, 'verified': False, 'userConfirmation': False, 'method': 'algebraic', 'classification': None, 'narrowed': False, 'factors': [['trees', 'different', 'Нормализованные деревья различаются'], ['numericIntegrity', 'unknown', 'Не доказано соответствие числовых значений и условий компонентов']], 'conditions': None}"
+    },
+    {
+      "build": "module",
+      "variant": "jump-2",
+      "id": "EX022",
+      "source": "log(6;8)",
+      "steps": [
+        {
+          "depth": 2,
+          "input": "3/log(2;6)",
+          "expected": "accept",
+          "actual": {
+            "accepted": false,
+            "verified": false,
+            "userConfirmation": false,
+            "method": "algebraic",
+            "classification": null,
+            "narrowed": false,
+            "factors": [
+              [
+                "trees",
+                "different",
+                "Нормализованные деревья различаются"
+              ],
+              [
+                "numericIntegrity",
+                "unknown",
+                "Не доказано соответствие числовых значений и условий компонентов"
+              ]
+            ],
+            "conditions": null
+          },
+          "editorText": "3/log(2;6)",
+          "goal": false,
+          "history": [
+            "log(6;8)"
+          ],
+          "done": false,
+          "rejection": null,
+          "fatal": null
+        }
+      ],
+      "status": "FAIL",
+      "error": "Proof not fully accepted: {'accepted': False, 'verified': False, 'userConfirmation': False, 'method': 'algebraic', 'classification': None, 'narrowed': False, 'factors': [['trees', 'different', 'Нормализованные деревья различаются'], ['numericIntegrity', 'unknown', 'Не доказано соответствие числовых значений и условий компонентов']], 'conditions': None}"
+    },
+    {
+      "build": "module",
+      "variant": "jump-3",
+      "id": "EX022",
+      "source": "log(6;8)",
+      "steps": [
+        {
+          "depth": 3,
+          "input": "log(10;8)/log(10;6)",
+          "expected": "accept",
+          "actual": {
+            "accepted": true,
+            "verified": true,
+            "userConfirmation": false,
+            "method": "algebraic",
+            "classification": null,
+            "narrowed": false,
+            "factors": [],
+            "conditions": [
+              "6 > 0",
+              "6 ≠ 1",
+              "8 > 0",
+              "10 > 0",
+              "10 ≠ 1"
+            ]
+          },
+          "editorText": "log(10;8)/log(10;6)",
+          "goal": true,
+          "history": [
+            "log(6;8)",
+            "log(10;8)/log(10;6)"
+          ],
+          "done": true,
+          "rejection": null,
+          "fatal": null
+        }
+      ],
+      "nextTask": "log(4;4^4)",
+      "status": "PASS"
+    }
+  ]
+}

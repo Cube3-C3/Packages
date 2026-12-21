@@ -1,0 +1,36 @@
+name: Packages integration
+on:
+  push:
+    branches: [main, 'integration/**']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: Packages
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Check standalone HTML and registries
+        working-directory: Packages
+        run: |
+          python3 Matchin/pack.py /tmp/Matchin.html
+          cmp /tmp/Matchin.html Matchin/build/Matchin.html
+          node Projection/build.cjs --check
+          node Dotchin/build.cjs --check
+          node --test tests/integration.test.cjs tests/projection/*.test.cjs
+      - name: Run both applications on one origin
+        run: |
+          npm install --no-save --package-lock=false playwright@1.58.2
+          npx playwright install --with-deps --only-shell chromium
+          python3 -m http.server 8767 --bind 127.0.0.1 &
+          trap 'kill $!' EXIT
+          node Packages/tests/integration-browser.cjs
+          node Packages/tests/offline-browser.cjs
