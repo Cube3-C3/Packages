@@ -119,10 +119,9 @@ const transformationRecords=(()=>{
 
 const reference=document.querySelector('#reference');
 if(!document.querySelector('#task-catalog').dataset.src)reference.href='../../Projection/';
-reference.addEventListener('click',event=>{
-  if(fields.some(f=>!f.removed&&!f.taskCompleted&&(f.editor.view().text||f.transformationHistory||f.composing)) &&
-     !confirm('При переходе в справочник незавершённое решение будет потеряно. Продолжить?'))event.preventDefault();
-});
+if(location.protocol==='file:')reference.href+='index.html';
+let pausedAt=null,pausedDuration=0;
+const lessonNow=()=>(pausedAt??Date.now())-pausedDuration;
 const workspace=document.querySelector('#workspace'),hint=document.querySelector('#workspace-hint');
 const fields=[];let active=null,serial=0,layer=0,gesture=null,drag=null,lastTap=null,touchCreatedUntil=0;
 const {el,math,clamp,rect,clean,isWord,nativeReplacement,visualSnapshot,transitionVisuals,presentDotchin,
@@ -248,7 +247,6 @@ function hasFieldSlot(){
   return false;
 }
 function refreshLaunchers(){
-  taskControls.syncLaws();
   for(const field of fields){
     field.refreshTransformationUI?.();
     field.refreshMenu?.();
@@ -262,19 +260,9 @@ function renumberFields(){
   let ordinary=0;
   for(const f of fields)f.relabel?.(f.task?0:++ordinary);
 }
-// Keep each live card and its controls attached. Reorder by field position
-// and jump directly to the focused field's X, with room at both ends.
+const placeDescriptions=installDescriptionLayout(restrictionSections);
 function alignDescriptions(){
-  if(!active?.restrictionsPanel||!fields.includes(active))return;
-  const x=f=>f.x+f.root.offsetWidth/2;
-  const ordered=fields.slice().sort((a,b)=>x(a)-x(b));
-  ordered.forEach((f,i)=>{if(f.restrictionsPanel)f.restrictionsPanel.style.order=i;});
-  const anchor=x(active);
-  const width=Math.min(276,2*Math.min(anchor,window.innerWidth-anchor)-16);
-  restrictionSections.style.setProperty('--anchor',anchor+'px');
-  restrictionSections.style.setProperty('--card',Math.max(1,width)+'px');
-  const card=active.restrictionsPanel.getBoundingClientRect();
-  restrictionSections.scrollLeft+=card.left+card.width/2-anchor;
+  if(!drag)placeDescriptions(fields,active);
 }
 function syncRestrictionsDock(){
   renumberFields();
@@ -758,8 +746,9 @@ const inputContext=(()=>{
     let pinned=false,hoverTitle=false,openTimer=0,closeTimer=0;
     const syncLinked=()=>field.root.classList.toggle('linked',hoverTitle||!panel.hidden);
     const place=()=>{
-      const dock=restrictionsDock.getBoundingClientRect(),t=title.getBoundingClientRect(),w=panel.offsetWidth||340;
-      panel.style.left=Math.max(12,Math.min(t.left-dock.left,dock.width-w-12))+'px';
+      const left=parseFloat(field.restrictionsPanel.style.left)||0;
+      const w=panel.offsetWidth||340;
+      panel.style.left=clamp(left,12,window.innerWidth-w-12)-left+'px';
     };
     const hide=()=>{clearTimeout(openTimer);clearTimeout(closeTimer);pinned=false;panel.hidden=true;title.setAttribute('aria-expanded','false');syncLinked();syncRestrictionsDock();};
     const fill=()=>{
@@ -852,20 +841,17 @@ const inputContext=(()=>{
         items[(at+(e.key==='ArrowDown'?1:-1)+items.length)%items.length].focus({preventScroll:true});
       }
     });
-    field.closeContext=hide;
+    field.placeContext=()=>{if(!panel.hidden)place();};
+    field.closeContext=()=>{if(!panel.hidden||openTimer)hide();};
   };
   // Capture: секции гасят pointerdown, и обычный обработчик документа клик внутри другой секции не видел.
-  document.addEventListener('pointerdown',event=>{for(const field of fields)if(!field.restrictionsPanel?.contains(event.target))field.closeContext?.();},true);
+  document.addEventListener('pointerdown',event=>{if(pausedAt!==null||reference.contains(event.target))return;for(const field of fields)if(!field.restrictionsPanel?.contains(event.target))field.closeContext?.();},true);
   store.subscribe(refresh);refresh();return {apply,setDomain,install,label:id=>contexts.find(group=>group.id===id)?.label[1]};
 })();
 const valueLabel=record=>typeof record.value==='number'
     ?' ≈ '+String(record.value).replace('.',','):' = '+record.value;
 const domainDisplay=(()=>{
-  const toggle=el('button','domain-toggle');
-  toggle.type='button';toggle.setAttribute('aria-label','Показать компоненты списком');toggle.title='Показать компоненты списком';toggle.setAttribute('aria-pressed','false');toggle.setAttribute('aria-controls','component-sections');
-  restrictionSections.id='component-sections';restrictionsDock.dataset.domainView='row';
-  toggle.innerHTML='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h2m3 0h9M3 10h2m3 0h9M3 15h2m3 0h9" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>';
-  restrictionsDock.append(toggle);
+  restrictionSections.id='component-sections';
   const symbol=component=>component.symbol||component.label.split(' (')[0];
   const find=(components,item)=>components?.find(c=>c.label===item.dataset.componentLabel)||components?.find(c=>symbol(c)===item.dataset.physicsSymbol);
   const bound=value=>value===null?null:value.d==='1'?value.n:value.n+'/'+value.d;
@@ -892,8 +878,8 @@ const domainDisplay=(()=>{
     return symbol(component)+' ∈ '+intervalText(component);
   };
   const refresh=()=>{
-    const list=restrictionsDock.dataset.domainView==='list';
     for(const field of fields){
+      const list=field.restrictionsPanel?.dataset.domainView==='list';
       if(field.removed||field.softDeleted)continue;
       const current=field.componentRestrictions,initial=field.initialComponentRestrictions;
       for(const item of field.physicsRows?.children||[]){
@@ -911,11 +897,31 @@ const domainDisplay=(()=>{
       field.restrictionsPanel?.classList.toggle('impossible',!!current?.impossible);
     }
   };
-  toggle.addEventListener('pointerdown',e=>e.preventDefault());toggle.addEventListener('click',()=>{
-    const list=restrictionsDock.dataset.domainView!=='list';restrictionsDock.dataset.domainView=list?'list':'row';toggle.setAttribute('aria-pressed',String(list));
-    const label=list?'Показать компоненты в строку':'Показать компоненты списком';toggle.setAttribute('aria-label',label);toggle.title=label;refresh();syncRestrictionsDock();
-  });
-  restrictionsDock.refreshDomains=refresh;return {refresh,toggle};
+  function install(field,panel){
+    const toggle=el('button','domain-toggle','ОДЗ');
+    const body=field.physicsPanel;
+    body.id='components-'+field.id;
+    toggle.type='button';toggle.setAttribute('aria-controls',body.id);
+    panel.dataset.domainView='row';
+    const scroll={row:0,list:0};
+    function label(){
+      const list=panel.dataset.domainView==='list';
+      toggle.textContent=list?'▦':'ОДЗ';
+      toggle.title=list?'Показать обозначения':'Показать ОДЗ';
+      toggle.setAttribute('aria-label',toggle.title+' · поле '+field.id);
+      toggle.setAttribute('aria-pressed',String(list));
+    }
+    toggle.addEventListener('pointerdown',event=>event.preventDefault());
+    toggle.addEventListener('click',()=>{
+      const mode=panel.dataset.domainView;
+      scroll[mode]=body.scrollTop;
+      panel.dataset.domainView=mode==='row'?'list':'row';
+      label();refresh();
+      body.scrollTop=scroll[panel.dataset.domainView];
+    });
+    label();panel.append(toggle,body);
+  }
+  restrictionsDock.refreshDomains=refresh;return {refresh,install};
 })();
 function installPhysics(field){
   const session=field.editor.registry.semanticProviders?.fis_data?.createSession()||physics.createSession();inputContext.apply(session);
@@ -1384,6 +1390,11 @@ function installBothSidesOperation(field,button){
 function installComponentRestrictions(field){
   const panel=el('section','component-panel'),title=el('button','component-title');
   panel.dataset.field=String(field.id);if(field.task)panel.dataset.task=field.task.id;title.type='button';panel.append(title);
+  const tab=el('button','description-tab');
+  tab.type='button';
+  tab.addEventListener('pointerdown',event=>event.preventDefault());
+  tab.addEventListener('click',()=>field.focus());
+  panel.append(tab);
   const heading=el('strong'),subject=el('span','component-subject');
   title.append(heading,subject);
   field.restrictionKind='Выражение ';
@@ -1395,6 +1406,7 @@ function installComponentRestrictions(field){
     const context=field.task?field.topic:inputContext.label(field.contextId)||(field.useRoleMenu()?'Контекст · общий':'Выбор заданий');
     if(heading.textContent!==label||subject.textContent!==context){
       heading.textContent=label;subject.textContent=context;
+      tab.textContent=label;tab.title=label+' · '+context;
       panel.setAttribute('aria-label',label+' · '+context);field.refreshMenu?.();
     }
     panel.classList.toggle('current',field.root.classList.contains('active'));
@@ -1403,13 +1415,14 @@ function installComponentRestrictions(field){
     const clock=el('time','example-time');
     clock.setAttribute('aria-label','Время выполнения из 15 минут');clock.title='Лимит — 15 минут';panel.append(clock);
     field.updateClock=()=>{
-      const elapsed=Math.max(0,(field.finishedAt??Date.now())-field.startedAt);
+      const elapsed=Math.max(0,(field.finishedAt??lessonNow())-field.startedAt);
       clock.textContent=statistics.time(Math.floor(elapsed/1000));
+      tab.textContent='Пример '+field.example+' · '+clock.textContent;
     };
   }
   panel.addEventListener('pointerenter',()=>field.root.classList.add('description-hover'));
   panel.addEventListener('pointerleave',()=>field.root.classList.remove('description-hover'));
-  if(!field.task)panel.append(field.physicsPanel);
+  if(!field.task)domainDisplay.install(field,panel);
   if(!field.staged)restrictionSections.append(panel);
   field.restrictionsPanel=panel;field.restrictionTitle=title;
   inputContext.install(field,title);
@@ -1466,13 +1479,13 @@ function createField(x,y,permanent=false,options={}){
     }
     if(visible){
       const half=panel.offsetWidth/2,center=clamp(field.x+root.offsetWidth/2,half+8,window.innerWidth-half-8);
-      const offset=center-field.x+'px';
+      const offset=center-field.x-root.clientLeft+'px';
       panel.style.left=offset;
-      panel.style.setProperty('--glass-left',(panel.offsetWidth/2-center+field.x+1)+'px');
+      panel.style.setProperty('--glass-left',(panel.offsetWidth/2-center+field.x+root.clientLeft)+'px');
       panel.style.setProperty('--glass-width',root.clientWidth+'px');
     }
     if(field.operationSurface)field.operationSurface.layout=null;
-    if(active===field)alignDescriptions();
+    if(!drag)alignDescriptions();
   };
   field.paint=(reveal=false,v=null)=>{
     if(field.removed||field.softDeleted)return;
@@ -1663,7 +1676,7 @@ function createField(x,y,permanent=false,options={}){
     field.act({type,start,end,direction:backward?'backward':'forward'});
   };
   const settleBlur=()=>queueMicrotask(()=>{
-    if(owner||field.removed||field.softDeleted||document.activeElement?.closest('.symbol-library')||root.contains(document.activeElement)||field.restrictionsPanel?.contains(document.activeElement)||drag?.field===field||field.composing)return;
+    if(pausedAt!==null||document.activeElement===reference||owner||field.removed||field.softDeleted||document.activeElement?.closest('.symbol-library')||root.contains(document.activeElement)||field.restrictionsPanel?.contains(document.activeElement)||drag?.field===field||field.composing)return;
     field.act({type:'FOCUS',position:field.head,exit:true});if(active===field)active=null;root.classList.remove('active');field.setHistoryVisible?.(false);field.paint();
     if(!editor.tokens.length&&!permanent&&!field.transformationHistory?.entries.length)field.remove();
   });
@@ -1881,7 +1894,6 @@ const taskControls=(()=>{
       if(enabled)disabled.delete(id);else disabled.add(id);
       if(enabled&&view.weights.has(id))selected.add(id);else selected.delete(id);
     }
-    syncLaws();
     for(const field of fields){
       field.syncTaskChecks?.();
       field.refreshTransformationUI?.();
@@ -1893,19 +1905,12 @@ const taskControls=(()=>{
     view=tasks.available(catalog,grade,school);
     selected.clear();
     for(const id of view.weights.keys())if(!disabled.has(id))selected.add(id);
-    syncLaws();
     for(const field of fields){
       field.refreshMenu?.();field.refreshTransformationUI();field.move(field.x,field.y);
       if(selected.size)resume(field);
     }
   }
   educationProfile.subscribe(update);
-  function syncLaws(){
-    for(const button of document.querySelectorAll('[data-law-task]')){
-      button.hidden=!!lesson||!view.weights.has(button.dataset.lawTask);
-      button.disabled=!selected.has(button.dataset.lawTask);
-    }
-  }
   const ready=()=>!!catalog&&!!physics.store.catalogue&&selected.size>0;
   const report=(field,message)=>{
     lastError=message;
@@ -1995,7 +2000,7 @@ const taskControls=(()=>{
         lesson=next;
         next.example=completedExamples+1;
         next.topic=catalog.classes.find(c=>c.subclasses.some(group=>group.ids.includes(row.id)))?.name||row.id;
-        next.startedAt=Date.now();next.updateClock();
+        next.startedAt=lessonNow();next.updateClock();
         next.deadlineTimer=setTimeout(checkDeadline,statistics.limit);
         lastError='';
         displayGoal(next);
@@ -2023,15 +2028,15 @@ const taskControls=(()=>{
     }
   }
   function resume(field){
-    if(!selected.size||!field.taskCompleted||field.taskTimer||field.taskRetry||field.taskLaunching||field.removed||field.softDeleted||drag?.field===field)return;
+    if(pausedAt!==null||!selected.size||!field.taskCompleted||field.taskTimer||field.taskRetry||field.taskLaunching||field.removed||field.softDeleted||drag?.field===field)return;
     field.taskTimer=setTimeout(()=>{
       field.taskTimer=null;
       if(!field.removed&&!field.softDeleted&&drag?.field!==field)start(undefined,Math.random,field);
-    },Math.max(0,field.taskDue-Date.now()));
+    },Math.max(0,field.taskDue-lessonNow()));
   }
   function checkDeadline(){
     const field=lesson;
-    if(!field||field.taskCompleted||field.removed||Date.now()-field.startedAt<statistics.limit)return;
+    if(!field||field.taskCompleted||field.removed||lessonNow()-field.startedAt<statistics.limit)return;
     field.finishedAt=field.startedAt+statistics.limit;
     completedExamples++;
     statistics.add(field,false);
@@ -2041,7 +2046,7 @@ const taskControls=(()=>{
   }
   function record(field,session){
     if(field!==lesson||field.taskCompleted)return;
-    const finishedAt=Date.now();
+    const finishedAt=lessonNow();
     // A worker can reply after the deadline before the timer callback runs.
     if(finishedAt-field.startedAt>=statistics.limit){queueMicrotask(checkDeadline);return;}
     field.taskNotice='';
@@ -2057,7 +2062,7 @@ const taskControls=(()=>{
     clearTimeout(field.deadlineTimer);
     field.finishedAt=finishedAt;field.updateClock();
     statistics.add(field,true);
-    field.taskDue=Date.now()+950;
+    field.taskDue=lessonNow()+950;
     field.input.readOnly=true;
     field.root.classList.add('task-solved');
     field.taskGoal.append(' ',el('span','task-success','Выполнено ✓'));
@@ -2073,7 +2078,7 @@ const taskControls=(()=>{
     update(educationProfile.grade);
   }).catch(error=>{lastError=error.message;});
 
-  return {checkDeadline,syncLaws,start,resume,record,goalMatches,ready,selected,choose,get view(){return view;},get total(){return view.weights.size;},get catalog(){return catalog;},get lastError(){return lastError;}};
+  return {checkDeadline,start,resume,record,goalMatches,ready,selected,choose,get view(){return view;},get total(){return view.weights.size;},get catalog(){return catalog;},get lastError(){return lastError;}};
 })();
 
 function updateLessonClock(){
@@ -2135,21 +2140,22 @@ globalThis.Mathin={...globalThis.Matchin,Editor:FieldsEditor,Assembler:dotchin.A
 physics.store.load();
 const initial=createField(0,Math.max(130,workspaceHeight()*.16),true);
 initial.move((window.innerWidth-initial.root.offsetWidth)/2,initial.y);initial.focus();
-};
 
-// Structural rules share the task launcher and the active proof registry.
-function mountStatementReference(){
-  const panel=document.createElement('details'),heading=document.createElement('summary');
-  panel.className='statement-reference';heading.textContent='⇔';heading.title='Правила преобразований';heading.setAttribute('aria-label',heading.title);panel.append(heading);
-  for(const law of statementLaws){
-    const title=document.createElement('strong'),formula=document.createElement('div'),guards=document.createElement('small'),start=document.createElement('button');
-    title.textContent=law.title;
-    formula.textContent=(law.equation+' ⇔ '+law.system).replaceAll('_[1]','₁').replaceAll('_[2]','₂').replaceAll('*','·').replaceAll('^2','²').replaceAll('∧','  ∧  ');
-    guards.textContent=law.conditions.join(', ');
-    start.textContent='Начать задание';start.dataset.lawTask=law.id;start.hidden=true;
-    start.onclick=async()=>{if(await window.Matchin.tasks.start({ids:[law.id]}))panel.open=false;};
-    panel.append(title,formula,guards,start);
+installReference(reference,()=>{
+  updateLessonClock();
+  pausedAt=Date.now();
+  if(lesson){
+    clearTimeout(lesson.deadlineTimer);
+    clearTimeout(lesson.taskTimer);lesson.taskTimer=null;
   }
-  document.body.append(panel);
-}
-mountStatementReference();
+},()=>{
+  pausedDuration+=Date.now()-pausedAt;pausedAt=null;
+  updateLessonClock();
+  if(!lesson)return;
+  if(lesson.taskCompleted)taskControls.resume(lesson);
+  else{
+    clearTimeout(lesson.deadlineTimer);
+    lesson.deadlineTimer=setTimeout(taskControls.checkDeadline,statistics.limit-(lessonNow()-lesson.startedAt));
+  }
+});
+};

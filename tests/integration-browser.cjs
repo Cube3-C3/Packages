@@ -53,9 +53,11 @@ async function ready(p,g){
    await p.reload();await ready(p,'8');
    await p.goBack();await p.waitForURL('**/Projection/');
    await p.goForward();await ready(p,'8');
-   await p.click('#reference');await p.waitForURL('**/Projection/');
+   await p.click('#reference');
+   const projection=await (await p.waitForSelector('#projection-view iframe')).contentFrame();
+   await projection.waitForFunction(()=>window.educationProfile?.grade==='8');
    assert.equal(await p.evaluate(()=>educationProfile.grade),'8');
-   await grade(p,'10');await p.click('.matchin-link');await ready(p,'10');
+   await grade(projection,'10');await projection.click('.matchin-link');await p.waitForSelector('#projection-view',{state:'hidden'});await ready(p,'10');
    await p.getByText('Логарифмы',{exact:true}).click();
    const q=await ctx.newPage();await q.goto(base+'Projection/');
    await grade(q,'5');await ready(p,'5');
@@ -75,7 +77,8 @@ async function ready(p,g){
    const a=await active();assert.ok(['EQ006','EQ007','V001'].includes(a[0]));
    await grade(q,'5');await p.waitForFunction(()=>educationProfile.grade==='5');
    assert.deepEqual(await active(),a);
-   p.once('dialog',d=>d.dismiss());await p.click('#reference');assert.deepEqual(await active(),a);
+   await p.click('#reference');await p.waitForSelector('#projection-view iframe');
+   await p.click('#projection-view > button');await p.waitForSelector('#projection-view',{state:'hidden'});assert.deepEqual(await active(),a);
    assert.deepEqual(errors,[]);
    if(width===390){
     await p.route('**/math_data/inference.catalog.json',r=>r.abort());

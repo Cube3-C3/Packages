@@ -10,11 +10,16 @@ args = parser.parse_args()
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=args.chromium)
     page = browser.new_page(viewport={"width": 430, "height": 800}, reduced_motion="reduce")
+    # Exercise the packed document with no external requests, including on
+    # managed browsers which disallow file: URLs. verify_tasks also tests file:.
+    url = "http://127.0.0.1/Matchin/build/Matchin.html"
+    page.route("**/*", lambda route: route.fulfill(path=ROOT / "Matchin/build/Matchin.html",
+               content_type="text/html; charset=utf-8") if route.request.url == url else route.abort())
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     for expression, glyph in [("+".join(["x"] * 22), "+"), ("(x)" * 22, "·"),
                               ("+".join(["x"] * 10) + "=" + "+".join(["x"] * 10), "=")]:
-        page.goto((ROOT / "Matchin/build/Matchin.html").as_uri())
+        page.goto(url)
         page.wait_for_function("Matchin.physics.store.status === 'ready'")
         original = page.evaluate("""async text => {
           const field = Matchin.fields[0];
@@ -51,19 +56,29 @@ with sync_playwright() as pw:
       const panel=field.historyPanel;
       field.move(50,550);
       return field.historyRows.children.length===6 && panel.scrollHeight>panel.clientHeight
-        && panel.offsetHeight<=2*field.root.offsetHeight+1;
+        && panel.offsetHeight-field.root.clientHeight<=2*field.root.clientHeight+1
+        && Math.abs(panel.getBoundingClientRect().bottom-field.root.getBoundingClientRect().bottom)<=2;
     }"""), "compact history"
     panel=page.locator(".history-panel")
     compact=panel.bounding_box()["height"]
+    # Since bdc911d the bottom layer is under the carriage. Scrolling
+    # reveals older records in the same viewport without resizing it.
     panel.evaluate("el=>el.scrollTop=0")
-    page.wait_for_function("h=>Matchin.fields[0].historyPanel.offsetHeight>h+5",arg=compact,timeout=3000)
-    panel.hover()
+    page.wait_for_function("Matchin.fields[0].historyPanel.scrollTop===0")
+    assert panel.bounding_box()["height"] == compact
+    panel.hover(position={"x": 12, "y": 12})
     page.mouse.wheel(0,800)
-    page.wait_for_function("h=>Matchin.fields[0].historyPanel.offsetHeight<=h+1",arg=compact,timeout=3000)
+    page.wait_for_function("""() => {
+      const p=Matchin.fields[0].historyPanel;
+      return p.scrollTop>0 && p.scrollHeight-p.scrollTop-p.clientHeight<=2;
+    }""", timeout=3000)
+    assert panel.bounding_box()["height"] == compact
     assert page.evaluate("""()=>{
       const f=Matchin.fields[0];
       f.move(20,8);
-      return f.y===8 && f.historyPanel.getBoundingClientRect().top>=f.root.getBoundingClientRect().bottom;
+      const r=f.root.getBoundingClientRect(),h=f.historyPanel.getBoundingClientRect();
+      return r.top===document.querySelector('#reference').getBoundingClientRect().bottom+10 &&
+        Math.abs(h.bottom-r.bottom)<=2 && h.left>=8 && h.right<=innerWidth-8;
     }""")
     page.reload()
     page.wait_for_function("Matchin.physics.store.status === 'ready'")

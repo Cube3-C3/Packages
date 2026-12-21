@@ -78,7 +78,7 @@ if __name__ == "__main__":
         with sync_playwright() as pw:
             browser = pw.chromium.launch(executable_path=shutil.which("chromium"))
             for path in ["index.html", "build/Matchin.html"]:
-                page = browser.new_page(viewport={"width": 1200, "height": 800})
+                page = browser.new_page(reduced_motion="reduce", viewport={"width": 1200, "height": 800})
                 check(page, f"http://127.0.0.1:{server.server_port}/Matchin/{path}")
                 page.close()
             browser.close()
