@@ -129,11 +129,135 @@ const {el,math,clamp,rect,clean,isWord,nativeReplacement,visualSnapshot,transiti
   settleEnclosures,enclosureSnapshot,paintSymbolSelection,installSelectionActions,gripTaps,
   measure,resolvePlace,centre,caretPoint,alternateZonePoint,focusHintForPlace,drawCaret,hit,unitAt,verticalPeer,pinOf}=dotchinUI;
 
+// Keep the editor's live selection (including a structural fraction address).
+// The palette never blurs the proxy or reconstructs a caret from plain text.
+function installSymbolLibrary(registry){
+  const rail=el('nav','symbol-library'),list=el('div','symbol-list'),ghost=el('span','symbol-ghost');
+  rail.setAttribute('aria-label','Математические символы');
+  list.hidden=ghost.hidden=true;
+  list.id='symbol-list';ghost.setAttribute('aria-hidden','true');
+  const greek=Array.from('αβγδεζηθικλμνξοπρστυφχψωΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩςϕϑϵϱ').filter(registry.alphabets.letter);
+  const operators=[...Object.keys(registry.arithmetic),...registry.comparison,registry.membership.operator,...registry.logical];
+  let category=null,pinned=false,pointer=null;
+  function close(){
+    category?.setAttribute('aria-expanded','false');
+    category=null;pinned=false;list.hidden=true;
+  }
+  function insert(field,text,event){
+    if(!field||field.removed||field.softDeleted||field.composing||field.input.readOnly)return;
+    if(event){
+      const target=hit(field,event.clientX,event.clientY);
+      field.focus();
+      field.select(target.position,target.position,target.place);
+    }else if(document.activeElement!==field.input)field.focus();
+    field.insertSymbol(text);
+  }
+  const current=()=>active?.operationSurface?.input===document.activeElement?active.operationSurface:active;
+  for(const [icon,label,values] of [['π','Греческие буквы',greek],['log','Функции',Object.keys(registry.functions)],['∈','Математические операторы',operators]]){
+    const button=el('button','symbol-category',icon);
+    button.type='button';button.title=label;button.setAttribute('aria-label',label);
+    button.setAttribute('aria-controls',list.id);button.setAttribute('aria-expanded','false');
+    const open=()=>{
+      if(pointer||category===button)return;
+      close();category=button;button.setAttribute('aria-expanded','true');
+      list.replaceChildren();
+      for(const value of values){
+        const tile=el('button','symbol-tile',value);
+        tile.type='button';tile.dataset.symbol=value;
+        // Start the registered argument list through the normal input route.
+        tile.inputText=Object.hasOwn(registry.functions,value)?value+'(':value;
+        tile.addEventListener('click',e=>{if(!e.detail)insert(current(),tile.inputText);});
+        list.append(tile);
+      }
+      list.hidden=false;list.scrollTop=0;
+    };
+    button.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')open();});
+    button.addEventListener('click',()=>{
+      if(category===button&&pinned)close();
+      else{open();pinned=true;}
+    });
+    rail.append(button);
+  }
+  rail.append(list);document.body.append(rail,ghost);
+  rail.addEventListener('pointerdown',e=>{
+    e.preventDefault();
+    if(e.button!==0||pointer)return;
+    const tile=e.target.closest('.symbol-tile');
+    if(!tile)return;
+    pointer={id:e.pointerId,x:e.clientX,y:e.clientY,value:tile.dataset.symbol,text:tile.inputText,field:current()};
+    tile.setPointerCapture(e.pointerId);
+  });
+  const dropTarget=e=>{
+    const root=document.elementFromPoint(e.clientX,e.clientY)?.closest('.math-viewport');
+    if(!root)return;
+    for(const f of fields){
+      if(f.viewport===root)return f;
+      if(f.operationSurface?.viewport===root)return f.operationSurface;
+    }
+  };
+  rail.addEventListener('pointermove',e=>{
+    if(pointer?.id!==e.pointerId)return;
+    if(ghost.hidden&&Math.hypot(pointer.x-e.clientX,pointer.y-e.clientY)<5)return;
+    ghost.hidden=false;ghost.textContent=pointer.value;
+    ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';
+    rail.classList.add('carrying');
+    const target=dropTarget(e);
+    pointer.target?.root.classList.remove('symbol-target');
+    pointer.target=target;target?.root.classList.add('symbol-target');
+  });
+  function finish(e){
+    if(pointer?.id!==e.pointerId)return;
+    const {text,field,target}=pointer,dragged=!ghost.hidden;
+    target?.root.classList.remove('symbol-target');
+    pointer=null;ghost.hidden=true;
+    if(e.type==='pointerup'){
+      if(dragged)insert(dropTarget(e),text,e);
+      else insert(field,text);
+    }
+    rail.classList.remove('carrying');
+    if(dragged)close();
+  }
+  for(const type of ['pointerup','pointercancel','lostpointercapture'])rail.addEventListener(type,finish);
+  rail.addEventListener('pointerleave',()=>{if(!pointer&&!pinned)close();});
+  document.addEventListener('pointerdown',e=>{if(!rail.contains(e.target)&&!pointer)close();},true);
+  document.addEventListener('keydown',e=>{
+    if(e.key!=='Escape'||!category)return;
+    // Escape closes the palette before the editor can exit a live slot.
+    e.preventDefault();e.stopPropagation();
+    if(pointer)finish({pointerId:pointer.id});
+    close();
+    if(rail.contains(document.activeElement))active?.focus();
+  },true);
+}
+installSymbolLibrary(dotchinRegistry);
+
+// Keep the slot reserved during admission and the five-second deletion undo.
+let lesson=null,launching=false,completedExamples=0;
+function refreshLaunchers(){
+  taskControls.syncLaws();
+  for(const field of fields){
+    field.refreshTransformationUI?.();
+    field.refreshMenu?.();
+  }
+}
 const restrictionsDock=el('aside','components-dock'),restrictionsTitle=el('div','components-dock-title','Величины и ограничения'),restrictionSections=el('div','component-sections');
 restrictionsTitle.hidden=true;restrictionsDock.setAttribute('aria-label','Обозначения выражений и уравнений');restrictionsDock.hidden=true;restrictionsDock.append(restrictionsTitle,restrictionSections);document.body.append(restrictionsDock);
 let restrictionsDockHeight=-1;
 function workspaceHeight(){return Math.max(80,window.innerHeight-(restrictionsDock.hidden?0:restrictionsDock.offsetHeight));}
-function renumberFields(){for(const f of fields)f.relabel?.();}
+function renumberFields(){
+  let ordinary=0;
+  for(const f of fields)f.relabel?.(f.task?0:++ordinary);
+}
+function alignDescriptions(){
+  const ordered=fields.slice().sort((a,b)=>a.x+a.root.offsetWidth/2-b.x-b.root.offsetWidth/2);
+  const center=ordered.indexOf(lesson);
+  restrictionSections.classList.toggle('has-lesson',center>=0);
+  ordered.forEach((f,i)=>{if(f.restrictionsPanel)f.restrictionsPanel.style.order=i;});
+  if(center>=0){
+    const card=lesson.restrictionsPanel.getBoundingClientRect(),dock=restrictionSections.getBoundingClientRect();
+    restrictionSections.scrollLeft+=(card.left+card.right-dock.left-dock.right)/2;
+  }
+}
 function syncRestrictionsDock(){
   renumberFields();
   restrictionsDock.refreshDomains?.();
@@ -173,6 +297,8 @@ const deletion=(()=>{
     const current=drag;if(!current){render();return;}
     current.field.root.classList.remove('drop-delete-field');current.field.historyPanel?.classList.remove('drop-delete-history');current.dropKind=null;
     drag=null;clearTimeout(current.deleteDelay);current.field.root.classList.remove('dragging');
+    if(current.field.task)current.field.move(current.x,current.y);
+    alignDescriptions();
     if(current.field.grip.hasPointerCapture(current.id))current.field.grip.releasePointerCapture(current.id);
     if(!current.field.softDeleted&&!current.field.removed){current.field.paint();taskControls.resume(current.field);}render();
   };
@@ -205,7 +331,7 @@ const deletion=(()=>{
     finishDrag();field.softDeleted=true;field.invalidateProofs?.();if(field.raf){cancelAnimationFrame(field.raf);field.raf=0;}
     if(active===field)active=null;field.root.classList.remove('active');
     field.root.remove();field.restrictionsPanel.remove();const at=fields.indexOf(field);if(at>=0)fields.splice(at,1);
-    syncRestrictionsDock();hint.hidden=fields.some(f=>f.editor.view().text)||fields.length>1;
+    syncRestrictionsDock();alignDescriptions();hint.hidden=fields.some(f=>f.editor.view().text)||fields.length>1;
     notice.textContent='Каретка удалена. Undo доступно пять секунд.';arm(tx);return true;
   };
   const geometry=()=>{const r=rect(visual);return {x:(r.left+r.right)/2,y:(r.top+r.bottom)/2,radius:Math.min(r.width,r.height)/2};};
@@ -257,7 +383,7 @@ const deletion=(()=>{
     const field=tx.field;field.softDeleted=false;
     const at=fields.findIndex(f=>f.id>field.id),index=at<0?fields.length:at;fields.splice(index,0,field);
     const next=fields[index+1];workspace.insertBefore(field.root,next?.root||null);restrictionSections.insertBefore(field.restrictionsPanel,next?.restrictionsPanel||null);
-    field.move(tx.origin.x,tx.origin.y);syncRestrictionsDock();
+    field.move(tx.origin.x,tx.origin.y);syncRestrictionsDock();alignDescriptions();
   };
   const undoLatest=()=>{
     sweep();const tx=latest();if(!tx){tick();return false;}pending.delete(tx.field);finishDrag();
@@ -707,7 +833,7 @@ const inputContext=(()=>{
   };
   // Capture: секции гасят pointerdown, и обычный обработчик документа клик внутри другой секции не видел.
   document.addEventListener('pointerdown',event=>{for(const field of fields)if(!field.restrictionsPanel?.contains(event.target))field.closeContext?.();},true);
-  store.subscribe(refresh);refresh();return {apply,setDomain,install};
+  store.subscribe(refresh);refresh();return {apply,setDomain,install,label:id=>contexts.find(group=>group.id===id)?.label[1]};
 })();
 const valueLabel=record=>typeof record.value==='number'
     ?' ≈ '+String(record.value).replace('.',','):' = '+record.value;
@@ -987,6 +1113,7 @@ function installTransformationHistory(field){
     const failed=decision?.factors.find(f=>!f.ok);
     const mode=field.taskRetry||!session&&!v.text?'task':session?'operation':'start';
     if(button.dataset.mode!==mode){button.dataset.mode=mode;button.innerHTML=mode!=='operation'?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 10 7-10 7Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6-6 6 6 6m6-12 6 6-6 6M3 12h18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';}
+    if(mode==='task'&&lesson&&lesson!==field)button.hidden=true;
     const equation=!!systemAutopilot.parts(editor);button.disabled=mode==='task'?!taskControls.ready()||!!v.pending||field.composing||field.taskLaunching:session?!!session.pendingDeletion||!equation||field.operationComposing:!settled(v)||field.composing||field.proofPending||!!starting||!!failed&&failed.status!=='not-run';
     button.setAttribute('aria-pressed',String(!!session));button.setAttribute('aria-label',mode==='task'?'Начать случайное задание':session?(field.operationPanel&&!field.operationPanel.hidden?'Применить к обеим частям уравнения':'Операция к обеим частям уравнения'):'Старт истории');
     button.title=mode==='task'?(field.taskNotice||'Начать случайное задание'):session?(equation?'Операция к обеим частям уравнения':'Нужно завершённое уравнение с одним знаком ='):failed?failed.reason:button.disabled?'Завершите выражение, чтобы начать историю':'Старт истории';
@@ -1234,23 +1361,38 @@ function installBothSidesOperation(field,button){
 function installComponentRestrictions(field){
   const panel=el('section','component-panel'),title=el('button','component-title');
   panel.dataset.field=String(field.id);if(field.task)panel.dataset.task=field.task.id;title.type='button';panel.append(title);
-  // Номер — порядковый среди кареток, существующих сейчас на поле, а не счётчик создания.
-  field.restrictionKind=field.restrictionKind||'Выражение ';
-  field.useRoleMenu=()=>!field.task&&!!(field.transformationHistory||field.editor.tokens.length);
-  field.relabel=()=>{
-    const at=fields.indexOf(field);if(at<0||field.removed)return;
-    const mode=field.useRoleMenu()?'Контекст':'Задания';
-    const label=mode+' · '+field.restrictionKind.toLowerCase()+(at+1);
-    if(title.textContent!==label){
-      title.textContent=label;title.setAttribute('aria-label',label);
-      panel.setAttribute('aria-label',label);field.refreshMenu?.();
+  const heading=el('strong'),subject=el('span','component-subject');
+  title.append(heading,subject);
+  field.restrictionKind='Выражение ';
+  field.useRoleMenu=()=>!field.task&&!!(lesson||field.transformationHistory||field.editor.tokens.length);
+  field.relabel=(number=field.number)=>{
+    if(!(field.task?field.example:number))return;
+    field.number=number;
+    const label=field.task?'Пример '+field.example:field.restrictionKind+number;
+    const context=field.task?field.topic:inputContext.label(field.contextId)||(field.useRoleMenu()?'Контекст · общий':'Выбор заданий');
+    if(heading.textContent!==label||subject.textContent!==context){
+      heading.textContent=label;subject.textContent=context;
+      panel.setAttribute('aria-label',label+' · '+context);field.refreshMenu?.();
     }
+    panel.classList.toggle('current',field.root.classList.contains('active'));
   };
-  field.relabel();if(field.physicsPanel)panel.append(field.physicsPanel);if(!field.staged)restrictionSections.append(panel);field.restrictionsPanel=panel;field.restrictionTitle=title;
+  if(field.task){
+    const clock=el('time','example-time');
+    clock.setAttribute('aria-label','Время выполнения');panel.append(clock);
+    field.updateClock=()=>{
+      const seconds=Math.floor(((field.finishedAt??performance.now())-field.startedAt)/1000);
+      clock.textContent=[Math.floor(seconds/60),seconds%60].map(n=>String(n).padStart(2,'0')).join(':');
+    };
+  }
+  panel.addEventListener('pointerenter',()=>field.root.classList.add('description-hover'));
+  panel.addEventListener('pointerleave',()=>field.root.classList.remove('description-hover'));
+  if(!field.task)panel.append(field.physicsPanel);
+  if(!field.staged)restrictionSections.append(panel);
+  field.restrictionsPanel=panel;field.restrictionTitle=title;
   inputContext.install(field,title);
   field.refreshComponentRestrictions=v=>{
     const history=field.transformationHistory,latest=history&&!history.pendingDeletion?transformationRecords.latest(history):null,tree=latest?.snapshot.tree||(v.complete?v.tree:(field.editor.candidateBuilder||field.editor.builder).top.root);
-    field.restrictionKind=historyHasRelation(tree,true)?'Уравнение ':'Выражение ';field.relabel();
+    field.restrictionKind=historyHasRelation(tree,true)?'Уравнение ':historyHasRelation(tree)?'Неравенство ':'Выражение ';
     domainDisplay.refresh();syncRestrictionsDock();
   };
   panel.addEventListener('pointerdown',e=>e.stopPropagation());
@@ -1287,6 +1429,10 @@ function createField(x,y,permanent=false,options={}){
     if(field.staged)return;
     const panel=field.historyPanel,visible=panel&&!panel.hidden,operation=field.operationPanel,side=operation&&!operation.hidden?operation.offsetWidth+8:0,bottom=field.historyConfirm&&!field.historyConfirm.hidden?field.historyConfirm.offsetHeight+6:0,height=Math.max(root.offsetHeight+bottom,operation&&!operation.hidden?operation.offsetHeight:0),maxY=Math.max(8,workspaceHeight()-height-8);let minY=reference.getBoundingClientRect().bottom+10,width=root.offsetWidth+side;
     field.layoutHistory?.();
+    if(field.task&&drag?.field!==field){
+      left=(window.innerWidth-root.offsetWidth)/2;
+      top=(workspaceHeight()-root.offsetHeight)/2;
+    }
     field.x=clamp(left,8,Math.max(8,window.innerWidth-width-8));field.y=clamp(top,minY,maxY);root.style.left=field.x+'px';root.style.top=field.y+'px';
     if(field.tiles&&!field.tiles.hidden){
       const above=field.y-minY-12,below=workspaceHeight()-field.y-root.offsetHeight-20;
@@ -1422,6 +1568,8 @@ function createField(x,y,permanent=false,options={}){
     }
     field.restrictionsPanel?.remove();const at=fields.indexOf(field);if(at>=0)fields.splice(at,1);
     field.closeOperation?.(true);field.operationSurface?.destroy();field.operationEditor=null;field.operationPanel?.replaceChildren();field.lastSystemOperation=null;field.transformationHistory=null;formula.replaceChildren();choices.replaceChildren();input.value='';composition.textContent='';field.units=[];field.pin=null;field.lastPoint=null;field.layout=null;field.compositionBefore=null;field.composing=false;
+    if(lesson===field){lesson=null;if(!retain)refreshLaunchers();}
+    if(!owner&&!field.staged&&!retain)alignDescriptions();
     editor.dispose();field.editor=null;field.componentRestrictions=null;syncRestrictionsDock();if(active===field)active=null;
     hint.hidden=fields.some(f=>f.editor.view().text)||fields.length>1;
   };
@@ -1429,6 +1577,7 @@ function createField(x,y,permanent=false,options={}){
   let nativeBefore=null, compositionCommitted=false, blurAfterComposition=false;
   const readSelection=()=>({text:editor.projection().text,start:input.selectionStart,end:input.selectionEnd});
   const replace=(text,origin='USER',[start,end]=range())=>field.act({type:'REPLACE',start,end,text,origin});
+  field.insertSymbol=text=>replace(text);
   const history=type=>field.act({type:type==='historyUndo'?'UNDO':'REDO'});
   const applyNative=(before,origin)=>{
     const change=nativeReplacement(before,input.value,input.selectionStart);
@@ -1488,7 +1637,7 @@ function createField(x,y,permanent=false,options={}){
     field.act({type,start,end,direction:backward?'backward':'forward'});
   };
   const settleBlur=()=>queueMicrotask(()=>{
-    if(owner||field.removed||field.softDeleted||root.contains(document.activeElement)||field.restrictionsPanel?.contains(document.activeElement)||drag?.field===field||field.composing)return;
+    if(owner||field.removed||field.softDeleted||document.activeElement?.closest('.symbol-library')||root.contains(document.activeElement)||field.restrictionsPanel?.contains(document.activeElement)||drag?.field===field||field.composing)return;
     field.act({type:'FOCUS',position:field.head,exit:true});if(active===field)active=null;root.classList.remove('active');field.setHistoryVisible?.(false);field.paint();
     if(!editor.tokens.length&&!permanent&&!field.transformationHistory?.entries.length)field.remove();
   });
@@ -1657,7 +1806,7 @@ function createField(x,y,permanent=false,options={}){
   });
   grip.addEventListener('pointercancel',e=>deletion.end(e,true));
   grip.addEventListener('lostpointercapture',e=>deletion.end(e,true));
-  if(!owner){if(!field.task)installTiles(field);installPhysics(field);installTransformationHistory(field);installComponentRestrictions(field);}field.render();return field;
+  if(!owner){if(!field.task)installTiles(field);installPhysics(field);installTransformationHistory(field);installComponentRestrictions(field);}field.render();if(!owner&&!field.staged)alignDescriptions();return field;
 }
 
 function installTiles(field){
@@ -1669,7 +1818,7 @@ function installTiles(field){
   grid.addEventListener('pointerdown',e=>{e.stopPropagation();if(e.pointerType==='mouse')e.preventDefault();});
   field.refreshTiles=v=>{
     const {catalog,selected,view}=taskControls;
-    grid.hidden=!!(v.text||field.transformationHistory||!catalog||field.composing);
+    grid.hidden=!!(lesson||v.text||field.transformationHistory||!catalog||field.composing);
     if(grid.hidden)return;
     if(field.tileView!==view){
       field.tileView=view;
@@ -1727,7 +1876,7 @@ const taskControls=(()=>{
   educationProfile.subscribe(update);
   function syncLaws(){
     for(const button of document.querySelectorAll('[data-law-task]')){
-      button.hidden=!view.weights.has(button.dataset.lawTask);
+      button.hidden=!!lesson||!view.weights.has(button.dataset.lawTask);
       button.disabled=!selected.has(button.dataset.lawTask);
     }
   }
@@ -1770,12 +1919,14 @@ const taskControls=(()=>{
     field.taskGoal.title=tasks.describe(goal);
   }
   async function start(selection,random=Math.random,previous=null){
+    if(launching||(lesson&&lesson!==previous))return null;
     if(previous&&(previous.removed||previous.softDeleted||previous.taskLaunching||
       !(previous.taskCompleted||!previous.transformationHistory&&!previous.editor.view().text)))return null;
     const revision=previous?.editor.view().revision;
     const canMount=()=>!previous||!previous.removed&&!previous.softDeleted&&drag?.field!==previous&&
       (previous.taskCompleted||!previous.composing&&!previous.transformationHistory&&
         previous.editor.view().revision===revision&&!previous.editor.view().text);
+    launching=true;
     if(previous){previous.taskLaunching=true;previous.refreshTransformationUI();}
     try{
       if(!catalog||!physics.store.catalogue)throw Error('Справочники заданий ещё недоступны');
@@ -1815,11 +1966,16 @@ const taskControls=(()=>{
         if(previous)next.mountTask(previous);
         else workspace.append(next.root);
         next.staged=false;fields.splice(index,0,next);
+        lesson=next;
+        next.example=completedExamples+1;
+        next.topic=catalog.classes.find(c=>c.subclasses.some(group=>group.ids.includes(row.id)))?.name||row.id;
+        next.startedAt=performance.now();next.updateClock();
         lastError='';
         displayGoal(next);
         next.setHistoryVisible(focused);
         next.render();
         syncRestrictionsDock();
+        refreshLaunchers();alignDescriptions();
         if(focused)next.focus();
         return next;
       }
@@ -1832,6 +1988,7 @@ const taskControls=(()=>{
       }
       return null;
     }finally{
+      launching=false;
       if(previous&&!previous.removed){
         previous.taskLaunching=false;
         if(!previous.softDeleted){previous.refreshTransformationUI();resume(previous);}
@@ -1856,6 +2013,8 @@ const taskControls=(()=>{
       return;
     }
     field.taskCompleted=true;
+    completedExamples++;
+    field.finishedAt=performance.now();field.updateClock();
     field.taskDue=Date.now()+950;
     field.input.readOnly=true;
     field.root.classList.add('task-solved');
@@ -1872,12 +2031,14 @@ const taskControls=(()=>{
     update(educationProfile.grade);
   }).catch(error=>{lastError=error.message;});
 
-  return {start,resume,record,goalMatches,ready,selected,choose,get view(){return view;},get total(){return view.weights.size;},get catalog(){return catalog;},get lastError(){return lastError;}};
+  return {syncLaws,start,resume,record,goalMatches,ready,selected,choose,get view(){return view;},get total(){return view.weights.size;},get catalog(){return catalog;},get lastError(){return lastError;}};
 })();
 
+setInterval(()=>{if(lesson&&!lesson.taskCompleted&&!lesson.softDeleted)lesson.updateClock();},1000);
+window.addEventListener('resize',()=>requestAnimationFrame(alignDescriptions));
 const free=e=>!e.composedPath().some(n=>n.classList?.contains('field'));
 workspace.addEventListener('pointerdown',e=>{
-  if(!free(e)){lastTap=null;workspace._touchStart=null;return;}if(active){active.input.blur();active.root.classList.remove('active');active.setHistoryVisible?.(false);active.paint();active=null;}
+  if(!free(e)){lastTap=null;workspace._touchStart=null;return;}if(active){active.input.blur();active.root.classList.remove('active');active.setHistoryVisible?.(false);active.paint();active=null;renumberFields();}
   if(e.pointerType==='touch')workspace._touchStart={id:e.pointerId,x:e.clientX,y:e.clientY};
 });
 workspace.addEventListener('pointerup',e=>{
@@ -1924,13 +2085,14 @@ globalThis.Matchin={physics,physicsHistory,...legacy,implicitAdapters,registry:m
 globalThis.Mathin={...globalThis.Matchin,Editor:FieldsEditor,Assembler:dotchin.Assembler,registry:dotchinRegistry,
   buildExpressionTree:projectDotchin,characters:dotchin.characters,walk:dotchin.walk,nodeText:dotchin.nodeText,normalizeDimension:dotchin.normalizeDimension};
 physics.store.load();
-createField(Math.max(20,window.innerWidth*.055),Math.max(40,window.innerHeight*.16),true).focus();
+const initial=createField(0,Math.max(130,workspaceHeight()*.16),true);
+initial.move((window.innerWidth-initial.root.offsetWidth)/2,initial.y);initial.focus();
 };
 
 // Structural rules share the task launcher and the active proof registry.
 function mountStatementReference(){
   const panel=document.createElement('details'),heading=document.createElement('summary');
-  panel.className='statement-reference';heading.textContent='Закономерности';panel.append(heading);
+  panel.className='statement-reference';heading.textContent='⇔';heading.title='Правила преобразований';heading.setAttribute('aria-label',heading.title);panel.append(heading);
   for(const law of statementLaws){
     const title=document.createElement('strong'),formula=document.createElement('div'),guards=document.createElement('small'),start=document.createElement('button');
     title.textContent=law.title;

@@ -161,3 +161,58 @@
 .statement-reference{right:calc(68px + env(safe-area-inset-right));top:calc(12px + env(safe-area-inset-top));max-width:calc(100vw - 90px - env(safe-area-inset-right));overflow-wrap:anywhere}
 
 .statement-reference button[hidden]{display:none}
+
+/* The palette sits outside the workspace pointer/blur handlers. */
+.symbol-library{position:fixed;z-index:100001;top:15svh;left:12px;display:grid;gap:7px;user-select:none}
+.symbol-library button,.symbol-ghost{display:grid;place-items:center;border:1px solid #536560;background:#202927;color:#ddeae3;cursor:pointer;font:20px/1 var(--math)}
+.symbol-library .symbol-category{width:42px;height:42px;border-radius:50%;font-size:23px}
+.symbol-library .symbol-category:nth-child(2){font-size:17px}
+.symbol-library button:is(:hover,:focus-visible,[aria-expanded=true]){color:#a1e8c9;background:#213e34;border-color:#65c49e}
+.symbol-list{position:absolute;top:-5px;left:100%;display:grid;gap:4px;padding:5px 6px;max-height:calc(85svh - var(--restrictions-dock-height) - 12px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;background:#181f1e;border-radius:10px;box-shadow:0 10px 24px #0005}
+.symbol-tile,.symbol-ghost{min-width:66px;min-height:38px;border-radius:6px;touch-action:pan-y}
+.symbol-library [hidden],.symbol-ghost[hidden]{display:none}
+.symbol-library.carrying,.symbol-ghost{pointer-events:none}
+.carrying .symbol-list{opacity:.15}
+.symbol-ghost{position:fixed;z-index:200001;transform:translate(-50%,-115%);color:#a1e8c9}
+.symbol-target,.field.description-hover{outline:2px solid #67bba6;outline-offset:3px}
+.statement-reference summary{list-style:none;font:21px/1 var(--math);color:#c3b293}
+.statement-reference[open]{z-index:100002;max-height:70svh;overflow:auto}
+
+/* Equal-height cards. Context menus stay anchored to the dock, outside
+   the horizontal scroller, and use the same space in both domain views. */
+.components-dock{--card:min(276px,calc(100vw - 90px));padding:8px 40px;background:#191c1df2;border:0}
+.components-dock .component-sections{gap:8px;align-items:stretch;justify-content:safe center;height:126px;max-height:none;overflow:auto hidden;scrollbar-width:thin}
+.component-sections.has-lesson::before,.component-sections.has-lesson::after{content:'';flex:0 0 max(0px,calc((100% - var(--card))/2 - 8px));order:-1}
+.component-sections.has-lesson::after{order:2147483647}
+.components-dock .component-sections .component-panel{flex:0 0 var(--card);min-width:0;max-width:none;padding:7px 10px;overflow:auto;border:1px solid #41514b;border-radius:10px;background:#202725}
+.components-dock .component-panel.current{border-color:#79ad9d}
+.components-dock .component-panel[data-task]{background:#1d3029;border-color:#4a9278;text-align:center}
+.component-panel .component-title{display:block;width:100%;margin:0 0 5px;padding:0 2px;font:14px/1.35 var(--ui)}
+.component-title strong::after{content:' ⌄';font-size:12px}
+.component-subject{display:block;color:#b8cbc3;font-size:12px;text-overflow:ellipsis;overflow:hidden}
+.component-panel[data-task] .component-title{text-align:center;color:#92e0bb}
+.example-time{display:block;margin-top:8px;color:#e3ebe5;font:24px/1.2 var(--ui);font-variant-numeric:tabular-nums}
+.component-panel .physics-panel{min-height:0}
+.component-panel .physics-rows{gap:5px}
+.component-panel .physics-row{flex:1 0 68px;padding:3px 4px;max-width:100%;background:#293430;border-radius:6px}
+.component-panel .physics-symbol{font-size:20px}
+.component-panel .meaning-control{max-width:100%}
+.component-panel .meaning-role{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:10px}
+.component-panel .meaning-control:has(select) .meaning-role::after{content:' ˅';color:#93cdb8}
+@media(max-width:600px){
+  .symbol-library{left:6px;top:6px;gap:4px}
+  .symbol-library .symbol-category{width:36px;height:36px}
+  .symbol-list{max-height:calc(100svh - var(--restrictions-dock-height) - 8px)}
+}
+.field[data-task]{width:max-content}
+.components-dock[data-domain-view=row] .physics-rows{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;scroll-snap-type:x proximity;overscroll-behavior-x:contain}
+.components-dock[data-domain-view=row] .physics-row{flex:0 0 calc((100% - 10px)/3);min-width:0;scroll-snap-align:start;border:1px solid #485b53}
+.physics-row:has(select):is(:hover,:focus-within){border-color:#77c6ad}
+
+.components-dock .component-sections:not(:has([data-task],.physics-panel:not([hidden]),.measurement-projection:not([hidden]))){height:62px}
+@supports (appearance:base-select){
+  .meaning-select,.meaning-select::picker(select){appearance:base-select}
+  .meaning-select::picker(select){min-width:170px;max-height:40svh;padding:4px;border:1px solid #536560;border-radius:8px;background:#202927;color:#ddeae3;box-shadow:0 10px 24px #0005}
+  .meaning-select option{padding:7px;border-radius:5px;background:none}
+  .meaning-select option:is(:checked,:hover,:focus){background:#29483d;color:#a1e8c9}
+}
