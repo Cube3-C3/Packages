@@ -642,28 +642,22 @@ const inputContext=(()=>{
           box.indeterminate=count>0&&!box.checked;
         }
       };
-      const checkbox=(name,ids)=>{
+      const checkbox=(name,ids,scope)=>{
         const box=el('input','task-check');box.type='checkbox';box.setAttribute('aria-label',name);
         checks.push([box,ids]);
         box.addEventListener('change',()=>{
           pinned=true;
-          for(const id of ids)if(box.checked)selected.add(id);else selected.delete(id);
-          sync();
-          taskControls.syncLaws();
-          for(const f of fields){
-            f.refreshTransformationUI();
-            if(selected.size)taskControls.resume(f);
-          }
+          taskControls.choose(scope,box.checked);
         });
         return box;
       };
       field.syncTaskChecks=sync;
-      const option=(parent,name,ids)=>{
+      const option=(parent,name,ids,scope)=>{
         const label=el('label','task-option');
-        label.append(checkbox(name,ids),name);parent.append(label);
+        label.append(checkbox(name,ids,scope),name);parent.append(label);
       };
       const groups=taskControls.view.classes;
-      option(list,'Все задания',groups.flatMap(group=>group.subclasses.flatMap(sub=>sub.ids)));
+      option(list,'Все задания',groups.flatMap(group=>group.subclasses.flatMap(sub=>sub.ids)),Object.keys(taskControls.catalog?.grades_by_id||{}));
       for(const group of groups){
         const ids=group.subclasses.flatMap(sub=>sub.ids);
         const row=el('div','task-class'),button=el('button','task-disclosure');
@@ -675,8 +669,8 @@ const inputContext=(()=>{
           pinned=true;children.hidden=!children.hidden;
           button.setAttribute('aria-expanded',String(!children.hidden));
         });
-        row.append(checkbox(group.name,ids),button);
-        for(const sub of group.subclasses)option(children,sub.name,sub.ids);
+        row.append(checkbox(group.name,ids,group.scope),button);
+        for(const sub of group.subclasses)option(children,sub.name,sub.ids,sub.scope);
         list.append(row,children);
       }
       sync();
@@ -1680,19 +1674,13 @@ function installTiles(field){
     if(field.tileView!==view){
       field.tileView=view;
       grid.replaceChildren();
-      for(const {label,ids} of view.tiles){
+      for(const {label,ids,scope} of view.tiles){
         const tile=el('button','task-tile',label);
         tile.type='button';
         tile.addEventListener('click',e=>{
           e.stopPropagation();
           const on=ids.every(id=>selected.has(id));
-          for(const id of ids)if(on)selected.delete(id);else selected.add(id);
-          taskControls.syncLaws();
-          for(const f of fields){
-            f.syncTaskChecks?.();
-            f.refreshTransformationUI?.();
-            if(selected.size)taskControls.resume(f);
-          }
+          taskControls.choose(scope,!on);
         });
         grid.append(tile);
       }
@@ -1713,11 +1701,20 @@ const taskControls=(()=>{
   let catalog=null,lastError='';
   let school,view={weights:new Map(),tiles:[],classes:[]};
   const selected=new Set(),disabled=new Set();
+  function choose(scope,enabled){
+    for(const id of scope){
+      if(enabled)disabled.delete(id);else disabled.add(id);
+      if(enabled&&view.weights.has(id))selected.add(id);else selected.delete(id);
+    }
+    syncLaws();
+    for(const field of fields){
+      field.syncTaskChecks?.();
+      field.refreshTransformationUI?.();
+      if(selected.size)resume(field);
+    }
+  }
   function update(grade){
     if(!catalog)return;
-    for(const id of view.weights.keys()){
-      if(selected.has(id))disabled.delete(id);else disabled.add(id);
-    }
     view=tasks.available(catalog,grade,school);
     selected.clear();
     for(const id of view.weights.keys())if(!disabled.has(id))selected.add(id);
@@ -1875,7 +1872,7 @@ const taskControls=(()=>{
     update(educationProfile.grade);
   }).catch(error=>{lastError=error.message;});
 
-  return {start,resume,record,goalMatches,ready,selected,syncLaws,get view(){return view;},get total(){return view.weights.size;},get catalog(){return catalog;},get lastError(){return lastError;}};
+  return {start,resume,record,goalMatches,ready,selected,choose,get view(){return view;},get total(){return view.weights.size;},get catalog(){return catalog;},get lastError(){return lastError;}};
 })();
 
 const free=e=>!e.composedPath().some(n=>n.classList?.contains('field'));

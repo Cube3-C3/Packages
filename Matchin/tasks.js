@@ -57,10 +57,11 @@ const createMatchinTasks = ({createAlgebra,toAST,Editor, functions, variableSymb
       const weight=classWeight(catalog.grades_by_id[row.id],grade,school);
       if(weight>0)weights.set(row.id,weight);
     }
-    const filter=groups=>groups.map(g=>({...g,ids:g.ids.filter(id=>weights.has(id))})).filter(g=>g.ids.length);
+    // Keep the full scope for preferences only. Rendering uses the filtered IDs.
+    const filter=groups=>groups.map(g=>({...g,scope:g.ids,ids:g.ids.filter(id=>weights.has(id))})).filter(g=>g.ids.length);
     const tiles=filter(catalog.tiles).map(tile=>({...tile,weight:Math.max(...tile.ids.map(id=>weights.get(id)))}))
       .sort((a,b)=>b.weight-a.weight);
-    const classes=catalog.classes.map(g=>({...g,subclasses:filter(g.subclasses)})).filter(g=>g.subclasses.length);
+    const classes=catalog.classes.map(g=>({...g,scope:g.subclasses.flatMap(s=>s.ids),subclasses:filter(g.subclasses)})).filter(g=>g.subclasses.length);
     return {weights,tiles,classes};
   }
 

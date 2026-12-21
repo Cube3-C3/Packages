@@ -432,6 +432,6 @@ async function downloaded(browser){
  }finally{await page.close();fs.rmSync(tmp,{recursive:true,force:true});}
 }
 (async()=>{
- const browser=await chromium.launch({executablePath:process.env.PROJECTION_CHROMIUM||'/usr/bin/chromium'});
+ const browser=await chromium.launch({executablePath:process.env.PROJECTION_CHROMIUM||(process.env.CI?undefined:'/usr/bin/chromium')});
  try{for(const width of [390,1024])await run(browser,width);await downloaded(browser)}finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

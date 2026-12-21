@@ -60,7 +60,10 @@ async function ready(p,g){
    const q=await ctx.newPage();await q.goto(base+'Projection/');
    await grade(q,'5');await ready(p,'5');
    assert.ok(await p.isHidden('[data-law-task="V001"]'));
+   await grade(q,'7');await ready(p,'7');
+   await p.getByText('Неравенства',{exact:true}).click();
    await grade(q,'12');await ready(p,'12');
+   assert.equal(await p.getByText('Неравенства',{exact:true}).getAttribute('aria-pressed'),'false');
    assert.equal(await p.getByText('Логарифмы',{exact:true}).getAttribute('aria-pressed'),'false');
    while(await p.locator('.task-tile[aria-pressed=true]').count())await p.locator('.task-tile[aria-pressed=true]').first().click();
    assert.ok(await p.isVisible('.task-empty'));

@@ -34,3 +34,6 @@ jobs:
           trap 'kill $!' EXIT
           node Packages/tests/integration-browser.cjs
           node Packages/tests/offline-browser.cjs
+          export PROJECTION_SCENES_URL=http://127.0.0.1:8767/Packages/Projection/
+          node Packages/tests/projection/triangle-series-browser.cjs
+          node Packages/tests/projection/etudes-browser.cjs
