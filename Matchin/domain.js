@@ -294,7 +294,16 @@ const createMatchinDomain = ({coreRegistry, registry:measurementRegistry, expans
       }
       function visit(n){
         if(['atom','int','rat'].includes(n[0]))return;
-        if(n[0]==='call'){unsupported.push('Не задано ОДЗ функции '+n[1]);for(const child of n.slice(2))if(Array.isArray(child))visit(child);return;}
+        if(n[0]==='call'){
+          // readPhysicalForm uses these unary markers for vectors and finite
+          // changes. Only the common-scale proof preserves both sides verbatim.
+          const marker=options.preservePhysicalNotation&&n.length===3&&
+            (n[1]==='vec'&&n[2][0]==='atom'||n[1]==='delta'&&
+              (n[2][0]==='atom'||n[2][0]==='call'&&n[2][1]==='vec'));
+          if(!marker)unsupported.push('Не задано ОДЗ функции '+n[1]);
+          for(const child of n.slice(2))if(Array.isArray(child))visit(child);
+          return;
+        }
         if(['logic:∨','logic:⊕','logic:⇒','logic:⇔'].includes(n[0])){
           const branches=n.slice(1).map(branch=>requirements(null,options,branch));
           if(branches.some(branch=>branch.unsupported.length||branch.conditions.some(row=>establish(conditionPredicate(row))!==true)))

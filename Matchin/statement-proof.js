@@ -10,7 +10,7 @@ function statementProofEngine(reference,candidate,options={}){
   const logic=MatchinLogicInference,rt=mathRuntime,syntax=rt.logic,H=dimensionExecutor,C=domain;
   const registry=options.registry||measurementRegistry;
   const cat=catalogue(options);
-  const settings={...options,registry,mathCatalogue:cat,autoODZ:false};
+  const settings={...options,registry,mathCatalogue:cat,autoODZ:false,preservePhysicalNotation:false};
   const empty=C.merge();
   const zero=['int','0'],one=rt.fromAST(['int','1']);
   const predicates=MatchinNumericInference.membership;
@@ -62,6 +62,43 @@ function statementProofEngine(reference,candidate,options={}){
   const dimensions=H.statementDimensions(symbols,settings);
   const prepared=statement=>logic.formula(syntax.predicate(rt.toAST(statement)));
   const input=prepared(reference),output=prepared(candidate);
+  // Treat the two original sides as indivisible values. A common nonzero
+  // rational scale of their difference is reversible, even for vector
+  // equalities. Never distribute inside a product or cancel a symbolic factor.
+  function commonScale(from,to){
+    if(from[0]==='and'&&to[0]==='and'&&from.length===to.length)
+      return from.slice(1).every((part,i)=>commonScale(part,to[i+1]));
+    if(!Object.hasOwn(glyphs,from[0])||!Object.hasOwn(glyphs,to[0]))return false;
+    const {ZERO,ONE,qa,qm,qn,qi}=matchinRationals;
+    const a=key(from[1]),b=key(from[2]);
+    if(a===b)return false;
+    const scale=(pair,k)=>pair&&pair.map(v=>qm(v,k));
+    const sum=(x,y)=>x&&y&&x.map((v,i)=>qa(v,y[i]));
+    const number=node=>['int','rat'].includes(node[0])?scalarSyntax.numeric(node):null;
+    function linear(node){
+      const id=key(node);
+      if(node[0]==='int'&&node[1]==='0')return [ZERO,ZERO];
+      if(id===a)return [ONE,ZERO];
+      if(id===b)return [ZERO,ONE];
+      const [op,l,r]=node;
+      if(op==='neg')return scale(linear(l),qn(ONE));
+      if(op==='add')return sum(linear(l),linear(r));
+      if(op==='sub')return sum(linear(l),scale(linear(r),qn(ONE)));
+      if(op==='mul'&&number(l))return scale(linear(r),number(l));
+      if(op==='mul'&&number(r))return scale(linear(l),number(r));
+      if(op==='div'&&number(r)?.n)return scale(linear(l),qi(number(r)));
+      return null;
+    }
+    const diff=sum(linear(to[1]),scale(linear(to[2]),qn(ONE)));
+    if(!diff)return false;
+    const k=a===key(zero)?qn(diff[1]):diff[0];
+    if(!k.n||a!==key(zero)&&b!==key(zero)&&qa(...diff).n)return false;
+    const flip={eq:'eq',neq:'neq',lt:'gt',gt:'lt',ge:'le',le:'ge'};
+    return to[0]===(k.n<0n?flip[from[0]]:from[0]);
+  }
+  const scaled=options.scope!=='independent'&&!options.directRule&&
+    key(input)!==key(output)&&commonScale(input,output);
+  if(scaled)settings.preservePhysicalNotation=true;
   const original=options.solutionSets===true&&options.solutionSetSource&&options.solutionSetSource!==reference
     ?prepared(options.solutionSetSource):input;
   const explicit=(options.assumptions||[]).flatMap(value=>logic.mandatory(logic.formula(
@@ -410,8 +447,60 @@ function statementProofEngine(reference,candidate,options={}){
     reason:dimensionStatus.reason==='dimension-budget'?'budget':dimensionStatus.reason||'source-context',
     ...(dimensionStatus.reason==='dimension-budget'&&{limit:'dimensions'}),input:from,output:to,trace:[],metrics:{}});
 
-  return {input,output,scope,ambient,dimensionAnchor,dimensionStatus,limits,
+  // Instantiate a submitted functional transformation at one endpoint. The
+  // remaining steps must be an exact algebraic equivalence on the SAME domain.
+  // Never derive sign conditions from the equality we are trying to prove.
+  function functionalProof(){
+    if(!valid||options.scope==='independent'||options.directRule||options.physical||symbols.size||
+       !Object.hasOwn(glyphs,input[0])||!Object.hasOwn(glyphs,output[0])||
+       limits.max_states<3||limits.max_depth<2)return null;
+    const context={...settings,domain:ambient};
+    if(!syntax.scalarSafe(input,context)||!syntax.scalarSafe(output,context))return null;
+    const known={domain:ambient,defined:new Map()};
+    const budget={work:0,limited:false};
+    let transitions=0;
+    for(const [end,other,reverse] of [[output,input,false],[input,output,true]]){
+      if(end[1][0]!==end[2][0])continue;
+      for(const rule of cat.manual){
+        if(rule.kind!=='statement'||!/^FBS\d+$/.test(rule.id)||rule.connection!=='equivalence'||
+           rule.rhs[0]!==end[0]||rule.rhs[1][0]!==end[1][0]||rule.lhs[0]!==other[0])continue;
+        if(++transitions>limits.max_transitions||budget.limited)return null;
+        let pattern=rule.rhs;
+        const params=new Map();
+        // Recover n from the submitted degree, then check both instantiated
+        // degrees against the catalogue expression (including parity).
+        if(rule.parameters.includes('$n')){
+          const degree=scalarSyntax.numeric(end[1][2]);
+          if(!degree||degree.d!==1n||degree.n<2n)continue;
+          params.set('$n',['int',String(degree.n/2n)]);
+          pattern=syntax.bind(pattern,new Map([...params,['$l','$l'],['$r','$r']]));
+          let ok=true;
+          for(let i=1;i<=2;i++){
+            const expected=scalarSyntax.numeric(pattern[i][2]),actual=scalarSyntax.numeric(end[i][2]);
+            if(!expected||!actual||!matchinRationals.sameQ(expected,actual)){ok=false;break;}
+            pattern[i][2]=end[i][2];
+          }
+          if(!ok)continue;
+        }
+        for(const binding of syntax.match(pattern,end,params,budget,context,false)){
+          const middle=syntax.bind(rule.lhs,binding);
+          const guards=rule.guards.map(g=>syntax.bind(g,binding));
+          if(!guards.every(g=>rt.prove(g,context)===true))continue;
+          if(!defined([input,output,middle],known).ok||!dimensions.accepts(dimensionAnchor,[tree(middle)]))continue;
+          if(treeMatch(tree(middle),tree(other),null,settings).ok)
+            return {rule:rule.id,middle,guards,appliedTo:reverse?'input':'output',transitions};
+        }
+      }
+    }
+    return null;
+  }
+
+  return {input,output,scope,ambient,dimensionAnchor,dimensionStatus,limits,functionalProof,
     intervalProof,closedTruth:()=>closedTruth(output),
+    scaleProof(){
+      return scaled&&valid&&dimensionAnchor.ok&&limits.max_states>=2&&limits.max_transitions>=1&&
+        defined(logic.mandatory(output),{domain:ambient,defined:new Map()}).ok;
+    },
     familyProof(){
       if(!valid||options.physical||symbols.size||explicit.length||inherited.conditions?.length)return null;
       const law=cat.transformations.statementLaws?.find(rule=>rule.family==='quadratic');
@@ -453,9 +542,15 @@ function compareStatementDirections(engine,options={}){
     return {classification,equivalent,method:'solution-set-normalization',scope:engine.scope,limits:engine.limits,
       solutionSets:forms,forward,backward};
   }
-  const certificate=engine.familyProof();
+  const certificate=engine.familyProof()||(engine.scaleProof()&&{rule:'common-rational-scale'})||engine.functionalProof();
+  if(certificate?.mismatch){
+    const step=(input,output)=>({input,output,status:'unconfirmed',reason:'invariant-mismatch',
+      trace:[certificate],metrics:{states:2,transitions:1}});
+    return {classification:'unconfirmed',equivalent:false,method:certificate.rule,scope:engine.scope,limits:engine.limits,
+      forward:step(engine.input,engine.output),backward:step(engine.output,engine.input)};
+  }
   if(certificate){
-    const step=(input,output,reverse)=>({input,output,status:"established",reason:certificate.rule,trace:[{...certificate,reverse}],metrics:{states:2,transitions:1}});
+    const step=(input,output,reverse)=>({input,output,status:"established",reason:certificate.rule,trace:[{...certificate,reverse}],metrics:{states:certificate.middle?3:2,transitions:certificate.transitions||1}});
     return {classification:"equivalent",equivalent:true,method:certificate.rule,scope:engine.scope,limits:engine.limits,forward:step(engine.input,engine.output,false),backward:step(engine.output,engine.input,true)};
   }
   const intervals=engine.intervalProof();

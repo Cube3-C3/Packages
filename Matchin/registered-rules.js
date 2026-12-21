@@ -138,6 +138,46 @@ const createMatchinRuleExecutor = ({catalogue, algebra, syntax, matcher, domain,
       catch { return null; }
     }
 
+    // One explicit identity may occur several times before terms are collected.
+    // Keep manual identities out of the automatic rewrite graph. Compare the
+    // entire result, on the original domain, with each submitted endpoint.
+    function contextualIdentity(left,right,context){
+      const cat=context.mathCatalogue;
+      const contains=n=>Array.isArray(n)&&(['sin','cos','tan','cot'].includes(n[0])||n.slice(1).some(contains));
+      if(!contains(left)&&!contains(right)||!scalarRealSafe(left,context)||!scalarRealSafe(right,context))return null;
+      const rules=[...cat.automatic,...cat.manual].filter(r=>r.family==='trigonometry'&&r.connection==='equivalence');
+      const budget={work:0,limited:false};
+      let transitions=0;
+      for(const [side,input,goal] of [['left',left,right],['right',right,left]]){
+
+        for(const rule of rules){
+          const steps=[];
+          function visit(node,path){
+            if(!Array.isArray(node)||budget.limited)return node;
+            if(node[0]===rule.lhs[0]){
+              for(const binding of matches(rule.lhs,node,new Map(),budget,context)){
+                if(++transitions>cat.limits.max_transitions){budget.limited=true;return node;}
+                const guards=rule.guards.map(p=>substitute(p,binding));
+                if(!guards.every(p=>prove(p,context)===true))continue;
+                steps.push({path,guards});
+                return substitute(rule.rhs,binding);
+              }
+            }
+            return scalarContexts.has(node[0])?node.map((v,i)=>i?visit(v,[...path,i]):v):node;
+          }
+          const result=visit(input,[]);
+          if(budget.limited)return null;
+          if(!steps.length||steps.length+1>cat.limits.max_states)continue;
+          try{
+            const engine=algebra(context);
+            const [a,b]=engine.pairTrees(engine.form(fromAST(result)),engine.form(fromAST(goal)));
+            if(key(a)===key(b))return {side,rule:rule.id,steps,transitions};
+          }catch{ /* Unsupported or over budget. Continue with the ordinary search. */ }
+        }
+      }
+      return null;
+    }
+
     function compareLogarithms(left,right,context,fingerprint) {
       if ((!hasLog(left) && !hasLog(right)) || !scalarRealSafe(left,context) || !scalarRealSafe(right,context)) return null;
       const cat = context.mathCatalogue;
@@ -292,6 +332,15 @@ const createMatchinRuleExecutor = ({catalogue, algebra, syntax, matcher, domain,
         const guards=(rule.guards||[]).map(p=>substitute(p,binding));if(guards.every(p=>proveRuleGuard(p)===true))return {...base,ok:true,status:'match',reason:'Явное преобразование подтверждено math_data',proof:{...proof,manual:true,rule_ids:[rule.id],guards}};
       }
       const fingerprint=n=>{try{const a=algebra(options);return key(a.singleTree(a.form(fromAST(n),target)));}catch{return key(n);}};
+      const identity=contextualIdentity(directA,directB,context);
+      if(identity){
+        proof.contextualIdentity=identity;
+        proof.rule_ids=[identity.rule];
+        proof.guards=identity.steps.flatMap(step=>step.guards);
+        proof.transitions=identity.transitions;
+        proof.states=identity.steps.length+1;
+        return {...base,ok:true,status:'match',reason:'Подтверждено тождество внутри выражения на исходной ОДЗ',proof};
+      }
       const logForms = compareLogarithms(directA,directB,context,fingerprint);
       if (logForms) {
         const steps = [...logForms.left.steps,...logForms.right.steps];
@@ -510,7 +559,15 @@ function familyCertificate(trees,syntax,algebra,law){
     // Standalone assignments to family members have no root semantics.
     if(!forms.some(f=>['quadratic','system'].includes(f.kind)))return null;
     if(left.kind===right.kind&&left.kind!=='pair')return null;
-    if(!forms.every(f=>f.name===source.name&&f.values.every((v,i)=>sameQ(v,source.values[i]))))return null;
+    if(!forms.every(f=>f.name===source.name))return null;
+    if(!forms.every(f=>f.values.every((v,i)=>sameQ(v,source.values[i])))){
+      // The exact system describes the complete pair. Searching for unrelated
+      // logical consequences cannot repair an incorrect sum or product.
+      if(source.kind==='quadratic'&&left.kind==='quadratic'&&right.kind==='system'&&
+         left.values.every((v,i)=>sameQ(v,source.values[i])))
+        return {rule:law.id,mismatch:true,expected:source.values.map(v=>v.n+'/'+v.d),actual:right.values.map(v=>v.n+'/'+v.d)};
+      return null;
+    }
     return {rule:law.id,family:source.name,from:left.kind,to:right.kind,
       invariants:source.values.map(v=>String(v.n)+'/'+String(v.d)),conditions:law.conditions};
   }catch{return null;}

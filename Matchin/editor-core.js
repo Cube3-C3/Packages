@@ -2366,21 +2366,22 @@ const module_fis_data = (()=>{
               loadedAt=new Date().toISOString();
             }
             let revision=source.revision;
-            if(local)revision="local";
+            if(!live&&source===SOURCE&&packedRevision)revision=packedRevision;
+            else if(local)revision="local";
             else if(live){
               if(/^[0-9a-f]{40}$/i.test(ref))revision=ref;
               else{const response=await fetcher('https://api.github.com/repos/'+source.repository+'/commits/'+encodeURIComponent(ref),{cache:'no-cache',headers:{Accept:'application/vnd.github+json'},signal:controller.signal});if(!response.ok)throw Error('GitHub '+ref+' → HTTP '+response.status);revision=(await response.json()).sha;}
               if(typeof revision!=='string'||!/^[0-9a-f]{40}$/i.test(revision))throw Error('GitHub не вернул ревизию ветки');
             }
             const knownBundle=bundled||(source===SOURCE?bundledV484:{});
-            const shared=live&&source===SOURCE?SCHOOL_FILES:{};
+            const shared=(live||packedRevision)&&source===SOURCE?SCHOOL_FILES:{};
             const files=Object.entries({...source.files,...shared});
-            const current=name=>live&&(Object.hasOwn(MATH_FILES,name)||Object.hasOwn(shared,name));
+            const current=name=>(live||packedRevision)&&(Object.hasOwn(MATH_FILES,name)||Object.hasOwn(shared,name));
             const fileRevisions=Object.fromEntries(files.map(([name])=>[name,
               current(name)?revision:source.fileRevisions?.[name]||revision]));
             const attempt=freeze({...source,ref,revision,fileRevisions});
             const rows=await Promise.all(files.map(async([name,path])=>{
-              if(knownBundle[name]&&!current(name))return [name,knownBundle[name]];
+              if(knownBundle[name]&&(!live||!current(name)))return [name,knownBundle[name]];
               const url=local?'../'+path:'https://raw.githubusercontent.com/'+source.repository+'/'+fileRevisions[name]+'/'+path;
               const response=await fetcher(url,{cache:'no-cache',signal:controller.signal});
               if(response.status===404&&name==='inference_catalog')return [name,null];
@@ -2396,6 +2397,7 @@ const module_fis_data = (()=>{
       async convertToSI(request){const descriptor=freeze(copy(request));if(!converter)return {status:'not-connected',request:descriptor};return {status:'converted',result:copy(await converter(descriptor))};}
     };return store;
   }
+  const packedRevision=null;
   const explicitRef=validRef(new URLSearchParams(location.search).get('ref'));
   const local=!explicitRef && /^https?:$/.test(location.protocol) &&
     !!globalThis.document?.querySelector('#task-catalog[data-src]');

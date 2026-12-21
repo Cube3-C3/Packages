@@ -130,8 +130,20 @@ def perform(page, step):
     page.keyboard.press('Enter')
 
 
-def run(page, url, case, variant, record):
-    page.goto(url)
+def run(page, url, case, variant, record, reuse=False):
+    if reuse and page.url == url:
+        # Keep the actual proof worker alive across independent tasks. Clear the
+        # previous field, including pending timers, and the per-scenario spy.
+        page.evaluate("""() => {
+          for (const field of [...Matchin.fields]) field.destroy();
+          proofJobs.length = 0;
+          Math.random = window.originalRandom;
+          Matchin.createField(0,130,true).focus();
+        }""")
+    else:
+        page.goto(url)
+        if reuse:
+            page.evaluate("window.originalRandom = Math.random")
     page.wait_for_function("window.Matchin?.tasks.catalog && Matchin.physics.store.status === 'ready'")
     given=page.evaluate(START, {k:case[k] for k in ('id','parameters')})
     first=page.evaluate(STATE)
@@ -201,6 +213,7 @@ def main():
     parser.add_argument('--out',type=Path,required=True)
     parser.add_argument('--variants',nargs='+',choices=['chain','jump-2','jump-3'], default=['chain','jump-2','jump-3'])
     parser.add_argument('--builds',nargs='+',choices=['module','standalone'],default=['module','standalone'])
+    parser.add_argument('--reuse-page',action='store_true',help='Reuse the worker and create a fresh field per case')
     parser.add_argument('--ids',nargs='+')
     args=parser.parse_args()
     cases=json.loads((HERE/'cases.json').read_text())
@@ -227,7 +240,7 @@ def main():
                             continue
                         result={'build':build,'variant':variant,'id':case['id'],'source':case['source'],'steps':[]}
                         try:
-                            run(page,url,case,variant,result)
+                            run(page,url,case,variant,result,args.reuse_page)
                             require(not errors,'Uncaught browser error: '+', '.join(errors))
                             result['status']='PASS'
                         except Exception as error:
@@ -236,7 +249,7 @@ def main():
                         print(result['status'],build,variant,case['id'],result.get('error',''),flush=True)
                         errors.clear()
                 page.close()
-            report={'commit':subprocess.check_output(['git','-C',str(root),'rev-parse','HEAD'],text=True).strip(),
+            report={'reusePage':args.reuse_page,'commit':subprocess.check_output(['git','-C',str(root),'rev-parse','HEAD'],text=True).strip(),
                     'chromium':browser.version,
                     'standaloneSHA256':sha256((root/'Matchin/build/Matchin.html').read_bytes()).hexdigest(),
                     'counts':dict(Counter(result['status'] for result in outcomes)), 'cases':outcomes}
