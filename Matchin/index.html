@@ -13,6 +13,21 @@
 <a id="reference" aria-label="Справочник" title="Справочник" href="../Projection/">
   <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>
 </a>
+<button id="show-statistics" type="button" popovertarget="statistics" aria-label="Статистика" title="Статистика">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 19v-5m7 5V5m7 14V9"/></svg>
+</button>
+<section id="statistics" popover aria-labelledby="statistics-title">
+  <h2 id="statistics-title">Статистика</h2>
+  <button type="button" popovertarget="statistics" popovertargetaction="hide" aria-label="Закрыть статистику">×</button>
+  <p class="statistics-empty">Здесь появятся результаты завершённых попыток.</p>
+  <table hidden>
+    <thead><tr><th>Тип задачи</th><th>Решено</th><th>Ср. время</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <p>Изменения с прошлого просмотра. Тайм-аут добавляет 15 минут в расчёт среднего и не засчитывается как решение.</p>
+  <p class="statistics-storage" hidden>Хранилище недоступно. Новые результаты сохраняются только до закрытия страницы.</p>
+</section>
+<div id="workspace-notice" role="status" hidden></div>
 <main id="workspace" aria-label="Рабочее поле">
   <span id="workspace-hint" class="workspace-hint">Двойное нажатие — новое поле</span>
 </main>
@@ -38,6 +53,7 @@
 <script src="../shared/class-weight.js"></script>
 <script src="./tasks.js"></script>
 <script src="../Dotchin/interface.js"></script>
+<script src="./statistics.js"></script>
 <script src="./interface.js"></script>
 <script data-proof-runtime src="./matchin.js"></script>
 </body>

@@ -233,6 +233,20 @@ installSymbolLibrary(dotchinRegistry);
 
 // Keep the slot reserved during admission and the five-second deletion undo.
 let lesson=null,launching=false,completedExamples=0;
+const statistics=installAttemptStatistics(el);
+const notice=document.querySelector('#workspace-notice');
+let noticeTimer;
+function notifyWorkspace(message){
+  clearTimeout(noticeTimer);
+  notice.textContent=message;notice.hidden=false;
+  noticeTimer=setTimeout(()=>{notice.hidden=true;},4500);
+}
+function hasFieldSlot(){
+  // An undoable deletion still owns its slot. Operation inputs are not fields.
+  if(fields.length+deletion.reserved()<7)return true;
+  notifyWorkspace('Можно открыть до 7 полей. После удаления место освободится через 5 секунд.');
+  return false;
+}
 function refreshLaunchers(){
   taskControls.syncLaws();
   for(const field of fields){
@@ -248,15 +262,19 @@ function renumberFields(){
   let ordinary=0;
   for(const f of fields)f.relabel?.(f.task?0:++ordinary);
 }
+// Keep each live card and its controls attached. Reorder by field position
+// and jump directly to the focused field's X, with room at both ends.
 function alignDescriptions(){
-  const ordered=fields.slice().sort((a,b)=>a.x+a.root.offsetWidth/2-b.x-b.root.offsetWidth/2);
-  const center=ordered.indexOf(lesson);
-  restrictionSections.classList.toggle('has-lesson',center>=0);
+  if(!active?.restrictionsPanel||!fields.includes(active))return;
+  const x=f=>f.x+f.root.offsetWidth/2;
+  const ordered=fields.slice().sort((a,b)=>x(a)-x(b));
   ordered.forEach((f,i)=>{if(f.restrictionsPanel)f.restrictionsPanel.style.order=i;});
-  if(center>=0){
-    const card=lesson.restrictionsPanel.getBoundingClientRect(),dock=restrictionSections.getBoundingClientRect();
-    restrictionSections.scrollLeft+=(card.left+card.right-dock.left-dock.right)/2;
-  }
+  const anchor=x(active);
+  const width=Math.min(276,2*Math.min(anchor,window.innerWidth-anchor)-16);
+  restrictionSections.style.setProperty('--anchor',anchor+'px');
+  restrictionSections.style.setProperty('--card',Math.max(1,width)+'px');
+  const card=active.restrictionsPanel.getBoundingClientRect();
+  restrictionSections.scrollLeft+=card.left+card.width/2-anchor;
 }
 function syncRestrictionsDock(){
   renumberFields();
@@ -394,7 +412,12 @@ const deletion=(()=>{
   };
   undo.addEventListener('pointerdown',e=>e.preventDefault());undo.addEventListener('click',undoLatest);
   window.addEventListener('blur',finishDrag);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick();});
-  return {begin,move,end,undo:undoLatest,target,undoButton:undo,tray};
+  function forget(field){
+    if(drag?.field===field)finishDrag();
+    if(pending.delete(field))tick();
+  }
+  const reserved=()=>[...pending.values()].filter(tx=>tx.whole).length;
+  return {begin,move,end,undo:undoLatest,target,undoButton:undo,tray,reserved,forget};
 })();
 
 function presentMatchin(field,v){
@@ -721,7 +744,7 @@ const inputContext=(()=>{
     autoLabel.append(autoCheck,autoText);
     const legacy=el('button','context-legacy-field','Новое поле с вводом Matchin v48.4');
     legacy.type='button';
-    legacy.addEventListener('click',()=>{hide();createField(field.x+28,field.y+70,false,{legacy:true}).focus();});
+    legacy.addEventListener('click',()=>{hide();createField(field.x+28,field.y+70,false,{legacy:true})?.focus();});
     panel.append(caption,list,autoLabel,legacy);field.restrictionsPanel.append(panel);
     field.autoODZControl=autoCheck;
     autoCheck.addEventListener('change',()=>{
@@ -1378,10 +1401,10 @@ function installComponentRestrictions(field){
   };
   if(field.task){
     const clock=el('time','example-time');
-    clock.setAttribute('aria-label','Время выполнения');panel.append(clock);
+    clock.setAttribute('aria-label','Время выполнения из 15 минут');clock.title='Лимит — 15 минут';panel.append(clock);
     field.updateClock=()=>{
-      const seconds=Math.floor(((field.finishedAt??performance.now())-field.startedAt)/1000);
-      clock.textContent=[Math.floor(seconds/60),seconds%60].map(n=>String(n).padStart(2,'0')).join(':');
+      const elapsed=Math.max(0,(field.finishedAt??Date.now())-field.startedAt);
+      clock.textContent=statistics.time(Math.floor(elapsed/1000));
     };
   }
   panel.addEventListener('pointerenter',()=>field.root.classList.add('description-hover'));
@@ -1399,6 +1422,7 @@ function installComponentRestrictions(field){
 }
 function createField(x,y,permanent=false,options={}){
   const owner=options.owner||null,modern=!owner&&!options.legacy;
+  if(!owner&&!options.staged&&!hasFieldSlot())return null;
   const id=owner?'operation-'+owner.id:options.id??++serial,InputEditor=modern?FieldsEditor:Editor,editor=new InputEditor({registry:options.registry,fractionShells:modern});
   let root=el('section','field');
   const grip=el('button','grip'),viewport=el('div','math-viewport'),content=el('div','math-content'),formula=el('div','formula'),selection=el('div','selection-layer'),caret=el('div','math-caret'),composition=el('span','composition-preview'),input=el('textarea','input-proxy'),choices=el('div','choices'),state=el('span','state'),description=el('span','sr-only');
@@ -1446,7 +1470,9 @@ function createField(x,y,permanent=false,options={}){
       panel.style.left=offset;
       panel.style.setProperty('--glass-left',(panel.offsetWidth/2-center+field.x+1)+'px');
       panel.style.setProperty('--glass-width',root.clientWidth+'px');
-    }if(field.operationSurface)field.operationSurface.layout=null;
+    }
+    if(field.operationSurface)field.operationSurface.layout=null;
+    if(active===field)alignDescriptions();
   };
   field.paint=(reveal=false,v=null)=>{
     if(field.removed||field.softDeleted)return;
@@ -1557,7 +1583,7 @@ function createField(x,y,permanent=false,options={}){
   };
   field.focus=()=>{if(field.removed||field.softDeleted)return;activate(owner||field);input.focus({preventScroll:true});field.paint(true);};
   field.destroy=(retain=false)=>{
-    if(field.removed)return;field.removed=true;clearTimeout(field.taskTimer);field.invalidateProofs?.();if(field.raf){cancelAnimationFrame(field.raf);field.raf=0;}
+    if(field.removed)return;field.removed=true;clearTimeout(field.taskTimer);clearTimeout(field.deadlineTimer);field.invalidateProofs?.();if(field.raf){cancelAnimationFrame(field.raf);field.raf=0;}
     if(selectionListener)document.removeEventListener('selectionchange',selectionListener);
     if(gesture?.field===field)gesture=null;
     rootEvents.abort();
@@ -1919,11 +1945,11 @@ const taskControls=(()=>{
     field.taskGoal.title=tasks.describe(goal);
   }
   async function start(selection,random=Math.random,previous=null){
-    if(launching||(lesson&&lesson!==previous))return null;
+    if(launching||(lesson&&lesson!==previous)||(!previous&&!hasFieldSlot()))return null;
     if(previous&&(previous.removed||previous.softDeleted||previous.taskLaunching||
       !(previous.taskCompleted||!previous.transformationHistory&&!previous.editor.view().text)))return null;
     const revision=previous?.editor.view().revision;
-    const canMount=()=>!previous||!previous.removed&&!previous.softDeleted&&drag?.field!==previous&&
+    const canMount=()=>!previous?hasFieldSlot():!previous.removed&&!previous.softDeleted&&drag?.field!==previous&&
       (previous.taskCompleted||!previous.composing&&!previous.transformationHistory&&
         previous.editor.view().revision===revision&&!previous.editor.view().text);
     launching=true;
@@ -1969,7 +1995,8 @@ const taskControls=(()=>{
         lesson=next;
         next.example=completedExamples+1;
         next.topic=catalog.classes.find(c=>c.subclasses.some(group=>group.ids.includes(row.id)))?.name||row.id;
-        next.startedAt=performance.now();next.updateClock();
+        next.startedAt=Date.now();next.updateClock();
+        next.deadlineTimer=setTimeout(checkDeadline,statistics.limit);
         lastError='';
         displayGoal(next);
         next.setHistoryVisible(focused);
@@ -2002,8 +2029,21 @@ const taskControls=(()=>{
       if(!field.removed&&!field.softDeleted&&drag?.field!==field)start(undefined,Math.random,field);
     },Math.max(0,field.taskDue-Date.now()));
   }
+  function checkDeadline(){
+    const field=lesson;
+    if(!field||field.taskCompleted||field.removed||Date.now()-field.startedAt<statistics.limit)return;
+    field.finishedAt=field.startedAt+statistics.limit;
+    completedExamples++;
+    statistics.add(field,false);
+    deletion.forget(field);
+    field.destroy();
+    notifyWorkspace('Время истекло. Попытка учтена за 15 минут без зачёта решения.');
+  }
   function record(field,session){
-    if(field.taskCompleted)return;
+    if(field!==lesson||field.taskCompleted)return;
+    const finishedAt=Date.now();
+    // A worker can reply after the deadline before the timer callback runs.
+    if(finishedAt-field.startedAt>=statistics.limit){queueMicrotask(checkDeadline);return;}
     field.taskNotice='';
     const latest=transformationRecords.latest(session);
     if(!goalMatches(field,latest))return;
@@ -2014,7 +2054,9 @@ const taskControls=(()=>{
     }
     field.taskCompleted=true;
     completedExamples++;
-    field.finishedAt=performance.now();field.updateClock();
+    clearTimeout(field.deadlineTimer);
+    field.finishedAt=finishedAt;field.updateClock();
+    statistics.add(field,true);
     field.taskDue=Date.now()+950;
     field.input.readOnly=true;
     field.root.classList.add('task-solved');
@@ -2031,10 +2073,16 @@ const taskControls=(()=>{
     update(educationProfile.grade);
   }).catch(error=>{lastError=error.message;});
 
-  return {syncLaws,start,resume,record,goalMatches,ready,selected,choose,get view(){return view;},get total(){return view.weights.size;},get catalog(){return catalog;},get lastError(){return lastError;}};
+  return {checkDeadline,syncLaws,start,resume,record,goalMatches,ready,selected,choose,get view(){return view;},get total(){return view.weights.size;},get catalog(){return catalog;},get lastError(){return lastError;}};
 })();
 
-setInterval(()=>{if(lesson&&!lesson.taskCompleted&&!lesson.softDeleted)lesson.updateClock();},1000);
+function updateLessonClock(){
+  taskControls.checkDeadline();
+  if(lesson&&!lesson.taskCompleted&&!lesson.softDeleted)lesson.updateClock();
+}
+setInterval(updateLessonClock,1000);
+document.addEventListener('visibilitychange',updateLessonClock);
+window.addEventListener('pageshow',updateLessonClock);
 window.addEventListener('resize',()=>requestAnimationFrame(alignDescriptions));
 const free=e=>!e.composedPath().some(n=>n.classList?.contains('field'));
 workspace.addEventListener('pointerdown',e=>{
@@ -2043,12 +2091,12 @@ workspace.addEventListener('pointerdown',e=>{
 });
 workspace.addEventListener('pointerup',e=>{
   if(e.pointerType!=='touch'||!free(e))return;const start=workspace._touchStart;workspace._touchStart=null;if(!start||start.id!==e.pointerId||Math.hypot(start.x-e.clientX,start.y-e.clientY)>12){lastTap=null;return;}
-  const now=Date.now();if(lastTap&&now-lastTap.time<360&&Math.hypot(lastTap.x-e.clientX,lastTap.y-e.clientY)<24){e.preventDefault();lastTap=null;touchCreatedUntil=now+700;createField(e.clientX-32,e.clientY-28).focus();}else lastTap={time:now,x:e.clientX,y:e.clientY};
+  const now=Date.now();if(lastTap&&now-lastTap.time<360&&Math.hypot(lastTap.x-e.clientX,lastTap.y-e.clientY)<24){e.preventDefault();lastTap=null;touchCreatedUntil=now+700;createField(e.clientX-32,e.clientY-28)?.focus();}else lastTap={time:now,x:e.clientX,y:e.clientY};
 });
 workspace.addEventListener('pointercancel',e=>{
   if(e.pointerId===workspace._touchStart?.id){workspace._touchStart=null;lastTap=null;}
 });
-workspace.addEventListener('dblclick',e=>{if(!free(e)||Date.now()<touchCreatedUntil)return;e.preventDefault();createField(e.clientX-32,e.clientY-28).focus();});
+workspace.addEventListener('dblclick',e=>{if(!free(e)||Date.now()<touchCreatedUntil)return;e.preventDefault();createField(e.clientX-32,e.clientY-28)?.focus();});
 window.addEventListener('resize',()=>{for(const f of fields){settleEnclosures(f);f.layout=null;f.move(f.x,f.y);f.schedule(true);if(f.operationSurface){settleEnclosures(f.operationSurface);f.operationSurface.layout=null;f.operationSurface.schedule(true);}}});
 document.fonts?.ready.then(()=>fields.forEach(f=>{settleEnclosures(f);f.layout=null;f.move(f.x,f.y);f.schedule();if(f.operationSurface){settleEnclosures(f.operationSurface);f.operationSurface.layout=null;f.operationSurface.schedule();}}));
 let proofCatalogue=physics.store.catalogue;

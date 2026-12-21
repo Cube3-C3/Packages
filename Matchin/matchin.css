@@ -180,10 +180,13 @@
 
 /* Equal-height cards. Context menus stay anchored to the dock, outside
    the horizontal scroller, and use the same space in both domain views. */
-.components-dock{--card:min(276px,calc(100vw - 90px));padding:8px 40px;background:#191c1df2;border:0}
+.components-dock{--card:min(276px,calc(100vw - 90px));padding:8px 0;background:#191c1df2;border:0}
 .components-dock .component-sections{gap:8px;align-items:stretch;justify-content:safe center;height:126px;max-height:none;overflow:auto hidden;scrollbar-width:thin}
-.component-sections.has-lesson::before,.component-sections.has-lesson::after{content:'';flex:0 0 max(0px,calc((100% - var(--card))/2 - 8px));order:-1}
-.component-sections.has-lesson::after{order:2147483647}
+/* End padding lets the first and last cards reach the field without
+   exposing an empty screen when the strip is scrolled manually. */
+.component-sections{--anchor:50%;--edge:calc(var(--card)/2 + 8px);overflow-anchor:none;scroll-behavior:auto}
+.component-sections::before{content:'';flex:0 0 max(0px,calc(var(--anchor) - var(--edge)));order:-1}
+.component-sections::after{content:'';flex:0 0 max(0px,calc(100% - var(--anchor) - var(--edge)));order:2147483647}
 .components-dock .component-sections .component-panel{flex:0 0 var(--card);min-width:0;max-width:none;padding:7px 10px;overflow:auto;border:1px solid #41514b;border-radius:10px;background:#202725}
 .components-dock .component-panel.current{border-color:#79ad9d}
 .components-dock .component-panel[data-task]{background:#1d3029;border-color:#4a9278;text-align:center}
@@ -216,3 +219,22 @@
   .meaning-select option{padding:7px;border-radius:5px;background:none}
   .meaning-select option:is(:checked,:hover,:focus){background:#29483d;color:#a1e8c9}
 }
+
+.components-dock .domain-toggle{top:-23px;right:8px;background:#202725}
+.component-panel .physics-row{min-width:68px}
+.example-time::after{content:' / 15:00';font-size:13px;color:#a8bfb4}
+#workspace-notice{position:fixed;z-index:200010;top:66px;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;padding:10px 16px;border:1px solid #867052;border-radius:10px;background:#292720;color:#f1d59f;font:14px/1.4 var(--ui);pointer-events:none}
+#show-statistics{position:fixed;top:calc(8px + env(safe-area-inset-top));right:calc(122px + env(safe-area-inset-right));z-index:8;display:grid;place-items:center;width:44px;height:44px;background:#202927;color:#98d7bd;border:1px solid #456759;border-radius:50%;cursor:pointer}
+#show-statistics:is(:hover,:focus-visible){border-color:currentColor}
+#statistics{position:fixed;inset:calc(62px + env(safe-area-inset-top)) 12px auto auto;margin:0;width:min(410px,calc(100vw - 24px));max-height:calc(100svh - 78px);overflow:auto;padding:18px;border:1px solid #486256;border-radius:14px;background:#1e2724;color:#ebeee9;box-shadow:0 16px 50px #0007;font:14px/1.4 var(--ui)}
+#statistics h2{margin:0 0 16px;font-size:19px}
+#statistics button{position:absolute;top:10px;right:10px;border:0;border-radius:8px;background:transparent;color:inherit;font-size:22px;width:36px;height:36px;cursor:pointer}
+#statistics button:hover{background:#ffffff14}
+#statistics table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+#statistics th,#statistics td{padding:9px 3px;text-align:right;border-bottom:1px solid #ffffff15;vertical-align:top}
+#statistics th:first-child{text-align:left;overflow-wrap:anywhere;width:46%}
+#statistics th{font-weight:500}
+#statistics thead,#statistics p{font-size:12px;color:#aec2b8}
+#statistics p{margin:14px 0 0}
+#statistics small{display:block;color:#9adcc1;font-size:12px}
+#statistics th small,#statistics .slower small,#statistics .statistics-storage{color:#e2bf8c}

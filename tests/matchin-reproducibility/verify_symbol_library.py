@@ -76,9 +76,12 @@ def check(page, url):
     for width in [1200, 390, 1000]:
         page.set_viewport_size({"width": width, "height": 780})
         page.wait_for_timeout(200)
-        for selector in [".field[data-task]", ".component-panel[data-task]"]:
-            box = page.locator(selector).bounding_box()
-            assert abs(box["x"] + box["width"]/2 - width/2) < 2, (selector, box)
+        box = page.locator(".field[data-task]").bounding_box()
+        assert abs(box["x"] + box["width"]/2 - width/2) < 2, box
+        assert ev("""() => {
+            const center = el => {const r=el.getBoundingClientRect();return r.left+r.width/2};
+            return Math.abs(center(h.root)-center(h.restrictionsPanel))<2;
+        }""")
     page.set_viewport_size({"width": 390, "height": 780})
     categories.first.tap()
     alpha.tap()
