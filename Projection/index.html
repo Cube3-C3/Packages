@@ -481,7 +481,7 @@ study-preview{display:block;position:relative;width:min(100%,32vh,300px);margin:
 // Loaded from the same GitHub ref as the knowledge catalogs, never embedded as fallback data.
 let ProjectionContentPolicy;
 const ProjectionData = (() => {
-  // BEGIN FORMULA CATALOG CODEC (generated mirror of Fis_runtime/formula_catalog.cjs)
+  // BEGIN FORMULA CATALOG CODEC (generated mirror of shared/formula_catalog.cjs)
   function hydrateFormulaCatalog(catalog, usageRegistry) {
     // Expanded catalogues (including 1.2 and earlier) are idempotent.
     if (!catalog?.normalization) return catalog;
@@ -3139,7 +3139,7 @@ function render(source,R,{physics=false,meta=false,symbolic=false,showImplicitPr
 function settle(container){for(const formula of container.querySelectorAll('.formula'))settleEnclosures({formula});}
 return Object.freeze({registryFrom,normalize,compile,parts,render,settle});
 })();
-/* ProjectionUnits: local adaptation of Fis_runtime/units.js @ blob
+/* ProjectionUnits: local adaptation of the historical units runtime @ blob
  * d07064a7c5b77a02b6e1091b14a74aa0b050b946. Exact match -> greedy
  * signed dimensional coverage -> coherent SI remainder. No remote JS execution.
  * Formula adapter uses MatchinML tree and component defines_unit markers.

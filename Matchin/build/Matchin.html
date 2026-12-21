@@ -305,7 +305,7 @@
       "physics sections ≈ 10 верхних доменов domains.json (parent=null, кроме mathematics); match включает потомков.",
       "mathematics sections: arithmetic, geometry, algebra, graphs — пока filter-only ids (до наполнения usages).",
       "unit_sys: СИ = канон; CGS/natural = оверлей (коррективы шкал/констант). Фильтр НЕ ограничивает список — нетронутые величины остаются, показ в СИ.",
-      "construction — entity_kind=construction; компоненты = Componovka/components.json (pack.components); сборки = pack.constructs; layout Fis_runtime/construct_layout.js; паспорт construction_passport. Старый Constructions/physi_comps не используется."
+      "construction — entity_kind=construction; pack.components, pack.constructs и construction_passport относятся к историческому прототипу конструкций, а не к текущим путям загрузки Matchin и Projection."
     ]
   },
   "subjects": [
@@ -11443,7 +11443,7 @@ function projectUnits(n, measurements=module_units.catalogue){
 // Fis_data is a read-only semantic provider. It never dispatches EDIT events,
 // parses source text, writes tokens, or participates in mathematical equivalence.
 const module_fis_data = (()=>{
-  // BEGIN FORMULA CATALOG CODEC (generated mirror of Fis_runtime/formula_catalog.cjs)
+  // BEGIN FORMULA CATALOG CODEC (generated mirror of shared/formula_catalog.cjs)
   function hydrateFormulaCatalog(catalog, usageRegistry) {
     // Expanded catalogues (including 1.2 and earlier) are idempotent.
     if (!catalog?.normalization) return catalog;

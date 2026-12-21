@@ -5,7 +5,7 @@ const root=path.resolve(__dirname,'../..');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const raw=require('../../Fis_data/physi_formulas.catalog.json');
 const usages=require('../../Fis_data/usages.json');
-const {hydrateFormulaCatalog:decode}=require('../../Fis_runtime/formula_catalog.cjs');
+const {hydrateFormulaCatalog:decode}=require('../../shared/formula_catalog.cjs');
 const expanded=decode(raw,usages);
 assert.equal(raw.schema_version,'1.4.0');
 assert.equal(raw.formulas.length,raw.formula_count);

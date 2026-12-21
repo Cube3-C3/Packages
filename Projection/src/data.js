@@ -3,7 +3,7 @@
 // Loaded from the same GitHub ref as the knowledge catalogs, never embedded as fallback data.
 let ProjectionContentPolicy;
 const ProjectionData = (() => {
-  // BEGIN FORMULA CATALOG CODEC (generated mirror of Fis_runtime/formula_catalog.cjs)
+  // BEGIN FORMULA CATALOG CODEC (generated mirror of shared/formula_catalog.cjs)
   function hydrateFormulaCatalog(catalog, usageRegistry) {
     // Expanded catalogues (including 1.2 and earlier) are idempotent.
     if (!catalog?.normalization) return catalog;

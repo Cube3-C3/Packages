@@ -2010,7 +2010,7 @@ function projectUnits(n, measurements=module_units.catalogue){
 // Fis_data is a read-only semantic provider. It never dispatches EDIT events,
 // parses source text, writes tokens, or participates in mathematical equivalence.
 const module_fis_data = (()=>{
-  // BEGIN FORMULA CATALOG CODEC (generated mirror of Fis_runtime/formula_catalog.cjs)
+  // BEGIN FORMULA CATALOG CODEC (generated mirror of shared/formula_catalog.cjs)
   function hydrateFormulaCatalog(catalog, usageRegistry) {
     // Expanded catalogues (including 1.2 and earlier) are idempotent.
     if (!catalog?.normalization) return catalog;
