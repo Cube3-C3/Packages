@@ -454,6 +454,12 @@ study-preview{display:block;position:relative;width:min(100%,32vh,300px);margin:
 .post-layer .etude-track .study .card-head{padding-inline:7px}
 .post-layer .etude-track .knowledge-title{cursor:pointer}
 .matchin-link{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;color:inherit;font-weight:600;text-decoration:none;border:1px solid var(--line);border-radius:24px}
+
+/* Release hold and pointer navigation: keep keyboard focus indicators. */
+.matchin-link[aria-disabled=true]{opacity:.55;cursor:default}
+.feed,.post-layer{-webkit-tap-highlight-color:transparent}
+html[data-projection-pointer-nav] :is(.feed,.post-layer) :focus-visible{outline:none}
+html[data-projection-pointer-nav] .vertical .study-view :is(.post-back,.heart):focus-visible{background:transparent;color:inherit}
 </style></head><body><main class="app"><header id="topicBar" class="topic-bar"><section id="searchPanel" role="search" hidden>
  <div class="search-row">
   <input id="search" type="search" autocomplete="off" placeholder="Формула, величина, исследователь…" aria-label="Поиск знаний" aria-controls="searchResults">
@@ -473,7 +479,7 @@ study-preview{display:block;position:relative;width:min(100%,32vh,300px);margin:
 <section id="contextMenu" class="context-menu" aria-label="Контекст знаний" hidden>
  <div id="contextSubjects" class="context-subjects" role="group" aria-label="Предметы"></div>
  <div id="gradeOptions" class="context-grades" role="group" aria-label="Уровень обучения" hidden></div>
- <div class="context-footer"><button id="gradeToggle" aria-controls="gradeOptions" aria-expanded="false"></button><a class="matchin-link" href="../Matchin/">Matchin</a></div>
+ <div class="context-footer"><button id="gradeToggle" aria-controls="gradeOptions" aria-expanded="false"></button><span class="matchin-link" aria-disabled="true">Матчин - скоро</span></div>
 </section>
 <nav class="dock" aria-label="Навигация"><button id="searchToggle" aria-controls="searchPanel" aria-pressed="false" aria-label="Поиск"><svg viewBox="0 0 32 32"><circle cx="13" cy="13" r="9"/><path d="m20 20 9 9"/></svg><span>Поиск</span></button><button id="contextToggle" aria-label="Лента и контекст знаний" aria-expanded="false" aria-controls="contextMenu"><svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M16 4H11L3 20l8 16h5 M24 4h5l8 10-9 6 9 6-8 10h-5"/></svg></button><button id="favToggle" aria-pressed="false" aria-label="Избранное"><svg viewBox="0 0 32 32"><path d="M16 28 4.5 16C-3 6 9 0 16 9 23 0 35 6 27.5 16Z"/></svg><span>Избранное</span></button></nav>
 <script>
@@ -7649,6 +7655,10 @@ function closePost(cb){if(!opened||afterClose)return;if(cb)afterClose=cb;const e
 window.addEventListener('popstate',e=>{const frame=frames.get(e.state?.projectionEntry);if(frame&&!afterClose)showFrame(frame);else if(frame&&afterClose){window.history.go(-frame.depth)}else restoreFeed()});document.addEventListener('keydown',e=>{if(e.defaultPrevented)return;if(e.key==='Escape'&&opened&&!e.defaultPrevented){e.preventDefault();closePost()}else if(e.key==='Escape'&&!$('settings').hidden){e.preventDefault();setSettings(false);$('menu').focus({preventScroll:true});}else if(e.key==='Escape'&&!$('contextMenu').hidden){e.preventDefault();setContextMenu(false);$('contextToggle').focus({preventScroll:true});}});
 
 let resizeTimer;window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>settle(opened?postContent:$('feed')),100)});document.fonts?.ready.then(()=>settle(opened?postContent:$('feed')));document.addEventListener('toggle',e=>{if(e.target.localName==='details'&&e.target.open&&e.target.querySelector('.formula'))settle(e.target)},true);
+
+// Pointer-driven post transitions must not paint a keyboard focus ring.
+document.addEventListener('pointerdown',()=>document.documentElement.setAttribute('data-projection-pointer-nav',''),true);
+document.addEventListener('keydown',()=>document.documentElement.removeAttribute('data-projection-pointer-nav'),true);
 // Pull refresh uses the existing JSON loader and never reloads the document.
 const PULL_REFRESH_PX=80;
 function pullDirection(dx,dy){return Math.abs(dx)>12&&Math.abs(dx)>=Math.abs(dy)?'horizontal':dy< -12?'up':dy>12&&dy>Math.abs(dx)*1.25?'down':'pending';}

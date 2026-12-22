@@ -453,3 +453,9 @@ study-preview{display:block;position:relative;width:min(100%,32vh,300px);margin:
 .post-layer .etude-track .study .card-head{padding-inline:7px}
 .post-layer .etude-track .knowledge-title{cursor:pointer}
 .matchin-link{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;color:inherit;font-weight:600;text-decoration:none;border:1px solid var(--line);border-radius:24px}
+
+/* Release hold and pointer navigation: keep keyboard focus indicators. */
+.matchin-link[aria-disabled=true]{opacity:.55;cursor:default}
+.feed,.post-layer{-webkit-tap-highlight-color:transparent}
+html[data-projection-pointer-nav] :is(.feed,.post-layer) :focus-visible{outline:none}
+html[data-projection-pointer-nav] .vertical .study-view :is(.post-back,.heart):focus-visible{background:transparent;color:inherit}
