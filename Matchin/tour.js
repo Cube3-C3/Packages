@@ -14,7 +14,9 @@
   globalThis.installMatchinTour = (pause, resume) => {
     const launch = document.createElement('button');
     launch.id = 'tour-launch';
-    launch.textContent = '▷ Обзор';
+    launch.textContent = 'i';
+    launch.title = 'Обзор Matchin';
+    launch.setAttribute('aria-label', launch.title);
     launch.onpointerdown = e => e.preventDefault();
     launch.onclick = () => openTour(pause, resume);
     document.body.append(launch);

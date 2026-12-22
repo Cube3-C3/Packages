@@ -7,6 +7,31 @@ const {Editor}=legacy;
 const {isNode,isToken}=nodes;
 const {characters,isSymbolOffset,isEditingEvent}=dotchin;
 const {FieldsEditor,dotchinRegistry,projectDotchin}=fieldsEditor;
+// Filter only the input vocabulary. Catalogue imports and tasks keep their registry.
+const latinUnits=document.getElementById('latin-units');
+const preference='matchin.latin-units.v1';
+const inTour=document.documentElement.classList.contains('tour-stage');
+if(!inTour && latinUnits){
+  try{latinUnits.checked=localStorage.getItem(preference)!=='off';}catch{}
+  latinUnits.addEventListener('change',()=>{
+    try{localStorage.setItem(preference,latinUnits.checked?'on':'off');}catch{}
+  });
+}
+const filteredAliases=new WeakMap();
+function inputAliases(source){
+  if(!source || latinUnits?.checked!==false)return source;
+  if(!filteredAliases.has(source)){
+    filteredAliases.set(source,Object.fromEntries(Object.entries(source).filter(([alias])=>!/^[a-z]/i.test(alias))));
+  }
+  return filteredAliases.get(source);
+}
+// The catalogue replaces its alias and definition tables after asynchronous loading.
+const inputRegistry={
+  ...dotchinRegistry,
+  get units(){return inputAliases(dotchinRegistry.units);},
+  get unitPrefixes(){return inputAliases(dotchinRegistry.unitPrefixes);},
+  get unitDefinitions(){return dotchinRegistry.unitDefinitions;}
+};
 // A registry profile owns an operator slot and one operand expression.
 // Both mini input and application use the ordinary Editor and EDIT route.
 const systemAutopilot=(()=>{
@@ -850,6 +875,18 @@ const inputContext=(()=>{
 })();
 const valueLabel=record=>typeof record.value==='number'
     ?' ≈ '+String(record.value).replace('.',','):' = '+record.value;
+// Keep the canonical symbol in datasets and proof records. Only the label is typeset.
+function showIndexedText(node,text){
+  if(node.dataset.source===text)return;
+  node.dataset.source=text;
+  node.replaceChildren();
+  let end=0;
+  for(const match of text.matchAll(/_(?:\[([^\]]+)\]|([\p{L}\p{M}\p{N}]+))/gu)){
+    node.append(text.slice(end,match.index),el('sub','component-index',match[1]??match[2]));
+    end=match.index+match[0].length;
+  }
+  node.append(text.slice(end));
+}
 const domainDisplay=(()=>{
   restrictionSections.id='component-sections';
   const symbol=component=>component.symbol||component.label.split(' (')[0];
@@ -886,13 +923,13 @@ const domainDisplay=(()=>{
         if(!item.domainView){const box=el('div','component-domain'),now=el('div','domain-current'),before=el('del','domain-initial');box.append(now,before);item.append(box);item.domainView={box,now,before};}
         const component=find(current?.components,item),original=find(initial?.components,item),view=item.domainView;
         view.box.hidden=!list;item.children[0].hidden=list;item.children[1].hidden=list;
-        const text=notation(component);if(view.now.textContent!==text)view.now.textContent=text;
+        const text=notation(component);showIndexedText(view.now,text);
         view.now.title='Текущая ОДЗ '+item.dataset.physicsSymbol+(current?.pending?' · ввод не завершён':'');view.now.setAttribute('aria-label',view.now.title+': '+text);
         const valueRecord=component?.quantityConstraints?.find(c=>c.coefficient_value);
         if(valueRecord)view.now.title+=(siUnit(component)?' · единица:'+siUnit(component):'')+' · '+(valueRecord.coefficient_value.exact?'точное значение СИ':'интервал по зарегистрированной стандартной неопределённости u')+' · '+(valueRecord.coefficient_value.source?.edition||'');
         const old=original?notation(original):'';
         view.before.hidden=!original||old===text;
-        if(original){if(view.before.textContent!==old)view.before.textContent=old;view.before.title='Исходная ОДЗ первой записи';view.before.setAttribute('aria-label','Исходная ОДЗ '+item.dataset.physicsSymbol+': '+old);}
+        if(original){showIndexedText(view.before,old);view.before.title='Исходная ОДЗ первой записи';view.before.setAttribute('aria-label','Исходная ОДЗ '+item.dataset.physicsSymbol+': '+old);}
       }
       field.restrictionsPanel?.classList.toggle('impossible',!!current?.impossible);
     }
@@ -955,11 +992,12 @@ function installPhysics(field){
     // A cancelled denominator can remove its symbol from the live AST. Its
     // original component and accumulated domain still belong to this section.
     for(const component of history?field.componentRestrictions?.components||[]:[]){const symbol=component.symbol||component.label.split(' (')[0];if(!symbols.has(symbol))symbols.set(symbol,{id:component.id,kind:'historical-variable',symbol,candidates:[],ordinary:true,historical:true});}
-    const visible=[...symbols.values()],next=JSON.stringify(visible.map(row=>[row.id,row.selection?.key,row.ordinary,row.resolution,row.assumed,!!row.historical,row.candidates.filter(c=>c.kind==='quantity').map(c=>c.key)]));
+    const visible=[...symbols.values()],next=JSON.stringify(visible.map(row=>[row.id,row.symbol,row.selection?.key,row.ordinary,row.resolution,row.assumed,!!row.historical,row.candidates.filter(c=>c.kind==='quantity').map(c=>c.key)]));
     if(stamp!==next){
       const focusSymbol=document.activeElement?.dataset.physicsSymbol;stamp=next;rows.replaceChildren();
       for(const row of visible){
-        const item=el('div','physics-row'),caption=el('span','physics-symbol',row.symbol),select=el('select','meaning-select');item.dataset.physicsSymbol=row.symbol;item.dataset.historical=String(!!row.historical);item.dataset.componentLabel=row.symbol+(row.selection?' ('+name(row.selection)+')':'');select.dataset.physicsNode=row.id;select.dataset.physicsSymbol=row.symbol;select.setAttribute('aria-label','Величина '+row.symbol+' в '+field.id);
+        const item=el('div','physics-row'),caption=el('span','physics-symbol'),select=el('select','meaning-select');
+        showIndexedText(caption,row.symbol);item.dataset.physicsSymbol=row.symbol;item.dataset.historical=String(!!row.historical);item.dataset.componentLabel=row.symbol+(row.selection?' ('+name(row.selection)+')':'');select.dataset.physicsNode=row.id;select.dataset.physicsSymbol=row.symbol;select.setAttribute('aria-label','Величина '+row.symbol+' в '+field.id);
         const ordinary=el('option','',row.kind==='compound'?'Произведение':'Переменная');ordinary.value='ordinary';select.append(ordinary);
         for(const record of row.candidates.filter(c=>c.kind==='quantity')){const option=el('option','',name(record));option.value=record.key;select.append(option);}
         select.value=row.selection?.kind==='quantity'?row.selection.key:'ordinary';select.title=row.symbol+' — '+(row.selection?.kind==='quantity'?name(row.selection):'переменная');select.dataset.assumed=String(!!row.assumed);
@@ -1041,7 +1079,7 @@ function installTransformationHistory(field){
     field.proofPresentation=null;
     setDecision(null);
   };
-  const profile=editor.registry===dotchinRegistry?'fields':editor.registry===measurementRegistry?'legacy':{
+  const profile=editor.registry===dotchinRegistry||editor.registry===inputRegistry?'fields':editor.registry===measurementRegistry?'legacy':{
     version:editor.registry.version,measurements:editor.registry.measurements,
     blocks:Object.fromEntries(Object.entries(editor.registry.blocks).map(([kind,block])=>[kind,{domainRules:block.domainRules}]))
   };
@@ -1436,7 +1474,8 @@ function installComponentRestrictions(field){
 function createField(x,y,permanent=false,options={}){
   const owner=options.owner||null,modern=!owner&&!options.legacy;
   if(!owner&&!options.staged&&!hasFieldSlot())return null;
-  const id=owner?'operation-'+owner.id:options.id??++serial,InputEditor=modern?FieldsEditor:Editor,editor=new InputEditor({registry:options.registry,fractionShells:modern});
+  const id=owner?'operation-'+owner.id:options.id??++serial,InputEditor=modern?FieldsEditor:Editor,inputProfile=modern&&!options.task&&!inTour?inputRegistry:undefined,
+    editor=new InputEditor({registry:options.registry||inputProfile,fractionShells:modern});
   let root=el('section','field');
   const grip=el('button','grip'),viewport=el('div','math-viewport'),content=el('div','math-content'),formula=el('div','formula'),selection=el('div','selection-layer'),caret=el('div','math-caret'),composition=el('span','composition-preview'),input=el('textarea','input-proxy'),choices=el('div','choices'),state=el('span','state'),description=el('span','sr-only');
   root.dataset.field=String(id);root.classList.toggle('dotchin-field',modern);if(options.task)root.dataset.task=options.task.id;root.setAttribute('aria-label',options.task?'Каретка задания':'Математическое поле '+id);grip.type='button';grip.tabIndex=-1;grip.setAttribute('aria-label','Переместить поле');grip.title='Переместить поле';grip.innerHTML='<svg viewBox="0 0 12 20" aria-hidden="true"><g fill="currentColor"><circle cx="3" cy="4" r="1.2"/><circle cx="9" cy="4" r="1.2"/><circle cx="3" cy="10" r="1.2"/><circle cx="9" cy="10" r="1.2"/><circle cx="3" cy="16" r="1.2"/><circle cx="9" cy="16" r="1.2"/></g></svg>';

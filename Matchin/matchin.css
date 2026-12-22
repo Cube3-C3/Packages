@@ -174,11 +174,11 @@
 .components-dock .component-sections .component-panel{position:absolute;inset:0 auto 0 0;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);align-content:start;min-width:0;max-width:none;padding:9px;overflow:visible;border:1px solid #41514b;border-radius:10px;background:#202725}
 .component-panel .domain-toggle{position:static;align-self:start;width:42px;height:32px;font:600 12px var(--ui)}
 .component-panel .domain-toggle[aria-pressed=true]{font-size:21px}
-.component-panel .physics-panel{grid-column:1/-1;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;overflow-anchor:none}
-.component-panel[data-domain-view=row] .physics-rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(68px,100%),1fr));align-items:stretch}
-.component-panel[data-domain-view=row] .physics-row{min-width:0;border:1px solid #485b53}
+.component-panel .physics-panel{grid-column:1/-1;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;overflow-anchor:none}
+.component-panel[data-domain-view=row] .physics-rows{display:grid;grid-template-columns:repeat(auto-fill,min(74px,100%));grid-auto-rows:74px;justify-content:center;align-items:stretch}
+.component-panel[data-domain-view=row] .physics-row{min-width:0;justify-content:center;overflow:hidden;border:1px solid #485b53}
 .component-panel[data-domain-view=list] .physics-rows{display:grid;grid-template-columns:minmax(0,1fr)}
-.component-panel[data-domain-view=list] .physics-row{align-items:stretch;padding:5px 8px}
+.component-panel[data-domain-view=list] .physics-row{min-width:0;align-items:stretch;padding:5px 8px}
 .component-panel[data-domain-view=list] .component-domain{align-items:flex-start;margin:0}
 .component-panel .domain-current{font-size:17px}
 .component-panel .context-popover{bottom:calc(100% + 12px);max-height:calc(100svh - var(--restrictions-dock-height) - 25px)}
@@ -243,3 +243,8 @@
 .component-panel .component-title strong{line-height:1.15}
 .component-panel .domain-toggle{width:36px;font-size:11px}
 .component-panel .meaning-role{hyphens:auto}
+
+.component-panel .component-index{font-size:.7em;line-height:0;vertical-align:sub}
+.component-panel .physics-symbol,.component-panel .domain-current,.component-panel .domain-initial{max-width:100%;overflow-wrap:anywhere}
+.component-panel .physics-symbol{line-height:1.2;text-align:center}
+.component-panel .meaning-control{min-width:0;overflow-wrap:anywhere}
