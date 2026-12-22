@@ -2141,14 +2141,15 @@ physics.store.load();
 const initial=createField(0,Math.max(130,workspaceHeight()*.16),true);
 initial.move((window.innerWidth-initial.root.offsetWidth)/2,initial.y);initial.focus();
 
-installReference(reference,()=>{
+const pauseWorkspace=()=>{
   updateLessonClock();
   pausedAt=Date.now();
   if(lesson){
     clearTimeout(lesson.deadlineTimer);
     clearTimeout(lesson.taskTimer);lesson.taskTimer=null;
   }
-},()=>{
+};
+const resumeWorkspace=()=>{
   pausedDuration+=Date.now()-pausedAt;pausedAt=null;
   updateLessonClock();
   if(!lesson)return;
@@ -2157,5 +2158,7 @@ installReference(reference,()=>{
     clearTimeout(lesson.deadlineTimer);
     lesson.deadlineTimer=setTimeout(taskControls.checkDeadline,statistics.limit-(lessonNow()-lesson.startedAt));
   }
-});
+};
+installReference(reference,pauseWorkspace,resumeWorkspace);
+globalThis.installMatchinTour?.(pauseWorkspace,resumeWorkspace);
 };

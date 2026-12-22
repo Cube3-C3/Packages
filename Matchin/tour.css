@@ -1,0 +1,43 @@
+#tour-launch,#tour button{font:500 15px var(--ui);color:#e1e9da;background:#28302b;border:1px solid #ffffff24;border-radius:24px;padding:12px 22px;cursor:pointer}
+#tour-launch{position:fixed;top:12px;left:12px;z-index:8;padding:9px 14px;font-size:13px}
+#tour{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;padding:0;border:0;background:#191c1d;color:#eef2e9;font:16px/1.45 var(--ui);text-align:center;overflow:hidden;touch-action:none}
+#tour iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
+#tour .leave{position:absolute;z-index:1;right:14px;top:12px;padding:4px;width:40px;height:40px;font-size:22px}
+#tour header,#tour footer{position:absolute;left:50%;transform:translateX(-50%);width:min(92%,540px)}
+#tour header{top:7%;pointer-events:none}
+#tour h2{margin:6px 0;font:500 clamp(20px,4vw,32px) var(--ui)}
+#tour small{color:#dfbc81;letter-spacing:.07em}
+#tour progress{display:block;width:140px;height:4px;margin:14px auto;accent-color:#dfbc81}
+#tour footer{bottom:6%}
+#tour p{min-height:4.35em;margin:16px auto;text-wrap:balance}
+#tour .next{color:#17251c;background:#c3e6a3}
+#tour .next:disabled{visibility:hidden}
+#tour .keys{height:40px;display:flex;align-items:center;justify-content:safe center;gap:6px;overflow:hidden}
+#tour kbd{border:1px solid #ffffff20;background:#ffffff09;color:#bbbfbb;border-radius:8px;min-width:30px;padding:5px 8px;white-space:nowrap}
+#tour kbd:last-child{color:#f3cd91;border-color:currentColor}
+#tour kbd.refused{color:#ff9790}
+.tour-stage body>:not(#workspace),.tour-stage #workspace>:not(.field),.tour-stage .task-tiles{visibility:hidden!important}
+.tour-stage #workspace>.field{left:50%!important;top:44%!important;transform:translate(-50%,-50%);--fs:calc(34px * var(--tour-scale,1));pointer-events:none}
+.tour-stage .math-caret{background:#ffcf80}
+@media(max-width:650px),(max-height:620px){
+  .tour-stage #workspace>.field{transform:translate(-50%,-50%);--fs:36px}
+  #tour header{top:4%}
+  #tour footer{bottom:3%;font-size:14px}
+  #tour kbd{padding:4px;min-width:22px}
+}
+@media(max-height:500px){
+  #tour header{top:1%}
+  #tour h2{font-size:16px;margin:0}
+  #tour progress{display:none}
+  #tour p{margin:0;min-height:0}
+  #tour footer{bottom:1%;font-size:12px}
+  #tour .next{padding:5px 16px}
+}
+.tour-stage #workspace>.field.operation-open{left:calc(50% - var(--operation-width)/2 - 4px)!important}
+.tour-stage #workspace>.field .math-caret{box-shadow:0 0 0 5px #dfbc811a}
+#tour .keys{justify-content:center}
+#tour .keys kbd{flex-shrink:0}
+#tour .keys kbd:has(~kbd:nth-child(6)){opacity:.7}
+@media(max-width:500px){
+  #tour .keys kbd:has(+kbd+kbd+kbd+kbd+kbd){display:none}
+}

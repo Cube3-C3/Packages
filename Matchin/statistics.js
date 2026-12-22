@@ -3,7 +3,7 @@
 // Each row is a finished attempt. The cursor marks the last viewed prefix.
 function installAttemptStatistics(el){
   const key='matchin.attempts.v1',limit=15*60*1000;
-  let attempts=[],seen=0,local=true;
+  let attempts=[],seen=0,local=!document.documentElement.classList.contains('tour-stage');
   const panel=document.querySelector('#statistics'),body=panel.querySelector('tbody');
   const button=document.querySelector('#show-statistics');
   button.addEventListener('pointerdown',event=>event.preventDefault());
