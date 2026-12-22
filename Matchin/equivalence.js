@@ -56,6 +56,10 @@ function evaluateStatements(reference,candidate,target,options,choices){
     status:proof.equivalent?'match':'unknown',
     reason:proof.equivalent?'Обе области решений совпадают в исходной ОДЗ':'Включение множеств решений не подтверждено в обоих направлениях',
     preparedReference:proof.scope?.domain, preparedCandidate:proof.scope?.domain};
+  if(proof.rowComparison&&!proof.rowComparison.ok){
+    Object.assign(ranges,{ok:false,status:'different',
+      reason:'Изменилось решение отдельного неравенства. Проверьте границу и строгость знака.'});
+  }
   if(proof.equivalent&&!C.absoluteRange(right,{...mathOptions,domain:inherited})){
     Object.assign(ranges,{ok:false,status:'different',reason:'Каждое значение модуля должно быть неотрицательным (ABS001)'});
   }

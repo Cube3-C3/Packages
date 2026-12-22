@@ -348,7 +348,29 @@ function statementProofEngine(reference,candidate,options={}){
     const a=form(left),b=form(right);
     const forward=includes(a,b),backward=includes(b,a);
     if([forward,backward].some(result=>result.status==='unknown'))return null;
-    return {variable:id,left,right,forward:forward.ok,backward:backward.ok};
+    // An empty intersection or a covering union can hide a changed endpoint.
+    // Keep logical equivalence of the whole statement separate from the
+    // validity of a row-by-row edit. A final interval has no rows to match.
+    const result={variable:id,left,right,forward:forward.ok,backward:backward.ok};
+    const ordered=part=>['lt','gt','le','ge','neq'].includes(part[0]);
+    if(options.statementMode&&forward.ok&&backward.ok&&['and','or'].includes(input[0])&&
+       input[0]===output[0]&&input.length===output.length&&
+       input.slice(1).every(ordered)&&output.slice(1).every(ordered)){
+      const before=input.slice(1).map(project),after=output.slice(1).map(project);
+      // Equal intervals form equivalence classes. Consume each matching row
+      // once so reordering is harmless and one row cannot stand in for two.
+      const remaining=before.map(intervals=>intervals&&form(intervals));
+      const ok=after.every(intervals=>{
+        if(!intervals)return false;
+        const candidate=form(intervals);
+        const index=remaining.findIndex(source=>source&&includes(source,candidate).ok&&includes(candidate,source).ok);
+        if(index<0)return false;
+        remaining.splice(index,1);
+        return true;
+      });
+      result.rowComparison={ok,before,after};
+    }
+    return result;
   }
 
   function counterexample(from,to,meter){
@@ -573,7 +595,8 @@ function compareStatementDirections(engine,options={}){
     forward.status==='established'?(backward.status==='refuted'?'forward-only':'forward-established'):
     backward.status==='established'?(forward.status==='refuted'?'backward-only':'backward-established'):
     forward.status==='refuted'||backward.status==='refuted'?'not-equivalent':'unconfirmed';
-  return {classification,equivalent:both,...(forward.trace?.[0]?.kind==='interval-inclusion'&&{method:'interval-normalization'}),scope:engine.scope,limits:engine.limits,forward,backward,...(forms&&{solutionSets:forms})};
+  return {classification,equivalent:both,...(forward.trace?.[0]?.kind==='interval-inclusion'&&{method:'interval-normalization'}),scope:engine.scope,limits:engine.limits,forward,backward,
+    ...(intervals?.rowComparison&&{rowComparison:intervals.rowComparison}),...(forms&&{solutionSets:forms})};
 }
 
 function unavailableStatementProof(error){

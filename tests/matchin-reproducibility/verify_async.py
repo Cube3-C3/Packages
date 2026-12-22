@@ -52,6 +52,9 @@ def run(browser, url, build=None):
 def live_catalogue(browser, url):
     page = browser.new_page(reduced_motion="reduce")
     page.add_init_script(path=HERE / "async_proof_fixture.js")
+    # The first-run tour opens a second editor at the same revision. Measure
+    # only the catalog requests of the editor whose worker is under test.
+    page.add_init_script("localStorage.setItem('matchin.tour.v1','1')")
     prefix = f"https://raw.githubusercontent.com/Cube3-C3/Packages/{CATALOGUE_REVISION}/math_data/"
     loaded = []
 

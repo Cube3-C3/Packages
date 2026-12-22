@@ -47,6 +47,28 @@
   Matchin.physicsHistory.compare = forbidden;
   Matchin.equivalence.accumulateDomains = forbidden;
 
+  await record('IN011-PRESERVE-EACH-BOUNDARY',async()=>{
+    const draws=[.2,0,.9,0,.9,0,0];
+    const field=await Matchin.tasks.start({id:'IN011'},()=>draws.shift());
+    assert(field,Matchin.tasks.lastError);
+    const initial=rows(field);
+    same(initial,['(-3)*x+1>7∧(-4)*x+5≤6'],'Неверное условие');
+    for(const text of ['(-3)*x+1>7∧x≥-0','(-3)*x+1>7∧x≥-0.2','x<-2∧x>-0.25','x≤-2∧x≥-1/4']){
+      edit(field,text);await done(field);
+      const result=field.transformationHistory.lastResult;
+      assert(!field.taskCompleted&&!result.accepted&&!result.fullyVerified&&
+        result.statementProof?.rowComparison?.ok===false,'Ошибочная граница '+text);
+      same(rows(field),initial,'Изменена история после '+text);
+    }
+    const mid='(-3)*x+1>7∧x≥-0.25';
+    edit(field,mid);await done(field);
+    same(rows(field),[...initial,mid],'Верная граница не принята');
+    edit(field,'x>-1/4∧x<-2');await done(field);
+    same(rows(field),[...initial,mid],'Потеря равенства при перестановке');
+    edit(field,'x≥-1/4∧x<-2');await done(field);
+    assert(field.taskCompleted&&field.transformationHistory.lastResult.fullyVerified,'Нет зачёта верной системы');
+  });
+
   for(const [id,bad,answer] of [
     ['IN001','x>-1/4','x<-1/4'],
     ['IN006','x>-5','x∈(-5,1)'],

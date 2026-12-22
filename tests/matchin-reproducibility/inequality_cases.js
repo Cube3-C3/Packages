@@ -37,6 +37,24 @@
     check(a,b,false,'established','refuted');
     check(b,a,false,'refuted','established');
   }
+  // Whole solution sets agree in these cases. History must also preserve
+  // an endpoint hidden by another row of the same system or union.
+  for(const [a,b] of [
+    ['x<-2∧x≥-1/4','x<-2∧x>-1/4'],
+    ['x<-2∧x≥-1/4','x≥-0.2∧x<-2'],
+    ['x<2∧x≤3','x<2∧x<3'],
+    ['x>1∨x≤2','x<2∨x>1'],
+    ['x≥0∨x>-1','x>0∨x>-1'],
+    ['x>0∧x≤2∧x≤5','x≤2∧x<5∧x>0']
+  ]){
+    check(a,b,false);
+    check(b,a,false);
+  }
+  check('(-3)*x+1>7∧(-4)*x+5≤6','x≥-0.25∧x<-2',true);
+  check('(-3)*x+1>7∧(-4)*x+5≤6','x<-2∧-1/4≤x',true);
+  check('x>1∨x≤2','x∈R',true);
+  check('x<2∧x≤3','x<2',true);
+  check('x≥0∧x≤0','x=0',true);
   check('x^2>4','x>2',false,'refuted','established');
   check('x>0','x>0∧x≠1',false,'refuted','established');
   check('x≥0','x/x>0∧x≥0',false);
