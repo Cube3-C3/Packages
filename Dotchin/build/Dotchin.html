@@ -757,6 +757,7 @@ extractMaximalCandidate(f, t, context = {}, force = false) {
     const start = run.length - [...alias].length;
     const prefix = factors.slice(0, factors.length - run.length + start);
     const scalarStart = prefix.findLastIndex(node => !this.quantityScalar(node)) + 1;
+    if (this.R.preferVariableSuffix?.(alias, prefix.at(-1))) return false;
     const scalar = this.makeImplicitChain(prefix.slice(scalarStart));
     if (!scalar) return false;
     const chosen = run.slice(start);

@@ -32,6 +32,22 @@ function evaluateStatements(reference,candidate,target,options,choices){
   const mathOptions={...options,registry,inheritedRestrictions:inherited,comparisonRows:referenceRows,
     resolvedCandidateRows:choices.rows,autoODZ:false,solutionSets:experiment};
   if(experiment)mathOptions.solutionSetSource=previous===reference?left:H.project(reference,options.initialPhysics.rows).tree;
+  // Only a divisor already present in the physical equality can narrow its domain.
+  const auto=physical&&options.autoODZ===true&&unwrap(left)?.operator==='='&&unwrap(right)?.operator==='=';
+  const addedConditions=[];
+  if(auto){
+    const symbols=new Set(referenceRows.filter(selected).map(r=>JSON.stringify([r.symbol,r.selection.key])));
+    const requirements=denominatorRestrictions(right,registry,{});
+    const seen=new Set(inherited.conditions.map(c=>c.canonical));
+    for(const c of requirements.conditions){
+      const divisor=unwrap(c.expression);
+      if(c.source!=='denominator'||c.relation!=='≠'||!symbols.has(JSON.stringify([choices.rows.find(r=>r.id===divisor?.id)?.symbol,divisor?.physical_record?.key]))||
+          divisor.physical_record.coefficient_value?.exact||seen.has(c.canonical))continue;
+      seen.add(c.canonical);
+      addedConditions.push({...c,source:'auto-physical-divisor'});
+    }
+    mathOptions.inheritedRestrictions=C.merge(inherited,{conditions:addedConditions});
+  }
   let engine,proof;
   try{
     engine=statementProofEngine(left,right,{...mathOptions,familySource:reference,physical});
@@ -79,12 +95,13 @@ function evaluateStatements(reference,candidate,target,options,choices){
       numeric.reason=truth.status==='false'?'Числовое утверждение ложно':'Истинность числового утверждения не подтверждена';
     }
   }
-  const factors=[trees,ranges,dimension,numeric],accepted=factors.every(factor=>factor.ok),conditional=!!numeric.conditional;
+  const factors=[trees,ranges,dimension,numeric],accepted=factors.every(factor=>factor.ok),conditional=!!numeric.conditional||
+    addedConditions.length>0||historyConditions.some(c=>c.source==='auto-physical-divisor');
   const result={accepted,fullyVerified:accepted&&!conditional,conditional,method:proof.method||'bidirectional-logic',target,factors,
     quantityChoices:{phase:'quantity-choice',decisions:choices.decisions,assumptions:choices.assumptions,limited:choices.limited,status:choices.status},
     pipeline:['quantity-choice','dimensional-class','domain','statement-inference','numeric-integrity'],
-    statementProof:proof,domainHistory:{mode:'source-domain-preserved',autoODZ:false,conditional,
-      narrowedThisStep:false,addedConditions:[],candidateAssumptionsCommitted:false}};
+    statementProof:proof,domainHistory:{mode:auto?'auto-component-domains':'source-domain-preserved',autoODZ:auto,conditional,
+      narrowedThisStep:addedConditions.length>0,addedConditions,candidateAssumptionsCommitted:accepted&&addedConditions.length>0}};
   if(accepted){
     const snapshot=H.capture(candidate,{session,registry,rows:choices.rows});
     // An alternative's assumptions and dimensions stay within its proof.

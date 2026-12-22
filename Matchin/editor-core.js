@@ -2655,6 +2655,7 @@ const module_fields_editor=(()=>{
 const {isNode,isToken}=module_0;
 // The input tree belongs to Dotchin. Matchin reads a detached semantic tree.
 const dotchinRegistry = {
+  preferVariableSuffix:(alias,last)=>alias==="t" && last?.kind==="variable",
   ...dotchin.registry,
   indexBoundaryExit:true,exponentCalls:true,
   integrations:dotchin.registry.integrations.map(rule=>rule.id==='binary.plus-minus'
