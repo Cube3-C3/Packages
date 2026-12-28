@@ -463,10 +463,10 @@ membershipOffers(out, f, prospective) {
     if (f.frameKind === 'domain') {
       const list = f.node, closes = config.ranges[list.meta.openGlyph];
       const empty = f.target?.hole && f.exp.parts[0] === f.target;
-      if ((ready || empty && f.replayDomainBoundary) && this.argumentCapacity(list))
+      if ((ready || empty && f.replayDomainBoundary || f.replayOwnSeparator) && this.argumentCapacity(list))
         add('domain.separator',list,'separator',config.separator,comma,t => this.nextArgument(f,t));
       else if (ready) deny(comma,'Превышено максимальное число аргументов ОДЗ',list,'REJECT_LIMIT');
-      const close = c => closes.includes(c);
+      const close = c => domainPair(this.R,list.meta.openGlyph,c);
       const slots = argumentSlots(list);
       const complete = ready && slots.length >= list.meta.minArity && slots.every(n => this.complete(n));
       if (complete || f.replayFence && close(f.replayFence.char))
@@ -2005,6 +2005,8 @@ class Assembler {
       previousScope && previous.slot === previousRole && previous.level === this.stack.length - 1 ? previous : null;
     frame.replayContinuation = continuation;
     frame.replayDomainBoundary = source === 'REPLAY' && !!original.wasAccepted;
+    // Keep an existing slot boundary while a nested operand is unfinished.
+    frame.replayOwnSeparator = frame.replayDomainBoundary && previousRole === 'separator' && original.owner === frame.node?.id;
     frame.replayFence = (source === 'REPLAY' || t.spatialFence) && (opening && t.pairedWith === opening || frame.waitingClose === t.id) &&
       !context.strict?.has(t.id) && ['arguments', 'module', 'group', 'domain'].includes(frame.frameKind) ? t : null;
     const address = this.address(); t.address = address; let offers = this.offers();
@@ -2027,7 +2029,7 @@ class Assembler {
         }
       }
     }
-    frame.replayFence = null; frame.replayContinuation = null; frame.replayDomainBoundary = false;
+    frame.replayOwnSeparator = false; frame.replayFence = null; frame.replayContinuation = null; frame.replayDomainBoundary = false;
     const separator = !continuation && source !== 'REPLAY' && source !== 'AUTO' && t.char === '(' &&
       !t.spatialCause?.explicitGroup && !frame.expecting && frame.frameKind === 'arguments' && this.complete(frame.root) &&
       context.simplifiedArguments && offers.find(offer => offer.law === 'arguments.separator');
@@ -2214,6 +2216,10 @@ class Assembler {
 
 }
 
+function domainPair(R, open, close) {
+  return R.membership.ranges[open]?.includes(close) ?? false;
+}
+
 class BoundaryAddresses {
   addressKey(a) { return JSON.stringify([a.owner,a.slot,a.side,a.anchor]); }
   edge(t,side) { return {owner:t.owner,slot:t.role,anchor:t.id,side}; }
@@ -2230,6 +2236,7 @@ class BoundaryAddresses {
   boundaryMatch(type,side,glyph,opening=null) {
     const p=Object.values(this.R.enclosures).find(p=>p.kinds.includes(type));if(!p)return false;
     if(side==='separator')return p.separators?.includes(glyph)||false;
+    if (p.family === 'domain' && side === 'close' && opening) return domainPair(this.R,opening,glyph);
     const map=this.symbols(p);return side==='open'?Object.hasOwn(map,glyph):opening?[map[opening]].flat().includes(glyph):Object.values(map).flat().includes(glyph);
   }
   orientation(glyph) {
@@ -4224,6 +4231,13 @@ class Editor {
       incoming.push(token); if (!priorCut.has(token.id)) ids.add(token.id);
     }
     this.focusHint = null;
+    // A surviving domain fence constrains its missing counterpart at the domain slot.
+    if (incoming.length === 1 && !removed.length && Object.hasOwn(this.registry.membership.ranges, incoming[0].char) &&
+        src.some(t => t.missingDomainOpen && !t.pairedWith && t.leftStart === src[from]?.id &&
+          !this.boundaries.boundaryMatch('domain','close',t.char,incoming[0].char))) {
+      this.lastRejection = {char:input[0], reason:'Несовместимые границы ОДЗ'};
+      return this.view();
+    }
     const removedDomainFences = new Map(removed.filter(t=>t.role==='open'&&t.enclosureFamily==='domain').map(t=>[t.id,t]));
     const compose = list => [...src.slice(0,from), ...list, ...src.slice(to)].map(t => {
       const lost = removedDomainFences.get(t.pairedWith);
@@ -4406,8 +4420,11 @@ class Editor {
     return this.boundaries.draftPartners(symbol.char, context).filter(o => o.side === symbol.role);
   }
   compatiblePair(open, close) {
-    const [opening, closing] = this.registry.blocks.unod.circumfix;
-    return (this.registry.groups[open.char] ?? (open.char === opening ? closing : null)) === close.char;
+    const left = this.boundaries.familyOf(open), right = this.boundaries.familyOf(close);
+    if (left && right && left !== right) return false;
+    const family = left || right;
+    const policy = this.registry.enclosures[family || 'group'];
+    return !!policy && this.boundaries.boundaryMatch(policy.kinds[0], 'close', close.char, open.char);
   }
   replayPairs(source, bindings, tokens = source.tokens) {
     const closingIds = [...bindings].filter(([, opening]) => opening).map(([closing]) => closing);
@@ -4532,21 +4549,54 @@ class Editor {
     if (!newWait) return false;
     const cause = this.patches.findLast(p => p.waitingFor === causes[0] || p.added.includes(causes[0]));
     if (cause) {
+      const prior = {};
+      for (const t of this.tokens) if ([closing,released,...displaced].includes(t.id))
+        prior[t.id] = {pairedWith:t.pairedWith,leftStart:t.leftStart,leftGlyph:t.leftGlyph,rightStop:t.rightStop};
+      (cause.transfers ??= []).push({direction, released, waiting:causes[0], prior,
+        open:fence.open.id, close:fence.close.id, opening, closing});
       cause.waitingFor = released;
       cause.originalBoundary ||= causes[0];
       cause.priorBindings ||= {};
-      for (const t of this.tokens) if ([closing,released,...displaced].includes(t.id) && !(t.id in cause.priorBindings))
-        cause.priorBindings[t.id] = {pairedWith:t.pairedWith,leftStart:t.leftStart,leftGlyph:t.leftGlyph,rightStop:t.rightStop};
+      for (const [id, binding] of Object.entries(prior)) cause.priorBindings[id] ??= binding;
     }
     this.install(builder);
     this.log({ type: 'RESOLVE_FOCUS', outcome: 'TRANSFER_PAIR', direction, opening, closing, released });
     return true;
+  }
+  restoreTransfer(from, to) {
+    // Retrace only live transfers. Old partners may have been edited or committed.
+    if (!this.patches.some(p => p.transfers?.length)) return null;
+    const projection = this.projection();
+    const byId = new Map(projection.map.map(t => [t.id,t]));
+    for (const patch of this.patches.slice().reverse()) {
+      const step = patch.transfers?.at(-1);
+      if (!step || step.released !== patch.waitingFor) continue;
+      const a = byId.get(step.open), b = byId.get(step.close);
+      if (!a || !b || byId.get(step.closing)?.pairedWith !== step.opening) continue;
+      const right = step.direction === 'right';
+      if (!(right ? from >= b.end && to <= b.start : from <= a.start && to >= a.end)) continue;
+      if (!this.builder.obligations().some(o => o.direction === step.direction && o.causes[0] === step.released)) continue;
+      const tape = this.tokens.map(t => step.prior[t.id] ? {...t,...step.prior[t.id]} : t);
+      const {builder} = this.assemble(tape,new Set());
+      if (this.invariant(builder) || builder.tokens.length !== this.tokens.length ||
+          !this.preservesReplay(this.builder,builder,new Set([step.closing,step.released])) ||
+          !builder.tokens.some(t => t.id === step.close && t.pairedWith === step.open) ||
+          !builder.obligations().some(o => o.direction === step.direction && o.causes[0] === step.waiting)) continue;
+      patch.transfers.pop();
+      patch.waitingFor = step.waiting;
+      this.install(builder);
+      this.log({type:'RESOLVE_FOCUS',outcome:'RESTORE_PAIR',opening:step.open,closing:step.close});
+      return right ? b.start : a.end;
+    }
+    return null;
   }
   transferAlong(from, to) {
     if (from === to) return false;
     const rightward = to > from, direction = rightward ? 'right' : 'left';
     let cursor = from, transferred = false;
     for (let pass = 0; pass < this.registry.limits.depth; pass++) {
+      const restored = this.restoreTransfer(cursor,to);
+      if (restored !== null) { cursor = restored; transferred = true; continue; }
       const zones = this.draftZones(this.projection()).filter(z => {
         if (z.direction !== direction || !z.fence || cursor < z.maximum.start || cursor > z.maximum.end) return false;
         return rightward ? to >= z.fence.close.end : to <= z.fence.open.start;
