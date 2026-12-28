@@ -726,6 +726,7 @@ attachFirstArgument(inner, t) {
     this.attach(inner, argument);
   },
 startCompactList(f, variable, t, context, reading = null) {
+    if (context.preserveSlots) return {reject:'Ожидается восстановление границы списка'};
     const opener = { id: `open:${t.id}`, char:'(', origin:'AUTO', cause:t.id,
       wasAccepted:true, placement:{ law:reading ? 'function.power-call' : 'variable.call' } };
     if (this.tokens.length >= this.R.limits.symbols) return { reject:'Лимит числа символов' };
@@ -918,6 +919,7 @@ liftCollection(frame, col) {
       this.setRoot(parent, col); parent.last = col;
     } else if (parent.frameKind === 'group' && parent.allowCollection && !parent.relation) {
       const old = parent.root, opening = old.parts.find(p => p.role === 'open');
+      if (!opening) return; // A virtual group has no authored opening to lift.
       const outer = this.make('collection', `group:${opening.id}`, [opening, col], { ...old.meta, level: 'collection' });
       this.token(opening, outer, 'open'); this.setRoot(parent, outer); parent.collection = outer; parent.relation = col; parent.last = col;
       this.liftCollection(parent, outer);
@@ -2608,9 +2610,9 @@ class Editor {
   historyEntry(navigation = this.#navigation()) {
     // History retains the accepted assembly, including unfinished proposals
     // and lane ownership. Replaying text alone can settle a waiting name.
-    const {top,stack,tokens,drafts,denied,revisions,blocked,replayRevisions,replayBudgetExhausted} = this.builder;
+    const {top,stack,tokens,drafts,denied,revisions,blocked,replayRevisions,replayBudgetExhausted,fenceRoute} = this.builder;
     return clone({navigation, confirmed:this.confirmed, patches:this.patches,
-      assembly:{top,stack,tokens,drafts,denied,revisions,blocked,replayRevisions,replayBudgetExhausted}});
+      assembly:{top,stack,tokens,drafts,denied,revisions,blocked,replayRevisions,replayBudgetExhausted,fenceRoute}});
   }
   #restoreHistory({navigation,confirmed,patches,assembly}) {
     Object.assign(this,navigation,{confirmed,patches,lastRejection:null});
@@ -2872,7 +2874,7 @@ class Editor {
   }
   // One replay kernel. A rule can abandon a specific earlier offer, never a
   // token. Each extra pass adds at least one denial; the depth budget caps it.
-  replay(tokens, incoming, settle, strict) {
+  replay(tokens, incoming, settle, strict, preserveSlots = false) {
     tokens = tokens.flatMap(sourceSymbols);
     const live = new Set(tokens.map(t => t.id));
     tokens = tokens.map(t => live.has(t.missingDomainOpen) ?
@@ -2921,7 +2923,7 @@ class Editor {
       for (let index = startIndex; index < tokens.length; index++) {
         const token = tokens[index], nextToken = tokens[index + 1];
         offset += token.char.length;
-        const options = { remaining: line.slice(offset), nextToken, nextIsNew: incoming.has(nextToken?.id), simplifiedArguments:this.simplifiedArguments, reserved, leftTried, strict, openWaits, stops: stops.get(token.id) };
+        const options = { preserveSlots, remaining: line.slice(offset), nextToken, nextIsNew: incoming.has(nextToken?.id), simplifiedArguments:this.simplifiedArguments, reserved, leftTried, strict, openWaits, stops: stops.get(token.id) };
         for (const start of starts.get(token.id) || []) {
           if (!b.event(start, 'REPLAY', null, options).admitted) {
             failed.add(start.virtual); retry = true; break;
@@ -4085,6 +4087,62 @@ class Editor {
     }
     return this.replace(start,end,type==='DELETE'?'':event.text||'',origin,event.cause);
   }
+  // Align a partially restored tape against confirmed addresses. Only missing
+  // authored fences may be skipped. Retained IDs cannot move. A replacement
+  // of content must occupy its original slot and pass a full trial assembly.
+  replayFenceEdits(tokens, ids, removed, settle = false) {
+    const route = this.builder.fenceRoute;
+    const prior = route?.prior || this.confirmed?.tokens;
+    if (!prior || tokens.length > prior.length || ids.size > 1) return null;
+    const fence = t=>t.role==='open'||t.role==='close';
+    const cuts = new Set(route?.cuts);
+    for (const patch of this.patches) for (const t of patch.removed) cuts.add(t.id);
+    for (const t of removed) cuts.add(t.id);
+    const known = new Set(prior.map(t=>t.id));
+    const live = new Set(tokens.map(t=>t.id));
+    const absent = new Set(), tape = [], replacements = new Map();
+    let at = 0, count = 0;
+    for (const was of prior) {
+      const t = tokens[at];
+      if (t?.id !== was.id) {
+        if (!cuts.has(was.id) || live.has(was.id) || was.autoGroup || was.origin==='AUTO') return null;
+        if (fence(was)) {
+          count++;
+          if (!t || known.has(t.id) || t.char!==was.char) {
+            absent.add(was.id);
+            tape.push({...was});
+            continue;
+          }
+        }
+        if (!t || known.has(t.id) || t.origin==='AUTO') return null;
+        replacements.set(was.id,t.id);
+      } else if (was.char!==t.char) return null;
+      tape.push({...was,id:t.id,char:t.char,origin:t.origin,cause:t.cause});
+      at++;
+    }
+    if (at!==tokens.length || !count) return null;
+    // Single-fence drafts retain their normal offers. A mandatory fraction
+    // shell is the exception: replay can otherwise synthesize a product.
+    if (count===1) {
+      if (!absent.size || !prior.some(t=>t.autoGroup?.mandatory)) return null;
+      const normal = this.assemble(tokens,ids,settle);
+      if (!normal.builder.tokens.some(t=>t.fractionJoin && !live.has(t.id))) return null;
+    }
+    for (const t of tape) if (replacements.has(t.pairedWith)) t.pairedWith=replacements.get(t.pairedWith);
+    const trial = this.validateFenceTape(tape,ids,settle);
+    if (!trial) return null;
+    const b = trial.builder;
+    if (!absent.size) return trial;
+    // Keep only real tokens. Missing partners remain drafts until their turn.
+    const partial = this.replay(b.tokens.filter(t=>!absent.has(t.id)),new Set(),settle,new Set(),true);
+    if (this.invariant(partial.builder) || partial.builder.tokens.length!==tokens.length ||
+        partial.builder.tokens.some((t,i)=>t.id!==tokens[i].id)) return null;
+    // A subset can be a valid expression itself. Keep that confirmation
+    // intact while preserving the original addresses for the next edit.
+    partial.builder.fenceRoute={prior,cuts};
+    partial.results=trial.results;
+    return partial;
+  }
   // A surviving fence may have changed role, or borrowed a partner on focus.
   // Match the confirmed sequence of fence IDs, allowing one new authored
   // fence at the deletion site. Keep current content and re-evaluate owners.
@@ -4115,11 +4173,15 @@ class Editor {
       const partner = fresh && was.pairedWith === lost ? fresh.id : was.pairedWith;
       return {...t,role:was.role,pairedWith:partner,leftStart:null,leftGlyph:null,rightStop:null};
     });
+    return this.validateFenceTape(tape,ids,settle);
+  }
+  validateFenceTape(tape,ids,settle) {
     const strict = new Set(tape.filter(t=>t.pairedWith).map(t=>t.id));
     if (!strict.size) return null;
     const trial = this.assemble(tape,ids,settle,strict);
     const b = trial.builder;
-    if (!this.valid(b) || this.invariant(b) || b.tokens.length !== tape.length ||
+    if (!this.valid(b) || this.invariant(b) || b.replayBudgetExhausted ||
+        [...trial.results.values()].some(r=>!r.admitted) || b.tokens.length !== tape.length ||
         b.tokens.some((t,i)=>t.id !== tape[i].id || t.pairedWith !== tape[i].pairedWith)) return null;
     return trial;
   }
@@ -4171,7 +4233,9 @@ class Editor {
       return { ...t, leftStart, rightStop };
     });
     const composed = compose(incoming);
-    const recovered = !this.complete && !removed.length && incoming.length === 1 && !template &&
+    const multi = !template && (this.builder.fenceRoute || this.patches.length || removed.some(t=>t.role==='open'||t.role==='close')) &&
+      this.replayFenceEdits(composed,ids,removed);
+    const recovered = multi || !this.complete && !removed.length && incoming.length === 1 && !template &&
       this.patches.some(p=>p.removed.some(t=>t.role==='open'||t.role==='close')) &&
       this.recoverBoundaries(composed,ids);
     let {builder,results} = recovered || this.assemble(composed,ids);
@@ -4215,7 +4279,7 @@ class Editor {
     if (incoming.length>1 && this.registry.alphabets.letter(incoming.at(-1).char)) builder.finalizeTrailingCandidates();
     const violation = builder.replayBudgetExhausted ? 'Исчерпан бюджет пересмотра предложений' : this.invariant(builder);
     if (violation) { this.lastRejection = {char:input.at(-1)||'',reason:violation}; return this.view(); }
-    const joint = this.jointBoundaryReplay(builder, [start]);
+    const joint = multi ? null : this.jointBoundaryReplay(builder, [start]);
     if (joint?.builder) builder = joint.builder;
     if (joint?.deferred) this.log({type:'RECONSTRUCT', outcome:'WAIT_ADDRESS', reason:joint.deferred});
     const reconstructedViolation=this.invariant(builder);
