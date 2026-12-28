@@ -1,0 +1,86 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dotchin · История изменений</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#141718;color:#e4e5de;font:15px/1.5 system-ui,sans-serif;color-scheme:dark}main{max-width:1180px;margin:auto;padding:28px 4vw}header,nav,footer,.line,.controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,footer,.line{justify-content:space-between}header{padding-bottom:22px;border-bottom:1px solid #363d39}strong{font:600 21px system-ui}span,small,p{color:#adb8b1}button{background:#242a28;border:1px solid #38413c;border-radius:9px;color:inherit;padding:10px 15px;font:inherit;cursor:pointer}button:enabled:hover{border-color:#acbba2}button[aria-pressed=true],#next{background:#c2d1af;color:#19201b}button:disabled{opacity:.42;cursor:default}h1{font-size:clamp(22px,3vw,32px);line-height:1.2;letter-spacing:-.03em;margin:28px 0 8px}p{margin:0 0 22px}.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}article{border:1px solid #39423e;border-radius:15px;overflow:hidden;background:#1c211f}.line,output{padding:12px 18px;display:flex;align-items:center}.line b{font-size:17px}article+article b{color:#c2d1af}code{color:#a7afa9}iframe{display:block;width:100%;height:clamp(240px,35vh,410px);border:0;background:#191c1d}output{color:#c1cbc4;font-size:14px;min-height:48px}.controls{margin:20px 0 24px}.controls span{flex:1;min-width:160px}footer{border-top:1px solid #363d39;padding:20px 0}#list{display:flex;gap:6px;flex-wrap:wrap}#list button{padding:8px 13px}small{display:block;margin-top:8px}button:focus-visible{outline:2px solid #e7c483} @media(max-width:720px){main{padding:16px}.pair{grid-template-columns:1fr;gap:10px}iframe{height:185px}.line,output{padding:6px 12px;min-height:32px}button{padding:9px;font-size:14px}.controls span{flex-basis:100%}h1{margin-top:16px}header{padding-bottom:12px}p{font-size:14px;margin-bottom:12px}footer{justify-content:center}}
+</style>
+<main><header><strong>Dotchin <span> / Изменения</span></strong><nav id="versions" aria-label="Обновления"></nav></header>
+<h1 id="title"></h1><p id="desc"></p>
+<div class="pair"><article><div class="line"><b>Было</b><code></code></div><iframe title="Предыдущий Dotchin" sandbox="allow-scripts"></iframe><output></output></article>
+<article><div class="line"><b>Стало</b><code></code></div><iframe title="Обновлённый Dotchin" sandbox="allow-scripts"></iframe><output></output></article></div>
+<div class="controls"><span id="step" aria-live="polite"></span><button id="reset">Сначала</button><button id="prev">Шаг назад</button><button id="next">Следующий шаг</button><button id="end">Результат</button></div>
+<footer><button id="left">← Назад</button><nav id="list" aria-label="Исправления"></nav><button id="right">Далее →</button></footer>
+<small>Оба поля доступны для ввода. При смене шага пример загружается заново. Для свободного ввода нажмите «Сначала».</small></main>
+<script>
+const versions=UPDATES, archives=ARCHIVES;
+const $=id=>document.getElementById(id);
+let version=versions.length-1,item=0,index=0,ticket=0;
+function tabs(id,items,selected,fn){
+ $(id).replaceChildren(...items.map((label,i)=>{
+   const b=document.createElement('button');b.textContent=id==='list'?i+1:label;b.title=label;b.setAttribute('aria-label',label);
+   b.setAttribute('aria-pressed',String(i===selected));b.onclick=()=>fn(i);return b;
+ }));
+}
+const frames=[...document.querySelectorAll('iframe')];
+const cache=new Map();
+async function unpack(key){
+ if(!cache.has(key)){
+   const bytes=Uint8Array.from(atob(archives[key]),c=>c.charCodeAt(0));
+   cache.set(key,new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+ }
+ return cache.get(key);
+}
+function bridge(){
+ const field=Dotchin.fields[0];
+ function describe(){
+   const v=field.editor.view(),pending=v.states.zones.find(z=>z.kind==='pair');
+   const i=v.map.findIndex(t=>t.id===pending?.causes[0]);
+   const names={'before':'Перед дробью','after':'За дробью','numerator-start':'Начало числителя','numerator-end':'Конец числителя','denominator-start':'Начало знаменателя','denominator-end':'Конец знаменателя'};
+   return v.rejection?'Отклонено · '+v.rejection.reason:i>=0?'Без пары · '+v.map[i].char+' на позиции '+(i+1):names[v.fractionAddress?.edge]||(!v.text?'Поле свободно':v.complete?'Выражение завершено':'Черновик');
+ }
+ function notify(){parent.postMessage({ticket:TICKET,label:describe()},'*')}
+ addEventListener('message',function start(e){
+   if(e.source!==parent||e.data?.ticket!==TICKET)return;
+   removeEventListener('message',start);
+   try{
+     replay(field,e.data.steps);
+     field.move((innerWidth-field.root.offsetWidth)/2,(innerHeight-field.root.offsetHeight)/2);
+     notify();
+     for(const name of ['keydown','keyup','beforeinput','input','pointerup','focusout','paste'])document.addEventListener(name,()=>requestAnimationFrame(notify),true);
+   }catch(err){parent.postMessage({ticket:TICKET,label:err.message},'*')}
+ });
+ parent.postMessage({ticket:TICKET,ready:true},'*');
+}
+let ready=new Set(),steps=[];
+addEventListener('message',e=>{
+ const frame=frames.find(f=>f.contentWindow===e.source);
+ if(!frame||e.data?.ticket!==ticket)return;
+ if(e.data.ready){
+   ready.add(frame);
+   if(ready.size===frames.length)for(const f of frames)f.contentWindow.postMessage({ticket,steps},'*');
+ }else if(typeof e.data.label==='string')frame.nextElementSibling.textContent=e.data.label;
+});
+async function show(n){
+ const id=++ticket,u=versions[version],[title,desc,...all]=u.cases[item];
+ index=n??all.length;steps=all.slice(0,index);ready=new Set();
+ $('title').textContent=title;$('desc').textContent=desc;
+ $('step').textContent='Шаг '+index+' из '+all.length+' · '+(steps.at(-1)?.[0]||'Пустое поле');
+ $('prev').disabled=$('reset').disabled=!index;$('end').disabled=$('next').disabled=index===all.length;
+ $('left').disabled=!item;$('right').disabled=item===u.cases.length-1;
+ tabs('versions',versions.map((v,i)=>'0'+(i+1)+' · '+v.name),version,i=>{version=i;item=0;show()});
+ tabs('list',u.cases.map(c=>c[0]),item,i=>{item=i;show()});
+ for(const [i,key] of [u.before,u.after].entries()){
+   const f=frames[i];f.previousElementSibling.querySelector('code').textContent=key.slice(0,7);
+   f.nextElementSibling.textContent='Загрузка…';
+   try{
+    const html=await unpack(key);if(id!==ticket)return;
+    const boot='('+bridge.toString().replaceAll('TICKET',String(id))+')()';
+    f.srcdoc=html.replace('</head>','<style>:root{--fs:clamp(38px,9vw,54px)}.field{min-width:min(86vw,440px)}</style></head>').replace('</body>',()=>'<script>'+replay.toString()+';'+boot+'<\/script></body>');
+   }catch(err){f.nextElementSibling.textContent='Не удалось открыть сборку. Нужен браузер с DecompressionStream.'}
+ }
+}
+$('prev').onclick=()=>show(index-1);$('next').onclick=()=>show(index+1);
+$('reset').onclick=()=>show(0);$('end').onclick=()=>show();
+$('left').onclick=()=>{item--;show()};$('right').onclick=()=>{item++;show()};
+REPLAY
+show();
+</script></html>
