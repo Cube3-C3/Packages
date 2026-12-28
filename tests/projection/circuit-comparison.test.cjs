@@ -28,7 +28,7 @@ function runCircuitTests(html,catalog,blocks,usages){
 
 const root=path.resolve(__dirname,'../..');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
-console.log('PASS',runCircuitTests(read('Projection/index.html'),require('./formula-catalog.fixture.cjs'),JSON.parse(read('math_data/block_registry.json')),JSON.parse(read('Fis_data/usages.json'))));
+console.log('PASS',runCircuitTests(read('Projection/index.html'),require('./formula-catalog.fixture.cjs'),JSON.parse(read('math_data/block_registry.json')),require('./physical-registry.fixture.cjs').usage));
 
 const {test}=require('node:test'),assert=require('node:assert/strict');
 test('construction has two model positions and keeps the selected quantity across both',()=>{

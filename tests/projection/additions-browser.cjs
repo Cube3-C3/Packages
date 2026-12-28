@@ -27,7 +27,7 @@ async function run(browser){
   const file=url.slice(base.length).split('?')[0];
   if(file.endsWith('.html')||file.endsWith('.mjs'))return r.fulfill({path:path.join(root,file)});
   requests.push(file);
-  if(mode==='missing'&&file==='Fis_data/usages.json')return r.fulfill({status:404});
+  if(mode==='missing'&&['Fis_data/usage.json','Fis_data/usages.json'].includes(file))return r.fulfill({status:404});
   const data=require(path.join(root,file));
   const json=mode!=='base'&&additions[file]?append(data,additions[file]):data;
   if(mode==='broken'&&file==='math_data/knowledge.contexts.json')json.links.push(['resources:runBook','formulas:missing']);
@@ -44,7 +44,7 @@ async function run(browser){
   requests.length=0;mode=value;
   await page.evaluate(()=>document.querySelector('#refresh').click());
   await page.waitForFunction(()=>!document.querySelector('#refresh').disabled);
-  assert.equal(new Set(requests).size,12);
+  assert.equal(new Set(requests).size,value==='missing'?13:12);
  };
  const search=async q=>{
   if(!await page.isVisible('#search'))await page.click('#searchToggle');

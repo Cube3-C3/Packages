@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict');
-const {usages,notation}=require('../../Fis_data/usages.json');
+const {usages,notation}=require('./physical-registry.fixture.cjs').usage;
 const {formulas}=require('./formula-catalog.fixture.cjs');
 const all=Object.entries(usages).flatMap(([qid,rows])=>rows.map(r=>({qid,...r})));
 const ids=new Map(all.map(r=>[r.name_id,r]));

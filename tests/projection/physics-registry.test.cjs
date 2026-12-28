@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict');
-const {quantities}=require('../../Fis_data/physi_quant.json');
-const {usages}=require('../../Fis_data/usages.json');
+const {quantities}=require('./physical-registry.fixture.cjs').quants;
+const {usages}=require('./physical-registry.fixture.cjs').usage;
 const {units}=require('../../Fis_data/units.json');
 const {domains}=require('../../Fis_data/domains.json');
 const entries=Object.values(quantities).flatMap(type=>Object.values(type).flat());

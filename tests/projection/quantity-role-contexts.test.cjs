@@ -8,7 +8,7 @@ const root=path.resolve(__dirname,'../..');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const readJson=p=>JSON.parse(read(p));
 const html=read('Projection/index.html');
-const catalogs={usages:readJson('Fis_data/usages.json'),quantities:readJson('Fis_data/physi_quant.json'),domains:readJson('Fis_data/domains.json'),filters:readJson('Fis_data/Ontology/filter_ontology.json'),knowledgeContexts:readJson('math_data/knowledge.contexts.json')};
+const catalogs={usages:require('./physical-registry.fixture.cjs').usage,quantities:require('./physical-registry.fixture.cjs').quants,domains:readJson('Fis_data/domains.json'),filters:readJson('Fis_data/Ontology/filter_ontology.json'),knowledgeContexts:readJson('math_data/knowledge.contexts.json')};
 const chunk=(a,b)=>{const start=html.indexOf(a),end=html.indexOf(b,start);assert.ok(start>=0&&end>start,a);return html.slice(start,end);};
 const D=new Function(chunk('const ProjectionData = ','\n</script>')+'\nreturn ProjectionData;')();
 const rows=D.records(catalogs).filter(r=>r.source==='quantities');

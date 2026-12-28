@@ -23,7 +23,10 @@ CATALOGUES = {
     'inference_catalog': 'math_data/inference.catalog.json',
     'physical_catalog': 'Fis_data/physi_formulas.catalog.json',
     'applicability': 'Fis_data/applicability.contexts.json',
-    **{key: f'Fis_data/{key}.json' for key in ('physi_quant', 'usages', 'domains', 'units')},
+    **{key: f'Fis_data/{key}.json' for key in ('domains', 'units')},
+    'physi_quant': 'Fis_data/quants.json',
+    'usages': 'Fis_data/usage.json',
+    'content_policy': 'Projection/content-policy.json',
 }
 
 

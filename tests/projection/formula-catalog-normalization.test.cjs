@@ -4,7 +4,7 @@ const fs=require('node:fs'),path=require('node:path');
 const root=path.resolve(__dirname,'../..');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const raw=require('../../Fis_data/physi_formulas.catalog.json');
-const usages=require('../../Fis_data/usages.json');
+const usages=require('./physical-registry.fixture.cjs').usage;
 const {hydrateFormulaCatalog:decode}=require('../../shared/formula_catalog.cjs');
 const expanded=decode(raw,usages);
 assert.equal(raw.schema_version,'1.4.0');

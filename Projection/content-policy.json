@@ -304,5 +304,1300 @@
     "logarithms",
     "equations",
     "inequalities"
-  ]
+  ],
+  "physical_registry": {
+    "usage_contexts": {
+      "S001": {
+        "min_grade": 7,
+        "domain_min_grade": {
+          "statistical_physics": 10,
+          "quantum_physics": 11
+        }
+      },
+      "S012": {
+        "min_grade": 8
+      },
+      "S013": {
+        "min_grade": 11
+      },
+      "S138": {
+        "min_grade": 10,
+        "domain_min_grade": {
+          "electrodynamics": 11
+        }
+      },
+      "S003": {
+        "min_grade": 9,
+        "domain_min_grade": {
+          "quantum_physics": 11
+        }
+      },
+      "S005": {
+        "min_grade": 5,
+        "domain_min_grade": {
+          "statistical_physics": 10,
+          "thermodynamics": 8
+        }
+      },
+      "S145": {
+        "min_grade": 9
+      },
+      "S014": {
+        "min_grade": 7,
+        "domain_min_grade": {
+          "electrostatics": 10
+        }
+      },
+      "S147": {
+        "min_grade": 9
+      },
+      "S010": {
+        "min_grade": 7,
+        "domain_min_grade": {
+          "statistical_physics": 10,
+          "oscillations_and_waves": 9,
+          "geometrical_optics": 9,
+          "fluid_mechanics": 10
+        }
+      },
+      "S011": {
+        "min_grade": 9,
+        "domain_min_grade": {
+          "fluid_mechanics": 10
+        }
+      },
+      "S035": {
+        "min_grade": 9,
+        "domain_min_grade": {}
+      },
+      "S116": {
+        "min_grade": 7,
+        "representation": "magnitude"
+      },
+      "S018": {
+        "min_grade": 5,
+        "domain_min_grade": {
+          "kinematics": 9,
+          "mechanics": 7,
+          "thermodynamics": 7,
+          "circuit_theory": 7
+        }
+      },
+      "S019": {
+        "min_grade": 9
+      },
+      "S107": {
+        "min_grade": 5
+      },
+      "S007": {
+        "min_grade": 5
+      },
+      "S008": {
+        "min_grade": 9
+      },
+      "S009": {
+        "min_grade": 7,
+        "domain_min_grade": {
+          "mechanics": 9
+        }
+      },
+      "S020": {
+        "min_grade": 9,
+        "domain_min_grade": {
+          "electrostatics": 10
+        }
+      },
+      "S021": {
+        "min_grade": 5,
+        "domain_min_grade": {
+          "gravitation": 9
+        }
+      },
+      "S022": {
+        "min_grade": 5,
+        "domain_min_grade": {
+          "geometrical_optics": 11,
+          "fluid_mechanics": 7
+        }
+      },
+      "S023": {
+        "min_grade": 6,
+        "domain_min_grade": {
+          "general": 8,
+          "optics": 8,
+          "geometrical_optics": 8,
+          "electrostatics": 10
+        }
+      },
+      "S025": {
+        "min_grade": 9
+      },
+      "S026": {
+        "min_grade": 9,
+        "domain_min_grade": {
+          "quantum_physics": 11
+        }
+      },
+      "S102": {
+        "min_grade": 11
+      },
+      "S027": {
+        "min_grade": 8
+      },
+      "S028": {
+        "min_grade": 8
+      },
+      "S172": {
+        "min_grade": 11
+      },
+      "S202": {
+        "min_grade": 5
+      },
+      "S015": {
+        "min_grade": 7,
+        "domain_min_grade": {
+          "photoelectric_effect": 11,
+          "thermodynamics": 10,
+          "circuit_theory": 8,
+          "electrostatics": 8,
+          "gravitation": 9
+        }
+      },
+      "S016": {
+        "min_grade": 8
+      },
+      "S017": {
+        "min_grade": 8,
+        "domain_min_grade": {}
+      },
+      "S029": {
+        "min_grade": 7,
+        "domain_min_grade": {}
+      },
+      "S030": {
+        "min_grade": 7
+      },
+      "S032": {
+        "min_grade": 10,
+        "domain_min_grade": {
+          "electrodynamics": 11
+        }
+      },
+      "S033": {
+        "min_grade": 10
+      },
+      "S106": {
+        "min_grade": 8
+      },
+      "S036": {
+        "min_grade": 7
+      },
+      "S037": {
+        "min_grade": 7
+      },
+      "S038": {
+        "min_grade": 8
+      },
+      "S039": {
+        "min_grade": 8
+      },
+      "S040": {
+        "min_grade": 8
+      },
+      "S041": {
+        "min_grade": 8
+      },
+      "S042": {
+        "min_grade": 10
+      },
+      "S044": {
+        "min_grade": 11
+      },
+      "S046": {
+        "min_grade": 10
+      },
+      "S047": {
+        "min_grade": 10
+      },
+      "S048": {
+        "min_grade": 10
+      },
+      "S049": {
+        "min_grade": 10
+      },
+      "S050": {
+        "min_grade": 10
+      },
+      "S051": {
+        "min_grade": 10
+      },
+      "S052": {
+        "min_grade": 7
+      },
+      "S053": {
+        "min_grade": 7
+      },
+      "S054": {
+        "min_grade": 7
+      },
+      "S055": {
+        "min_grade": 7,
+        "domain_min_grade": {}
+      },
+      "S057": {
+        "min_grade": 5
+      },
+      "S058": {
+        "min_grade": 10
+      },
+      "S109": {
+        "min_grade": 6
+      },
+      "S059": {
+        "min_grade": 8
+      },
+      "S061": {
+        "min_grade": 8,
+        "domain_min_grade": {}
+      },
+      "S062": {
+        "min_grade": 9
+      },
+      "S063": {
+        "min_grade": 11
+      },
+      "S064": {
+        "min_grade": 10
+      },
+      "S065": {
+        "min_grade": 11
+      },
+      "S075": {
+        "min_grade": 8
+      },
+      "S076": {
+        "min_grade": 9,
+        "domain_min_grade": {
+          "quantum_physics": 11
+        }
+      },
+      "S077": {
+        "min_grade": 9
+      },
+      "S078": {
+        "min_grade": 8,
+        "domain_min_grade": {}
+      },
+      "S201": {
+        "min_grade": 10
+      },
+      "S079": {
+        "min_grade": 8
+      },
+      "S080": {
+        "min_grade": 8
+      },
+      "S081": {
+        "min_grade": 8
+      },
+      "S066": {
+        "min_grade": 8
+      },
+      "S067": {
+        "min_grade": 11
+      },
+      "S069": {
+        "min_grade": 9
+      },
+      "S070": {
+        "min_grade": 10
+      },
+      "S071": {
+        "min_grade": 10,
+        "domain_min_grade": {}
+      },
+      "S073": {
+        "min_grade": 10,
+        "domain_min_grade": {}
+      },
+      "S074": {
+        "min_grade": 11
+      },
+      "S082": {
+        "min_grade": 6,
+        "domain_min_grade": {}
+      },
+      "S084": {
+        "min_grade": 10
+      },
+      "S086": {
+        "min_grade": 8
+      },
+      "S089": {
+        "min_grade": 12
+      },
+      "S097": {
+        "min_grade": 10
+      },
+      "S098": {
+        "min_grade": 6
+      },
+      "S099": {
+        "min_grade": 12
+      },
+      "S100": {
+        "min_grade": 12
+      },
+      "S110": {
+        "min_grade": 5
+      },
+      "S111": {
+        "min_grade": 5,
+        "domain_min_grade": {
+          "geometrical_optics": 9
+        }
+      },
+      "S112": {
+        "min_grade": 8,
+        "domain_min_grade": {
+          "geometrical_optics": 9
+        }
+      },
+      "S113": {
+        "min_grade": 10
+      },
+      "S108": {
+        "min_grade": 5
+      },
+      "S205": {
+        "min_grade": 10
+      },
+      "S114": {
+        "min_grade": 8
+      },
+      "S115": {
+        "min_grade": 11
+      },
+      "S103": {
+        "min_grade": 10
+      },
+      "S105": {
+        "min_grade": 11
+      },
+      "S043": {
+        "min_grade": 10
+      },
+      "S045": {
+        "min_grade": 11
+      },
+      "S068": {
+        "min_grade": 12
+      },
+      "S117": {
+        "min_grade": 10
+      },
+      "S118": {
+        "min_grade": 9
+      },
+      "S119": {
+        "min_grade": 7,
+        "domain_min_grade": {
+          "thermodynamics": 10
+        }
+      },
+      "S121": {
+        "min_grade": 11
+      },
+      "S122": {
+        "min_grade": 8
+      },
+      "S123": {
+        "min_grade": 10
+      },
+      "S124": {
+        "min_grade": 10
+      },
+      "S125": {
+        "min_grade": 11
+      },
+      "S126": {
+        "min_grade": 9,
+        "domain_min_grade": {
+          "electrodynamics": 11
+        }
+      },
+      "S128": {
+        "min_grade": 10
+      },
+      "S129": {
+        "min_grade": 10,
+        "domain_min_grade": {}
+      },
+      "S131": {
+        "min_grade": 10
+      },
+      "S132": {
+        "min_grade": 10
+      },
+      "S203": {
+        "min_grade": 10
+      },
+      "S204": {
+        "min_grade": 10
+      }
+    },
+    "usage_order": {
+      "Q008": [
+        "S007",
+        "S008",
+        "S009",
+        "S020",
+        "S021",
+        "S022",
+        "S023",
+        "S025",
+        "S026",
+        "S102",
+        "S027",
+        "S028",
+        "S172",
+        "S202"
+      ],
+      "Q043": [
+        "S111",
+        "S112",
+        "S113",
+        "S108",
+        "S205"
+      ]
+    },
+    "notation": {
+      "schema_version": "2.0.0",
+      "identity": "quantity_id + name_id; each row is one notation, not an indexed or contextual instance",
+      "index_policy": {
+        "separator": ",",
+        "numeric": "ordinal",
+        "zero": "contextual_reference",
+        "composition": "ordered",
+        "unknown": "contextual",
+        "aliases": {
+          "min": "мин",
+          "max": "макс"
+        }
+      },
+      "index_semantics": {
+        "0": [
+          "Contextual reference or initial index",
+          "Опорный или начальный индекс; точный смысл задаёт контекст"
+        ],
+        "ordinal": [
+          "Object, state or member number",
+          "Номер объекта, состояния или члена; без фиксированного смысла начала или конца"
+        ],
+        "x": [
+          "Projection on x axis",
+          "Проекция на ось x"
+        ],
+        "y": [
+          "Projection on y axis",
+          "Проекция на ось y"
+        ],
+        "z": [
+          "Projection on z axis",
+          "Проекция на ось z"
+        ],
+        "ср": [
+          "Mean value",
+          "Среднее значение"
+        ],
+        "отн": [
+          "Relative value",
+          "Относительное значение"
+        ],
+        "кв": [
+          "Quadratic statistic",
+          "Квадратичная характеристика; смысл уточняется ролью"
+        ],
+        "мин": [
+          "Lower threshold",
+          "Минимум или нижняя граница"
+        ],
+        "макс": [
+          "Upper threshold",
+          "Максимум или верхняя граница"
+        ],
+        "min": [
+          "Lower threshold",
+          "Минимум или нижняя граница"
+        ],
+        "max": [
+          "Upper threshold",
+          "Максимум или верхняя граница"
+        ],
+        "пол": [
+          "Useful or received contribution",
+          "Полезная или полученная составляющая; различается ролью"
+        ],
+        "зат": [
+          "Input or expended contribution",
+          "Затраченная составляющая"
+        ],
+        "пот": [
+          "Loss",
+          "Потери"
+        ],
+        "рез": [
+          "Resultant or net contribution",
+          "Результирующая составляющая"
+        ],
+        "отд": [
+          "Released contribution",
+          "Отданная составляющая"
+        ],
+        "внеш": [
+          "External contribution",
+          "Внешняя составляющая"
+        ],
+        "изб": [
+          "Excess relative to reference",
+          "Избыточное значение относительно опоры"
+        ],
+        "атм": [
+          "Atmospheric context",
+          "Атмосферный контекст"
+        ],
+        "кр": [
+          "Critical value",
+          "Критическое значение"
+        ],
+        "кз": [
+          "Short circuit",
+          "Короткое замыкание"
+        ],
+        "p": [
+          "Context-dependent designation",
+          "Контекстный индекс, например потенциальная энергия"
+        ],
+        "k": [
+          "Context-dependent designation",
+          "Контекстный индекс, например кинетическая энергия"
+        ],
+        "n": [
+          "Normal direction or component",
+          "Нормальное направление или составляющая; уточняется ролью"
+        ],
+        "тр": [
+          "Friction",
+          "Трение"
+        ],
+        "т": [
+          "Context-dependent designation",
+          "Контекстный индекс, например тяжесть"
+        ],
+        "вых": [
+          "Emission or exit",
+          "Выход"
+        ],
+        "r": [
+          "Radial direction or context",
+          "Радиальное направление или иной контекст"
+        ],
+        "v": [
+          "Velocity direction or context",
+          "Направление скорости или иной контекст"
+        ]
+      }
+    },
+    "quantity_history": {
+      "C001": {
+        "date": {
+          "precision": "year",
+          "year": 1676,
+          "kind": "first_finite_speed_evidence",
+          "approximate": false,
+          "source_url": "https://www.aps.org/apsnews/2010/07/fizeau-speed-of-light-experiment"
+        },
+        "contributors": [
+          {
+            "person_id": "roemer",
+            "role": "first_astronomical_evidence",
+            "year": 1676,
+            "source_url": "https://www.aps.org/apsnews/2010/07/fizeau-speed-of-light-experiment"
+          },
+          {
+            "person_id": "fizeau",
+            "role": "first_terrestrial_measurement",
+            "year": 1849,
+            "source_url": "https://www.aps.org/apsnews/2010/07/fizeau-speed-of-light-experiment"
+          }
+        ],
+        "notes": "Рёмер установил конечность скорости света по затмениям Ио; Физо измерил её на Земле. Скорость света не была открыта в 1983 году.",
+        "events": [
+          {
+            "precision": "year",
+            "year": 1849,
+            "kind": "terrestrial_measurement",
+            "approximate": false,
+            "source_url": "https://www.aps.org/apsnews/2010/07/fizeau-speed-of-light-experiment"
+          },
+          {
+            "precision": "year",
+            "year": 1983,
+            "kind": "exact_si_definition",
+            "approximate": false,
+            "source_url": "https://www.nist.gov/pml/special-publication-330/sp-330-appendix-1"
+          }
+        ],
+        "review": "historical_sources"
+      },
+      "C002": {
+        "date": {
+          "precision": "year",
+          "year": 1900,
+          "kind": "quantum_of_action",
+          "approximate": false,
+          "source_url": "https://www.aps.org/apsnews/2002/10/this-month-in-physics-history"
+        },
+        "contributors": [
+          {
+            "person_id": "planck",
+            "role": "introduction",
+            "year": 1900,
+            "source_url": "https://www.aps.org/apsnews/2002/10/this-month-in-physics-history"
+          }
+        ],
+        "notes": "Квант действия введён Планком в теории теплового излучения.",
+        "events": [
+          {
+            "precision": "year",
+            "year": 2019,
+            "kind": "exact_si_definition",
+            "approximate": false,
+            "source_url": "https://www.nist.gov/pml/special-publication-330/sp-330-section-2"
+          }
+        ],
+        "review": "historical_sources"
+      },
+      "C003": {
+        "date": {
+          "precision": "year",
+          "year": 1687,
+          "kind": "underlying_law",
+          "approximate": false,
+          "source_url": "https://www.si.edu/exhibitions/isaac-newton-and-principia-three-hundred-years-event-exhib-3996"
+        },
+        "contributors": [
+          {
+            "person_id": "newton",
+            "role": "underlying_law",
+            "year": 1687,
+            "source_url": "https://academic.oup.com/nsr/article/7/12/1803/5874900"
+          },
+          {
+            "person_id": "cavendish",
+            "role": "earth_density_measurement",
+            "year": 1798,
+            "source_url": "https://www.aps.org/apsnews/2020/06/this-month-in-physics-history"
+          }
+        ],
+        "notes": "Кавендиш измерял плотность Земли, а не G в современной записи; G можно вычислить из его результатов. Современная константа появилась в записи позднее.",
+        "events": [
+          {
+            "precision": "year",
+            "year": 1798,
+            "kind": "indirect_measurement",
+            "approximate": false,
+            "source_url": "https://academic.oup.com/nsr/article/7/12/1803/5874900"
+          }
+        ],
+        "review": "historical_sources"
+      },
+      "C004": {
+        "date": {
+          "precision": "year",
+          "year": 1834,
+          "kind": "underlying_equation_of_state",
+          "approximate": false,
+          "source_url": "https://www.materialinsights.org/science/ideal_gas_laws/sci-discovery/"
+        },
+        "contributors": [
+          {
+            "person_id": "clapeyron",
+            "role": "underlying_equation",
+            "year": 1834,
+            "source_url": "https://www.materialinsights.org/science/ideal_gas_laws/sci-discovery/"
+          },
+          {
+            "person_id": "mendeleev",
+            "role": "traditional_molar_form",
+            "source_url": "https://www.materialinsights.org/science/ideal_gas_laws/sci-discovery/"
+          }
+        ],
+        "notes": "Дата относится к уравнению состояния, а не к первому выделению универсальной молярной константы; исторический приоритет требует уточнения.",
+        "events": [
+          {
+            "precision": "year",
+            "year": 2019,
+            "kind": "exact_si_definition",
+            "approximate": false,
+            "source_url": "https://www.nist.gov/pml/special-publication-330/sp-330-section-2"
+          }
+        ],
+        "review": "partial"
+      },
+      "C005": {
+        "date": {
+          "precision": "year",
+          "year": 1900,
+          "kind": "explicit_constant_and_estimate",
+          "approximate": true,
+          "source_url": "https://doi.org/10.1017/s106279871300077x"
+        },
+        "contributors": [
+          {
+            "person_id": "boltzmann",
+            "role": "statistical_theory_foundation",
+            "source_url": "https://doi.org/10.1140/epjh/s13129-026-00123-3"
+          },
+          {
+            "person_id": "planck",
+            "role": "explicit_constant_and_estimate",
+            "year": 1900,
+            "source_url": "https://doi.org/10.1017/s106279871300077x"
+          }
+        ],
+        "notes": "Названа в честь Больцмана; явное численное определение связано с Планком.",
+        "events": [
+          {
+            "precision": "year",
+            "year": 2019,
+            "kind": "exact_si_definition",
+            "approximate": false,
+            "source_url": "https://www.nist.gov/pml/special-publication-330/sp-330-section-2"
+          }
+        ],
+        "review": "historical_sources"
+      },
+      "C006": {
+        "date": {
+          "precision": "century",
+          "century": 19,
+          "kind": "electromagnetic_theory_context"
+        },
+        "contributors": [
+          {
+            "person_id": "maxwell",
+            "role": "theoretical_context",
+            "source_url": "https://www.nist.gov/pml/special-publication-330/sp-330-section-2"
+          }
+        ],
+        "notes": "Исторический контекст электромагнитной теории; дата первого введения ε₀ и персональный приоритет не установлены.",
+        "events": [
+          {
+            "precision": "year",
+            "year": 2019,
+            "kind": "si_status_change",
+            "approximate": false,
+            "source_url": "https://www.nist.gov/pml/special-publication-330/sp-330-section-2"
+          }
+        ],
+        "review": "partial"
+      },
+      "C007": {
+        "date": {
+          "precision": "century",
+          "century": 19,
+          "kind": "electromagnetic_theory_context"
+        },
+        "contributors": [
+          {
+            "person_id": "maxwell",
+            "role": "theoretical_context",
+            "source_url": "https://www.nist.gov/pml/special-publication-330/sp-330-section-2"
+          }
+        ],
+        "notes": "Исторический контекст электромагнитной теории; дата первого введения μ₀ и персональный приоритет не установлены. С 2019 года значение не фиксировано точно.",
+        "events": [
+          {
+            "precision": "year",
+            "year": 2019,
+            "kind": "si_status_change",
+            "approximate": false,
+            "source_url": "https://www.nist.gov/pml/special-publication-330/sp-330-section-2"
+          }
+        ],
+        "review": "partial"
+      },
+      "C008": {
+        "date": {
+          "precision": "year",
+          "year": 1874,
+          "kind": "elementary_charge_concept",
+          "approximate": false,
+          "source_url": "https://www.tcd.ie/physics/300/history/exhibition-gallery/george-stoney/"
+        },
+        "contributors": [
+          {
+            "person_id": "stoney",
+            "role": "concept_and_estimate",
+            "year": 1874,
+            "source_url": "https://www.tcd.ie/physics/300/history/exhibition-gallery/george-stoney/"
+          },
+          {
+            "person_id": "millikan",
+            "role": "precision_measurement",
+            "year": 1913,
+            "source_url": "https://physics.nist.gov/cuu/Constants/historical1.html"
+          }
+        ],
+        "notes": "Стони предложил элементарную единицу электричества; Милликен уточнил её величину.",
+        "events": [
+          {
+            "precision": "year",
+            "year": 1913,
+            "kind": "precision_measurement",
+            "approximate": false,
+            "source_url": "https://physics.nist.gov/cuu/Constants/historical1.html"
+          },
+          {
+            "precision": "year",
+            "year": 2019,
+            "kind": "exact_si_definition",
+            "approximate": false,
+            "source_url": "https://www.nist.gov/pml/special-publication-330/sp-330-section-2"
+          }
+        ],
+        "review": "historical_sources"
+      },
+      "C009": {
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "contributors": [],
+        "notes": "История введения редуцированной постоянной отдельно не проверялась.",
+        "events": [],
+        "review": "not_applicable"
+      },
+      "M001": {
+        "date": {
+          "precision": "century",
+          "century": -3,
+          "kind": "classical_calculation",
+          "source_url": "https://mathshistory.st-andrews.ac.uk/HistTopics/Pi_through_the_ages/"
+        },
+        "contributors": [
+          {
+            "person_id": "archimedes",
+            "role": "rigorous_bounds",
+            "source_url": "https://mathshistory.st-andrews.ac.uk/HistTopics/Pi_through_the_ages/"
+          },
+          {
+            "person_id": "william_jones",
+            "role": "modern_symbol",
+            "year": 1706,
+            "source_url": "https://mathshistory.st-andrews.ac.uk/HistTopics/Pi_through_the_ages/"
+          },
+          {
+            "person_id": "euler",
+            "role": "notation_standardization",
+            "year": 1737,
+            "source_url": "https://mathshistory.st-andrews.ac.uk/HistTopics/Pi_through_the_ages/"
+          }
+        ],
+        "notes": "Отношение окружности к диаметру было известно задолго до Архимеда; III век до н. э. — ориентир строгого вычисления границ.",
+        "events": [
+          {
+            "precision": "year",
+            "year": 1706,
+            "kind": "modern_symbol",
+            "approximate": false,
+            "source_url": "https://mathshistory.st-andrews.ac.uk/HistTopics/Pi_through_the_ages/"
+          },
+          {
+            "precision": "year",
+            "year": 1737,
+            "kind": "notation_adoption",
+            "approximate": false,
+            "source_url": "https://mathshistory.st-andrews.ac.uk/HistTopics/Pi_through_the_ages/"
+          }
+        ],
+        "review": "historical_sources"
+      },
+      "M002": {
+        "date": {
+          "precision": "year",
+          "year": 1683,
+          "kind": "compound_interest_limit",
+          "approximate": false,
+          "source_url": "https://mathshistory.st-andrews.ac.uk/HistTopics/e/"
+        },
+        "contributors": [
+          {
+            "person_id": "euler",
+            "role": "notation_and_systematic_study",
+            "year": 1731,
+            "source_url": "https://mathshistory.st-andrews.ac.uk/HistTopics/e/"
+          },
+          {
+            "person_id": "jacob_bernoulli",
+            "role": "compound_interest_limit",
+            "year": 1683,
+            "source_url": "https://mathshistory.st-andrews.ac.uk/HistTopics/e/"
+          }
+        ],
+        "notes": "Бернулли исследовал предел сложных процентов; Эйлер закрепил обозначение и развил теорию.",
+        "events": [
+          {
+            "precision": "year",
+            "year": 1731,
+            "kind": "notation_documented",
+            "approximate": false,
+            "source_url": "https://mathshistory.st-andrews.ac.uk/HistTopics/e/"
+          }
+        ],
+        "review": "historical_sources"
+      },
+      "M003": {
+        "date": {
+          "precision": "year",
+          "year": -300,
+          "kind": "classical_geometric_formulation",
+          "approximate": true,
+          "source_url": "https://mathshistory.st-andrews.ac.uk/HistTopics/Golden_ratio/"
+        },
+        "contributors": [
+          {
+            "person_id": "euclid",
+            "role": "classical_geometric_formulation",
+            "source_url": "https://mathshistory.st-andrews.ac.uk/HistTopics/Golden_ratio/"
+          }
+        ],
+        "notes": "Евклид изложил деление в крайнем и среднем отношении; происхождение знания более раннее.",
+        "events": [],
+        "review": "historical_sources"
+      },
+      "M004": {
+        "date": {
+          "precision": "year",
+          "year": 1740,
+          "kind": "publication",
+          "approximate": false,
+          "source_url": "https://mathshistory.st-andrews.ac.uk/Miller/mathsym/constants/"
+        },
+        "contributors": [
+          {
+            "person_id": "euler",
+            "role": "introduction",
+            "year": 1740,
+            "source_url": "https://mathshistory.st-andrews.ac.uk/Miller/mathsym/constants/"
+          },
+          {
+            "person_id": "mascheroni",
+            "role": "numerical_calculation",
+            "year": 1790,
+            "source_url": "https://mathshistory.st-andrews.ac.uk/Miller/mathsym/constants/"
+          }
+        ],
+        "notes": "Работа Эйлера 1734–1735 годов опубликована в 1740-м; Маскерони вычислял константу в 1790-х.",
+        "events": [
+          {
+            "precision": "year",
+            "year": 1790,
+            "kind": "numerical_calculation",
+            "approximate": true,
+            "source_url": "https://mathshistory.st-andrews.ac.uk/Miller/mathsym/constants/"
+          }
+        ],
+        "review": "historical_sources"
+      },
+      "M009": {
+        "date": {
+          "precision": "unknown",
+          "kind": "unknown"
+        },
+        "contributors": [],
+        "notes": "2π — производная константа, не отдельное открытие; современное обозначение τ не датировано в этой ревизии.",
+        "events": [],
+        "review": "not_applicable"
+      },
+      "M010": {
+        "date": {
+          "precision": "year",
+          "year": 1572,
+          "kind": "complex_arithmetic_publication",
+          "approximate": false,
+          "source_url": "https://mathshistory.st-andrews.ac.uk/Biographies/Bombelli/"
+        },
+        "contributors": [
+          {
+            "person_id": "bombelli",
+            "role": "complex_arithmetic",
+            "year": 1572,
+            "source_url": "https://mathshistory.st-andrews.ac.uk/Biographies/Bombelli/"
+          },
+          {
+            "person_id": "euler",
+            "role": "imaginary_unit_notation",
+            "year": 1777,
+            "source_url": "https://mathshistory.st-andrews.ac.uk/Biographies/Euler/"
+          }
+        ],
+        "notes": "Бомбелли систематизировал вычисления с комплексными числами; Эйлер ввёл обозначение i.",
+        "events": [
+          {
+            "precision": "year",
+            "year": 1777,
+            "kind": "notation",
+            "approximate": false,
+            "source_url": "https://mathshistory.st-andrews.ac.uk/Biographies/Euler/"
+          }
+        ],
+        "review": "historical_sources"
+      }
+    },
+    "history_people": {
+      "roemer": {
+        "name": [
+          "Ole Rømer",
+          "Оле Рёмер"
+        ]
+      },
+      "fizeau": {
+        "name": [
+          "Hippolyte Fizeau",
+          "Ипполит Физо"
+        ]
+      },
+      "newton": {
+        "name": [
+          "Isaac Newton",
+          "Исаак Ньютон"
+        ]
+      },
+      "cavendish": {
+        "name": [
+          "Henry Cavendish",
+          "Генри Кавендиш"
+        ]
+      },
+      "planck": {
+        "name": [
+          "Max Planck",
+          "Макс Планк"
+        ]
+      },
+      "boltzmann": {
+        "name": [
+          "Ludwig Boltzmann",
+          "Людвиг Больцман"
+        ]
+      },
+      "clapeyron": {
+        "name": [
+          "Émile Clapeyron",
+          "Эмиль Клапейрон"
+        ]
+      },
+      "mendeleev": {
+        "name": [
+          "Dmitri Mendeleev",
+          "Дмитрий Менделеев"
+        ]
+      },
+      "maxwell": {
+        "name": [
+          "James Clerk Maxwell",
+          "Джеймс Клерк Максвелл"
+        ]
+      },
+      "stoney": {
+        "name": [
+          "George Johnstone Stoney",
+          "Джордж Джонстон Стони"
+        ]
+      },
+      "millikan": {
+        "name": [
+          "Robert Millikan",
+          "Роберт Милликен"
+        ]
+      },
+      "archimedes": {
+        "name": [
+          "Archimedes",
+          "Архимед"
+        ]
+      },
+      "william_jones": {
+        "name": [
+          "William Jones",
+          "Уильям Джонс"
+        ]
+      },
+      "euler": {
+        "name": [
+          "Leonhard Euler",
+          "Леонард Эйлер"
+        ]
+      },
+      "jacob_bernoulli": {
+        "name": [
+          "Jacob Bernoulli",
+          "Якоб Бернулли"
+        ]
+      },
+      "euclid": {
+        "name": [
+          "Euclid",
+          "Евклид"
+        ]
+      },
+      "mascheroni": {
+        "name": [
+          "Lorenzo Mascheroni",
+          "Лоренцо Маскерони"
+        ]
+      },
+      "bombelli": {
+        "name": [
+          "Rafael Bombelli",
+          "Рафаэль Бомбелли"
+        ]
+      }
+    },
+    "history_metadata": {
+      "version": "0.2.0",
+      "description": "Historical credits and representative date; events distinguish definition, discovery, measurement and notation.",
+      "date_semantics": "date is a representative historical milestone, not necessarily the first discovery or modern expression publication. Signed year/century: negative means BCE; no year zero. Unknown is explicit. Topic dates are not dates of individual mathematical rules."
+    },
+    "quantity_sources": {
+      "C001": {
+        "source": {
+          "edition": "SI 2019",
+          "url": "https://www.nist.gov/pml/special-publication-330/sp-330-section-2"
+        }
+      },
+      "C002": {
+        "source": {
+          "edition": "SI 2019",
+          "url": "https://www.bipm.org/en/measurement-units/si-defining-constants"
+        }
+      },
+      "C004": {
+        "source": {
+          "edition": "SI 2019",
+          "url": "https://www.nist.gov/pml/special-publication-330/sp-330-section-2"
+        }
+      },
+      "C005": {
+        "source": {
+          "edition": "SI 2019",
+          "url": "https://www.nist.gov/pml/special-publication-330/sp-330-section-2"
+        }
+      },
+      "C008": {
+        "source": {
+          "edition": "SI 2019",
+          "url": "https://www.nist.gov/pml/special-publication-330/sp-330-section-2"
+        }
+      },
+      "C009": {
+        "source": {
+          "edition": "SI 2019; ℏ = h/(2π)",
+          "url": "https://physics.nist.gov/cgi-bin/cuu/Value?hbar"
+        }
+      },
+      "C010": {
+        "source": {
+          "edition": "SI 2019",
+          "url": "https://physics.nist.gov/cgi-bin/cuu/Value?na"
+        },
+        "reference_url": "https://physics.nist.gov/cgi-bin/cuu/Value?na"
+      },
+      "C011": {
+        "reference_url": "https://physics.nist.gov/cgi-bin/cuu/Value?ep0"
+      }
+    },
+    "quantity_order": [
+      "Q001",
+      "Q002",
+      "Q003",
+      "Q004",
+      "Q005",
+      "Q006",
+      "Q007",
+      "Q008",
+      "Q009",
+      "Q010",
+      "Q011",
+      "Q012",
+      "Q013",
+      "Q014",
+      "Q015",
+      "Q016",
+      "Q017",
+      "Q018",
+      "Q019",
+      "Q020",
+      "Q021",
+      "Q022",
+      "Q023",
+      "Q024",
+      "Q025",
+      "Q026",
+      "Q027",
+      "Q028",
+      "Q029",
+      "Q030",
+      "Q031",
+      "Q032",
+      "Q033",
+      "Q034",
+      "Q035",
+      "Q036",
+      "Q037",
+      "Q038",
+      "Q039",
+      "Q040",
+      "Q041",
+      "C001",
+      "C002",
+      "C003",
+      "C004",
+      "C005",
+      "C006",
+      "C007",
+      "M001",
+      "M002",
+      "M003",
+      "M004",
+      "M009",
+      "M010",
+      "Q042",
+      "Q043",
+      "C008",
+      "Q044",
+      "Q045",
+      "Q047",
+      "Q048",
+      "Q049",
+      "C009",
+      "Q050",
+      "Q051",
+      "Q052",
+      "Q053",
+      "Q054",
+      "Q055",
+      "Q056",
+      "Q057",
+      "Q058",
+      "Q059",
+      "Q060",
+      "C010",
+      "C011",
+      "Q061",
+      "Q062"
+    ]
+  }
 }

@@ -4,7 +4,7 @@ const fs=require('node:fs'),path=require('node:path');
 const root=path.resolve(__dirname,'../..');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8'),json=p=>JSON.parse(read(p));
 const html=read('Projection/index.html'),catalog=require('./formula-catalog.fixture.cjs');
-const {usages}=json('Fis_data/usages.json'),applicability=json('Fis_data/applicability.contexts.json').records;
+const {usages}=require('./physical-registry.fixture.cjs').usage,applicability=json('Fis_data/applicability.contexts.json').records;
 const laws=catalog.formulas.filter(l=>l.domain==='geometry');
 assert.equal(laws.length,49);assert.equal(catalog.formula_count,172);
 const ids=new Map(Object.entries(usages).flatMap(([qid,list])=>list.map(u=>[u.name_id,{qid,u}])));

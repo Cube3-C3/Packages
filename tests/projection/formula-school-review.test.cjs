@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 const root=path.resolve(__dirname,'../..'),read=p=>fs.readFileSync(path.join(root,p),'utf8'),json=p=>JSON.parse(read(p));
 require('./content-policy.fixture.cjs');
-const raw=json('Fis_data/physi_formulas.catalog.json'),usages=json('Fis_data/usages.json');
+const raw=json('Fis_data/physi_formulas.catalog.json'),usages=require('./physical-registry.fixture.cjs').usage;
 const {hydrateFormulaCatalog:decode}=require('../../shared/formula_catalog.cjs'),catalog=decode(raw,usages);
 const by=(c,id)=>c.formulas.find(l=>l.law_id===id);
 const html=read('Projection/index.html'),filter={grade:'all'};

@@ -4,8 +4,8 @@
   "description": "Общий каталог физических и геометрических формул: двуязычные названия, смысл, условия применимости, домен и упорядоченные компоненты. Не содержит AST или исполнительных правил.",
   "source": {
     "component_references": [
-      "Fis_data/physi_quant.json",
-      "Fis_data/usages.json"
+      "Fis_data/quants.json",
+      "Fis_data/usage.json"
     ],
     "domain_registry": "Fis_data/domains.json",
     "verification": "OpenStax University Physics; reference_url per record; geometry: OpenStax Prealgebra and MathWorld, reference_url per record"
