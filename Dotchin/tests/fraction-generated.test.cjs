@@ -1,10 +1,14 @@
 'use strict';
 const fs=require('node:fs'), assert=require('node:assert/strict'), F=require('./fractions/cases.json');
 const source=fs.readFileSync(require('node:path').join(__dirname,'../editor-core.js'),'utf8');
-const {Editor}=new Function(source+';return dotchinCore')();
+const {Editor,registry}=new Function(source+';return dotchinCore')();
 const results=[], summary={};
 function run(group,spec,check){
- const editor=new Editor({fractionShells:true}),trace=[];
+ // Retain legacy six-floor ownership / delete checks in a wider profile.
+ // The production rejection is exercised separately in row-limits.test.cjs.
+ const floors=spec.input.split(/[/÷]/u).length;
+ const options=floors===6?{registry:{...registry,limits:{...registry.limits,floors}}}:{};
+ const editor=new Editor({fractionShells:true,...options}),trace=[];
  const snap=v=>({text:v.text,caret:v.caret,edge:v.fractionAddress?.edge,continuation:editor.fractionCursor?.continuation,role:v.spatial?.role,complete:v.complete,history:editor.history.length,rejection:v.rejection?.reason,ids:v.map.map(m=>m.id)});
  function step(type,args={}){
    const event={type,...args},record={event};trace.push(record);

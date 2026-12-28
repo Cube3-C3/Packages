@@ -84,7 +84,26 @@ function transitionVisuals(field,before,action){
 
 // A closed authored (a + b/c) is an additive group, not a new
 // arithmetic operation. The sole plus may be folded in its projection.
-function presentDotchin(field,v,{linearCollections=false}={}){
+// Retain the MathML row only for an unchanged prefix of complete glyphs.
+// Any structural change, selection replacement or ambiguous address takes
+// the ordinary projection path, including all enclosure and motion effects.
+function plainTail(field,v){
+  if(!v.complete||!field.renderComplete||!v.text||!field.renderText||
+     field.visualFlights?.size||field.enclosureInk?.length||field.composing||
+     Math.abs(v.map.length-field.units.length)!==1)return null;
+  const root=v.tree,body=root.parts[0],digits=body?.kind==='number'&&body.parts.length===1&&body.parts[0].kind==='integer';
+  if(root.kind!=='expression'||root.parts.length!==1)return null;
+  if(!digits&&!(body?.kind==='binod'&&body.meta.implicit&&body.parts.length===v.map.length&&
+      body.parts.every(p=>p.kind==='variable'&&p.parts.length===1&&p.parts[0].kind==='variable_base'&&p.parts[0].parts.length===1)))return null;
+  const leaf=digits?body.parts[0]:body;
+  const row=field.formula.firstElementChild?.firstElementChild?.firstElementChild;
+  const parent=digits?row?.firstElementChild:row;
+  if(parent?.getAttribute('data-block')!==leaf.id||parent.childElementCount!==field.units.length||
+      !v.map.every((m,i)=>!m.draft&&m.origin!=='AUTO'&&(digits?/^[0-9]$/:/^[a-zA-Z]$/).test(m.char)&&
+        (i>=field.units.length||field.units[i].key==='glyph:'+m.id&&field.units[i].dom.textContent===m.char)))return null;
+  return {parent,leaf,digits};
+}
+function presentDotchin(field,v,{linearCollections=false,tail=null}={}){
 function authoredMixedJoin(group,complete){
   if(group?.kind!=='expression'||!group.meta.grouped||!group.meta.closed||!complete(group))return null;
   const [open,sum,close]=group.parts;
@@ -393,6 +412,18 @@ if(ms.some(m=>m.draft))dom.classList.add('is-draft');
       }
       default:return row(parts,n.id);
     }
+  }
+  if(tail){
+    const {parent,leaf,digits}=tail;
+    if(v.map.length>field.units.length){
+      const last=leaf.parts.at(-1);
+      parent.append(digits?glyph([last],'mn'):node(last));
+      field.units.push(...units);
+    }else{
+      parent.lastElementChild.remove();
+      field.units.pop();
+    }
+    return;
   }
   const result=math('math');result.setAttribute('display','inline');result.setAttribute('displaystyle','true');result.setAttribute('aria-hidden','true');
   if(!v.text){const placeholder=math('mtext');placeholder.textContent='Введите выражение';placeholder.classList.add('placeholder');result.append(placeholder);}
@@ -1415,8 +1446,12 @@ function createField(x,y,permanent=false){
     // Complete expressions have no caret-dependent hole or draft projection.
     // Keep the settled MathML and its geometry on address-only events.
     const same=v.complete&&field.renderComplete&&v.revision===field.renderRevision&&v.text===field.renderText;
-    const before=same?null:visualSnapshot(field),enclosuresBefore=same?null:enclosureSnapshot(field);
-    if(!same){
+    const tail=!same&&plainTail(field,v);
+    const before=same||tail?null:visualSnapshot(field),enclosuresBefore=same||tail?null:enclosureSnapshot(field);
+    if(tail){
+      presentDotchin(field,v,{tail});
+      field.layout=null;
+    }else if(!same){
       const view=presentDotchin(field,v);
       formula.replaceChildren(view.dom);field.units=view.units;field.zones=view.zones||[];
       settleEnclosures(field,enclosuresBefore);
@@ -1426,7 +1461,7 @@ function createField(x,y,permanent=false){
     if(!field.composing)composition.textContent=v.logicalDraft??'';
     root.classList.toggle('empty',!v.text);root.classList.toggle('waiting',!v.complete);description.textContent=v.text||'Пустое выражение';
     const message=v.rejection?`Правка отклонена: ${v.rejection.reason}`:v.rollback?'Незавершённая правка':v.complete?'Выражение подтверждено':'Ожидается завершение';state.className='state '+(v.rejection?'rejected':v.complete?'complete':'wait');state.title=message;state.setAttribute('aria-label',message);input.setAttribute('aria-invalid',String(!!v.rejection));
-    updateWorkspaceHint();field.move(field.x,field.y);field.paint(false,v);if(!same)transitionVisuals(field,before,action);field.schedule(true);
+    updateWorkspaceHint();field.move(field.x,field.y);field.paint(false,v);if(!same&&!tail)transitionVisuals(field,before,action);field.schedule(true);
   };
   field.act=event=>{
     if(field.removed||field.softDeleted)return;
