@@ -1,8 +1,8 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const root=path.resolve(__dirname,'../..'),read=file=>fs.readFileSync(path.join(root,file),'utf8'),json=file=>JSON.parse(read(file));
-const transformations=json('math_data/transformations.catalog.json'),inference=json('math_data/inference.catalog.json');
-const rules=transformations.rules.filter(r=>/^FBS\d{3}$/.test(r.rule_id));
+const transformations=require('./law-registry.fixture.cjs').transformations,inference=require('./law-registry.fixture.cjs').inference;
+const rules=transformations.rules.filter(r=>/^FBS\d{3}$/.test(r.legacy_id));
 assert.equal(rules.length,64);
 assert.equal(new Set(rules.map(r=>r.rule_id)).size,64);
 assert.ok(rules.every(r=>r.mode==='manual_only'&&!/[±∓]/u.test(r.rewrite)));

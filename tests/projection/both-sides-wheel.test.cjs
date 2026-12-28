@@ -97,5 +97,5 @@ function run(html,records){
 
 const root=path.resolve(__dirname,'../..');
 const html=fs.readFileSync(path.join(root,'Projection/index.html'),'utf8');
-const records=['transformations','inference'].flatMap(source=>JSON.parse(fs.readFileSync(path.join(root,'math_data',source+'.catalog.json'),'utf8')).rules.map(raw=>({source,raw,id:raw.rule_id,key:source+':'+raw.rule_id})));
+const records=['transformations','inference'].flatMap(source=>require('./law-registry.fixture.cjs')[source].rules.map(raw=>({source,raw,id:raw.rule_id,key:source+':'+raw.rule_id})));
 console.log('PASS',run(html,records));

@@ -21,8 +21,8 @@
       ],
       "preview_count": 2,
       "preview": [
-        "A001",
-        "A009"
+        "T001",
+        "T007"
       ],
       "groups": [
         {
@@ -34,27 +34,27 @@
           "rules": [
             {
               "source": "transformations",
-              "id": "A001",
+              "id": "T001",
               "min_grade": 5
             },
             {
               "source": "transformations",
-              "id": "A003",
+              "id": "T002",
               "min_grade": 5
             },
             {
               "source": "transformations",
-              "id": "A007",
+              "id": "T006",
               "min_grade": 5
             },
             {
               "source": "transformations",
-              "id": "R001",
+              "id": "T012",
               "min_grade": 5
             },
             {
               "source": "transformations",
-              "id": "A015",
+              "id": "T011",
               "min_grade": 7
             }
           ]
@@ -68,32 +68,32 @@
           "rules": [
             {
               "source": "transformations",
-              "id": "A004",
+              "id": "T003",
               "min_grade": 5
             },
             {
               "source": "transformations",
-              "id": "A005",
+              "id": "T004",
               "min_grade": 6
             },
             {
               "source": "transformations",
-              "id": "A009",
+              "id": "T007",
               "min_grade": 5
             },
             {
               "source": "transformations",
-              "id": "A011",
+              "id": "T008",
               "min_grade": 6
             },
             {
               "source": "transformations",
-              "id": "R002",
+              "id": "T013",
               "min_grade": 5
             },
             {
               "source": "transformations",
-              "id": "L008",
+              "id": "T089",
               "min_grade": 11
             }
           ]
@@ -107,22 +107,22 @@
           "rules": [
             {
               "source": "transformations",
-              "id": "R003",
+              "id": "T014",
               "min_grade": 5
             },
             {
               "source": "transformations",
-              "id": "P001",
+              "id": "T021",
               "min_grade": 7
             },
             {
               "source": "transformations",
-              "id": "T005",
+              "id": "T043",
               "min_grade": 10
             },
             {
               "source": "transformations",
-              "id": "L009",
+              "id": "T090",
               "min_grade": 11
             }
           ]
@@ -136,32 +136,32 @@
           "rules": [
             {
               "source": "transformations",
-              "id": "A006",
+              "id": "T005",
               "min_grade": 6
             },
             {
               "source": "transformations",
-              "id": "S001",
+              "id": "T031",
               "min_grade": 8
             },
             {
               "source": "transformations",
-              "id": "S002",
+              "id": "T032",
               "min_grade": 8
             },
             {
               "source": "transformations",
-              "id": "S006",
+              "id": "T036",
               "min_grade": 6
             },
             {
               "source": "transformations",
-              "id": "L014",
+              "id": "T095",
               "min_grade": 11
             },
             {
               "source": "transformations",
-              "id": "L015",
+              "id": "T096",
               "min_grade": 11
             }
           ]
@@ -180,8 +180,8 @@
       ],
       "preview_count": 2,
       "preview": [
-        "NUM005",
-        "NUM010"
+        "E032",
+        "E033"
       ],
       "groups": [
         {
@@ -193,27 +193,27 @@
           "rules": [
             {
               "source": "inference",
-              "id": "NUM004",
+              "id": "E031",
               "min_grade": 5
             },
             {
               "source": "inference",
-              "id": "NUM005",
+              "id": "E032",
               "min_grade": 5
             },
             {
               "source": "inference",
-              "id": "NUM001",
+              "id": "E028",
               "min_grade": 6
             },
             {
               "source": "inference",
-              "id": "NUM002",
+              "id": "E029",
               "min_grade": 7
             },
             {
               "source": "inference",
-              "id": "NUM003",
+              "id": "E030",
               "min_grade": 8
             }
           ]
@@ -227,57 +227,57 @@
           "rules": [
             {
               "source": "inference",
-              "id": "NUM010",
+              "id": "E033",
               "min_grade": 5
             },
             {
               "source": "inference",
-              "id": "NUM011",
+              "id": "E034",
               "min_grade": 5
             },
             {
               "source": "inference",
-              "id": "NUM020",
+              "id": "E035",
               "min_grade": 6
             },
             {
               "source": "inference",
-              "id": "NUM021",
+              "id": "E036",
               "min_grade": 6
             },
             {
               "source": "inference",
-              "id": "NUM022",
+              "id": "E037",
               "min_grade": 6
             },
             {
               "source": "inference",
-              "id": "NUM030",
+              "id": "E040",
               "min_grade": 7
             },
             {
               "source": "inference",
-              "id": "NUM031",
+              "id": "E041",
               "min_grade": 7
             },
             {
               "source": "inference",
-              "id": "NUM032",
+              "id": "E042",
               "min_grade": 7
             },
             {
               "source": "inference",
-              "id": "NUM040",
+              "id": "E046",
               "min_grade": 9
             },
             {
               "source": "inference",
-              "id": "NUM041",
+              "id": "E047",
               "min_grade": 9
             },
             {
               "source": "inference",
-              "id": "NUM042",
+              "id": "E048",
               "min_grade": 9
             }
           ]
@@ -291,12 +291,12 @@
           "rules": [
             {
               "source": "inference",
-              "id": "NUM033",
+              "id": "E043",
               "min_grade": 7
             },
             {
               "source": "inference",
-              "id": "NUM043",
+              "id": "E049",
               "min_grade": 9
             }
           ]
@@ -310,32 +310,32 @@
           "rules": [
             {
               "source": "inference",
-              "id": "NUM024",
+              "id": "E038",
               "min_grade": 6
             },
             {
               "source": "inference",
-              "id": "NUM025",
+              "id": "E039",
               "min_grade": 6
             },
             {
               "source": "inference",
-              "id": "NUM034",
+              "id": "E044",
               "min_grade": 7
             },
             {
               "source": "inference",
-              "id": "NUM035",
+              "id": "E045",
               "min_grade": 7
             },
             {
               "source": "inference",
-              "id": "NUM044",
+              "id": "E050",
               "min_grade": 9
             },
             {
               "source": "inference",
-              "id": "NUM045",
+              "id": "E051",
               "min_grade": 9
             }
           ]
@@ -354,8 +354,8 @@
       ],
       "preview_count": 2,
       "preview": [
-        "A012",
-        "A013"
+        "T009",
+        "T010"
       ],
       "groups": [
         {
@@ -367,7 +367,7 @@
           "rules": [
             {
               "source": "transformations",
-              "id": "A012",
+              "id": "T009",
               "min_grade": 6
             }
           ]
@@ -381,7 +381,7 @@
           "rules": [
             {
               "source": "transformations",
-              "id": "A013",
+              "id": "T010",
               "min_grade": 6
             }
           ]
@@ -400,8 +400,8 @@
       ],
       "preview_count": 2,
       "preview": [
-        "R004",
-        "R007"
+        "T015",
+        "T018"
       ],
       "groups": [
         {
@@ -413,7 +413,7 @@
           "rules": [
             {
               "source": "transformations",
-              "id": "R004",
+              "id": "T015",
               "min_grade": 5
             }
           ]
@@ -427,17 +427,17 @@
           "rules": [
             {
               "source": "transformations",
-              "id": "R005",
+              "id": "T016",
               "min_grade": 5
             },
             {
               "source": "transformations",
-              "id": "R006",
+              "id": "T017",
               "min_grade": 5
             },
             {
               "source": "transformations",
-              "id": "R007",
+              "id": "T018",
               "min_grade": 6
             }
           ]
@@ -451,12 +451,12 @@
           "rules": [
             {
               "source": "transformations",
-              "id": "R008",
+              "id": "T019",
               "min_grade": 5
             },
             {
               "source": "transformations",
-              "id": "R009",
+              "id": "T020",
               "min_grade": 6
             }
           ]
@@ -475,8 +475,8 @@
       ],
       "preview_count": 2,
       "preview": [
-        "P006",
-        "P003"
+        "T026",
+        "T023"
       ],
       "groups": [
         {
@@ -488,17 +488,17 @@
           "rules": [
             {
               "source": "transformations",
-              "id": "P003",
+              "id": "T023",
               "min_grade": 8
             },
             {
               "source": "transformations",
-              "id": "P004",
+              "id": "T024",
               "min_grade": 8
             },
             {
               "source": "transformations",
-              "id": "P005",
+              "id": "T025",
               "min_grade": 8
             }
           ]
@@ -512,17 +512,17 @@
           "rules": [
             {
               "source": "transformations",
-              "id": "P006",
+              "id": "T026",
               "min_grade": 7
             },
             {
               "source": "transformations",
-              "id": "P007",
+              "id": "T027",
               "min_grade": 7
             },
             {
               "source": "transformations",
-              "id": "P008",
+              "id": "T028",
               "min_grade": 7
             }
           ]
@@ -536,7 +536,7 @@
           "rules": [
             {
               "source": "transformations",
-              "id": "P002",
+              "id": "T022",
               "min_grade": 8
             }
           ]
@@ -550,47 +550,47 @@
           "rules": [
             {
               "source": "inference",
-              "id": "NUM050",
+              "id": "E052",
               "min_grade": 5
             },
             {
               "source": "inference",
-              "id": "NUM051",
+              "id": "E053",
               "min_grade": 7
             },
             {
               "source": "inference",
-              "id": "NUM052",
+              "id": "E054",
               "min_grade": 7
             },
             {
               "source": "inference",
-              "id": "NUM053",
+              "id": "E055",
               "min_grade": 8
             },
             {
               "source": "inference",
-              "id": "NUM054",
+              "id": "E056",
               "min_grade": 8
             },
             {
               "source": "inference",
-              "id": "NUM055",
+              "id": "E057",
               "min_grade": 8
             },
             {
               "source": "inference",
-              "id": "NUM057",
+              "id": "E059",
               "min_grade": 8
             },
             {
               "source": "inference",
-              "id": "NUM058",
+              "id": "E060",
               "min_grade": 8
             },
             {
               "source": "inference",
-              "id": "NUM059",
+              "id": "E061",
               "min_grade": 8
             }
           ]
@@ -609,8 +609,8 @@
       ],
       "preview_count": 2,
       "preview": [
-        "S003",
-        "POW002"
+        "T033",
+        "E022"
       ],
       "groups": [
         {
@@ -622,12 +622,12 @@
           "rules": [
             {
               "source": "transformations",
-              "id": "S003",
+              "id": "T033",
               "min_grade": 8
             },
             {
               "source": "transformations",
-              "id": "S004",
+              "id": "T034",
               "min_grade": 8
             }
           ]
@@ -641,7 +641,7 @@
           "rules": [
             {
               "source": "inference",
-              "id": "POW002",
+              "id": "E022",
               "min_grade": 8
             }
           ]
@@ -660,8 +660,8 @@
       ],
       "preview_count": 2,
       "preview": [
-        "S005",
-        "ABS002"
+        "T035",
+        "E024"
       ],
       "groups": [
         {
@@ -673,12 +673,12 @@
           "rules": [
             {
               "source": "transformations",
-              "id": "S005",
+              "id": "T035",
               "min_grade": 6
             },
             {
               "source": "transformations",
-              "id": "S007",
+              "id": "T037",
               "min_grade": 7
             }
           ]
@@ -692,7 +692,7 @@
           "rules": [
             {
               "source": "transformations",
-              "id": "S008",
+              "id": "T038",
               "min_grade": 6
             }
           ]
@@ -706,7 +706,7 @@
           "rules": [
             {
               "source": "inference",
-              "id": "ABS002",
+              "id": "E024",
               "min_grade": 7
             }
           ]
@@ -725,8 +725,8 @@
       ],
       "preview_count": 2,
       "preview": [
-        "EQ002",
-        "ORD001"
+        "E002",
+        "E007"
       ],
       "groups": [
         {
@@ -738,22 +738,22 @@
           "rules": [
             {
               "source": "transformations",
+              "id": "T071",
+              "min_grade": 5
+            },
+            {
+              "source": "inference",
               "id": "E001",
               "min_grade": 5
             },
             {
               "source": "inference",
-              "id": "EQ001",
+              "id": "E011",
               "min_grade": 5
             },
             {
               "source": "inference",
-              "id": "ORD005",
-              "min_grade": 5
-            },
-            {
-              "source": "inference",
-              "id": "ORD006",
+              "id": "E012",
               "min_grade": 8
             }
           ]
@@ -767,27 +767,27 @@
           "rules": [
             {
               "source": "inference",
-              "id": "EQ002",
+              "id": "E002",
               "min_grade": 5
             },
             {
               "source": "inference",
-              "id": "ORD001",
+              "id": "E007",
               "min_grade": 5
             },
             {
               "source": "inference",
-              "id": "ORD002",
+              "id": "E008",
               "min_grade": 8
             },
             {
               "source": "inference",
-              "id": "ORD003",
+              "id": "E009",
               "min_grade": 8
             },
             {
               "source": "inference",
-              "id": "ORD004",
+              "id": "E010",
               "min_grade": 8
             }
           ]
@@ -801,12 +801,12 @@
           "rules": [
             {
               "source": "inference",
-              "id": "EQ003",
+              "id": "E003",
               "min_grade": 7
             },
             {
               "source": "inference",
-              "id": "EQ004",
+              "id": "E004",
               "min_grade": 7
             }
           ]
@@ -820,12 +820,12 @@
           "rules": [
             {
               "source": "transformations",
-              "id": "E005",
+              "id": "T075",
               "min_grade": 7
             },
             {
               "source": "transformations",
-              "id": "E006",
+              "id": "T076",
               "min_grade": 8
             }
           ]
@@ -844,8 +844,8 @@
       ],
       "preview_count": 2,
       "preview": [
-        "NEG002",
-        "ORD008"
+        "E019",
+        "E014"
       ],
       "groups": [
         {
@@ -857,17 +857,17 @@
           "rules": [
             {
               "source": "inference",
-              "id": "NEG001",
+              "id": "E018",
               "min_grade": 8
             },
             {
               "source": "inference",
-              "id": "NEG002",
+              "id": "E019",
               "min_grade": 8
             },
             {
               "source": "inference",
-              "id": "NEG003",
+              "id": "E020",
               "min_grade": 8
             }
           ]
@@ -881,12 +881,12 @@
           "rules": [
             {
               "source": "inference",
-              "id": "ORD007",
+              "id": "E013",
               "min_grade": 8
             },
             {
               "source": "inference",
-              "id": "ORD008",
+              "id": "E014",
               "min_grade": 8
             }
           ]
@@ -905,8 +905,8 @@
       ],
       "preview_count": 2,
       "preview": [
-        "T001",
-        "T003"
+        "T039",
+        "T041"
       ],
       "groups": [
         {
@@ -918,12 +918,12 @@
           "rules": [
             {
               "source": "transformations",
-              "id": "T001",
+              "id": "T039",
               "min_grade": 10
             },
             {
               "source": "transformations",
-              "id": "T002",
+              "id": "T040",
               "min_grade": 10
             }
           ]
@@ -937,12 +937,12 @@
           "rules": [
             {
               "source": "transformations",
-              "id": "T003",
+              "id": "T041",
               "min_grade": 10
             },
             {
               "source": "transformations",
-              "id": "T004",
+              "id": "T042",
               "min_grade": 10
             }
           ]
@@ -961,8 +961,8 @@
       ],
       "preview_count": 2,
       "preview": [
-        "T006",
-        "T015"
+        "T044",
+        "T053"
       ],
       "groups": [
         {
@@ -974,32 +974,32 @@
           "rules": [
             {
               "source": "transformations",
-              "id": "T006",
+              "id": "T044",
               "min_grade": 10
             },
             {
               "source": "transformations",
-              "id": "T007",
+              "id": "T045",
               "min_grade": 10
             },
             {
               "source": "transformations",
-              "id": "T008",
+              "id": "T046",
               "min_grade": 10
             },
             {
               "source": "transformations",
-              "id": "T009",
+              "id": "T047",
               "min_grade": 10
             },
             {
               "source": "transformations",
-              "id": "T010",
+              "id": "T048",
               "min_grade": 10
             },
             {
               "source": "transformations",
-              "id": "T011",
+              "id": "T049",
               "min_grade": 10
             }
           ]
@@ -1013,17 +1013,17 @@
           "rules": [
             {
               "source": "transformations",
-              "id": "T012",
+              "id": "T050",
               "min_grade": 10
             },
             {
               "source": "transformations",
-              "id": "T013",
+              "id": "T051",
               "min_grade": 10
             },
             {
               "source": "transformations",
-              "id": "T014",
+              "id": "T052",
               "min_grade": 10
             }
           ]
@@ -1037,12 +1037,12 @@
           "rules": [
             {
               "source": "transformations",
-              "id": "T015",
+              "id": "T053",
               "min_grade": 10
             },
             {
               "source": "transformations",
-              "id": "T016",
+              "id": "T054",
               "min_grade": 10
             }
           ]
@@ -1056,22 +1056,22 @@
           "rules": [
             {
               "source": "transformations",
-              "id": "T017",
+              "id": "T055",
               "min_grade": 10
             },
             {
               "source": "transformations",
-              "id": "T018",
+              "id": "T056",
               "min_grade": 10
             },
             {
               "source": "transformations",
-              "id": "T019",
+              "id": "T057",
               "min_grade": 10
             },
             {
               "source": "transformations",
-              "id": "T020",
+              "id": "T058",
               "min_grade": 10
             }
           ]
@@ -1085,17 +1085,17 @@
           "rules": [
             {
               "source": "transformations",
-              "id": "T021",
+              "id": "T059",
               "min_grade": 10
             },
             {
               "source": "transformations",
-              "id": "T022",
+              "id": "T060",
               "min_grade": 10
             },
             {
               "source": "transformations",
-              "id": "T023",
+              "id": "T061",
               "min_grade": 10
             }
           ]
@@ -1109,42 +1109,42 @@
           "rules": [
             {
               "source": "transformations",
-              "id": "T024",
+              "id": "T062",
               "min_grade": 10
             },
             {
               "source": "transformations",
-              "id": "T025",
+              "id": "T063",
               "min_grade": 10
             },
             {
               "source": "transformations",
-              "id": "T026",
+              "id": "T064",
               "min_grade": 10
             },
             {
               "source": "transformations",
-              "id": "T027",
+              "id": "T065",
               "min_grade": 10
             },
             {
               "source": "transformations",
-              "id": "T028",
+              "id": "T066",
               "min_grade": 10
             },
             {
               "source": "transformations",
-              "id": "T029",
+              "id": "T067",
               "min_grade": 10
             },
             {
               "source": "transformations",
-              "id": "T030",
+              "id": "T068",
               "min_grade": 10
             },
             {
               "source": "transformations",
-              "id": "T031",
+              "id": "T069",
               "min_grade": 10
             }
           ]
@@ -1163,8 +1163,8 @@
       ],
       "preview_count": 2,
       "preview": [
-        "L010",
-        "LOG001"
+        "T091",
+        "E025"
       ],
       "groups": [
         {
@@ -1176,32 +1176,32 @@
           "rules": [
             {
               "source": "transformations",
-              "id": "L007",
+              "id": "T070",
               "min_grade": 11
             },
             {
               "source": "transformations",
-              "id": "L010",
+              "id": "T091",
               "min_grade": 11
             },
             {
               "source": "transformations",
-              "id": "L011",
+              "id": "T092",
               "min_grade": 11
             },
             {
               "source": "transformations",
-              "id": "L012",
+              "id": "T093",
               "min_grade": 11
             },
             {
               "source": "transformations",
-              "id": "L013",
+              "id": "T094",
               "min_grade": 11
             },
             {
               "source": "transformations",
-              "id": "L018",
+              "id": "T099",
               "min_grade": 11
             }
           ]
@@ -1215,22 +1215,22 @@
           "rules": [
             {
               "source": "transformations",
-              "id": "L016",
+              "id": "T097",
               "min_grade": 11
             },
             {
               "source": "transformations",
-              "id": "L017",
+              "id": "T098",
               "min_grade": 11
             },
             {
               "source": "transformations",
-              "id": "L019",
+              "id": "T100",
               "min_grade": 11
             },
             {
               "source": "transformations",
-              "id": "L020",
+              "id": "T101",
               "min_grade": 11
             }
           ]
@@ -1244,17 +1244,17 @@
           "rules": [
             {
               "source": "inference",
-              "id": "LOG001",
+              "id": "E025",
               "min_grade": 11
             },
             {
               "source": "inference",
-              "id": "LOG002",
+              "id": "E026",
               "min_grade": 11
             },
             {
               "source": "inference",
-              "id": "LOG003",
+              "id": "E027",
               "min_grade": 11
             }
           ]
@@ -1273,8 +1273,8 @@
       ],
       "preview_count": 2,
       "preview": [
-        "P009",
-        "P010"
+        "T029",
+        "T030"
       ],
       "groups": [
         {
@@ -1286,12 +1286,12 @@
           "rules": [
             {
               "source": "transformations",
-              "id": "P009",
+              "id": "T029",
               "min_grade": 7
             },
             {
               "source": "transformations",
-              "id": "P010",
+              "id": "T030",
               "min_grade": 7
             }
           ]
@@ -1310,8 +1310,8 @@
       ],
       "preview_count": 2,
       "preview": [
-        "POW001",
-        "ABS001"
+        "E021",
+        "E023"
       ],
       "groups": [
         {
@@ -1323,12 +1323,12 @@
           "rules": [
             {
               "source": "inference",
-              "id": "ABS001",
+              "id": "E023",
               "min_grade": 7
             },
             {
               "source": "inference",
-              "id": "POW001",
+              "id": "E021",
               "min_grade": 8
             }
           ]
@@ -1342,7 +1342,7 @@
           "rules": [
             {
               "source": "inference",
-              "id": "NUM056",
+              "id": "E058",
               "min_grade": 8
             }
           ]

@@ -64,19 +64,19 @@ for(const law of laws){
 }
 assert.equal(forms,77);assert.equal(components,279);assert.equal(checks,231);
 const examples=[
- ['G009/heron',{p:6,a:3,b:4,c:5},6],
- ['G009/circumradius',{a:3,b:4,c:5,R:2.5},6],
- ['G009/sine',{a:3,b:4,α:Math.PI/2},6],
- ['G013/side',{n:4,a:2,π:Math.PI},4],
- ['G015/source',{π:Math.PI,R:3},6*Math.PI],
- ['G018/source',{π:Math.PI,R:2,α:90},Math.PI],
- ['G023/source',{a:3},27],
- ['G028/right',{'P_[осн]':12,h:5,'S_[осн]':9},78],
- ['G035/source',{h:3,'S_[1]':16,'S_[2]':4},28],
- ['G038/source',{π:Math.PI,R:2,h:3},12*Math.PI],
- ['G041/source',{π:Math.PI,R:2,h:3},4*Math.PI],
- ['G044/source',{π:Math.PI,h:3,R:3,r:1},13*Math.PI],
- ['G046/source',{π:Math.PI,R:3},36*Math.PI]
+ ['P132/heron',{p:6,a:3,b:4,c:5},6],
+ ['P132/circumradius',{a:3,b:4,c:5,R:2.5},6],
+ ['P132/sine',{a:3,b:4,α:Math.PI/2},6],
+ ['P136/side',{n:4,a:2,π:Math.PI},4],
+ ['P138/source',{π:Math.PI,R:3},6*Math.PI],
+ ['P141/source',{π:Math.PI,R:2,α:90},Math.PI],
+ ['P146/source',{a:3},27],
+ ['P151/right',{'P_[осн]':12,h:5,'S_[осн]':9},78],
+ ['P158/source',{h:3,'S_[1]':16,'S_[2]':4},28],
+ ['P161/source',{π:Math.PI,R:2,h:3},12*Math.PI],
+ ['P164/source',{π:Math.PI,R:2,h:3},4*Math.PI],
+ ['P167/source',{π:Math.PI,h:3,R:3,r:1},13*Math.PI],
+ ['P169/source',{π:Math.PI,R:3},36*Math.PI]
 ];
 for(const [key,vals,expected] of examples)close(evaluate(parsed.get(key),vals),expected,key);
 console.log('PASS',laws.length,'geometry laws,',forms,'forms in Projection and Matchin,',checks,'numeric parser cases,',examples.length,'known-value examples');

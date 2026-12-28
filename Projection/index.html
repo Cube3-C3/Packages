@@ -599,6 +599,115 @@ const ProjectionData = (() => {
     return {quants:expandedQuants,usage:expandedUsage};
   }
   // END PHYSICAL REGISTRY CODEC
+  // BEGIN LAW REGISTRY CODEC (generated mirror of shared/law_registry.cjs)
+  // The law string is authoritative. This lexical projection extracts notation
+  // occurrences only; the mathematical parser and proof engine remain Matchin's.
+  function lawOccurrences(lines) {
+    const functions = /^(?:sqrt|root|sin|cos|tan|cot|tg|ctg|log|ln|exp|abs|arcsin|arccos|arctan|min|max|lim)(?=\s*\()/u;
+    const atom = /^[\p{L}](?:_\[[^\]]+\]|_[\p{L}\p{N}]+)?/u;
+    const out=[];
+    for(const [index,line] of lines.entries()){
+      let s=line;
+      while(s){
+        const fun=functions.exec(s);if(fun){s=s.slice(fun[0].length);continue;}
+        const vector=/^vec\(([^()]*)\)/u.exec(s);if(vector){out.push({symbol:vector[0],line:index+1});s=s.slice(vector[0].length);continue;}
+        if(/^Δ(?=[\p{L}])/u.test(s)){s=s.slice(1);continue;}
+        const m=atom.exec(s);
+        if(m){out.push({symbol:m[0],line:index+1});s=s.slice(m[0].length);continue;}
+        s=s.slice(1);
+      }
+    }
+    return out;
+  }
+  function lawNotationKey(symbol){
+    return symbol.replace(/^vec\((.*)\)$/u,'$1').replace(/_+$/u,'').replace(/_\[([^\]]+)\]/gu,'_$1');
+  }
+  function lawUsageResolver(usages,domains,quants){
+    const rows=[],byId=new Map(),types=new Map();
+    for(const groups of Object.values(quants?.quantities||{}))for(const group of Object.values(groups))for(const q of group)types.set(q.id,q.math_kind?.[0]);
+    for(const [qid,items] of Object.entries(usages?.usages||{}))for(const u of items){const row={...u,qid};rows.push(row);byId.set(u.name_id,row);}
+    const lineage=id=>{const out=[];while(id&&!out.includes(id)){out.push(id);id=domains?.domains?.[id]?.parent;}return out;};
+    function resolve(symbol,domain){
+      const key=lawNotationKey(symbol),base=key.split('_')[0];
+      const candidates=rows.map(u=>{
+        const names=[u.symbol,...(u.aliases||[])].map(lawNotationKey);
+        const exact=names.includes(key),generic=u.notation_kind!=='fixed'&&names.includes(base);
+        if(!exact&&!generic)return null;
+        const ds=u.domains||[],score=ds.some(d=>d===domain)?6:ds.some(d=>lineage(d).includes(domain))?4:ds.some(d=>lineage(domain).includes(d))?3:ds.includes('general')?1:0;
+        return {u,score:(exact?20:10)+score};
+      }).filter(Boolean).sort((a,b)=>b.score-a.score);
+      return candidates.length&&(!candidates[1]||candidates[0].score>candidates[1].score)?candidates[0].u:null;
+    }
+    const representation=(symbol,qid)=> /^vec\(/u.test(symbol)||/_$/u.test(symbol)?'vector': /_(?:\[)?(?:[^\]]*,)?[xyz](?:\])?$/u.test(symbol)&&['vector','pseudovector'].includes(types.get(qid))?'projection':['vector','pseudovector'].includes(types.get(qid))?'magnitude':'scalar';
+    return {resolve,byId,representation};
+  }
+  // Reconstruct the existing normalized formula contract, then the common
+  // formula codec resolves references and validates component identities.
+  function expandLawFormulas(catalog,usage,domains,quants,policy){
+    if(catalog?.schema_version!=='2.0.0'&&!catalog?.laws)return catalog;
+    if(catalog?.schema_version!=='2.0.0'||!catalog.laws||Array.isArray(catalog.laws))throw Error('Unsupported compact law registry');
+    const p=policy?.law_registry?.formulas;if(!p?.catalog||!p.entries)throw Error('Missing formula content policy');
+    const resolver=lawUsageResolver(usage,domains,quants);
+    const laws=catalog.laws;
+    function form(row,meta,lawId,domain,variant){
+      const {bindings={},symbols,expression,expression_ref,...rest}=row;
+      if(expression_ref&&(expression!==undefined||!/^P\d{3,}\/source$/.test(expression_ref)))throw Error('Invalid expression reference: '+lawId);
+      const source=expression_ref?laws[expression_ref.split('/')[0]]?.expression:expression;
+      if(typeof source!=='string'&&!Array.isArray(source))throw Error('Missing law expression '+lawId);
+      const lines=Array.isArray(source)?source:[source];
+      const scanned=lawOccurrences(lines);
+      const occurrences=symbols?symbols.map((symbol,i)=>({symbol,line:scanned[i]?.line})):scanned;
+      const components=occurrences.map((token,i)=>{
+        const b=bindings[i+1]||{},symbol=b.symbol??token.symbol;
+        const inferred=resolver.resolve(symbol,domain);
+        const u=b.usage?resolver.byId.get(b.usage):inferred;
+        const ref=b.ref_id??u?.qid,role=b.role??u?.role;
+        if(!ref||!role||b.usage&&!u)throw Error('Unresolved formula binding '+lawId+'/'+(i+1)+' '+symbol);
+        const {usage:chosen,legacy,...overrides}=b;
+        const c={symbol,representation:resolver.representation(symbol,ref),...(lines.length>1&&token.line?{line:token.line}:{}),...overrides};
+        if(legacy||!u||ref!==u.qid){c.ref_id=ref;c.role=role;}
+        else {c.usage_id=u.name_id;if(role!==u.role)c.role=role;delete c.ref_id;}
+        return c;
+      });
+      if(Object.keys(bindings).some(i=>!/^\d+$/.test(i)||+i<1||+i>components.length))throw Error('Invalid binding position '+lawId);
+      return {...meta,...rest,...(expression_ref?{expression_ref}:variant?{lines}:{expression:lines[0]}),components};
+    }
+    const formulas=Object.entries(laws).map(([law_id,row])=>{
+      const {forms,...base}=row,m=p.entries[law_id];
+      if(!m)throw Error('Missing formula policy '+law_id);
+      if(!/^P\d{3,}$/.test(law_id))throw Error('Invalid formula ID '+law_id);
+      const {forms:fm,history_ref,reference_url_ref,...meta}=m;
+      if(history_ref){if(!Object.hasOwn(p.history||{},history_ref))throw Error('Unknown history profile '+law_id);meta.history=p.history[history_ref];}
+      if(reference_url_ref){if(!Object.hasOwn(p.references||{},reference_url_ref))throw Error('Unknown source reference '+law_id);meta.reference_url=p.references[reference_url_ref];}
+      const out={law_id,...form(base,meta,law_id,row.domain,false)};
+      if(forms){const {variants,...settings}=forms;out.forms={...fm?.settings,...settings,variants:Object.entries(variants||{}).map(([id,v])=>({id,...form(v,fm?.variants?.[id],law_id+'/'+id,row.domain,true)}))};}
+      return out;
+    });
+    return {...p.catalog,formula_count:formulas.length,formulas};
+  }
+  function splitLawRule(text){
+    if(typeof text!=='string')throw Error('Missing law rule');
+    let depth=0,at=-1;for(let i=0;i<text.length;i++){const c=text[i];if(c==='('||c==='[')depth++;else if(c===')'||c===']')depth--;else if(depth===0&&(c==='⇔'||c==='⇒')){if(at>=0)throw Error('Multiple root transitions: '+text);at=i;}}
+    if(depth!==0||at<0||!text.slice(0,at).trim()||!text.slice(at+1).trim())throw Error('Invalid transition: '+text);
+    return [text.slice(0,at).trim(),text.slice(at+1).trim(),text[at]==='⇔'?'equivalence':'implication'];
+  }
+  function expandMathLaws(catalog,policy,kind){
+    if(catalog?.schema_version!=='2.0.0'&&!catalog?.laws)return catalog;
+    if(catalog?.schema_version!=='2.0.0'||!catalog.laws||Array.isArray(catalog.laws))throw Error('Unsupported compact law registry');
+    const p=policy?.law_registry?.[kind];if(!p?.catalog||!p.entries)throw Error('Missing '+kind+' content policy');
+    const inference=kind==='inference',prefix=inference?'E':'T';
+    const rules=Object.entries(catalog.laws).map(([rule_id,row])=>{
+      const {family,rule,conditions=null,normalize=false}=row,m=p.entries[rule_id]||{};
+      if(!new RegExp('^'+prefix+'[0-9]{3,}$').test(rule_id)||typeof family!=='string'||Object.keys(row).some(k=>!['family','rule','conditions','normalize'].includes(k)))throw Error('Invalid law '+rule_id);
+      const [input,output,connection]=splitLawRule(rule);
+      const {history,...meta}=m;
+      if(history&&!Object.hasOwn(p.history||{},history))throw Error('Unknown rule history '+rule_id);
+      if(Object.keys(meta).some(k=>!['legacy_id','min_grade','presentation_alias_of'].includes(k)))throw Error('Unexpected rule policy '+rule_id);
+      return {rule_id,family,mode:inference?'inference':normalize?'normalize':'manual_only',...(inference?{input,output,connection}:{rewrite:rule}),conditions,...meta,...(history?{history:p.history[history]}:{})};
+    });
+    return {...p.catalog,rule_count:rules.length,rules,derived_parameters:true};
+  }
+  // END LAW REGISTRY CODEC
   // BEGIN FORMULA CATALOG CODEC (generated mirror of shared/formula_catalog.cjs)
   function hydrateFormulaCatalog(catalog, usageRegistry) {
     // Expanded catalogues (including 1.2 and earlier) are idempotent.
@@ -675,10 +784,10 @@ const ProjectionData = (() => {
   const DEFAULT_REF = 'main';
   const FILES = Object.freeze({
     quantities:'Fis_data/quants.json', usages:'Fis_data/usage.json', units:'Fis_data/units.json',
-    domains:'Fis_data/domains.json', formulas:'Fis_data/physi_formulas.catalog.json',
+    domains:'Fis_data/domains.json', formulas:'Fis_data/formulas.json',
     filters:'Fis_data/Ontology/filter_ontology.json', presentation:'Fis_data/Ontology/presentation_ontology.json',
-    blocks:'math_data/block_registry.json', transformations:'math_data/transformations.catalog.json',
-    inference:'math_data/inference.catalog.json', knowledgeContexts:'math_data/knowledge.contexts.json',
+    blocks:'math_data/block_registry.json', transformations:'math_data/transforms.json',
+    inference:'math_data/inference.json', knowledgeContexts:'math_data/knowledge.contexts.json',
     contentPolicy:'Projection/content-policy.json'
   });
   // Compatibility with 0.5: algebra families were not explicitly listed in the ontology.
@@ -712,7 +821,7 @@ const ProjectionData = (() => {
       &&strings(n?.irrational_ids)&&strings(n?.unknown_ids)&&strings(n?.approximate_ids)&&integer(n.compact_decimal_digits,1,5)&&integer(n.irrational_digits,n.compact_decimal_digits,5)&&Number.isFinite(n.scientific_min)&&n.scientific_min>0&&Number.isFinite(n.scientific_max)&&n.scientific_max>n.scientific_min&&integer(n.finite_decimal_limit,1,4096)&&integer(n.periodic_decimal_limit,1,4096)
       &&labels(p.customary_metric_reference)&&bilingual(c?.both_sides?.title)&&order(c.both_sides.relation_order,['>','≥','=','≤','<'])&&order(c.both_sides.operation_order,['+','-','*','/'])&&bilingual(c?.functional_both_sides?.title)&&bilingual(c.functional_both_sides.search)&&order(c.functional_both_sides.operation_order,['power-even','power-odd','root-even','root-odd','reciprocal','absolute','exponential','logarithm'])&&map(c.functional_both_sides.operations)&&c.functional_both_sides.operation_order.every(id=>{const x=c.functional_both_sides.operations[id];return typeof x?.label==='string'&&x.label.length>0&&typeof x.expression==='string'&&x.expression.split('{x}').length===2;})&&bilingual(c?.series_parallel?.title)&&strings(p.legacy_algebra_families);
   }
-  const checks = {quantities:d=>d.quantities && typeof d.quantities==='object', usages:d=>(d.usages||d.symbols) && typeof (d.usages||d.symbols)==='object', units:d=>d.units && typeof d.units==='object', domains:d=>d.domains && typeof d.domains==='object', formulas:d=>Array.isArray(d.formulas), filters:d=>Array.isArray(d.subjects)&&d.subjects.length>0, presentation:d=>d.tree&&typeof d.tree==='object', blocks:d=>d.blocks&&typeof d.blocks==='object', transformations:d=>Array.isArray(d.rules), inference:d=>Array.isArray(d.rules), knowledgeContexts:d=>Array.isArray(d.posts),contentPolicy:validContentPolicy};
+  const checks = {quantities:d=>d.quantities && typeof d.quantities==='object', usages:d=>(d.usages||d.symbols) && typeof (d.usages||d.symbols)==='object', units:d=>d.units && typeof d.units==='object', domains:d=>d.domains && typeof d.domains==='object', formulas:d=>Array.isArray(d.formulas)||!!d.laws, filters:d=>Array.isArray(d.subjects)&&d.subjects.length>0, presentation:d=>d.tree&&typeof d.tree==='object', blocks:d=>d.blocks&&typeof d.blocks==='object', transformations:d=>Array.isArray(d.rules)||!!d.laws, inference:d=>Array.isArray(d.rules)||!!d.laws, knowledgeContexts:d=>Array.isArray(d.posts),contentPolicy:validContentPolicy};
   async function load(branch=DEFAULT_REF,fetcher=globalThis.fetch,previous=null,local=false){
     // Never mix raw responses from different heads of a moving branch.
     let revision=ref(branch);
@@ -734,9 +843,8 @@ const ProjectionData = (() => {
           cache:local?'no-cache':'force-cache',signal:AbortSignal.timeout(10000)
         });
         let response=await request(path);
-        if(response.status===404&&['quantities','usages'].includes(key)){
-          response=await request(key==='quantities'?'Fis_data/physi_quant.json':'Fis_data/usages.json');
-        }
+        const oldPaths={quantities:'Fis_data/physi_quant.json',usages:'Fis_data/usages.json',formulas:'Fis_data/physi_formulas.catalog.json',transformations:'math_data/transformations.catalog.json',inference:'math_data/inference.catalog.json'};
+        if(response.status===404&&oldPaths[key])response=await request(oldPaths[key]);
         if(!response.ok)throw Error('HTTP '+response.status);
         const json=await response.json();
         if(!json||!checks[key](json))throw Error('Неожиданная структура JSON');
@@ -752,10 +860,11 @@ const ProjectionData = (() => {
       try{const h=hydratePhysicalRegistry(data.quantities,data.usages,data.contentPolicy,data.units);data.quantities=h.quants;data.usages=h.usage;}
       catch(e){errors.usages=String(e.message||e);delete data.usages;}
     }
-    if(data.formulas?.normalization){
-      try{data.formulas=hydrateFormulaCatalog(data.formulas,data.usages);}
+    if(data.formulas?.normalization||data.formulas?.laws){
+      try{data.formulas=hydrateFormulaCatalog(expandLawFormulas(data.formulas,data.usages,data.domains,data.quantities,data.contentPolicy),data.usages);}
       catch(e){errors.formulas=String(e.message||e);delete data.formulas;}
     }
+    for(const [key,kind] of [['transformations','transforms'],['inference','inference']])try{data[key]=expandMathLaws(data[key],data.contentPolicy,kind);}catch(e){errors[key]=String(e.message||e);delete data[key];}
     if(Object.keys(errors).length){
       const error=Error(Object.entries(errors).map(([k,v])=>FILES[k]+': '+v).join('\n')||'Не удалось загрузить онтологию');error.errors=errors;throw error;
     }
@@ -801,7 +910,7 @@ const ProjectionData = (() => {
       const subject=type==='математическая константа'?'mathematics':type==='физическая величина'?'physics':null;
       if(subject)add('quantities',q.id,subject,'element',q,{type,status,usages:array(usageMap[q.id])});
     }
-    const formulaCatalogue=hydrateFormulaCatalog(data.formulas,data.usages);
+    const formulaCatalogue=hydrateFormulaCatalog(expandLawFormulas(data.formulas,data.usages,data.domains,data.quantities,data.contentPolicy),data.usages);
     for(const law of array(formulaCatalogue?.formulas)){
       const id=law.law_id??law.id;
       add('formulas',id,law.domain==='geometry'?'mathematics':'physics','law',law);
@@ -818,7 +927,7 @@ const ProjectionData = (() => {
         add('blocks',id,'mathematics','element',block,{definition});
       }
     }else for(const block of array(data.blocks?.components))add('blocks',block.id,'mathematics','element',block,{definition:data.blocks?.blocks?.[block.id]});
-    for(const source of ['transformations','inference'])for(const rule of array(data[source]?.rules))add(source,rule.rule_id??rule.id,'mathematics','law',rule);
+    for(const source of ['transformations','inference'])for(const rule of array(expandMathLaws(data[source],data.contentPolicy,source==='transformations'?'transforms':'inference')?.rules))add(source,rule.rule_id??rule.id,'mathematics','law',rule);
     for(const rule of array(data.knowledgeContexts?.geometry_rules))add('geometry',rule.id,'mathematics','law',rule);
     for(const source of ['statements','resources'])for(const item of array(data.knowledgeContexts?.[source])){
       add(source,item.id,item.subject,'law',item);
@@ -5530,7 +5639,9 @@ function make(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.
 const button=(text,handler,cls)=>{const b=make('button',text,cls);b.type='button';b.onclick=handler;return b};
 const store=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}};
 const save=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value))}catch{}};
-const favs=new Set(store('projection-feed-favorites-v1',[]));
+const legacyFavoriteKey='projection-feed-favorites-v1',lawFavoriteKey='projection-feed-favorites-v2';
+let favoriteKey=legacyFavoriteKey;
+const favs=new Set(store(favoriteKey,[]));
 function defaultFilters(){
  return {grade:'12',type:'all',author:'',period:'all',sort:'relevance',unit_sys:'SI',contentView:'general'};
 }
@@ -5539,18 +5650,30 @@ let snapshot=null,rows=[],registry=null,unitEngine=null,people={},state={lang:'r
 function toggleFavorite(key){
  if(favs.has(key))favs.delete(key);
  else favs.add(key);
- save('projection-feed-favorites-v1',[...favs]);
+ save(favoriteKey,[...favs]);
  return favs.has(key);
 }
 function migrateFavorites(records){
  let changed=false;
+ const laws=snapshot?.data?.contentPolicy?.law_registry,nextKey=laws?lawFavoriteKey:legacyFavoriteKey;
+ if(nextKey!==favoriteKey){
+  const stored=store(nextKey,null),previous=store(legacyFavoriteKey,[...favs]);
+  let items=stored??previous;
+  if(laws&&stored===null){
+   const map=new Map(Object.entries(laws.formulas.legacy_ids||{}).map(([a,b])=>['formulas:'+a,'formulas:'+b]));
+   for(const [source,kind] of [['transformations','transforms'],['inference','inference']])
+    for(const [id,p] of Object.entries(laws[kind].entries))if(p.legacy_id)map.set(source+':'+p.legacy_id,source+':'+id);
+   items=items.map(key=>map.get(key)||key);
+  }
+  favs.clear();for(const key of items)favs.add(key);favoriteKey=nextKey;changed=true;
+ }
  const aliases=[['collection:series-parallel',circuitKey],...knowledgePosts().filter(p=>p.scene||p.static_series).map(p=>[knowledgeKey(p),'etudes:'+p.id])];
  for(const [old,key] of aliases)if(favs.delete(old)){favs.add(key);changed=true;}
  for(const row of records){
   const c=bothSidesCase(row);if(!c||!favs.has(row.key))continue;
   favs.delete(row.key);favs.add(bothSidesCollectionKey(c.collection));changed=true;
  }
- if(changed)save('projection-feed-favorites-v1',[...favs]);
+ if(changed)save(favoriteKey,[...favs]);
 }
 
 const contextKey='projection-context-v1';

@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 const root=path.resolve(__dirname,'../..');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
-const raw=require('../../Fis_data/physi_formulas.catalog.json');
+const raw=require('./law-registry.fixture.cjs').formulas;
 const usages=require('./physical-registry.fixture.cjs').usage;
 const {hydrateFormulaCatalog:decode}=require('../../shared/formula_catalog.cjs');
 const expanded=decode(raw,usages);

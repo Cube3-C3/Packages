@@ -129,7 +129,7 @@ const createMatchinRuleExecutor = ({catalogue, algebra, syntax, matcher, domain,
             steps.push({rule:rule.id,orientation:reverse?'reverse':'forward',path,input:current,output:next,guards});
             // A powered base disappears at each application of L019. Its
             // quotient can then use the same coefficient route as user input.
-            return rule.id === 'L019' ? visit(next,path) : next;
+            return (rule.legacy_id??rule.id) === 'L019' ? visit(next,path) : next;
           }
         }
         return current;
@@ -182,13 +182,13 @@ const createMatchinRuleExecutor = ({catalogue, algebra, syntax, matcher, domain,
       if ((!hasLog(left) && !hasLog(right)) || !scalarRealSafe(left,context) || !scalarRealSafe(right,context)) return null;
       const cat = context.mathCatalogue;
       const automatic = cat.automatic.filter(rule => rule.family === 'logarithms' && rule.connection === 'equivalence');
-      const directed = automatic.filter(rule => logContractions.has(rule.id) || rule.id === 'L019').map(rule => {
-        const reverse = logContractions.has(rule.id);
+      const directed = automatic.filter(rule => logContractions.has(rule.legacy_id??rule.id) || (rule.legacy_id??rule.id) === 'L019').map(rule => {
+        const reverse = logContractions.has(rule.legacy_id??rule.id);
         return {rule,reverse,pattern:reverse?rule.rhs:rule.lhs,result:reverse?rule.lhs:rule.rhs};
       });
       const tryMatch = (pattern,tree,binding=new Map()) => matches(pattern,tree,binding,{work:0,limited:false},context);
-      const exactPower = automatic.find(rule => rule.id === 'L014');
-      const baseChange = cat.manual.find(rule => rule.id === 'L017' && rule.connection === 'equivalence');
+      const exactPower = automatic.find(rule => (rule.legacy_id??rule.id) === 'L014');
+      const baseChange = cat.manual.find(rule => (rule.legacy_id??rule.id) === 'L017' && rule.connection === 'equivalence');
       // A supplied exact exponent can witness L014 even when the argument is
       // already evaluated. Match it locally and verify the whole expression.
       function evaluatePower(from,to,path) {
@@ -276,10 +276,10 @@ const createMatchinRuleExecutor = ({catalogue, algebra, syntax, matcher, domain,
       for (const rule of cat.manual.filter(rule => rule.family === 'logarithms' && rule.connection === 'equivalence')) {
         for (const [from,to,side] of [[left,right,'left'],[right,left,'right']]) {
           for (const first of tryMatch(rule.lhs,from)) {
-            const bindings = rule.id === 'L020' ? [first] : tryMatch(rule.rhs,to,first);
+            const bindings = (rule.legacy_id??rule.id) === 'L020' ? [first] : tryMatch(rule.rhs,to,first);
             for (const binding of bindings) {
               const result = substitute(rule.rhs,binding);
-              if (rule.id === 'L020' && fingerprint(result) !== fingerprint(to)) continue;
+              if ((rule.legacy_id??rule.id) === 'L020' && fingerprint(result) !== fingerprint(to)) continue;
               const guards = establishedGuards(rule,binding,context);
               if (!guards) continue;
               const step = {rule:rule.id,orientation:'forward',path:[],input:from,output:result,guards};

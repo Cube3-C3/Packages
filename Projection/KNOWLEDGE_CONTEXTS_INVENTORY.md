@@ -7,8 +7,8 @@
 | Слой | Источник и назначение |
 |---|---|
 | Математические элементы | `math_data/block_registry.json`: AST и профиль ввода Dotchin. Это элементы синтаксиса, не законы. |
-| Математические законы | `math_data/transformations.catalog.json` (равносильные преобразования), `math_data/inference.catalog.json` (выводы, различение следствия и равносильности), `math_data/statement-laws.js` (отдельные законы утверждений). |
-| Физическая база | `Fis_data/quants.json`, `usage.json`, `units.json`, `domains.json`; `physi_formulas.catalog.json` (закон, его формы, компоненты, применимость). Роль величины имеет идентичность quantity_id + name_id, формулы — law_id + formId. |
+| Математические законы | `math_data/transforms.json` (равносильные преобразования), `math_data/inference.json` (выводы, различение следствия и равносильности), `math_data/statement-laws.js` (отдельные законы утверждений). |
+| Физическая база | `Fis_data/quants.json`, `usage.json`, `units.json`, `domains.json`; `formulas.json` (закон, его формы, компоненты, применимость). Роль величины имеет идентичность quantity_id + name_id, формулы — law_id + formId. |
 | Контексты | `math_data/knowledge.contexts.json`: композиции, группы, утверждения, геометрические правила, серии, этюды, внешние ресурсы и связи по source:id. Условия и выражения остаются в исходных реестрах. Один участник может быть в нескольких композициях без копирования. |
 | Навигация | `Fis_data/Ontology/filter_ontology.json` (feed_context, домены, темы и ранги); `presentation_ontology.json` (представления); `Projection/content-policy.json` (параметры отбора). |
 | Исполнители | Matchin / Dotchin используют общую библиотеку, но наличие карточки или формы не означает поддержку её автоматического доказательства. [Известные ограничения](physics-limitations.json). |

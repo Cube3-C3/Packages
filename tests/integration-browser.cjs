@@ -81,13 +81,13 @@ async function ready(p,g){
    await p.click('#projection-view > button');await p.waitForSelector('#projection-view',{state:'hidden'});assert.deepEqual(await active(),a);
    assert.deepEqual(errors,[]);
    if(width===390){
-    await p.route('**/math_data/inference.catalog.json',r=>r.abort());
+    await p.route('**/math_data/inference.json',r=>r.abort());
     assert.ok(await p.evaluate(async()=>{
       const store=Matchin.physics.store,previous=store.catalogue;
       await store.load();
       return store.status==='stale'&&store.catalogue===previous;
     }));
-    await p.unroute('**/math_data/inference.catalog.json');
+    await p.unroute('**/math_data/inference.json');
     assert.ok(await p.evaluate(async()=>!!await Matchin.physics.store.load()));
    }
    console.log('PASS',width,'migration, navigation, tiles, weights, manual filters, active task',a);

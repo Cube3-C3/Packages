@@ -484,7 +484,7 @@ function statementProofEngine(reference,candidate,options={}){
     for(const [end,other,reverse] of [[output,input,false],[input,output,true]]){
       if(end[1][0]!==end[2][0])continue;
       for(const rule of cat.manual){
-        if(rule.kind!=='statement'||!/^FBS\d+$/.test(rule.id)||rule.connection!=='equivalence'||
+        if(rule.kind!=='statement'||!/^FBS\d+$/.test(rule.legacy_id??rule.id)||rule.connection!=='equivalence'||
            rule.rhs[0]!==end[0]||rule.rhs[1][0]!==end[1][0]||rule.lhs[0]!==other[0])continue;
         if(++transitions>limits.max_transitions||budget.limited)return null;
         let pattern=rule.rhs;

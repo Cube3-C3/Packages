@@ -1,48 +1,4 @@
 {
-  "Fis_data/physi_formulas.catalog.json": {
-    "formulas": [
-      {
-        "law_id": "runLaw",
-        "name": [
-          "Run from rest",
-          "Разбег из состояния покоя"
-        ],
-        "min_grade": 9,
-        "domain": "kinematics",
-        "expression": "s = (a t^2) / 2",
-        "conditions": [
-          "Constant positive acceleration along the track, t ≥ 0",
-          "Прямолинейное движение с постоянным положительным ускорением, t ≥ 0"
-        ],
-        "components": [
-          {
-            "symbol": "s",
-            "usage_id": "runUsage"
-          },
-          {
-            "symbol": "a",
-            "usage_id": "S035"
-          },
-          {
-            "symbol": "t",
-            "usage_id": "S018"
-          }
-        ],
-        "scene_bindings": [
-          {
-            "sceneId": "translational",
-            "phenomenon": "straight",
-            "graphIds": [
-              "s"
-            ],
-            "forms": [
-              "source"
-            ]
-          }
-        ]
-      }
-    ]
-  },
   "math_data/block_registry.json": {
     "dotchin_profile": {
       "blocks": {
@@ -56,30 +12,6 @@
         }
       }
     }
-  },
-  "math_data/transformations.catalog.json": {
-    "rules": [
-      {
-        "rule_id": "doubleSum",
-        "family": "arithmetic",
-        "mode": "normalize",
-        "rewrite": "(x + x) + x ⇔ 3 x",
-        "min_grade": 6
-      }
-    ]
-  },
-  "math_data/inference.catalog.json": {
-    "rules": [
-      {
-        "rule_id": "squareEquality",
-        "family": "equality",
-        "mode": "inference",
-        "input": "a = b",
-        "output": "a^2 = b^2",
-        "connection": "implication",
-        "min_grade": 7
-      }
-    ]
   },
   "math_data/knowledge.contexts.json": {
     "geometry_rules": [
@@ -170,7 +102,7 @@
               },
               {
                 "source": "formulas",
-                "id": "runLaw"
+                "id": "P900"
               }
             ]
           }
@@ -252,11 +184,11 @@
       ],
       [
         "geometry:equalRadii",
-        "inference:squareEquality"
+        "inference:E900"
       ],
       [
-        "transformations:doubleSum",
-        "inference:squareEquality"
+        "transformations:T900",
+        "inference:E900"
       ],
       [
         "resources:runBook",
@@ -272,7 +204,7 @@
       ],
       [
         "statements:runProp",
-        "formulas:runLaw"
+        "formulas:P900"
       ]
     ]
   },
@@ -353,6 +285,85 @@
       "irrational_ids": [
         "silverRatio"
       ]
+    },
+    "law_registry": {
+      "formulas": {
+        "entries": {
+          "P900": {
+            "name": [
+              "Run from rest",
+              "Разбег из состояния покоя"
+            ],
+            "min_grade": 9,
+            "scene_bindings": [
+              {
+                "sceneId": "translational",
+                "phenomenon": "straight",
+                "graphIds": [
+                  "s"
+                ],
+                "forms": [
+                  "source"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "transforms": {
+        "entries": {
+          "T900": {
+            "min_grade": 6
+          }
+        }
+      },
+      "inference": {
+        "entries": {
+          "E900": {
+            "min_grade": 7
+          }
+        }
+      }
+    }
+  },
+  "Fis_data/formulas.json": {
+    "laws": {
+      "P900": {
+        "domain": "kinematics",
+        "expression": "s = (a t^2) / 2",
+        "conditions": [
+          "Constant positive acceleration along the track, t ≥ 0",
+          "Прямолинейное движение с постоянным положительным ускорением, t ≥ 0"
+        ],
+        "bindings": {
+          "1": {
+            "usage": "runUsage"
+          },
+          "2": {
+            "usage": "S035"
+          },
+          "3": {
+            "usage": "S018"
+          }
+        }
+      }
+    }
+  },
+  "math_data/transforms.json": {
+    "laws": {
+      "T900": {
+        "family": "arithmetic",
+        "rule": "(x + x) + x ⇔ 3 x",
+        "normalize": true
+      }
+    }
+  },
+  "math_data/inference.json": {
+    "laws": {
+      "E900": {
+        "family": "equality",
+        "rule": "a = b ⇒ a^2 = b^2"
+      }
     }
   }
 }

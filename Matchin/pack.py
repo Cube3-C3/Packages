@@ -19,9 +19,9 @@ LOCAL_ASSET = re.compile(
 # Refresh only the live school data. The coefficient AST and constraints use
 # separate legacy contracts kept in editor-core.js.
 CATALOGUES = {
-    'transformations_catalog': 'math_data/transformations.catalog.json',
-    'inference_catalog': 'math_data/inference.catalog.json',
-    'physical_catalog': 'Fis_data/physi_formulas.catalog.json',
+    'transformations_catalog': 'math_data/transforms.json',
+    'inference_catalog': 'math_data/inference.json',
+    'physical_catalog': 'Fis_data/formulas.json',
     'applicability': 'Fis_data/applicability.contexts.json',
     **{key: f'Fis_data/{key}.json' for key in ('domains', 'units')},
     'physi_quant': 'Fis_data/quants.json',

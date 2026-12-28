@@ -73,7 +73,7 @@ async function checkCleanPresentation(page) {
   await tile.locator('.knowledge-title').click();
   const post=page.locator('.post-layer .knowledge');
   assert.doesNotMatch(await post.innerText(),/Запись в реестре|Когерентная единица из формулы|P022/);
-  assert.equal(await post.locator('a[href*="physi_formulas.catalog.json"]').count(),0);
+  assert.equal(await post.locator('a[href*="formulas.json"]').count(),0);
   assert.ok(await post.locator('.formula-zone [data-component-link]').count()>0);
   await page.click('.post-back');
   await page.waitForSelector('.post-layer',{state:'hidden'});

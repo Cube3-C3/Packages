@@ -1,0 +1,859 @@
+{
+  "schema_version": "2.0.0",
+  "laws": {
+    "T001": {
+      "family": "arithmetic",
+      "rule": "x + 0 ⇔ x",
+      "normalize": true
+    },
+    "T002": {
+      "family": "arithmetic",
+      "rule": "x − 0 ⇔ x",
+      "normalize": true
+    },
+    "T003": {
+      "family": "arithmetic",
+      "rule": "x − x ⇔ 0",
+      "normalize": true
+    },
+    "T004": {
+      "family": "arithmetic",
+      "rule": "x + −x ⇔ 0",
+      "normalize": true
+    },
+    "T005": {
+      "family": "arithmetic",
+      "rule": "−−x ⇔ x",
+      "normalize": true
+    },
+    "T006": {
+      "family": "arithmetic",
+      "rule": "x * 1 ⇔ x",
+      "normalize": true
+    },
+    "T007": {
+      "family": "arithmetic",
+      "rule": "x * 0 ⇔ 0",
+      "normalize": true
+    },
+    "T008": {
+      "family": "arithmetic",
+      "rule": "−0 ⇔ 0",
+      "normalize": true
+    },
+    "T009": {
+      "family": "arithmetic",
+      "rule": "x − y ⇔ x + −y",
+      "normalize": true
+    },
+    "T010": {
+      "family": "arithmetic",
+      "rule": "−x * y ⇔ −(x * y)",
+      "normalize": true
+    },
+    "T011": {
+      "family": "arithmetic",
+      "rule": "x ^ 1 ⇔ x",
+      "normalize": true
+    },
+    "T012": {
+      "family": "rational",
+      "rule": "x / 1 ⇔ x",
+      "normalize": true
+    },
+    "T013": {
+      "family": "rational",
+      "rule": "0 / x ⇔ 0",
+      "conditions": "x ≠ 0",
+      "normalize": true
+    },
+    "T014": {
+      "family": "rational",
+      "rule": "x / x ⇔ 1",
+      "conditions": "x ≠ 0",
+      "normalize": true
+    },
+    "T015": {
+      "family": "rational",
+      "rule": "a * b / (a * c) ⇔ b / c",
+      "conditions": "a ≠ 0 ∧ c ≠ 0",
+      "normalize": true
+    },
+    "T016": {
+      "family": "rational",
+      "rule": "a / c + b / c ⇔ (a + b) / c",
+      "conditions": "c ≠ 0",
+      "normalize": true
+    },
+    "T017": {
+      "family": "rational",
+      "rule": "a / c − b / c ⇔ (a − b) / c",
+      "conditions": "c ≠ 0",
+      "normalize": true
+    },
+    "T018": {
+      "family": "rational",
+      "rule": "a / b + c / d ⇔ (a * d + c * b) / (b * d)",
+      "conditions": "b ≠ 0 ∧ d ≠ 0",
+      "normalize": true
+    },
+    "T019": {
+      "family": "rational",
+      "rule": "a / b * (c / d) ⇔ a * c / (b * d)",
+      "conditions": "b ≠ 0 ∧ d ≠ 0",
+      "normalize": true
+    },
+    "T020": {
+      "family": "rational",
+      "rule": "a / b / (c / d) ⇔ a * d / (b * c)",
+      "conditions": "b ≠ 0 ∧ c ≠ 0 ∧ d ≠ 0",
+      "normalize": true
+    },
+    "T021": {
+      "family": "powers",
+      "rule": "x ^ 0 ⇔ 1",
+      "conditions": "x ≠ 0",
+      "normalize": true
+    },
+    "T022": {
+      "family": "powers",
+      "rule": "x ^ −n ⇔ 1 / x ^ n",
+      "conditions": "n ∈ N ∧ x ≠ 0",
+      "normalize": true
+    },
+    "T023": {
+      "family": "powers",
+      "rule": "x ^ m * x ^ n ⇔ x ^ (m + n)",
+      "conditions": "x ≠ 0 ∧ m ∈ Z ∧ n ∈ Z",
+      "normalize": true
+    },
+    "T024": {
+      "family": "powers",
+      "rule": "x ^ m / x ^ n ⇔ x ^ (m − n)",
+      "conditions": "x ≠ 0 ∧ m ∈ Z ∧ n ∈ Z",
+      "normalize": true
+    },
+    "T025": {
+      "family": "powers",
+      "rule": "(x ^ m) ^ n ⇔ x ^ (m * n)",
+      "conditions": "x ≠ 0 ∧ m ∈ Z ∧ n ∈ Z",
+      "normalize": true
+    },
+    "T026": {
+      "family": "powers",
+      "rule": "(x * y) ^ n ⇔ x ^ n * y ^ n",
+      "conditions": "n ∈ N",
+      "normalize": true
+    },
+    "T027": {
+      "family": "powers",
+      "rule": "(x / y) ^ n ⇔ x ^ n / y ^ n",
+      "conditions": "n ∈ N ∧ y ≠ 0",
+      "normalize": true
+    },
+    "T028": {
+      "family": "powers",
+      "rule": "(-x) ^ 2 ⇔ x ^ 2",
+      "normalize": true
+    },
+    "T029": {
+      "family": "powers",
+      "rule": "(x + y) ^ 2 ⇔ x ^ 2 + 2 * x * y + y ^ 2",
+      "normalize": true
+    },
+    "T030": {
+      "family": "powers",
+      "rule": "(x − y) ^ 2 ⇔ x ^ 2 − 2 * x * y + y ^ 2",
+      "normalize": true
+    },
+    "T031": {
+      "family": "roots",
+      "rule": "sqrt(x ^ 2) ⇔ |x|",
+      "conditions": "x ∈ R",
+      "normalize": true
+    },
+    "T032": {
+      "family": "roots",
+      "rule": "sqrt(x) ^ 2 ⇔ x",
+      "conditions": "x ≥ 0",
+      "normalize": true
+    },
+    "T033": {
+      "family": "roots",
+      "rule": "sqrt(a * b) ⇔ sqrt(a) * sqrt(b)",
+      "conditions": "a ≥ 0 ∧ b ≥ 0",
+      "normalize": true
+    },
+    "T034": {
+      "family": "roots",
+      "rule": "sqrt(a / b) ⇔ sqrt(a) / sqrt(b)",
+      "conditions": "a ≥ 0 ∧ b > 0",
+      "normalize": true
+    },
+    "T035": {
+      "family": "absolute",
+      "rule": "|−x| ⇔ |x|",
+      "normalize": true
+    },
+    "T036": {
+      "family": "absolute",
+      "rule": "||x|| ⇔ |x|",
+      "normalize": true
+    },
+    "T037": {
+      "family": "absolute",
+      "rule": "|x| ^ 2 ⇔ x ^ 2",
+      "conditions": "x ∈ R",
+      "normalize": true
+    },
+    "T038": {
+      "family": "absolute",
+      "rule": "|a * b| ⇔ |a| * |b|",
+      "conditions": "a ∈ R ∧ b ∈ R",
+      "normalize": true
+    },
+    "T039": {
+      "family": "trigonometry",
+      "rule": "sin(−x) ⇔ −sin x",
+      "conditions": "x ∈ R",
+      "normalize": true
+    },
+    "T040": {
+      "family": "trigonometry",
+      "rule": "cos(−x) ⇔ cos x",
+      "conditions": "x ∈ R",
+      "normalize": true
+    },
+    "T041": {
+      "family": "trigonometry",
+      "rule": "tan x ⇔ sin x / cos x",
+      "conditions": "cos x ≠ 0",
+      "normalize": true
+    },
+    "T042": {
+      "family": "trigonometry",
+      "rule": "cot x ⇔ cos x / sin x",
+      "conditions": "sin x ≠ 0",
+      "normalize": true
+    },
+    "T043": {
+      "family": "trigonometry",
+      "rule": "sin^2 x + cos^2 x ⇔ 1",
+      "conditions": "x ∈ R",
+      "normalize": true
+    },
+    "T044": {
+      "family": "trigonometry",
+      "rule": "sin(a + b) ⇔ sin a * cos b + cos a * sin b",
+      "conditions": "a ∈ R ∧ b ∈ R"
+    },
+    "T045": {
+      "family": "trigonometry",
+      "rule": "sin(a − b) ⇔ sin a * cos b − cos a * sin b",
+      "conditions": "a ∈ R ∧ b ∈ R"
+    },
+    "T046": {
+      "family": "trigonometry",
+      "rule": "cos(a + b) ⇔ cos a * cos b − sin a * sin b",
+      "conditions": "a ∈ R ∧ b ∈ R"
+    },
+    "T047": {
+      "family": "trigonometry",
+      "rule": "cos(a − b) ⇔ cos a * cos b + sin a * sin b",
+      "conditions": "a ∈ R ∧ b ∈ R"
+    },
+    "T048": {
+      "family": "trigonometry",
+      "rule": "tan(a + b) ⇔ (tan a + tan b) / (1 − tan a tan b)",
+      "conditions": "a ∈ R ∧ b ∈ R ∧ cos a ≠ 0 ∧ cos b ≠ 0 ∧ cos(a + b) ≠ 0"
+    },
+    "T049": {
+      "family": "trigonometry",
+      "rule": "tan(a − b) ⇔ (tan a − tan b) / (1 + tan a tan b)",
+      "conditions": "a ∈ R ∧ b ∈ R ∧ cos a ≠ 0 ∧ cos b ≠ 0 ∧ cos(a − b) ≠ 0"
+    },
+    "T050": {
+      "family": "trigonometry",
+      "rule": "sin 2x ⇔ 2 sin x cos x",
+      "conditions": "x ∈ R"
+    },
+    "T051": {
+      "family": "trigonometry",
+      "rule": "cos 2x ⇔ cos^2 x − sin^2 x",
+      "conditions": "x ∈ R"
+    },
+    "T052": {
+      "family": "trigonometry",
+      "rule": "tan 2x ⇔ 2 * tan x / (1 − tan^2 x)",
+      "conditions": "x ∈ R ∧ cos x ≠ 0 ∧ cos 2x ≠ 0"
+    },
+    "T053": {
+      "family": "trigonometry",
+      "rule": "sin^2 x ⇔ (1 − cos 2x) / 2",
+      "conditions": "x ∈ R"
+    },
+    "T054": {
+      "family": "trigonometry",
+      "rule": "cos^2 x ⇔ (1 + cos 2x) / 2",
+      "conditions": "x ∈ R"
+    },
+    "T055": {
+      "family": "trigonometry",
+      "rule": "sin a + sin b ⇔ 2 sin((a + b) / 2) cos((a − b) / 2)",
+      "conditions": "a ∈ R ∧ b ∈ R"
+    },
+    "T056": {
+      "family": "trigonometry",
+      "rule": "sin a − sin b ⇔ 2 cos((a + b) / 2) sin((a − b) / 2)",
+      "conditions": "a ∈ R ∧ b ∈ R"
+    },
+    "T057": {
+      "family": "trigonometry",
+      "rule": "cos a + cos b ⇔ 2 cos((a + b) / 2) cos((a − b) / 2)",
+      "conditions": "a ∈ R ∧ b ∈ R"
+    },
+    "T058": {
+      "family": "trigonometry",
+      "rule": "cos a − cos b ⇔ −2 * sin((a + b) / 2) * sin((a − b) / 2)",
+      "conditions": "a ∈ R ∧ b ∈ R"
+    },
+    "T059": {
+      "family": "trigonometry",
+      "rule": "sin a * sin b ⇔ (cos(a − b) − cos(a + b)) / 2",
+      "conditions": "a ∈ R ∧ b ∈ R"
+    },
+    "T060": {
+      "family": "trigonometry",
+      "rule": "cos a * cos b ⇔ (cos(a − b) + cos(a + b)) / 2",
+      "conditions": "a ∈ R ∧ b ∈ R"
+    },
+    "T061": {
+      "family": "trigonometry",
+      "rule": "sin a * cos b ⇔ (sin(a + b) + sin(a − b)) / 2",
+      "conditions": "a ∈ R ∧ b ∈ R"
+    },
+    "T062": {
+      "family": "trigonometry",
+      "rule": "sin(π / 2 + x) ⇔ cos x",
+      "conditions": "x ∈ R"
+    },
+    "T063": {
+      "family": "trigonometry",
+      "rule": "sin(π / 2 − x) ⇔ cos x",
+      "conditions": "x ∈ R"
+    },
+    "T064": {
+      "family": "trigonometry",
+      "rule": "cos(π / 2 + x) ⇔ −sin x",
+      "conditions": "x ∈ R"
+    },
+    "T065": {
+      "family": "trigonometry",
+      "rule": "cos(π / 2 − x) ⇔ sin x",
+      "conditions": "x ∈ R"
+    },
+    "T066": {
+      "family": "trigonometry",
+      "rule": "sin(π + x) ⇔ −sin x",
+      "conditions": "x ∈ R"
+    },
+    "T067": {
+      "family": "trigonometry",
+      "rule": "sin(π − x) ⇔ sin x",
+      "conditions": "x ∈ R"
+    },
+    "T068": {
+      "family": "trigonometry",
+      "rule": "cos(π + x) ⇔ −cos x",
+      "conditions": "x ∈ R"
+    },
+    "T069": {
+      "family": "trigonometry",
+      "rule": "cos(π − x) ⇔ −cos x",
+      "conditions": "x ∈ R"
+    },
+    "T070": {
+      "family": "logarithms",
+      "rule": "exp(a + b) ⇔ exp(a) * exp(b)",
+      "conditions": "a ∈ R ∧ b ∈ R",
+      "normalize": true
+    },
+    "T071": {
+      "family": "equations",
+      "rule": "l = r ⇔ r = l"
+    },
+    "T072": {
+      "family": "equations",
+      "rule": "l = r ⇔ l + t = r + t"
+    },
+    "T073": {
+      "family": "equations",
+      "rule": "l = r ⇔ l * t = r * t",
+      "conditions": "t ≠ 0"
+    },
+    "T074": {
+      "family": "equations",
+      "rule": "l = r ⇔ l / t = r / t",
+      "conditions": "t ≠ 0"
+    },
+    "T075": {
+      "family": "equations",
+      "rule": "x + a = b ⇔ x = b − a"
+    },
+    "T076": {
+      "family": "equations",
+      "rule": "a / b = c ⇔ a = b * c",
+      "conditions": "b ≠ 0"
+    },
+    "T077": {
+      "family": "inequalities",
+      "rule": "l < r ⇔ l + t < r + t"
+    },
+    "T078": {
+      "family": "inequalities",
+      "rule": "l < r ⇔ l * t < r * t",
+      "conditions": "t > 0"
+    },
+    "T079": {
+      "family": "inequalities",
+      "rule": "l < r ⇔ l * t > r * t",
+      "conditions": "t < 0"
+    },
+    "T080": {
+      "family": "inequalities",
+      "rule": "l ≤ r ⇔ l + t ≤ r + t"
+    },
+    "T081": {
+      "family": "inequalities",
+      "rule": "l ≤ r ⇔ l * t ≤ r * t",
+      "conditions": "t > 0"
+    },
+    "T082": {
+      "family": "inequalities",
+      "rule": "l ≤ r ⇔ l * t ≥ r * t",
+      "conditions": "t < 0"
+    },
+    "T083": {
+      "family": "inequalities",
+      "rule": "l > r ⇔ l + t > r + t"
+    },
+    "T084": {
+      "family": "inequalities",
+      "rule": "l > r ⇔ l * t > r * t",
+      "conditions": "t > 0"
+    },
+    "T085": {
+      "family": "inequalities",
+      "rule": "l > r ⇔ l * t < r * t",
+      "conditions": "t < 0"
+    },
+    "T086": {
+      "family": "inequalities",
+      "rule": "l ≥ r ⇔ l + t ≥ r + t"
+    },
+    "T087": {
+      "family": "inequalities",
+      "rule": "l ≥ r ⇔ l * t ≥ r * t",
+      "conditions": "t > 0"
+    },
+    "T088": {
+      "family": "inequalities",
+      "rule": "l ≥ r ⇔ l * t ≤ r * t",
+      "conditions": "t < 0"
+    },
+    "T089": {
+      "family": "logarithms",
+      "rule": "log(a; 1) ⇔ 0",
+      "conditions": "a > 0 ∧ a ≠ 1",
+      "normalize": true
+    },
+    "T090": {
+      "family": "logarithms",
+      "rule": "log(a; a) ⇔ 1",
+      "conditions": "a > 0 ∧ a ≠ 1",
+      "normalize": true
+    },
+    "T091": {
+      "family": "logarithms",
+      "rule": "log(a; b * c) ⇔ log(a; b) + log(a; c)",
+      "conditions": "a > 0 ∧ a ≠ 1 ∧ b > 0 ∧ c > 0",
+      "normalize": true
+    },
+    "T092": {
+      "family": "logarithms",
+      "rule": "log(a; b / c) ⇔ log(a; b) − log(a; c)",
+      "conditions": "a > 0 ∧ a ≠ 1 ∧ b > 0 ∧ c > 0",
+      "normalize": true
+    },
+    "T093": {
+      "family": "logarithms",
+      "rule": "log(a; b ^ x) ⇔ x * log(a; b)",
+      "conditions": "a > 0 ∧ a ≠ 1 ∧ b > 0 ∧ x ∈ R",
+      "normalize": true
+    },
+    "T094": {
+      "family": "logarithms",
+      "rule": "log(a; sqrt(b)) ⇔ (1 / 2) * log(a; b)",
+      "conditions": "a > 0 ∧ a ≠ 1 ∧ b > 0",
+      "normalize": true
+    },
+    "T095": {
+      "family": "logarithms",
+      "rule": "log(a; a ^ x) ⇔ x",
+      "conditions": "a > 0 ∧ a ≠ 1 ∧ x ∈ R",
+      "normalize": true
+    },
+    "T096": {
+      "family": "logarithms",
+      "rule": "a ^ (log(a; b)) ⇔ b",
+      "conditions": "a > 0 ∧ a ≠ 1 ∧ b > 0",
+      "normalize": true
+    },
+    "T097": {
+      "family": "logarithms",
+      "rule": "log(a; b) ⇔ 1 / log(b; a)",
+      "conditions": "a > 0 ∧ a ≠ 1 ∧ b > 0 ∧ b ≠ 1"
+    },
+    "T098": {
+      "family": "logarithms",
+      "rule": "log(a; b) ⇔ log(c; b) / log(c; a)",
+      "conditions": "a > 0 ∧ a ≠ 1 ∧ b > 0 ∧ c > 0 ∧ c ≠ 1"
+    },
+    "T099": {
+      "family": "logarithms",
+      "rule": "log(a; 1 / b) ⇔ −log(a; b)",
+      "conditions": "a > 0 ∧ a ≠ 1 ∧ b > 0",
+      "normalize": true
+    },
+    "T100": {
+      "family": "logarithms",
+      "rule": "log(a ^ x; b) ⇔ log(a; b) / x",
+      "conditions": "a > 0 ∧ a ≠ 1 ∧ b > 0 ∧ x ∈ R ∧ x ≠ 0",
+      "normalize": true
+    },
+    "T101": {
+      "family": "logarithms",
+      "rule": "log(a; b) / x ⇔ log(a ^ x; b)",
+      "conditions": "a > 0 ∧ a ≠ 1 ∧ b > 0 ∧ x ∈ R ∧ x ≠ 0"
+    },
+    "T102": {
+      "family": "equations",
+      "rule": "l = r ⇒ l ^ (2 * n) = r ^ (2 * n)",
+      "conditions": "n ∈ N"
+    },
+    "T103": {
+      "family": "equations",
+      "rule": "l = r ⇔ l ^ (2 * n) = r ^ (2 * n)",
+      "conditions": "n ∈ N ∧ l ≥ 0 ∧ r ≥ 0"
+    },
+    "T104": {
+      "family": "equations",
+      "rule": "l = r ⇔ l ^ (2 * n) = r ^ (2 * n)",
+      "conditions": "n ∈ N ∧ l ≤ 0 ∧ r ≤ 0"
+    },
+    "T105": {
+      "family": "inequalities",
+      "rule": "l > r ⇔ l ^ (2 * n) > r ^ (2 * n)",
+      "conditions": "n ∈ N ∧ l ≥ 0 ∧ r ≥ 0"
+    },
+    "T106": {
+      "family": "inequalities",
+      "rule": "l > r ⇔ l ^ (2 * n) < r ^ (2 * n)",
+      "conditions": "n ∈ N ∧ l ≤ 0 ∧ r ≤ 0"
+    },
+    "T107": {
+      "family": "inequalities",
+      "rule": "l ≥ r ⇔ l ^ (2 * n) ≥ r ^ (2 * n)",
+      "conditions": "n ∈ N ∧ l ≥ 0 ∧ r ≥ 0"
+    },
+    "T108": {
+      "family": "inequalities",
+      "rule": "l ≥ r ⇔ l ^ (2 * n) ≤ r ^ (2 * n)",
+      "conditions": "n ∈ N ∧ l ≤ 0 ∧ r ≤ 0"
+    },
+    "T109": {
+      "family": "inequalities",
+      "rule": "l ≤ r ⇔ l ^ (2 * n) ≤ r ^ (2 * n)",
+      "conditions": "n ∈ N ∧ l ≥ 0 ∧ r ≥ 0"
+    },
+    "T110": {
+      "family": "inequalities",
+      "rule": "l ≤ r ⇔ l ^ (2 * n) ≥ r ^ (2 * n)",
+      "conditions": "n ∈ N ∧ l ≤ 0 ∧ r ≤ 0"
+    },
+    "T111": {
+      "family": "inequalities",
+      "rule": "l < r ⇔ l ^ (2 * n) < r ^ (2 * n)",
+      "conditions": "n ∈ N ∧ l ≥ 0 ∧ r ≥ 0"
+    },
+    "T112": {
+      "family": "inequalities",
+      "rule": "l < r ⇔ l ^ (2 * n) > r ^ (2 * n)",
+      "conditions": "n ∈ N ∧ l ≤ 0 ∧ r ≤ 0"
+    },
+    "T113": {
+      "family": "equations",
+      "rule": "l = r ⇔ l ^ (2 * n + 1) = r ^ (2 * n + 1)",
+      "conditions": "n ∈ N"
+    },
+    "T114": {
+      "family": "inequalities",
+      "rule": "l > r ⇔ l ^ (2 * n + 1) > r ^ (2 * n + 1)",
+      "conditions": "n ∈ N"
+    },
+    "T115": {
+      "family": "inequalities",
+      "rule": "l ≥ r ⇔ l ^ (2 * n + 1) ≥ r ^ (2 * n + 1)",
+      "conditions": "n ∈ N"
+    },
+    "T116": {
+      "family": "inequalities",
+      "rule": "l ≤ r ⇔ l ^ (2 * n + 1) ≤ r ^ (2 * n + 1)",
+      "conditions": "n ∈ N"
+    },
+    "T117": {
+      "family": "inequalities",
+      "rule": "l < r ⇔ l ^ (2 * n + 1) < r ^ (2 * n + 1)",
+      "conditions": "n ∈ N"
+    },
+    "T118": {
+      "family": "equations",
+      "rule": "l = r ⇔ root(l; 2 * n) = root(r; 2 * n)",
+      "conditions": "n ∈ N ∧ l ≥ 0 ∧ r ≥ 0"
+    },
+    "T119": {
+      "family": "inequalities",
+      "rule": "l > r ⇔ root(l; 2 * n) > root(r; 2 * n)",
+      "conditions": "n ∈ N ∧ l ≥ 0 ∧ r ≥ 0"
+    },
+    "T120": {
+      "family": "inequalities",
+      "rule": "l ≥ r ⇔ root(l; 2 * n) ≥ root(r; 2 * n)",
+      "conditions": "n ∈ N ∧ l ≥ 0 ∧ r ≥ 0"
+    },
+    "T121": {
+      "family": "inequalities",
+      "rule": "l ≤ r ⇔ root(l; 2 * n) ≤ root(r; 2 * n)",
+      "conditions": "n ∈ N ∧ l ≥ 0 ∧ r ≥ 0"
+    },
+    "T122": {
+      "family": "inequalities",
+      "rule": "l < r ⇔ root(l; 2 * n) < root(r; 2 * n)",
+      "conditions": "n ∈ N ∧ l ≥ 0 ∧ r ≥ 0"
+    },
+    "T123": {
+      "family": "equations",
+      "rule": "l = r ⇔ root(l; 2 * n + 1) = root(r; 2 * n + 1)",
+      "conditions": "n ∈ N"
+    },
+    "T124": {
+      "family": "inequalities",
+      "rule": "l > r ⇔ root(l; 2 * n + 1) > root(r; 2 * n + 1)",
+      "conditions": "n ∈ N"
+    },
+    "T125": {
+      "family": "inequalities",
+      "rule": "l ≥ r ⇔ root(l; 2 * n + 1) ≥ root(r; 2 * n + 1)",
+      "conditions": "n ∈ N"
+    },
+    "T126": {
+      "family": "inequalities",
+      "rule": "l ≤ r ⇔ root(l; 2 * n + 1) ≤ root(r; 2 * n + 1)",
+      "conditions": "n ∈ N"
+    },
+    "T127": {
+      "family": "inequalities",
+      "rule": "l < r ⇔ root(l; 2 * n + 1) < root(r; 2 * n + 1)",
+      "conditions": "n ∈ N"
+    },
+    "T128": {
+      "family": "equations",
+      "rule": "l = r ⇔ 1 / l = 1 / r",
+      "conditions": "l ≠ 0 ∧ r ≠ 0"
+    },
+    "T129": {
+      "family": "inequalities",
+      "rule": "l > r ⇔ 1 / l < 1 / r",
+      "conditions": "l * r > 0"
+    },
+    "T130": {
+      "family": "inequalities",
+      "rule": "l > r ⇔ 1 / l > 1 / r",
+      "conditions": "l * r < 0"
+    },
+    "T131": {
+      "family": "inequalities",
+      "rule": "l ≥ r ⇔ 1 / l ≤ 1 / r",
+      "conditions": "l * r > 0"
+    },
+    "T132": {
+      "family": "inequalities",
+      "rule": "l ≥ r ⇔ 1 / l ≥ 1 / r",
+      "conditions": "l * r < 0"
+    },
+    "T133": {
+      "family": "inequalities",
+      "rule": "l ≤ r ⇔ 1 / l ≥ 1 / r",
+      "conditions": "l * r > 0"
+    },
+    "T134": {
+      "family": "inequalities",
+      "rule": "l ≤ r ⇔ 1 / l ≤ 1 / r",
+      "conditions": "l * r < 0"
+    },
+    "T135": {
+      "family": "inequalities",
+      "rule": "l < r ⇔ 1 / l > 1 / r",
+      "conditions": "l * r > 0"
+    },
+    "T136": {
+      "family": "inequalities",
+      "rule": "l < r ⇔ 1 / l < 1 / r",
+      "conditions": "l * r < 0"
+    },
+    "T137": {
+      "family": "equations",
+      "rule": "l = r ⇒ |l| = |r|"
+    },
+    "T138": {
+      "family": "equations",
+      "rule": "l = r ⇔ |l| = |r|",
+      "conditions": "l ≥ 0 ∧ r ≥ 0"
+    },
+    "T139": {
+      "family": "equations",
+      "rule": "l = r ⇔ |l| = |r|",
+      "conditions": "l ≤ 0 ∧ r ≤ 0"
+    },
+    "T140": {
+      "family": "inequalities",
+      "rule": "l > r ⇔ |l| > |r|",
+      "conditions": "l ≥ 0 ∧ r ≥ 0"
+    },
+    "T141": {
+      "family": "inequalities",
+      "rule": "l > r ⇔ |l| < |r|",
+      "conditions": "l ≤ 0 ∧ r ≤ 0"
+    },
+    "T142": {
+      "family": "inequalities",
+      "rule": "l ≥ r ⇔ |l| ≥ |r|",
+      "conditions": "l ≥ 0 ∧ r ≥ 0"
+    },
+    "T143": {
+      "family": "inequalities",
+      "rule": "l ≥ r ⇔ |l| ≤ |r|",
+      "conditions": "l ≤ 0 ∧ r ≤ 0"
+    },
+    "T144": {
+      "family": "inequalities",
+      "rule": "l ≤ r ⇔ |l| ≤ |r|",
+      "conditions": "l ≥ 0 ∧ r ≥ 0"
+    },
+    "T145": {
+      "family": "inequalities",
+      "rule": "l ≤ r ⇔ |l| ≥ |r|",
+      "conditions": "l ≤ 0 ∧ r ≤ 0"
+    },
+    "T146": {
+      "family": "inequalities",
+      "rule": "l < r ⇔ |l| < |r|",
+      "conditions": "l ≥ 0 ∧ r ≥ 0"
+    },
+    "T147": {
+      "family": "inequalities",
+      "rule": "l < r ⇔ |l| > |r|",
+      "conditions": "l ≤ 0 ∧ r ≤ 0"
+    },
+    "T148": {
+      "family": "equations",
+      "rule": "l = r ⇔ a ^ l = a ^ r",
+      "conditions": "a > 0 ∧ a ≠ 1"
+    },
+    "T149": {
+      "family": "inequalities",
+      "rule": "l > r ⇔ a ^ l > a ^ r",
+      "conditions": "a > 1"
+    },
+    "T150": {
+      "family": "inequalities",
+      "rule": "l > r ⇔ a ^ l < a ^ r",
+      "conditions": "a > 0 ∧ a < 1"
+    },
+    "T151": {
+      "family": "inequalities",
+      "rule": "l ≥ r ⇔ a ^ l ≥ a ^ r",
+      "conditions": "a > 1"
+    },
+    "T152": {
+      "family": "inequalities",
+      "rule": "l ≥ r ⇔ a ^ l ≤ a ^ r",
+      "conditions": "a > 0 ∧ a < 1"
+    },
+    "T153": {
+      "family": "inequalities",
+      "rule": "l ≤ r ⇔ a ^ l ≤ a ^ r",
+      "conditions": "a > 1"
+    },
+    "T154": {
+      "family": "inequalities",
+      "rule": "l ≤ r ⇔ a ^ l ≥ a ^ r",
+      "conditions": "a > 0 ∧ a < 1"
+    },
+    "T155": {
+      "family": "inequalities",
+      "rule": "l < r ⇔ a ^ l < a ^ r",
+      "conditions": "a > 1"
+    },
+    "T156": {
+      "family": "inequalities",
+      "rule": "l < r ⇔ a ^ l > a ^ r",
+      "conditions": "a > 0 ∧ a < 1"
+    },
+    "T157": {
+      "family": "equations",
+      "rule": "l = r ⇔ log(a; l) = log(a; r)",
+      "conditions": "l > 0 ∧ r > 0 ∧ a > 0 ∧ a ≠ 1"
+    },
+    "T158": {
+      "family": "inequalities",
+      "rule": "l > r ⇔ log(a; l) > log(a; r)",
+      "conditions": "l > 0 ∧ r > 0 ∧ a > 1"
+    },
+    "T159": {
+      "family": "inequalities",
+      "rule": "l > r ⇔ log(a; l) < log(a; r)",
+      "conditions": "l > 0 ∧ r > 0 ∧ a > 0 ∧ a < 1"
+    },
+    "T160": {
+      "family": "inequalities",
+      "rule": "l ≥ r ⇔ log(a; l) ≥ log(a; r)",
+      "conditions": "l > 0 ∧ r > 0 ∧ a > 1"
+    },
+    "T161": {
+      "family": "inequalities",
+      "rule": "l ≥ r ⇔ log(a; l) ≤ log(a; r)",
+      "conditions": "l > 0 ∧ r > 0 ∧ a > 0 ∧ a < 1"
+    },
+    "T162": {
+      "family": "inequalities",
+      "rule": "l ≤ r ⇔ log(a; l) ≤ log(a; r)",
+      "conditions": "l > 0 ∧ r > 0 ∧ a > 1"
+    },
+    "T163": {
+      "family": "inequalities",
+      "rule": "l ≤ r ⇔ log(a; l) ≥ log(a; r)",
+      "conditions": "l > 0 ∧ r > 0 ∧ a > 0 ∧ a < 1"
+    },
+    "T164": {
+      "family": "inequalities",
+      "rule": "l < r ⇔ log(a; l) < log(a; r)",
+      "conditions": "l > 0 ∧ r > 0 ∧ a > 1"
+    },
+    "T165": {
+      "family": "inequalities",
+      "rule": "l < r ⇔ log(a; l) > log(a; r)",
+      "conditions": "l > 0 ∧ r > 0 ∧ a > 0 ∧ a < 1"
+    }
+  }
+}
