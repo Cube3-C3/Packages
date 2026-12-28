@@ -1868,7 +1868,7 @@ class Assembler {
       const fallback = t.char === '(' && !this.permit('function.explicit', t) ||
         t.char === '^' && !this.permit('function.power-name', t);
       const variable = active.last?.kind === 'variable' ? active.last : fallback ? this.rightmostVariable(active.last) : null;
-      if (variable) this.splitVariableCandidate(active, variable, fallback);
+      if (variable) this.splitVariableCandidate(active, variable, fallback || context.settleClose);
     }
     if (source === 'REPLAY' && active.last?.kind === 'variable' &&
         signatureOf(this.R, nodeText(active.last))?.arity > 1 &&
@@ -2924,7 +2924,7 @@ class Editor {
       for (let index = startIndex; index < tokens.length; index++) {
         const token = tokens[index], nextToken = tokens[index + 1];
         offset += token.char.length;
-        const options = { preserveSlots, remaining: line.slice(offset), nextToken, nextIsNew: incoming.has(nextToken?.id), simplifiedArguments:this.simplifiedArguments, reserved, leftTried, strict, openWaits, stops: stops.get(token.id) };
+        const options = { settleClose:settle===true && strict.has(token.id), preserveSlots, remaining: line.slice(offset), nextToken, nextIsNew: incoming.has(nextToken?.id), simplifiedArguments:this.simplifiedArguments, reserved, leftTried, strict, openWaits, stops: stops.get(token.id) };
         for (const start of starts.get(token.id) || []) {
           if (!b.event(start, 'REPLAY', null, options).admitted) {
             failed.add(start.virtual); retry = true; break;
@@ -4104,7 +4104,7 @@ class Editor {
       if (at<0 || removed.some((t,i)=>route.full[at+i]?.id!==t.id)) return null;
       const part=this.assemble(removed).builder;
       if (!this.valid(part) || this.invariant(part)) return null;
-      slot={at,from,start:this.projection().map[from].start,length:removed.length,original:route.full};
+      slot={at,from,start:this.projection().map[from].start,length:removed.length,originalLength:removed.length,original:route.full};
     }
     const length=slot.length+tokens.length-this.tokens.length;
     if (from<slot.from || from+removed.length>slot.from+slot.length || length<0) return null;
@@ -4116,8 +4116,9 @@ class Editor {
     if (projected) {
       const local=this.projection(trial.builder),caret=local.text.length;
       const profile=new SpatialAddresses({...local,tree:trial.builder.top.root,caret},this.registry);
-      projected.builder.fenceRoute.slot={...slot,length:body.length,end:slot.start+caret,
-        ready:body.length>0&&this.valid(trial.builder),indexAnchor:this.indexTarget(profile,caret)?.anchor};
+      const ready=body.length>0&&this.valid(trial.builder);
+      projected.builder.fenceRoute.slot={...slot,length:body.length,end:slot.start+caret,ready,
+        indexAnchor:this.indexTarget(profile,caret)?.anchor};
     }
     return projected;
   }
@@ -4131,13 +4132,29 @@ class Editor {
     // Replace a contiguous run in the full expression first. This gives
     // newly created blocks their own pairs, including generated shells.
     if (route && removed.length && ids.size) {
-      const full = route.full.slice();
+      // Validate the neighbour in the last complete context. Then put the
+      // suspended operand back, relocating its slot by surviving token ID.
+      const slot=route.slot;
+      const full = (slot?.original || route.full).slice();
       const start = full.findIndex(t=>t.id===removed[0].id);
       if (start<0 || removed.some((t,i)=>full[start+i]?.id!==t.id)) return null;
       full.splice(start,removed.length,...tokens.filter(t=>ids.has(t.id)));
       const trial = this.validateFenceTape(full,ids,settle,true);
       if (!trial) return null;
-      return this.projectFenceRoute(trial,route.absent,settle);
+      if (!slot) return this.projectFenceRoute(trial,route.absent,settle);
+      const original=trial.builder.tokens;
+      const at=original.findIndex(t=>t.id===slot.original[slot.at].id);
+      if (at<0 || slot.original.slice(slot.at,slot.at+slot.originalLength)
+          .some((t,i)=>original[at+i]?.id!==t.id)) return null;
+      const body=route.full.slice(slot.at,slot.at+slot.length);
+      const prefix=original.slice(0,at).filter(t=>!route.absent.has(t.id));
+      const offset=prefix.reduce((n,t)=>n+t.char.length,0);
+      const next=original.slice();
+      next.splice(at,slot.originalLength,...body);
+      const projected=this.projectFenceRoute({builder:{tokens:next},results:trial.results},route.absent,settle,null,body[0]?.id);
+      if (projected) projected.builder.fenceRoute.slot={...slot,original,at,from:prefix.length,
+        start:offset,end:offset+slot.end-slot.start};
+      return projected;
     }
     if (tokens.length > prior.length || ids.size > 1) return null;
     const fence = t=>t.role==='open'||t.role==='close';
@@ -4749,18 +4766,25 @@ class Editor {
     };
     this.addressOverflow = false;
     const slot=this.builder.fenceRoute?.slot;
-    const within=slot && !exit && position>=slot.start && position<=slot.end;
-    if (slot && exit && !slot.length) {
-      const rollback=this.assemble(slot.original).builder;
-      if (this.valid(rollback) && !this.invariant(rollback)) this.install(rollback);
+    // Moving inside the field leaves the draft live. Only an explicit
+    // field exit settles the operand, without undoing edits to its neighbours.
+    if (slot && exit) {
+      const full=slot.original.slice();
+      const body=this.builder.fenceRoute.full.slice(slot.at,slot.at+slot.length);
+      const local=this.assemble(body,new Set(),true).builder;
+      const pending=new Set(local.obligations().flatMap(o=>o.causes));
+      const retained=body.filter(t=>!pending.has(t.id) && !(t.origin==='AUTO' && pending.has(t.cause)));
+      if (retained.length) full.splice(slot.at,slot.originalLength,...retained);
+      const settled=this.validateFenceTape(full,new Set(),true);
+      if (settled) this.install(settled.builder);
     }
-    const joint = !within && this.jointBoundaryReplay(this.builder, [oldCaret, position], q);
+    const joint = !slot && this.jointBoundaryReplay(this.builder, [oldCaret, position], q);
     if (joint?.builder) {
       this.install(joint.builder);
       this.log({type:'RESOLVE_FOCUS', outcome:'JOINT_PAIRS', bindings:joint.bindings});
     } else if (joint?.deferred) {
       this.log({type:'RESOLVE_FOCUS', outcome:'WAIT_ADDRESS', reason:joint.deferred});
-    } else if (!within) {
+    } else if (!slot) {
       const exited = this.draftZones(q).filter(z => exit || inScope(z, oldCaret) && !inScope(z, position));
       const transferred = !exit && this.transferAlong(oldCaret, position);
       if (!this.addressOverflow && !transferred && (exit || exited.length)) this.resolve(exited, position, exit);
