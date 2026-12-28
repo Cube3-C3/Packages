@@ -3991,7 +3991,7 @@ class Editor {
       const finished=this.finishRootDegree();if(finished)return finished;
     }
     const fraction=this.fractionAddress(p);
-    if(fraction&&type!=='DELETE'&&event.text&&start===end){const result=this.insertAtFraction(fraction,event.text,origin);if(result)return result;}
+    if(fraction&&type!=='DELETE'&&event.text&&start===end&&start===this.caret){const result=this.insertAtFraction(fraction,event.text,origin);if(result)return result;}
     this.fractionCursor=null;
     if(type!=='DELETE'&&event.text==='^'&&start===end&&(!this.spatial||this.spatialAddress(p)?.role==='outside-division')){
       const result=this.externalFractionPower(p,start,origin);if(result)return result;
@@ -4093,7 +4093,19 @@ class Editor {
   replayFenceEdits(tokens, ids, removed, settle = false) {
     const route = this.builder.fenceRoute;
     const prior = route?.prior || this.confirmed?.tokens;
-    if (!prior || tokens.length > prior.length || ids.size > 1) return null;
+    if (!prior) return null;
+    // Replace a contiguous run in the full expression first. This gives
+    // newly created blocks their own pairs, including generated shells.
+    if (route && removed.length && ids.size) {
+      const full = route.full.slice();
+      const start = full.findIndex(t=>t.id===removed[0].id);
+      if (start<0 || removed.some((t,i)=>full[start+i]?.id!==t.id)) return null;
+      full.splice(start,removed.length,...tokens.filter(t=>ids.has(t.id)));
+      const trial = this.validateFenceTape(full,ids,settle,true);
+      if (!trial) return null;
+      return this.projectFenceRoute(trial,route.absent,settle);
+    }
+    if (tokens.length > prior.length || ids.size > 1) return null;
     const fence = t=>t.role==='open'||t.role==='close';
     const cuts = new Set(route?.cuts);
     for (const patch of this.patches) for (const t of patch.removed) cuts.add(t.id);
@@ -4123,7 +4135,7 @@ class Editor {
     if (at!==tokens.length || !count) return null;
     // Single-fence drafts retain their normal offers. A mandatory fraction
     // shell is the exception: replay can otherwise synthesize a product.
-    if (count===1) {
+    if (count===1 && !route) {
       if (!absent.size || !prior.some(t=>t.autoGroup?.mandatory)) return null;
       const normal = this.assemble(tokens,ids,settle);
       if (!normal.builder.tokens.some(t=>t.fractionJoin && !live.has(t.id))) return null;
@@ -4131,15 +4143,19 @@ class Editor {
     for (const t of tape) if (replacements.has(t.pairedWith)) t.pairedWith=replacements.get(t.pairedWith);
     const trial = this.validateFenceTape(tape,ids,settle);
     if (!trial) return null;
-    const b = trial.builder;
+    return this.projectFenceRoute(trial,absent,settle,{prior,cuts});
+  }
+  projectFenceRoute(trial,absent,settle,route) {
     if (!absent.size) return trial;
+    const prior = trial.builder.tokens;
+    const tokens = prior.filter(t=>!absent.has(t.id));
     // Keep only real tokens. Missing partners remain drafts until their turn.
-    const partial = this.replay(b.tokens.filter(t=>!absent.has(t.id)),new Set(),settle,new Set(),true);
+    const partial = this.replay(tokens,new Set(),settle,new Set(),true);
     if (this.invariant(partial.builder) || partial.builder.tokens.length!==tokens.length ||
         partial.builder.tokens.some((t,i)=>t.id!==tokens[i].id)) return null;
     // A subset can be a valid expression itself. Keep that confirmation
     // intact while preserving the original addresses for the next edit.
-    partial.builder.fenceRoute={prior,cuts};
+    partial.builder.fenceRoute={full:prior,absent,...(route || {prior,cuts:absent})};
     partial.results=trial.results;
     return partial;
   }
@@ -4175,14 +4191,16 @@ class Editor {
     });
     return this.validateFenceTape(tape,ids,settle);
   }
-  validateFenceTape(tape,ids,settle) {
+  validateFenceTape(tape,ids,settle,resize = false) {
     const strict = new Set(tape.filter(t=>t.pairedWith).map(t=>t.id));
     if (!strict.size) return null;
     const trial = this.assemble(tape,ids,settle,strict);
     const b = trial.builder;
+    const expected = resize ? new Set(tape.map(t=>t.id)) : null;
+    const kept = resize ? b.tokens.filter(t=>expected.has(t.id)||t.origin!=='AUTO') : b.tokens;
     if (!this.valid(b) || this.invariant(b) || b.replayBudgetExhausted ||
-        [...trial.results.values()].some(r=>!r.admitted) || b.tokens.length !== tape.length ||
-        b.tokens.some((t,i)=>t.id !== tape[i].id || t.pairedWith !== tape[i].pairedWith)) return null;
+        [...trial.results.values()].some(r=>!r.admitted) || kept.length !== tape.length ||
+        kept.some((t,i)=>t.id !== tape[i].id || !ids.has(t.id) && t.pairedWith !== tape[i].pairedWith)) return null;
     return trial;
   }
   replace(start,end,text,origin='USER',cause=null,template=null,spatialEdit=null) {

@@ -1,36 +1,5 @@
 'use strict';
-const fs=require('node:fs'),assert=require('node:assert/strict');
-const C=new Function(fs.readFileSync(__dirname+'/../editor-core.js','utf8')+';return dotchinCore')();
-const rows=[];
-const shape=v=>v.map.filter(t=>t.pairedWith).map(t=>[v.map.findIndex(a=>a.id===t.pairedWith),v.map.indexOf(t),[...C.walk(v.tree)].find(n=>n.id===t.owner)?.kind]);
-const ids=v=>v.map.map(t=>[t.id,t.pairedWith]);
-function run(group,text,detail,check){
-  const trace=[],row={group,text,detail,trace};
-  rows.push(row);
-  const e=new C.Editor({fractionShells:true});
-  function step(event){
-    const record={event};trace.push(record);
-    const v=e.dispatch(event);
-    Object.assign(record,{text:v.text,caret:v.caret,complete:v.complete,pairs:shape(v),zones:v.states.zones.map(z=>z.kind),rejection:v.rejection?.reason});
-    assert.equal(e.invariant(e.builder),null);
-    assert.equal(v.map.map(t=>t.char).join(''),v.text);
-    assert.equal(new Set(v.map.map(t=>t.id)).size,v.map.length);
-    assert.ok(C.isSymbolOffset(v.text,v.caret));
-    return v;
-  }
-  try{
-    const v=step({type:'INSERT',text,origin:'PASTE'});
-    assert.ok(v.complete&&!v.rejection,'seed');
-    check(v,step,e);
-  }catch(err){row.error=err.message;row.stack=err.stack;}
-}
-const erase=(start,end=start+1)=>({type:'DELETE_SELECTION',start,end});
-const put=(start,text,end=start)=>({type:'REPLACE',start,end,text,origin:'USER'});
-function restored(v,w){
-  assert.ok(w.complete&&!w.rejection,'incomplete');
-  assert.equal(w.text,v.text);
-  assert.deepEqual(shape(w),shape(v));
-}
+const {C,assert,shape,ids,run,erase,put,restored,report}=require('./boundaries/routes.cjs')();
 const examples=[
   ['((a+b))','a'],['[|a+b|]','a'],['sin(|a+b|)','a'],['log(2;[a+b])','a'],
   ['(a+b)+[c+d]','a'],['|a+b|+|c+d|','a'],['(x=|a+b|∧y=c)','a'],
@@ -97,9 +66,4 @@ for(const text of ['[|a+b|]','[(a+b)]','[sin(a+b)]']){
     assert.equal(w.map.at(-1).id,v.map.at(-1).id);
   });
 }
-if(process.env.DOTCHIN_MULTI_REPORT)fs.writeFileSync(process.env.DOTCHIN_MULTI_REPORT,JSON.stringify(rows));
-for(const g of new Set(rows.map(r=>r.group))){
-  const cases=rows.filter(r=>r.group===g),fails=cases.filter(r=>r.error);
-  console.log(g,cases.length,fails.length, fails.slice(0,5).map(r=>[r.text,r.detail,r.error.slice(0,30)]));
-  if(fails.length)process.exitCode=1;
-}
+report(process.env.DOTCHIN_MULTI_REPORT);
