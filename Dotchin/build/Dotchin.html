@@ -6170,6 +6170,15 @@ function startDotchin(workspace){
 const hint=workspace.querySelector('#workspace-hint');
 const fields=[];let active=null,serial=0,layer=0,gesture=null,drag=null,lastTap=null,touchCreatedUntil=0;
 
+// Chromium may synthesize a double click across fields after touch creation.
+// A word selection needs both pointer presses in this viewport.
+let previousViewport=null, doubleViewport=null;
+workspace.addEventListener('pointerdown',e=>{
+  const id=e.target.closest('.math-viewport')?.closest('[data-field]')?.dataset.field;
+  doubleViewport=id && id===previousViewport ? id : null;
+  previousViewport=id;
+},true);
+
 // Deletions keep the original live objects for five seconds. No expression
 // text is parsed to restore a field, its confirmed structure, or its history.
 const deletion=(()=>{
@@ -6583,7 +6592,9 @@ function createField(x,y,permanent=false){
   viewport.addEventListener('pointerup',endSelection);viewport.addEventListener('pointercancel',endSelection);
   viewport.addEventListener('lostpointercapture',endSelection);
   viewport.addEventListener('dblclick',e=>{
-    e.preventDefault();const target=unitAt(field,e.clientX,e.clientY),entries=editor.view().map,t=target&&entries.find(m=>m.start>=target.start&&m.end<=target.end);if(!t)return;
+    e.preventDefault();
+    if(doubleViewport!==root.dataset.field)return;
+    const target=unitAt(field,e.clientX,e.clientY),entries=editor.view().map,t=target&&entries.find(m=>m.start>=target.start&&m.end<=target.end);if(!t)return;
     let a=entries.indexOf(t),b=a;
     if(isWord(t.char)){while(a>0&&isWord(entries[a-1].char))a--;while(b<entries.length-1&&isWord(entries[b+1].char))b++;}
     field.select(entries[a].start,entries[b].end,null,false);

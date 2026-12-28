@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict');
-const {startBrowser,authoredOffsets}=require('./browser-harness.cjs');
+const {startBrowser,authoredOffsets,assertWrapPreview}=require('./browser-harness.cjs');
 (async()=>{
  const {browser,url,close}=await startBrowser();
  try {
@@ -22,7 +22,7 @@ const {startBrowser,authoredOffsets}=require('./browser-harness.cjs');
   await open();await select(1,7);let s=await state();
   assert.ok(!s.topHidden&&!s.bottomHidden);assert.ok(Math.abs(s.x1-s.x2)<1);assert.ok(Math.abs(s.x1-s.markCenter)<1);
   assert.ok(s.top<s.markTop&&s.bottom>s.markBottom);assert.equal(s.plan.start,2);assert.equal(s.plan.end,6);
-  assert.equal(s.backgrounds,0);assert.ok(s.colors.every(c=>c==='rgb(195, 230, 163)'));assert.ok(s.otherColors.every(c=>c==='rgb(147, 162, 142)'));const original=s.marks;await action('group').hover();s=await state();assert.ok(s.colors.every(c=>c==='rgb(182, 210, 164)'));assert.equal(s.preview,'group');assert.ok(s.marks<original);assert.equal(s.anchor,1);assert.equal(s.head,7);
+  assert.equal(s.backgrounds,0);assert.ok(s.colors.every(c=>c==='rgb(195, 230, 163)'));assert.ok(s.otherColors.every(c=>c==='rgb(147, 162, 142)'));const original=s.marks;await action('group').hover();s=await state();await assertWrapPreview(page,'group');assert.equal(s.preview,'group');assert.ok(s.marks<original);assert.equal(s.anchor,1);assert.equal(s.head,7);
   await page.mouse.move(900,650);assert.equal((await state()).marks,original);
   await action('group').click();s=await state();assert.equal(s.text,'a+(2x-3)+b');assert.ok(s.topHidden&&s.bottomHidden);
   await page.keyboard.press('Control+z');s=await state();assert.equal(s.text,'a+2x-3+b');assert.equal(s.anchor,1);assert.equal(s.head,7);
