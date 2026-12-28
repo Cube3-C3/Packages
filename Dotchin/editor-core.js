@@ -1917,6 +1917,7 @@ class Assembler {
     if (separator) { t.char = ';'; t.reconstructedFrom = '('; }
     const whiteFilters = offers.map(p => ({ law: p.law, owner: p.owner, ownerKind: p.ownerKind, proposer: p.proposer, role: p.role, accepts: p.accepts }));
     let plans = separator ? [separator] : offers.filter(p => p.match(t.char) && (!continuation || p.law === continuation.law));
+    if (context.preserveSlots?.operandStart===t.id) plans=plans.filter(p=>p.law!=='function.implicit-call');
     const compact = plans.find(plan => plan.law === 'function.compact-open');
     if (compact) {
       const name = nodeText([...walk(this.frame.exp)].find(n => n.id === compact.owner));
@@ -3322,6 +3323,10 @@ class Editor {
   }
 
 
+  indexTarget(profile,position) {
+    return profile.rows.filter(r=>r.kind==='variable'&&r.lanes.lower&&!r.lanes.lower.node&&r.lanes.center.at===position)
+      .sort((a,b)=>b.depth-a.depth)[0];
+  }
   spatialProfile(p = this.projection()) {
     return new SpatialAddresses({...p,tree:this.tree,caret:this.caret}, this.registry);
   }
@@ -3977,13 +3982,13 @@ class Editor {
     // An authored underscore explicitly declares an isolated index lane.
     // The pair is structural even though the presentation hides it.
     if(type!=='DELETE'&&event.text==='_'&&start===end&&start===this.caret){
-      const profile=this.spatialProfile(p);
-      const row=profile.rows.filter(r=>r.kind==='variable'&&r.lanes.lower&&!r.lanes.lower.node&&r.lanes.center.at===start)
-        .sort((a,b)=>b.depth-a.depth)[0];
-      if(row&&this.spatialAddress(p)?.role!=='indices'){
-        const marker=this.fresh('_',origin,row.anchor),pair=pairedFrame('[',']',[],c=>this.fresh(c,'AUTO',row.anchor));
-        const next={key:row.key,lane:'lower',trail:[]};
-        return this.replace(start,end,'_[]',origin,row.anchor,[marker,...pair],{caretAnchor:pair[0].id,next});
+      const row=this.indexTarget(this.spatialProfile(p),start);
+      const slot=this.builder.fenceRoute?.slot;
+      const anchor=row?.anchor || (slot && slot.end===start && slot.indexAnchor);
+      if(anchor&&this.spatialAddress(p)?.role!=='indices'){
+        const marker=this.fresh('_',origin,anchor),pair=pairedFrame('[',']',[],c=>this.fresh(c,'AUTO',anchor));
+        const next=row && {key:row.key,lane:'lower',trail:[]};
+        return this.replace(start,end,'_[]',origin,anchor,[marker,...pair],{caretAnchor:pair[0].id,next});
       }
       this.lastRejection={char:'_',reason:'Нижний регистр доступен только у переменной без списка индексов'};return this.view();
     }
@@ -4087,6 +4092,35 @@ class Editor {
     }
     return this.replace(start,end,type==='DELETE'?'':event.text||'',origin,event.cause);
   }
+  // Keep the address of an emptied operand while outer fences are absent.
+  // Parse each prefix locally so surrounding drafts cannot consume its input.
+  stageOperand(tokens,ids,removed,from) {
+    const route=this.builder.fenceRoute;
+    if (!route) return null;
+    let slot=route.slot;
+    if (!slot) {
+      if (ids.size || !removed.length) return null;
+      const at=route.full.findIndex(t=>t.id===removed[0].id);
+      if (at<0 || removed.some((t,i)=>route.full[at+i]?.id!==t.id)) return null;
+      const part=this.assemble(removed).builder;
+      if (!this.valid(part) || this.invariant(part)) return null;
+      slot={at,from,start:this.projection().map[from].start,length:removed.length,original:route.full};
+    }
+    const length=slot.length+tokens.length-this.tokens.length;
+    if (from<slot.from || from+removed.length>slot.from+slot.length || length<0) return null;
+    const trial=this.assemble(tokens.slice(slot.from,slot.from+length),ids);
+    if ([...trial.results.values()].some(r=>!r.admitted) || this.invariant(trial.builder)) return null;
+    const body=trial.builder.tokens, full=route.full.slice();
+    full.splice(slot.at,slot.length,...body);
+    const projected=this.projectFenceRoute({builder:{tokens:full},results:trial.results},route.absent,false,null,body[0]?.id);
+    if (projected) {
+      const local=this.projection(trial.builder),caret=local.text.length;
+      const profile=new SpatialAddresses({...local,tree:trial.builder.top.root,caret},this.registry);
+      projected.builder.fenceRoute.slot={...slot,length:body.length,end:slot.start+caret,
+        ready:body.length>0&&this.valid(trial.builder),indexAnchor:this.indexTarget(profile,caret)?.anchor};
+    }
+    return projected;
+  }
   // Align a partially restored tape against confirmed addresses. Only missing
   // authored fences may be skipped. Retained IDs cannot move. A replacement
   // of content must occupy its original slot and pass a full trial assembly.
@@ -4145,12 +4179,12 @@ class Editor {
     if (!trial) return null;
     return this.projectFenceRoute(trial,absent,settle,{prior,cuts});
   }
-  projectFenceRoute(trial,absent,settle,route) {
+  projectFenceRoute(trial,absent,settle,route,operandStart) {
     if (!absent.size) return trial;
     const prior = trial.builder.tokens;
     const tokens = prior.filter(t=>!absent.has(t.id));
     // Keep only real tokens. Missing partners remain drafts until their turn.
-    const partial = this.replay(tokens,new Set(),settle,new Set(),true);
+    const partial = this.replay(tokens,new Set(),settle,new Set(),{operandStart});
     if (this.invariant(partial.builder) || partial.builder.tokens.length!==tokens.length ||
         partial.builder.tokens.some((t,i)=>t.id!==tokens[i].id)) return null;
     // A subset can be a valid expression itself. Keep that confirmation
@@ -4251,7 +4285,17 @@ class Editor {
       return { ...t, leftStart, rightStop };
     });
     const composed = compose(incoming);
-    const multi = !template && (this.builder.fenceRoute || this.patches.length || removed.some(t=>t.role==='open'||t.role==='close')) &&
+    const route=this.builder.fenceRoute;
+    let returning=false;
+    if (route?.slot?.ready && !removed.length && incoming.length===1) {
+      let visible=0;
+      for (const t of route.full) {
+        if (!route.absent.has(t.id)) visible++;
+        else if (visible===from && t.char===incoming[0].char) { returning=true; break; }
+      }
+    }
+    const staged=!returning && this.stageOperand(composed,ids,removed,from);
+    const multi = staged || !template && (this.builder.fenceRoute || this.patches.length || removed.some(t=>t.role==='open'||t.role==='close')) &&
       this.replayFenceEdits(composed,ids,removed);
     const recovered = multi || !this.complete && !removed.length && incoming.length === 1 && !template &&
       this.patches.some(p=>p.removed.some(t=>t.role==='open'||t.role==='close')) &&
@@ -4704,13 +4748,19 @@ class Editor {
       return at >= scope.start && at <= scope.end;
     };
     this.addressOverflow = false;
-    const joint = this.jointBoundaryReplay(this.builder, [oldCaret, position], q);
+    const slot=this.builder.fenceRoute?.slot;
+    const within=slot && !exit && position>=slot.start && position<=slot.end;
+    if (slot && exit && !slot.length) {
+      const rollback=this.assemble(slot.original).builder;
+      if (this.valid(rollback) && !this.invariant(rollback)) this.install(rollback);
+    }
+    const joint = !within && this.jointBoundaryReplay(this.builder, [oldCaret, position], q);
     if (joint?.builder) {
       this.install(joint.builder);
       this.log({type:'RESOLVE_FOCUS', outcome:'JOINT_PAIRS', bindings:joint.bindings});
     } else if (joint?.deferred) {
       this.log({type:'RESOLVE_FOCUS', outcome:'WAIT_ADDRESS', reason:joint.deferred});
-    } else {
+    } else if (!within) {
       const exited = this.draftZones(q).filter(z => exit || inScope(z, oldCaret) && !inScope(z, position));
       const transferred = !exit && this.transferAlong(oldCaret, position);
       if (!this.addressOverflow && !transferred && (exit || exited.length)) this.resolve(exited, position, exit);
