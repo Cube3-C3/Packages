@@ -4206,6 +4206,44 @@ class Editor {
     }
     return this.replace(start,end,type==='DELETE'?'':event.text||'',origin,event.cause);
   }
+  // A surviving fence may have changed role, or borrowed a partner on focus.
+  // Match the confirmed sequence of fence IDs, allowing one new authored
+  // fence at the deletion site. Keep current content and re-evaluate owners.
+  recoverBoundaries(tokens, ids, settle = false) {
+    const prior = this.confirmed?.tokens;
+    if (!prior || ids.size > 1) return null;
+    const fences = prior.filter(t=>t.role==='open'||t.role==='close');
+    const known = new Set(fences.map(t=>t.id));
+    const current = tokens.filter(t=>known.has(t.id)||ids.has(t.id)||t.role==='open'||t.role==='close');
+    if (!fences.length || fences.length !== current.length) return null;
+    const bindings = new Map();
+    let fresh = null, lost = null;
+    for (const [i,t] of current.entries()) {
+      const was = fences[i];
+      if (t.char !== was.char) return null;
+      if (t.id !== was.id) {
+        if (fresh || !ids.has(t.id) || was.origin === 'AUTO' || t.origin === 'AUTO' || was.autoGroup) return null;
+        const patch = this.patches.findLast(p=>p.removed.some(r=>r.id===was.id));
+        const at = tokens.indexOf(t);
+        if (!patch || (tokens[at-1]?.id !== patch.left && tokens[at+1]?.id !== patch.right)) return null;
+        fresh = t; lost = was.id;
+      }
+      bindings.set(t.id,was);
+    }
+    const tape = tokens.map(t => {
+      const was = bindings.get(t.id);
+      if (!was) return t;
+      const partner = fresh && was.pairedWith === lost ? fresh.id : was.pairedWith;
+      return {...t,role:was.role,pairedWith:partner,leftStart:null,leftGlyph:null,rightStop:null};
+    });
+    const strict = new Set(tape.filter(t=>t.pairedWith).map(t=>t.id));
+    if (!strict.size) return null;
+    const trial = this.assemble(tape,ids,settle,strict);
+    const b = trial.builder;
+    if (!this.valid(b) || this.invariant(b) || b.tokens.length !== tape.length ||
+        b.tokens.some((t,i)=>t.id !== tape[i].id || t.pairedWith !== tape[i].pairedWith)) return null;
+    return trial;
+  }
   replace(start,end,text,origin='USER',cause=null,template=null,spatialEdit=null) {
     const old = this.projection(), src = old.entries;
     if(start>end||!isSymbolOffset(old.text,start)||!isSymbolOffset(old.text,end)){
@@ -4253,12 +4291,16 @@ class Editor {
         ? list[0]?.id || old.map.find(m => m.start >= end)?.id : t.rightStop;
       return { ...t, leftStart, rightStop };
     });
-    let {builder,results} = this.assemble(compose(incoming),ids);
+    const composed = compose(incoming);
+    const recovered = !this.complete && !removed.length && incoming.length === 1 && !template &&
+      this.patches.some(p=>p.removed.some(t=>t.role==='open'||t.role==='close')) &&
+      this.recoverBoundaries(composed,ids);
+    let {builder,results} = recovered || this.assemble(composed,ids);
     if(this.fractionShells&&spatialEdit?.rotate?.length&&![...results.values()].some(t=>!t.admitted)){
       ({builder,results}=this.reassociateFractionPrefix({builder,results},ids,false,new Set(),spatialEdit.rotate));
     }
     const closingWaits = this.draftZones(old).filter(z => z.direction === 'left' && start >= z.maximum.start && end <= z.range.end);
-    for (const zone of closingWaits) {
+    for (const zone of recovered ? [] : closingWaits) {
       const closing = src.find(t => t.id === zone.causes[0]);
       const opening = incoming.find(t => closing.enclosureFamily === 'domain' ?
         this.boundaries.boundaryMatch('domain','close',closing.char,t.char) :
@@ -4287,7 +4329,7 @@ class Editor {
     const insidePair = old.entries.some(t => t.pairedWith &&
       old.map.find(m => m.id === t.pairedWith).end <= start &&
       start <= old.map.find(m => m.id === t.id).start);
-    if (boundaryInsertion && insidePair && !this.preservesReplay(this.builder, builder, new Set())) {
+    if (boundaryInsertion && insidePair && !recovered && !this.preservesReplay(this.builder, builder, new Set())) {
       this.lastRejection = { char: input.at(-1), reason: 'Биграница нарушает действующий контекст' };
       return this.view();
     }
@@ -4675,7 +4717,9 @@ class Editor {
         if (subset && !subset.length) continue;
         const restored = this.inverse(patch,subset);
         if (!restored) { this.log({type:'RESOLVE_FOCUS',outcome:'WAIT_ANCHOR',owner:z.owner}); continue; }
-        const b = this.assemble(restored,new Set(),settling).builder;
+        const recovery = patch.removed.some(t=>t.role==='open'||t.role==='close') &&
+          this.recoverBoundaries(restored,new Set(),settling);
+        const b = (recovery || this.assemble(restored,new Set(),settling)).builder;
         if (this.invariant(b)) continue;
         if (subset) {
           for (const target of atomic ? insertions : [patch]) {
