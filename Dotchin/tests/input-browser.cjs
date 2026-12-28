@@ -201,16 +201,33 @@ async function nativeChange(page, options) {
       try {
         mobile.on('pageerror',error=>errors.push(error.message));
         await mobile.goto(url);
+        await mobile.waitForFunction(()=>window.Dotchin?.fields[0]?.input===document.activeElement);
+        await mobile.evaluate(()=>{
+          window.tapTrace=[];
+          for(const name of ['pointerdown','pointerup','click','dblclick','focusin','selectionchange','beforeinput','input']){
+            document.addEventListener(name,e=>{
+              const f=Dotchin.fields[0];
+              tapTrace.push([name,e.target.id,e.detail,e.clientX,e.clientY,f.input.value,f.anchor,f.head,f.input.selectionStart,f.input.selectionEnd]);
+            },true);
+          }
+        });
         await mobile.keyboard.insertText('x');
+        assert.equal((await state(mobile)).text,'x');
         await mobile.touchscreen.tap(180,400);await mobile.touchscreen.tap(180,400);
         await mobile.waitForFunction(()=>window.Dotchin?.fields.length===2);
         await mobile.keyboard.insertText('1/2');
         assert.equal((await state(mobile,1)).text,'((1)/(2))');
         const first=await mobile.locator('[data-field="1"] .math-viewport').boundingBox();
         await mobile.touchscreen.tap(first.x+first.width-5,first.y+first.height/2);
-        assert.equal((await state(mobile)).active,true);
+        const restored=await state(mobile);
+        assert.equal(restored.active,true);
+        assert.equal(restored.text,'x');
+        assert.deepEqual(restored.selection.slice(0,2),[1,1]);
         await mobile.keyboard.insertText('+1');
         assert.equal((await state(mobile)).text,'x+1');
+      } catch(error) {
+        console.error('Touch sequence',JSON.stringify(await mobile.evaluate(()=>window.tapTrace)));
+        throw error;
       } finally {
         await mobile.close();
       }
