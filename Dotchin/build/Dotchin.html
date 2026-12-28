@@ -2826,7 +2826,9 @@ class Editor {
     const positions=new Map(b.tokens.map((t,i)=>[t.id,i])),span=new Map();
     for(const [id,ts] of openings)for(const t of ts)span.set(t.autoGroup.id,{left:positions.get(id),right:0});
     for(const [id,ts] of closings)for(const t of ts)span.get(t.autoGroup.id).right=positions.get(id);
-    const rank=t=>t.autoGroup.kind==='fraction-shell'?0:1;
+    // For equal spans the parent lane wraps the child fraction shell.
+    // Open the lane first and close it last, as in incremental assembly.
+    const rank=t=>t.autoGroup.kind==='fraction-shell'?1:0;
     const tokens=b.tokens.flatMap(t=>[...(openings.get(t.id)||[]).sort((a,b)=>span.get(b.autoGroup.id).right-span.get(a.autoGroup.id).right||rank(a)-rank(b)),promoted.has(t.id)?{...t,autoGroup:{...t.autoGroup,mandatory:true}}:t,...(closings.get(t.id)||[]).sort((a,b)=>span.get(b.autoGroup.id).left-span.get(a.autoGroup.id).left||rank(b)-rank(a))]);
     const reject=reason=>{if(incoming.size){const token=tokens.find(t=>added.has(t.id));primary.results.set(token.id,{token,admitted:false,reason});}return primary;};
     if(tokens.flatMap(sourceSymbols).length>this.registry.limits.symbols)return reject('Лимит числа символов');
@@ -3216,8 +3218,9 @@ class Editor {
     return null;
   }
   continueDenominator(operator,kind){
+    // Navigation stays outside. Only matching text resumes the lower lane.
     const address=this.fractionRoute().points.find(point=>
-      point.operator===operator&&point.edge==='denominator-end');
+      point.operator===operator&&point.edge==='after');
     if(!address)return this.view();
     this.focusFraction({key:address.key});
     this.fractionCursor={...this.fractionCursor,continuation:kind};
@@ -3227,19 +3230,15 @@ class Editor {
     const p=this.projection(),row=this.divisionProfile(p).rows.find(r=>r.id===a.operator);
     if(!row)return null;
     const continuation=this.fractionCursor?.continuation;
-    if(continuation){
-      const matches=[...text].every(this.registry.alphabets[continuation]);
-      if(matches){
+    if(continuation && a.edge==='after' && [...text].every(this.registry.alphabets[continuation])){
+      const target=this.fractionRoute(p).points.find(point=>
+        point.operator===row.id&&point.edge==='denominator-end');
+      if(target){
+        this.focusFraction({key:target.key});
         this.spatial={division:row.id,lane:'lower'};
         this.fractionCursor=null;
-        const result=this.inputSpatial(text,origin,a.position,a.position);
+        const result=this.inputSpatial(text,origin,target.position,target.position);
         return result.rejection?result:this.continueDenominator(row.id,continuation);
-      }
-      const outside=this.fractionRoute(p).points.find(point=>
-        point.operator===row.id&&point.edge==='after');
-      if(outside){
-        this.focusFraction({key:outside.key});
-        return this.insertAtFraction(outside,text,origin);
       }
     }
     if(a.role==='numerator'||a.role==='denominator'){
