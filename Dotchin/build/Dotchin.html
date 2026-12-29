@@ -2765,12 +2765,12 @@ class Editor {
     if(this.fractionShells)for(const t of tokens)if(t.autoGroup?.mandatory){
       const id=t.autoGroup.operator;families.set(id,(families.get(id)||0)+1);
     }
-    const retained = tokens.filter(t => {
+    const retained = tokens.filter((t,i) => {
       // A synthesized product belongs to the contact between two factors.
       // Replay will recreate it if the edited neighbours still require it.
       const link=t.productLink;
       if(link&&t.fractionJoin&&t.char==='*'&&
-         (!sources.has(link.left)||!sources.has(link.right)||!link.operators.some(id=>sources.has(id))))return false;
+         (tokens[i-1]?.id!==link.left||tokens[i+1]?.id!==link.right||!link.operators.some(id=>sources.has(id))))return false;
       const group = t.autoGroup;
       if(this.fractionShells&&group?.mandatory&&families.get(group.operator)!==6)return false;
       return !group || sources.has(group.kind === 'unary' ? group.trigger : group.operator);
