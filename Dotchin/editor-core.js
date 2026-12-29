@@ -2718,7 +2718,7 @@ class Editor {
          (!this.sameProductContact(t,tokens,i)||!link.operators.some(id=>sources.has(id))))return false;
       const group = t.autoGroup;
       if(this.fractionShells&&group?.mandatory&&families.get(group.operator)!==6)return false;
-      return !group || sources.has(group.kind === 'unary' ? group.trigger : group.operator);
+      return !group || sources.has(group.operator) && (group.kind !== 'unary' || sources.has(group.trigger));
     });
     const live = new Set(retained.map(t => t.id));
     const input = retained.map(t => {
@@ -3936,10 +3936,9 @@ class Editor {
   // The keyboard may deliver one letter at a time. Keep unfinished words
   // outside the algebra and commit only canonical links to edit history.
   logicalInput(event) {
-    const pending=this.logicalDraft,canExtend=this.extendConjunction;
-    this.extendConjunction=false;
+    const pending=this.logicalDraft;
     this.logicalDraft=null;
-    if(pending && event.type==='DELETE' && event.direction!=='forward'){
+    if(pending && ['DELETE','FRACTION_DELETE'].includes(event.type) && event.direction!=='forward'){
       if(pending.word.length)this.logicalDraft={...pending,word:pending.word.slice(0,-1)};
       return null;
     }
@@ -3947,10 +3946,9 @@ class Editor {
     const start=event.start??event.position??this.caret,end=event.end??event.position??this.selectionEnd;
     const words=this.registry.logicalWords;
     const text=event.text.replace(/ (или|и|and|or) */giu,(_,word)=>words[word.toUpperCase()]);
-    if(/^ и$/iu.test(event.text))this.extendConjunction=true;
     if(start!==end)return {...event,text};
     const left=this.projection().text.slice(0,start);
-    if(text===' '&&!left.endsWith(',')){
+    if(!pending?.word&&text===' '&&!left.endsWith(',')){
       if(this.registry.logical.includes(left.at(-1)))return null;
       const exit=this.spatialExit(this.spatialAddress(),start,end);
       if(this.proposalsAt(exit?.position??this.statementEnd(start)).some(p=>p.law==='collection.link')){
@@ -3959,17 +3957,17 @@ class Editor {
         return null;
       }
     }
-    if(pending?.start===start || (canExtend && left.endsWith('∧') && /^л/iu.test(text))){
-      const extend=pending?.extend||!pending;
-      const word=(pending?.word||'')+text;
-      const key=(extend?'И'+word:word).toUpperCase();
-      if(key==='И')this.extendConjunction=true;
-      if(Object.hasOwn(words,key))return {...event,start:start-Number(extend),end,text:words[key]};
+    // И is also the prefix of ИЛИ. Keep keyboard words outside history
+    // until the delimiter or the first character of the next statement.
+    if(pending?.start===start){
+      const word=pending.word+text,key=word.toUpperCase();
       if(Object.keys(words).some(w=>w.startsWith(key))){
-        this.logicalDraft={start,word,extend};
+        this.logicalDraft={start,word};
         return null;
       }
-      if(pending?.word)return {...event,text:pending.word+text};
+      const link=words[pending.word.toUpperCase()];
+      if(link)return {...event,text:link+text.trimStart()};
+      if(pending.word)return {...event,text:pending.word+text};
     }
     return {...event,text};
   }

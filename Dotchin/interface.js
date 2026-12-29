@@ -57,7 +57,7 @@ function transitionVisuals(field,before,action){
     const scale=item.w?from.w/item.w:1;
     const spread=to && from.group!==to.group ? Math.min(65,Math.max(0,item.x)*.23) : 0;
     const animation=ghost.animate([{transform:'translate('+dx+'px,'+dy+'px) scaleX('+scale+')',
-      opacity:from.enter?.25:1,color:from.enter?'#89908e':from.color},
+      opacity:from.enter?.25:1,color:from.enter?'var(--draft)':from.color},
       {transform:vanish?'translate(-5px,-2px) scaleX(.75)':'none',opacity:vanish?0:1,color:item.color}],
       {delay:spread,fill:'backwards',duration:vanish?170:Math.min(350,155+dist*1.2+Math.abs(dx)*.45),easing:'cubic-bezier(.22,.65,.24,1)'});
     running.set(id,{ghost,node:to?.node,animation});
@@ -80,6 +80,61 @@ function transitionVisuals(field,before,action){
     Object.assign(mark.style,{left:left+'px',top:Math.min(...released.map(p=>p.y))+'px'});
     field.content.append(mark);const a=mark.animate([{transform:'translateX('+Math.max(8,right-left-15)+'px)',opacity:0},{opacity:.28,offset:.3},{transform:'none',opacity:0}],{duration:245});a.onfinish=()=>mark.remove();
   }
+}
+
+// Pair identity comes from the editor, including re-pairing at a stable ID.
+function editingEffects(field,v,previousHeight,action){
+  const {root,formula,viewport}=field;
+  const old=field.fences||new Map(),next=new Map(),partners=new Map();
+  const animate=action!=='RESIZE'&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  for(const t of v.map)if(t.pairedWith){
+    partners.set(t.id,t.pairedWith);partners.set(t.pairedWith,t.id);
+  }
+  for(const {anchor,svg} of field.enclosureInk||[]){
+    const id=anchor.getAttribute('data-motion-id');
+    if(!id||!visibleFence(anchor))continue;
+    const mate=partners.get(id),prior=old.get(id);
+    next.set(id,{svg,mate,auto:anchor.hasAttribute('data-auto')});
+    if(!animate)continue;
+    if(mate&&mate!==prior?.mate)svg.classList.add('pair-on');
+    else if(prior?.mate&&!mate&&anchor.classList.contains('is-draft'))svg.classList.add('pair-off');
+  }
+  field.fences=next;
+  root.querySelectorAll('.released-fence').forEach(n=>n.remove());
+  if(animate)for(const [id,f] of old){
+    if(!f.auto||!f.mate||next.has(id)||next.has(f.mate))continue;
+    const echo=f.svg.cloneNode(true);
+    echo.classList.remove('pair-on','pair-off');
+    echo.classList.add('released-fence');echo.removeAttribute('data-enclosure-key');
+    formula.append(echo);
+    echo.animate([{opacity:1,filter:'drop-shadow(0 0 3px white)'},{opacity:0,transform:'scaleY(.65)'}],
+      {duration:185,easing:'ease-out'}).onfinish=()=>echo.remove();
+  }
+  const lines=[...formula.querySelectorAll('mtable[data-logic]')];
+  const count=lines.reduce((n,t)=>n+t.children.length-1,0);
+  const delta=count-(field.logicCount||0);field.logicCount=count;
+  if(!delta||!animate)return;
+  field.animateCaret=true;
+  const h=rect(viewport).height;
+  if(Math.abs(h-previousHeight)>1){
+    field.rowFlight=viewport.animate([{height:previousHeight+'px'},{height:h+'px'}],
+      {duration:180,easing:'ease-out'});
+    field.rowFlight.onfinish=()=>field.schedule(true);
+  }
+  if(delta>0)for(const table of lines){
+    table.previousElementSibling?.classList.add('logic-open');
+  }
+}
+function rejectedInput(field,text){
+  const {root,content,caretTarget:p}=field;
+  if(!p)return;
+  const mark=el('span','refused-input',String.fromCodePoint(text.codePointAt(0)));
+  mark.setAttribute('aria-hidden','true');
+  const r=rect(root),b=rect(content);
+  Object.assign(mark.style,{left:b.left-r.left+p.left-root.clientLeft+'px',
+    top:b.top-r.top+p.top-root.clientTop+'px',fontSize:p.height/1.18+'px',lineHeight:p.height+'px'});
+  root.append(mark);
+  field.refusalTimer=setTimeout(()=>mark.remove(),330);
 }
 
 // Wrap only the projection. Every editable glyph is moved once and retains
@@ -224,6 +279,7 @@ function authoredMixedJoin(group,complete){
   return fraction?.kind==='binod'&&['/','÷'].includes(fraction.meta.operator)&&complete(fraction)?join:null;
 }
   const states=new Map(v.states.symbols.map(s=>[s.id,s.state]));
+  const causes=new Set(v.states.zones.flatMap(z=>z.causes));
   const memberships=new Map(),depths=new Map();
   function groups(node,path,depth){
     depths.set(node.id,depth);
@@ -259,12 +315,19 @@ function authoredMixedJoin(group,complete){
     dom.setAttribute('data-unit',key);
     if((kind==='glyph'&&(dom.localName!=='mspace'||dom.hasAttribute('data-fence')))||kind==='fraction'){
       dom.setAttribute('data-motion-id',ms.map(m=>m.id).join(','));
-      const auto=ms.some(m=>m.origin==='AUTO'),waiting=ms.some(m=>states.get(m.id)==='draft');
+      const auto=ms.some(m=>m.origin==='AUTO'),waiting=ms.some(m=>m.draft||causes.has(m.id)||states.get(m.id)==='draft');
       if(auto)dom.setAttribute('data-auto','');
-      dom.setAttribute('data-state',waiting?'waiting':auto?'prepared':'complete');
+      dom.setAttribute('data-state',waiting?'waiting':'complete');
       dom.setAttribute('data-membership',memberships.get(ms[0].id)||'');
     }
-if(ms.some(m=>m.draft))dom.classList.add('is-draft');
+    if(ms.some(m=>m.draft||causes.has(m.id)||states.get(m.id)==='draft')){
+      const ink=details.inkDom||dom;
+      if(kind==='join'){
+        // A power/index separator has no ink. Dim the adjacent base glyph.
+        const base=details.before,leaves=base?.querySelectorAll('mn,mi,mo');
+        (leaves?.[leaves.length-1]||base)?.classList.add('is-draft');
+      }else if(kind!=='close')ink.classList.add('is-draft');
+    }
     units.push({key,dom,kind,start:ms[0].start,end:ms.at(-1).end,...details});return dom;
   };
   const fence=(text,role='')=>{
@@ -300,7 +363,7 @@ if(ms.some(m=>m.draft))dom.classList.add('is-draft');
   };
   const hole=(p,owner,position)=>{
     const anchor=v.map.find(m=>p.id?.split(':').includes(m.id));position=anchor?.end??position??v.caret;
-    const n=math('mtext');n.textContent='□';n.classList.add('math-hole');
+    const n=math('mspace');n.setAttribute('width','.18em');n.setAttribute('height','.75em');n.setAttribute('depth','.2em');n.classList.add('math-hole');
     const key='hole:'+p.id;n.setAttribute('data-unit',key);units.push({key,dom:n,kind:'hole',start:position,end:position,owner});return n;
   };
   const row=(parts,owner)=>math('mrow',...parts.map((p,i)=>{
@@ -367,7 +430,12 @@ if(ms.some(m=>m.draft))dom.classList.add('is-draft');
   function node(n){const dom=renderNode(n);if(dom)dom.setAttribute('data-block',n.id);return dom;}
   function renderNode(n){
     let parts=n.parts;
-    if(extras.has(n.id)){
+    // A suspended token between the operator and its operand belongs
+    // beside that operand. Flattening the owner would erase its register.
+    const extra=extras.get(n.id);
+    const spatialExtra=extra&&n.kind==='binod'&&['^','/','÷'].includes(n.meta.operator)&&
+      parts.length===3&&parts[1].role==='operator'&&maps.has(parts[1].id);
+    if(extra&&!spatialExtra){
       parts=[...parts];for(const t of extras.get(n.id)){const at=parts.findIndex(p=>(extent(p)?.[0]??Infinity)>maps.get(t.id).start);parts.splice(at<0?parts.length:at,0,t);}
       return row(parts,n.id);
     }
@@ -415,7 +483,17 @@ if(ms.some(m=>m.draft))dom.classList.add('is-draft');
         }
         if(n.parts.length>3&&n.parts.length%2===1&&n.parts.some(divisionToken)&&n.parts.every((p,i)=>i%2===0?isNode(p)||p?.hole:isToken(p)&&p.role==='operator'&&['*','×','·','/','÷'].includes(p.char)))return productChain(n);
         if(children.length===2&&(['/','÷'].includes(op)||op==='^')){
-          let left=child(children[0],n.id,extent(children[0])?.[0]);const right=child(children[1],n.id,maps.get(operator[0]?.id)?.end);
+          let left=child(children[0],n.id,extent(children[0])?.[0]);let right=child(children[1],n.id,maps.get(operator[0]?.id)?.end);
+          if(spatialExtra){
+            const sign=maps.get(operator[0].id);
+            const beside=(slot,items,boundary)=>{
+              if(!items.length)return slot;
+              const prefix=items.filter(t=>maps.get(t.id).start<boundary);
+              return math('mrow',...prefix.map(t=>glyph([t])),slot,...items.slice(prefix.length).map(t=>glyph([t])));
+            };
+            left=beside(left,extra.filter(t=>maps.get(t.id).end<=sign.start),extent(children[0])?.[0]??sign.start);
+            right=beside(right,extra.filter(t=>maps.get(t.id).start>=sign.end),extent(children[1])?.[0]??sign.end);
+          }
           if(op==='^'&&(fractionNode(children[0])||children[0]?.kind==='function'&&['root','sqrt'].includes(children[0].meta.symbol)||(n.meta.derived||children[0]?.meta.derived)&&['binod','unod','quantity'].includes(children[0]?.kind))){const l=fence('(','open'),r=fence(')','close');left=math('mrow',l,left,r);}
           const slots=op==='^'?[[children[1],right]]:[[children[0],left],[children[1],right]];
           for(const [group,slot] of slots){
@@ -658,11 +736,11 @@ function enclosureKey(n,part){
   return owner+':'+part+':'+[...n.parentElement.children].indexOf(n)+':'+(n.getAttribute('data-fence')||n.localName);
 }
 function paintEnclosureInk(field){
-  const preview=field.formula.dataset.selectionPreview,active=field.formula.classList.contains('selection-active');
+  const active=field.formula.classList.contains('selection-active');
   for(const o of field.enclosureInk||[]){
     const selected=o.anchor.classList.contains('selection-symbol');
-    const ink=active?(selected?((preview==='delete'||preview==='unwrap')?'#eb9690':preview==='group'||preview==='module'?'#b6d2a4':'#c3e6a3'):'#93a28e'):
-      o.anchor.classList.contains('is-draft')?'#d6ba85':o.anchor.classList.contains('enclosure-root')?'var(--ink)':getComputedStyle(o.anchor).color;
+    const ink=active?(selected?'var(--selected)':'var(--context)'):
+      o.anchor.classList.contains('is-draft')?'var(--draft)':'var(--ink)';
     o.svg.style.color=ink;
   }
 }
@@ -1413,7 +1491,9 @@ function bindFieldInput(field,range,moveKey,wordStep){
       e.preventDefault();
       deleteInput(type.includes('Backward'),type.includes('Word')?'word':type.includes('Line')?'line':'symbol');return;
     }
-    if(type==='insertLineBreak'||type==='insertParagraph'){e.preventDefault();input.blur();return;}
+    if(type==='insertLineBreak'||type==='insertParagraph'){
+      e.preventDefault();if(editor.view().logicalDraft)replace(' ');else input.blur();return;
+    }
     const text=e.data??e.dataTransfer?.getData('text/plain');
     if(text!=null){e.preventDefault();replace(text,type==='insertFromPaste'?'PASTE':'USER');}
     else nativeBefore=readSelection();
@@ -1480,10 +1560,13 @@ function bindFieldInput(field,range,moveKey,wordStep){
       e.preventDefault();field.act({type:'SPATIAL',direction:e.key==='ArrowUp'?'up':'down',repeat:e.repeat});return;
     }
     if(moveKey(e))return;
+    if(e.key==='Enter'&&editor.view().logicalDraft){
+      e.preventDefault();replace(' ');return;
+    }
     if(e.key==='Escape'){
       e.preventDefault();
       const v=editor.view();
-      if(v.rejection||v.drafts.length)field.act({type:'CLEAR_REJECTION'});else input.blur();
+      if(v.logicalDraft!=null||v.rejection||v.drafts.length)field.act({type:'CLEAR_REJECTION'});else input.blur();
     }else if(e.key==='Enter'){e.preventDefault();input.blur();}
   });
   return ()=>listeners.abort();
@@ -1545,8 +1628,17 @@ function createField(x,y,permanent=false){
         top:secondary.y+(secondary.height-size)/2-base.top+'px',height:size+'px'});
     }
     Object.assign(input.style,{left:clamp(p.x-base.left,0,Math.max(content.offsetWidth-2,0))+'px',top:Math.max(0,top)+'px'});
-    Object.assign(composition.style,{left:p.x-base.left+'px',top:top+'px'});
-    if(reveal){const vr=rect(viewport);if(p.x<vr.left+12)viewport.scrollLeft-=vr.left+12-p.x;else if(p.x>vr.right-16)viewport.scrollLeft+=p.x-vr.right+16;if(p.y<vr.top+8)viewport.scrollTop-=vr.top+8-p.y;else if(p.y+height>vr.bottom-8)viewport.scrollTop+=p.y+height-vr.bottom+8;}
+    const word=!field.composing&&!!v.logicalDraft;
+    if(word!==composition.classList.contains('logic-word')){
+      (word?root:content).append(composition);
+    }
+    composition.classList.toggle('logic-word',word);
+    if(word){
+      const line=p.inkAnchor?.closest('mtd,math')||formula,r=rect(line);
+      const frame=rect(root);
+      Object.assign(composition.style,{left:(r.left+r.right)/2-frame.left-root.clientLeft+'px',top:r.bottom-frame.top-root.clientTop+'px'});
+    }else Object.assign(composition.style,{left:p.x-base.left+'px',top:top+'px'});
+    if(reveal&&field.rowFlight?.playState!=='running'){const vr=rect(viewport);if(p.x<vr.left+12)viewport.scrollLeft-=vr.left+12-p.x;else if(p.x>vr.right-16)viewport.scrollLeft+=p.x-vr.right+16;if(p.y<vr.top+8)viewport.scrollTop-=vr.top+8-p.y;else if(p.y+height>vr.bottom-8)viewport.scrollTop+=p.y+height-vr.bottom+8;}
     if(!field.composing){field.syncing=true;try{if(input.value!==v.text)input.value=v.text;if(input.selectionStart!==start||input.selectionEnd!==end||input.selectionDirection!==direction())input.setSelectionRange(start,end,direction());}finally{field.syncing=false;}}
   };
   field.schedule=(reveal=false)=>{if(field.removed||field.softDeleted)return;if(field.raf)cancelAnimationFrame(field.raf);field.raf=requestAnimationFrame(()=>{field.raf=0;field.paint(reveal);});};
@@ -1556,8 +1648,11 @@ function createField(x,y,permanent=false){
     if(field.renderRevision!==v.revision)taps.reset();
     // Complete expressions have no caret-dependent hole or draft projection.
     // Keep the settled MathML and its geometry on address-only events.
-    const same=action!=='RESIZE'&&v.complete&&field.renderComplete&&v.revision===field.renderRevision&&v.text===field.renderText;
+    const same=action!=='RESIZE'&&(v.complete&&field.renderComplete||v.rejection&&action!=='FOCUS')&&
+      v.revision===field.renderRevision&&v.text===field.renderText;
     const wasWrapped=!!field.unwrap;
+    const previousHeight=!same&&(field.logicCount||v.map.some(t=>t.role==='logical'))?rect(viewport).height:0;
+    if(!same){field.rowFlight?.cancel();field.rowFlight=null;}
     if(!same)field.unwrap?.();
     const tail=!same&&action!=='RESIZE'&&plainTail(field,v);
     const before=same||tail?null:visualSnapshot(field),enclosuresBefore=same||tail?null:enclosureSnapshot(field);
@@ -1571,6 +1666,7 @@ function createField(x,y,permanent=false){
       field.layout=null;
     }
     if(!same)wrapField(field,v);
+    if(!same&&!tail)editingEffects(field,v,previousHeight,action);
     field.renderRevision=v.revision;field.renderComplete=v.complete;field.renderText=v.text;
     if(!field.composing)composition.textContent=v.logicalDraft??'';
     root.classList.toggle('empty',!v.text);root.classList.toggle('waiting',!v.complete);description.textContent=v.text||'Пустое выражение';
@@ -1580,6 +1676,10 @@ function createField(x,y,permanent=false){
   field.act=event=>{
     if(field.removed||field.softDeleted)return;
     if(event.text!=null){const text=clean(event.text);if(event.text.length&&!text){field.paint();return;}event={...event,text};}
+    if(field.refusalTimer){
+      clearTimeout(field.refusalTimer);field.refusalTimer=null;
+      root.querySelector('.refused-input')?.remove();
+    }
     const inserting=!!event.text,known=inserting?new Set(editor.tokens.map(t=>t.id)):null;
     try{
       if(event.type==='SPATIAL')field.preferredX??=field.lastPoint?.x??null;
@@ -1587,13 +1687,14 @@ function createField(x,y,permanent=false){
       let v=editor.dispatch(event);
       // Finishing a plain fraction leaves the caret on its outside line.
       // An explicitly active spatial slot is never overridden.
-      if(inserting&&!v.spatial&&!v.fractionAddress&&!v.rejection){
+      if(inserting&&v.logicalDraft==null&&!v.spatial&&!v.fractionAddress&&!v.rejection){
         const edge=v.fractionRoute.points.filter(a=>a.edge==='after'&&a.position===v.caret).at(-1);
         if(edge)v=editor.dispatch({type:'FRACTION_FOCUS',key:edge.key});
       }
       updateSelection(v);field.pin=null;
       field.animateCaret=event.type==='SPATIAL'||event.type==='FRACTION_DELETE'||event.type==='ROOT_DEGREE_EXIT'||event.type==='ROOT_HORIZONTAL';
       if(inserting){const fresh=v.map.findLast(m=>!known.has(m.id));if(fresh&&fresh.end===field.head)field.pin={position:fresh.end,hug:{start:fresh.start,end:fresh.end}};}root.classList.remove('fatal');root.removeAttribute('data-error');field.render(event.type,v);
+      if(inserting&&v.rejection)rejectedInput(field,event.text);
     }catch(err){console.error(err);root.classList.add('fatal');root.dataset.error='Ошибка обработки правки. Отмените последнее действие.';field.paint();}
   };
   field.select=(anchor,head,place=null,structural=true)=>{

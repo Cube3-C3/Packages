@@ -27,7 +27,7 @@ const {startBrowser,authoredOffsets,assertWrapPreview}=require('./browser-harnes
   await action('group').click();s=await state();assert.equal(s.text,'a+(2x-3)+b');assert.ok(s.topHidden&&s.bottomHidden);
   await page.keyboard.press('Control+z');s=await state();assert.equal(s.text,'a+2x-3+b');assert.equal(s.anchor,1);assert.equal(s.head,7);
   await action('module').click();assert.equal((await state()).text,'a+|2x-3|+b');
-  await open();await select(1,7);await action('delete').hover();s=await state();assert.equal(s.marks,original);assert.ok(s.colors.every(c=>c==='rgb(235, 150, 144)'));assert.equal(s.backgrounds,0);await action('delete').click();assert.equal((await state()).text,'ab');
+  await open();await select(1,7);await action('delete').hover();s=await state();assert.equal(s.marks,original);assert.ok(s.colors.every(c=>c==='rgb(195, 230, 163)'));assert.equal(s.backgrounds,0);await action('delete').click();assert.equal((await state()).text,'ab');
   await open();await select(1,2);assert.ok(await action('group').isDisabled());assert.ok(await action('module').isDisabled());assert.ok(await action('delete').isEnabled());
   await page.goto(url);
   await page.waitForFunction(()=>window.Dotchin?.fields.length===1);
