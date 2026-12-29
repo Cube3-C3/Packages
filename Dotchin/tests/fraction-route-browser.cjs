@@ -44,7 +44,7 @@ const {startBrowser}=require('./browser-harness.cjs');
  assert.equal(await page.locator('msub [data-fence].zone-fence').count(),2);
  for(const expected of ['x_[i,]','x_[i]','x_[]','x']){await page.keyboard.press('Backspace');assert.equal((await state()).text,expected);}
  await open('sin(3)');await page.keyboard.press('ArrowUp');await page.keyboard.insertText('2');
- assert.equal((await state()).text,'sin^2(3)');await page.keyboard.press('Backspace');assert.equal((await state()).text,'sin(3)');
+ assert.equal((await state()).text,'sin^2(3)');await page.keyboard.press('Backspace');assert.equal((await state()).text,'sin^(3)');await page.keyboard.press('Backspace');assert.equal((await state()).text,'sin(3)');
  await open('0.1(23)');assert.equal((await state()).text,'0.1(23)');
  assert.equal(await page.locator('mover').count(),0);
  assert.equal(await page.locator('[data-fence]:not(.zone-fence)').count(),2);
@@ -73,7 +73,7 @@ const {startBrowser}=require('./browser-harness.cjs');
  // Authored underscore enters the same protected lower track as ArrowDown.
  await open('x_ij');assert.equal((await state()).text,'x_[ij]');assert.equal(await role(),'indices');
  assert.equal(await page.locator('.choices,[data-choose]').count(),0);
- await page.keyboard.insertText('+');assert.equal((await state()).text,'x_[ij]');
+ await page.keyboard.insertText('+');assert.equal((await state()).text,'x_[ij]+');await open('x_ij');
  await page.keyboard.insertText('k');assert.equal((await state()).text,'x_[ijk]');
  await page.keyboard.press('ArrowUp');await page.keyboard.insertText('a');assert.equal((await state()).text,'x_[ijk]a');
  await open('x_1,2');assert.equal((await state()).text,'x_[1,2]');assert.equal(await page.locator('.choices,[data-choose]').count(),0);
@@ -186,7 +186,7 @@ const {startBrowser}=require('./browser-harness.cjs');
    }
    const selected=await page.evaluate(()=>{
      const d=Dotchin.fields[0].formula.querySelector('mroot').lastElementChild;
-     if(d.hasAttribute('data-default-degree'))return d.classList.contains('selection-symbol')&&getComputedStyle(d).opacity==='1';
+     if(d.hasAttribute('data-default-degree'))return d.classList.contains('selection-symbol')&&getComputedStyle(d).opacity==='0';
      const glyphs=[...d.querySelectorAll('mi,mn,mo,mfrac')];
      return glyphs.length>0&&glyphs.every(n=>n.classList.contains('selection-symbol'));
    });

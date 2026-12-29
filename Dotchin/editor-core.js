@@ -24,7 +24,7 @@ const nodeText = n => [...characters(n)].map(t => t.char).join('');
 const statementOperators = R => [...R.comparison,R.membership.operator,...R.logical];
 const vacantOperand = f => f.expecting && f.target?.hole && !f.exp.parts.includes(f.target);
 const divisionSign = t => t?.role === 'operator' && ['/', '÷'].includes(t.char);
-const productNode = n => n?.kind === 'binod' && ['*','×','·','/','÷'].includes(n.meta.operator);
+const productNode = n => n?.kind === 'binod' && ['*','×','·',':','/','÷'].includes(n.meta.operator);
 const signedPrefix = n => n?.kind === 'unod' && n.meta.position === 'prefix' && ['+', '-', '−', '±'].includes(n.parts[0]?.char);
 
 // Both source-driven and spatial groups propose ordinary paired symbols.
@@ -186,10 +186,10 @@ offers() {
       const { name, signature } = powered;
       add('function.power-call', name, 'argument_list', '(', c => c === '(', t => this.startCall(f, name, t, powered));
       if (signature.arity === 1) add('function.power-compact', name, 'argument', 'аргумент',
-        c => R.alphabets.letter(c) || powered.power.parts[2]?.meta.grouped && R.alphabets.digit(c), t => this.startImplicitCall(f, name, t, powered));
+        c => R.alphabets.letter(c) || powered.power.parts[2]?.meta?.grouped && R.alphabets.digit(c), t => this.startImplicitCall(f, name, t, powered));
       add('function.compact-open', name, 'argument', 'начало списка',
         c => explicitArgumentStart(c) || signature.arity > 1 &&
-          (R.alphabets.letter(c) || powered.power.parts[2]?.meta.grouped && R.alphabets.digit(c)), (t, context) => this.startCompactList(f, name, t, context, powered));
+          (R.alphabets.letter(c) || powered.power.parts[2]?.meta?.grouped && R.alphabets.digit(c)), (t, context) => this.startCompactList(f, name, t, context, powered));
     }
     if (f.expecting) {
       const dimensionLink = this.binaryForTarget(f);
@@ -199,7 +199,7 @@ offers() {
       // A bare unit continuation needs an adjacent dimensional operand.
       const dimensionOwner = dimensionLeft?.kind === 'quantity' ||
         ['unit_name', 'compound_unit'].includes(dimensionLeft?.kind);
-      if (dimensionOwner && ['*', '/'].includes(operator?.char) && this.permit('unit.continuation', operator)) {
+      if (dimensionOwner && ['*', '/', ':'].includes(operator?.char) && this.permit('unit.continuation', operator)) {
         const unitCandidate = this.make('unit_name', f.target.id, [], { registration: 'pending', dimensionOperand: true });
         add('dimension.unit.start', unitCandidate, 'name', 'буква ЕИ', c => (R.alphabets.letter(c) || c === '°') && this.unitPrefix(c), t => {
           const unit = unitCandidate;
@@ -687,7 +687,8 @@ poweredFunctionCandidate(f) {
       const [name, operator, exponent] = power.parts;
       if (power.kind !== 'binod' || operator?.char !== '^' || name?.kind !== 'variable' || name.meta.indexed) continue;
       const signature = Object.hasOwn(this.R.functions, nodeText(name)) ? this.R.functions[nodeText(name)] : null;
-      if (signature?.arity && this.complete(exponent) && [...characters(exponent)].at(-1)?.id === tail?.id)
+      if (signature?.arity && (this.complete(exponent) && [...characters(exponent)].at(-1)?.id === tail?.id ||
+        f.replayCall && exponent?.hole && f.last===power && tail?.id===operator.id))
         return { power, name, signature };
     }
     return null;
@@ -1182,7 +1183,7 @@ const registry = {
     functions:3, powers:3, roots:3, indices:3, digits:128, name:128, index:128, members:128,
     nodes:768, depth:40, sourceTokens:4096 },
   blocks: {
-    unod: block('УНОД', 'operation', ['operator', 'operand'], { prefix: ['+', '-', '−', '√', '¬', '±'], postfix: ['!'], circumfix: ['|', '|'], priority: 30 }),
+    unod: block('УНОД', 'operation', ['operator', 'operand'], { prefix: ['+', '-', '−', '√', '¬', '±'], postfix: ['!', '%', '‰'], scales: {'%':1/100, '‰':1/1000}, circumfix: ['|', '|'], priority: 30 }),
     binod: block('БИНОД', 'operation', ['left', 'operator', 'right']),
     integer: block('Целая часть', 'numeric', ['digits'], { alphabet: 'digit', limit: 'digits' }),
     fractional: block('Дробная часть', 'numeric', ['digits', 'periodic?'], { alphabet: 'digit', limit: 'digits' }),
@@ -1205,7 +1206,7 @@ const registry = {
   arithmetic: {
     '±': { priority: 10, associativity: 'left' }, '+': { priority: 10, associativity: 'left' }, '-': { priority: 10, associativity: 'left' }, '−': { priority: 10, associativity: 'left' },
     '*': { priority: 20, associativity: 'left' }, '×': { priority: 20, associativity: 'left' }, '·': { priority: 20, associativity: 'left' },
-    '/': { priority: 20, associativity: 'left' }, '÷': { priority: 20, associativity: 'left' },
+    ':': { priority: 20, associativity: 'left', inline:true }, '/': { priority: 20, associativity: 'left' }, '÷': { priority: 20, associativity: 'left' },
     '^': { priority: 40, associativity: 'right' }
   },
   comparison: ['=', '≠', '<', '>', '≤', '≥'],
@@ -1272,7 +1273,7 @@ const registry = {
     mole: { canonical: 'моль', dimensions: { N: 1 } },
     ohm: { canonical: 'Ом', dimensions: { M: 1, L: 2, T: -3, I: -2 } }
   },
-  implicitMultiplication: true,
+  implicitMultiplication: true, indexBoundaryExit:true,
   auto: { period: false, arguments: false, freeGroup: false, module: false },
   alphabets: {
     digit: c => /^[0-9]$/u.test(c),
@@ -1366,6 +1367,8 @@ function normalizeDimension(tree, R = registry) {
   const kids = n => (n?.parts || []).filter(p => p && typeof p === 'object' && p.kind);
   const textOf = n => (n?.parts || []).map(p => p?.char || (p?.kind ? textOf(p) : '')).join('');
   const opOf = n => n?.meta?.operator || n?.meta?.op || n?.parts?.find(p => p?.role === 'operator')?.char;
+  const scaleOf=n=>n?.kind==='unod'&&n.meta.position==='postfix'
+    ? R.blocks.unod.scales?.[opOf(n)] : undefined;
   const numeric = n => {
     if (!n) return NaN;
     if (n.kind === 'number' || n.kind === 'integer') return Number(textOf(n).replace(',', '.'));
@@ -1374,6 +1377,7 @@ function normalizeDimension(tree, R = registry) {
     if (n.kind === 'unod' && kids(n).length === 1) {
       const operator = n.parts.find(p => p?.role === 'operator')?.char;
       const value = numeric(kids(n)[0]);
+      if(scaleOf(n)!=null)return value*scaleOf(n);
       return operator === '-' || operator === '−' ? -value : operator === '+' ? value : NaN;
     }
     return NaN;
@@ -1395,6 +1399,10 @@ function normalizeDimension(tree, R = registry) {
     return exponent;
   };
   const addScalar = (out, scalar, power) => {
+    if(scaleOf(scalar)!=null){
+      out.coefficient*=Math.pow(scaleOf(scalar),power);
+      return addScalar(out,kids(scalar)[0],power);
+    }
     if (scalar.meta?.derived && isPower(scalar)) {
       const [base, exponent] = kids(scalar);
       addScalar(out, base, power * exponentOf(exponent));
@@ -1453,6 +1461,7 @@ function normalizeDimension(tree, R = registry) {
       if (c.length !== 1) throw Error('Унарный скалярный операнд неполон');
       const out = walk(c[0], power);
       const operator = n.parts.find(p => p?.role === 'operator')?.char;
+      if(scaleOf(n)!=null)out.coefficient*=Math.pow(scaleOf(n),power);
       if (operator === '-' || operator === '−') out.coefficient *= Math.pow(-1, power);
       return out;
     }
@@ -1477,9 +1486,9 @@ function normalizeDimension(tree, R = registry) {
       const explicitOps = n.parts.filter(p => p?.role === 'operator').map(p => p.char);
       let explicitIndex = 0;
       const chainOps = c.slice(1).map((_, i) => n.meta.implicit || n.meta.implicitGaps?.includes(i + 1) ? '*' : explicitOps[explicitIndex++]);
-      if (chainOps.some(value => value !== '*' && value !== '/')) throw Error(`Недопустимый оператор размерности: ${chainOps.find(value => value !== '*' && value !== '/')}`);
+      if (chainOps.some(value => !['*','×','·','/',':','÷'].includes(value))) throw Error(`Недопустимый оператор размерности: ${chainOps.find(value => !['*','×','·','/',':','÷'].includes(value))}`);
       let out = walk(c[0], power);
-      for (let i = 1; i < c.length; i++) out = combine(out, walk(c[i], chainOps[i - 1] === '*' ? power : -power));
+      for (let i = 1; i < c.length; i++) out = combine(out, walk(c[i], ['*','×','·'].includes(chainOps[i - 1]) ? power : -power));
       return out;
     }
     throw Error(`Узел ${n.kind} не является допустимой частью размерности`);
@@ -1610,7 +1619,7 @@ class Assembler {
     const explicitOps = n.parts.filter(p => isToken(p) && p.role === 'operator').map(p => p.char);
     let explicitIndex = 0;
     const chainOps = c.slice(1).map((_, i) => n.meta.implicit || n.meta.implicitGaps?.includes(i + 1) ? '*' : explicitOps[explicitIndex++]);
-    if (chainOps.every(value => value === '*' || value === '/')) return c.every(child => this.unitExpressionShape(child));
+    if (chainOps.every(value => value === '*' || value === '/' || value === ':')) return c.every(child => this.unitExpressionShape(child));
     if (c.length !== 2 || chainOps[0] !== '^') return false;
     return op === '^' && this.unitExpressionShape(c[0]) && signedInteger(c[1]);
   }
@@ -1660,7 +1669,7 @@ class Assembler {
         return base ? preserve(node, [operands[0]], [base]) : null;
       }
       const operators = node.parts.filter(p => p.role === 'operator');
-      if (!operators.length || !operators.every(p => ['*', '/'].includes(p.char))) return null;
+      if (!operators.length || !operators.every(p => ['*', '/', ':'].includes(p.char))) return null;
       const parts = operands.map(plan);
       return parts.every(Boolean) ? preserve(node, operands, parts) : null;
     };
@@ -1673,7 +1682,7 @@ class Assembler {
     if (!product) return false;
     const left = product.parts.at(-2), previous = product.parts.at(-3);
     const adjacent = product.meta.implicit && this.quantityScalar(left) && this.complete(left);
-    const continuation = ['*', '/'].includes(left?.char) && previous?.kind === 'quantity' && this.permit('unit.continuation', left);
+    const continuation = ['*', '/', ':'].includes(left?.char) && previous?.kind === 'quantity' && this.permit('unit.continuation', left);
     if (!adjacent && !continuation) return false;
     const apply = this.groupedUnitPlan(group);
     if (!apply) return false;
@@ -1733,7 +1742,7 @@ class Assembler {
           const at = candidate.parts.findIndex(part => contains(part));
           const right = candidate.parts[at], operator = candidate.parts[at - 1];
           const quantity = candidate.parts[at - 2], op = operator?.char;
-          if (quantity?.kind === 'quantity' && ['*', '/'].includes(op) &&
+          if (quantity?.kind === 'quantity' && ['*', '/', ':'].includes(op) &&
               this.permit('unit.continuation', operator) && this.unitExpressionShape(right)) {
             const unitIndex = quantity.parts.findIndex(p => isNode(p) && ['unit_name', 'compound_unit'].includes(p.kind));
             if (unitIndex >= 0) {
@@ -1824,7 +1833,9 @@ class Assembler {
   closesImplicitArgument(f, t) {
     if (f.frameKind !== 'arguments' || !f.node.meta.implicit || f.expecting) return false;
     if (this.R.alphabets.letter(t.char) || this.R.alphabets.digit(t.char) || Object.hasOwn(this.R.groups, t.char)) return false;
-    if (f.power && t.char === '^' && f.last?.kind === 'variable' && Object.hasOwn(this.R.functions, nodeText(f.last))) return false;
+    // In a compact call the last operand still owns its power. A real
+    // closing fence has already returned control to the enclosing frame.
+    if(t.char==='^')return false;
     if (f.power && f.node.meta.closed && Object.hasOwn(this.R.arithmetic, t.char)) return true;
     // After an operand, a dual-role sign is a binary boundary, not a prefix.
     return Object.hasOwn(this.R.arithmetic,t.char) || !this.R.blocks.unod.prefix.includes(t.char);
@@ -1938,10 +1949,29 @@ class Assembler {
     // The top-level empty slot still admits a fresh reading of the token.
     const previous = original.placement;
     const previousScope = original.address?.touching?.includes(frame.node?.id || frame.exp.id);
-    const continuation = source === 'REPLAY' && vacantOperand(frame) &&
+    // An old neighbour of a power is still outside its empty upper slot.
+    // Resume the same owner before asking for implicit factors or postfixes.
+    const replay=source==='REPLAY'&&previousScope&&previous?.level===this.stack.length-1;
+    if(replay&&t.char!=='^'&&vacantOperand(frame)&&original.address?.owner){
+      const host=[...walk(frame.exp)].find(n=>n.id===original.address.owner&&
+        n.meta.operator==='^'&&n.parts[2]===frame.target);
+      if(host){
+        frame.last=host;frame.target=null;frame.expecting=false;
+      }
+    }
+    const missingBase=source==='REPLAY'&&t.char==='^'&&previous?.law==='binary.link'&&
+      (frame.expecting||original.vacantAfter!==undefined&&original.vacantAfter===(this.tokens.at(-1)?.id??null));
+    if(missingBase&&!frame.expecting){
+      const vacancy=hole(t.id,'left');
+      this.attachImplicitFactor(frame,this.rightmostFactor(frame.last),vacancy,t.id);
+      frame.target=vacancy;frame.expecting=true;frame.last=null;
+    }
+    if(!missingBase)delete t.vacantAfter;
+    const continuation = missingBase ? previous : source === 'REPLAY' && vacantOperand(frame) &&
       (previous?.law === 'binary.link' || statementOperators(this.R).includes(t.char)) && previous &&
       previousScope && previous.slot === previousRole && previous.level === this.stack.length - 1 ? previous : null;
     frame.replayContinuation = continuation;
+    frame.replayCall=replay&&previous?.law==='function.power-call';
     frame.replayDomainBoundary = source === 'REPLAY' && !!original.wasAccepted;
     // Keep an existing slot boundary while a nested operand is unfinished.
     frame.replayOwnSeparator = frame.replayDomainBoundary && previousRole === 'separator' && original.owner === frame.node?.id;
@@ -2944,7 +2974,7 @@ class Editor {
       if (n.kind !== 'binod') continue;
       for (let i=1;i<n.parts.length-1;i++) {
         const operator = n.parts[i];
-        if (operator?.role !== 'operator' || !['+', '-', '−', '*', '×', '·', '/', '÷', '^'].includes(operator.char)) continue;
+        if (operator?.role !== 'operator' || !['+', '-', '−', '*', '×', '·', ':', '/', '÷', '^'].includes(operator.char)) continue;
         let operand = n.parts[i+1];
         while (productNode(operand)) operand = operand.parts[0];
         if (operator.char === '^' && !['-','−'].includes(operand?.parts?.[0]?.char)) continue;
@@ -2975,7 +3005,7 @@ class Editor {
     const plain = disposable && tokens.every(t=>/^[0-9]$/.test(t.char) && !t.hint && !t.choice);
     const cacheable = this.cacheEnabled && tokens.length >= 16 && tokens.every((t, i) =>
       /^[0-9+*/^-]$/u.test(t.char) && !fusedSources.some(rule => rule.source[0] === t.char && rule.source[1] === tokens[i + 1]?.char));
-    const keys = cacheable && !plain ? tokens.map(t => JSON.stringify([t.id,t.char,t.origin,t.cause,t.choice,t.choiceOwner,t.hint,t.owner,t.role,t.placement,t.address,t.detachedArguments,t.detachedNameIds,t.detachedSymbol,t.detachedLeft,t.detachedAnchor])) : [];
+    const keys = cacheable && !plain ? tokens.map(t => JSON.stringify([t.id,t.char,t.origin,t.cause,t.choice,t.choiceOwner,t.hint,t.owner,t.role,t.placement,t.address,t.detachedArguments,t.detachedNameIds,t.detachedSymbol,t.detachedLeft,t.detachedAnchor,t.vacantAfter])) : [];
     if (cacheable && !plain) {
       const stamp = registryKey(this.registry);
       if (this.cacheStamp !== stamp) { this.prefixes = []; this.cacheStamp = stamp; }
@@ -3073,6 +3103,9 @@ class Editor {
       if (retry) continue;
       const settles = id=>settle===true || settle?.has?.(id);
       if (settles(b.tokens.at(-1)?.id)) b.finalizeTrailingCandidates(true);
+      const tail=b.frame;
+      if(tail.frameKind==='arguments'&&tail.node.meta.implicit&&!tail.expecting&&
+         tail.root.parts.some(isPower)&&b.complete(tail.root))b.finishImplicit(tail);
       for (const n of walk(b.top.root)) {
         const rule = this.registry.blocks[n.kind].revise;
         if (rule) b[rule](n,settles([...characters(n)].at(-1)?.id));
@@ -3250,7 +3283,7 @@ class Editor {
       const factor=R.alphabets.digit(first)||R.alphabets.letter(first);
       this.fractionCursor=null;
       const authored=[...text].map(c=>this.fresh(c,origin,row.id));
-      const last=authored.at(-1),join=factor&&!unary&&!['+','-','−','*','×','·','/','÷','^'].includes(last.char);
+      const last=authored.at(-1),join=factor&&!unary&&!['+','-','−','*','×','·',':','/','÷','^'].includes(last.char);
       if(['/','÷'].includes(last.char))last.fractionPrepend=true;
       if(!join){
         const result=this.replace(a.position,a.position,text,origin,row.id,authored,{caretAnchor:last.id,leave:true});
@@ -3548,6 +3581,19 @@ class Editor {
     const active = this.spatialProfile(p).read(this.spatial);
     if (!active) { this.spatial = null; return this.replace(start,end,text,origin); }
     const {row, lane} = active, slot = row.lanes[lane];
+    // A simple exponent entered from the end of a call returns to the
+    // main line at an operator. Explicitly grouped exponents stay editable.
+    if(slot.role==='exponent'&&slot.present&&!slot.bounded&&start===end&&start===slot.end&&
+       (Object.hasOwn(this.registry.arithmetic,text[0])&&text[0]!=='^'||this.registry.blocks.unod.postfix.includes(text[0])||
+        this.registry.alphabets.letter(text[0])&&row.kind==='function'&&this.spatial.trail?.at(-1)?.outside==='after')){
+      const host=this.spatialProfile(p).rows.find(r=>r.kind==='function'&&
+        (r.key===row.key&&r.list&&p.map.some(m=>m.owner===r.list&&m.role==='close')||
+         r.lanes.center.end===end&&r.start<row.start&&r.end===end&&!p.map.some(m=>m.owner===r.list&&m.role==='open')));
+      if(host){
+        this.spatial=null;
+        return this.replace(host.end,host.end,text,origin);
+      }
+    }
     if(row.kind==='root-external'&&lane==='upper'&&!slot.operator&&p.map.find(m=>m.id===row.anchor)?.char==='√'){
       // An exterior power must bind to the entire unary radical, not its
       // last operand. Promote the shorthand in the same authored edit.
@@ -3592,11 +3638,6 @@ class Editor {
       if(close){this.spatial=null;return this.focus(close.end);}
     }
     if(slot.role==='indices'){
-      if(this.registry.indexBoundaryExit && slot.present && start===end && start===slot.end &&
-          /^[+−*/^=<>≤≥≠∧∨)-]/u.test(text)){
-        const boundary=p.map.find(t=>t.id===slot.close);
-        if(boundary&&!p.map.some(t=>t.owner===boundary.owner&&t.char===',')){const token=this.fresh(text,origin,row.anchor);return this.replace(boundary.end,boundary.end,text,origin,null,[token],{leave:true,caretAnchor:token.id});}
-      }
       const open=p.map.find(t=>t.id===slot.open),close=p.map.find(t=>t.id===slot.close);
       if(start===end&&close&&text===close.char&&start===slot.end)
         return this.setSpatialAddress(this.spatialProfile(p),{...this.spatial,lane:'center'},'up');
@@ -3666,8 +3707,8 @@ class Editor {
     if(start>=end)return null;
     const candidates=[], allowed=new Set(['number','variable','quantity','function','unod','binod','expression']);
     const logicalKinds=new Set(['relation','collection']);
-    const arithmetic=n=>n?.kind==='binod'&&['+','-','−','*','×','·','/','÷','^'].includes(n.meta.operator)&&
-      !n.meta.grouped&&!n.meta.derived&&n.parts.every(t=>isNode(t)||t?.hole||isToken(t)&&t.role==='operator'&&['+','-','−','*','×','·','/','÷','^'].includes(t.char));
+    const arithmetic=n=>n?.kind==='binod'&&['+','-','−','*','×','·',':','/','÷','^'].includes(n.meta.operator)&&
+      !n.meta.grouped&&!n.meta.derived&&n.parts.every(t=>isNode(t)||t?.hole||isToken(t)&&t.role==='operator'&&['+','-','−','*','×','·',':','/','÷','^'].includes(t.char));
     const radical=n=>n?.kind==='unod'&&n.meta.position==='prefix'&&n.parts[0]?.char==='√';
     // Source-ordered arithmetic spine. Only partial transparent branches
     // are opened; complete operands and other block families remain atomic.
@@ -3926,6 +3967,16 @@ class Editor {
   // Same boundary rule serves both dispatch and the presentation. No speculative edits.
   spatialExit(slot, start, end, p = this.projection()) {
     if(!slot||start!==end||start!==slot.end||slot.componentEnd<end)return null;
+    if(slot.role==='indices'){
+      const close=p.map.find(t=>t.id===slot.close&&t.owner===slot.node&&t.role==='close');
+      const list=close&&[...walk(this.tree)].find(n=>n.id===slot.node&&n.kind==='index_list');
+      if(!slot.present||!list)return null;
+      const filled=this.builder.complete(list)&&list.meta.items.every(item=>item.ids.length);
+      const R=this.registry;
+      const operators=filled&&R.indexBoundaryExit?[...Object.keys(R.arithmetic),...R.blocks.unod.postfix]:[];
+      return {position:this.statementEnd(close.end,p),operatorAt:close.end,operators,owner:slot.owner,role:'outside',close:null,
+        relations:[...statementOperators(R),...operators].join('')};
+    }
     const arithmetic=['numerator','denominator','exponent'].includes(slot.role);
     if(!arithmetic&&(!slot.present||!slot.bounded&&slot.argIndex==null))return null;
     const close=p.map.find(t=>t.id===slot.close);
@@ -4005,6 +4056,12 @@ class Editor {
       if(!Number.isInteger(start)||!Number.isInteger(end)||start<0||start>=end||end>this.projection().text.length)return this.view();
       return this.replace(start,end,'','USER',null,null,{leave:true});
     }
+    if(type==='ROOT_DEGREE_FOCUS'){
+      const profile=this.spatialProfile(),row=profile.rows.find(r=>r.owner===event.owner&&r.lanes.upper.role==='degree');
+      if(!row)return this.view();
+      this.fractionCursor=null;
+      return this.setSpatialAddress(profile,{key:row.key,lane:'upper',trail:[]},'up');
+    }
     if(type==='ROOT_DEGREE_EXIT')return this.finishRootDegree()||this.view();
     if(type==='ROOT_HORIZONTAL')return this.moveRootHorizontal(event.direction);
     if (type === 'SPATIAL') return this.moveSpatial(event.direction, !!event.repeat);
@@ -4053,6 +4110,25 @@ class Editor {
       return this.view();
     }
     if(start===end&&(type==='DELETE'||!event.text))return this.view();
+    // In sin(x)^2 the visible right edge of ')' belongs to the whole
+    // powered call. The exponent's own right edge remains a distinct stop.
+    if(start===end&&type!=='DELETE'&&event.text&&text[start-1]===')'&&text[start]==='^'){
+      const close=p.map.find(t=>t.end===start&&t.role==='close');
+      const row=close&&this.spatialProfile(p).rows.find(r=>r.kind==='function'&&r.list===close.owner&&
+        r.lanes.upper.role==='exponent'&&r.lanes.upper.present&&r.lanes.upper.operator===p.map.find(m=>m.start===start)?.id);
+      if(row?.power&&this.builder.complete([...walk(this.tree)].find(n=>n.id===row.power))){
+        this.spatial=this.fractionCursor=null;
+        // A new factor must not merge with the last digit or letter of the
+        // exponent. Use the existing power-before-list spelling in one edit.
+        if(this.registry.alphabets.digit(event.text[0])||this.registry.alphabets.letter(event.text[0])||event.text[0]==='('){
+          const open=p.map.find(t=>t.owner===row.list&&t.role==='open');
+          const added=Array.from(event.text,c=>this.fresh(c,origin));
+          const parts=[...this.divisionMembers(p,start,row.end),...this.divisionMembers(p,open.start,start),...added];
+          return this.replace(open.start,row.end,parts.map(t=>t.char).join(''),origin,null,parts,{caretAnchor:added.at(-1).id,leave:true});
+        }
+        return this.replace(row.end,row.end,event.text,origin);
+      }
+    }
     if(type==='DELETE'&&event.direction!=='forward'&&end===this.caret&&start<end){const detached=this.detachRoot(origin);if(detached)return detached;}
     if(this.fractionShells&&this.caret===this.selectionEnd){
       const ghosts=this.mixedGhosts(p);
@@ -4072,7 +4148,7 @@ class Editor {
     }
     // A provisional explicit product to the right of a newly typed prefix
     // can be replaced by an actual operator; normal authored stars cannot.
-    if(this.fractionShells&&type!=='DELETE'&&start===end&&/^[+\-−*×·/÷^]$/u.test(event.text||'')){
+    if(this.fractionShells&&type!=='DELETE'&&start===end&&/^[+\-−*×·:/÷^]$/u.test(event.text||'')){
       const m=p.map.find(t=>t.start===start),token=p.entries.find(t=>t.id===m?.id);
       if(token?.fractionJoin&&['*','+'].includes(token.char)){
         this.fractionCursor=null;this.spatial=null;
@@ -4123,6 +4199,15 @@ class Editor {
         if (row) this.spatial = {key:row.key,lane:'lower'};
       }
     }
+    // A pointer contact has the same exit as a keyboard lane. Determine
+    // ownership from the actual list, not the shape of its closing glyph.
+    if(type!=='DELETE'&&start===end&&event.text&&p.map.some(m=>m.start===start&&m.role==='close')){
+      const row=this.spatialProfile(p).rows.find(r=>r.lanes.lower?.role==='indices'&&r.lanes.lower.end===start);
+      if(row){
+        const exit=this.spatialExit({...row.lanes.lower,owner:row.owner,componentEnd:row.end},start,end,p);
+        if(exit?.operators?.includes(event.text[0]))return this.replace(exit.operatorAt,exit.operatorAt,event.text,origin,null,null,{leave:true});
+      }
+    }
     if (this.spatial && type !== 'DELETE' && event.text) {
       const slot = this.spatialAddress(p);
       if (slot && (['content','outside-division'].includes(slot.role) && start === end && start === this.caret || start >= slot.start && end <= slot.end))
@@ -4136,20 +4221,6 @@ class Editor {
         const sep=p.map.find(m=>m.owner===active?.row.list&&m.role==='separator');
         if(sep&&(slot.present&&start===slot.start&&end===slot.end||!slot.present&&start===sep.start&&end===sep.end))
           return this.replace(sep.start,slot.end,'',origin,sep.id,null,{next:this.spatial});
-      }
-      // A completed function's argument list must not be reinterpreted as
-      // the exponent when its last exponent token is erased. In that case
-      // remove the script atomically; the vacant exponent is not representable
-      // before an existing argument list in the current grammar.
-      if(!this.spatial.division&&slot?.role==='exponent'&&slot.present&&
-         this.caret===this.selectionEnd&&event.direction!=='forward'&&end===this.caret&&
-         start===slot.start&&end===slot.end){
-        const active=this.spatialProfile(p).read(this.spatial);
-        const marker=p.map.find(m=>m.id===slot.operator),list=active?.row.list;
-        const argumentOpen=p.map.find(m=>m.owner===list&&m.role==='open');
-        const scriptEnd=slot.endNode??slot.end;
-        if(marker&&list&&argumentOpen?.start===scriptEnd)
-          return this.replace(marker.start,scriptEnd,'',origin,marker.id,null,{leave:true});
       }
       // Backspace at an empty script removes its own separator and empty
       // enclosure as a single edit, without erasing the base.
@@ -4499,6 +4570,20 @@ class Editor {
       return { ...t, leftStart, rightStop };
     });
     const composed = compose(incoming);
+    let emptied=null;
+    if(!incoming.length&&removed.length){
+      // Record the surviving edge, never a placeholder token. The marker
+      // itself owns the vacancy across replay, including history restores.
+      for(const power of walk(this.tree)){
+        if(power.kind!=='binod'||power.meta.operator!=='^')continue;
+        const [base,op,upper]=power.parts;
+        const marker=composed.findIndex(t=>t.id===op?.id);
+        if(marker<0)continue;
+        const lost=n=>{const r=old.ranges.get(n?.id);return r?.ids.length&&start<=r.start&&r.end<=end;};
+        if(lost(base))composed[marker]={...composed[marker],vacantAfter:composed[marker-1]?.id??null};
+        if(lost(upper))emptied=op.id;
+      }
+    }
     const route=this.builder.fenceRoute;
     let returning=false;
     if (route?.slots?.every(s=>s.ready) && !removed.length && incoming.length===1) {
@@ -4567,7 +4652,7 @@ class Editor {
     if(spatialEdit?.validate&&!spatialEdit.validate(builder)){
       this.lastRejection={char:input[0]||'',reason:'Выделение не образует допустимую оболочку'};return this.view();
     }
-    const last = spatialEdit ? incoming.find(t => t.id === spatialEdit.caretAnchor) : incoming.at(-1);
+    const last = spatialEdit?.caretAnchor ? incoming.find(t => t.id === spatialEdit.caretAnchor) : incoming.at(-1);
     if (last && results.get(last.id)) this.log({type:'EDIT',...results.get(last.id).entry});
     const oldAddressed = new Set(old.map.filter(m=>!m.draft).map(m=>m.id));
     const patch = {
@@ -4598,7 +4683,15 @@ class Editor {
     this.install(builder);
     if (joint?.builder) this.log({type:'RECONSTRUCT', outcome:'JOINT_PAIRS', bindings:joint.bindings});
     if (spatialEdit?.next) this.spatial = spatialEdit.next;
-    if (spatialEdit?.leave || this.spatial && !this.spatialAddress()) this.spatial = null;
+    if(emptied){
+      const host=this.spatialProfile().rows.find(r=>r.lanes.upper?.operator===emptied&&!r.lanes.upper.present);
+      if(host){
+        this.spatial={key:host.key,lane:'upper',trail:[]};
+        this.caret=this.selectionEnd=host.lanes.upper.at;
+      }
+    }
+    if(removed.some(t=>t.char==='^'&&t.role==='operator')&&!incoming.length)this.spatial=null;
+    if (spatialEdit?.leave&&!emptied || this.spatial && !this.spatialAddress()) this.spatial = null;
     if(this.fractionShells&&!this.spatial&&text&&this.caret===this.selectionEnd){
       const q=this.projection();let end=this.caret;
       for(const m of q.map.filter(m=>m.start>=end)){
