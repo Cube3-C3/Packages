@@ -4246,10 +4246,12 @@ class Editor {
     return this.projectOperands(original,route.absent,route.slots,new Map(),false,
       [...(route.gaps || []),{sign}]);
   }
-  insertSign(route,from,token,ids) {
+  insertBetween(route,from,incoming,ids) {
+    const [token]=incoming;
     const gap=route.gaps?.find(g=>g.from===from);
     let full;
     if (gap) {
+      if (incoming.length!==1) return null;
       // A replacement division owns new shells.
       full=route.original.filter(t=>t.autoGroup?.operator!==gap.sign.id);
       const at=full.findIndex(t=>t.id===gap.sign.id);
@@ -4263,14 +4265,18 @@ class Editor {
       full=(route.original || route.full).slice();
       const at=full.findIndex(t=>t.id===right.id);
       if (full[at-1]?.id!==left.id) return null;
-      full.splice(at,0,token);
+      full.splice(at,0,...incoming);
     }
-    const trial=this.validateFenceTape(full,ids,false,true);
-    if (!trial || !this.structuralSign(trial.builder.tokens.find(t=>t.id===token.id))) return null;
+    return this.rebuildNeighbour(route,full,ids,false,gap,!route.slots||gap?token:null);
+  }
+  rebuildNeighbour(route,full,ids,settle,gap,sign) {
+    // Rebuild outside the drafts first. Then relocate every draft by source ID.
+    const trial=this.validateFenceTape(full.filter((t,i)=>this.sameProductContact(t,full,i)),ids,settle,true);
+    if (!trial || sign && !this.structuralSign(trial.builder.tokens.find(t=>t.id===sign.id))) return null;
     const pending=route.gaps?.filter(g=>g!==gap);
     return pending?.length || route.slots
-      ? this.projectOperands(trial.builder.tokens,route.absent,route.slots,trial.results,false,pending)
-      : this.projectFenceRoute(trial,route.absent,false);
+      ? this.projectOperands(trial.builder.tokens,route.absent,route.slots,trial.results,settle,pending)
+      : this.projectFenceRoute(trial,route.absent,settle);
   }
   resumeSign(route,from,token,ids) {
     const {original,absent}=route;
@@ -4371,11 +4377,7 @@ class Editor {
       const start = full.findIndex(t=>t.id===removed[0].id);
       if (start<0 || removed.some((t,i)=>full[start+i]?.id!==t.id)) return null;
       full.splice(start,removed.length,...tokens.filter(t=>ids.has(t.id)));
-      // Discard products whose contact is no longer present, just as in assemble.
-      const trial = this.validateFenceTape(full.filter((t,i)=>this.sameProductContact(t,full,i)),ids,settle,true);
-      if (!trial) return null;
-      return route.slots || route.gaps ? this.projectOperands(trial.builder.tokens,route.absent,route.slots,trial.results,settle,route.gaps)
-        : this.projectFenceRoute(trial,route.absent,settle);
+      return this.rebuildNeighbour(route,full,ids,settle);
     }
     if (tokens.length > prior.length || ids.size > 1) return null;
     const fence = t=>t.role==='open'||t.role==='close';
@@ -4541,8 +4543,9 @@ class Editor {
         else if (visible===from && t.char===incoming[0].char) { returning=true; break; }
       }
     }
-    const resumed=route && !template && !removed.length && incoming.length===1 &&
-      ((route.gaps && this.resumeSign(route,from,incoming[0],ids)) || this.insertSign(route,from,incoming[0],ids));
+    const resumed=route && !template && !removed.length && incoming.length &&
+      ((incoming.length===1 && route.gaps && this.resumeSign(route,from,incoming[0],ids)) ||
+       (incoming.length===1 || route.slots) && this.insertBetween(route,from,incoming,ids));
     const staged=resumed || (!incoming.length && this.interruptSign(route,removed)) ||
       (!returning && this.stageOperand(composed,ids,removed,from));
     const multi = staged || (!template || route && removed.length===1 && removed[0].productLink) && (this.builder.fenceRoute || this.patches.length || removed.some(t=>t.role==='open'||t.role==='close')) &&
