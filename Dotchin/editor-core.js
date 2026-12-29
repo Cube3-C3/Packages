@@ -731,7 +731,7 @@ startCompactList(f, variable, t, context, reading = null) {
     if (context.preserveSlots) return {reject:'Ожидается восстановление границы списка'};
     const opener = { id: `open:${t.id}`, char:'(', origin:'AUTO', cause:t.id,
       wasAccepted:true, placement:{ law:reading ? 'function.power-call' : 'variable.call' } };
-    if (this.tokens.length >= this.R.limits.symbols) return { reject:'Лимит числа символов' };
+    if (this.tokens.length >= this.R.limits.sourceTokens) return { reject:'Лимит числа символов' };
     const failure = this.startCall(f, variable, opener, reading);
     if (failure?.reject) return failure;
     this.tokens.splice(this.tokens.length - 1, 0, opener);
@@ -1178,7 +1178,9 @@ const block = (name, family, slots, extra = {}) => ({ name, family, slots, ...ex
 const registry = {
   executor,
   version: 'Dochin 1.5 / profile-3-dimensional-flow',
-  limits: { interpretations:128, symbols: 4096, nodes: 768, depth: 40, digits: 64, name: 64, index: 24, members: 128 },
+  limits: { interpretations:128, symbols:128, boundaries:32, floors:5, groups:8, collections:3,
+    functions:3, powers:3, roots:3, indices:3, digits:128, name:128, index:128, members:128,
+    nodes:768, depth:40, sourceTokens:4096 },
   blocks: {
     unod: block('УНОД', 'operation', ['operator', 'operand'], { prefix: ['+', '-', '−', '√', '¬', '±'], postfix: ['!'], circumfix: ['|', '|'], priority: 30 }),
     binod: block('БИНОД', 'operation', ['left', 'operator', 'right']),
@@ -1501,10 +1503,63 @@ function normalizeDimension(tree, R = registry) {
 
 
 // module: core.js
+// Cost is computed from the resolved tree, never from intermediate replay
+// prefixes. A pending delimiter still occupies one physical boundary.
+function rowFailure(b) {
+  const limits=b.R.limits, depth={groups:0,collections:0,functions:0,powers:0,roots:0};
+  let boundaries=0, failure=null;
+  const fence=t=>t.role==='open'||t.role==='close'||/^[()[\]{}|‖]$/u.test(t.char);
+  const cost=t=>{
+    if(fence(t)){
+      if(!t.autoGroup)boundaries++;
+      return 0;
+    }
+    return sourceSymbols(t).length;
+  };
+  const labels={groups:'групп выражения',collections:'групп коллекции',functions:'функций',powers:'степеней',roots:'корней'};
+  function visit(n){
+    const grouped=n.meta.grouped&&!n.parts.some(p=>p.autoGroup);
+    const radical=n.kind==='unod'&&n.parts[0]?.char==='√'||n.kind==='function'&&['root','sqrt'].includes(n.meta.symbol);
+    const axis=radical?'roots':n.kind==='function'?'functions':
+      n.kind==='binod'&&n.meta.operator==='^'?'powers':
+      grouped&&n.kind==='collection'?'collections':grouped&&n.kind==='expression'?'groups':null;
+    if(axis && ++depth[axis]>limits[axis])failure??='Лимит вложенности '+labels[axis];
+    if(n.kind==='index_list'&&n.meta.items.length>limits.indices)failure??='Лимит числа индексов';
+    let width=0, floors=1, division=false;
+    for(const p of n.parts){
+      if(isToken(p)){
+        if(divisionSign(p)){division=true;continue;}
+        width+=cost(p);
+      }else if(isNode(p)||p?.hole){
+        const child=isNode(p)?visit(p):{width:0,floors:1};
+        if(division){
+          width=Math.max(width,child.width);
+          floors+=child.floors;
+          division=false;
+        }else{
+          width+=child.width;
+          floors=Math.max(floors,child.floors);
+        }
+      }
+    }
+    if(axis)depth[axis]--;
+    return {width,floors};
+  }
+  const row=visit(b.top.root);
+  for(const d of b.drafts)row.width+=cost(d.token);
+  if(boundaries>limits.boundaries)return 'Лимит числа биграниц';
+  if(row.floors>limits.floors)return 'Лимит этажей дроби';
+  if(row.width>limits.symbols)return 'Лимит числа символов';
+  return failure;
+}
+
 const defaultRegistry = registry;
 
 let serial = 0;
 const clone = x => structuredClone(x);
+// A replay owns a disposable assembler. On a failed proposal retry with
+// per-event snapshots, so retained drafts have the exact rollback state.
+const retryWithSnapshots = Symbol('retryWithSnapshots');
 const isSymbolOffset = (text, offset) => {
   if (!Number.isInteger(offset) || offset < 0 || offset > text.length) return false;
   const left = text.charCodeAt(offset - 1), right = text.charCodeAt(offset);
@@ -2044,7 +2099,7 @@ class Assembler {
     if (this.blocked) {
       return wait('REJECT_DEPENDENCY', 'Сначала разрешите адрес предшествующей правки', [], this.blocked);
     }
-    if (this.tokens.length >= this.R.limits.symbols) {
+    if (this.tokens.length >= this.R.limits.sourceTokens) {
       return wait('REJECT_LIMIT', 'Лимит числа символов');
     }
     if (!plans.length && integrations.some(({ rule }) => rule.provisional) &&
@@ -2075,7 +2130,7 @@ class Assembler {
     // A surviving boundary is reassigned by the current context on replay.
     // The stack and offers still enforce nesting and compatible glyphs.
     delete t.pairedWith;
-    const before = clone({ top: this.top, stack: this.stack });
+    const before = context.disposable ? null : clone({ top: this.top, stack: this.stack });
     const tokenCount = this.tokens.length;
     this.tokens.push(t);
     const result = plan.apply(t, context);
@@ -2090,6 +2145,7 @@ class Assembler {
     const owners = [...walk(this.top.root)].filter(n => n.parts.some(p => isToken(p) && p.id === t.id));
     const failure = result?.reject || (occurrences.length !== 1 || owners.length !== 1 || owners[0].id !== t.owner || !t.role ? 'Предложение не разрешилось в единственное структурное размещение' : null) || this.resourceFailure();
     if (failure) {
+      if (!before) throw retryWithSnapshots;
       this.top = before.top; this.stack = before.stack; delete t.owner; delete t.role;
       this.tokens.length = tokenCount;
       return wait('REJECT_CONSTRAINT', failure);
@@ -2631,6 +2687,11 @@ class Editor {
   valid(b) { return !b.tokens.length || b.complete(b.top.root) && !b.obligations().length; }
   install(b) {
     this.builder = b; this.tree = b.top.root; this.tokens = b.tokens; this.complete = this.valid(b);
+    this.integerStamp = this.cacheEnabled && this.complete && this.tree.parts.length===1 &&
+      this.tree.parts[0]?.kind==='number' && this.tree.parts[0].parts.length===1 &&
+      b.top.last===this.tree.parts[0] && b.stack.length===1 && !b.fenceRoute &&
+      this.tokens.every(t=>/^[0-9]$/.test(t.char)&&!t.hint&&!t.choice&&!t.integration)
+      ? registryKey(this.registry) : null;
     if (this.complete) { this.patches = []; this.confirmed = clone({tree:this.tree,tokens:this.tokens}); }
     this.revision++;
     const length = this.tokens.reduce((n,t)=>n+t.char.length,0);
@@ -2676,7 +2737,7 @@ class Editor {
       return primary;
     };
     const first = decorated.tokens.find(t => decorated.added.has(t.id));
-    if (decorated.tokens.flatMap(sourceSymbols).length > this.registry.limits.symbols)
+    if (decorated.tokens.flatMap(sourceSymbols).length > this.registry.limits.sourceTokens)
       return reject(first,'Лимит числа символов');
     const replay = this.replay(decorated.tokens, new Set([...incoming, ...decorated.added]), settle, strict);
     const failed = [...replay.results.values()].find(step => !step.admitted);
@@ -2729,9 +2790,11 @@ class Editor {
     const rank=t=>t.autoGroup.kind==='fraction-shell'?1:0;
     const tokens=b.tokens.flatMap(t=>[...(openings.get(t.id)||[]).sort((a,b)=>span.get(b.autoGroup.id).right-span.get(a.autoGroup.id).right||rank(a)-rank(b)),promoted.has(t.id)?{...t,autoGroup:{...t.autoGroup,mandatory:true}}:t,...(closings.get(t.id)||[]).sort((a,b)=>span.get(b.autoGroup.id).left-span.get(a.autoGroup.id).left||rank(b)-rank(a))]);
     const reject=reason=>{if(incoming.size){const token=tokens.find(t=>added.has(t.id));primary.results.set(token.id,{token,admitted:false,reason});}return primary;};
-    if(tokens.flatMap(sourceSymbols).length>this.registry.limits.symbols)return reject('Лимит числа символов');
+    if(tokens.flatMap(sourceSymbols).length>this.registry.limits.sourceTokens)return reject('Лимит числа символов');
     const trial=this.replay(tokens,new Set([...incoming,...added]),settle,strict);
-    if([...trial.results.values()].some(t=>!t.admitted)||this.invariant(trial.builder))return reject('Не удалось собрать оболочку дроби');
+    if([...trial.results.values()].some(t=>!t.admitted))return reject('Не удалось собрать оболочку дроби');
+    const violation=this.invariant(trial.builder);
+    if(violation)return reject(violation);
     const reassociated=this.reassociateFractionPrefix(trial,incoming,settle,strict);
     if([...reassociated.results.values()].some(t=>!t.admitted))return reassociated;
     return this.explicitFractionProducts(reassociated,incoming,settle,strict);
@@ -2804,7 +2867,7 @@ class Editor {
     if(!added.size)return this.mixedFractionGroups(primary,incoming,settle,strict);
     const tokens=b.tokens.flatMap(t=>joins.has(t.id)?[joins.get(t.id),t]:[t]);
     const reject=reason=>{if(incoming.size){const token=joins.values().next().value;primary.results.set(token.id,{token,admitted:false,reason});}return primary;};
-    if(tokens.flatMap(sourceSymbols).length>this.registry.limits.symbols)return reject('Лимит числа символов');
+    if(tokens.flatMap(sourceSymbols).length>this.registry.limits.sourceTokens)return reject('Лимит числа символов');
     const trial=this.replay(tokens,new Set([...incoming,...added]),settle,strict);
     if([...trial.results.values()].some(t=>!t.admitted)||this.invariant(trial.builder))return reject('Не удалось проявить умножение на дробь');
     return this.mixedFractionGroups(trial,incoming,settle,strict);
@@ -2841,7 +2904,7 @@ class Editor {
     if(!changes.size)return primary;
     const tokens=b.tokens.filter(t=>!(t.autoGroup?.kind==='mixed-number'&&drop.has(t.autoGroup.operator))).flatMap(t=>[...(openings.get(t.id)||[]),changes.get(t.id)||t,...(closings.get(t.id)||[]).reverse()]);
     const reject=reason=>{if(incoming.size){const token=changes.values().next().value;primary.results.set(token.id,{token,admitted:false,reason});}return primary;};
-    if(tokens.flatMap(sourceSymbols).length>this.registry.limits.symbols)return reject('Лимит числа символов');
+    if(tokens.flatMap(sourceSymbols).length>this.registry.limits.sourceTokens)return reject('Лимит числа символов');
     const trial=this.replay(tokens,new Set([...incoming,...added,...changes.keys()]),settle,strict);
     if([...trial.results.values()].some(t=>!t.admitted)||this.invariant(trial.builder))return reject('Не удалось собрать смешанное число');
     return trial;
@@ -2894,16 +2957,26 @@ class Editor {
   // One replay kernel. A rule can abandon a specific earlier offer, never a
   // token. Each extra pass adds at least one denial; the depth budget caps it.
   replay(tokens, incoming, settle, strict, preserveSlots = false) {
+    if (this.cacheEnabled && tokens.length >= 8 && tokens.every(t => /^[0-9a-zA-Z]$/.test(t.char) && !t.integration)) {
+      try { return this.replayPass(tokens,incoming,settle,strict,preserveSlots,true); }
+      catch (error) { if (error !== retryWithSnapshots) throw error; }
+    }
+    return this.replayPass(tokens,incoming,settle,strict,preserveSlots,false);
+  }
+  replayPass(tokens, incoming, settle, strict, preserveSlots, disposable) {
     tokens = tokens.flatMap(sourceSymbols);
     const live = new Set(tokens.map(t => t.id));
     tokens = tokens.map(t => live.has(t.missingDomainOpen) ?
       {...t,pairedWith:t.missingDomainOpen,leftStart:null,leftGlyph:null} : t);
     // Only numeric arithmetic has no lookahead, alternative roles or pair reservations.
     const fusedSources = this.registry.integrations.filter(rule => rule.scale === 'symbol' && rule.projection !== 'source');
+    // A plain integer has no contextual decisions after the first digit.
+    // Reuse the accepted leaf up to the edit, including its original anchor.
+    const plain = disposable && tokens.every(t=>/^[0-9]$/.test(t.char) && !t.hint && !t.choice);
     const cacheable = this.cacheEnabled && tokens.length >= 16 && tokens.every((t, i) =>
       /^[0-9+*/^-]$/u.test(t.char) && !fusedSources.some(rule => rule.source[0] === t.char && rule.source[1] === tokens[i + 1]?.char));
-    const keys = cacheable ? tokens.map(t => JSON.stringify([t.id,t.char,t.origin,t.cause,t.choice,t.choiceOwner,t.hint,t.owner,t.role,t.placement,t.address,t.detachedArguments,t.detachedNameIds,t.detachedSymbol,t.detachedLeft,t.detachedAnchor])) : [];
-    if (cacheable) {
+    const keys = cacheable && !plain ? tokens.map(t => JSON.stringify([t.id,t.char,t.origin,t.cause,t.choice,t.choiceOwner,t.hint,t.owner,t.role,t.placement,t.address,t.detachedArguments,t.detachedNameIds,t.detachedSymbol,t.detachedLeft,t.detachedAnchor])) : [];
+    if (cacheable && !plain) {
       const stamp = registryKey(this.registry);
       if (this.cacheStamp !== stamp) { this.prefixes = []; this.cacheStamp = stamp; }
     }
@@ -2923,7 +2996,22 @@ class Editor {
       const b = new Assembler(this.registry,'root',denied);
       this.metrics.passes++;
       let offset = 0, startIndex = 0;
-      if (cacheable && !pass) {
+      if (plain && !pass && this.complete && this.tree.parts.length===1 &&
+          this.tree.parts[0]?.kind==='number' && this.tree.parts[0].parts.length===1 &&
+          this.tree.parts[0].parts[0]?.kind==='integer' && this.tokens.length===this.tree.parts[0].parts[0].parts.length &&
+          this.integerStamp===registryKey(this.registry)) {
+        while (startIndex<tokens.length && tokens[startIndex]===this.tokens[startIndex] &&
+               !incoming.has(tokens[startIndex].id)) startIndex++;
+        if(startIndex){
+          const {top,stack}=clone({top:this.builder.top,stack:this.builder.stack});
+          b.top=top;b.stack=stack;
+          const leaf=top.last.parts[0];
+          leaf.parts.length=startIndex;
+          b.tokens=leaf.parts.slice();
+          offset=startIndex;this.metrics.reused+=startIndex;
+        }
+      }
+      if (cacheable && !pass && !startIndex && !plain) {
         const boundary = tokens.findIndex(t => incoming.has(t.id));
         const cp = this.prefixes.findLast(c => c.keys.length <= (boundary < 0 ? tokens.length : boundary) &&
           c.keys.every((key,i) => key === keys[i]));
@@ -2942,7 +3030,7 @@ class Editor {
       for (let index = startIndex; index < tokens.length; index++) {
         const token = tokens[index], nextToken = tokens[index + 1];
         offset += token.char.length;
-        const options = { settleClose:(settle===true && strict.has(token.id)) || preserveSlots?.ends?.has(token.id), preserveSlots, remaining: line.slice(offset), nextToken, nextIsNew: incoming.has(nextToken?.id), simplifiedArguments:this.simplifiedArguments, reserved, leftTried, strict, openWaits, stops: stops.get(token.id) };
+        const options = { disposable, settleClose:(settle===true && strict.has(token.id)) || preserveSlots?.ends?.has(token.id), preserveSlots, remaining: line.slice(offset), nextToken, nextIsNew: incoming.has(nextToken?.id), simplifiedArguments:this.simplifiedArguments, reserved, leftTried, strict, openWaits, stops: stops.get(token.id) };
         for (const start of starts.get(token.id) || []) {
           if (!b.event(start, 'REPLAY', null, options).admitted) {
             failed.add(start.virtual); retry = true; break;
@@ -2956,7 +3044,7 @@ class Editor {
         const isNew = incoming.has(t.id);
         this.metrics.events++;
         const step = b.event(t, isNew ? t.origin : 'REPLAY', t.cause, options);
-        if (cacheable && !pass && step.admitted && offset % 16 === 0 && !b.drafts.length) {
+        if (cacheable && !plain && !pass && step.admitted && offset % 16 === 0 && !b.drafts.length) {
           const {top,stack,tokens:placed,trace,blocked,drafts,revisions} = b;
           this.prefixes.push({keys:keys.slice(0,offset),state:clone({top,stack,tokens:placed,trace,blocked,drafts,revisions})});
           if (this.prefixes.length > 12) this.prefixes.shift();
@@ -3019,7 +3107,7 @@ class Editor {
       if(n.kind==='index_list'&&(!open||!close||close.pairedWith!==open.id))return 'Нижний регистр требует собственной пары границ';
     }
     if (!this.boundaries.pairs(b,false)) return 'Несогласованный граф пар';
-    return b.resourceFailure();
+    return b.resourceFailure() || rowFailure(b);
   }
   divisionProfile(p = this.projection()) { return new DivisionAddresses(p,this.tree); }
   // Division-owned addresses; invisible middle fences and slash are one bridge.
@@ -4379,7 +4467,7 @@ class Editor {
     this.lastRejection = null;
     const input = Array.from(text);
     const ids = new Set(), incoming = [];
-    if ((template?.flatMap(sourceSymbols).length ?? input.length) + src.flatMap(sourceSymbols).length - cut.flatMap(sourceSymbols).length > this.registry.limits.symbols) {
+    if ((template?.flatMap(sourceSymbols).length ?? input.length) + src.flatMap(sourceSymbols).length - cut.flatMap(sourceSymbols).length > this.registry.limits.sourceTokens) {
       this.lastRejection = {char:input[0]||'',reason:'Лимит числа символов'};
       return this.view();
     }

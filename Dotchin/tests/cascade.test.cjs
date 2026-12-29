@@ -1,5 +1,11 @@
 'use strict';
-const {C,assert,ids,run,erase,put,restored,report}=require('./boundaries/routes.cjs')();
+// The legacy nested cascade reaches six floors. Preserve its full edit
+// trace under an extended profile, and verify default rejection separately.
+const {C,assert,ids,run,erase,put,restored,report}=require('./boundaries/routes.cjs')((group,text)=>{
+  if(group!=='nested'||!text.startsWith('1/(log(2;'))return C.registry;
+  assert.match(fresh(text).rejection?.reason||'',/этажей/);
+  return {...C.registry,limits:{...C.registry.limits,floors:6}};
+});
 const kinds=v=>[...C.walk(v.tree)].map(n=>n.kind);
 const fresh=text=>new C.Editor({fractionShells:true}).dispatch({type:'INSERT',text,origin:'PASTE'});
 function same(v,w){
