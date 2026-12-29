@@ -2645,6 +2645,11 @@ class Editor {
       const id=t.autoGroup.operator;families.set(id,(families.get(id)||0)+1);
     }
     const retained = tokens.filter(t => {
+      // A synthesized product belongs to the contact between two factors.
+      // Replay will recreate it if the edited neighbours still require it.
+      const link=t.productLink;
+      if(link&&t.fractionJoin&&t.char==='*'&&
+         (!sources.has(link.left)||!sources.has(link.right)||!link.operators.some(id=>sources.has(id))))return false;
       const group = t.autoGroup;
       if(this.fractionShells&&group?.mandatory&&families.get(group.operator)!==6)return false;
       return !group || sources.has(group.kind === 'unary' ? group.trigger : group.operator);
@@ -2774,7 +2779,7 @@ class Editor {
     const fraction=n=>{
       if(!isNode(n))return false;
       if(n.kind==='expression'&&n.meta.grouped){
-        if(n.parts[0]?.autoGroup?.kind==='fraction-shell')return true;
+        if(n.parts[0]?.autoGroup?.kind==='fraction-shell')return n.parts[0].autoGroup.operator;
         const body=n.parts.filter(isNode);return body.length===1&&fraction(body[0]);
       }
       return false;
@@ -2783,9 +2788,11 @@ class Editor {
       if(n.kind!=='binod'||!n.meta.implicit)continue;
       for(let i=1;i<n.parts.length;i++){
         const a=n.parts[i-1],z=n.parts[i];
-        if(!isNode(a)||!isNode(z)||!b.complete(a)||!b.complete(z)||!fraction(a)&&!fraction(z))continue;
+        if(!isNode(a)||!isNode(z)||!b.complete(a)||!b.complete(z))continue;
+        const operators=[fraction(a),fraction(z)].filter(Boolean);
+        if(!operators.length)continue;
         const l=[...characters(a)].at(-1),r=[...characters(z)][0];if(!l||!r||joins.has(r.id))continue;
-        const token={id:'fraction_join_'+l.id+'_'+r.id,char:'*',origin:'AUTO',cause:r.id,fractionJoin:true};
+        const token={id:'fraction_join_'+l.id+'_'+r.id,char:'*',origin:'AUTO',cause:r.id,fractionJoin:true,productLink:{left:l.id,right:r.id,operators}};
         joins.set(r.id,token);added.add(token.id);
       }
     }
@@ -4476,7 +4483,11 @@ class Editor {
     this.fractionCursor=null;
     const accepted = this.projection(builder).map;
     const anchor = spatialEdit?.caretAnchor || last?.id || patch.left;
-    const token = anchor && builder.tokens.find(candidate => hasSource(candidate, anchor));
+    let token = anchor && builder.tokens.find(candidate => hasSource(candidate, anchor));
+    // Deleting a fraction can retire the join or shell just left of the cut.
+    if(!token && !last && (src[from-1]?.productLink || src[from-1]?.autoGroup?.mandatory)){
+      for(let i=from-2;i>=0 && !token;i--)token=builder.tokens.find(t=>hasSource(t,src[i].id));
+    }
     this.caret = accepted.find(entry => entry.id === token?.id)?.end ?? Math.min(start, accepted.at(-1)?.end ?? 0);
     if (last) for (const t of accepted.filter(t => t.start >= this.caret)) {
       if (t.start !== this.caret || t.autoGroup?.kind !== 'unary' || t.autoGroup.side !== 'right') break;
