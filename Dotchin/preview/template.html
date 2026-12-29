@@ -66,7 +66,7 @@ async function show(n){
  $('step').textContent='Шаг '+index+' из '+all.length+' · '+(steps.at(-1)?.[0]||'Пустое поле');
  $('prev').disabled=$('reset').disabled=!index;$('end').disabled=$('next').disabled=index===all.length;
  $('left').disabled=!item;$('right').disabled=item===u.cases.length-1;
- tabs('versions',versions.map((v,i)=>'0'+(i+1)+' · '+v.name),version,i=>{version=i;item=0;show()});
+ tabs('versions',versions.map((v,i)=>String(i+1).padStart(2,'0')+' · '+v.name),version,i=>{version=i;item=0;show()});
  tabs('list',u.cases.map(c=>c[0]),item,i=>{item=i;show()});
  for(const [i,key] of [u.before,u.after].entries()){
    const f=frames[i];f.previousElementSibling.querySelector('code').textContent=key.slice(0,7);
