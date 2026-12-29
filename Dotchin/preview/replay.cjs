@@ -22,7 +22,7 @@ function replay(field,steps) {
   const v=field.editor.view();
   const waiting=v.states.zones.find(z=>z.kind==='pair');
   const pending=v.map.find(t=>t.id===waiting?.causes[0]);
-  return {text:v.text,edge:v.fractionAddress?.edge,caret:v.caret,rejected:!!v.rejection,waiting:pending?.start,
+  return {text:v.text,complete:v.complete,register:v.spatial?.role,vacancies:v.obligations?.filter(z=>z.kind==="operand").length,edge:v.fractionAddress?.edge,caret:v.caret,rejected:!!v.rejection,waiting:pending?.start,
     history:field.editor.history.length};
 }
 module.exports=replay;
