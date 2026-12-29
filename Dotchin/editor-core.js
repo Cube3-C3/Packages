@@ -2638,6 +2638,11 @@ class Editor {
     this.selectionEnd = Math.max(this.caret,Math.min(this.selectionEnd,length));
     this.lastAddress = this.addressAt(this.caret);
   }
+  sameProductContact(t,tokens,i) {
+    const link=t.productLink;
+    return !link || !t.fractionJoin || t.char!=='*' ||
+      tokens[i-1]?.id===link.left && tokens[i+1]?.id===link.right;
+  }
   assemble(tokens, incoming = new Set(), settle = false, strict = new Set()) {
     const sources = new Set(tokens.flatMap(t => [t.id, ...sourceSymbols(t).map(s => s.id)]));
     const families=new Map();
@@ -2649,7 +2654,7 @@ class Editor {
       // Replay will recreate it if the edited neighbours still require it.
       const link=t.productLink;
       if(link&&t.fractionJoin&&t.char==='*'&&
-         (tokens[i-1]?.id!==link.left||tokens[i+1]?.id!==link.right||!link.operators.some(id=>sources.has(id))))return false;
+         (!this.sameProductContact(t,tokens,i)||!link.operators.some(id=>sources.has(id))))return false;
       const group = t.autoGroup;
       if(this.fractionShells&&group?.mandatory&&families.get(group.operator)!==6)return false;
       return !group || sources.has(group.kind === 'unary' ? group.trigger : group.operator);
@@ -4130,11 +4135,11 @@ class Editor {
       if (at<0) return null;
       full[at]=token;
     } else {
-      if (route.gaps || route.slots) return null;
+      if (route.slots?.some(s=>from>=s.from && from<=s.from+s.body.length)) return null;
       // Two surviving adjacent tokens identify one unambiguous insertion site.
       const left=this.tokens[from-1],right=this.tokens[from];
       if (!left || !right) return null;
-      full=route.full.slice();
+      full=(route.original || route.full).slice();
       const at=full.findIndex(t=>t.id===right.id);
       if (full[at-1]?.id!==left.id) return null;
       full.splice(at,0,token);
@@ -4213,6 +4218,12 @@ class Editor {
       if (at<0 || removed.some((t,i)=>original[at+i]?.id!==t.id)) return null;
       const part=this.assemble(removed).builder;
       if (!this.valid(part) || this.invariant(part)) return null;
+      // A whole block may disappear without leaving a vacant operand.
+      // Test the join on the complete tape, away from unfinished neighbours.
+      if (removed.length>1) {
+        const joined=this.replayFenceEdits(tokens,ids,removed);
+        if (joined) return joined;
+      }
       slot={from,source:original.slice(at,at+removed.length),body:removed};
     }
     const length=slot.body.length+tokens.length-this.tokens.length;
@@ -4233,13 +4244,14 @@ class Editor {
     if (!prior) return null;
     // Replace a contiguous run in the full expression first. This gives
     // newly created blocks their own pairs, including generated shells.
-    if (route && removed.length && ids.size) {
+    if (route && removed.length && (ids.size || removed.length>1)) {
       // Validate the neighbour before relocating suspended operands by ID.
       const full = (route.original || route.full).slice();
       const start = full.findIndex(t=>t.id===removed[0].id);
       if (start<0 || removed.some((t,i)=>full[start+i]?.id!==t.id)) return null;
       full.splice(start,removed.length,...tokens.filter(t=>ids.has(t.id)));
-      const trial = this.validateFenceTape(full,ids,settle,true);
+      // Discard products whose contact is no longer present, just as in assemble.
+      const trial = this.validateFenceTape(full.filter((t,i)=>this.sameProductContact(t,full,i)),ids,settle,true);
       if (!trial) return null;
       return route.slots || route.gaps ? this.projectOperands(trial.builder.tokens,route.absent,route.slots,trial.results,settle,route.gaps)
         : this.projectFenceRoute(trial,route.absent,settle);
@@ -4408,11 +4420,11 @@ class Editor {
         else if (visible===from && t.char===incoming[0].char) { returning=true; break; }
       }
     }
-    const resumed=route && (!route.slots || route.gaps) && !template && !removed.length && incoming.length===1 &&
+    const resumed=route && !template && !removed.length && incoming.length===1 &&
       ((route.gaps && this.resumeSign(route,from,incoming[0],ids)) || this.insertSign(route,from,incoming[0],ids));
     const staged=resumed || (!incoming.length && this.interruptSign(route,removed)) ||
       (!returning && this.stageOperand(composed,ids,removed,from));
-    const multi = staged || !template && (this.builder.fenceRoute || this.patches.length || removed.some(t=>t.role==='open'||t.role==='close')) &&
+    const multi = staged || (!template || route && removed.length===1 && removed[0].productLink) && (this.builder.fenceRoute || this.patches.length || removed.some(t=>t.role==='open'||t.role==='close')) &&
       this.replayFenceEdits(composed,ids,removed);
     const recovered = multi || !this.complete && !removed.length && incoming.length === 1 && !template &&
       this.patches.some(p=>p.removed.some(t=>t.role==='open'||t.role==='close')) &&
