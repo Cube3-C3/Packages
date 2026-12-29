@@ -470,6 +470,8 @@ splitVariableCandidate(f, variable, settle = false) {
       operator: '*', priority: this.R.arithmetic['*'].priority, implicit: true
     });
     if (!this.replace(f.exp, variable, chain)) return null;
+    // A list may still reference the variable replaced by this product.
+    this.syncArgumentScopes();
     f.last = factors.at(-1);
     return f.last;
   },
@@ -1917,7 +1919,7 @@ class Assembler {
     if (separator) { t.char = ';'; t.reconstructedFrom = '('; }
     const whiteFilters = offers.map(p => ({ law: p.law, owner: p.owner, ownerKind: p.ownerKind, proposer: p.proposer, role: p.role, accepts: p.accepts }));
     let plans = separator ? [separator] : offers.filter(p => p.match(t.char) && (!continuation || p.law === continuation.law));
-    if (context.preserveSlots?.operandStart===t.id) plans=plans.filter(p=>p.law!=='function.implicit-call');
+    if (context.preserveSlots?.operandStarts?.has(t.id)) plans=plans.filter(p=>p.law!=='function.implicit-call');
     const compact = plans.find(plan => plan.law === 'function.compact-open');
     if (compact) {
       const name = nodeText([...walk(this.frame.exp)].find(n => n.id === compact.owner));
@@ -2058,6 +2060,10 @@ class Assembler {
     if (plans.length !== 1) {
       const choices = plans.map(p => ({ law: p.law, owner: p.owner, label: p.choice || p.role }));
       const denial = !plans.length && this.denials?.find(d => d.match(t.char));
+      // A suspended inner call cannot claim the outer list's separator.
+      if (survivor && context.preserveSlots?.ends?.has(t.id) && original.role==='separator' &&
+          denial?.owner && denial.owner!==original.owner)
+        return wait('WAIT_STRUCTURE','Ожидается восстановление списка аргументов');
       return wait(plans.length ? 'WAIT_ADDRESS' : denial?.outcome || (denial ? 'REJECT_LIMIT' : 'REJECT_UNADDRESSED'), plans.length ? 'Равноправные адреса' : denial?.reason || 'Нет совместимого предложения по этому адресу', choices);
     }
     const plan = plans[0];
@@ -2924,7 +2930,7 @@ class Editor {
       for (let index = startIndex; index < tokens.length; index++) {
         const token = tokens[index], nextToken = tokens[index + 1];
         offset += token.char.length;
-        const options = { settleClose:settle===true && strict.has(token.id), preserveSlots, remaining: line.slice(offset), nextToken, nextIsNew: incoming.has(nextToken?.id), simplifiedArguments:this.simplifiedArguments, reserved, leftTried, strict, openWaits, stops: stops.get(token.id) };
+        const options = { settleClose:(settle===true && strict.has(token.id)) || preserveSlots?.ends?.has(token.id), preserveSlots, remaining: line.slice(offset), nextToken, nextIsNew: incoming.has(nextToken?.id), simplifiedArguments:this.simplifiedArguments, reserved, leftTried, strict, openWaits, stops: stops.get(token.id) };
         for (const start of starts.get(token.id) || []) {
           if (!b.event(start, 'REPLAY', null, options).admitted) {
             failed.add(start.virtual); retry = true; break;
@@ -3986,7 +3992,7 @@ class Editor {
       if(gap?.char==='_' && this.tokenIndex(start,p.entries)===gap.from)
         return this.replace(start,end,event.text,origin);
       const row=this.indexTarget(this.spatialProfile(p),start);
-      const slot=this.builder.fenceRoute?.slot;
+      const slot=this.builder.fenceRoute?.slots?.find(s=>s.end===start);
       const anchor=row?.anchor || (slot && slot.end===start && slot.indexAnchor);
       if(anchor&&this.spatialAddress(p)?.role!=='indices'){
         const marker=this.fresh('_',origin,anchor),pair=pairedFrame('[',']',[],c=>this.fresh(c,'AUTO',anchor));
@@ -4001,14 +4007,15 @@ class Editor {
     const fraction=this.fractionAddress(p);
     if(fraction&&type!=='DELETE'&&event.text&&start===end&&start===this.caret){const result=this.insertAtFraction(fraction,event.text,origin);if(result)return result;}
     this.fractionCursor=null;
-    if(type!=='DELETE'&&event.text==='^'&&start===end&&(!this.spatial||this.spatialAddress(p)?.role==='outside-division')){
+    const localEnd=start===end && this.builder.fenceRoute?.slots?.some(s=>s.end===start);
+    if(!localEnd&&type!=='DELETE'&&event.text==='^'&&start===end&&(!this.spatial||this.spatialAddress(p)?.role==='outside-division')){
       const result=this.externalFractionPower(p,start,origin);if(result)return result;
     }
     if(start===end&&event.text&&type!=='DELETE'&&event.text!=='^'&&!/^[=<>≤≥≠]$/u.test(event.text)){
       const root=this.spatialProfile(p).rows.find(r=>['root','sqrt'].includes(r.symbol)&&!r.list&&r.nameEnd===start);
       if(root&&(!this.spatial||this.spatial.key!==root.key))this.spatial={key:root.key,lane:'center'};
     }
-    if (!this.spatial && start === end && event.text) {
+    if (!this.spatial && start === end && event.text && !localEnd) {
       const startsBase = /^\d$/u.test(event.text) && text.slice(0,start).endsWith('log');
       const opensArgument = event.text === '(' || event.text === ';';
       if (startsBase || opensArgument) {
@@ -4100,7 +4107,7 @@ class Editor {
   }
   // Removing a division also removes the shells owned by that sign.
   interruptSign(route,removed) {
-    if (!route || route.slot || route.gap || removed.length!==1) return null;
+    if (!route || route.slots || route.gap || removed.length!==1) return null;
     const sign=route.full.find(t=>t.id===removed[0].id);
     if (!this.structuralSign(sign)) return null;
     const full=route.full.filter(t=>t!==sign && t.autoGroup?.operator!==sign.id);
@@ -4144,35 +4151,52 @@ class Editor {
     }
     return null;
   }
-  // Keep the address of an emptied operand while outer fences are absent.
-  // Parse each prefix locally so surrounding drafts cannot consume its input.
+  // Address each suspended operand by its original tokens. Recompute the
+  // visible offsets after every edit, including edits to neighbours.
+  projectOperands(original,absent,slots,results,settle=false) {
+    const next=original.slice(),located=[];
+    for (const slot of slots) {
+      const at=original.findIndex(t=>t.id===slot.source[0].id);
+      if (at<0 || slot.source.some((t,i)=>original[at+i]?.id!==t.id)) return null;
+      located.push({...slot,at});
+    }
+    located.sort((a,b)=>a.at-b.at);
+    let shift=0,end=0;
+    for (const slot of located) {
+      if (slot.at<end) return null;
+      end=slot.at+slot.source.length;
+      const at=slot.at+shift;
+      const prefix=next.slice(0,at).filter(t=>!absent.has(t.id));
+      slot.from=prefix.length;
+      slot.end=prefix.concat(slot.body).reduce((n,t)=>n+t.char.length,0);
+      next.splice(at,slot.source.length,...slot.body);
+      shift+=slot.body.length-slot.source.length;
+
+    }
+    return this.projectFenceRoute({builder:{tokens:next},results},absent,settle,
+      {slots:located,original,prior:next,cuts:absent});
+  }
   stageOperand(tokens,ids,removed,from) {
     const route=this.builder.fenceRoute;
-    if (!route) return null;
-    let slot=route.slot;
+    if (!route || route.gap) return null;
+    const slots=route.slots || [],original=route.original || route.full;
+    let slot=slots.find(s=>from>=s.from && from+removed.length<=s.from+s.body.length);
     if (!slot) {
       if (ids.size || !removed.length) return null;
-      const at=route.full.findIndex(t=>t.id===removed[0].id);
-      if (at<0 || removed.some((t,i)=>route.full[at+i]?.id!==t.id)) return null;
+      const at=original.findIndex(t=>t.id===removed[0].id);
+      if (at<0 || removed.some((t,i)=>original[at+i]?.id!==t.id)) return null;
       const part=this.assemble(removed).builder;
       if (!this.valid(part) || this.invariant(part)) return null;
-      slot={at,from,start:this.projection().map[from].start,length:removed.length,originalLength:removed.length,original:route.full};
+      slot={from,source:original.slice(at,at+removed.length),body:removed};
     }
-    const length=slot.length+tokens.length-this.tokens.length;
-    if (from<slot.from || from+removed.length>slot.from+slot.length || length<0) return null;
+    const length=slot.body.length+tokens.length-this.tokens.length;
     const trial=this.assemble(tokens.slice(slot.from,slot.from+length),ids);
     if ([...trial.results.values()].some(r=>!r.admitted) || this.invariant(trial.builder)) return null;
-    const body=trial.builder.tokens, full=route.full.slice();
-    full.splice(slot.at,slot.length,...body);
-    const projected=this.projectFenceRoute({builder:{tokens:full},results:trial.results},route.absent,false,null,body[0]?.id);
-    if (projected) {
-      const local=this.projection(trial.builder),caret=local.text.length;
-      const profile=new SpatialAddresses({...local,tree:trial.builder.top.root,caret},this.registry);
-      const ready=body.length>0&&this.valid(trial.builder);
-      projected.builder.fenceRoute.slot={...slot,length:body.length,end:slot.start+caret,ready,
-        indexAnchor:this.indexTarget(profile,caret)?.anchor};
-    }
-    return projected;
+    const body=trial.builder.tokens,local=this.projection(trial.builder),caret=local.text.length;
+    const profile=new SpatialAddresses({...local,tree:trial.builder.top.root,caret},this.registry);
+    const updated={source:slot.source,body,ready:body.length>0&&this.valid(trial.builder),
+      indexAnchor:this.indexTarget(profile,caret)?.anchor};
+    return this.projectOperands(original,route.absent,[...slots.filter(s=>s!==slot),updated],trial.results);
   }
   // Align a partially restored tape against confirmed addresses. Only missing
   // authored fences may be skipped. Retained IDs cannot move. A replacement
@@ -4184,29 +4208,15 @@ class Editor {
     // Replace a contiguous run in the full expression first. This gives
     // newly created blocks their own pairs, including generated shells.
     if (route && removed.length && ids.size) {
-      // Validate the neighbour in the last complete context. Then put the
-      // suspended operand back, relocating its slot by surviving token ID.
-      const slot=route.slot;
-      const full = (slot?.original || route.full).slice();
+      // Validate the neighbour before relocating suspended operands by ID.
+      const full = (route.original || route.full).slice();
       const start = full.findIndex(t=>t.id===removed[0].id);
       if (start<0 || removed.some((t,i)=>full[start+i]?.id!==t.id)) return null;
       full.splice(start,removed.length,...tokens.filter(t=>ids.has(t.id)));
       const trial = this.validateFenceTape(full,ids,settle,true);
       if (!trial) return null;
-      if (!slot) return this.projectFenceRoute(trial,route.absent,settle);
-      const original=trial.builder.tokens;
-      const at=original.findIndex(t=>t.id===slot.original[slot.at].id);
-      if (at<0 || slot.original.slice(slot.at,slot.at+slot.originalLength)
-          .some((t,i)=>original[at+i]?.id!==t.id)) return null;
-      const body=route.full.slice(slot.at,slot.at+slot.length);
-      const prefix=original.slice(0,at).filter(t=>!route.absent.has(t.id));
-      const offset=prefix.reduce((n,t)=>n+t.char.length,0);
-      const next=original.slice();
-      next.splice(at,slot.originalLength,...body);
-      const projected=this.projectFenceRoute({builder:{tokens:next},results:trial.results},route.absent,settle,null,body[0]?.id);
-      if (projected) projected.builder.fenceRoute.slot={...slot,original,at,from:prefix.length,
-        start:offset,end:offset+slot.end-slot.start};
-      return projected;
+      return route.slots ? this.projectOperands(trial.builder.tokens,route.absent,route.slots,trial.results,settle)
+        : this.projectFenceRoute(trial,route.absent,settle);
     }
     if (tokens.length > prior.length || ids.size > 1) return null;
     const fence = t=>t.role==='open'||t.role==='close';
@@ -4248,14 +4258,20 @@ class Editor {
     if (!trial) return null;
     return this.projectFenceRoute(trial,absent,settle,{prior,cuts});
   }
-  projectFenceRoute(trial,absent,settle,route,operandStart) {
+  projectFenceRoute(trial,absent,settle,route) {
     if (!absent.size && !route?.gap) return trial;
     const prior = trial.builder.tokens;
     let tokens = prior.filter(t=>!absent.has(t.id));
     if (route?.gap?.char===this.registry.membership.operator)
       tokens=tokens.map(t=>t.owner==='domain:'+route.gap.sign.id?{...t,pairedWith:null}:t);
     // Keep only real tokens. Missing partners remain drafts until their turn.
-    const partial = this.replay(tokens,new Set(),settle,new Set(),{operandStart});
+    const ends=new Set(),operandStarts=new Set();
+    for (const slot of route?.slots || []) {
+      if (slot.body.length) operandStarts.add(slot.body[0].id);
+      const after=tokens[slot.from+slot.body.length];
+      if (after) ends.add(after.id);
+    }
+    const partial = this.replay(tokens,new Set(),settle,new Set(),{operandStarts,ends});
     if (this.invariant(partial.builder) || partial.builder.tokens.length!==tokens.length ||
         partial.builder.tokens.some((t,i)=>t.id!==tokens[i].id)) return null;
     // A subset can be a valid expression itself. Keep that confirmation
@@ -4296,9 +4312,10 @@ class Editor {
     });
     return this.validateFenceTape(tape,ids,settle);
   }
-  validateFenceTape(tape,ids,settle,resize = false) {
+  validateFenceTape(tape,ids,settle,resize = false,ends=[]) {
     const strict = new Set(tape.filter(t=>t.pairedWith).map(t=>t.id));
     if (!strict.size) return null;
+    for(const id of ends) strict.add(id);
     const trial = this.assemble(tape,ids,settle,strict);
     const b = trial.builder;
     const expected = resize ? new Set(tape.map(t=>t.id)) : null;
@@ -4358,14 +4375,14 @@ class Editor {
     const composed = compose(incoming);
     const route=this.builder.fenceRoute;
     let returning=false;
-    if (route?.slot?.ready && !removed.length && incoming.length===1) {
+    if (route?.slots?.every(s=>s.ready) && !removed.length && incoming.length===1) {
       let visible=0;
       for (const t of route.full) {
         if (!route.absent.has(t.id)) visible++;
         else if (visible===from && t.char===incoming[0].char) { returning=true; break; }
       }
     }
-    const resumed=route && !route.slot && !template && !removed.length && incoming.length===1 &&
+    const resumed=route && !route.slots && !template && !removed.length && incoming.length===1 &&
       ((route.gap && this.resumeSign(route,from,incoming[0],ids)) || this.insertSign(route,from,incoming[0],ids));
     const staged=resumed || (!incoming.length && this.interruptSign(route,removed)) ||
       (!returning && this.stageOperand(composed,ids,removed,from));
@@ -4822,7 +4839,7 @@ class Editor {
       return at >= scope.start && at <= scope.end;
     };
     this.addressOverflow = false;
-    const route=this.builder.fenceRoute,slot=route?.slot;
+    const route=this.builder.fenceRoute,slots=route?.slots;
     if (route?.gap && exit) {
       const trial=this.validateFenceTape(route.full,new Set(),true) ||
         this.validateFenceTape(route.gap.original,new Set(),true);
@@ -4830,23 +4847,25 @@ class Editor {
     }
     // Moving inside the field leaves the draft live. Only an explicit
     // field exit settles the operand, without undoing edits to its neighbours.
-    if (slot && exit) {
-      const full=slot.original.slice();
-      const body=this.builder.fenceRoute.full.slice(slot.at,slot.at+slot.length);
-      const local=this.assemble(body,new Set(),true).builder;
-      const pending=new Set(local.obligations().flatMap(o=>o.causes));
-      const retained=body.filter(t=>!pending.has(t.id) && !(t.origin==='AUTO' && pending.has(t.cause)));
-      if (retained.length) full.splice(slot.at,slot.originalLength,...retained);
-      const settled=this.validateFenceTape(full,new Set(),true);
+    if (slots && exit) {
+      const full=route.original.slice();
+      for (const slot of [...slots].reverse()) {
+        const local=this.assemble(slot.body,new Set(),true).builder;
+        const pending=new Set(local.obligations().flatMap(o=>o.causes));
+        const retained=slot.body.filter(t=>!pending.has(t.id) && !(t.origin==='AUTO' && pending.has(t.cause)));
+        if (retained.length) full.splice(slot.at,slot.source.length,...retained);
+      }
+      const ends=slots.map(s=>route.original[s.at+s.source.length]?.id).filter(Boolean);
+      const settled=this.validateFenceTape(full,new Set(),true,false,ends);
       if (settled) this.install(settled.builder);
     }
-    const joint = !slot && !route?.gap && this.jointBoundaryReplay(this.builder, [oldCaret, position], q);
+    const joint = !slots && !route?.gap && this.jointBoundaryReplay(this.builder, [oldCaret, position], q);
     if (joint?.builder) {
       this.install(joint.builder);
       this.log({type:'RESOLVE_FOCUS', outcome:'JOINT_PAIRS', bindings:joint.bindings});
     } else if (joint?.deferred) {
       this.log({type:'RESOLVE_FOCUS', outcome:'WAIT_ADDRESS', reason:joint.deferred});
-    } else if (!slot && !route?.gap) {
+    } else if (!slots && !route?.gap) {
       const exited = this.draftZones(q).filter(z => exit || inScope(z, oldCaret) && !inScope(z, position));
       const transferred = !exit && this.transferAlong(oldCaret, position);
       if (!this.addressOverflow && !transferred && (exit || exited.length)) this.resolve(exited, position, exit);
