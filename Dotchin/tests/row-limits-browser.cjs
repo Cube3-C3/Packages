@@ -11,7 +11,7 @@ const {startBrowser}=require('./browser-harness.cjs');
       await page.waitForFunction(()=>window.Dotchin?.fields[0]?.input===document.activeElement);
       const state=()=>page.evaluate(()=>{
         const f=Dotchin.fields[0],v=f.editor.view();
-        return [v.text,f.input.value,f.formula.textContent,f.head,f.input.selectionStart,
+        return [v.text,f.input.value,[...f.formula.querySelectorAll('[data-unit]')].map(n=>n.textContent).join(''),f.head,f.input.selectionStart,
           f.units.length,f.editor.history.length,v.rejection?.reason,!!f.root.dataset.error];
       });
       const check=async n=>{

@@ -82,8 +82,112 @@ function transitionVisuals(field,before,action){
   }
 }
 
-// A closed authored (a + b/c) is an additive group, not a new
-// arithmetic operation. The sole plus may be folded in its projection.
+// Wrap only the projection. Every editable glyph is moved once and retains
+// its unit, ID and selection binding. Continuation signs have no source slot.
+function wrapField(field,v){
+  const {formula,viewport,content}=field, original=formula.firstElementChild;
+  const style=getComputedStyle(content);
+  const width=Math.floor(parseFloat(getComputedStyle(viewport).maxWidth)-
+    parseFloat(style.paddingLeft)-parseFloat(style.paddingRight)-10);
+  if(!v.text||!original||!(width>0)||rect(original).width<=width)return;
+  if(original.querySelector('mtable[data-logic]')){
+    const linear=presentDotchin(field,v,{linearCollections:true});
+    formula.replaceChildren(linear.dom);field.units=linear.units;field.zones=linear.zones;
+    settleEnclosures(field);
+  }
+  const dom=formula.firstElementChild, items=[],parents=new Map();
+  const tokens=new Map(v.map.map(t=>['glyph:'+t.id,t])),blocks=new Map();
+  const collect=n=>{blocks.set(n.id,n);for(const p of n.parts)if(isNode(p))collect(p);};
+  collect(v.tree);
+  const ranks={'⇔':0,'⇒':0,'∨':1,'⊕':1,'∧':2,'&':2};
+  const em=parseFloat(getComputedStyle(dom).fontSize);
+  function add(element,rank=null,mark=null){
+    const r=rect(element);
+    items.push({element,rank,mark,left:r.left,right:r.right});
+  }
+  function split(element,kind){
+    const block=blocks.get(element.getAttribute('data-block'));
+    const token=tokens.get(element.getAttribute('data-unit'));
+    if(element.localName==='mo'&&token){
+      if(kind==='collection'&&token.role==='logical')return add(element,ranks[token.char]??0,element.textContent);
+      if(kind==='relation'&&token.role==='comparison')return add(element,3,element.textContent);
+      if(kind==='binod'&&token.role==='operator')return add(element,'+-−±'.includes(token.char)?4:5,element.textContent);
+    }
+    if(!block||block.meta.grouped||element.localName!=='mrow')return add(element);
+    const parts=[...element.children];
+    if(['number','integer','fractional','variable','variable_base','unit_name','function_name'].includes(block.kind)){
+      const glyphs=[...element.querySelectorAll('[data-unit]')];
+      if(glyphs.length<7||!glyphs.every(g=>['mn','mi'].includes(g.localName)||
+         tokens.get(g.getAttribute('data-unit'))?.role==='decimal'))return add(element);
+      glyphs.forEach((g,i)=>add(g,i+1<glyphs.length?6:null,i+1<glyphs.length?'…':null));
+      return;
+    }
+    if(!['expression','binod','relation','collection'].includes(block.kind))return add(element);
+    let operands=0;
+    for(const child of parts){
+      if(block.kind==='binod'&&blocks.has(child.getAttribute('data-block'))){
+        const gap=operands++;
+        if(gap&&(block.meta.implicit||block.meta.implicitGaps?.includes(gap))){
+          const x=rect(child).left;
+          items.push({left:x,right:x,mark:'·',rank:5});
+        }
+      }
+      split(child,block.kind);
+    }
+  }
+  for(const child of dom.children)split(child);
+  const lines=[];
+  let start=0,previous=null;
+  while(start<items.length){
+    const left=items[start].left, room=width-(previous?1.35*em:0);
+    let best=null,overflow=false;
+    for(let i=start;i<items.length;i++){
+      const item=items[i],size=item.right-left;
+      if(size>room)overflow=true;
+      if(item.rank!==null&&i+1<items.length&&(i>start||item.rank===6)){
+        const extra=item.rank===6?1.1*em:item.element?0:em;
+        if(size+extra<=room){
+          // Prefer the last three operator opportunities, as in Matchin.
+          if(item.rank<6)(best??={ops:[]}).ops.push(i);
+          else (best??={ops:[]}).content=i;
+        }else if(!best&&item.rank!==6){best={ops:[i]};overflow=true;}
+      }
+      if(overflow&&best)break;
+    }
+    const cut=overflow&&best ? best.ops.slice(-3).reduce((a,i)=>
+      a==null||items[i].rank<=items[a].rank?i:a,null)??best.content : null;
+    lines.push({start,end:cut??items.length-1,previous,next:cut==null?null:items[cut]});
+    if(cut==null)break;
+    previous=items[cut];start=cut+1;
+  }
+  if(lines.length<2)return;
+  const mark=char=>{
+    const m=math('mo');m.textContent=char;m.setAttribute('data-continuation',char);
+    m.setAttribute('aria-hidden','true');m.setAttribute('lspace','0');m.setAttribute('rspace','0');
+    return m;
+  };
+  // Keep the original skeleton for a tail edit or resize. Do not copy
+  // draggable/interactive math or manufacture duplicate data-unit IDs.
+  for(const {element} of items)if(element&&!parents.has(element.parentNode))
+    parents.set(element.parentNode,[...element.parentNode.childNodes]);
+  const top=[...dom.childNodes];
+  const rows=lines.map(({start,end,previous,next},i)=>{
+    const row=math('mrow'),line=i?dom.cloneNode(false):dom;
+    if(previous)row.append(mark(previous.mark));
+    for(let j=start;j<=end;j++)if(items[j].element)row.append(items[j].element);
+    if(next&&(!next.element||next.rank===6))row.append(mark(next.mark));
+    line.replaceChildren(row);line.classList.add('input-line');
+    return line;
+  });
+  formula.replaceChildren(...rows);
+  field.unwrap=()=>{
+    for(const [parent,nodes] of parents)parent.replaceChildren(...nodes);
+    dom.replaceChildren(...top);dom.classList.remove('input-line');
+    formula.replaceChildren(dom);field.unwrap=null;
+  };
+  settleEnclosures(field);
+}
+
 // Retain the MathML row only for an unchanged prefix of complete glyphs.
 // Any structural change, selection replacement or ambiguous address takes
 // the ordinary projection path, including all enclosure and motion effects.
@@ -103,6 +207,8 @@ function plainTail(field,v){
         (i>=field.units.length||field.units[i].key==='glyph:'+m.id&&field.units[i].dom.textContent===m.char)))return null;
   return {parent,leaf,digits};
 }
+// A closed authored (a + b/c) is an additive group, not a new
+// arithmetic operation. The sole plus may be folded in its projection.
 function presentDotchin(field,v,{linearCollections=false,tail=null}={}){
 function authoredMixedJoin(group,complete){
   if(group?.kind!=='expression'||!group.meta.grouped||!group.meta.closed||!complete(group))return null;
@@ -1366,6 +1472,11 @@ function bindFieldInput(field,range,moveKey,wordStep){
     }
     if(!command&&!e.altKey&&!e.shiftKey&&['ArrowUp','ArrowDown'].includes(e.key)){
       if(moveCollectionRow(field,e))return;
+      if(field.unwrap&&!editor.spatial&&!editor.fractionAddress()){
+        const here=resolvePlace(field),line=here.members[0]?.el?.closest('.input-line');
+        const next=e.key==='ArrowUp'?line?.previousElementSibling:line?.nextElementSibling;
+        if(next?.classList.contains('input-line')&&!here.members[0].el.closest('msup,msub,mroot,mfrac'))return moveKey(e);
+      }
       e.preventDefault();field.act({type:'SPATIAL',direction:e.key==='ArrowUp'?'up':'down',repeat:e.repeat});return;
     }
     if(moveKey(e))return;
@@ -1445,8 +1556,10 @@ function createField(x,y,permanent=false){
     if(field.renderRevision!==v.revision)taps.reset();
     // Complete expressions have no caret-dependent hole or draft projection.
     // Keep the settled MathML and its geometry on address-only events.
-    const same=v.complete&&field.renderComplete&&v.revision===field.renderRevision&&v.text===field.renderText;
-    const tail=!same&&plainTail(field,v);
+    const same=action!=='RESIZE'&&v.complete&&field.renderComplete&&v.revision===field.renderRevision&&v.text===field.renderText;
+    const wasWrapped=!!field.unwrap;
+    if(!same)field.unwrap?.();
+    const tail=!same&&action!=='RESIZE'&&plainTail(field,v);
     const before=same||tail?null:visualSnapshot(field),enclosuresBefore=same||tail?null:enclosureSnapshot(field);
     if(tail){
       presentDotchin(field,v,{tail});
@@ -1457,11 +1570,12 @@ function createField(x,y,permanent=false){
       settleEnclosures(field,enclosuresBefore);
       field.layout=null;
     }
+    if(!same)wrapField(field,v);
     field.renderRevision=v.revision;field.renderComplete=v.complete;field.renderText=v.text;
     if(!field.composing)composition.textContent=v.logicalDraft??'';
     root.classList.toggle('empty',!v.text);root.classList.toggle('waiting',!v.complete);description.textContent=v.text||'Пустое выражение';
     const message=v.rejection?`Правка отклонена: ${v.rejection.reason}`:v.rollback?'Незавершённая правка':v.complete?'Выражение подтверждено':'Ожидается завершение';state.className='state '+(v.rejection?'rejected':v.complete?'complete':'wait');state.title=message;state.setAttribute('aria-label',message);input.setAttribute('aria-invalid',String(!!v.rejection));
-    updateWorkspaceHint();field.move(field.x,field.y);field.paint(false,v);if(!same&&!tail)transitionVisuals(field,before,action);field.schedule(true);
+    updateWorkspaceHint();field.move(field.x,field.y);field.paint(false,v);if(!same&&!tail&&!wasWrapped&&!field.unwrap)transitionVisuals(field,before,action);field.schedule(true);
   };
   field.act=event=>{
     if(field.removed||field.softDeleted)return;
@@ -1525,7 +1639,12 @@ function createField(x,y,permanent=false){
     else if((key==='ArrowLeft'||key==='ArrowRight')&&start===end&&!e.shiftKey&&!e.metaKey&&!e.ctrlKey&&!e.altKey){
       if(editor.rootHorizontal(delta<0?'left':'right')){e.preventDefault();field.act({type:'ROOT_HORIZONTAL',direction:delta<0?'left':'right'});return true;}
       // Обход мест, а не только позиций: каждое видимое положение каретки посещается один раз в каждую сторону.
-      const seq=measure(field).places,at=seq.indexOf(resolvePlace(field)),next=seq[at+delta];place=next||null;target=next?next.position:field.head;
+      const seq=measure(field).places,at=seq.indexOf(resolvePlace(field));
+      let next=seq[at+delta];
+      // The two sides of a visual break share a single source offset.
+      const line=p=>p?.members[0]?.el?.closest('.input-line');
+      if(field.unwrap&&next?.position===field.head&&line(next)!==line(seq[at]))next=seq[at+2*delta];
+      place=next||null;target=next?next.position:field.head;
     }
     else if(key==='ArrowLeft'||key==='ArrowRight')target=!e.shiftKey&&start!==end?(delta<0?start:end):e.metaKey?(delta<0?0:editor.view().text.length):e.ctrlKey||e.altKey?wordStep(field.head,delta):step(field.head,delta);
     else if(key==='ArrowUp'||key==='ArrowDown'){
@@ -1598,7 +1717,7 @@ workspace.addEventListener('pointercancel',e=>{
   if(e.pointerId===workspace._touchStart?.id){workspace._touchStart=null;lastTap=null;}
 });
 workspace.addEventListener('dblclick',e=>{if(!free(e)||Date.now()<touchCreatedUntil)return;e.preventDefault();createField(e.clientX-32,e.clientY-28).focus();});
-window.addEventListener('resize',()=>{for(const f of fields){settleEnclosures(f);f.layout=null;f.move(f.x,f.y);f.schedule(true);}});
+window.addEventListener('resize',()=>{for(const f of fields){f.render('RESIZE');}});
 document.fonts?.ready.then(()=>fields.forEach(f=>{settleEnclosures(f);f.layout=null;f.move(f.x,f.y);f.schedule();}));
 
 globalThis.Dotchin={...dotchinCore,fields,createField};

@@ -4,12 +4,12 @@ const C=new Function(fs.readFileSync(__dirname+'/../../editor-core.js','utf8')+'
 
 const shape=v=>v.map.filter(t=>t.pairedWith).map(t=>[v.map.findIndex(a=>a.id===t.pairedWith),v.map.indexOf(t),[...C.walk(v.tree)].find(n=>n.id===t.owner)?.kind]);
 const ids=v=>v.map.map(t=>[t.id,t.pairedWith]);
-function suite(){
+function suite(profile=()=>C.registry){
 const rows=[];
 function run(group,text,detail,check){
   const trace=[],row={group,text,detail,trace};
   rows.push(row);
-  const e=new C.Editor({fractionShells:true,registry:group==='auto'?{...C.registry,auto:{...C.registry.auto,period:true,arguments:true}}:C.registry});
+  const e=new C.Editor({fractionShells:true,registry:group==='auto'?{...C.registry,auto:{...C.registry.auto,period:true,arguments:true}}:profile(group,text,detail)});
   function step(event){
     const record={event};trace.push(record);
     const v=e.dispatch(event);

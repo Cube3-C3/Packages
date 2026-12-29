@@ -113,6 +113,8 @@
  .wrap-outline:not([hidden]){animation:wrap-in .18s ease-out}
  @keyframes wrap-in{from{opacity:0;transform:scale(1.12,1.3)}}
 }
+.formula math.input-line{display:block;width:max-content;margin:.14em 0}
+.formula [data-continuation]{color:var(--muted);pointer-events:none;user-select:none}
 </style>
 </head>
 <body>
@@ -591,6 +593,8 @@ splitVariableCandidate(f, variable, settle = false) {
       operator: '*', priority: this.R.arithmetic['*'].priority, implicit: true
     });
     if (!this.replace(f.exp, variable, chain)) return null;
+    // A list may still reference the variable replaced by this product.
+    this.syncArgumentScopes();
     f.last = factors.at(-1);
     return f.last;
   },
@@ -2093,7 +2097,7 @@ class Assembler {
     if (separator) { t.char = ';'; t.reconstructedFrom = '('; }
     const whiteFilters = offers.map(p => ({ law: p.law, owner: p.owner, ownerKind: p.ownerKind, proposer: p.proposer, role: p.role, accepts: p.accepts }));
     let plans = separator ? [separator] : offers.filter(p => p.match(t.char) && (!continuation || p.law === continuation.law));
-    if (context.preserveSlots?.operandStart===t.id) plans=plans.filter(p=>p.law!=='function.implicit-call');
+    if (context.preserveSlots?.operandStarts?.has(t.id)) plans=plans.filter(p=>p.law!=='function.implicit-call');
     const compact = plans.find(plan => plan.law === 'function.compact-open');
     if (compact) {
       const name = nodeText([...walk(this.frame.exp)].find(n => n.id === compact.owner));
@@ -2234,6 +2238,10 @@ class Assembler {
     if (plans.length !== 1) {
       const choices = plans.map(p => ({ law: p.law, owner: p.owner, label: p.choice || p.role }));
       const denial = !plans.length && this.denials?.find(d => d.match(t.char));
+      // A suspended inner call cannot claim the outer list's separator.
+      if (survivor && context.preserveSlots?.ends?.has(t.id) && original.role==='separator' &&
+          denial?.owner && denial.owner!==original.owner)
+        return wait('WAIT_STRUCTURE','Ожидается восстановление списка аргументов');
       return wait(plans.length ? 'WAIT_ADDRESS' : denial?.outcome || (denial ? 'REJECT_LIMIT' : 'REJECT_UNADDRESSED'), plans.length ? 'Равноправные адреса' : denial?.reason || 'Нет совместимого предложения по этому адресу', choices);
     }
     const plan = plans[0];
@@ -2814,13 +2822,23 @@ class Editor {
     this.selectionEnd = Math.max(this.caret,Math.min(this.selectionEnd,length));
     this.lastAddress = this.addressAt(this.caret);
   }
+  sameProductContact(t,tokens,i) {
+    const link=t.productLink;
+    return !link || !t.fractionJoin || t.char!=='*' ||
+      tokens[i-1]?.id===link.left && tokens[i+1]?.id===link.right;
+  }
   assemble(tokens, incoming = new Set(), settle = false, strict = new Set()) {
     const sources = new Set(tokens.flatMap(t => [t.id, ...sourceSymbols(t).map(s => s.id)]));
     const families=new Map();
     if(this.fractionShells)for(const t of tokens)if(t.autoGroup?.mandatory){
       const id=t.autoGroup.operator;families.set(id,(families.get(id)||0)+1);
     }
-    const retained = tokens.filter(t => {
+    const retained = tokens.filter((t,i) => {
+      // A synthesized product belongs to the contact between two factors.
+      // Replay will recreate it if the edited neighbours still require it.
+      const link=t.productLink;
+      if(link&&t.fractionJoin&&t.char==='*'&&
+         (!this.sameProductContact(t,tokens,i)||!link.operators.some(id=>sources.has(id))))return false;
       const group = t.autoGroup;
       if(this.fractionShells&&group?.mandatory&&families.get(group.operator)!==6)return false;
       return !group || sources.has(group.kind === 'unary' ? group.trigger : group.operator);
@@ -2952,7 +2970,7 @@ class Editor {
     const fraction=n=>{
       if(!isNode(n))return false;
       if(n.kind==='expression'&&n.meta.grouped){
-        if(n.parts[0]?.autoGroup?.kind==='fraction-shell')return true;
+        if(n.parts[0]?.autoGroup?.kind==='fraction-shell')return n.parts[0].autoGroup.operator;
         const body=n.parts.filter(isNode);return body.length===1&&fraction(body[0]);
       }
       return false;
@@ -2961,9 +2979,11 @@ class Editor {
       if(n.kind!=='binod'||!n.meta.implicit)continue;
       for(let i=1;i<n.parts.length;i++){
         const a=n.parts[i-1],z=n.parts[i];
-        if(!isNode(a)||!isNode(z)||!b.complete(a)||!b.complete(z)||!fraction(a)&&!fraction(z))continue;
+        if(!isNode(a)||!isNode(z)||!b.complete(a)||!b.complete(z))continue;
+        const operators=[fraction(a),fraction(z)].filter(Boolean);
+        if(!operators.length)continue;
         const l=[...characters(a)].at(-1),r=[...characters(z)][0];if(!l||!r||joins.has(r.id))continue;
-        const token={id:'fraction_join_'+l.id+'_'+r.id,char:'*',origin:'AUTO',cause:r.id,fractionJoin:true};
+        const token={id:'fraction_join_'+l.id+'_'+r.id,char:'*',origin:'AUTO',cause:r.id,fractionJoin:true,productLink:{left:l.id,right:r.id,operators}};
         joins.set(r.id,token);added.add(token.id);
       }
     }
@@ -3133,7 +3153,7 @@ class Editor {
       for (let index = startIndex; index < tokens.length; index++) {
         const token = tokens[index], nextToken = tokens[index + 1];
         offset += token.char.length;
-        const options = { disposable, settleClose:settle===true && strict.has(token.id), preserveSlots, remaining: line.slice(offset), nextToken, nextIsNew: incoming.has(nextToken?.id), simplifiedArguments:this.simplifiedArguments, reserved, leftTried, strict, openWaits, stops: stops.get(token.id) };
+        const options = { disposable, settleClose:(settle===true && strict.has(token.id)) || preserveSlots?.ends?.has(token.id), preserveSlots, remaining: line.slice(offset), nextToken, nextIsNew: incoming.has(nextToken?.id), simplifiedArguments:this.simplifiedArguments, reserved, leftTried, strict, openWaits, stops: stops.get(token.id) };
         for (const start of starts.get(token.id) || []) {
           if (!b.event(start, 'REPLAY', null, options).admitted) {
             failed.add(start.virtual); retry = true; break;
@@ -4191,8 +4211,11 @@ class Editor {
     // An authored underscore explicitly declares an isolated index lane.
     // The pair is structural even though the presentation hides it.
     if(type!=='DELETE'&&event.text==='_'&&start===end&&start===this.caret){
+      const gaps=this.builder.fenceRoute?.gaps;
+      if(gaps?.some(g=>g.sign.char==='_' && this.tokenIndex(start,p.entries)===g.from))
+        return this.replace(start,end,event.text,origin);
       const row=this.indexTarget(this.spatialProfile(p),start);
-      const slot=this.builder.fenceRoute?.slot;
+      const slot=this.builder.fenceRoute?.slots?.find(s=>s.end===start);
       const anchor=row?.anchor || (slot && slot.end===start && slot.indexAnchor);
       if(anchor&&this.spatialAddress(p)?.role!=='indices'){
         const marker=this.fresh('_',origin,anchor),pair=pairedFrame('[',']',[],c=>this.fresh(c,'AUTO',anchor));
@@ -4207,14 +4230,15 @@ class Editor {
     const fraction=this.fractionAddress(p);
     if(fraction&&type!=='DELETE'&&event.text&&start===end&&start===this.caret){const result=this.insertAtFraction(fraction,event.text,origin);if(result)return result;}
     this.fractionCursor=null;
-    if(type!=='DELETE'&&event.text==='^'&&start===end&&(!this.spatial||this.spatialAddress(p)?.role==='outside-division')){
+    const localEnd=start===end && this.builder.fenceRoute?.slots?.some(s=>s.end===start);
+    if(!localEnd&&type!=='DELETE'&&event.text==='^'&&start===end&&(!this.spatial||this.spatialAddress(p)?.role==='outside-division')){
       const result=this.externalFractionPower(p,start,origin);if(result)return result;
     }
     if(start===end&&event.text&&type!=='DELETE'&&event.text!=='^'&&!/^[=<>≤≥≠]$/u.test(event.text)){
       const root=this.spatialProfile(p).rows.find(r=>['root','sqrt'].includes(r.symbol)&&!r.list&&r.nameEnd===start);
       if(root&&(!this.spatial||this.spatial.key!==root.key))this.spatial={key:root.key,lane:'center'};
     }
-    if (!this.spatial && start === end && event.text) {
+    if (!this.spatial && start === end && event.text && !localEnd) {
       const startsBase = /^\d$/u.test(event.text) && text.slice(0,start).endsWith('log');
       const opensArgument = event.text === '(' || event.text === ';';
       if (startsBase || opensArgument) {
@@ -4301,35 +4325,132 @@ class Editor {
     }
     return this.replace(start,end,type==='DELETE'?'':event.text||'',origin,event.cause);
   }
-  // Keep the address of an emptied operand while outer fences are absent.
-  // Parse each prefix locally so surrounding drafts cannot consume its input.
+  structuralSign(t) {
+    return ['operator','comparison','logical','separator','base_separator','decimal'].includes(t?.role);
+  }
+  interruptSign(route,removed) {
+    if (!route || removed.length!==1) return null;
+    const original=route.original || route.full;
+    const sign=original.find(t=>t.id===removed[0].id);
+    if (!this.structuralSign(sign)) return null;
+    return this.projectOperands(original,route.absent,route.slots,new Map(),false,
+      [...(route.gaps || []),{sign}]);
+  }
+  insertBetween(route,from,incoming,ids) {
+    const [token]=incoming;
+    const gap=route.gaps?.find(g=>g.from===from);
+    let full;
+    if (gap) {
+      if (incoming.length!==1) return null;
+      // A replacement division owns new shells.
+      full=route.original.filter(t=>t.autoGroup?.operator!==gap.sign.id);
+      const at=full.findIndex(t=>t.id===gap.sign.id);
+      if (at<0) return null;
+      full[at]=token;
+    } else {
+      if (route.slots?.some(s=>from>=s.from && from<=s.from+s.body.length)) return null;
+      // Two surviving adjacent tokens identify one unambiguous insertion site.
+      const left=this.tokens[from-1],right=this.tokens[from];
+      if (!left || !right) return null;
+      full=(route.original || route.full).slice();
+      const at=full.findIndex(t=>t.id===right.id);
+      if (full[at-1]?.id!==left.id) return null;
+      full.splice(at,0,...incoming);
+    }
+    return this.rebuildNeighbour(route,full,ids,false,gap,!route.slots||gap?token:null);
+  }
+  rebuildNeighbour(route,full,ids,settle,gap,sign) {
+    // Rebuild outside the drafts first. Then relocate every draft by source ID.
+    const trial=this.validateFenceTape(full.filter((t,i)=>this.sameProductContact(t,full,i)),ids,settle,true);
+    if (!trial || sign && !this.structuralSign(trial.builder.tokens.find(t=>t.id===sign.id))) return null;
+    const pending=route.gaps?.filter(g=>g!==gap);
+    return pending?.length || route.slots
+      ? this.projectOperands(trial.builder.tokens,route.absent,route.slots,trial.results,settle,pending)
+      : this.projectFenceRoute(trial,route.absent,settle);
+  }
+  resumeSign(route,from,token,ids) {
+    const {original,absent}=route;
+    // A user may return the fences before the separator. Validate the
+    // restored pair with the sign present, then project its absence again.
+    let visible=0;
+    for (const t of route.full) {
+      if (!absent.has(t.id)) { visible++; continue; }
+      if (visible!==from || t.char!==token.char) continue;
+      const tape=original.map(w=>({...w,id:w.id===t.id?token.id:w.id,
+        pairedWith:w.pairedWith===t.id?token.id:w.pairedWith}));
+      const trial=this.validateFenceTape(tape,ids,false);
+      if (!trial) return null;
+      const rest=new Set(absent);
+      rest.delete(t.id);
+      return this.projectOperands(trial.builder.tokens,rest,route.slots,trial.results,false,route.gaps);
+    }
+    return null;
+  }
+  // Address each suspended operand by its original tokens. Recompute the
+  // visible offsets after every edit, including edits to neighbours.
+  projectOperands(original,absent,slots=[],results,settle=false,gaps=[]) {
+    const next=original.slice(),located=[];
+    const signs=new Set(gaps.map(g=>g.sign.id));
+    const visible=t=>!signs.has(t.id) && !signs.has(t.autoGroup?.operator);
+    for (const slot of slots) {
+      const at=original.findIndex(t=>t.id===slot.source[0].id);
+      if (at<0 || slot.source.some((t,i)=>original[at+i]?.id!==t.id)) return null;
+      located.push({...slot,at});
+    }
+    located.sort((a,b)=>a.at-b.at);
+    let shift=0,end=0;
+    for (const slot of located) {
+      if (slot.at<end) return null;
+      end=slot.at+slot.source.length;
+      const at=slot.at+shift;
+      const prefix=next.slice(0,at).filter(t=>visible(t)&&!absent.has(t.id));
+      slot.from=prefix.length;
+      slot.end=prefix.concat(slot.body).reduce((n,t)=>n+t.char.length,0);
+      next.splice(at,slot.source.length,...slot.body);
+      shift+=slot.body.length-slot.source.length;
+
+    }
+    const pending=[],full=[];
+    let from=0;
+    for (const t of next) {
+      if (signs.has(t.id)) pending.push({sign:t,from});
+      if (!visible(t)) continue;
+      full.push(t);
+      if (!absent.has(t.id)) from++;
+    }
+    if (pending.length!==signs.size) return null;
+    const state={original,prior:full,cuts:absent};
+    if (located.length) state.slots=located;
+    if (pending.length) state.gaps=pending;
+    return this.projectFenceRoute({builder:{tokens:full},results},absent,settle,state);
+  }
   stageOperand(tokens,ids,removed,from) {
     const route=this.builder.fenceRoute;
     if (!route) return null;
-    let slot=route.slot;
+    const slots=route.slots || [],original=route.original || route.full;
+    let slot=slots.find(s=>from>=s.from && from+removed.length<=s.from+s.body.length);
     if (!slot) {
       if (ids.size || !removed.length) return null;
-      const at=route.full.findIndex(t=>t.id===removed[0].id);
-      if (at<0 || removed.some((t,i)=>route.full[at+i]?.id!==t.id)) return null;
+      const at=original.findIndex(t=>t.id===removed[0].id);
+      if (at<0 || removed.some((t,i)=>original[at+i]?.id!==t.id)) return null;
       const part=this.assemble(removed).builder;
       if (!this.valid(part) || this.invariant(part)) return null;
-      slot={at,from,start:this.projection().map[from].start,length:removed.length,originalLength:removed.length,original:route.full};
+      // A whole block may disappear without leaving a vacant operand.
+      // Test the join on the complete tape, away from unfinished neighbours.
+      if (removed.length>1) {
+        const joined=this.replayFenceEdits(tokens,ids,removed);
+        if (joined) return joined;
+      }
+      slot={from,source:original.slice(at,at+removed.length),body:removed};
     }
-    const length=slot.length+tokens.length-this.tokens.length;
-    if (from<slot.from || from+removed.length>slot.from+slot.length || length<0) return null;
+    const length=slot.body.length+tokens.length-this.tokens.length;
     const trial=this.assemble(tokens.slice(slot.from,slot.from+length),ids);
     if ([...trial.results.values()].some(r=>!r.admitted) || this.invariant(trial.builder)) return null;
-    const body=trial.builder.tokens, full=route.full.slice();
-    full.splice(slot.at,slot.length,...body);
-    const projected=this.projectFenceRoute({builder:{tokens:full},results:trial.results},route.absent,false,null,body[0]?.id);
-    if (projected) {
-      const local=this.projection(trial.builder),caret=local.text.length;
-      const profile=new SpatialAddresses({...local,tree:trial.builder.top.root,caret},this.registry);
-      const ready=body.length>0&&this.valid(trial.builder);
-      projected.builder.fenceRoute.slot={...slot,length:body.length,end:slot.start+caret,ready,
-        indexAnchor:this.indexTarget(profile,caret)?.anchor};
-    }
-    return projected;
+    const body=trial.builder.tokens,local=this.projection(trial.builder),caret=local.text.length;
+    const profile=new SpatialAddresses({...local,tree:trial.builder.top.root,caret},this.registry);
+    const updated={source:slot.source,body,ready:body.length>0&&this.valid(trial.builder),
+      indexAnchor:this.indexTarget(profile,caret)?.anchor};
+    return this.projectOperands(original,route.absent,[...slots.filter(s=>s!==slot),updated],trial.results,false,route.gaps);
   }
   // Align a partially restored tape against confirmed addresses. Only missing
   // authored fences may be skipped. Retained IDs cannot move. A replacement
@@ -4340,30 +4461,13 @@ class Editor {
     if (!prior) return null;
     // Replace a contiguous run in the full expression first. This gives
     // newly created blocks their own pairs, including generated shells.
-    if (route && removed.length && ids.size) {
-      // Validate the neighbour in the last complete context. Then put the
-      // suspended operand back, relocating its slot by surviving token ID.
-      const slot=route.slot;
-      const full = (slot?.original || route.full).slice();
+    if (route && removed.length && (ids.size || removed.length>1)) {
+      // Validate the neighbour before relocating suspended operands by ID.
+      const full = (route.original || route.full).slice();
       const start = full.findIndex(t=>t.id===removed[0].id);
       if (start<0 || removed.some((t,i)=>full[start+i]?.id!==t.id)) return null;
       full.splice(start,removed.length,...tokens.filter(t=>ids.has(t.id)));
-      const trial = this.validateFenceTape(full,ids,settle,true);
-      if (!trial) return null;
-      if (!slot) return this.projectFenceRoute(trial,route.absent,settle);
-      const original=trial.builder.tokens;
-      const at=original.findIndex(t=>t.id===slot.original[slot.at].id);
-      if (at<0 || slot.original.slice(slot.at,slot.at+slot.originalLength)
-          .some((t,i)=>original[at+i]?.id!==t.id)) return null;
-      const body=route.full.slice(slot.at,slot.at+slot.length);
-      const prefix=original.slice(0,at).filter(t=>!route.absent.has(t.id));
-      const offset=prefix.reduce((n,t)=>n+t.char.length,0);
-      const next=original.slice();
-      next.splice(at,slot.originalLength,...body);
-      const projected=this.projectFenceRoute({builder:{tokens:next},results:trial.results},route.absent,settle,null,body[0]?.id);
-      if (projected) projected.builder.fenceRoute.slot={...slot,original,at,from:prefix.length,
-        start:offset,end:offset+slot.end-slot.start};
-      return projected;
+      return this.rebuildNeighbour(route,full,ids,settle);
     }
     if (tokens.length > prior.length || ids.size > 1) return null;
     const fence = t=>t.role==='open'||t.role==='close';
@@ -4405,12 +4509,20 @@ class Editor {
     if (!trial) return null;
     return this.projectFenceRoute(trial,absent,settle,{prior,cuts});
   }
-  projectFenceRoute(trial,absent,settle,route,operandStart) {
-    if (!absent.size) return trial;
+  projectFenceRoute(trial,absent,settle,route) {
+    if (!absent.size && !route?.gaps && !route?.slots) return trial;
     const prior = trial.builder.tokens;
-    const tokens = prior.filter(t=>!absent.has(t.id));
+    let tokens = prior.filter(t=>!absent.has(t.id));
+    for (const {sign} of route?.gaps || []) if (sign.char===this.registry.membership.operator)
+      tokens=tokens.map(t=>t.owner==='domain:'+sign.id?{...t,pairedWith:null}:t);
     // Keep only real tokens. Missing partners remain drafts until their turn.
-    const partial = this.replay(tokens,new Set(),settle,new Set(),{operandStart});
+    const ends=new Set(),operandStarts=new Set();
+    for (const slot of route?.slots || []) {
+      if (slot.body.length) operandStarts.add(slot.body[0].id);
+      const after=tokens[slot.from+slot.body.length];
+      if (after) ends.add(after.id);
+    }
+    const partial = this.replay(tokens,new Set(),settle,new Set(),{operandStarts,ends});
     if (this.invariant(partial.builder) || partial.builder.tokens.length!==tokens.length ||
         partial.builder.tokens.some((t,i)=>t.id!==tokens[i].id)) return null;
     // A subset can be a valid expression itself. Keep that confirmation
@@ -4451,9 +4563,10 @@ class Editor {
     });
     return this.validateFenceTape(tape,ids,settle);
   }
-  validateFenceTape(tape,ids,settle,resize = false) {
+  validateFenceTape(tape,ids,settle,resize = false,ends=[]) {
     const strict = new Set(tape.filter(t=>t.pairedWith).map(t=>t.id));
     if (!strict.size) return null;
+    for(const id of ends) strict.add(id);
     const trial = this.assemble(tape,ids,settle,strict);
     const b = trial.builder;
     const expected = resize ? new Set(tape.map(t=>t.id)) : null;
@@ -4513,15 +4626,19 @@ class Editor {
     const composed = compose(incoming);
     const route=this.builder.fenceRoute;
     let returning=false;
-    if (route?.slot?.ready && !removed.length && incoming.length===1) {
+    if (route?.slots?.every(s=>s.ready) && !removed.length && incoming.length===1) {
       let visible=0;
       for (const t of route.full) {
         if (!route.absent.has(t.id)) visible++;
         else if (visible===from && t.char===incoming[0].char) { returning=true; break; }
       }
     }
-    const staged=!returning && this.stageOperand(composed,ids,removed,from);
-    const multi = staged || !template && (this.builder.fenceRoute || this.patches.length || removed.some(t=>t.role==='open'||t.role==='close')) &&
+    const resumed=route && !template && !removed.length && incoming.length &&
+      ((incoming.length===1 && route.gaps && this.resumeSign(route,from,incoming[0],ids)) ||
+       (incoming.length===1 || route.slots) && this.insertBetween(route,from,incoming,ids));
+    const staged=resumed || (!incoming.length && this.interruptSign(route,removed)) ||
+      (!returning && this.stageOperand(composed,ids,removed,from));
+    const multi = staged || (!template || route && removed.length===1 && removed[0].productLink) && (this.builder.fenceRoute || this.patches.length || removed.some(t=>t.role==='open'||t.role==='close')) &&
       this.replayFenceEdits(composed,ids,removed);
     const recovered = multi || !this.complete && !removed.length && incoming.length === 1 && !template &&
       this.patches.some(p=>p.removed.some(t=>t.role==='open'||t.role==='close')) &&
@@ -4592,7 +4709,11 @@ class Editor {
     this.fractionCursor=null;
     const accepted = this.projection(builder).map;
     const anchor = spatialEdit?.caretAnchor || last?.id || patch.left;
-    const token = anchor && builder.tokens.find(candidate => hasSource(candidate, anchor));
+    let token = anchor && builder.tokens.find(candidate => hasSource(candidate, anchor));
+    // Deleting a fraction can retire the join or shell just left of the cut.
+    if(!token && !last && (src[from-1]?.productLink || src[from-1]?.autoGroup?.mandatory)){
+      for(let i=from-2;i>=0 && !token;i--)token=builder.tokens.find(t=>hasSource(t,src[i].id));
+    }
     this.caret = accepted.find(entry => entry.id === token?.id)?.end ?? Math.min(start, accepted.at(-1)?.end ?? 0);
     if (last) for (const t of accepted.filter(t => t.start >= this.caret)) {
       if (t.start !== this.caret || t.autoGroup?.kind !== 'unary' || t.autoGroup.side !== 'right') break;
@@ -4974,26 +5095,32 @@ class Editor {
       return at >= scope.start && at <= scope.end;
     };
     this.addressOverflow = false;
-    const slot=this.builder.fenceRoute?.slot;
-    // Moving inside the field leaves the draft live. Only an explicit
-    // field exit settles the operand, without undoing edits to its neighbours.
-    if (slot && exit) {
-      const full=slot.original.slice();
-      const body=this.builder.fenceRoute.full.slice(slot.at,slot.at+slot.length);
-      const local=this.assemble(body,new Set(),true).builder;
-      const pending=new Set(local.obligations().flatMap(o=>o.causes));
-      const retained=body.filter(t=>!pending.has(t.id) && !(t.origin==='AUTO' && pending.has(t.cause)));
-      if (retained.length) full.splice(slot.at,slot.originalLength,...retained);
-      const settled=this.validateFenceTape(full,new Set(),true);
+    const route=this.builder.fenceRoute,slots=route?.slots;
+    if ((slots || route?.gaps) && exit) {
+      let full=route.original.slice();
+      for (const slot of [...(slots || [])].reverse()) {
+        const local=this.assemble(slot.body,new Set(),true).builder;
+        const pending=new Set(local.obligations().flatMap(o=>o.causes));
+        const retained=slot.body.filter(t=>!pending.has(t.id) && !(t.origin==='AUTO' && pending.has(t.cause)));
+        if (retained.length) full.splice(slot.at,slot.source.length,...retained);
+      }
+      const ends=(slots || []).map(s=>route.original[s.at+s.source.length]?.id).filter(Boolean);
+      let settled=this.validateFenceTape(full,new Set(),true,false,ends);
+      // Keep compatible deletions even if another sign is mandatory.
+      for (const {sign} of route.gaps || []) {
+        const next=full.filter(t=>t.id!==sign.id && t.autoGroup?.operator!==sign.id);
+        const trial=this.validateFenceTape(next,new Set(),true,false,ends);
+        if (trial) { full=next; settled=trial; }
+      }
       if (settled) this.install(settled.builder);
     }
-    const joint = !slot && this.jointBoundaryReplay(this.builder, [oldCaret, position], q);
+    const joint = !slots && !route?.gaps && this.jointBoundaryReplay(this.builder, [oldCaret, position], q);
     if (joint?.builder) {
       this.install(joint.builder);
       this.log({type:'RESOLVE_FOCUS', outcome:'JOINT_PAIRS', bindings:joint.bindings});
     } else if (joint?.deferred) {
       this.log({type:'RESOLVE_FOCUS', outcome:'WAIT_ADDRESS', reason:joint.deferred});
-    } else if (!slot) {
+    } else if (!slots && !route?.gaps) {
       const exited = this.draftZones(q).filter(z => exit || inScope(z, oldCaret) && !inScope(z, position));
       const transferred = !exit && this.transferAlong(oldCaret, position);
       if (!this.addressOverflow && !transferred && (exit || exited.length)) this.resolve(exited, position, exit);
@@ -5240,8 +5367,112 @@ function transitionVisuals(field,before,action){
   }
 }
 
-// A closed authored (a + b/c) is an additive group, not a new
-// arithmetic operation. The sole plus may be folded in its projection.
+// Wrap only the projection. Every editable glyph is moved once and retains
+// its unit, ID and selection binding. Continuation signs have no source slot.
+function wrapField(field,v){
+  const {formula,viewport,content}=field, original=formula.firstElementChild;
+  const style=getComputedStyle(content);
+  const width=Math.floor(parseFloat(getComputedStyle(viewport).maxWidth)-
+    parseFloat(style.paddingLeft)-parseFloat(style.paddingRight)-10);
+  if(!v.text||!original||!(width>0)||rect(original).width<=width)return;
+  if(original.querySelector('mtable[data-logic]')){
+    const linear=presentDotchin(field,v,{linearCollections:true});
+    formula.replaceChildren(linear.dom);field.units=linear.units;field.zones=linear.zones;
+    settleEnclosures(field);
+  }
+  const dom=formula.firstElementChild, items=[],parents=new Map();
+  const tokens=new Map(v.map.map(t=>['glyph:'+t.id,t])),blocks=new Map();
+  const collect=n=>{blocks.set(n.id,n);for(const p of n.parts)if(isNode(p))collect(p);};
+  collect(v.tree);
+  const ranks={'⇔':0,'⇒':0,'∨':1,'⊕':1,'∧':2,'&':2};
+  const em=parseFloat(getComputedStyle(dom).fontSize);
+  function add(element,rank=null,mark=null){
+    const r=rect(element);
+    items.push({element,rank,mark,left:r.left,right:r.right});
+  }
+  function split(element,kind){
+    const block=blocks.get(element.getAttribute('data-block'));
+    const token=tokens.get(element.getAttribute('data-unit'));
+    if(element.localName==='mo'&&token){
+      if(kind==='collection'&&token.role==='logical')return add(element,ranks[token.char]??0,element.textContent);
+      if(kind==='relation'&&token.role==='comparison')return add(element,3,element.textContent);
+      if(kind==='binod'&&token.role==='operator')return add(element,'+-−±'.includes(token.char)?4:5,element.textContent);
+    }
+    if(!block||block.meta.grouped||element.localName!=='mrow')return add(element);
+    const parts=[...element.children];
+    if(['number','integer','fractional','variable','variable_base','unit_name','function_name'].includes(block.kind)){
+      const glyphs=[...element.querySelectorAll('[data-unit]')];
+      if(glyphs.length<7||!glyphs.every(g=>['mn','mi'].includes(g.localName)||
+         tokens.get(g.getAttribute('data-unit'))?.role==='decimal'))return add(element);
+      glyphs.forEach((g,i)=>add(g,i+1<glyphs.length?6:null,i+1<glyphs.length?'…':null));
+      return;
+    }
+    if(!['expression','binod','relation','collection'].includes(block.kind))return add(element);
+    let operands=0;
+    for(const child of parts){
+      if(block.kind==='binod'&&blocks.has(child.getAttribute('data-block'))){
+        const gap=operands++;
+        if(gap&&(block.meta.implicit||block.meta.implicitGaps?.includes(gap))){
+          const x=rect(child).left;
+          items.push({left:x,right:x,mark:'·',rank:5});
+        }
+      }
+      split(child,block.kind);
+    }
+  }
+  for(const child of dom.children)split(child);
+  const lines=[];
+  let start=0,previous=null;
+  while(start<items.length){
+    const left=items[start].left, room=width-(previous?1.35*em:0);
+    let best=null,overflow=false;
+    for(let i=start;i<items.length;i++){
+      const item=items[i],size=item.right-left;
+      if(size>room)overflow=true;
+      if(item.rank!==null&&i+1<items.length&&(i>start||item.rank===6)){
+        const extra=item.rank===6?1.1*em:item.element?0:em;
+        if(size+extra<=room){
+          // Prefer the last three operator opportunities, as in Matchin.
+          if(item.rank<6)(best??={ops:[]}).ops.push(i);
+          else (best??={ops:[]}).content=i;
+        }else if(!best&&item.rank!==6){best={ops:[i]};overflow=true;}
+      }
+      if(overflow&&best)break;
+    }
+    const cut=overflow&&best ? best.ops.slice(-3).reduce((a,i)=>
+      a==null||items[i].rank<=items[a].rank?i:a,null)??best.content : null;
+    lines.push({start,end:cut??items.length-1,previous,next:cut==null?null:items[cut]});
+    if(cut==null)break;
+    previous=items[cut];start=cut+1;
+  }
+  if(lines.length<2)return;
+  const mark=char=>{
+    const m=math('mo');m.textContent=char;m.setAttribute('data-continuation',char);
+    m.setAttribute('aria-hidden','true');m.setAttribute('lspace','0');m.setAttribute('rspace','0');
+    return m;
+  };
+  // Keep the original skeleton for a tail edit or resize. Do not copy
+  // draggable/interactive math or manufacture duplicate data-unit IDs.
+  for(const {element} of items)if(element&&!parents.has(element.parentNode))
+    parents.set(element.parentNode,[...element.parentNode.childNodes]);
+  const top=[...dom.childNodes];
+  const rows=lines.map(({start,end,previous,next},i)=>{
+    const row=math('mrow'),line=i?dom.cloneNode(false):dom;
+    if(previous)row.append(mark(previous.mark));
+    for(let j=start;j<=end;j++)if(items[j].element)row.append(items[j].element);
+    if(next&&(!next.element||next.rank===6))row.append(mark(next.mark));
+    line.replaceChildren(row);line.classList.add('input-line');
+    return line;
+  });
+  formula.replaceChildren(...rows);
+  field.unwrap=()=>{
+    for(const [parent,nodes] of parents)parent.replaceChildren(...nodes);
+    dom.replaceChildren(...top);dom.classList.remove('input-line');
+    formula.replaceChildren(dom);field.unwrap=null;
+  };
+  settleEnclosures(field);
+}
+
 // Retain the MathML row only for an unchanged prefix of complete glyphs.
 // Any structural change, selection replacement or ambiguous address takes
 // the ordinary projection path, including all enclosure and motion effects.
@@ -5261,6 +5492,8 @@ function plainTail(field,v){
         (i>=field.units.length||field.units[i].key==='glyph:'+m.id&&field.units[i].dom.textContent===m.char)))return null;
   return {parent,leaf,digits};
 }
+// A closed authored (a + b/c) is an additive group, not a new
+// arithmetic operation. The sole plus may be folded in its projection.
 function presentDotchin(field,v,{linearCollections=false,tail=null}={}){
 function authoredMixedJoin(group,complete){
   if(group?.kind!=='expression'||!group.meta.grouped||!group.meta.closed||!complete(group))return null;
@@ -6524,6 +6757,11 @@ function bindFieldInput(field,range,moveKey,wordStep){
     }
     if(!command&&!e.altKey&&!e.shiftKey&&['ArrowUp','ArrowDown'].includes(e.key)){
       if(moveCollectionRow(field,e))return;
+      if(field.unwrap&&!editor.spatial&&!editor.fractionAddress()){
+        const here=resolvePlace(field),line=here.members[0]?.el?.closest('.input-line');
+        const next=e.key==='ArrowUp'?line?.previousElementSibling:line?.nextElementSibling;
+        if(next?.classList.contains('input-line')&&!here.members[0].el.closest('msup,msub,mroot,mfrac'))return moveKey(e);
+      }
       e.preventDefault();field.act({type:'SPATIAL',direction:e.key==='ArrowUp'?'up':'down',repeat:e.repeat});return;
     }
     if(moveKey(e))return;
@@ -6603,8 +6841,10 @@ function createField(x,y,permanent=false){
     if(field.renderRevision!==v.revision)taps.reset();
     // Complete expressions have no caret-dependent hole or draft projection.
     // Keep the settled MathML and its geometry on address-only events.
-    const same=v.complete&&field.renderComplete&&v.revision===field.renderRevision&&v.text===field.renderText;
-    const tail=!same&&plainTail(field,v);
+    const same=action!=='RESIZE'&&v.complete&&field.renderComplete&&v.revision===field.renderRevision&&v.text===field.renderText;
+    const wasWrapped=!!field.unwrap;
+    if(!same)field.unwrap?.();
+    const tail=!same&&action!=='RESIZE'&&plainTail(field,v);
     const before=same||tail?null:visualSnapshot(field),enclosuresBefore=same||tail?null:enclosureSnapshot(field);
     if(tail){
       presentDotchin(field,v,{tail});
@@ -6615,11 +6855,12 @@ function createField(x,y,permanent=false){
       settleEnclosures(field,enclosuresBefore);
       field.layout=null;
     }
+    if(!same)wrapField(field,v);
     field.renderRevision=v.revision;field.renderComplete=v.complete;field.renderText=v.text;
     if(!field.composing)composition.textContent=v.logicalDraft??'';
     root.classList.toggle('empty',!v.text);root.classList.toggle('waiting',!v.complete);description.textContent=v.text||'Пустое выражение';
     const message=v.rejection?`Правка отклонена: ${v.rejection.reason}`:v.rollback?'Незавершённая правка':v.complete?'Выражение подтверждено':'Ожидается завершение';state.className='state '+(v.rejection?'rejected':v.complete?'complete':'wait');state.title=message;state.setAttribute('aria-label',message);input.setAttribute('aria-invalid',String(!!v.rejection));
-    updateWorkspaceHint();field.move(field.x,field.y);field.paint(false,v);if(!same&&!tail)transitionVisuals(field,before,action);field.schedule(true);
+    updateWorkspaceHint();field.move(field.x,field.y);field.paint(false,v);if(!same&&!tail&&!wasWrapped&&!field.unwrap)transitionVisuals(field,before,action);field.schedule(true);
   };
   field.act=event=>{
     if(field.removed||field.softDeleted)return;
@@ -6683,7 +6924,12 @@ function createField(x,y,permanent=false){
     else if((key==='ArrowLeft'||key==='ArrowRight')&&start===end&&!e.shiftKey&&!e.metaKey&&!e.ctrlKey&&!e.altKey){
       if(editor.rootHorizontal(delta<0?'left':'right')){e.preventDefault();field.act({type:'ROOT_HORIZONTAL',direction:delta<0?'left':'right'});return true;}
       // Обход мест, а не только позиций: каждое видимое положение каретки посещается один раз в каждую сторону.
-      const seq=measure(field).places,at=seq.indexOf(resolvePlace(field)),next=seq[at+delta];place=next||null;target=next?next.position:field.head;
+      const seq=measure(field).places,at=seq.indexOf(resolvePlace(field));
+      let next=seq[at+delta];
+      // The two sides of a visual break share a single source offset.
+      const line=p=>p?.members[0]?.el?.closest('.input-line');
+      if(field.unwrap&&next?.position===field.head&&line(next)!==line(seq[at]))next=seq[at+2*delta];
+      place=next||null;target=next?next.position:field.head;
     }
     else if(key==='ArrowLeft'||key==='ArrowRight')target=!e.shiftKey&&start!==end?(delta<0?start:end):e.metaKey?(delta<0?0:editor.view().text.length):e.ctrlKey||e.altKey?wordStep(field.head,delta):step(field.head,delta);
     else if(key==='ArrowUp'||key==='ArrowDown'){
@@ -6756,7 +7002,7 @@ workspace.addEventListener('pointercancel',e=>{
   if(e.pointerId===workspace._touchStart?.id){workspace._touchStart=null;lastTap=null;}
 });
 workspace.addEventListener('dblclick',e=>{if(!free(e)||Date.now()<touchCreatedUntil)return;e.preventDefault();createField(e.clientX-32,e.clientY-28).focus();});
-window.addEventListener('resize',()=>{for(const f of fields){settleEnclosures(f);f.layout=null;f.move(f.x,f.y);f.schedule(true);}});
+window.addEventListener('resize',()=>{for(const f of fields){f.render('RESIZE');}});
 document.fonts?.ready.then(()=>fields.forEach(f=>{settleEnclosures(f);f.layout=null;f.move(f.x,f.y);f.schedule();}));
 
 globalThis.Dotchin={...dotchinCore,fields,createField};
