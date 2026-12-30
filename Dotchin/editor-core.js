@@ -2677,6 +2677,19 @@ const editingEvents = new Set([
 ]);
 const isEditingEvent = type => editingEvents.has(type);
 
+function authoredMixedJoin(group,complete){
+  if(group?.kind!=='expression'||!group.meta.grouped||!group.meta.closed||group.parts.length!==3||!complete(group))return null;
+  const [open,sum,close]=group.parts;
+  if(group.parts.length!==3||open?.char!=='('||close?.char!==')'||open.autoGroup||close.autoGroup||close.pairedWith!==open.id)return null;
+  if(sum?.kind!=='binod'||sum.meta.operator!=='+'||sum.parts.length!==3)return null;
+  const [whole,join,right]=sum.parts;
+  if(!isNode(whole)||join?.char!=='+'||join.role!=='operator'||join.mixedJoin)return null;
+  // Only the executor's fraction shell is transparent here. An extra
+  // authored group around the right operand is not silently discarded.
+  const fraction=right?.kind==='expression'&&right.parts[0]?.autoGroup?.kind==='fraction-shell'
+    ? right.parts.filter(isNode)[0]:right;
+  return fraction?.kind==='binod'&&['/','÷'].includes(fraction.meta.operator)&&complete(fraction)?join:null;
+}
 class Editor {
   #editNavigation = null;
 
@@ -3144,7 +3157,7 @@ class Editor {
   }
   divisionProfile(p = this.projection()) { return new DivisionAddresses(p,this.tree); }
   // Division-owned addresses; invisible middle fences and slash are one bridge.
-  // Mixed-number AUTO pairs are transparent only when their ink is hidden.
+  // Both authored and automatic mixed pairs follow the same visibility rule.
   // A displayed power base or a revealed sum keeps ordinary bracket stops.
   mixedGhosts(p=this.projection()){
     const openings=[],closings=[],aliases={};
@@ -3153,8 +3166,9 @@ class Editor {
       if(!isNode(n))return;
       const body=n.parts.filter(isNode),first=n.parts[0],last=n.parts.at(-1);
       const powerBase=parent?.kind==='binod'&&parent.meta.operator==='^'&&parent.parts[0]===n;
-      if(n.kind==='expression'&&n.meta.grouped&&first?.autoGroup?.kind==='mixed-number'&&
-        last?.pairedWith===first.id&&body.length===1&&body[0].parts.some(t=>t.mixedJoin)&&!powerBase){
+      const auto=n.kind==='expression'&&n.meta.grouped&&first?.autoGroup?.kind==='mixed-number'&&
+        last?.pairedWith===first.id&&body.length===1&&body[0].parts.some(t=>t.mixedJoin);
+      if(!powerBase&&(auto||authoredMixedJoin(n,b=>this.builder.complete(b)))){
         const open=p.map.find(m=>m.id===first.id),close=p.map.find(m=>m.id===last.id);
         if(open&&close){openings.push(open);closings.push(close);aliases[open.start]=open.end;aliases[close.start]=close.end;}
       }
@@ -3594,6 +3608,20 @@ class Editor {
         return this.replace(host.end,host.end,text,origin);
       }
     }
+    // A shorthand radical has no closing token. Materialize its boundary
+    // only when the user explicitly exits and continues on the outer line.
+    if(row.kind==='root-external'&&lane==='center'&&start===end&&end===row.nameEnd&&
+       p.map.some(m=>m.id===row.anchor&&m.char==='√')&&text&&!/^[=<>≤≥≠∧∨&),;]/u.test(text)){
+      const body=this.spatialProfile(p).rows.find(r=>r.legacyRadical&&r.owner===row.owner)?.lanes.center;
+      if(body?.present){
+        const name=[...'root'].map(c=>this.fresh(c,'AUTO',row.anchor));
+        const args=pairedFrame('(',')',this.divisionMembers(p,body.start,body.end),c=>this.fresh(c,'AUTO',row.anchor));
+        const tail=[...text].map(c=>this.fresh(c,origin,row.anchor));
+        const tokens=[...name,...args,...tail];
+        return this.replace(row.start,end,tokens.map(t=>t.char).join(''),origin,row.anchor,tokens,
+          {caretAnchor:tail.at(-1).id,leave:true});
+      }
+    }
     if(row.kind==='root-external'&&lane==='upper'&&!slot.operator&&p.map.find(m=>m.id===row.anchor)?.char==='√'){
       // An exterior power must bind to the entire unary radical, not its
       // last operand. Promote the shorthand in the same authored edit.
@@ -3919,8 +3947,8 @@ class Editor {
       const nameEdge=p.map.find(m=>m.owner===r.list&&m.role==='open')?.start??r.nameEnd;
       if(direction==='right'&&(radical?pos===r.start:pos===nameEdge))return left===a.start?center(r,left):outside(r,left);
       if(direction==='left'&&pos===left&&(inside(r)||!this.spatial&&left!==r.start&&left!==end))return outside(r,radical?r.start:nameEdge);
-      if(direction==='right'&&end!=null&&a.present&&pos===a.end&&(inside(r)||!this.spatial&&!r.legacyRadical))return outside(r,end);
-      if(direction==='left'&&end!=null&&pos===end&&!inside(r))return center(r,a.end);
+      if(direction==='right'&&end!=null&&a.present&&pos===a.end&&(inside(r)||!this.spatial))return outside(r,end);
+      if(direction==='left'&&end!=null&&pos===end&&!inside(r)&&(!r.legacyRadical||active?.row.kind==='root-external'))return center(r,a.end);
     }
     return direction==='right'?this.rootDegreeExit(p,true):null;
   }
@@ -4063,6 +4091,12 @@ class Editor {
       return this.setSpatialAddress(profile,{key:row.key,lane:'upper',trail:[]},'up');
     }
     if(type==='ROOT_DEGREE_EXIT')return this.finishRootDegree()||this.view();
+    if(type==='RADICAL_CONTACT'){
+      const profile=this.spatialProfile(),row=profile.rows.find(r=>r.key===event.key);
+      if(!row||!(row.legacyRadical||row.kind==='root-external'))return this.view();
+      this.fractionCursor=null;
+      return this.setSpatialAddress(profile,{key:row.key,lane:'center',trail:[]},event.outside?'right':'left');
+    }
     if(type==='ROOT_HORIZONTAL')return this.moveRootHorizontal(event.direction);
     if (type === 'SPATIAL') return this.moveSpatial(event.direction, !!event.repeat);
     if (type === 'SET_SIMPLIFIED_ARGUMENTS') { this.simplifiedArguments = !!event.enabled; return this.view(); }
@@ -4110,6 +4144,23 @@ class Editor {
       return this.view();
     }
     if(start===end&&(type==='DELETE'||!event.text))return this.view();
+    // Enter only the owned lower lane. Keep the pre-contact navigation
+    // snapshot for Undo and perform one ordinary deletion in that lane.
+    if(type==='DELETE'&&event.direction!=='forward'&&this.caret===this.selectionEnd&&end===this.caret){
+      const close=p.map.find(t=>t.start===start&&t.end===end&&t.role==='close');
+      if(close){
+        const profile=this.spatialProfile(p);
+        const row=profile.rows.find(({lanes:{lower:l}})=>l?.role==='indices'&&
+          l.node===close.owner&&l.close===close.id&&l.end===close.start);
+        if(row){
+          this.fractionCursor=null;
+          this.setSpatialAddress(profile,{key:row.key,lane:'lower',at:close.start,trail:[]},'down');
+          end=close.start;
+          start=p.map.findLast(t=>t.end===end&&t.owner===close.owner)?.start??end;
+          if(start===end)return this.view();
+        }
+      }
+    }
     // In sin(x)^2 the visible right edge of ')' belongs to the whole
     // powered call. The exponent's own right edge remains a distinct stop.
     if(start===end&&type!=='DELETE'&&event.text&&text[start-1]===')'&&text[start]==='^'){
@@ -5110,7 +5161,9 @@ class Editor {
       replay:{revisions:this.builder.replayRevisions||[],cap:this.builder.replayBudgetExhausted||false}};
   }
   clipboardText(start, end) {
-    const {entries, map} = this.projection();
+    return Editor.rangeText({...this.projection(),tree:this.tree},start,end,this.registry);
+  }
+  static rangeText({entries,map,tree},start,end,rules=registry) {
     const selected = new Set(map.filter(token => token.start >= start && token.end <= end).map(token => token.id));
     const omit = new Set();
     const fractionFences = new Set(['fraction-shell', 'numerator', 'denominator', 'fraction-factor']);
@@ -5131,10 +5184,10 @@ class Editor {
       if (!contacts.length) return false;
       if (parent.kind === 'unod') return parent.meta.position !== 'circumfix';
       if (parent.kind !== 'binod') return false;
-      const priority = node.meta.priority ?? this.registry.arithmetic[node.meta.operator]?.priority;
-      const outer = parent.meta.priority ?? this.registry.arithmetic[parent.meta.operator]?.priority;
+      const priority = node.meta.priority ?? rules.arithmetic[node.meta.operator]?.priority;
+      const outer = parent.meta.priority ?? rules.arithmetic[parent.meta.operator]?.priority;
       return priority < outer || priority === outer &&
-        (this.registry.arithmetic[parent.meta.operator]?.associativity === 'right' ? index === 0 : index > 0);
+        (rules.arithmetic[parent.meta.operator]?.associativity === 'right' ? index === 0 : index > 0);
     };
     const visit = (node, parent = null, index = 0) => {
       // Consecutive system pairs around the same operand contribute at most
@@ -5151,7 +5204,7 @@ class Editor {
       }
       node.parts.forEach((part,i) => {if (isNode(part)) visit(part,node,i);});
     };
-    visit(this.tree);
+    visit(tree);
     return entries.filter(token => selected.has(token.id) && !omit.has(token.id)).map(token => token.char).join('');
   }
   tokenIndex(position, entries = this.projection().entries) {
@@ -5248,5 +5301,5 @@ function distributeSigns(n){
     get parts(){return parts??=[branch('+'),link,branch('-')];}};
 }
 
-return {distributeSigns,Editor,Assembler,registry,argumentSlots,characters,nodeText,walk,resolveUnitAlias,normalizeDimension,isSymbolOffset,isEditingEvent};
+return {authoredMixedJoin,distributeSigns,Editor,Assembler,registry,argumentSlots,characters,nodeText,walk,resolveUnitAlias,normalizeDimension,isSymbolOffset,isEditingEvent};
 })();
