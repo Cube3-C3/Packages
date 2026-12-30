@@ -3039,7 +3039,7 @@ function projectDotchin(root, registry = dotchinRegistry) {
         if(registry.catalogueNegation&&n.parts.find(p=>p.role==='open')?.char===registry.catalogueNegation)
           return {...base,kind:'collection',operator:'¬',children:children()};
         const parts=children();
-        if(n.meta.grouped&&parts[0]?.operator==='+'&&parts[0].children[1]?.operator==='/')parts[0].mixedNumber=true;
+        if(n.meta.grouped&&parts[0]?.operator==='+'&&parts[0].children[1]?.operator==='/'&&['/','÷'].includes(parts[0].children[1].glyph))parts[0].mixedNumber=true;
         return {...base,grouped:!!n.meta.grouped,children:parts};
       case 'number':
         return {...base,decimal:local('decimal')||null,children:children()};
@@ -3051,8 +3051,23 @@ function projectDotchin(root, registry = dotchinRegistry) {
         const tokens=new Map(n.parts.filter(isToken).map(p=>[p.id,p]));
         return {...base,items:n.meta.items.map(item=>({id:item.id,value:item.ids.map(id=>tokens.get(id)?.char??'').join('')})),children:[]};
       }
-      case 'unod':
-        return {...base,operator:canonicalOperator(local('operator')||local('open')),position:n.meta.position,children:children()};
+      case 'unod': {
+        const operator=canonicalOperator(local('operator')||local('open'));
+        // Keep the postfix in Dotchin. All proof consumers share this exact ratio.
+        const scale=n.meta.position==='postfix'?registry.blocks.unod.scales?.[operator]:null;
+        if(scale!=null){
+          const divisor=1/scale;
+          if(Number.isSafeInteger(divisor)&&divisor>0){
+            const id=base.id+':divisor';
+            const denominator={kind:'number',id,decimal:null,children:[
+              {kind:'integer',id:id+':digits',value:String(divisor),children:[]}
+            ]};
+            return {...base,kind:'binod',operator:'/',glyph:operator,operatorTokenId:n.parts.find(p=>p.role==='operator')?.id,
+              children:[visit(operands[0],unitExpression),denominator]};
+          }
+        }
+        return {...base,operator,position:n.meta.position,children:children()};
+      }
       default:
         return {...base,children:children()};
     }
