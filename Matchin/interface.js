@@ -150,8 +150,8 @@ const lessonNow=()=>(pausedAt??Date.now())-pausedDuration;
 const workspace=document.querySelector('#workspace'),hint=document.querySelector('#workspace-hint');
 const fields=[];let active=null,serial=0,layer=0,gesture=null,drag=null,lastTap=null,touchCreatedUntil=0;
 const {el,math,clamp,rect,clean,isWord,nativeReplacement,visualSnapshot,transitionVisuals,presentDotchin,
-  settleEnclosures,enclosureSnapshot,paintSymbolSelection,installSelectionActions,gripTaps,
-  measure,resolvePlace,centre,caretPoint,alternateZonePoint,focusHintForPlace,drawCaret,hit,unitAt,verticalPeer,pinOf}=dotchinUI;
+  settleEnclosures,installObjectDrag,wrapField,paintSymbolSelection,installSelectionActions,gripTaps,
+  measure,resolvePlace,centre,caretPoint,focusHintForPlace,drawCaret,hit,unitAt,verticalPeer,pinOf}=dotchinUI;
 
 // Keep the editor's live selection (including a structural fraction address).
 // The palette never blurs the proxy or reconstructs a caret from plain text.
@@ -629,7 +629,7 @@ function wrapHistoryFormula(formula,width){
   formula.replaceChildren(source.dom);
   if(source.dom.getBoundingClientRect().width<=width)return;
   const dom=source.view.states&&source.dom.querySelector('mtable[data-logic]')
-    ? presentDotchin(null,source.view,{linearCollections:true}).dom : source.dom;
+    ? presentDotchin({},source.view,{linearCollections:true}).dom : source.dom;
   const items=historySequence(source.view,dom),lines=[];
   const measure=math('math',math('mrow'));
   measure.setAttribute('displaystyle','true');
@@ -1480,9 +1480,8 @@ function createField(x,y,permanent=false,options={}){
   const grip=el('button','grip'),viewport=el('div','math-viewport'),content=el('div','math-content'),formula=el('div','formula'),selection=el('div','selection-layer'),caret=el('div','math-caret'),composition=el('span','composition-preview'),input=el('textarea','input-proxy'),choices=el('div','choices'),state=el('span','state'),description=el('span','sr-only');
   root.dataset.field=String(id);root.classList.toggle('dotchin-field',modern);if(options.task)root.dataset.task=options.task.id;root.setAttribute('aria-label',options.task?'Каретка задания':'Математическое поле '+id);grip.type='button';grip.tabIndex=-1;grip.setAttribute('aria-label','Переместить поле');grip.title='Переместить поле';grip.innerHTML='<svg viewBox="0 0 12 20" aria-hidden="true"><g fill="currentColor"><circle cx="3" cy="4" r="1.2"/><circle cx="9" cy="4" r="1.2"/><circle cx="3" cy="10" r="1.2"/><circle cx="9" cy="10" r="1.2"/><circle cx="3" cy="16" r="1.2"/><circle cx="9" cy="16" r="1.2"/></g></svg>';
   input.id='source-'+id;input.rows=1;input.spellcheck=false;input.setAttribute('autocapitalize','off');input.setAttribute('autocomplete','off');input.setAttribute('autocorrect','off');input.setAttribute('aria-label','Ввод выражения '+id);description.id='expression-'+id;input.setAttribute('aria-describedby',description.id);state.setAttribute('role','status');choices.setAttribute('role','group');choices.setAttribute('aria-label','Допустимые роли символа');
-  const alternative=el('div','math-caret alternative');
-  caret.setAttribute('aria-hidden','true');alternative.setAttribute('aria-hidden','true');alternative.hidden=true;
-  content.append(selection,formula,caret,alternative,composition,input);viewport.append(content);
+  caret.setAttribute('aria-hidden','true');
+  content.append(selection,formula,caret,composition,input);viewport.append(content);
 
   if(owner){root.className='operation-surface';root.append(viewport,description);options.host.append(root);}else{root.append(grip,viewport,state,description);if(!modern)root.append(choices);if(!options.staged)workspace.append(root);}
   let selectionListener=null;
@@ -1545,16 +1544,6 @@ function createField(x,y,permanent=false,options={}){
     caret.dataset.owner=v.spatial?.owner||v.address?.owner||'';
     caret.dataset.position=String(v.caret);
     caret.dataset.resolution=p.structural?'structural':'text';
-    const secondary=caret.hidden||field.composing?null:alternateZonePoint(field,v,p);
-    alternative.hidden=!secondary;
-    alternative.dataset.accepts=secondary?v.caretExit.relations+(v.caretExit.close||''):'';
-    caret.classList.toggle('at-zone-boundary',!!secondary);
-    if(secondary){
-      const size=secondary.height;
-      alternative.dataset.register=String(secondary.register);
-      Object.assign(alternative.style,{left:secondary.x-base.left+'px',
-        top:secondary.y+(secondary.height-size)/2-base.top+'px',height:size+'px'});
-    }
     Object.assign(input.style,{left:clamp(p.x-base.left,0,Math.max(content.offsetWidth-2,0))+'px',top:Math.max(0,top)+'px'});
     Object.assign(composition.style,{left:p.x-base.left+'px',top:top+'px'});
     if(reveal){const vr=rect(viewport);if(p.x<vr.left+12)viewport.scrollLeft-=vr.left+12-p.x;else if(p.x>vr.right-16)viewport.scrollLeft+=p.x-vr.right+16;if(p.y<vr.top+8)viewport.scrollTop-=vr.top+8-p.y;else if(p.y+height>vr.bottom-8)viewport.scrollTop+=p.y+height-vr.bottom+8;}
@@ -1572,11 +1561,12 @@ function createField(x,y,permanent=false,options={}){
     v??=editor.view();
     if(field.renderRevision!==v.revision)taps.reset();
     const same=v.complete&&field.renderComplete&&v.revision===field.renderRevision&&v.text===field.renderText;
-    const before=same?null:visualSnapshot(field),enclosuresBefore=same?null:enclosureSnapshot(field);
+    if(!same){field.cancelObjectDrag?.();field.dismissSelectionDraft?.();field.unwrap?.();}
+    const before=same?null:visualSnapshot(field);
     if(!same){
       const view=presentation(field,v);
       formula.replaceChildren(view.dom);field.units=view.units;field.zones=view.zones||[];
-      settleEnclosures(field,enclosuresBefore);field.layout=null;
+      settleEnclosures(field);if(modern)wrapField(field,v);field.layout=null;
     }
     field.renderRevision=v.revision;field.renderComplete=v.complete;field.renderText=v.text;
     field.refreshPhysicsUI?.(v);
@@ -1584,7 +1574,7 @@ function createField(x,y,permanent=false,options={}){
     description.textContent=v.text?(v.fractionShells?editor.clipboardText(0,v.text.length):v.text):'Пустое выражение';
     choices.replaceChildren();for(const d of v.drafts)for(const o of d.choices||[]){const b=el('button','choice',o.label);b.type='button';b.dataset.choose=d.token.id;b.dataset.law=o.law;b.dataset.owner=o.owner;b.title=d.reason;choices.append(b);}for(const option of v.states?(v.pending?.choices||[]).map(o=>({...o,id:v.pending.id})):(v.argumentChoices||[])){const button=el('button','choice',option.label);button.type='button';button.dataset.choose=option.id;if(option.owner)button.dataset.owner=option.owner;button.dataset.law=option.law;choices.append(button);}choices.hidden=!choices.children.length;
     const message=v.rejection?`Правка отклонена: ${v.rejection.reason}`:v.pending?'Выберите допустимую роль символа':v.rollback?'Незавершённая правка':v.complete?'Выражение подтверждено':'Ожидается завершение';state.className='state '+(v.rejection?'rejected':v.complete?'complete':'wait');state.title=message;state.setAttribute('aria-label',message);input.setAttribute('aria-invalid',String(!!v.rejection));if(owner)root.classList.toggle('rejected',!!v.rejection);
-    if(!owner)hint.hidden=fields.length>1||fields.some(f=>f.editor.tokens.length);field.refreshTransformationUI?.();field.move(field.x,field.y);field.paint(false,v);if(!same)transitionVisuals(field,before,action);field.schedule(true);
+    if(!owner)hint.hidden=fields.length>1||fields.some(f=>f.editor.tokens.length);field.refreshTransformationUI?.();field.move(field.x,field.y);field.paint(false,v);if(!same&&!field.committingPreview&&!field.unwrap)transitionVisuals(field,before,action);field.schedule(true);
   };
   field.act=(event,template=null)=>{
     if(field.removed||field.softDeleted||field.taskCompleted&&event.type!=='FOCUS')return;
@@ -1855,6 +1845,7 @@ function createField(x,y,permanent=false,options={}){
     }
     else if(e.key==='Enter'){e.preventDefault();if(owner)options.onEnter?.();else input.blur();}
   });
+  if(modern)installObjectDrag(field,viewport);
   viewport.addEventListener('pointerdown',e=>{
     if(e.button!==0||field.composing||e.target.closest('[data-physics-node]'))return;e.preventDefault();const target=hit(field,e.clientX,e.clientY);field.focus();
     const anchor=e.shiftKey?field.anchor:target.position;gesture={field,id:e.pointerId,anchor,place:target.place};field.select(anchor,target.position,target.place);viewport.setPointerCapture(e.pointerId);
