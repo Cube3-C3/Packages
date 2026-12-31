@@ -248,3 +248,13 @@
 .component-panel .physics-symbol,.component-panel .domain-current,.component-panel .domain-initial{max-width:100%;overflow-wrap:anywhere}
 .component-panel .physics-symbol{line-height:1.2;text-align:center}
 .component-panel .meaning-control{min-width:0;overflow-wrap:anywhere}
+
+/* The operation chooser shares the side panel with the arithmetic editor. */
+.operation-panel [hidden],.operation-message:empty{display:none}
+.operation-mode,.operation-parameter,.operation-apply{box-sizing:border-box;width:100%;min-width:0;border:1px solid #a6b69b55;border-radius:6px;padding:5px;color:inherit;background:#262f2b;font:13px system-ui}
+.operation-mode,.operation-apply{cursor:pointer}
+.operation-mode{color-scheme:dark}
+.operation-caption,.operation-message{font:12px/1.35 system-ui;color:#c1cebe;overflow-wrap:anywhere}
+.operation-parameter{margin-top:3px;font-size:16px}
+.operation-apply{background:#265840;color:#edffed}
+.operation-message{color:#ffc792}

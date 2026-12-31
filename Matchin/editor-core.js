@@ -3114,13 +3114,16 @@ class FieldsEditor extends dotchin.Editor {
       const initial=this.projection(),tokens=initial.entries.slice();
       let text=initial.text,position=this.caret;
       for (const event of events) {
-        if (!['INSERT','FOCUS'].includes(event.type)) throw Error('Недопустимая команда автопилота');
+        if (!['INSERT','FOCUS','REPLACE'].includes(event.type)) throw Error('Недопустимая команда автопилота');
         if (!dotchin.isSymbolOffset(text,event.position)) throw Error('Правка должна начинаться на границе символа');
         position=event.position;
         if (event.type==='FOCUS') continue;
         const inserted=Array.from(event.text,char=>this.fresh(char,event.origin||'SYSTEM',event.cause));
-        tokens.splice(this.tokenIndex(position,tokens),0,...inserted);
-        text=text.slice(0,position)+event.text+text.slice(position);
+        const end=event.type==='REPLACE'?event.end:position;
+        if(!dotchin.isSymbolOffset(text,end)||end<position)throw Error('Недопустимая граница замены');
+        const index=this.tokenIndex(position,tokens);
+        tokens.splice(index,this.tokenIndex(end,tokens)-index,...inserted);
+        text=text.slice(0,position)+event.text+text.slice(end);
         position+=event.text.length;
       }
       const anchor=tokens[this.tokenIndex(position,tokens)-1]?.id;
@@ -3269,7 +3272,7 @@ class Editor {
     const before=this.snapshot(),history=this.history.slice(),future=this.future.slice(),journal=this.journal.slice();
     try {
       this.transaction(()=>{
-        for(const event of events){if(!['INSERT','FOCUS'].includes(event.type))throw Error('Недопустимая команда автопилота');const v=this.dispatch(event);if(v.rejection)throw Error(v.rejection.reason);}
+        for(const event of events){if(!['INSERT','FOCUS','REPLACE'].includes(event.type))throw Error('Недопустимая команда автопилота');const v=this.dispatch(event);if(v.rejection)throw Error(v.rejection.reason);}
         const view=this.view();if(!view.complete||view.drafts.length||view.rollback)throw Error('Операция оставила незавершённые блоки');
         if(verify)verify(view);
       });

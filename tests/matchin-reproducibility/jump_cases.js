@@ -74,12 +74,12 @@ async ({groups,identities,fullSearch})=>{
     }
   }
   if(groups.includes('functional')){
-    const rules=physics.store.catalogue.math.transformations.rules.filter(r=>/^FBS\d+$/.test(r.id));
+    const rules=physics.store.catalogue.math.transformations.rules.filter(r=>/^FBS\d+$/.test(r.legacy_id??r.id));
     if(rules.length!==64)throw Error('Missing functional rules');
     const glyph={eq:'=',lt:'<',le:'≤',gt:'>',ge:'≥'};
     const opposite={eq:'≠',lt:'≥',le:'>',gt:'≤',ge:'<'};
     for(const rule of rules){
-      const i=Number(rule.id.slice(3)), single=rule.connection==='implication';
+      const i=Number((rule.legacy_id??rule.id).slice(3)), single=rule.connection==='implication';
       const negative=[3,5,7,9,11,38,40,42,44,46].includes(i);
       const mixed=[29,31,33,35].includes(i);
       const base=[49,51,53,55,58,60,62,64].includes(i)?'(1/2)':'2';

@@ -76,30 +76,110 @@ const systemAutopilot=(()=>{
     if(!editor||editor.disposed)return null;const view=editor.view();if(!view.complete||view.rejection||!view.text)return null;
     let relation=view.tree;
     while(relation){const nodes=relation.parts.filter(isNode);if((relation.kind==='expression'||relation.kind==='collection'&&relation.meta.grouped)&&nodes.length===1)relation=nodes[0];else break;}
-    if(relation?.kind!=='relation'||relation.meta.comparison!=='=')return null;
+    if(relation?.kind!=='relation'||!['=','<','>','≤','≥'].includes(relation.meta.comparison))return null;
     const sides=relation.parts.filter(isNode);if(sides.length!==2)return null;
     const positions=new Map(view.map.map(m=>[m.id,m]));
     const spans=sides.map(side=>{const entries=[...characters(side)].map(t=>positions.get(t.id)).filter(Boolean);return entries.length?{id:side.id,start:entries[0].start,end:entries.at(-1).end}:null;});
-    return spans.every(Boolean)?{left:spans[0],right:spans[1],view}:null;
+    return spans.every(Boolean)?{left:spans[0],right:spans[1],comparison:relation.meta.comparison,view}:null;
   };
-  const apply=(editor,source)=>{
-    const operation=typeof source==='string'?parse(source,editor instanceof FieldsEditor?measurementRegistry:editor.registry):read(source);if(!operation.ok)return operation;
-    const pair=parts(editor);if(!pair)return {ok:false,reason:'Нужно завершённое уравнение с одним знаком ='};
+  const functions=()=>physics.store.catalogue?.proofInputs?.bundle?.content_policy?.collections?.functional_both_sides;
+  const glyph={eq:'=',lt:'<',le:'≤',gt:'>',ge:'≥'};
+  const opposite={'<':'>','>':'<','≤':'≥','≥':'≤'};
+  function family(rule){
+    const [op,a,b]=rule.rhs[1];
+    if(op==='pow'&&a==='$a')return 'exponential';
+    if(op==='pow'||op==='root')return (op==='pow'?'power':'root')+(b[0]==='add'?'-odd':'-even');
+    return {abs:'absolute',div:'reciprocal',log:'logarithm'}[op];
+  }
+  function readExpression(text){
+    const editor=new FieldsEditor({registry:dotchinRegistry,cache:false});
+    try{
+      const v=editor.dispatch({type:'INSERT',text,origin:'PASTE'});
+      if(v.complete&&!v.rejection&&!v.pending&&!v.rollback&&!v.drafts.length&&v.text)
+        return v;
+    }finally{editor.dispose();}
+    throw Error('Завершите ввод параметра');
+  }
+  const parameterAST=text=>equivalence.mathRuntime.toAST(readExpression(text).expressionTree);
+  function plan(pair,request,options){
+    const {id}=request,definition=functions()?.operations[id];
+    if(!definition)throw Error('Нет операции в справочнике');
+    const rt=equivalence.mathRuntime,cat=physics.store.catalogue.math;
+    const [relation,left,right]=rt.toAST(pair.view.expressionTree);
+    const context={...options,mathCatalogue:cat,registry:measurementRegistry};
+    const bindings=new Map([['$l',left],['$r',right]]);
+    const degree=id.startsWith('power-')||id.startsWith('root-');
+    const base=id==='exponential'||id==='logarithm';
+    let value=String(request.parameter??'').trim();
+    if(degree){
+      const odd=id.endsWith('-odd');
+      if(!/^[1-9]\d*$/u.test(value)||value.length>24||BigInt(value)<2n||Boolean(BigInt(value)%2n)!==odd)
+        throw Error(odd?'Нужна нечётная степень от 3':'Нужна чётная степень от 2');
+      bindings.set('$n',['int',String(BigInt(value)/2n)]);
+    }else if(base){
+      if(!value||value.length>64||/[;=<>≤≥≠]/u.test(value))throw Error('Введите основание');
+      bindings.set('$a',parameterAST(value));
+    }else value='';
+    const rules=cat.transformations.rules.filter(r=>/^FBS\d+$/.test(r.legacy_id??r.id)&&r.lhs[0]===relation&&family(r)===id);
+    const valid=rule=>rule.guards.every(g=>rt.prove(rt.logic.bind(g,bindings),context)===true);
+    const rule=rules.find(r=>r.connection==='equivalence'&&valid(r))||rules.find(r=>r.connection==='implication'&&valid(r));
+    if(!rule)throw Error(base?'Проверьте основание и область определения':id==='reciprocal'?'Нужны ненулевые части с известным знаком':'Не доказаны условия знака обеих частей');
+    const expected=rt.logic.bind(rule.rhs,bindings);
+    if(degree)for(const side of expected.slice(1))side[2]=['int',value];
+    // Use the reference template for the spelling, and verify the assembled
+    // subtrees against the bound rule before committing the editor transaction.
+    let template=definition.expression.replace(/\s/gu,'');
+    if(degree)template=template.replace(/\(2\*n(?:\+1)?\)|2\*n(?:\+1)?/u,value);
+    if(base)template=template.replace('a','('+value+')');
+    const [prefix,suffix]=template.split('{x}');
+    return {ok:true,id,operator:id,operand:value,text:template.replace('{x}','x'),prefix:prefix+'(',suffix:')'+suffix,
+      comparison:glyph[expected[0]],expected,rule:rule.id,connection:rule.connection,sourceTokenIds:[],registryVersion:cat.source.revision};
+  }
+  const apply=(editor,source,options={})=>{
+    const pair=parts(editor);if(!pair)return {ok:false,reason:'Нужно уравнение или неравенство с одним знаком сравнения'};
+    let operation,notation,comparison=pair.comparison;
+    const functional=typeof source==='object'&&source?.id&&typeof source.view!=='function';
+    try{
+      operation=functional?plan(pair,source,options):typeof source==='string'?parse(source,editor instanceof FieldsEditor?measurementRegistry:editor.registry):read(source);
+      if(!operation.ok)return operation;
+      if(functional){comparison=operation.comparison;notation=readExpression(operation.text);}
+      else if(comparison!=='='&&['*','/'].includes(operation.operator)){
+        const operand=parameterAST(operation.operand),rt=equivalence.mathRuntime;
+        if(rt.prove(['lt',operand,['int','0']],options)===true)comparison=opposite[comparison];
+        else if(rt.prove(['gt',operand,['int','0']],options)!==true)throw Error('Нужен известный ненулевой знак операнда');
+      }
+    }catch(error){return {ok:false,reason:error.message};}
     const protect=!operation.grouped&&(operation.kind==='unod'||operation.kind==='binod'&&['*','/'].includes(operation.operator));
-    const suffix=operation.operator+(protect?'('+operation.operand+')':operation.operand),insert=(position,text)=>({type:'INSERT',position,text,origin:'SYSTEM'}),wrap=operation.operator==='*'||operation.operator==='/';
-    const edits=wrap?[insert(pair.right.start,'('),insert(pair.right.end+1,')'+suffix),insert(pair.left.start,'('),insert(pair.left.end+1,')'+suffix)]:[insert(pair.right.end,suffix),insert(pair.left.end,suffix)];
-    let expected=pair.view.text;for(const edit of edits)expected=expected.slice(0,edit.position)+edit.text+expected.slice(edit.position);
-    const original=new Map(pair.view.map.map(m=>[m.id,m.char]));
+    const wrap=['*','/'].includes(operation.operator);
+    const prefix=functional?operation.prefix:wrap?'(':'';
+    const suffix=functional?operation.suffix:(wrap?')':'')+operation.operator+(protect?'('+operation.operand+')':operation.operand);
+    const edits=[],original=new Map(pair.view.map.map(m=>[m.id,m.char]));
+    const insert=(position,text)=>{if(text)edits.push({type:'INSERT',position,text,origin:'SYSTEM'});};
+    const enclose=side=>{insert(side.start,prefix);insert(side.end+prefix.length,suffix);};
+    enclose(pair.right);
+    if(comparison!==pair.comparison){
+      const sign=pair.view.map.find(m=>m.start>=pair.left.end&&m.end<=pair.right.start&&opposite[m.char]);
+      if(!sign)return {ok:false,reason:'Не найден знак неравенства'};
+      original.delete(sign.id);
+      edits.push({type:'REPLACE',position:sign.start,start:sign.start,end:sign.end,text:opposite[sign.char],origin:'SYSTEM'});
+    }
+    enclose(pair.left);
+    let expected=pair.view.text;for(const edit of edits)expected=expected.slice(0,edit.position)+edit.text+expected.slice(edit.end??edit.position);
     const events=[{type:'FOCUS',position:edits[0].position},...edits,{type:'FOCUS',position:expected.length}];
     const result=editor.applyEdits(events,view=>{
       const authored=view.map.filter(m=>!m.autoGroup?.mandatory||original.has(m.id)).map(m=>m.char).join('');
-      if(authored!==expected||!parts(editor))throw Error('Не удалось применить операцию к обеим частям');
+      if(functional&&JSON.stringify(equivalence.mathRuntime.toAST(view.expressionTree))!==JSON.stringify(operation.expected))throw Error('Запись не совпала с правилом справочника');
+      if(authored!==expected||parts(editor)?.comparison!==comparison)throw Error('Не удалось применить операцию к обеим частям');
       const after=new Map(view.map.map(m=>[m.id,m.char]));for(const [id,char] of original)if(after.get(id)!==char)throw Error('Исходные блоки должны сохраниться');
     });
-    if(result.ok)editor.journal.push({type:'SYSTEM_OPERATION',route:'EDIT',operator:operation.operator,operand:operation.operand,operandTree:operation.tree,sourceTokenIds:operation.sourceTokenIds,registryVersion:operation.registryVersion,sides:[pair.left.id,pair.right.id],events:edits.map(e=>({type:e.type,position:e.position,text:e.text})),preservedTokenIds:[...original.keys()]});
-    return {...result,operation,edits};
+    if(result.ok)editor.journal.push({type:'SYSTEM_OPERATION',route:'EDIT',operator:operation.operator,...(operation.rule?{rule:operation.rule,connection:operation.connection}:{}),operand:operation.operand,operandTree:operation.tree,sourceTokenIds:operation.sourceTokenIds,registryVersion:operation.registryVersion,sides:[pair.left.id,pair.right.id],events:edits.map(e=>({...e})),preservedTokenIds:[...original.keys()]});
+    return {...result,operation,edits,notation};
   };
-  return {registryFor,create,read,parse,parts,apply};
+  const label=(editor,applying=false)=>{
+    const subject=editor.view().expressionTree?.operator==='='?'уравнения':'неравенства';
+    return (applying?'Применить':'Операция')+' к обеим частям '+subject;
+  };
+  return {registryFor,create,read,parse,parts,apply,functions,label};
 })();
 
 // Both-side operations annotate a manual record. Their actual structural
@@ -1193,7 +1273,7 @@ function installTransformationHistory(field){
     const deleting=!!session?.pendingDeletion;
     const opening=panel.hidden&&show&&!!session&&!session.collapsed&&!deleting;
     const view=editor.view(),structure=view.complete?view.tree:(editor.candidateBuilder||editor.builder).top.root;
-    button.hidden=!show||deleting||!field.taskRetry&&(field.taskCompleted||!!session&&!historyHasRelation(structure,true));toggle.hidden=!show||!session||deleting;
+    button.hidden=!show||deleting||!field.taskRetry&&(field.taskCompleted||!!session&&!historyHasRelation(structure));toggle.hidden=!show||!session||deleting;
     confirm.hidden=!show||field.taskCompleted||!confirmable(session,view);
     panel.hidden=!show||!session||!!session.collapsed||deleting;
     field.root.classList.toggle('history-recording',!!session);field.root.classList.toggle('history-open',!panel.hidden);
@@ -1207,8 +1287,8 @@ function installTransformationHistory(field){
     if(button.dataset.mode!==mode){button.dataset.mode=mode;button.innerHTML=mode!=='operation'?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 10 7-10 7Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6-6 6 6 6m6-12 6 6-6 6M3 12h18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';}
     if(mode==='task'&&lesson&&lesson!==field)button.hidden=true;
     const equation=!!systemAutopilot.parts(editor);button.disabled=mode==='task'?!taskControls.ready()||!!v.pending||field.composing||field.taskLaunching:session?!!session.pendingDeletion||!equation||field.operationComposing:!settled(v)||field.composing||field.proofPending||!!starting||!!failed&&failed.status!=='not-run';
-    button.setAttribute('aria-pressed',String(!!session));button.setAttribute('aria-label',mode==='task'?'Начать случайное задание':session?(field.operationPanel&&!field.operationPanel.hidden?'Применить к обеим частям уравнения':'Операция к обеим частям уравнения'):'Старт истории');
-    button.title=mode==='task'?(field.taskNotice||'Начать случайное задание'):session?(equation?'Операция к обеим частям уравнения':'Нужно завершённое уравнение с одним знаком ='):failed?failed.reason:button.disabled?'Завершите выражение, чтобы начать историю':'Старт истории';
+    button.setAttribute('aria-pressed',String(!!session));button.setAttribute('aria-label',mode==='task'?'Начать случайное задание':session?(field.operationPanel&&!field.operationPanel.hidden?systemAutopilot.label(editor,true):systemAutopilot.label(editor)):'Старт истории');
+    button.title=mode==='task'?(field.taskNotice||'Начать случайное задание'):session?(equation?systemAutopilot.label(editor):'Нужно уравнение или неравенство с одним знаком сравнения'):failed?failed.reason:button.disabled?'Завершите выражение, чтобы начать историю':'Старт истории';
     if(session)button.setAttribute('aria-controls','operation-panel-'+field.id);else button.removeAttribute('aria-controls');
     field.refreshOperationUI?.();
     if(failed&&field.state){field.state.className='state '+(['unknown','not-run'].includes(failed.status)?'wait':'rejected');field.state.title=failed.reason;field.state.setAttribute('aria-label',failed.reason);field.input.setAttribute('aria-invalid',String(!!v.rejection||!field.proofPending&&failed.status!=='not-run'));}
@@ -1414,12 +1494,56 @@ function installTransformationHistory(field){
 }
 function installBothSidesOperation(field,button){
   const panel=el('section','operation-panel');
-  panel.hidden=true;panel.id='operation-panel-'+field.id;panel.setAttribute('aria-label','Операция к обеим частям уравнения');field.root.append(panel);field.operationPanel=panel;field.operationComposing=false;
-  const surface=createField(0,0,false,{owner:field,host:panel,registry:systemAutopilot.registryFor(field.editor instanceof FieldsEditor?measurementRegistry:field.editor.registry),onEnter:()=>field.applyBothSides(),onEscape:()=>{field.closeOperation();field.focus();},onEdit:()=>{panel.classList.remove('operation-error');}});
+  panel.hidden=true;panel.id='operation-panel-'+field.id;panel.setAttribute('aria-label','Операция к обеим частям');field.root.append(panel);field.operationPanel=panel;field.operationComposing=false;
+  const surface=createField(0,0,false,{owner:field,host:panel,registry:systemAutopilot.registryFor(field.editor instanceof FieldsEditor?measurementRegistry:field.editor.registry),onEnter:()=>field.applyBothSides(),onEscape:()=>{field.closeOperation();field.focus();},onEdit:()=>{panel.classList.remove('operation-error');panel.querySelector('.operation-message')?.replaceChildren();}});
   field.operationSurface=surface;field.operationInput=surface.input;field.operationEditor=surface.editor;
   surface.input.id='operation-input-'+field.id;surface.input.setAttribute('aria-label','Оператор и операнд');surface.input.removeAttribute('aria-describedby');
+  const mode=el('select','operation-mode'),parameter=el('input','operation-parameter'),caption=el('label','operation-caption');
+  const message=el('small','operation-message'),apply=el('button','operation-apply','Применить');
+  mode.setAttribute('aria-label','Действие над обеими частями');
+  apply.type='button';message.setAttribute('role','status');
+  caption.append(parameter);panel.prepend(mode);panel.append(caption,message,apply);
+  const names={'power-even':'Чётная степень','power-odd':'Нечётная степень','root-even':'Чётный корень','root-odd':'Нечётный корень',
+    reciprocal:'Обратное число',absolute:'Модуль',exponential:'Показательная',logarithm:'Логарифм'};
+  let catalogue;
+  const refreshModes=()=>{
+    const source=systemAutopilot.functions();
+    if(mode.options.length&&source===catalogue)return;
+    catalogue=source;
+    mode.replaceChildren(new Option('+  −  ×  ÷',''));
+    for(const id of source?.operation_order||[]){
+      const label=source.operations[id].label;
+      mode.add(new Option(label+'  '+names[id],id));
+    }
+  };
+  refreshModes();
+  const configure=()=>{
+    const id=mode.value,degree=id.startsWith('power-')||id.startsWith('root-'),base=['exponential','logarithm'].includes(id);
+    surface.root.hidden=!!id;caption.hidden=!degree&&!base;apply.hidden=!id;
+    caption.replaceChildren(base?'Основание':id.startsWith('root-')?'Показатель корня':'Показатель',parameter);
+    parameter.value=degree&&id.endsWith('-odd')?'3':'2';
+    parameter.inputMode=base?'text':'numeric';parameter.maxLength=base?64:24;
+    message.textContent=id==='power-even'||id==='absolute'?'Без условий знака возможны лишние решения.':'';panel.classList.remove('operation-error');
+    if(!panel.hidden){
+      field.move(field.x,field.y);
+      if(!id)surface.focus();
+      else if(!caption.hidden){parameter.focus();parameter.select();}
+      else apply.focus();
+    }
+  };
+  configure();
+  mode.addEventListener('change',configure);
+  parameter.addEventListener('input',()=>{message.textContent='';panel.classList.remove('operation-error');});
+  apply.addEventListener('click',()=>field.applyBothSides());
+  for(const control of [mode,parameter,apply])control.addEventListener('keydown',event=>{
+    event.stopPropagation();
+    if(event.isComposing)return;
+    if(event.key==='Escape'){event.preventDefault();field.closeOperation();field.focus();}
+    if(event.key==='Enter'&&control===parameter){event.preventDefault();field.applyBothSides();}
+  });
   field.closeOperation=(clear=false)=>{
-    const changed=!panel.hidden;panel.hidden=true;field.root.classList.remove('operation-open');button.setAttribute('aria-expanded','false');if(field.transformationHistory&&!field.transformationHistory.pendingDeletion){button.setAttribute('aria-label','Операция к обеим частям уравнения');button.title='Операция к обеим частям уравнения';}
+    const changed=!panel.hidden;panel.hidden=true;field.root.classList.remove('operation-open');button.setAttribute('aria-expanded','false');if(field.transformationHistory&&!field.transformationHistory.pendingDeletion){button.setAttribute('aria-label',button.title=systemAutopilot.label(field.editor));}
+    if(clear){mode.value='';configure();}
     if(clear&&!surface.removed){surface.act({type:'REPLACE',start:0,end:surface.editor.view().text.length,text:''});surface.editor.history=[];surface.editor.future=[];panel.classList.remove('operation-error');surface.composing=false;field.operationComposing=false;}
     if(changed&&!field.removed&&!field.softDeleted)field.move(field.x,field.y);surface.paint();
   };
@@ -1430,22 +1554,30 @@ function installBothSidesOperation(field,button){
   };
   field.applyBothSides=()=>{
     if(panel.hidden||field.taskCompleted||field.operationComposing||field.removed||field.softDeleted||!field.transformationHistory||field.transformationHistory.pendingDeletion)return false;
-    if(!surface.editor.view().text&&!surface.editor.view().rejection){field.closeOperation();field.focus();return true;}
-    const parsed=systemAutopilot.read(surface.editor);if(!parsed.ok){panel.classList.add('operation-error');surface.input.setAttribute('aria-invalid','true');surface.focus();return false;}
-    const beforeTree=field.editor.view().expressionTree,operationView=surface.editor.view();
-    const result=systemAutopilot.apply(field.editor,surface.editor);field.lastSystemOperation=result;
-    if(!result.ok){panel.classList.add('operation-error');surface.input.setAttribute('aria-invalid','true');surface.focus();return false;}
+    if(!mode.value&&!surface.editor.view().text&&!surface.editor.view().rejection){field.closeOperation();field.focus();return true;}
+    const beforeTree=field.editor.view().expressionTree;
+    const source=mode.value?{id:mode.value,parameter:parameter.value}:surface.editor;
+    const previous=transformationRecords.latest(field.transformationHistory);
+    const result=systemAutopilot.apply(field.editor,source,{domain:previous?.proof.preservedSemanticDomain});
+    field.lastSystemOperation=result;
+    if(!result.ok){
+      panel.classList.add('operation-error');message.textContent=result.reason;field.move(field.x,field.y);
+      if(!mode.value){surface.input.setAttribute('aria-invalid','true');surface.focus();}
+      else if(!caption.hidden)parameter.focus();
+      return false;
+    }
+    const operationView=result.notation||surface.editor.view();
     field.anchor=field.head=result.view.caret;field.pin=null;field.preferredX=null;
     field.render();field.processTransformation({type:'SYSTEM_OPERATION',origin:'SYSTEM',beforeTree,operationView,operation:result.operation});field.closeOperation(true);field.focus();return true;
   };
   field.toggleOperation=()=>{
     if(field.taskCompleted||field.operationComposing||field.removed||field.softDeleted||!field.transformationHistory||field.transformationHistory.pendingDeletion||!systemAutopilot.parts(field.editor))return false;
     if(!panel.hidden)return field.applyBothSides();
-    field.focus();panel.hidden=false;field.root.classList.add('operation-open');button.setAttribute('aria-expanded','true');button.setAttribute('aria-label','Применить к обеим частям уравнения');button.title='Применить к обеим частям уравнения';field.move(field.x,field.y);surface.focus();return true;
+    refreshModes();field.focus();panel.hidden=false;field.root.classList.add('operation-open');button.setAttribute('aria-expanded','true');button.setAttribute('aria-label',button.title=systemAutopilot.label(field.editor,true));field.move(field.x,field.y);if(mode.value)mode.focus();else surface.focus();return true;
   };
-  panel.addEventListener('mousedown',e=>e.preventDefault());
+  panel.addEventListener('mousedown',e=>{if(!e.target.closest('select,input,button,label'))e.preventDefault();});
   panel.addEventListener('pointerdown',e=>{
-    e.stopPropagation();if(e.button!==0||surface.composing||e.target!==panel)return;
+    e.stopPropagation();if(mode.value||e.button!==0||surface.composing||e.target!==panel)return;
     e.preventDefault();surface.focus();const r=rect(surface.viewport),target=hit(surface,clamp(e.clientX,r.left+1,r.right-1),clamp(e.clientY,r.top+1,r.bottom-1));surface.select(target.position,target.position,target.place);
   });
 }
