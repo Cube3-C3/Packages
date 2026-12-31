@@ -181,20 +181,20 @@ const createMatchinRegistryReader = ({fields, dotchin, legacy, registry}, {toAST
         guards.forEach(guard=>validatePredicate(guard,required));
         if(row.parameters!==undefined&&(!Array.isArray(row.parameters)||row.parameters.some(name=>!metavariables.has(name))))
           throw Error('Некорректные параметры правила');
-        const parameters=(row.parameters||[]).map(name=>'$'+name);
+        const parameters=catalog.derived_parameters?[...right].filter(name=>!left.has(name)):(row.parameters||[]).map(name=>'$'+name);
         const inferredParameters=[];
         // L017 3.1.0 binds c from the explicitly submitted right-hand tree.
         // Keep the catalogue spelling and guards, and expose the omission.
-        if(!inference&&id==='L017'&&row.mode==='manual_only'&&!row.parameters&&
+        if(!inference&&(row.legacy_id??id)==='L017'&&row.mode==='manual_only'&&!row.parameters&&
             !left.has('$c')&&right.has('$c')&&required.has('$c')){
-          parameters.push('$c');inferredParameters.push('$c');
+          if(!parameters.includes('$c'))parameters.push('$c');inferredParameters.push('$c');
         }
         if(new Set(parameters).size!==parameters.length||parameters.some(p=>left.has(p)||!right.has(p))||
           [...right,...required].some(name=>!left.has(name)&&!parameters.includes(name))||
           row.mode==='normalize'&&parameters.length)throw Error('Несвязанные параметры правила');
-        return {id,family:row.family,mode:row.mode,connection,kind:isStatement?'statement':'expression',
+        return {id,...(row.legacy_id?{legacy_id:row.legacy_id}:{}),family:row.family,mode:row.mode,connection,kind:isStatement?'statement':'expression',
           lhs,rhs,guards,condition,parameters,inferredParameters,
-          source:inference?'inference.catalog.json':'transformations.catalog.json',
+          source:catalog.derived_parameters?(inference?'inference.json':'transforms.json'):(inference?'inference.catalog.json':'transformations.catalog.json'),
           ...(inference?{catalog_input:row.input,catalog_output:row.output}:{catalog_rewrite:row.rewrite}),
           catalog_conditions:row.conditions};
       }catch(error){throw Error('Правило '+(id||'?')+': '+error.message);}

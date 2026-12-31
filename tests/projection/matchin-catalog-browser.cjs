@@ -4,7 +4,7 @@ const path = require('node:path');
 const { chromium } = require('playwright');
 const root = path.resolve(__dirname, '../..');
 const laws = require('./formula-catalog.fixture.cjs').formulas;
-const usages = require('../../Fis_data/usages.json').usages;
+const usages = require('./physical-registry.fixture.cjs').usage.usages;
 const revision = 'a'.repeat(40);
 
 (async () => {

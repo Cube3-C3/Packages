@@ -1,0 +1,264 @@
+{
+  "schema_version": "2.0.0",
+  "laws": {
+    "E001": {
+      "family": "equality",
+      "rule": "a = b ⇔ b = a"
+    },
+    "E002": {
+      "family": "equality",
+      "rule": "a = b ∧ b = c ⇒ a = c"
+    },
+    "E003": {
+      "family": "equality",
+      "rule": "a = b ∧ b > c ⇒ a > c"
+    },
+    "E004": {
+      "family": "equality",
+      "rule": "a = b ∧ b < c ⇒ a < c"
+    },
+    "E005": {
+      "family": "equality",
+      "rule": "a = b ⇔ a + t = b + t"
+    },
+    "E006": {
+      "family": "equality",
+      "rule": "a = b ⇔ a * t = b * t",
+      "conditions": "t ≠ 0"
+    },
+    "E007": {
+      "family": "order",
+      "rule": "a > b ∧ b > c ⇒ a > c"
+    },
+    "E008": {
+      "family": "order",
+      "rule": "a ≥ b ∧ b ≥ c ⇒ a ≥ c"
+    },
+    "E009": {
+      "family": "order",
+      "rule": "a > b ∧ b ≥ c ⇒ a > c"
+    },
+    "E010": {
+      "family": "order",
+      "rule": "a ≥ b ∧ b > c ⇒ a > c"
+    },
+    "E011": {
+      "family": "order",
+      "rule": "a < b ⇔ b > a"
+    },
+    "E012": {
+      "family": "order",
+      "rule": "a ≤ b ⇔ b ≥ a"
+    },
+    "E013": {
+      "family": "order",
+      "rule": "a ≥ b ⇔ a > b ∨ a = b"
+    },
+    "E014": {
+      "family": "order",
+      "rule": "a ≠ b ⇔ a > b ∨ a < b"
+    },
+    "E015": {
+      "family": "order",
+      "rule": "a > b ⇔ a + t > b + t"
+    },
+    "E016": {
+      "family": "order",
+      "rule": "a > b ⇔ a * t > b * t",
+      "conditions": "t > 0"
+    },
+    "E017": {
+      "family": "order",
+      "rule": "a > b ⇔ a * t < b * t",
+      "conditions": "t < 0"
+    },
+    "E018": {
+      "family": "logic",
+      "rule": "¬(a = b) ⇔ a ≠ b"
+    },
+    "E019": {
+      "family": "logic",
+      "rule": "¬(a > b) ⇔ a ≤ b"
+    },
+    "E020": {
+      "family": "logic",
+      "rule": "¬(a ≥ b) ⇔ a < b"
+    },
+    "E021": {
+      "family": "powers",
+      "rule": "x ^ 2 = a ⇒ a ≥ 0"
+    },
+    "E022": {
+      "family": "powers",
+      "rule": "x ^ 2 = a ⇔ x = sqrt(a) ∨ x = −sqrt(a)",
+      "conditions": "a ≥ 0"
+    },
+    "E023": {
+      "family": "absolute",
+      "rule": "|x| = a ⇒ a ≥ 0"
+    },
+    "E024": {
+      "family": "absolute",
+      "rule": "|x| = a ⇔ x = a ∨ x = −a",
+      "conditions": "a ≥ 0"
+    },
+    "E025": {
+      "family": "logarithms",
+      "rule": "log(a; x) = y ⇔ a ^ y = x",
+      "conditions": "a > 0 ∧ a ≠ 1 ∧ x > 0"
+    },
+    "E026": {
+      "family": "logarithms",
+      "rule": "log(a; x) > log(a; y) ⇔ (a > 1 ∧ x > y) ∨ (0 < a ∧ a < 1 ∧ x < y)",
+      "conditions": "a > 0 ∧ a ≠ 1 ∧ x > 0 ∧ y > 0"
+    },
+    "E027": {
+      "family": "logarithms",
+      "rule": "log(a; x) = log(a; y) ⇔ x = y",
+      "conditions": "a > 0 ∧ a ≠ 1 ∧ x > 0 ∧ y > 0"
+    },
+    "E028": {
+      "family": "numeric_membership",
+      "rule": "x ∈ N ⇒ x ∈ Z"
+    },
+    "E029": {
+      "family": "numeric_membership",
+      "rule": "x ∈ Z ⇒ x ∈ Q"
+    },
+    "E030": {
+      "family": "numeric_membership",
+      "rule": "x ∈ Q ⇒ x ∈ R"
+    },
+    "E031": {
+      "family": "numeric_membership",
+      "rule": "x ∈ N ⇒ x ≥ 1"
+    },
+    "E032": {
+      "family": "numeric_membership",
+      "rule": "x ∈ N ⇒ x > 0"
+    },
+    "E033": {
+      "family": "numeric_membership",
+      "rule": "x ∈ N ∧ y ∈ N ⇒ x + y ∈ N"
+    },
+    "E034": {
+      "family": "numeric_membership",
+      "rule": "x ∈ N ∧ y ∈ N ⇒ x * y ∈ N"
+    },
+    "E035": {
+      "family": "numeric_membership",
+      "rule": "x ∈ Z ∧ y ∈ Z ⇒ x + y ∈ Z"
+    },
+    "E036": {
+      "family": "numeric_membership",
+      "rule": "x ∈ Z ∧ y ∈ Z ⇒ x − y ∈ Z"
+    },
+    "E037": {
+      "family": "numeric_membership",
+      "rule": "x ∈ Z ∧ y ∈ Z ⇒ x * y ∈ Z"
+    },
+    "E038": {
+      "family": "numeric_membership",
+      "rule": "x ∈ Z ⇒ −x ∈ Z"
+    },
+    "E039": {
+      "family": "numeric_membership",
+      "rule": "x ∈ Z ⇒ |x| ∈ Z"
+    },
+    "E040": {
+      "family": "numeric_membership",
+      "rule": "x ∈ Q ∧ y ∈ Q ⇒ x + y ∈ Q"
+    },
+    "E041": {
+      "family": "numeric_membership",
+      "rule": "x ∈ Q ∧ y ∈ Q ⇒ x − y ∈ Q"
+    },
+    "E042": {
+      "family": "numeric_membership",
+      "rule": "x ∈ Q ∧ y ∈ Q ⇒ x * y ∈ Q"
+    },
+    "E043": {
+      "family": "numeric_membership",
+      "rule": "x ∈ Q ∧ y ∈ Q ⇒ x / y ∈ Q",
+      "conditions": "y ≠ 0"
+    },
+    "E044": {
+      "family": "numeric_membership",
+      "rule": "x ∈ Q ⇒ −x ∈ Q"
+    },
+    "E045": {
+      "family": "numeric_membership",
+      "rule": "x ∈ Q ⇒ |x| ∈ Q"
+    },
+    "E046": {
+      "family": "numeric_membership",
+      "rule": "x ∈ R ∧ y ∈ R ⇒ x + y ∈ R"
+    },
+    "E047": {
+      "family": "numeric_membership",
+      "rule": "x ∈ R ∧ y ∈ R ⇒ x − y ∈ R"
+    },
+    "E048": {
+      "family": "numeric_membership",
+      "rule": "x ∈ R ∧ y ∈ R ⇒ x * y ∈ R"
+    },
+    "E049": {
+      "family": "numeric_membership",
+      "rule": "x ∈ R ∧ y ∈ R ⇒ x / y ∈ R",
+      "conditions": "y ≠ 0"
+    },
+    "E050": {
+      "family": "numeric_membership",
+      "rule": "x ∈ R ⇒ −x ∈ R"
+    },
+    "E051": {
+      "family": "numeric_membership",
+      "rule": "x ∈ R ⇒ |x| ∈ R"
+    },
+    "E052": {
+      "family": "numeric_membership",
+      "rule": "x ∈ N ∧ n ∈ N ⇒ x ^ n ∈ N"
+    },
+    "E053": {
+      "family": "numeric_membership",
+      "rule": "x ∈ Z ∧ n ∈ N ⇒ x ^ n ∈ Z"
+    },
+    "E054": {
+      "family": "numeric_membership",
+      "rule": "x ∈ Q ∧ n ∈ N ⇒ x ^ n ∈ Q"
+    },
+    "E055": {
+      "family": "numeric_membership",
+      "rule": "x ∈ Q ∧ n ∈ Z ⇒ x ^ n ∈ Q",
+      "conditions": "x ≠ 0"
+    },
+    "E056": {
+      "family": "numeric_membership",
+      "rule": "x ∈ R ∧ n ∈ N ⇒ x ^ n ∈ R"
+    },
+    "E057": {
+      "family": "numeric_membership",
+      "rule": "x ∈ R ∧ n ∈ Z ⇒ x ^ n ∈ R",
+      "conditions": "x ≠ 0"
+    },
+    "E058": {
+      "family": "numeric_membership",
+      "rule": "x ≠ 0 ∧ n ∈ Z ⇒ x ^ n ≠ 0"
+    },
+    "E059": {
+      "family": "numeric_membership",
+      "rule": "x ∈ R ⇒ x ^ 0 ∈ N",
+      "conditions": "x ≠ 0"
+    },
+    "E060": {
+      "family": "numeric_membership",
+      "rule": "x ∈ N ∧ n ∈ Z ⇒ x ^ n ∈ N",
+      "conditions": "n ≥ 0"
+    },
+    "E061": {
+      "family": "numeric_membership",
+      "rule": "x ∈ Z ∧ n ∈ Z ⇒ x ^ n ∈ Z",
+      "conditions": "n ≥ 0 ∧ x ≠ 0"
+    }
+  }
+}

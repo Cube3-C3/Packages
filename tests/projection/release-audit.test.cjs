@@ -13,14 +13,15 @@ const validate=new Function(chunk('const formsFor=','// Physical laws have one d
 const files=Object.values(D.FILES);
 const source=Object.fromEntries(Object.entries(D.FILES).map(([k,p])=>[k,JSON.parse(fs.readFileSync(path.join(root,p),'utf8'))]));
 const bytes=files.reduce((sum,p)=>sum+fs.statSync(path.join(root,p)).size,0);
-const fresh=()=>structuredClone(source);
+const formulaFixture=require('./law-registry.fixture.cjs').formulas;
+const fresh=()=>({...structuredClone(source),formulas:structuredClone(formulaFixture)});
 const rows=d=>D.records(d);
 const check=d=>validate(rows(d),d.knowledgeContexts);
 const ctx=d=>d.knowledgeContexts;
 const statement=(id,extra={})=>({id,kind:'definition',subject:'physics',domain:'kinematics',min_grade:9,name:['Audit '+id,'Проверка '+id],description:['Description','Описание'],...extra});
 const resource=(id,extra={})=>({id,subject:'physics',domain:'kinematics',min_grade:9,name:['Resource '+id,'Ресурс '+id],description:['Description','Описание'],url:'https://example.org/'+id,...extra});
 const add=(d,field,item)=>(ctx(d)[field]??=[]).push(item);
-const law=(id,extra={})=>({...structuredClone(source.formulas.formulas[0]),law_id:id,...extra});
+const law=(id,extra={})=>({...structuredClone(formulaFixture.formulas[0]),law_id:id,...extra});
 function fetcher(revision,requests,broken){return async(url,options)=>{
  requests.push({url,cache:options?.cache,signal:options?.signal});
  if(url.startsWith('https://api.github.com/'))return {ok:true,json:async()=>({sha:revision})};
@@ -71,10 +72,10 @@ test('list and generic static series share the law/block member contract; specia
 });
 test('new study registrations are isolated and a law can bind to two scenarios',async()=>{
  const {studyCatalog,studies}=await import('../../Projection/scenes/studies.mjs');
- const base=studyCatalog(ctx(fresh()),source.formulas.formulas);
+ const base=studyCatalog(ctx(fresh()),formulaFixture.formulas);
  const context=structuredClone(ctx(fresh()));(context.studies??=[]).push({id:'auditStudy',sceneId:'translational',phenomenon:'circle',name:['Motion','Движение'],domains:['kinematics'],min_grade:9});
  const added={law_id:'auditLaw',scene_bindings:['straight','circle'].map(phenomenon=>({sceneId:'translational',phenomenon,graphIds:['v'],forms:['source']}))};
- const next=studyCatalog(context,[...source.formulas.formulas,added]);
+ const next=studyCatalog(context,[...formulaFixture.formulas,added]);
  assert.equal(next.studies.length,base.studies.length+1);assert(!studies.some(s=>s.id==='auditStudy'));
  assert.deepEqual(next.links('translational',id=>id==='auditLaw'?{source:'formulas',visible:true,unitSystem:'SI',formIds:['source'],weight:1}:null).map(x=>x.phenomenon).sort(),['circle','straight']);
  assert.throws(()=>studyCatalog({...context,studies:[...context.studies,context.studies.at(-1)]},[]),/Duplicate/);

@@ -76,7 +76,7 @@ const createMatchinDimensions = ({physics:F, registry:measurementRegistry, readN
       const row=choices.get(n.id),choice=row?.selection;
       if(options.statementSymbols&&n.kind==='variable'){
         const known=options.statementSymbols.get(variableSymbol(n));
-        if(known)return out(fixed(known.dimension_vector),known.math_kind?.[0]||'scalar');
+        if(known)return out(fixed(known.dimension_vector),knownKind(known));
       }
       if(options.statementSymbols&&n.kind==='unit_atom'){
         const axis=n.unitId?.startsWith('si:')?n.unitId.slice(3):null;

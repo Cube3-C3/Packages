@@ -24,7 +24,7 @@ async function openFeed(browser, width, reducedMotion) {
   })();`);
   await page.route('https://projection.test/', route =>
     route.fulfill({ body, contentType: 'text/html' }));
-  await page.route('https://api.github.com/repos/Cube3-C3/Packages/commits/dev',r=>r.fulfill({json:{sha:'a'.repeat(40)}}));
+  await page.route('https://api.github.com/repos/Cube3-C3/Packages/commits/main',r=>r.fulfill({json:{sha:'a'.repeat(40)}}));
   await page.route(source + '**', route => route.fulfill({
     path: path.join(root, route.request().url().slice(source.length)),
     contentType: 'application/json',
@@ -73,7 +73,7 @@ async function checkCleanPresentation(page) {
   await tile.locator('.knowledge-title').click();
   const post=page.locator('.post-layer .knowledge');
   assert.doesNotMatch(await post.innerText(),/Запись в реестре|Когерентная единица из формулы|P022/);
-  assert.equal(await post.locator('a[href*="physi_formulas.catalog.json"]').count(),0);
+  assert.equal(await post.locator('a[href*="formulas.json"]').count(),0);
   assert.ok(await post.locator('.formula-zone [data-component-link]').count()>0);
   await page.click('.post-back');
   await page.waitForSelector('.post-layer',{state:'hidden'});
@@ -237,7 +237,7 @@ async function checkEquations(page) {
   await page.click('[data-context-choice="grade:12"]');
   await page.click('#contextToggle');
   await search(page, 'Действия над обеими частями');
-  const chain = page.locator('#feed .both-sides-chain.relation-chain');
+  const chain = page.locator('#feed [data-key="collection:both-sides"] .both-sides-chain.relation-chain');
   const current = chain.locator('.both-sides-current');
   const initial = await current.textContent();
   await chain.press('ArrowDown');

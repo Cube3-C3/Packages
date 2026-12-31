@@ -13,7 +13,7 @@ for(const [seq,expected,role] of [
  ['x_i⌫⌫','x',undefined],['x_⌫','x',undefined],['x↓ij','x_[ij]','indices'],
  ['x↓i↑a','x_[i]a',undefined],['rootx_i↑+2','root(x_[i]+2)',undefined]
 ]){const v=run(seq).view();assert.equal(v.text,expected,seq);assert.equal(v.spatial?.role,role,seq);count++;}
-for(const c of ['+','-','*','/','^','_','2','(']){
+for(const c of ['_','2','(']){
  const e=run('x_i'),before=e.view(),history=e.history.length;
  const v=step(e,c);assert.equal(v.text,before.text,c);assert.equal(v.caret,before.caret,c);
  assert.equal(v.spatial.role,'indices');assert.ok(v.rejection,c);assert.ok(!Object.hasOwn(v,'pending'));

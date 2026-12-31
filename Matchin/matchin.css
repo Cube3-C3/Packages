@@ -31,7 +31,6 @@
 .domain-toggle{position:absolute;right:12px;top:12px;display:grid;place-items:center;width:26px;height:26px;padding:3px;border:1px solid #7c979049;border-radius:4px;background:transparent;color:#86a09b;cursor:pointer}.domain-toggle svg{width:20px;height:20px}.domain-toggle:hover,.domain-toggle[aria-pressed=true]{color:#8bd0d5;border-color:#62b7c566}.domain-toggle:focus-visible{outline:1px solid #69bbc5;outline-offset:3px}
 .physics-rows{flex-wrap:nowrap;overflow-x:auto;padding-bottom:3px}.physics-row{min-width:42px;max-width:144px;flex:none}.component-domain{display:flex;flex-direction:column;align-items:center;gap:3px;margin-top:5px;max-width:100%;overflow-wrap:anywhere}.domain-current{color:#dce5dc;font:20px/1.35 var(--math);white-space:normal}.domain-initial{color:#74827d;font:13px/1.3 var(--math);text-decoration:line-through;text-decoration-color:#74827d77}.domain-note{color:#91a196;font:11px/1.4 var(--ui)}
 .physics-symbol[hidden],.meaning-control[hidden],.component-domain[hidden]{display:none}
-.components-dock[data-domain-view=list] .component-sections{align-items:flex-start;max-height:50svh}.components-dock[data-domain-view=list] .component-panel{flex:1 0 230px;min-width:210px;max-width:min(620px,calc(100vw - 72px));width:max-content}.components-dock[data-domain-view=list] .physics-rows{flex-direction:column;align-items:stretch;overflow:visible;gap:11px}.components-dock[data-domain-view=list] .physics-row{display:block;min-width:0;max-width:none;padding:4px 0}.components-dock[data-domain-view=list] .component-domain{align-items:flex-start;margin-top:0}
 /* Grammar decisions remain at the insertion point. */
 .field>.choices,.field.history-recording>.choices{position:absolute;z-index:8;grid-column:auto;max-width:min(320px,calc(100vw - 32px));max-height:24svh;padding:5px;border:1px solid #a58b5a55;border-radius:7px;background:#262a24f5;box-shadow:0 5px 16px #0003}.choices[hidden]{display:none}
 /* Semantic assumptions remain in proof snapshots; no yellow marker in history. */
@@ -51,10 +50,6 @@
 .component-title[aria-expanded=true]{color:#a2dae0;background:#62b7c51a}
 .physics-panel{min-height:110px}
 .physics-rows{flex-wrap:wrap;overflow:visible;align-content:flex-start;gap:10px 18px;padding-bottom:0}
-.components-dock[data-domain-view=list] .component-panel{flex:0 1 auto;width:max-content;min-width:210px;max-width:min(430px,calc(100vw - 66px))}
-.components-dock[data-domain-view=list] .physics-rows{gap:8px}
-.components-dock[data-domain-view=list] .physics-row{padding:0}
-.components-dock[data-domain-view=list] .component-domain{flex-direction:row;flex-wrap:wrap;align-items:baseline;justify-content:flex-start;gap:0 12px}
 .field.linked{border-color:#62b7c5;box-shadow:0 0 0 3px #62b7c533}
 .context-popover{width:min(340px,calc(100vw - 24px));max-height:min(62svh,440px);overflow:auto;padding:8px;scrollbar-width:thin}
 .context-popover .context-label{padding:4px 8px 6px;color:#8fa6a6;font:11px/1.3 var(--ui)}
@@ -82,7 +77,6 @@
 .goal-formula.formula{--ink:#aab8a6}
 @media(max-width:600px){.history-panel{--history-fs:18px}}
 .field.task-solved{border-color:#7ed490;box-shadow:0 0 0 2px #7ed49055}
-.statement-reference{position:fixed;right:14px;top:12px;z-index:8;padding:8px 12px;border-radius:10px;background:var(--bg);color:var(--ink);max-width:90vw}.statement-reference summary{cursor:pointer}.statement-reference[open]{border:1px solid #72876d}.statement-reference :is(strong,small,button,div){display:block;margin:10px 0}.statement-reference div{font:20px var(--math)}.statement-reference button{cursor:pointer;background:#c3e6a3;border:0;border-radius:6px;padding:7px 12px}
 
 .history-row{flex-wrap:wrap}.history-formula .history-line{display:block;width:max-content;margin:2px 0}
 .history-formula .history-measure{position:absolute;visibility:hidden;pointer-events:none}
@@ -149,9 +143,118 @@
   border:1px solid #676969;border-radius:6px;background:#242525;color:#eee;
   font:600 11px/1.35 var(--ui);text-wrap:balance;touch-action:manipulation;cursor:pointer
 }
-.task-tile:nth-child(10){grid-column:span 6}
-.task-tile:nth-child(n+11){grid-column:span 3}
+.task-tile:last-of-type:nth-of-type(3n+1){grid-column:span 6}
+.task-tile:nth-last-of-type(2):nth-of-type(3n+1),.task-tile:last-of-type:nth-of-type(3n+2){grid-column:span 3}
 .task-tile[aria-pressed=true]{color:#8fdfba;border-color:#51b78b;background:#20392e}
 .task-tile[aria-pressed=mixed]{border-color:#51b78b;border-style:dashed;color:#8fdfba}
 .task-tile:focus-visible{outline:2px solid #c1e6d3;outline-offset:-4px}
 @media(hover:hover){.task-tile:hover{filter:brightness(1.2)}}
+#reference{position:fixed;top:calc(8px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#222a26;color:#d8aa62;border:1px solid #d8aa6255;z-index:1}
+#reference:hover,#reference:focus-visible{border-color:currentColor}
+.task-empty{grid-column:1/-1;color:#e3c392;font:14px var(--ui)}
+
+
+/* The palette sits outside the workspace pointer/blur handlers. */
+.symbol-library{position:fixed;z-index:100001;top:15svh;left:12px;display:grid;gap:7px;user-select:none}
+.symbol-library button,.symbol-ghost{display:grid;place-items:center;border:1px solid #536560;background:#202927;color:#ddeae3;cursor:pointer;font:20px/1 var(--math)}
+.symbol-library .symbol-category{width:42px;height:42px;border-radius:50%;font-size:23px}
+.symbol-library .symbol-category:nth-child(2){font-size:17px}
+.symbol-library button:is(:hover,:focus-visible,[aria-expanded=true]){color:#a1e8c9;background:#213e34;border-color:#65c49e}
+.symbol-list{position:absolute;top:-5px;left:100%;display:grid;gap:4px;padding:5px 6px;max-height:calc(85svh - var(--restrictions-dock-height) - 12px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;background:#181f1e;border-radius:10px;box-shadow:0 10px 24px #0005}
+.symbol-tile,.symbol-ghost{min-width:66px;min-height:38px;border-radius:6px;touch-action:pan-y}
+.symbol-library [hidden],.symbol-ghost[hidden]{display:none}
+.symbol-library.carrying,.symbol-ghost{pointer-events:none}
+.carrying .symbol-list{opacity:.15}
+.symbol-ghost{position:fixed;z-index:200001;transform:translate(-50%,-115%);color:#a1e8c9}
+.symbol-target,.field.description-hover{outline:2px solid #67bba6;outline-offset:3px}
+
+/* Descriptions keep their own scrolling body. The menu opens above it. */
+.components-dock{padding:8px 0;background:#191c1df2;border:0}
+.components-dock .component-sections{display:block;position:relative;height:clamp(128px,28svh,218px);max-height:none;overflow:visible}
+.components-dock .component-sections .component-panel{position:absolute;inset:0 auto 0 0;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);align-content:start;min-width:0;max-width:none;padding:9px;overflow:visible;border:1px solid #41514b;border-radius:10px;background:#202725}
+.component-panel .domain-toggle{position:static;align-self:start;width:42px;height:32px;font:600 12px var(--ui)}
+.component-panel .domain-toggle[aria-pressed=true]{font-size:21px}
+.component-panel .physics-panel{grid-column:1/-1;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;overflow-anchor:none}
+.component-panel[data-domain-view=row] .physics-rows{display:grid;grid-template-columns:repeat(auto-fill,min(74px,100%));grid-auto-rows:74px;justify-content:center;align-items:stretch}
+.component-panel[data-domain-view=row] .physics-row{min-width:0;justify-content:center;overflow:hidden;border:1px solid #485b53}
+.component-panel[data-domain-view=list] .physics-rows{display:grid;grid-template-columns:minmax(0,1fr)}
+.component-panel[data-domain-view=list] .physics-row{min-width:0;align-items:stretch;padding:5px 8px}
+.component-panel[data-domain-view=list] .component-domain{align-items:flex-start;margin:0}
+.component-panel .domain-current{font-size:17px}
+.component-panel .context-popover{bottom:calc(100% + 12px);max-height:calc(100svh - var(--restrictions-dock-height) - 25px)}
+.component-panel[data-task]>*{grid-column:1/-1}
+.component-panel[data-task] .example-time{align-self:center}
+.description-tab{display:none}
+.components-dock .component-sections .component-panel.compact{padding:0;overflow:hidden}
+.component-panel.compact>:not(.description-tab){visibility:hidden;pointer-events:none}
+.component-panel.compact .description-tab{position:absolute;inset:0;display:grid;place-items:center;writing-mode:vertical-rl;font:12px var(--ui);border:none;background:none;color:#bcdaca;cursor:pointer;width:100%;height:100%;padding:0}
+.component-panel.compact:hover{border-color:#79ad9d}
+.components-dock .component-panel.current{border-color:#79ad9d}
+.components-dock .component-panel[data-task]{background:#1d3029;border-color:#4a9278;text-align:center}
+.component-panel .component-title{display:block;width:100%;margin:0 0 5px;padding:0 2px;font:14px/1.35 var(--ui)}
+.component-title strong::after{content:' ⌄';font-size:12px}
+.component-subject{display:block;color:#b8cbc3;font-size:12px;text-overflow:ellipsis;overflow:hidden}
+.component-panel[data-task] .component-title{text-align:center;color:#92e0bb}
+.example-time{display:block;margin-top:8px;color:#e3ebe5;font:24px/1.2 var(--ui);font-variant-numeric:tabular-nums}
+.component-panel .physics-panel{min-height:0}
+.component-panel .physics-rows{gap:5px}
+.component-panel .physics-row{flex:1 0 68px;padding:3px 4px;max-width:100%;background:#293430;border-radius:6px}
+.component-panel .physics-symbol{font-size:20px}
+.component-panel .meaning-control{max-width:100%}
+.component-panel .meaning-role{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:10px}
+.component-panel .meaning-control:has(select) .meaning-role::after{content:' ˅';color:#93cdb8}
+@media(max-width:600px){
+  .symbol-library{left:6px;top:6px;gap:4px}
+  .symbol-library .symbol-category{width:36px;height:36px}
+  .symbol-list{max-height:calc(100svh - var(--restrictions-dock-height) - 8px)}
+}
+.field[data-task]{width:max-content}
+.physics-row:has(select):is(:hover,:focus-within){border-color:#77c6ad}
+
+@supports (appearance:base-select){
+  .meaning-select,.meaning-select::picker(select){appearance:base-select}
+  .meaning-select::picker(select){min-width:170px;max-height:40svh;padding:4px;border:1px solid #536560;border-radius:8px;background:#202927;color:#ddeae3;box-shadow:0 10px 24px #0005}
+  .meaning-select option{padding:7px;border-radius:5px;background:none}
+  .meaning-select option:is(:checked,:hover,:focus){background:#29483d;color:#a1e8c9}
+}
+
+.example-time::after{content:' / 15:00';font-size:13px;color:#a8bfb4}
+#workspace-notice{position:fixed;z-index:200010;top:66px;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;padding:10px 16px;border:1px solid #867052;border-radius:10px;background:#292720;color:#f1d59f;font:14px/1.4 var(--ui);pointer-events:none}
+#show-statistics{position:fixed;top:calc(8px + env(safe-area-inset-top));right:calc(66px + env(safe-area-inset-right));z-index:8;display:grid;place-items:center;width:44px;height:44px;background:#202927;color:#98d7bd;border:1px solid #456759;border-radius:50%;cursor:pointer}
+#show-statistics:is(:hover,:focus-visible){border-color:currentColor}
+#statistics{position:fixed;inset:calc(62px + env(safe-area-inset-top)) 12px auto auto;margin:0;width:min(410px,calc(100vw - 24px));max-height:calc(100svh - 78px);overflow:auto;padding:18px;border:1px solid #486256;border-radius:14px;background:#1e2724;color:#ebeee9;box-shadow:0 16px 50px #0007;font:14px/1.4 var(--ui)}
+#statistics h2{margin:0 0 16px;font-size:19px}
+#statistics button{position:absolute;top:10px;right:10px;border:0;border-radius:8px;background:transparent;color:inherit;font-size:22px;width:36px;height:36px;cursor:pointer}
+#statistics button:hover{background:#ffffff14}
+#statistics table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+#statistics th,#statistics td{padding:9px 3px;text-align:right;border-bottom:1px solid #ffffff15;vertical-align:top}
+#statistics th:first-child{text-align:left;overflow-wrap:anywhere;width:46%}
+#statistics th{font-weight:500}
+#statistics thead,#statistics p{font-size:12px;color:#aec2b8}
+#statistics p{margin:14px 0 0}
+#statistics small{display:block;color:#9adcc1;font-size:12px}
+#statistics th small,#statistics .slower small,#statistics .statistics-storage{color:#e2bf8c}
+#projection-view{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#191c1d;color:#ddede4}
+#projection-view[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
+#projection-view>button{justify-self:start;margin:5px 10px;padding:8px 12px;background:#24332e;color:#a6e2c7;font:14px var(--ui);border:1px solid #527361;border-radius:8px;cursor:pointer}
+#projection-view iframe{width:100%;height:100%;border:0}
+.component-panel:not([data-task]) .component-title{min-width:0;white-space:normal;overflow-wrap:anywhere}
+.component-panel .component-subject{white-space:nowrap}
+.component-panel .component-title strong{line-height:1.15}
+.component-panel .domain-toggle{width:36px;font-size:11px}
+.component-panel .meaning-role{hyphens:auto}
+
+.component-panel .component-index{font-size:.7em;line-height:0;vertical-align:sub}
+.component-panel .physics-symbol,.component-panel .domain-current,.component-panel .domain-initial{max-width:100%;overflow-wrap:anywhere}
+.component-panel .physics-symbol{line-height:1.2;text-align:center}
+.component-panel .meaning-control{min-width:0;overflow-wrap:anywhere}
+
+/* The operation chooser shares the side panel with the arithmetic editor. */
+.operation-panel [hidden],.operation-message:empty{display:none}
+.operation-mode,.operation-parameter,.operation-apply{box-sizing:border-box;width:100%;min-width:0;border:1px solid #a6b69b55;border-radius:6px;padding:5px;color:inherit;background:#262f2b;font:13px system-ui}
+.operation-mode,.operation-apply{cursor:pointer}
+.operation-mode{color-scheme:dark}
+.operation-caption,.operation-message{font:12px/1.35 system-ui;color:#c1cebe;overflow-wrap:anywhere}
+.operation-parameter{margin-top:3px;font-size:16px}
+.operation-apply{background:#265840;color:#edffed}
+.operation-message{color:#ffc792}

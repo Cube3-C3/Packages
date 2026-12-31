@@ -129,7 +129,7 @@ const createMatchinRuleExecutor = ({catalogue, algebra, syntax, matcher, domain,
             steps.push({rule:rule.id,orientation:reverse?'reverse':'forward',path,input:current,output:next,guards});
             // A powered base disappears at each application of L019. Its
             // quotient can then use the same coefficient route as user input.
-            return rule.id === 'L019' ? visit(next,path) : next;
+            return (rule.legacy_id??rule.id) === 'L019' ? visit(next,path) : next;
           }
         }
         return current;
@@ -138,17 +138,57 @@ const createMatchinRuleExecutor = ({catalogue, algebra, syntax, matcher, domain,
       catch { return null; }
     }
 
+    // One explicit identity may occur several times before terms are collected.
+    // Keep manual identities out of the automatic rewrite graph. Compare the
+    // entire result, on the original domain, with each submitted endpoint.
+    function contextualIdentity(left,right,context){
+      const cat=context.mathCatalogue;
+      const contains=n=>Array.isArray(n)&&(['sin','cos','tan','cot'].includes(n[0])||n.slice(1).some(contains));
+      if(!contains(left)&&!contains(right)||!scalarRealSafe(left,context)||!scalarRealSafe(right,context))return null;
+      const rules=[...cat.automatic,...cat.manual].filter(r=>r.family==='trigonometry'&&r.connection==='equivalence');
+      const budget={work:0,limited:false};
+      let transitions=0;
+      for(const [side,input,goal] of [['left',left,right],['right',right,left]]){
+
+        for(const rule of rules){
+          const steps=[];
+          function visit(node,path){
+            if(!Array.isArray(node)||budget.limited)return node;
+            if(node[0]===rule.lhs[0]){
+              for(const binding of matches(rule.lhs,node,new Map(),budget,context)){
+                if(++transitions>cat.limits.max_transitions){budget.limited=true;return node;}
+                const guards=rule.guards.map(p=>substitute(p,binding));
+                if(!guards.every(p=>prove(p,context)===true))continue;
+                steps.push({path,guards});
+                return substitute(rule.rhs,binding);
+              }
+            }
+            return scalarContexts.has(node[0])?node.map((v,i)=>i?visit(v,[...path,i]):v):node;
+          }
+          const result=visit(input,[]);
+          if(budget.limited)return null;
+          if(!steps.length||steps.length+1>cat.limits.max_states)continue;
+          try{
+            const engine=algebra(context);
+            const [a,b]=engine.pairTrees(engine.form(fromAST(result)),engine.form(fromAST(goal)));
+            if(key(a)===key(b))return {side,rule:rule.id,steps,transitions};
+          }catch{ /* Unsupported or over budget. Continue with the ordinary search. */ }
+        }
+      }
+      return null;
+    }
+
     function compareLogarithms(left,right,context,fingerprint) {
       if ((!hasLog(left) && !hasLog(right)) || !scalarRealSafe(left,context) || !scalarRealSafe(right,context)) return null;
       const cat = context.mathCatalogue;
       const automatic = cat.automatic.filter(rule => rule.family === 'logarithms' && rule.connection === 'equivalence');
-      const directed = automatic.filter(rule => logContractions.has(rule.id) || rule.id === 'L019').map(rule => {
-        const reverse = logContractions.has(rule.id);
+      const directed = automatic.filter(rule => logContractions.has(rule.legacy_id??rule.id) || (rule.legacy_id??rule.id) === 'L019').map(rule => {
+        const reverse = logContractions.has(rule.legacy_id??rule.id);
         return {rule,reverse,pattern:reverse?rule.rhs:rule.lhs,result:reverse?rule.lhs:rule.rhs};
       });
       const tryMatch = (pattern,tree,binding=new Map()) => matches(pattern,tree,binding,{work:0,limited:false},context);
-      const exactPower = automatic.find(rule => rule.id === 'L014');
-      const baseChange = cat.manual.find(rule => rule.id === 'L017' && rule.connection === 'equivalence');
+      const exactPower = automatic.find(rule => (rule.legacy_id??rule.id) === 'L014');
+      const baseChange = cat.manual.find(rule => (rule.legacy_id??rule.id) === 'L017' && rule.connection === 'equivalence');
       // A supplied exact exponent can witness L014 even when the argument is
       // already evaluated. Match it locally and verify the whole expression.
       function evaluatePower(from,to,path) {
@@ -236,10 +276,10 @@ const createMatchinRuleExecutor = ({catalogue, algebra, syntax, matcher, domain,
       for (const rule of cat.manual.filter(rule => rule.family === 'logarithms' && rule.connection === 'equivalence')) {
         for (const [from,to,side] of [[left,right,'left'],[right,left,'right']]) {
           for (const first of tryMatch(rule.lhs,from)) {
-            const bindings = rule.id === 'L020' ? [first] : tryMatch(rule.rhs,to,first);
+            const bindings = (rule.legacy_id??rule.id) === 'L020' ? [first] : tryMatch(rule.rhs,to,first);
             for (const binding of bindings) {
               const result = substitute(rule.rhs,binding);
-              if (rule.id === 'L020' && fingerprint(result) !== fingerprint(to)) continue;
+              if ((rule.legacy_id??rule.id) === 'L020' && fingerprint(result) !== fingerprint(to)) continue;
               const guards = establishedGuards(rule,binding,context);
               if (!guards) continue;
               const step = {rule:rule.id,orientation:'forward',path:[],input:from,output:result,guards};
@@ -292,6 +332,15 @@ const createMatchinRuleExecutor = ({catalogue, algebra, syntax, matcher, domain,
         const guards=(rule.guards||[]).map(p=>substitute(p,binding));if(guards.every(p=>proveRuleGuard(p)===true))return {...base,ok:true,status:'match',reason:'Явное преобразование подтверждено math_data',proof:{...proof,manual:true,rule_ids:[rule.id],guards}};
       }
       const fingerprint=n=>{try{const a=algebra(options);return key(a.singleTree(a.form(fromAST(n),target)));}catch{return key(n);}};
+      const identity=contextualIdentity(directA,directB,context);
+      if(identity){
+        proof.contextualIdentity=identity;
+        proof.rule_ids=[identity.rule];
+        proof.guards=identity.steps.flatMap(step=>step.guards);
+        proof.transitions=identity.transitions;
+        proof.states=identity.steps.length+1;
+        return {...base,ok:true,status:'match',reason:'Подтверждено тождество внутри выражения на исходной ОДЗ',proof};
+      }
       const logForms = compareLogarithms(directA,directB,context,fingerprint);
       if (logForms) {
         const steps = [...logForms.left.steps,...logForms.right.steps];
@@ -510,7 +559,15 @@ function familyCertificate(trees,syntax,algebra,law){
     // Standalone assignments to family members have no root semantics.
     if(!forms.some(f=>['quadratic','system'].includes(f.kind)))return null;
     if(left.kind===right.kind&&left.kind!=='pair')return null;
-    if(!forms.every(f=>f.name===source.name&&f.values.every((v,i)=>sameQ(v,source.values[i]))))return null;
+    if(!forms.every(f=>f.name===source.name))return null;
+    if(!forms.every(f=>f.values.every((v,i)=>sameQ(v,source.values[i])))){
+      // The exact system describes the complete pair. Searching for unrelated
+      // logical consequences cannot repair an incorrect sum or product.
+      if(source.kind==='quadratic'&&left.kind==='quadratic'&&right.kind==='system'&&
+         left.values.every((v,i)=>sameQ(v,source.values[i])))
+        return {rule:law.id,mismatch:true,expected:source.values.map(v=>v.n+'/'+v.d),actual:right.values.map(v=>v.n+'/'+v.d)};
+      return null;
+    }
     return {rule:law.id,family:source.name,from:left.kind,to:right.kind,
       invariants:source.values.map(v=>String(v.n)+'/'+String(v.d)),conditions:law.conditions};
   }catch{return null;}

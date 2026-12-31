@@ -1,0 +1,45 @@
+<!doctype html><meta charset="utf-8"><iframe width="1080" height="600"></iframe><pre></pre>
+<script>
+const frame=document.querySelector('iframe'),log=t=>document.querySelector('pre').textContent+=t+'\n';
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function run(url){
+ log(url);
+ await new Promise(resolve=>{frame.onload=resolve;frame.src=url});
+ const w=frame.contentWindow;
+ w.document.querySelector('#tour .leave')?.click();await wait(250);
+ w.addEventListener('error',e=>log(e.message));
+ const f=w.Matchin.fields[0],view=()=>f.editor.view(),line=()=>f.editor.clipboardText(0,view().text.length);
+ const assert=(ok,key)=>{if(!ok)throw Error(key+' '+line())};
+ const enter=text=>f.act({type:'REPLACE',start:0,end:view().text.length,text,origin:'USER'});
+ const event=(type,i)=>{
+ const m=view().map.filter(m=>!m.autoGroup?.mandatory)[i],u=f.units.find(t=>t.start===m.start),r=u.dom.getBoundingClientRect();
+ f.viewport.dispatchEvent(new w.PointerEvent(type,{bubbles:true,button:2,buttons:type==='pointerup'?0:2,pointerId:66,clientX:r.left+r.width/2,clientY:r.top+r.height/2}));
+ };
+ f.focus();enter('a/b');await wait(300);
+ event('pointerdown',0);event('pointermove',2);event('pointerup',2);
+ assert(line()==='b/a','swap');
+ f.act({type:'UNDO'});assert(line()==='a/b','undo');
+ f.select(0,view().text.length);
+ const button=f.root.querySelector('[data-selection-action="root"]');
+ button.dispatchEvent(new w.PointerEvent('pointerenter'));
+ assert(f.content.querySelector('.object-ghost .floating-ink')&&line()==='a/b','selection preview');
+ button.dispatchEvent(new w.PointerEvent('pointerleave'));
+ enter('ab+ac');await wait(400);
+ await f.startTransformationHistory();
+ const count=()=>f.transformationHistory?.entries.length;
+ assert(count()===1,'start history');
+ event('pointerdown',0);event('pointermove',3);await wait(250);
+ assert(f.content.querySelector('.object-ghost')&&line()==='ab+ac'&&count()===1,'trial history');
+ event('pointerup',3);assert(line()==='a(b+c)','factor');
+ const verdict=()=>w.Matchin.debugProof(f.id);
+ for(let i=0;i<60&&verdict().pending;i++)await wait(100);
+ log(JSON.stringify([verdict().accepted,verdict().method,count()]));
+ assert(verdict().accepted&&count()===2,'proof');
+ enter('a(b+c)+1');
+ for(let i=0;i<60&&verdict().pending;i++)await wait(100);
+ assert(verdict().accepted===false&&count()===2,'reject');
+ assert(!f.root.classList.contains('fatal'),'render');
+ log('OK');
+}
+(async()=>{for(const url of ['../index.html','../build/Matchin.html'])try{await run(url)}catch(e){log(e.stack)}log('done')})();
+</script>

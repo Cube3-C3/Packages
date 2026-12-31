@@ -1,0 +1,1681 @@
+{
+  "schema_version": "1.0.0",
+  "symbols": {
+    "E": {
+      "Q001": {
+        "S001": {
+          "name": [
+            "energy",
+            "энергия"
+          ],
+          "role": "energy",
+          "domains": [
+            "general",
+            "mechanics",
+            "special_relativity",
+            "electromagnetism",
+            "continuum_mechanics",
+            "statistical_physics",
+            "quantum_physics"
+          ]
+        }
+      },
+      "Q050": {
+        "S117": {
+          "name": [
+            "electric field strength",
+            "напряжённость электрического поля"
+          ],
+          "role": "field_strength",
+          "domains": [
+            "electrostatics"
+          ]
+        }
+      }
+    },
+    "U": {
+      "Q001": {
+        "S012": {
+          "name": [
+            "internal energy",
+            "внутренняя энергия"
+          ],
+          "role": "internal_energy",
+          "domains": [
+            "thermodynamics"
+          ]
+        }
+      },
+      "Q012": {
+        "S106": {
+          "name": [
+            "voltage",
+            "напряжение"
+          ],
+          "role": "voltage",
+          "domains": [
+            "circuit_theory",
+            "electrodynamics"
+          ]
+        }
+      }
+    },
+    "e": {
+      "Q001": {
+        "S013": {
+          "name": [
+            "particle energy",
+            "энергия частицы"
+          ],
+          "role": "particle_energy",
+          "domains": [
+            "particle_physics"
+          ]
+        }
+      },
+      "M002": {
+        "S084": {
+          "name": [
+            "Euler's number",
+            "число Эйлера"
+          ],
+          "role": "eulers_number",
+          "domains": [
+            "mathematics"
+          ]
+        }
+      },
+      "C008": {
+        "S114": {
+          "name": [
+            "elementary charge",
+            "элементарный заряд"
+          ],
+          "role": "elementary_charge",
+          "domains": [
+            "electromagnetism",
+            "quantum_physics",
+            "photoelectric_effect"
+          ]
+        }
+      },
+      "Q060": {
+        "S129": {
+          "name": [
+            "unit direction vector",
+            "единичный вектор направления"
+          ],
+          "role": "unit_direction",
+          "domains": [
+            "gravitation",
+            "electrostatics",
+            "dynamics"
+          ]
+        }
+      }
+    },
+    "W": {
+      "Q001": {
+        "S138": {
+          "name": [
+            "energy",
+            "энергия"
+          ],
+          "role": "energy",
+          "domains": [
+            "electrostatics",
+            "electrodynamics"
+          ]
+        }
+      },
+      "Q009": {
+        "S016": {
+          "name": [
+            "electrical work",
+            "работа тока"
+          ],
+          "role": "electrical_work",
+          "domains": [
+            "electromagnetism",
+            "circuit_theory"
+          ]
+        }
+      }
+    },
+    "p": {
+      "Q002": {
+        "S003": {
+          "name": [
+            "momentum",
+            "импульс"
+          ],
+          "role": "momentum",
+          "domains": [
+            "general",
+            "mechanics",
+            "quantum_mechanics",
+            "quantum_physics"
+          ]
+        }
+      },
+      "Q027": {
+        "S055": {
+          "name": [
+            "pressure",
+            "давление"
+          ],
+          "role": "pressure",
+          "domains": [
+            "continuum_mechanics",
+            "fluid_mechanics",
+            "thermodynamics"
+          ]
+        }
+      }
+    },
+    "m": {
+      "Q003": {
+        "S005": {
+          "name": [
+            "mass",
+            "масса"
+          ],
+          "role": "mass",
+          "domains": [
+            "general",
+            "mechanics",
+            "statistical_physics",
+            "thermodynamics"
+          ]
+        }
+      }
+    },
+    "M": {
+      "Q003": {
+        "S145": {
+          "name": [
+            "mass",
+            "масса"
+          ],
+          "role": "mass",
+          "domains": [
+            "gravitation"
+          ]
+        }
+      },
+      "Q021": {
+        "S047": {
+          "name": [
+            "molar mass (M)",
+            "молярная масса (M)"
+          ],
+          "role": "molar_mass_alt",
+          "domains": [
+            "thermodynamics"
+          ]
+        }
+      },
+      "Q026": {
+        "S053": {
+          "name": [
+            "torque",
+            "момент силы"
+          ],
+          "role": "torque",
+          "domains": [
+            "statics",
+            "mechanics"
+          ]
+        }
+      }
+    },
+    "F": {
+      "Q004": {
+        "S014": {
+          "name": [
+            "force",
+            "сила"
+          ],
+          "role": "force",
+          "domains": [
+            "mechanics",
+            "dynamics",
+            "gravitation",
+            "electrostatics",
+            "fluid_mechanics"
+          ]
+        }
+      },
+      "Q008": {
+        "S027": {
+          "name": [
+            "focal length",
+            "фокусное расстояние"
+          ],
+          "role": "focal_length",
+          "domains": [
+            "optics",
+            "geometrical_optics"
+          ]
+        }
+      }
+    },
+    "N": {
+      "Q004": {
+        "S147": {
+          "name": [
+            "normal force",
+            "реакция опоры"
+          ],
+          "role": "normal_reaction",
+          "domains": [
+            "dynamics"
+          ]
+        }
+      },
+      "Q011": {
+        "S030": {
+          "name": [
+            "mechanical power",
+            "механическая мощность"
+          ],
+          "role": "mechanical_power",
+          "domains": [
+            "mechanics",
+            "dynamics"
+          ]
+        }
+      },
+      "Q022": {
+        "S048": {
+          "name": [
+            "number of particles",
+            "число частиц"
+          ],
+          "role": "particle_number",
+          "domains": [
+            "statistical_physics",
+            "general"
+          ]
+        }
+      },
+      "Q058": {
+        "S126": {
+          "name": [
+            "count of objects or cycles",
+            "число объектов или циклов"
+          ],
+          "role": "count",
+          "domains": [
+            "electrodynamics",
+            "oscillations_and_waves",
+            "geometry"
+          ]
+        }
+      }
+    },
+    "v": {
+      "Q005": {
+        "S010": {
+          "name": [
+            "velocity",
+            "скорость"
+          ],
+          "role": "velocity",
+          "domains": [
+            "general",
+            "kinematics",
+            "statistical_physics",
+            "oscillations_and_waves",
+            "geometrical_optics",
+            "fluid_mechanics"
+          ]
+        }
+      }
+    },
+    "u": {
+      "Q005": {
+        "S011": {
+          "name": [
+            "velocity",
+            "скорость"
+          ],
+          "role": "velocity",
+          "domains": [
+            "fluid_mechanics",
+            "kinematics",
+            "dynamics"
+          ]
+        }
+      }
+    },
+    "a": {
+      "Q006": {
+        "S035": {
+          "name": [
+            "acceleration",
+            "ускорение"
+          ],
+          "role": "acceleration",
+          "domains": [
+            "general",
+            "kinematics"
+          ]
+        }
+      }
+    },
+    "g": {
+      "Q006": {
+        "S116": {
+          "name": [
+            "free-fall acceleration",
+            "ускорение свободного падения"
+          ],
+          "role": "free_fall_acceleration",
+          "domains": [
+            "gravitation",
+            "mechanics",
+            "dynamics",
+            "kinematics",
+            "fluid_mechanics",
+            "oscillations"
+          ]
+        }
+      }
+    },
+    "t": {
+      "Q007": {
+        "S018": {
+          "name": [
+            "time",
+            "время"
+          ],
+          "role": "time",
+          "domains": [
+            "general",
+            "kinematics",
+            "mechanics",
+            "thermodynamics",
+            "circuit_theory"
+          ]
+        }
+      },
+      "Q029": {
+        "S109": {
+          "name": [
+            "temperature",
+            "температура"
+          ],
+          "role": "temperature_celsius",
+          "domains": [
+            "thermodynamics"
+          ]
+        }
+      }
+    },
+    "T": {
+      "Q007": {
+        "S019": {
+          "name": [
+            "period",
+            "период"
+          ],
+          "role": "period",
+          "domains": [
+            "oscillations_and_waves"
+          ]
+        }
+      },
+      "Q029": {
+        "S058": {
+          "name": [
+            "thermodynamic temperature",
+            "термодинамическая температура"
+          ],
+          "role": "temperature",
+          "domains": [
+            "thermodynamics"
+          ]
+        }
+      }
+    },
+    "τ": {
+      "Q007": {
+        "S107": {
+          "name": [
+            "time",
+            "время"
+          ],
+          "role": "time",
+          "domains": [
+            "general"
+          ]
+        }
+      },
+      "Q026": {
+        "S054": {
+          "name": [
+            "torque (τ)",
+            "момент силы (τ)"
+          ],
+          "role": "torque_tau",
+          "domains": [
+            "statics",
+            "mechanics"
+          ]
+        }
+      },
+      "M009": {
+        "S098": {
+          "name": [
+            "tau (=2π)",
+            "тау (=2π)"
+          ],
+          "role": "tau",
+          "domains": [
+            "mathematics"
+          ]
+        }
+      }
+    },
+    "l": {
+      "Q008": {
+        "S007": {
+          "name": [
+            "length",
+            "длина"
+          ],
+          "role": "length",
+          "domains": [
+            "general",
+            "geometry"
+          ]
+        }
+      }
+    },
+    "x": {
+      "Q008": {
+        "S008": {
+          "name": [
+            "coordinate",
+            "координата"
+          ],
+          "role": "coordinate",
+          "domains": [
+            "general",
+            "kinematics"
+          ]
+        }
+      }
+    },
+    "s": {
+      "Q008": {
+        "S009": {
+          "name": [
+            "path length",
+            "путь"
+          ],
+          "role": "path_length",
+          "domains": [
+            "kinematics",
+            "general",
+            "mechanics"
+          ]
+        }
+      }
+    },
+    "r": {
+      "Q008": {
+        "S020": {
+          "name": [
+            "radial coordinate / distance",
+            "радиальная координата / расстояние"
+          ],
+          "role": "radial_distance",
+          "domains": [
+            "general",
+            "mechanics",
+            "dynamics",
+            "kinematics",
+            "electrostatics",
+            "geometry"
+          ]
+        }
+      },
+      "Q038": {
+        "S201": {
+          "name": [
+            "internal resistance",
+            "внутреннее сопротивление"
+          ],
+          "role": "internal_resistance",
+          "domains": [
+            "circuit_theory"
+          ]
+        }
+      }
+    },
+    "R": {
+      "Q008": {
+        "S021": {
+          "name": [
+            "radius",
+            "радиус"
+          ],
+          "role": "radius",
+          "domains": [
+            "general",
+            "geometry",
+            "gravitation"
+          ]
+        }
+      },
+      "Q038": {
+        "S078": {
+          "name": [
+            "resistance",
+            "электрическое сопротивление"
+          ],
+          "role": "resistance",
+          "domains": [
+            "electrodynamics",
+            "circuit_theory"
+          ]
+        }
+      },
+      "C004": {
+        "S070": {
+          "name": [
+            "molar gas constant",
+            "универсальная газовая постоянная"
+          ],
+          "role": "gas_constant",
+          "domains": [
+            "thermodynamics",
+            "statistical_physics"
+          ]
+        }
+      }
+    },
+    "h": {
+      "Q008": {
+        "S022": {
+          "name": [
+            "height",
+            "высота"
+          ],
+          "role": "height",
+          "domains": [
+            "general",
+            "mechanics",
+            "geometry",
+            "geometrical_optics",
+            "fluid_mechanics"
+          ]
+        }
+      },
+      "C002": {
+        "S067": {
+          "name": [
+            "Planck constant",
+            "постоянная Планка"
+          ],
+          "role": "planck_constant",
+          "domains": [
+            "quantum_mechanics"
+          ]
+        }
+      }
+    },
+    "d": {
+      "Q008": {
+        "S023": {
+          "name": [
+            "distance / object distance",
+            "расстояние / расстояние до предмета"
+          ],
+          "role": "distance",
+          "domains": [
+            "general",
+            "optics",
+            "geometrical_optics",
+            "electrostatics",
+            "geometry"
+          ]
+        }
+      }
+    },
+    "A": {
+      "Q008": {
+        "S025": {
+          "name": [
+            "amplitude",
+            "амплитуда"
+          ],
+          "role": "amplitude",
+          "domains": [
+            "oscillations_and_waves"
+          ]
+        }
+      },
+      "Q009": {
+        "S015": {
+          "name": [
+            "work",
+            "работа"
+          ],
+          "role": "work",
+          "domains": [
+            "mechanics",
+            "dynamics",
+            "photoelectric_effect",
+            "thermodynamics",
+            "circuit_theory",
+            "electrostatics",
+            "gravitation"
+          ]
+        }
+      }
+    },
+    "λ": {
+      "Q008": {
+        "S026": {
+          "name": [
+            "wavelength",
+            "длина волны"
+          ],
+          "role": "wavelength",
+          "domains": [
+            "oscillations_and_waves",
+            "wave_optics",
+            "quantum_physics"
+          ]
+        }
+      },
+      "Q017": {
+        "S040": {
+          "name": [
+            "specific latent heat of fusion",
+            "удельная теплота плавления"
+          ],
+          "role": "latent_heat_fusion",
+          "domains": [
+            "thermodynamics"
+          ]
+        }
+      }
+    },
+    "Δ": {
+      "Q008": {
+        "S102": {
+          "name": [
+            "path difference",
+            "разность хода"
+          ],
+          "role": "path_difference",
+          "domains": [
+            "optics",
+            "wave_optics",
+            "oscillations_and_waves"
+          ]
+        }
+      }
+    },
+    "f": {
+      "Q008": {
+        "S028": {
+          "name": [
+            "image distance",
+            "расстояние до изображения"
+          ],
+          "role": "image_distance",
+          "domains": [
+            "optics",
+            "geometrical_optics"
+          ]
+        }
+      },
+      "Q037": {
+        "S077": {
+          "name": [
+            "frequency (f)",
+            "частота (f)"
+          ],
+          "role": "frequency_f",
+          "domains": [
+            "oscillations_and_waves"
+          ]
+        }
+      }
+    },
+    "H": {
+      "Q008": {
+        "S172": {
+          "name": [
+            "height",
+            "высота"
+          ],
+          "role": "height",
+          "domains": [
+            "geometrical_optics"
+          ]
+        }
+      }
+    },
+    "P": {
+      "Q008": {
+        "S202": {
+          "name": [
+            "perimeter",
+            "периметр"
+          ],
+          "role": "perimeter",
+          "domains": [
+            "geometry"
+          ]
+        }
+      },
+      "Q011": {
+        "S029": {
+          "name": [
+            "power",
+            "мощность"
+          ],
+          "role": "power",
+          "domains": [
+            "general",
+            "mechanics",
+            "circuit_theory"
+          ]
+        }
+      }
+    },
+    "Q": {
+      "Q010": {
+        "S017": {
+          "name": [
+            "heat",
+            "количество теплоты"
+          ],
+          "role": "heat",
+          "domains": [
+            "thermodynamics",
+            "circuit_theory"
+          ]
+        }
+      }
+    },
+    "ε": {
+      "Q012": {
+        "S032": {
+          "name": [
+            "electromotive force",
+            "ЭДС"
+          ],
+          "role": "emf",
+          "domains": [
+            "circuit_theory",
+            "electromagnetism",
+            "electrodynamics"
+          ]
+        }
+      },
+      "Q019": {
+        "S042": {
+          "name": [
+            "permittivity",
+            "диэлектрическая проницаемость"
+          ],
+          "role": "permittivity",
+          "domains": [
+            "electrostatics",
+            "electromagnetism"
+          ]
+        }
+      },
+      "Q062": {
+        "S204": {
+          "name": [
+            "angular acceleration",
+            "угловое ускорение"
+          ],
+          "role": "angular_acceleration",
+          "domains": [
+            "kinematics"
+          ]
+        }
+      }
+    },
+    "φ": {
+      "Q012": {
+        "S033": {
+          "name": [
+            "electric potential (φ)",
+            "электрический потенциал (φ)"
+          ],
+          "role": "potential_phi",
+          "domains": [
+            "electrostatics"
+          ]
+        }
+      },
+      "M003": {
+        "S086": {
+          "name": [
+            "golden ratio",
+            "золотое сечение"
+          ],
+          "role": "golden_ratio",
+          "domains": [
+            "mathematics"
+          ]
+        }
+      },
+      "Q043": {
+        "S113": {
+          "name": [
+            "phase",
+            "фаза"
+          ],
+          "role": "phase",
+          "domains": [
+            "oscillations",
+            "wave_physics",
+            "optics"
+          ]
+        }
+      }
+    },
+    "k": {
+      "Q013": {
+        "S036": {
+          "name": [
+            "spring constant / stiffness",
+            "жёсткость пружины"
+          ],
+          "role": "spring_constant",
+          "domains": [
+            "elasticity",
+            "mechanics"
+          ]
+        }
+      },
+      "C005": {
+        "S071": {
+          "name": [
+            "Boltzmann constant",
+            "постоянная Больцмана"
+          ],
+          "role": "boltzmann_constant",
+          "domains": [
+            "statistical_physics",
+            "thermodynamics"
+          ]
+        }
+      },
+      "Q044": {
+        "S115": {
+          "name": [
+            "order",
+            "порядок"
+          ],
+          "role": "order",
+          "domains": [
+            "optics",
+            "wave_physics"
+          ]
+        }
+      }
+    },
+    "μ": {
+      "Q014": {
+        "S037": {
+          "name": [
+            "friction coefficient",
+            "коэффициент трения"
+          ],
+          "role": "friction_coefficient",
+          "domains": [
+            "mechanics",
+            "dynamics"
+          ]
+        }
+      },
+      "Q020": {
+        "S044": {
+          "name": [
+            "permeability",
+            "магнитная проницаемость"
+          ],
+          "role": "permeability",
+          "domains": [
+            "magnetostatics",
+            "electromagnetism"
+          ]
+        }
+      },
+      "Q021": {
+        "S046": {
+          "name": [
+            "molar mass",
+            "молярная масса"
+          ],
+          "role": "molar_mass",
+          "domains": [
+            "thermodynamics",
+            "statistical_physics"
+          ]
+        }
+      }
+    },
+    "n": {
+      "Q015": {
+        "S038": {
+          "name": [
+            "refractive index",
+            "показатель преломления"
+          ],
+          "role": "refractive_index",
+          "domains": [
+            "optics",
+            "geometrical_optics"
+          ]
+        }
+      },
+      "Q023": {
+        "S049": {
+          "name": [
+            "number density",
+            "концентрация частиц"
+          ],
+          "role": "number_density",
+          "domains": [
+            "statistical_physics",
+            "continuum_mechanics"
+          ]
+        }
+      },
+      "Q024": {
+        "S051": {
+          "name": [
+            "amount of substance (n)",
+            "количество вещества (n)"
+          ],
+          "role": "amount_of_substance_alt",
+          "domains": [
+            "thermodynamics"
+          ]
+        }
+      }
+    },
+    "c": {
+      "Q016": {
+        "S039": {
+          "name": [
+            "specific heat capacity",
+            "удельная теплоёмкость"
+          ],
+          "role": "specific_heat",
+          "domains": [
+            "thermodynamics"
+          ]
+        }
+      },
+      "C001": {
+        "S066": {
+          "name": [
+            "speed of light in vacuum",
+            "скорость света в вакууме"
+          ],
+          "role": "speed_of_light",
+          "domains": [
+            "special_relativity",
+            "electromagnetism",
+            "general"
+          ]
+        }
+      }
+    },
+    "L": {
+      "Q018": {
+        "S041": {
+          "name": [
+            "specific latent heat of vaporization",
+            "удельная теплота парообразования"
+          ],
+          "role": "latent_heat_vaporization",
+          "domains": [
+            "thermodynamics"
+          ]
+        }
+      },
+      "Q035": {
+        "S065": {
+          "name": [
+            "inductance",
+            "индуктивность"
+          ],
+          "role": "inductance",
+          "domains": [
+            "magnetostatics",
+            "circuit_theory"
+          ]
+        }
+      }
+    },
+    "ν": {
+      "Q024": {
+        "S050": {
+          "name": [
+            "amount of substance",
+            "количество вещества"
+          ],
+          "role": "amount_of_substance",
+          "domains": [
+            "thermodynamics",
+            "general"
+          ]
+        }
+      },
+      "Q037": {
+        "S076": {
+          "name": [
+            "frequency",
+            "частота"
+          ],
+          "role": "frequency",
+          "domains": [
+            "oscillations_and_waves",
+            "general",
+            "quantum_physics"
+          ]
+        }
+      }
+    },
+    "ρ": {
+      "Q025": {
+        "S052": {
+          "name": [
+            "density",
+            "плотность"
+          ],
+          "role": "density",
+          "domains": [
+            "continuum_mechanics",
+            "general"
+          ]
+        }
+      },
+      "Q040": {
+        "S080": {
+          "name": [
+            "resistivity",
+            "удельное сопротивление"
+          ],
+          "role": "resistivity",
+          "domains": [
+            "electrodynamics"
+          ]
+        }
+      }
+    },
+    "V": {
+      "Q028": {
+        "S057": {
+          "name": [
+            "volume",
+            "объём"
+          ],
+          "role": "volume",
+          "domains": [
+            "general",
+            "continuum_mechanics",
+            "thermodynamics",
+            "geometry"
+          ]
+        }
+      }
+    },
+    "q": {
+      "Q030": {
+        "S059": {
+          "name": [
+            "electric charge",
+            "электрический заряд"
+          ],
+          "role": "electric_charge",
+          "domains": [
+            "electrostatics",
+            "electromagnetism"
+          ]
+        }
+      },
+      "Q054": {
+        "S122": {
+          "name": [
+            "specific heat of combustion",
+            "удельная теплота сгорания"
+          ],
+          "role": "heat_of_combustion",
+          "domains": [
+            "thermodynamics"
+          ]
+        }
+      }
+    },
+    "I": {
+      "Q031": {
+        "S061": {
+          "name": [
+            "electric current",
+            "сила тока"
+          ],
+          "role": "electric_current",
+          "domains": [
+            "electrodynamics",
+            "circuit_theory"
+          ]
+        }
+      },
+      "Q061": {
+        "S203": {
+          "name": [
+            "moment of inertia",
+            "момент инерции"
+          ],
+          "role": "moment_of_inertia",
+          "domains": [
+            "mechanics"
+          ]
+        }
+      }
+    },
+    "B": {
+      "Q032": {
+        "S062": {
+          "name": [
+            "magnetic induction",
+            "магнитная индукция"
+          ],
+          "role": "magnetic_induction",
+          "domains": [
+            "magnetostatics",
+            "electromagnetism"
+          ]
+        }
+      }
+    },
+    "Φ": {
+      "Q033": {
+        "S063": {
+          "name": [
+            "magnetic flux",
+            "магнитный поток"
+          ],
+          "role": "magnetic_flux",
+          "domains": [
+            "magnetostatics",
+            "electromagnetism"
+          ]
+        }
+      }
+    },
+    "C": {
+      "Q034": {
+        "S064": {
+          "name": [
+            "capacitance",
+            "электрическая ёмкость"
+          ],
+          "role": "capacitance",
+          "domains": [
+            "electrostatics",
+            "circuit_theory"
+          ]
+        }
+      }
+    },
+    "D": {
+      "Q036": {
+        "S075": {
+          "name": [
+            "optical power",
+            "оптическая сила"
+          ],
+          "role": "optical_power",
+          "domains": [
+            "optics",
+            "geometrical_optics"
+          ]
+        }
+      }
+    },
+    "G": {
+      "Q039": {
+        "S079": {
+          "name": [
+            "conductance",
+            "электрическая проводимость"
+          ],
+          "role": "conductance",
+          "domains": [
+            "electrodynamics",
+            "circuit_theory"
+          ]
+        }
+      },
+      "C003": {
+        "S069": {
+          "name": [
+            "gravitational constant",
+            "гравитационная постоянная"
+          ],
+          "role": "gravitational_constant",
+          "domains": [
+            "gravitation",
+            "general_relativity",
+            "mechanics"
+          ]
+        }
+      }
+    },
+    "σ": {
+      "Q041": {
+        "S081": {
+          "name": [
+            "conductivity",
+            "удельная электропроводность"
+          ],
+          "role": "conductivity",
+          "domains": [
+            "electrodynamics"
+          ]
+        }
+      }
+    },
+    "ε₀": {
+      "C006": {
+        "S073": {
+          "name": [
+            "electric constant",
+            "электрическая постоянная"
+          ],
+          "role": "electric_constant",
+          "domains": [
+            "electrostatics",
+            "electromagnetism"
+          ]
+        }
+      }
+    },
+    "μ₀": {
+      "C007": {
+        "S074": {
+          "name": [
+            "magnetic constant",
+            "магнитная постоянная"
+          ],
+          "role": "magnetic_constant",
+          "domains": [
+            "magnetostatics",
+            "electromagnetism"
+          ]
+        }
+      }
+    },
+    "π": {
+      "M001": {
+        "S082": {
+          "name": [
+            "pi",
+            "пи"
+          ],
+          "role": "pi",
+          "domains": [
+            "mathematics",
+            "geometry"
+          ]
+        }
+      }
+    },
+    "γ": {
+      "M004": {
+        "S089": {
+          "name": [
+            "Euler-Mascheroni constant",
+            "постоянная Эйлера-Маскерони"
+          ],
+          "role": "euler_mascheroni",
+          "domains": [
+            "mathematics"
+          ]
+        }
+      },
+      "Q043": {
+        "S108": {
+          "name": [
+            "angle",
+            "угол"
+          ],
+          "role": "angle",
+          "domains": [
+            "mechanics",
+            "electromagnetism",
+            "optics",
+            "wave_physics",
+            "geometry"
+          ]
+        }
+      }
+    },
+    "2π": {
+      "M009": {
+        "S097": {
+          "name": [
+            "2π",
+            "два пи"
+          ],
+          "role": "two_pi",
+          "domains": [
+            "mathematics"
+          ]
+        }
+      }
+    },
+    "i": {
+      "M010": {
+        "S099": {
+          "name": [
+            "imaginary unit",
+            "мнимая единица"
+          ],
+          "role": "imaginary_unit",
+          "domains": [
+            "mathematics"
+          ]
+        }
+      }
+    },
+    "j": {
+      "M010": {
+        "S100": {
+          "name": [
+            "imaginary unit (j)",
+            "мнимая единица (j)"
+          ],
+          "role": "imaginary_unit_j",
+          "domains": [
+            "mathematics",
+            "circuit_theory"
+          ]
+        }
+      }
+    },
+    "S": {
+      "Q042": {
+        "S110": {
+          "name": [
+            "area",
+            "площадь"
+          ],
+          "role": "area",
+          "domains": [
+            "mechanics",
+            "electromagnetism",
+            "optics",
+            "geometry"
+          ]
+        }
+      }
+    },
+    "α": {
+      "Q043": {
+        "S111": {
+          "name": [
+            "angle",
+            "угол"
+          ],
+          "role": "angle",
+          "domains": [
+            "mechanics",
+            "electromagnetism",
+            "optics",
+            "wave_physics",
+            "geometrical_optics",
+            "geometry"
+          ]
+        }
+      }
+    },
+    "β": {
+      "Q043": {
+        "S112": {
+          "name": [
+            "angle",
+            "угол"
+          ],
+          "role": "angle",
+          "domains": [
+            "optics",
+            "geometrical_optics"
+          ]
+        }
+      }
+    },
+    "ϕ": {
+      "Q043": {
+        "S205": {
+          "name": [
+            "rotation angle",
+            "угол поворота"
+          ],
+          "role": "rotation_angle",
+          "domains": [
+            "kinematics"
+          ]
+        }
+      }
+    },
+    "ω": {
+      "Q045": {
+        "S103": {
+          "name": [
+            "angular frequency",
+            "циклическая частота"
+          ],
+          "role": "angular_frequency",
+          "domains": [
+            "oscillations",
+            "wave_physics"
+          ]
+        }
+      },
+      "Q059": {
+        "S128": {
+          "name": [
+            "angular velocity",
+            "угловая скорость"
+          ],
+          "role": "angular_velocity",
+          "domains": [
+            "kinematics"
+          ]
+        }
+      }
+    },
+    "Ψ": {
+      "Q047": {
+        "S105": {
+          "name": [
+            "flux linkage",
+            "потокосцепление"
+          ],
+          "role": "flux_linkage",
+          "domains": [
+            "circuit_theory",
+            "electrodynamics"
+          ]
+        }
+      }
+    },
+    "ε_r": {
+      "Q048": {
+        "S043": {
+          "name": [
+            "relative permittivity",
+            "относительная диэлектрическая проницаемость"
+          ],
+          "role": "relative_permittivity",
+          "domains": [
+            "electrostatics"
+          ]
+        }
+      }
+    },
+    "μ_r": {
+      "Q049": {
+        "S045": {
+          "name": [
+            "relative permeability",
+            "относительная магнитная проницаемость"
+          ],
+          "role": "relative_permeability",
+          "domains": [
+            "magnetostatics"
+          ]
+        }
+      }
+    },
+    "ℏ": {
+      "C009": {
+        "S068": {
+          "name": [
+            "reduced Planck constant",
+            "редуцированная постоянная Планка"
+          ],
+          "role": "reduced_planck",
+          "domains": [
+            "quantum_mechanics"
+          ]
+        }
+      }
+    },
+    "J": {
+      "Q051": {
+        "S118": {
+          "name": [
+            "impulse of force",
+            "импульс силы"
+          ],
+          "role": "force_impulse",
+          "domains": [
+            "dynamics"
+          ]
+        }
+      }
+    },
+    "η": {
+      "Q052": {
+        "S119": {
+          "name": [
+            "efficiency",
+            "КПД"
+          ],
+          "role": "efficiency",
+          "domains": [
+            "mechanics",
+            "thermodynamics"
+          ]
+        }
+      }
+    },
+    "Γ": {
+      "Q053": {
+        "S121": {
+          "name": [
+            "lateral magnification",
+            "линейное увеличение"
+          ],
+          "role": "magnification",
+          "domains": [
+            "geometrical_optics"
+          ]
+        }
+      }
+    },
+    "Q_V": {
+      "Q055": {
+        "S123": {
+          "name": [
+            "volume flow rate",
+            "объёмный расход"
+          ],
+          "role": "volume_flow",
+          "domains": [
+            "fluid_mechanics"
+          ]
+        }
+      }
+    },
+    "Q_m": {
+      "Q056": {
+        "S124": {
+          "name": [
+            "mass flow rate",
+            "массовый расход"
+          ],
+          "role": "mass_flow",
+          "domains": [
+            "fluid_mechanics"
+          ]
+        }
+      }
+    },
+    "k_т": {
+      "Q057": {
+        "S125": {
+          "name": [
+            "transformation ratio",
+            "коэффициент трансформации"
+          ],
+          "role": "turns_ratio",
+          "domains": [
+            "electrodynamics"
+          ]
+        }
+      }
+    },
+    "N_A": {
+      "C010": {
+        "S131": {
+          "name": [
+            "Avogadro constant",
+            "постоянная Авогадро"
+          ],
+          "role": "avogadro_constant",
+          "domains": [
+            "statistical_physics"
+          ]
+        }
+      }
+    },
+    "k_e": {
+      "C011": {
+        "S132": {
+          "name": [
+            "Coulomb constant",
+            "электростатическая постоянная"
+          ],
+          "role": "coulomb_constant",
+          "domains": [
+            "electrostatics"
+          ]
+        }
+      }
+    }
+  },
+  "aliases": {
+    "k_B": "S071",
+    "ε_0": "S073"
+  }
+}

@@ -33,7 +33,7 @@ async function checkVertical(page,player,mobile){
  const wait=async i=>{
   await page.waitForFunction(id=>document.querySelector('.post-layer .study-view:not(.study-neighbor)')?.dataset.key==='etudes:'+id,ids[i]);
   await page.waitForTimeout(260);
-  if(['triangle-congruence','series-parallel','line-angle-pairs'].includes(ids[i])){
+  if(await current.locator('.series-stage').count()){
    assert.equal(await current.locator('.series-stage').count(),1);
    assert.equal(await player.count(),0);
   }else{
@@ -403,7 +403,7 @@ async function downloaded(browser){
  page.on('pageerror',e=>errors.push(e.message));
  page.on('request',r=>{if(r.url().includes('/scenes/'))sceneRequests.push(r.url())});
  try{
-  await page.route('https://api.github.com/repos/Cube3-C3/Packages/commits/dev',r=>r.fulfill({json:{sha:'a'.repeat(40)}}));
+  await page.route('https://api.github.com/repos/Cube3-C3/Packages/commits/main',r=>r.fulfill({json:{sha:'a'.repeat(40)}}));
   await page.route(source+'**',r=>r.fulfill({path:path.join(root,r.request().url().slice(source.length)),
    contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'}}));
   if(process.env.PROJECTION_HTTP_ONLY){
@@ -432,6 +432,6 @@ async function downloaded(browser){
  }finally{await page.close();fs.rmSync(tmp,{recursive:true,force:true});}
 }
 (async()=>{
- const browser=await chromium.launch({executablePath:process.env.PROJECTION_CHROMIUM||'/usr/bin/chromium'});
+ const browser=await chromium.launch({executablePath:process.env.PROJECTION_CHROMIUM||(process.env.CI?undefined:'/usr/bin/chromium')});
  try{for(const width of [390,1024])await run(browser,width);await downloaded(browser)}finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

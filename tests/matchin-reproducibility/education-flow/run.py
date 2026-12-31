@@ -17,7 +17,8 @@ from playwright.sync_api import sync_playwright
 HERE = Path(__file__).resolve().parent
 EDITOR = '#workspace > .field > .math-viewport > .math-content textarea'
 START = """async ({id, parameters}) => {
-  const templates=Matchin.tasks.catalog.tasks;
+  const {catalog,weights}=Matchin.tasks;
+  const templates=[...catalog.tasks,...catalog.legacyFractions];
   const template=templates.find(row=>row.id===id);
   const draws=Object.entries(template.parameters).map(([name,spec])=>{
     const value=parameters[name];
@@ -32,9 +33,12 @@ START = """async ({id, parameters}) => {
     return draws.shift();
   }, Matchin.fields[0]);
   if(!field)throw Error(Matchin.tasks.lastError||'Task did not open');
-  const next=templates.findIndex(row=>row.id==='EX018');
+  const total=[...weights.values()].reduce((a,b)=>a+b,0);
+  let before=0;
+  for(const [key,weight] of weights){if(key==='EX018')break;before+=weight;}
+  const next=(before+weights.get('EX018')/2)/total;
   let first=true;
-  Math.random=()=>first?(first=false,(next+.5)/templates.length):.37;
+  Math.random=()=>first?(first=false,next):.37;
   return field.task.substitutions;
 }"""
 SPY = """(() => {
@@ -126,12 +130,26 @@ def perform(page, step):
     page.keyboard.press('Enter')
 
 
-def run(page, url, case, variant, record):
-    page.goto(url)
+def run(page, url, case, variant, record, reuse=False):
+    if reuse and page.url == url:
+        # Keep the actual proof worker alive across independent tasks. Clear the
+        # previous field, including pending timers, and the per-scenario spy.
+        page.evaluate("""() => {
+          for (const field of [...Matchin.fields]) field.destroy();
+          proofJobs.length = 0;
+          Math.random = window.originalRandom;
+          Matchin.createField(0,130,true).focus();
+        }""")
+    else:
+        page.goto(url)
+        if reuse:
+            page.evaluate("window.originalRandom = Math.random")
     page.wait_for_function("window.Matchin?.tasks.catalog && Matchin.physics.store.status === 'ready'")
     given=page.evaluate(START, {k:case[k] for k in ('id','parameters')})
     first=page.evaluate(STATE)
-    require(given == case['parameters'] and first['text'] == case['source'], f'Unexpected task source: {first["text"]}')
+    # Clipboard omits implicit products. History keeps the literal template.
+    clipboard=case.get('clipboard',case['source'])
+    require(given == case['parameters'] and first['text'] == clipboard, f'Unexpected task source: {first["text"]}')
     available(first,False)
     verify(first['entries'][0]['proof'])
     require(first['shown'] == [case['source']], 'Incorrect initial history')
@@ -195,6 +213,7 @@ def main():
     parser.add_argument('--out',type=Path,required=True)
     parser.add_argument('--variants',nargs='+',choices=['chain','jump-2','jump-3'], default=['chain','jump-2','jump-3'])
     parser.add_argument('--builds',nargs='+',choices=['module','standalone'],default=['module','standalone'])
+    parser.add_argument('--reuse-page',action='store_true',help='Reuse the worker and create a fresh field per case')
     parser.add_argument('--ids',nargs='+')
     args=parser.parse_args()
     cases=json.loads((HERE/'cases.json').read_text())
@@ -221,7 +240,7 @@ def main():
                             continue
                         result={'build':build,'variant':variant,'id':case['id'],'source':case['source'],'steps':[]}
                         try:
-                            run(page,url,case,variant,result)
+                            run(page,url,case,variant,result,args.reuse_page)
                             require(not errors,'Uncaught browser error: '+', '.join(errors))
                             result['status']='PASS'
                         except Exception as error:
@@ -230,7 +249,7 @@ def main():
                         print(result['status'],build,variant,case['id'],result.get('error',''),flush=True)
                         errors.clear()
                 page.close()
-            report={'commit':subprocess.check_output(['git','-C',str(root),'rev-parse','HEAD'],text=True).strip(),
+            report={'reusePage':args.reuse_page,'commit':subprocess.check_output(['git','-C',str(root),'rev-parse','HEAD'],text=True).strip(),
                     'chromium':browser.version,
                     'standaloneSHA256':sha256((root/'Matchin/build/Matchin.html').read_bytes()).hexdigest(),
                     'counts':dict(Counter(result['status'] for result in outcomes)), 'cases':outcomes}

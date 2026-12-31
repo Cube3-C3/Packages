@@ -1,0 +1,8 @@
+{
+ "operators":["/","÷"],
+ "routes":["INSERT","REPLACE","PASTE","IME"],
+ "pairs":[["1","2"],["12","34"],["x","y"],["a","bc"]],
+ "edges":["before","numerator-start","numerator-end","denominator-start","denominator-end","after"],
+ "moves":[["after","backward","denominator-end"],["before","forward","numerator-start"],["numerator-start","backward","before"],["denominator-end","forward","after"]],
+ "nested":["1/2/3","1/(2/3)","(1/2)/(3/4)","(1+2)/3","1/(2+3)","1/(-2)","1/2/3/4"]
+}

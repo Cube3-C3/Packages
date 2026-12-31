@@ -31,7 +31,7 @@
     treeMatch: algebra.treeMatch, algebra, syntax, mathRuntime, solutionSets: createMatchinSolutionSets(mathRuntime, createAlgebra)
   });
   const equivalence = createMatchinEquivalence({
-    registry, defaultCatalogue, dimensions, domain, algebra, physicalChecks, statementProof, mathRuntime
+    registry, defaultCatalogue, dimensions, domain, algebra, physicalChecks, statementProof, mathRuntime, formulas:createMatchinFormulaChecks({physics,algebra,mathRuntime})
   });
   const createTasks = () => createMatchinTasks({
     createAlgebra,toAST:syntax.toAST,Editor: core.fields.FieldsEditor, functions: core.fields.dotchinRegistry.functions,
@@ -43,5 +43,5 @@
   // Compatibility with the standalone builds and the reproducibility contour.
   globalThis.__MatchinMathRuntime=mathRuntime;
   if (typeof document === 'undefined') installMatchinProofWorker(core, dimensions, equivalence);
-  else startMatchinInterface(core, dimensions, equivalence, createMatchinProofQueue(physics.store), createTasks());
+  else { globalThis.prepareTour?.(); startMatchinInterface(core, dimensions, equivalence, createMatchinProofQueue(physics.store), createTasks()); }
 })();

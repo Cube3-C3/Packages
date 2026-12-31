@@ -122,7 +122,8 @@ function validateContent(records,contexts){
  for(const p of contexts.posts){
   if(!p.id||!p.groups?.length||ids.has(p.id))throw Error('Invalid post: '+p.id);
   ids.add(p.id);
-  const checkGeometry=p.scene?geometryResolver(p.scene,p.id):null;
+  const diagram=p.scene?.kind==='diagram';
+  const checkGeometry=p.scene&&!diagram?geometryResolver(p.scene,p.id):null;
   const members=new Set();
   for(const g of p.groups){
    if(!Array.isArray(g.rules)||!g.rules.length)throw Error('Empty group: '+p.id);
@@ -132,6 +133,15 @@ function validateContent(records,contexts){
     // are elements, not laws; quantity cards still belong to their separate shelf.
     const supported=member?.level==='law'||member?.level==='element'&&member.source==='blocks';
     if(!supported||checkGeometry&&ref.source!=='geometry')throw Error(p.id+' → '+key);
+    if(diagram){
+     const valid=(id,n)=>typeof id==='string'&&id.length===n&&new Set(id).size===n&&[...id].every(k=>{
+      const xy=g.points?.[k];return Array.isArray(xy)&&xy.length===2&&xy.every(Number.isFinite);
+     });
+     if(ref.source!=='statements'||!member.raw.expression||!Array.isArray(ref.marks)||
+      !ref.marks.every(k=>valid(k,1)||valid(k,2)||valid(k,3)||k.startsWith('~')&&valid(k.slice(1),3))||
+      ![...g.edges,...g.circles].every(k=>valid(k,2)&&g.points[k[0]].some((v,i)=>v!==g.points[k[1]][i])))
+      throw Error('Invalid diagram '+p.id+' → '+key);
+    }
     if(checkGeometry)checkGeometry(member.raw);
     members.add(ref.id);
    }

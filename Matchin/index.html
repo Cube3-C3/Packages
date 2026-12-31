@@ -8,8 +8,36 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M10 5H5v22h5m12-22h5v22h-5' fill='none' stroke='%23d8aa62' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../Dotchin/dotchin.css">
 <link rel="stylesheet" href="./matchin.css">
+<link rel="stylesheet" href="./tour.css">
 </head>
 <body>
+<button id="input-settings" type="button" aria-label="Настройки ввода" title="Настройки ввода" popovertarget="input-options">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+    <path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/>
+  </svg>
+</button>
+<section id="input-options" popover aria-label="Настройки ввода">
+  <label><input id="latin-units" type="checkbox" checked>Латинские единицы измерения</label>
+  <p>Если выключить, в формулах 2m означает 2 × m. Кириллическое 2м по-прежнему означает два метра.</p>
+</section>
+<a id="reference" aria-label="Справочник" title="Справочник" href="../Projection/">
+  <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>
+</a>
+<button id="show-statistics" type="button" popovertarget="statistics" aria-label="Статистика" title="Статистика">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 19v-5m7 5V5m7 14V9"/></svg>
+</button>
+<section id="statistics" popover aria-labelledby="statistics-title">
+  <h2 id="statistics-title">Статистика</h2>
+  <button type="button" popovertarget="statistics" popovertargetaction="hide" aria-label="Закрыть статистику">×</button>
+  <p class="statistics-empty">Здесь появятся результаты завершённых попыток.</p>
+  <table hidden>
+    <thead><tr><th>Тип задачи</th><th>Решено</th><th>Ср. время</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <p>Изменения с прошлого просмотра. Тайм-аут добавляет 15 минут в расчёт среднего и не засчитывается как решение.</p>
+  <p class="statistics-storage" hidden>Хранилище недоступно. Новые результаты сохраняются только до закрытия страницы.</p>
+</section>
+<div id="workspace-notice" role="status" hidden></div>
 <main id="workspace" aria-label="Рабочее поле">
   <span id="workspace-hint" class="workspace-hint">Двойное нажатие — новое поле</span>
 </main>
@@ -25,14 +53,23 @@
 <script data-proof-runtime src="./registered-rules.js"></script>
 <script data-proof-runtime src="./domain.js"></script>
 <script data-proof-runtime src="./dimensions.js"></script>
+<script data-proof-runtime src="./formula-checks.js"></script>
 <script data-proof-runtime src="./physical-checks.js"></script>
 <script data-proof-runtime src="./solution-sets.js"></script>
 <script data-proof-runtime src="./statement-proof.js"></script>
 <script data-proof-runtime src="./equivalence.js"></script>
 <script data-proof-runtime src="./proof-queue.js"></script>
+<script type="application/json" id="school-policy" data-src="../Projection/content-policy.json"></script>
+<script src="../shared/education-profile.js"></script>
+<script src="../shared/class-weight.js"></script>
 <script src="./tasks.js"></script>
 <script src="../Dotchin/interface.js"></script>
+<script src="./statistics.js"></script>
+<script src="./reference.js"></script>
+<script src="./descriptions.js"></script>
 <script src="./interface.js"></script>
+<script src="./episodes.js"></script>
+<script src="./tour.js"></script>
 <script data-proof-runtime src="./matchin.js"></script>
 </body>
 </html>

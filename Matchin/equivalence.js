@@ -1,6 +1,6 @@
 'use strict';
 
-const createMatchinEquivalence = ({registry:measurementRegistry, defaultCatalogue, dimensions, domain, algebra, physicalChecks, statementProof, mathRuntime}) => {
+const createMatchinEquivalence = ({registry:measurementRegistry, defaultCatalogue, dimensions, domain, algebra, physicalChecks, statementProof, mathRuntime, formulas}) => {
 const {chooseTarget,recordKey,hasRecord,unwrap,treeMatch}=algebra;
 const {deriveRestrictions,solutionRangeMatch,denominatorRestrictions,constructionRestrictions,accumulateDomains,physicalRestrictions}=domain;
 const {physicalTreeMatch,coefficients:coefficientProjection,numericIntegrity:numericCheck}=physicalChecks;
@@ -32,10 +32,71 @@ function evaluateStatements(reference,candidate,target,options,choices){
   const mathOptions={...options,registry,inheritedRestrictions:inherited,comparisonRows:referenceRows,
     resolvedCandidateRows:choices.rows,autoODZ:false,solutionSets:experiment};
   if(experiment)mathOptions.solutionSetSource=previous===reference?left:H.project(reference,options.initialPhysics.rows).tree;
-  let engine,proof;
+  // Only a divisor already present in the physical equality can narrow its domain.
+  const auto=physical&&options.autoODZ===true&&unwrap(left)?.operator==='='&&unwrap(right)?.operator==='=';
+  const addedConditions=[];
+  if(auto){
+    const symbols=new Set(referenceRows.filter(selected).map(r=>JSON.stringify([r.symbol,r.selection.key])));
+    const requirements=denominatorRestrictions(right,registry,{});
+    const seen=new Set(inherited.conditions.map(c=>c.canonical));
+    for(const c of requirements.conditions){
+      const divisor=unwrap(c.expression);
+      if(c.source!=='denominator'||c.relation!=='≠'||!symbols.has(JSON.stringify([choices.rows.find(r=>r.id===divisor?.id)?.symbol,divisor?.physical_record?.key]))||
+          divisor.physical_record.coefficient_value?.exact||seen.has(c.canonical))continue;
+      seen.add(c.canonical);
+      addedConditions.push({...c,source:'auto-physical-divisor'});
+    }
+    mathOptions.inheritedRestrictions=C.merge(inherited,{conditions:addedConditions});
+  }
+  const catalogue=session?.catalogue||defaultCatalogue();
+  let engine,proof,substitution,law,ratioError;
+  let numericLeft=H.project(reference,options.initialPhysics.rows).tree,numericRight=right;
+  let numericRows=options.initialPhysics.rows,candidateRows=choices.rows;
+  if(options.previousPhysics?.usedFormula){
+    numericLeft=left;
+    numericRows=referenceRows;
+  }
   try{
     engine=statementProofEngine(left,right,{...mathOptions,familySource:reference,physical});
+    if(physical&&catalogue?.physicalLaws?.length){
+      law=formulas.check(reference,options.initialPhysics.rows,catalogue);
+      if(engine.dimensionStatus.ok&&law?.ok!==false&&recordKey(previous)!==recordKey(candidate)){
+        const forward=formulas.expand(previous,candidate,referenceRows,choices.rows,catalogue);
+        const backward=!forward&&formulas.expand(candidate,previous,choices.rows,referenceRows,catalogue);
+        if(forward?.mismatch||backward?.mismatch||law?.ok&&formulas.changedRatio(previous,candidate,catalogue)){
+          ratioError='Изменилось соотношение коэффициентов зарегистрированной формулы';
+          throw Error(ratioError);
+        }
+        if(forward||backward){
+          const expansion=forward||backward;
+          substitution={law:expansion.law,direction:forward?'expand':'fold'};
+          numericRows=forward?expansion.rows:referenceRows;
+          candidateRows=backward?expansion.rows:choices.rows;
+          numericLeft=forward?H.project(expansion.tree,numericRows).tree:left;
+          numericRight=backward?H.project(expansion.tree,candidateRows).tree:right;
+          const requirements=C.requirements(forward?numericLeft:numericRight,{...mathOptions,domain:engine.ambient});
+          if(requirements.unsupported.length||requirements.conditions.some(c=>
+              C.proveCondition(c,{...mathOptions,domain:engine.ambient})!==true))
+            throw Error('Не доказана ОДЗ подставляемой формулы');
+        }else{
+          const context={...mathOptions,domain:engine.ambient};
+          const reduced=formulas.guardedRoot(right,left,context);
+          const root=reduced||formulas.guardedRoot(left,right,context);
+          if(root){
+            substitution={direction:'principal-root',guards:root.guards};
+            numericLeft=reduced?left:root.tree;
+            numericRight=reduced?root.tree:right;
+            numericRows=referenceRows;
+          }
+        }
+        if(substitution){
+          engine=statementProofEngine(numericLeft,numericRight,{...mathOptions,physical,
+            comparisonRows:numericRows,resolvedCandidateRows:candidateRows});
+        }
+      }
+    }
     proof=compareStatementDirections(engine,mathOptions);
+    if(substitution)proof={...proof,substitution};
   }catch(error){
     proof=unavailableStatementProof(error);
   }
@@ -46,6 +107,7 @@ function evaluateStatements(reference,candidate,target,options,choices){
       proof.equivalent?(proof.method==='solution-set-normalization'?'Доказано совпадение точных множеств решений':'Доказаны оба направления следования'):
       refuted?'Найден точный контрпример для одного из направлений':'Доказательство обоих направлений не завершено',
     proof};
+  if(ratioError)Object.assign(trees,{status:'different',reason:ratioError});
   const correctDimensions=!!engine?.dimensionStatus.ok;
   const dimensionMismatch=engine?.dimensionStatus.reason==='incompatible-dimensions';
   const dimension={id:'dimensionalClasses',implemented:!!engine,ok:proof.equivalent&&correctDimensions,
@@ -56,13 +118,23 @@ function evaluateStatements(reference,candidate,target,options,choices){
     status:proof.equivalent?'match':'unknown',
     reason:proof.equivalent?'Обе области решений совпадают в исходной ОДЗ':'Включение множеств решений не подтверждено в обоих направлениях',
     preparedReference:proof.scope?.domain, preparedCandidate:proof.scope?.domain};
+  if(proof.rowComparison&&!proof.rowComparison.ok){
+    Object.assign(ranges,{ok:false,status:'different',
+      reason:'Изменилось решение отдельного неравенства. Проверьте границу и строгость знака.'});
+  }
   if(proof.equivalent&&!C.absoluteRange(right,{...mathOptions,domain:inherited})){
     Object.assign(ranges,{ok:false,status:'different',reason:'Каждое значение модуля должно быть неотрицательным (ABS001)'});
   }
-  const numeric=proof.equivalent&&physical?numericCheck.compare(H.project(reference,options.initialPhysics.rows).tree,right,{
-    ...mathOptions,registeredConditions:engine.ambient,referenceRows:options.initialPhysics.rows,candidateRows:choices.rows
+  const numeric=proof.equivalent&&physical?numericCheck.compare(numericLeft,numericRight,{
+    ...mathOptions,registeredConditions:engine.ambient,referenceRows:numericRows,candidateRows
   }):{id:'numericIntegrity',implemented:true,ok:proof.equivalent,status:proof.equivalent?'match':'unknown',
     reason:proof.equivalent?'Значения и условия подтверждены в обоих направлениях':'Двустороннее числовое подтверждение отсутствует'};
+  if(ratioError)Object.assign(numeric,{status:'different',reason:ratioError});
+  if(law){
+    numeric.registeredFormula=law;
+    if(!law.ok)Object.assign(numeric,{ok:false,status:'different',
+      reason:'Проверьте коэффициенты и константы формулы '+law.candidates.map(ids=>ids.join(' + ')).join(', ')});
+  }
   // Reflexivity certifies equivalence, never the truth of an assertion.
   // A contradiction can still be the equivalent result of solving an open equation.
   if(engine&&proof.equivalent&&numeric.ok){
@@ -75,16 +147,18 @@ function evaluateStatements(reference,candidate,target,options,choices){
       numeric.reason=truth.status==='false'?'Числовое утверждение ложно':'Истинность числового утверждения не подтверждена';
     }
   }
-  const factors=[trees,ranges,dimension,numeric],accepted=factors.every(factor=>factor.ok),conditional=!!numeric.conditional;
+  const factors=[trees,ranges,dimension,numeric],accepted=factors.every(factor=>factor.ok),conditional=!!numeric.conditional||
+    addedConditions.length>0||historyConditions.some(c=>c.source==='auto-physical-divisor');
   const result={accepted,fullyVerified:accepted&&!conditional,conditional,method:proof.method||'bidirectional-logic',target,factors,
     quantityChoices:{phase:'quantity-choice',decisions:choices.decisions,assumptions:choices.assumptions,limited:choices.limited,status:choices.status},
     pipeline:['quantity-choice','dimensional-class','domain','statement-inference','numeric-integrity'],
-    statementProof:proof,domainHistory:{mode:'source-domain-preserved',autoODZ:false,conditional,
-      narrowedThisStep:false,addedConditions:[],candidateAssumptionsCommitted:false}};
+    statementProof:proof,domainHistory:{mode:auto?'auto-component-domains':'source-domain-preserved',autoODZ:auto,conditional,
+      narrowedThisStep:addedConditions.length>0,addedConditions,candidateAssumptionsCommitted:accepted&&addedConditions.length>0}};
   if(accepted){
     const snapshot=H.capture(candidate,{session,registry,rows:choices.rows});
     // An alternative's assumptions and dimensions stay within its proof.
     snapshot.model.constraints=engine.dimensionAnchor.constraints;
+    if(substitution||options.previousPhysics?.usedFormula)snapshot.usedFormula=true;
     result.semanticSnapshot=snapshot;
     result.preservedSemanticDomain=engine.ambient;
     result.agreement={method:result.method,algebraicIdentity:false,dimensionalAgreement:true,
@@ -237,6 +311,6 @@ function evaluate(reference,candidate,target=chooseTarget(reference),options={})
   return result;
 }
 
-return {evaluate,logic,canConfirmTrees,chooseTarget,criteria,recordKey,hasRecord,deriveRestrictions,mathRuntime,
+return {evaluate,matchingDomains:formulas.matchingDomains,logic,canConfirmTrees,chooseTarget,criteria,recordKey,hasRecord,deriveRestrictions,mathRuntime,
   denominatorRestrictions,constructionRestrictions,accumulateDomains,physicalRestrictions};
 };

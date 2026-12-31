@@ -11,7 +11,7 @@ async function run(browser,width){
  page.setDefaultTimeout(6000);
  const errors=[];
  page.on('pageerror',e=>errors.push(e.message));
- await page.route('https://api.github.com/repos/Cube3-C3/Packages/commits/dev',r=>r.fulfill({json:{sha:'a'.repeat(40)}}));
+ await page.route('https://api.github.com/repos/Cube3-C3/Packages/commits/main',r=>r.fulfill({json:{sha:'a'.repeat(40)}}));
  await page.route(base+'**',r=>r.fulfill({path:path.join(root,r.request().url().slice(base.length)),headers:{'Access-Control-Allow-Origin':'*'}}));
  if(process.env.PROJECTION_HTTP_ONLY){
    await page.route('https://standalone.test/',r=>r.fulfill({path:path.join(root,'Projection/index.html')}));

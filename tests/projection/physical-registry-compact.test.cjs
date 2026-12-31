@@ -1,0 +1,70 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {test}=require('node:test');
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+const root=path.resolve(__dirname,'../..');
+const read=f=>fs.readFileSync(path.join(root,f),'utf8');
+const json=f=>JSON.parse(read(f));
+const {hydratePhysicalRegistry:decode}=require('../../shared/physical_registry.cjs');
+const q=json('Fis_data/quants.json'),u=json('Fis_data/usage.json'),p=json('Projection/content-policy.json'),units=json('Fis_data/units.json');
+const {quants,usage}=decode(q,u,p,units);
+const rows=Object.values(quants.quantities).flatMap(Object.values).flat();
+const byId=new Map(rows.map(r=>[r.id,r]));
+const semantic=(q,u)=>({q:Object.entries(q.quantities).flatMap(([kind,groups])=>Object.entries(groups).flatMap(([group,rows])=>rows.map(r=>({kind,group,id:r.id,dimension:r.dimension,math_kind:r.math_kind,invariance:r.invariance,history:r.history??null,reference_url:r.reference_url??null})))),u:Object.entries(u.usages).map(([id,rows])=>[id,rows.map(r=>({name_id:r.name_id,symbol:r.symbol,name:r.name,role:r.role,domains:r.domains,min_grade:r.min_grade,domain_min_grade:r.domain_min_grade??null,notation_kind:r.notation_kind,aliases:r.aliases??[],representation:r.representation??null}))]),notation:u.notation,people:q.history_people,history_metadata:q.history_metadata});
+test('migration preserves all registered identities, roles, domains, index semantics, ordering, grades and history from 6375c63',()=>{
+ const hash=crypto.createHash('sha256').update(JSON.stringify(semantic(quants,usage))).digest('hex');
+ assert.equal(hash,'ddb8194a215d1a9d541f998018ae77b27c62c038a5742775f1500276c0265b61');
+ assert.equal(rows.length,78);
+ assert.equal(Object.keys(u.symbols).length,72);
+ assert.equal(Object.values(usage.usages).flat().length,116);
+ for(const groups of Object.values(q.quantities))for(const group of Object.values(groups))for(const r of Object.values(group))assert.ok(Object.keys(r).every(k=>['dimension','math_kind','invariants','value'].includes(k)));
+ for(const groups of Object.values(u.symbols))for(const group of Object.values(groups))for(const r of Object.values(group))assert.deepEqual(Object.keys(r).sort(),['domains','name','role']);
+ assert.deepEqual(Object.keys(u.symbols.F),['Q004','Q008']);
+ assert.ok(!rows.some(r=>r.notes||r.notes_value));
+ assert.ok(!Object.values(usage.usages).flat().some(r=>r.notes));
+});
+test('exact constants, expressions, measured uncertainty and unknown uncertainty',()=>{
+ assert.equal(byId.get('C003').value,6.67430e-11);
+ assert.equal(byId.get('C003').uncertainty,1.5e-15);
+ assert.equal(byId.get('C003').exact,false);
+ assert.equal(byId.get('C006').uncertainty,undefined);
+ assert.ok(!byId.get('C006').coefficient_value);
+ assert.deepEqual(byId.get('C010').coefficient_value.expression,['integer','602214076000000000000000']);
+ assert.deepEqual(byId.get('C009').coefficient_value.expression,['/',['ref','constant','C002'],['*',['integer','2'],['symbol','pi']]]);
+ assert.equal(byId.get('C009').value,6.62607015e-34/(2*Math.PI));
+ assert.equal(byId.get('M001').value,Math.PI);
+ assert.equal(byId.get('M002').value,Math.E);
+ assert.equal(byId.get('M003').value,(1+Math.sqrt(5))/2);
+ assert.equal(byId.get('M003').exact,false);
+ assert.ok(Math.abs(byId.get('M004').value-0.5772156649015329)<1e-14);
+ assert.equal(byId.get('M009').value,2*Math.PI);
+ assert.equal(byId.get('M010').value,'0 + 1i');
+ assert.equal(byId.get('C004').coefficient_value.exact,true);
+});
+test('both generated runtime mirrors are identical and legacy contracts are idempotent',()=>{
+ for(const file of ['Projection/src/data.js','Projection/index.html','Matchin/editor-core.js','Matchin/build/Matchin.html']){
+  const text=read(file),a=text.indexOf('// BEGIN PHYSICAL REGISTRY CODEC'),b=text.indexOf('// END PHYSICAL REGISTRY CODEC',a);
+  assert.ok(a>=0&&b>a,file);
+  const fn=new Function(text.slice(text.indexOf('\n',a)+1,b)+'\nreturn hydratePhysicalRegistry;')();
+  assert.equal(fn.toString().replace(/\s+/g,' '),decode.toString().replace(/\s+/g,' '),file);
+  assert.deepEqual(fn(q,u,p,units),{quants,usage},file);
+ }
+ assert.deepEqual(decode(quants,usage,p,units),{quants,usage});
+ assert.throws(()=>decode(q,usage,p,units),/Mixed/);
+ assert.throws(()=>decode(q,u,{},units),/compact physical registry/);
+});
+test('new quantities and usages are declarative; invalid references, duplicate IDs and cycles fail closed',()=>{
+ const fresh=()=>[structuredClone(q),structuredClone(u),structuredClone(p),units];
+ let [a,b,c,d]=fresh();
+ a.quantities['математическая константа'].фундаментальная.silverRatio={dimension:'[1]',math_kind:'scalar',invariants:['invariant','инвариантна'],value:'1+√2'};
+ b.symbols['δ']??={};b.symbols['δ'].silverRatio={silverUsage:{name:['Silver ratio','Серебряное сечение'],role:'silver_ratio',domains:['mathematics']}};
+ c.physical_registry.usage_contexts.silverUsage={min_grade:9};
+ const added=decode(a,b,c,d);
+ assert.equal(added.quants.quantities['математическая константа'].фундаментальная.at(-1).value,1+Math.sqrt(2));
+ assert.equal(added.usage.usages.silverRatio[0].notation_kind,'fixed');
+ [a,b,c,d]=fresh();b.aliases.bad='noSuchUsage';assert.throws(()=>decode(a,b,c,d),/alias/);
+ [a,b,c,d]=fresh();delete c.physical_registry.usage_contexts.S014;assert.throws(()=>decode(a,b,c,d),/Missing usage context/);
+ [a,b,c,d]=fresh();b.symbols.F.Q004.S027=structuredClone(b.symbols.F.Q008.S027);assert.throws(()=>decode(a,b,c,d),/Invalid usage/);
+ [a,b,c,d]=fresh();a.quantities['физическая величина']['фундаментальная константа'].C002.value='C009';assert.throws(()=>decode(a,b,c,d),/Cyclic/);
+ [a,b,c,d]=fresh();a.quantities['физическая величина']['фундаментальная константа'].C001.value='globalThis.alert(1)';assert.throws(()=>decode(a,b,c,d),/Invalid constant expression/);
+});

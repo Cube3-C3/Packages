@@ -258,6 +258,7 @@ def main():
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch(executable_path=args.chromium)
             context = browser.new_context(permissions=["clipboard-read", "clipboard-write"], reduced_motion="reduce")
+            context.add_init_script("localStorage.setItem('matchin.tour.v1','1')")
             page = context.new_page()
             errors = []
             page.on("pageerror", lambda error: errors.append(str(error)))

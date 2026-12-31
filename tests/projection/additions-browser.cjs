@@ -27,12 +27,12 @@ async function run(browser){
   const file=url.slice(base.length).split('?')[0];
   if(file.endsWith('.html')||file.endsWith('.mjs'))return r.fulfill({path:path.join(root,file)});
   requests.push(file);
-  if(mode==='missing'&&file==='Fis_data/usages.json')return r.fulfill({status:404});
+  if(mode==='missing'&&['Fis_data/usage.json','Fis_data/usages.json'].includes(file))return r.fulfill({status:404});
   const data=require(path.join(root,file));
   const json=mode!=='base'&&additions[file]?append(data,additions[file]):data;
   if(mode==='broken'&&file==='math_data/knowledge.contexts.json')json.links.push(['resources:runBook','formulas:missing']);
-  if(mode==='badGraph'&&file==='Fis_data/physi_formulas.catalog.json'){
-   json.formulas[json.formulas.length-1]={...json.formulas.at(-1),scene_bindings:[{sceneId:'translational',phenomenon:'straight',graphIds:['missing'],forms:['source']}]};
+  if(mode==='badGraph'&&file==='Projection/content-policy.json'){
+   json.law_registry.formulas.entries.P900={...json.law_registry.formulas.entries.P900,scene_bindings:[{sceneId:'translational',phenomenon:'straight',graphIds:['missing'],forms:['source']}]};
   }
   return r.fulfill({json});
  });
@@ -44,7 +44,7 @@ async function run(browser){
   requests.length=0;mode=value;
   await page.evaluate(()=>document.querySelector('#refresh').click());
   await page.waitForFunction(()=>!document.querySelector('#refresh').disabled);
-  assert.equal(new Set(requests).size,12);
+  assert.equal(new Set(requests).size,value==='missing'?13:12);
  };
  const search=async q=>{
   if(!await page.isVisible('#search'))await page.click('#searchToggle');
@@ -61,8 +61,8 @@ async function run(browser){
  await tile('quantities:runLength').click();
  await opened('quantities:runLength');
  assert.match(await dialog.innerText(),/Длина разбега/i);
- await dialog.locator('[data-law="formulas:runLaw"]').first().click();
- await opened('formulas:runLaw');
+ await dialog.locator('[data-law="formulas:P900"]').first().click();
+ await opened('formulas:P900');
  await dialog.locator('math [data-quantity="runLength"]').first().waitFor();
  assert.equal(await dialog.locator('details').count(),0);
  await dialog.locator('.post-bar .category').waitFor();
@@ -70,13 +70,13 @@ async function run(browser){
  await dialog.locator('.etude-track [data-key="etudes:runStudy"] .study-stage').click();
  await dialog.locator('projection-scene-player canvas').waitFor();
  assert.equal(await dialog.locator('projection-scene-player').evaluate(n=>n.control.getState().graphId),'s');
- assert.equal(await dialog.locator('[data-law-id="runLaw"]').getAttribute('data-active'),'true');
+ assert.equal(await dialog.locator('[data-law-id="P900"]').getAttribute('data-active'),'true');
  await back();
- await opened('formulas:runLaw');
+ await opened('formulas:P900');
  assert.equal(await dialog.locator('.post-bar .heart').getAttribute('aria-pressed'),'true');
  await dialog.locator('.post-bar .heart').click();
  await back();await back();
- for(const key of ['blocks:silverSymbol','quantities:silverRatio','transformations:doubleSum','inference:squareEquality','geometry:equalRadii']){
+ for(const key of ['blocks:silverSymbol','quantities:silverRatio','transformations:T900','inference:E900','geometry:equalRadii']){
   await search(key.split(':')[1]);
   await tile(key).locator('.knowledge-title').click();
   await opened(key);
@@ -101,8 +101,8 @@ async function run(browser){
  await search('runPost');
  await tile('knowledge-post:runPost').locator('.knowledge-title').click();
  assert.equal(await dialog.locator('.knowledge-context-rule').count(),2);
- await dialog.locator('.knowledge-rule-open[data-member="formulas:runLaw"]').click();
- await opened('formulas:runLaw');await back();await back();
+ await dialog.locator('.knowledge-rule-open[data-member="formulas:P900"]').click();
+ await opened('formulas:P900');await back();await back();
  await search('runSeries');
  await tile('etudes:runSeries').locator('.series-cover').click();
  const stage=dialog.locator('.series-stage');
@@ -130,7 +130,7 @@ async function run(browser){
  const state=await player.evaluate(n=>n.control.getState());
  assert.equal(state.phenomenon,'straight');
  await player.locator('.equations').click();
- await dialog.locator('[data-law-id="runLaw"]').waitFor();
+ await dialog.locator('[data-law-id="P900"]').waitFor();
  await back();
  const click=async selector=>{
   await page.evaluate(sel=>new Promise(resolve=>{

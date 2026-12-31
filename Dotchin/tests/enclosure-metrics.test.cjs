@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const ui=fs.readFileSync(path.join(__dirname,'../interface.js'),'utf8');
-const api=new Function('rect',ui.slice(ui.indexOf('function enclosureMetrics('),ui.indexOf('function enclosureSnapshot('))+';return {enclosureMetrics,enclosureAxis,enclosureFor,radicalMetrics,fencePairs}')(n=>n.r);
+const api=new Function('rect',ui.slice(ui.indexOf('function enclosureMetrics('),ui.indexOf('function fencePath('))+';return {enclosureMetrics,enclosureAxis,enclosureFor,radicalMetrics,fencePairs}')(n=>n.r);
 const {enclosureMetrics:M,enclosureAxis:A,enclosureFor:F,radicalMetrics:R,fencePairs:P}=api;
 const plain=M(50,35,65,34),upper=M(50,8,65,34),lower=M(50,35,92,34),stack=M(50,8,65,34,true);
 assert.equal(plain.axis,50);assert.equal(plain.up,plain.down);assert.equal(upper.up,upper.down);assert.equal(lower.up,lower.down);assert.equal(upper.height,lower.height);

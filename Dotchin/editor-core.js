@@ -24,7 +24,7 @@ const nodeText = n => [...characters(n)].map(t => t.char).join('');
 const statementOperators = R => [...R.comparison,R.membership.operator,...R.logical];
 const vacantOperand = f => f.expecting && f.target?.hole && !f.exp.parts.includes(f.target);
 const divisionSign = t => t?.role === 'operator' && ['/', '÷'].includes(t.char);
-const productNode = n => n?.kind === 'binod' && ['*','×','·','/','÷'].includes(n.meta.operator);
+const productNode = n => n?.kind === 'binod' && ['*','×','·',':','/','÷'].includes(n.meta.operator);
 const signedPrefix = n => n?.kind === 'unod' && n.meta.position === 'prefix' && ['+', '-', '−', '±'].includes(n.parts[0]?.char);
 
 // Both source-driven and spatial groups propose ordinary paired symbols.
@@ -186,10 +186,10 @@ offers() {
       const { name, signature } = powered;
       add('function.power-call', name, 'argument_list', '(', c => c === '(', t => this.startCall(f, name, t, powered));
       if (signature.arity === 1) add('function.power-compact', name, 'argument', 'аргумент',
-        c => R.alphabets.letter(c) || powered.power.parts[2]?.meta.grouped && R.alphabets.digit(c), t => this.startImplicitCall(f, name, t, powered));
+        c => R.alphabets.letter(c) || powered.power.parts[2]?.meta?.grouped && R.alphabets.digit(c), t => this.startImplicitCall(f, name, t, powered));
       add('function.compact-open', name, 'argument', 'начало списка',
         c => explicitArgumentStart(c) || signature.arity > 1 &&
-          (R.alphabets.letter(c) || powered.power.parts[2]?.meta.grouped && R.alphabets.digit(c)), (t, context) => this.startCompactList(f, name, t, context, powered));
+          (R.alphabets.letter(c) || powered.power.parts[2]?.meta?.grouped && R.alphabets.digit(c)), (t, context) => this.startCompactList(f, name, t, context, powered));
     }
     if (f.expecting) {
       const dimensionLink = this.binaryForTarget(f);
@@ -199,7 +199,7 @@ offers() {
       // A bare unit continuation needs an adjacent dimensional operand.
       const dimensionOwner = dimensionLeft?.kind === 'quantity' ||
         ['unit_name', 'compound_unit'].includes(dimensionLeft?.kind);
-      if (dimensionOwner && ['*', '/'].includes(operator?.char) && this.permit('unit.continuation', operator)) {
+      if (dimensionOwner && ['*', '/', ':'].includes(operator?.char) && this.permit('unit.continuation', operator)) {
         const unitCandidate = this.make('unit_name', f.target.id, [], { registration: 'pending', dimensionOperand: true });
         add('dimension.unit.start', unitCandidate, 'name', 'буква ЕИ', c => (R.alphabets.letter(c) || c === '°') && this.unitPrefix(c), t => {
           const unit = unitCandidate;
@@ -342,10 +342,10 @@ membershipOffers(out, f, prospective) {
     if (f.frameKind === 'domain') {
       const list = f.node, closes = config.ranges[list.meta.openGlyph];
       const empty = f.target?.hole && f.exp.parts[0] === f.target;
-      if ((ready || empty && f.replayDomainBoundary) && this.argumentCapacity(list))
+      if ((ready || empty && f.replayDomainBoundary || f.replayOwnSeparator) && this.argumentCapacity(list))
         add('domain.separator',list,'separator',config.separator,comma,t => this.nextArgument(f,t));
       else if (ready) deny(comma,'Превышено максимальное число аргументов ОДЗ',list,'REJECT_LIMIT');
-      const close = c => closes.includes(c);
+      const close = c => domainPair(this.R,list.meta.openGlyph,c);
       const slots = argumentSlots(list);
       const complete = ready && slots.length >= list.meta.minArity && slots.every(n => this.complete(n));
       if (complete || f.replayFence && close(f.replayFence.char))
@@ -470,6 +470,8 @@ splitVariableCandidate(f, variable, settle = false) {
       operator: '*', priority: this.R.arithmetic['*'].priority, implicit: true
     });
     if (!this.replace(f.exp, variable, chain)) return null;
+    // A list may still reference the variable replaced by this product.
+    this.syncArgumentScopes();
     f.last = factors.at(-1);
     return f.last;
   },
@@ -636,6 +638,7 @@ extractMaximalCandidate(f, t, context = {}, force = false) {
     const start = run.length - [...alias].length;
     const prefix = factors.slice(0, factors.length - run.length + start);
     const scalarStart = prefix.findLastIndex(node => !this.quantityScalar(node)) + 1;
+    if (this.R.preferVariableSuffix?.(alias, prefix.at(-1))) return false;
     const scalar = this.makeImplicitChain(prefix.slice(scalarStart));
     if (!scalar) return false;
     const chosen = run.slice(start);
@@ -684,7 +687,8 @@ poweredFunctionCandidate(f) {
       const [name, operator, exponent] = power.parts;
       if (power.kind !== 'binod' || operator?.char !== '^' || name?.kind !== 'variable' || name.meta.indexed) continue;
       const signature = Object.hasOwn(this.R.functions, nodeText(name)) ? this.R.functions[nodeText(name)] : null;
-      if (signature?.arity && this.complete(exponent) && [...characters(exponent)].at(-1)?.id === tail?.id)
+      if (signature?.arity && (this.complete(exponent) && [...characters(exponent)].at(-1)?.id === tail?.id ||
+        f.replayCall && exponent?.hole && f.last===power && tail?.id===operator.id))
         return { power, name, signature };
     }
     return null;
@@ -725,9 +729,10 @@ attachFirstArgument(inner, t) {
     this.attach(inner, argument);
   },
 startCompactList(f, variable, t, context, reading = null) {
+    if (context.preserveSlots) return {reject:'Ожидается восстановление границы списка'};
     const opener = { id: `open:${t.id}`, char:'(', origin:'AUTO', cause:t.id,
       wasAccepted:true, placement:{ law:reading ? 'function.power-call' : 'variable.call' } };
-    if (this.tokens.length >= this.R.limits.symbols) return { reject:'Лимит числа символов' };
+    if (this.tokens.length >= this.R.limits.sourceTokens) return { reject:'Лимит числа символов' };
     const failure = this.startCall(f, variable, opener, reading);
     if (failure?.reject) return failure;
     this.tokens.splice(this.tokens.length - 1, 0, opener);
@@ -917,6 +922,7 @@ liftCollection(frame, col) {
       this.setRoot(parent, col); parent.last = col;
     } else if (parent.frameKind === 'group' && parent.allowCollection && !parent.relation) {
       const old = parent.root, opening = old.parts.find(p => p.role === 'open');
+      if (!opening) return; // A virtual group has no authored opening to lift.
       const outer = this.make('collection', `group:${opening.id}`, [opening, col], { ...old.meta, level: 'collection' });
       this.token(opening, outer, 'open'); this.setRoot(parent, outer); parent.collection = outer; parent.relation = col; parent.last = col;
       this.liftCollection(parent, outer);
@@ -1173,9 +1179,11 @@ const block = (name, family, slots, extra = {}) => ({ name, family, slots, ...ex
 const registry = {
   executor,
   version: 'Dochin 1.5 / profile-3-dimensional-flow',
-  limits: { interpretations:128, symbols: 4096, nodes: 768, depth: 40, digits: 64, name: 64, index: 24, members: 128 },
+  limits: { interpretations:128, symbols:128, boundaries:32, floors:5, groups:8, collections:3,
+    functions:3, powers:3, roots:3, indices:3, digits:128, name:128, index:128, members:128,
+    nodes:768, depth:40, sourceTokens:4096 },
   blocks: {
-    unod: block('УНОД', 'operation', ['operator', 'operand'], { prefix: ['+', '-', '−', '√', '¬', '±'], postfix: ['!'], circumfix: ['|', '|'], priority: 30 }),
+    unod: block('УНОД', 'operation', ['operator', 'operand'], { prefix: ['+', '-', '−', '√', '¬', '±'], postfix: ['!', '%', '‰'], scales: {'%':1/100, '‰':1/1000}, circumfix: ['|', '|'], priority: 30 }),
     binod: block('БИНОД', 'operation', ['left', 'operator', 'right']),
     integer: block('Целая часть', 'numeric', ['digits'], { alphabet: 'digit', limit: 'digits' }),
     fractional: block('Дробная часть', 'numeric', ['digits', 'periodic?'], { alphabet: 'digit', limit: 'digits' }),
@@ -1198,7 +1206,7 @@ const registry = {
   arithmetic: {
     '±': { priority: 10, associativity: 'left' }, '+': { priority: 10, associativity: 'left' }, '-': { priority: 10, associativity: 'left' }, '−': { priority: 10, associativity: 'left' },
     '*': { priority: 20, associativity: 'left' }, '×': { priority: 20, associativity: 'left' }, '·': { priority: 20, associativity: 'left' },
-    '/': { priority: 20, associativity: 'left' }, '÷': { priority: 20, associativity: 'left' },
+    ':': { priority: 20, associativity: 'left', inline:true }, '/': { priority: 20, associativity: 'left' }, '÷': { priority: 20, associativity: 'left' },
     '^': { priority: 40, associativity: 'right' }
   },
   comparison: ['=', '≠', '<', '>', '≤', '≥'],
@@ -1265,7 +1273,7 @@ const registry = {
     mole: { canonical: 'моль', dimensions: { N: 1 } },
     ohm: { canonical: 'Ом', dimensions: { M: 1, L: 2, T: -3, I: -2 } }
   },
-  implicitMultiplication: true,
+  implicitMultiplication: true, indexBoundaryExit:true,
   auto: { period: false, arguments: false, freeGroup: false, module: false },
   alphabets: {
     digit: c => /^[0-9]$/u.test(c),
@@ -1359,6 +1367,8 @@ function normalizeDimension(tree, R = registry) {
   const kids = n => (n?.parts || []).filter(p => p && typeof p === 'object' && p.kind);
   const textOf = n => (n?.parts || []).map(p => p?.char || (p?.kind ? textOf(p) : '')).join('');
   const opOf = n => n?.meta?.operator || n?.meta?.op || n?.parts?.find(p => p?.role === 'operator')?.char;
+  const scaleOf=n=>n?.kind==='unod'&&n.meta.position==='postfix'
+    ? R.blocks.unod.scales?.[opOf(n)] : undefined;
   const numeric = n => {
     if (!n) return NaN;
     if (n.kind === 'number' || n.kind === 'integer') return Number(textOf(n).replace(',', '.'));
@@ -1367,6 +1377,7 @@ function normalizeDimension(tree, R = registry) {
     if (n.kind === 'unod' && kids(n).length === 1) {
       const operator = n.parts.find(p => p?.role === 'operator')?.char;
       const value = numeric(kids(n)[0]);
+      if(scaleOf(n)!=null)return value*scaleOf(n);
       return operator === '-' || operator === '−' ? -value : operator === '+' ? value : NaN;
     }
     return NaN;
@@ -1388,6 +1399,10 @@ function normalizeDimension(tree, R = registry) {
     return exponent;
   };
   const addScalar = (out, scalar, power) => {
+    if(scaleOf(scalar)!=null){
+      out.coefficient*=Math.pow(scaleOf(scalar),power);
+      return addScalar(out,kids(scalar)[0],power);
+    }
     if (scalar.meta?.derived && isPower(scalar)) {
       const [base, exponent] = kids(scalar);
       addScalar(out, base, power * exponentOf(exponent));
@@ -1446,6 +1461,7 @@ function normalizeDimension(tree, R = registry) {
       if (c.length !== 1) throw Error('Унарный скалярный операнд неполон');
       const out = walk(c[0], power);
       const operator = n.parts.find(p => p?.role === 'operator')?.char;
+      if(scaleOf(n)!=null)out.coefficient*=Math.pow(scaleOf(n),power);
       if (operator === '-' || operator === '−') out.coefficient *= Math.pow(-1, power);
       return out;
     }
@@ -1470,9 +1486,9 @@ function normalizeDimension(tree, R = registry) {
       const explicitOps = n.parts.filter(p => p?.role === 'operator').map(p => p.char);
       let explicitIndex = 0;
       const chainOps = c.slice(1).map((_, i) => n.meta.implicit || n.meta.implicitGaps?.includes(i + 1) ? '*' : explicitOps[explicitIndex++]);
-      if (chainOps.some(value => value !== '*' && value !== '/')) throw Error(`Недопустимый оператор размерности: ${chainOps.find(value => value !== '*' && value !== '/')}`);
+      if (chainOps.some(value => !['*','×','·','/',':','÷'].includes(value))) throw Error(`Недопустимый оператор размерности: ${chainOps.find(value => !['*','×','·','/',':','÷'].includes(value))}`);
       let out = walk(c[0], power);
-      for (let i = 1; i < c.length; i++) out = combine(out, walk(c[i], chainOps[i - 1] === '*' ? power : -power));
+      for (let i = 1; i < c.length; i++) out = combine(out, walk(c[i], ['*','×','·'].includes(chainOps[i - 1]) ? power : -power));
       return out;
     }
     throw Error(`Узел ${n.kind} не является допустимой частью размерности`);
@@ -1496,10 +1512,63 @@ function normalizeDimension(tree, R = registry) {
 
 
 // module: core.js
+// Cost is computed from the resolved tree, never from intermediate replay
+// prefixes. A pending delimiter still occupies one physical boundary.
+function rowFailure(b) {
+  const limits=b.R.limits, depth={groups:0,collections:0,functions:0,powers:0,roots:0};
+  let boundaries=0, failure=null;
+  const fence=t=>t.role==='open'||t.role==='close'||/^[()[\]{}|‖]$/u.test(t.char);
+  const cost=t=>{
+    if(fence(t)){
+      if(!t.autoGroup)boundaries++;
+      return 0;
+    }
+    return sourceSymbols(t).length;
+  };
+  const labels={groups:'групп выражения',collections:'групп коллекции',functions:'функций',powers:'степеней',roots:'корней'};
+  function visit(n){
+    const grouped=n.meta.grouped&&!n.parts.some(p=>p.autoGroup);
+    const radical=n.kind==='unod'&&n.parts[0]?.char==='√'||n.kind==='function'&&['root','sqrt'].includes(n.meta.symbol);
+    const axis=radical?'roots':n.kind==='function'?'functions':
+      n.kind==='binod'&&n.meta.operator==='^'?'powers':
+      grouped&&n.kind==='collection'?'collections':grouped&&n.kind==='expression'?'groups':null;
+    if(axis && ++depth[axis]>limits[axis])failure??='Лимит вложенности '+labels[axis];
+    if(n.kind==='index_list'&&n.meta.items.length>limits.indices)failure??='Лимит числа индексов';
+    let width=0, floors=1, division=false;
+    for(const p of n.parts){
+      if(isToken(p)){
+        if(divisionSign(p)){division=true;continue;}
+        width+=cost(p);
+      }else if(isNode(p)||p?.hole){
+        const child=isNode(p)?visit(p):{width:0,floors:1};
+        if(division){
+          width=Math.max(width,child.width);
+          floors+=child.floors;
+          division=false;
+        }else{
+          width+=child.width;
+          floors=Math.max(floors,child.floors);
+        }
+      }
+    }
+    if(axis)depth[axis]--;
+    return {width,floors};
+  }
+  const row=visit(b.top.root);
+  for(const d of b.drafts)row.width+=cost(d.token);
+  if(boundaries>limits.boundaries)return 'Лимит числа биграниц';
+  if(row.floors>limits.floors)return 'Лимит этажей дроби';
+  if(row.width>limits.symbols)return 'Лимит числа символов';
+  return failure;
+}
+
 const defaultRegistry = registry;
 
 let serial = 0;
 const clone = x => structuredClone(x);
+// A replay owns a disposable assembler. On a failed proposal retry with
+// per-event snapshots, so retained drafts have the exact rollback state.
+const retryWithSnapshots = Symbol('retryWithSnapshots');
 const isSymbolOffset = (text, offset) => {
   if (!Number.isInteger(offset) || offset < 0 || offset > text.length) return false;
   const left = text.charCodeAt(offset - 1), right = text.charCodeAt(offset);
@@ -1550,7 +1619,7 @@ class Assembler {
     const explicitOps = n.parts.filter(p => isToken(p) && p.role === 'operator').map(p => p.char);
     let explicitIndex = 0;
     const chainOps = c.slice(1).map((_, i) => n.meta.implicit || n.meta.implicitGaps?.includes(i + 1) ? '*' : explicitOps[explicitIndex++]);
-    if (chainOps.every(value => value === '*' || value === '/')) return c.every(child => this.unitExpressionShape(child));
+    if (chainOps.every(value => value === '*' || value === '/' || value === ':')) return c.every(child => this.unitExpressionShape(child));
     if (c.length !== 2 || chainOps[0] !== '^') return false;
     return op === '^' && this.unitExpressionShape(c[0]) && signedInteger(c[1]);
   }
@@ -1600,7 +1669,7 @@ class Assembler {
         return base ? preserve(node, [operands[0]], [base]) : null;
       }
       const operators = node.parts.filter(p => p.role === 'operator');
-      if (!operators.length || !operators.every(p => ['*', '/'].includes(p.char))) return null;
+      if (!operators.length || !operators.every(p => ['*', '/', ':'].includes(p.char))) return null;
       const parts = operands.map(plan);
       return parts.every(Boolean) ? preserve(node, operands, parts) : null;
     };
@@ -1613,7 +1682,7 @@ class Assembler {
     if (!product) return false;
     const left = product.parts.at(-2), previous = product.parts.at(-3);
     const adjacent = product.meta.implicit && this.quantityScalar(left) && this.complete(left);
-    const continuation = ['*', '/'].includes(left?.char) && previous?.kind === 'quantity' && this.permit('unit.continuation', left);
+    const continuation = ['*', '/', ':'].includes(left?.char) && previous?.kind === 'quantity' && this.permit('unit.continuation', left);
     if (!adjacent && !continuation) return false;
     const apply = this.groupedUnitPlan(group);
     if (!apply) return false;
@@ -1673,7 +1742,7 @@ class Assembler {
           const at = candidate.parts.findIndex(part => contains(part));
           const right = candidate.parts[at], operator = candidate.parts[at - 1];
           const quantity = candidate.parts[at - 2], op = operator?.char;
-          if (quantity?.kind === 'quantity' && ['*', '/'].includes(op) &&
+          if (quantity?.kind === 'quantity' && ['*', '/', ':'].includes(op) &&
               this.permit('unit.continuation', operator) && this.unitExpressionShape(right)) {
             const unitIndex = quantity.parts.findIndex(p => isNode(p) && ['unit_name', 'compound_unit'].includes(p.kind));
             if (unitIndex >= 0) {
@@ -1764,7 +1833,9 @@ class Assembler {
   closesImplicitArgument(f, t) {
     if (f.frameKind !== 'arguments' || !f.node.meta.implicit || f.expecting) return false;
     if (this.R.alphabets.letter(t.char) || this.R.alphabets.digit(t.char) || Object.hasOwn(this.R.groups, t.char)) return false;
-    if (f.power && t.char === '^' && f.last?.kind === 'variable' && Object.hasOwn(this.R.functions, nodeText(f.last))) return false;
+    // In a compact call the last operand still owns its power. A real
+    // closing fence has already returned control to the enclosing frame.
+    if(t.char==='^')return false;
     if (f.power && f.node.meta.closed && Object.hasOwn(this.R.arithmetic, t.char)) return true;
     // After an operand, a dual-role sign is a binary boundary, not a prefix.
     return Object.hasOwn(this.R.arithmetic,t.char) || !this.R.blocks.unod.prefix.includes(t.char);
@@ -1865,7 +1936,7 @@ class Assembler {
       const fallback = t.char === '(' && !this.permit('function.explicit', t) ||
         t.char === '^' && !this.permit('function.power-name', t);
       const variable = active.last?.kind === 'variable' ? active.last : fallback ? this.rightmostVariable(active.last) : null;
-      if (variable) this.splitVariableCandidate(active, variable, fallback);
+      if (variable) this.splitVariableCandidate(active, variable, fallback || context.settleClose);
     }
     if (source === 'REPLAY' && active.last?.kind === 'variable' &&
         signatureOf(this.R, nodeText(active.last))?.arity > 1 &&
@@ -1878,11 +1949,32 @@ class Assembler {
     // The top-level empty slot still admits a fresh reading of the token.
     const previous = original.placement;
     const previousScope = original.address?.touching?.includes(frame.node?.id || frame.exp.id);
-    const continuation = source === 'REPLAY' && vacantOperand(frame) &&
+    // An old neighbour of a power is still outside its empty upper slot.
+    // Resume the same owner before asking for implicit factors or postfixes.
+    const replay=source==='REPLAY'&&previousScope&&previous?.level===this.stack.length-1;
+    if(replay&&t.char!=='^'&&vacantOperand(frame)&&original.address?.owner){
+      const host=[...walk(frame.exp)].find(n=>n.id===original.address.owner&&
+        n.meta.operator==='^'&&n.parts[2]===frame.target);
+      if(host){
+        frame.last=host;frame.target=null;frame.expecting=false;
+      }
+    }
+    const missingBase=source==='REPLAY'&&t.char==='^'&&previous?.law==='binary.link'&&
+      (frame.expecting||original.vacantAfter!==undefined&&original.vacantAfter===(this.tokens.at(-1)?.id??null));
+    if(missingBase&&!frame.expecting){
+      const vacancy=hole(t.id,'left');
+      this.attachImplicitFactor(frame,this.rightmostFactor(frame.last),vacancy,t.id);
+      frame.target=vacancy;frame.expecting=true;frame.last=null;
+    }
+    if(!missingBase)delete t.vacantAfter;
+    const continuation = missingBase ? previous : source === 'REPLAY' && vacantOperand(frame) &&
       (previous?.law === 'binary.link' || statementOperators(this.R).includes(t.char)) && previous &&
       previousScope && previous.slot === previousRole && previous.level === this.stack.length - 1 ? previous : null;
     frame.replayContinuation = continuation;
+    frame.replayCall=replay&&previous?.law==='function.power-call';
     frame.replayDomainBoundary = source === 'REPLAY' && !!original.wasAccepted;
+    // Keep an existing slot boundary while a nested operand is unfinished.
+    frame.replayOwnSeparator = frame.replayDomainBoundary && previousRole === 'separator' && original.owner === frame.node?.id;
     frame.replayFence = (source === 'REPLAY' || t.spatialFence) && (opening && t.pairedWith === opening || frame.waitingClose === t.id) &&
       !context.strict?.has(t.id) && ['arguments', 'module', 'group', 'domain'].includes(frame.frameKind) ? t : null;
     const address = this.address(); t.address = address; let offers = this.offers();
@@ -1905,13 +1997,14 @@ class Assembler {
         }
       }
     }
-    frame.replayFence = null; frame.replayContinuation = null; frame.replayDomainBoundary = false;
+    frame.replayOwnSeparator = false; frame.replayFence = null; frame.replayContinuation = null; frame.replayDomainBoundary = false;
     const separator = !continuation && source !== 'REPLAY' && source !== 'AUTO' && t.char === '(' &&
       !t.spatialCause?.explicitGroup && !frame.expecting && frame.frameKind === 'arguments' && this.complete(frame.root) &&
       context.simplifiedArguments && offers.find(offer => offer.law === 'arguments.separator');
     if (separator) { t.char = ';'; t.reconstructedFrom = '('; }
     const whiteFilters = offers.map(p => ({ law: p.law, owner: p.owner, ownerKind: p.ownerKind, proposer: p.proposer, role: p.role, accepts: p.accepts }));
     let plans = separator ? [separator] : offers.filter(p => p.match(t.char) && (!continuation || p.law === continuation.law));
+    if (context.preserveSlots?.operandStarts?.has(t.id)) plans=plans.filter(p=>p.law!=='function.implicit-call');
     const compact = plans.find(plan => plan.law === 'function.compact-open');
     if (compact) {
       const name = nodeText([...walk(this.frame.exp)].find(n => n.id === compact.owner));
@@ -2036,7 +2129,7 @@ class Assembler {
     if (this.blocked) {
       return wait('REJECT_DEPENDENCY', 'Сначала разрешите адрес предшествующей правки', [], this.blocked);
     }
-    if (this.tokens.length >= this.R.limits.symbols) {
+    if (this.tokens.length >= this.R.limits.sourceTokens) {
       return wait('REJECT_LIMIT', 'Лимит числа символов');
     }
     if (!plans.length && integrations.some(({ rule }) => rule.provisional) &&
@@ -2052,6 +2145,10 @@ class Assembler {
     if (plans.length !== 1) {
       const choices = plans.map(p => ({ law: p.law, owner: p.owner, label: p.choice || p.role }));
       const denial = !plans.length && this.denials?.find(d => d.match(t.char));
+      // A suspended inner call cannot claim the outer list's separator.
+      if (survivor && context.preserveSlots?.ends?.has(t.id) && original.role==='separator' &&
+          denial?.owner && denial.owner!==original.owner)
+        return wait('WAIT_STRUCTURE','Ожидается восстановление списка аргументов');
       return wait(plans.length ? 'WAIT_ADDRESS' : denial?.outcome || (denial ? 'REJECT_LIMIT' : 'REJECT_UNADDRESSED'), plans.length ? 'Равноправные адреса' : denial?.reason || 'Нет совместимого предложения по этому адресу', choices);
     }
     const plan = plans[0];
@@ -2063,7 +2160,7 @@ class Assembler {
     // A surviving boundary is reassigned by the current context on replay.
     // The stack and offers still enforce nesting and compatible glyphs.
     delete t.pairedWith;
-    const before = clone({ top: this.top, stack: this.stack });
+    const before = context.disposable ? null : clone({ top: this.top, stack: this.stack });
     const tokenCount = this.tokens.length;
     this.tokens.push(t);
     const result = plan.apply(t, context);
@@ -2078,6 +2175,7 @@ class Assembler {
     const owners = [...walk(this.top.root)].filter(n => n.parts.some(p => isToken(p) && p.id === t.id));
     const failure = result?.reject || (occurrences.length !== 1 || owners.length !== 1 || owners[0].id !== t.owner || !t.role ? 'Предложение не разрешилось в единственное структурное размещение' : null) || this.resourceFailure();
     if (failure) {
+      if (!before) throw retryWithSnapshots;
       this.top = before.top; this.stack = before.stack; delete t.owner; delete t.role;
       this.tokens.length = tokenCount;
       return wait('REJECT_CONSTRAINT', failure);
@@ -2090,6 +2188,10 @@ class Assembler {
     return { admitted: true, token: t, entry, consumed: result?.consumed ?? (integration ? tail.id : null) };
   }
 
+}
+
+function domainPair(R, open, close) {
+  return R.membership.ranges[open]?.includes(close) ?? false;
 }
 
 class BoundaryAddresses {
@@ -2108,6 +2210,7 @@ class BoundaryAddresses {
   boundaryMatch(type,side,glyph,opening=null) {
     const p=Object.values(this.R.enclosures).find(p=>p.kinds.includes(type));if(!p)return false;
     if(side==='separator')return p.separators?.includes(glyph)||false;
+    if (p.family === 'domain' && side === 'close' && opening) return domainPair(this.R,opening,glyph);
     const map=this.symbols(p);return side==='open'?Object.hasOwn(map,glyph):opening?[map[opening]].flat().includes(glyph):Object.values(map).flat().includes(glyph);
   }
   orientation(glyph) {
@@ -2574,6 +2677,19 @@ const editingEvents = new Set([
 ]);
 const isEditingEvent = type => editingEvents.has(type);
 
+function authoredMixedJoin(group,complete){
+  if(group?.kind!=='expression'||!group.meta.grouped||!group.meta.closed||group.parts.length!==3||!complete(group))return null;
+  const [open,sum,close]=group.parts;
+  if(group.parts.length!==3||open?.char!=='('||close?.char!==')'||open.autoGroup||close.autoGroup||close.pairedWith!==open.id)return null;
+  if(sum?.kind!=='binod'||sum.meta.operator!=='+'||sum.parts.length!==3)return null;
+  const [whole,join,right]=sum.parts;
+  if(!isNode(whole)||join?.char!=='+'||join.role!=='operator'||join.mixedJoin)return null;
+  // Only the executor's fraction shell is transparent here. An extra
+  // authored group around the right operand is not silently discarded.
+  const fraction=right?.kind==='expression'&&right.parts[0]?.autoGroup?.kind==='fraction-shell'
+    ? right.parts.filter(isNode)[0]:right;
+  return fraction?.kind==='binod'&&['/','÷'].includes(fraction.meta.operator)&&complete(fraction)?join:null;
+}
 class Editor {
   #editNavigation = null;
 
@@ -2600,9 +2716,9 @@ class Editor {
   historyEntry(navigation = this.#navigation()) {
     // History retains the accepted assembly, including unfinished proposals
     // and lane ownership. Replaying text alone can settle a waiting name.
-    const {top,stack,tokens,drafts,denied,revisions,blocked,replayRevisions,replayBudgetExhausted} = this.builder;
+    const {top,stack,tokens,drafts,denied,revisions,blocked,replayRevisions,replayBudgetExhausted,fenceRoute} = this.builder;
     return clone({navigation, confirmed:this.confirmed, patches:this.patches,
-      assembly:{top,stack,tokens,drafts,denied,revisions,blocked,replayRevisions,replayBudgetExhausted}});
+      assembly:{top,stack,tokens,drafts,denied,revisions,blocked,replayRevisions,replayBudgetExhausted,fenceRoute}});
   }
   #restoreHistory({navigation,confirmed,patches,assembly}) {
     Object.assign(this,navigation,{confirmed,patches,lastRejection:null});
@@ -2614,6 +2730,11 @@ class Editor {
   valid(b) { return !b.tokens.length || b.complete(b.top.root) && !b.obligations().length; }
   install(b) {
     this.builder = b; this.tree = b.top.root; this.tokens = b.tokens; this.complete = this.valid(b);
+    this.integerStamp = this.cacheEnabled && this.complete && this.tree.parts.length===1 &&
+      this.tree.parts[0]?.kind==='number' && this.tree.parts[0].parts.length===1 &&
+      b.top.last===this.tree.parts[0] && b.stack.length===1 && !b.fenceRoute &&
+      this.tokens.every(t=>/^[0-9]$/.test(t.char)&&!t.hint&&!t.choice&&!t.integration)
+      ? registryKey(this.registry) : null;
     if (this.complete) { this.patches = []; this.confirmed = clone({tree:this.tree,tokens:this.tokens}); }
     this.revision++;
     const length = this.tokens.reduce((n,t)=>n+t.char.length,0);
@@ -2621,16 +2742,26 @@ class Editor {
     this.selectionEnd = Math.max(this.caret,Math.min(this.selectionEnd,length));
     this.lastAddress = this.addressAt(this.caret);
   }
+  sameProductContact(t,tokens,i) {
+    const link=t.productLink;
+    return !link || !t.fractionJoin || t.char!=='*' ||
+      tokens[i-1]?.id===link.left && tokens[i+1]?.id===link.right;
+  }
   assemble(tokens, incoming = new Set(), settle = false, strict = new Set()) {
     const sources = new Set(tokens.flatMap(t => [t.id, ...sourceSymbols(t).map(s => s.id)]));
     const families=new Map();
     if(this.fractionShells)for(const t of tokens)if(t.autoGroup?.mandatory){
       const id=t.autoGroup.operator;families.set(id,(families.get(id)||0)+1);
     }
-    const retained = tokens.filter(t => {
+    const retained = tokens.filter((t,i) => {
+      // A synthesized product belongs to the contact between two factors.
+      // Replay will recreate it if the edited neighbours still require it.
+      const link=t.productLink;
+      if(link&&t.fractionJoin&&t.char==='*'&&
+         (!this.sameProductContact(t,tokens,i)||!link.operators.some(id=>sources.has(id))))return false;
       const group = t.autoGroup;
       if(this.fractionShells&&group?.mandatory&&families.get(group.operator)!==6)return false;
-      return !group || sources.has(group.kind === 'unary' ? group.trigger : group.operator);
+      return !group || sources.has(group.operator) && (group.kind !== 'unary' || sources.has(group.trigger));
     });
     const live = new Set(retained.map(t => t.id));
     const input = retained.map(t => {
@@ -2649,7 +2780,7 @@ class Editor {
       return primary;
     };
     const first = decorated.tokens.find(t => decorated.added.has(t.id));
-    if (decorated.tokens.flatMap(sourceSymbols).length > this.registry.limits.symbols)
+    if (decorated.tokens.flatMap(sourceSymbols).length > this.registry.limits.sourceTokens)
       return reject(first,'Лимит числа символов');
     const replay = this.replay(decorated.tokens, new Set([...incoming, ...decorated.added]), settle, strict);
     const failed = [...replay.results.values()].find(step => !step.admitted);
@@ -2697,12 +2828,16 @@ class Editor {
     const positions=new Map(b.tokens.map((t,i)=>[t.id,i])),span=new Map();
     for(const [id,ts] of openings)for(const t of ts)span.set(t.autoGroup.id,{left:positions.get(id),right:0});
     for(const [id,ts] of closings)for(const t of ts)span.get(t.autoGroup.id).right=positions.get(id);
-    const rank=t=>t.autoGroup.kind==='fraction-shell'?0:1;
+    // For equal spans the parent lane wraps the child fraction shell.
+    // Open the lane first and close it last, as in incremental assembly.
+    const rank=t=>t.autoGroup.kind==='fraction-shell'?1:0;
     const tokens=b.tokens.flatMap(t=>[...(openings.get(t.id)||[]).sort((a,b)=>span.get(b.autoGroup.id).right-span.get(a.autoGroup.id).right||rank(a)-rank(b)),promoted.has(t.id)?{...t,autoGroup:{...t.autoGroup,mandatory:true}}:t,...(closings.get(t.id)||[]).sort((a,b)=>span.get(b.autoGroup.id).left-span.get(a.autoGroup.id).left||rank(b)-rank(a))]);
     const reject=reason=>{if(incoming.size){const token=tokens.find(t=>added.has(t.id));primary.results.set(token.id,{token,admitted:false,reason});}return primary;};
-    if(tokens.flatMap(sourceSymbols).length>this.registry.limits.symbols)return reject('Лимит числа символов');
+    if(tokens.flatMap(sourceSymbols).length>this.registry.limits.sourceTokens)return reject('Лимит числа символов');
     const trial=this.replay(tokens,new Set([...incoming,...added]),settle,strict);
-    if([...trial.results.values()].some(t=>!t.admitted)||this.invariant(trial.builder))return reject('Не удалось собрать оболочку дроби');
+    if([...trial.results.values()].some(t=>!t.admitted))return reject('Не удалось собрать оболочку дроби');
+    const violation=this.invariant(trial.builder);
+    if(violation)return reject(violation);
     const reassociated=this.reassociateFractionPrefix(trial,incoming,settle,strict);
     if([...reassociated.results.values()].some(t=>!t.admitted))return reassociated;
     return this.explicitFractionProducts(reassociated,incoming,settle,strict);
@@ -2755,7 +2890,7 @@ class Editor {
     const fraction=n=>{
       if(!isNode(n))return false;
       if(n.kind==='expression'&&n.meta.grouped){
-        if(n.parts[0]?.autoGroup?.kind==='fraction-shell')return true;
+        if(n.parts[0]?.autoGroup?.kind==='fraction-shell')return n.parts[0].autoGroup.operator;
         const body=n.parts.filter(isNode);return body.length===1&&fraction(body[0]);
       }
       return false;
@@ -2764,16 +2899,18 @@ class Editor {
       if(n.kind!=='binod'||!n.meta.implicit)continue;
       for(let i=1;i<n.parts.length;i++){
         const a=n.parts[i-1],z=n.parts[i];
-        if(!isNode(a)||!isNode(z)||!b.complete(a)||!b.complete(z)||!fraction(a)&&!fraction(z))continue;
+        if(!isNode(a)||!isNode(z)||!b.complete(a)||!b.complete(z))continue;
+        const operators=[fraction(a),fraction(z)].filter(Boolean);
+        if(!operators.length)continue;
         const l=[...characters(a)].at(-1),r=[...characters(z)][0];if(!l||!r||joins.has(r.id))continue;
-        const token={id:'fraction_join_'+l.id+'_'+r.id,char:'*',origin:'AUTO',cause:r.id,fractionJoin:true};
+        const token={id:'fraction_join_'+l.id+'_'+r.id,char:'*',origin:'AUTO',cause:r.id,fractionJoin:true,productLink:{left:l.id,right:r.id,operators}};
         joins.set(r.id,token);added.add(token.id);
       }
     }
     if(!added.size)return this.mixedFractionGroups(primary,incoming,settle,strict);
     const tokens=b.tokens.flatMap(t=>joins.has(t.id)?[joins.get(t.id),t]:[t]);
     const reject=reason=>{if(incoming.size){const token=joins.values().next().value;primary.results.set(token.id,{token,admitted:false,reason});}return primary;};
-    if(tokens.flatMap(sourceSymbols).length>this.registry.limits.symbols)return reject('Лимит числа символов');
+    if(tokens.flatMap(sourceSymbols).length>this.registry.limits.sourceTokens)return reject('Лимит числа символов');
     const trial=this.replay(tokens,new Set([...incoming,...added]),settle,strict);
     if([...trial.results.values()].some(t=>!t.admitted)||this.invariant(trial.builder))return reject('Не удалось проявить умножение на дробь');
     return this.mixedFractionGroups(trial,incoming,settle,strict);
@@ -2810,7 +2947,7 @@ class Editor {
     if(!changes.size)return primary;
     const tokens=b.tokens.filter(t=>!(t.autoGroup?.kind==='mixed-number'&&drop.has(t.autoGroup.operator))).flatMap(t=>[...(openings.get(t.id)||[]),changes.get(t.id)||t,...(closings.get(t.id)||[]).reverse()]);
     const reject=reason=>{if(incoming.size){const token=changes.values().next().value;primary.results.set(token.id,{token,admitted:false,reason});}return primary;};
-    if(tokens.flatMap(sourceSymbols).length>this.registry.limits.symbols)return reject('Лимит числа символов');
+    if(tokens.flatMap(sourceSymbols).length>this.registry.limits.sourceTokens)return reject('Лимит числа символов');
     const trial=this.replay(tokens,new Set([...incoming,...added,...changes.keys()]),settle,strict);
     if([...trial.results.values()].some(t=>!t.admitted)||this.invariant(trial.builder))return reject('Не удалось собрать смешанное число');
     return trial;
@@ -2850,7 +2987,7 @@ class Editor {
       if (n.kind !== 'binod') continue;
       for (let i=1;i<n.parts.length-1;i++) {
         const operator = n.parts[i];
-        if (operator?.role !== 'operator' || !['+', '-', '−', '*', '×', '·', '/', '÷', '^'].includes(operator.char)) continue;
+        if (operator?.role !== 'operator' || !['+', '-', '−', '*', '×', '·', ':', '/', '÷', '^'].includes(operator.char)) continue;
         let operand = n.parts[i+1];
         while (productNode(operand)) operand = operand.parts[0];
         if (operator.char === '^' && !['-','−'].includes(operand?.parts?.[0]?.char)) continue;
@@ -2862,17 +2999,27 @@ class Editor {
   }
   // One replay kernel. A rule can abandon a specific earlier offer, never a
   // token. Each extra pass adds at least one denial; the depth budget caps it.
-  replay(tokens, incoming, settle, strict) {
+  replay(tokens, incoming, settle, strict, preserveSlots = false) {
+    if (this.cacheEnabled && tokens.length >= 8 && tokens.every(t => /^[0-9a-zA-Z]$/.test(t.char) && !t.integration)) {
+      try { return this.replayPass(tokens,incoming,settle,strict,preserveSlots,true); }
+      catch (error) { if (error !== retryWithSnapshots) throw error; }
+    }
+    return this.replayPass(tokens,incoming,settle,strict,preserveSlots,false);
+  }
+  replayPass(tokens, incoming, settle, strict, preserveSlots, disposable) {
     tokens = tokens.flatMap(sourceSymbols);
     const live = new Set(tokens.map(t => t.id));
     tokens = tokens.map(t => live.has(t.missingDomainOpen) ?
       {...t,pairedWith:t.missingDomainOpen,leftStart:null,leftGlyph:null} : t);
     // Only numeric arithmetic has no lookahead, alternative roles or pair reservations.
     const fusedSources = this.registry.integrations.filter(rule => rule.scale === 'symbol' && rule.projection !== 'source');
+    // A plain integer has no contextual decisions after the first digit.
+    // Reuse the accepted leaf up to the edit, including its original anchor.
+    const plain = disposable && tokens.every(t=>/^[0-9]$/.test(t.char) && !t.hint && !t.choice);
     const cacheable = this.cacheEnabled && tokens.length >= 16 && tokens.every((t, i) =>
       /^[0-9+*/^-]$/u.test(t.char) && !fusedSources.some(rule => rule.source[0] === t.char && rule.source[1] === tokens[i + 1]?.char));
-    const keys = cacheable ? tokens.map(t => JSON.stringify([t.id,t.char,t.origin,t.cause,t.choice,t.choiceOwner,t.hint,t.owner,t.role,t.placement,t.address,t.detachedArguments,t.detachedNameIds,t.detachedSymbol,t.detachedLeft,t.detachedAnchor])) : [];
-    if (cacheable) {
+    const keys = cacheable && !plain ? tokens.map(t => JSON.stringify([t.id,t.char,t.origin,t.cause,t.choice,t.choiceOwner,t.hint,t.owner,t.role,t.placement,t.address,t.detachedArguments,t.detachedNameIds,t.detachedSymbol,t.detachedLeft,t.detachedAnchor,t.vacantAfter])) : [];
+    if (cacheable && !plain) {
       const stamp = registryKey(this.registry);
       if (this.cacheStamp !== stamp) { this.prefixes = []; this.cacheStamp = stamp; }
     }
@@ -2892,7 +3039,22 @@ class Editor {
       const b = new Assembler(this.registry,'root',denied);
       this.metrics.passes++;
       let offset = 0, startIndex = 0;
-      if (cacheable && !pass) {
+      if (plain && !pass && this.complete && this.tree.parts.length===1 &&
+          this.tree.parts[0]?.kind==='number' && this.tree.parts[0].parts.length===1 &&
+          this.tree.parts[0].parts[0]?.kind==='integer' && this.tokens.length===this.tree.parts[0].parts[0].parts.length &&
+          this.integerStamp===registryKey(this.registry)) {
+        while (startIndex<tokens.length && tokens[startIndex]===this.tokens[startIndex] &&
+               !incoming.has(tokens[startIndex].id)) startIndex++;
+        if(startIndex){
+          const {top,stack}=clone({top:this.builder.top,stack:this.builder.stack});
+          b.top=top;b.stack=stack;
+          const leaf=top.last.parts[0];
+          leaf.parts.length=startIndex;
+          b.tokens=leaf.parts.slice();
+          offset=startIndex;this.metrics.reused+=startIndex;
+        }
+      }
+      if (cacheable && !pass && !startIndex && !plain) {
         const boundary = tokens.findIndex(t => incoming.has(t.id));
         const cp = this.prefixes.findLast(c => c.keys.length <= (boundary < 0 ? tokens.length : boundary) &&
           c.keys.every((key,i) => key === keys[i]));
@@ -2911,7 +3073,7 @@ class Editor {
       for (let index = startIndex; index < tokens.length; index++) {
         const token = tokens[index], nextToken = tokens[index + 1];
         offset += token.char.length;
-        const options = { remaining: line.slice(offset), nextToken, nextIsNew: incoming.has(nextToken?.id), simplifiedArguments:this.simplifiedArguments, reserved, leftTried, strict, openWaits, stops: stops.get(token.id) };
+        const options = { disposable, settleClose:(settle===true && strict.has(token.id)) || preserveSlots?.ends?.has(token.id), preserveSlots, remaining: line.slice(offset), nextToken, nextIsNew: incoming.has(nextToken?.id), simplifiedArguments:this.simplifiedArguments, reserved, leftTried, strict, openWaits, stops: stops.get(token.id) };
         for (const start of starts.get(token.id) || []) {
           if (!b.event(start, 'REPLAY', null, options).admitted) {
             failed.add(start.virtual); retry = true; break;
@@ -2925,7 +3087,7 @@ class Editor {
         const isNew = incoming.has(t.id);
         this.metrics.events++;
         const step = b.event(t, isNew ? t.origin : 'REPLAY', t.cause, options);
-        if (cacheable && !pass && step.admitted && offset % 16 === 0 && !b.drafts.length) {
+        if (cacheable && !plain && !pass && step.admitted && offset % 16 === 0 && !b.drafts.length) {
           const {top,stack,tokens:placed,trace,blocked,drafts,revisions} = b;
           this.prefixes.push({keys:keys.slice(0,offset),state:clone({top,stack,tokens:placed,trace,blocked,drafts,revisions})});
           if (this.prefixes.length > 12) this.prefixes.shift();
@@ -2954,6 +3116,9 @@ class Editor {
       if (retry) continue;
       const settles = id=>settle===true || settle?.has?.(id);
       if (settles(b.tokens.at(-1)?.id)) b.finalizeTrailingCandidates(true);
+      const tail=b.frame;
+      if(tail.frameKind==='arguments'&&tail.node.meta.implicit&&!tail.expecting&&
+         tail.root.parts.some(isPower)&&b.complete(tail.root))b.finishImplicit(tail);
       for (const n of walk(b.top.root)) {
         const rule = this.registry.blocks[n.kind].revise;
         if (rule) b[rule](n,settles([...characters(n)].at(-1)?.id));
@@ -2988,11 +3153,11 @@ class Editor {
       if(n.kind==='index_list'&&(!open||!close||close.pairedWith!==open.id))return 'Нижний регистр требует собственной пары границ';
     }
     if (!this.boundaries.pairs(b,false)) return 'Несогласованный граф пар';
-    return b.resourceFailure();
+    return b.resourceFailure() || rowFailure(b);
   }
   divisionProfile(p = this.projection()) { return new DivisionAddresses(p,this.tree); }
   // Division-owned addresses; invisible middle fences and slash are one bridge.
-  // Mixed-number AUTO pairs are transparent only when their ink is hidden.
+  // Both authored and automatic mixed pairs follow the same visibility rule.
   // A displayed power base or a revealed sum keeps ordinary bracket stops.
   mixedGhosts(p=this.projection()){
     const openings=[],closings=[],aliases={};
@@ -3001,8 +3166,9 @@ class Editor {
       if(!isNode(n))return;
       const body=n.parts.filter(isNode),first=n.parts[0],last=n.parts.at(-1);
       const powerBase=parent?.kind==='binod'&&parent.meta.operator==='^'&&parent.parts[0]===n;
-      if(n.kind==='expression'&&n.meta.grouped&&first?.autoGroup?.kind==='mixed-number'&&
-        last?.pairedWith===first.id&&body.length===1&&body[0].parts.some(t=>t.mixedJoin)&&!powerBase){
+      const auto=n.kind==='expression'&&n.meta.grouped&&first?.autoGroup?.kind==='mixed-number'&&
+        last?.pairedWith===first.id&&body.length===1&&body[0].parts.some(t=>t.mixedJoin);
+      if(!powerBase&&(auto||authoredMixedJoin(n,b=>this.builder.complete(b)))){
         const open=p.map.find(m=>m.id===first.id),close=p.map.find(m=>m.id===last.id);
         if(open&&close){openings.push(open);closings.push(close);aliases[open.start]=open.end;aliases[close.start]=close.end;}
       }
@@ -3087,8 +3253,9 @@ class Editor {
     return null;
   }
   continueDenominator(operator,kind){
+    // Navigation stays outside. Only matching text resumes the lower lane.
     const address=this.fractionRoute().points.find(point=>
-      point.operator===operator&&point.edge==='denominator-end');
+      point.operator===operator&&point.edge==='after');
     if(!address)return this.view();
     this.focusFraction({key:address.key});
     this.fractionCursor={...this.fractionCursor,continuation:kind};
@@ -3098,19 +3265,15 @@ class Editor {
     const p=this.projection(),row=this.divisionProfile(p).rows.find(r=>r.id===a.operator);
     if(!row)return null;
     const continuation=this.fractionCursor?.continuation;
-    if(continuation){
-      const matches=[...text].every(this.registry.alphabets[continuation]);
-      if(matches){
+    if(continuation && a.edge==='after' && [...text].every(this.registry.alphabets[continuation])){
+      const target=this.fractionRoute(p).points.find(point=>
+        point.operator===row.id&&point.edge==='denominator-end');
+      if(target){
+        this.focusFraction({key:target.key});
         this.spatial={division:row.id,lane:'lower'};
         this.fractionCursor=null;
-        const result=this.inputSpatial(text,origin,a.position,a.position);
+        const result=this.inputSpatial(text,origin,target.position,target.position);
         return result.rejection?result:this.continueDenominator(row.id,continuation);
-      }
-      const outside=this.fractionRoute(p).points.find(point=>
-        point.operator===row.id&&point.edge==='after');
-      if(outside){
-        this.focusFraction({key:outside.key});
-        return this.insertAtFraction(outside,text,origin);
       }
     }
     if(a.role==='numerator'||a.role==='denominator'){
@@ -3134,7 +3297,7 @@ class Editor {
       const factor=R.alphabets.digit(first)||R.alphabets.letter(first);
       this.fractionCursor=null;
       const authored=[...text].map(c=>this.fresh(c,origin,row.id));
-      const last=authored.at(-1),join=factor&&!unary&&!['+','-','−','*','×','·','/','÷','^'].includes(last.char);
+      const last=authored.at(-1),join=factor&&!unary&&!['+','-','−','*','×','·',':','/','÷','^'].includes(last.char);
       if(['/','÷'].includes(last.char))last.fractionPrepend=true;
       if(!join){
         const result=this.replace(a.position,a.position,text,origin,row.id,authored,{caretAnchor:last.id,leave:true});
@@ -3313,6 +3476,10 @@ class Editor {
   }
 
 
+  indexTarget(profile,position) {
+    return profile.rows.filter(r=>r.kind==='variable'&&r.lanes.lower&&!r.lanes.lower.node&&r.lanes.center.at===position)
+      .sort((a,b)=>b.depth-a.depth)[0];
+  }
   spatialProfile(p = this.projection()) {
     return new SpatialAddresses({...p,tree:this.tree,caret:this.caret}, this.registry);
   }
@@ -3428,6 +3595,33 @@ class Editor {
     const active = this.spatialProfile(p).read(this.spatial);
     if (!active) { this.spatial = null; return this.replace(start,end,text,origin); }
     const {row, lane} = active, slot = row.lanes[lane];
+    // A simple exponent entered from the end of a call returns to the
+    // main line at an operator. Explicitly grouped exponents stay editable.
+    if(slot.role==='exponent'&&slot.present&&!slot.bounded&&start===end&&start===slot.end&&
+       (Object.hasOwn(this.registry.arithmetic,text[0])&&text[0]!=='^'||this.registry.blocks.unod.postfix.includes(text[0])||
+        this.registry.alphabets.letter(text[0])&&row.kind==='function'&&this.spatial.trail?.at(-1)?.outside==='after')){
+      const host=this.spatialProfile(p).rows.find(r=>r.kind==='function'&&
+        (r.key===row.key&&r.list&&p.map.some(m=>m.owner===r.list&&m.role==='close')||
+         r.lanes.center.end===end&&r.start<row.start&&r.end===end&&!p.map.some(m=>m.owner===r.list&&m.role==='open')));
+      if(host){
+        this.spatial=null;
+        return this.replace(host.end,host.end,text,origin);
+      }
+    }
+    // A shorthand radical has no closing token. Materialize its boundary
+    // only when the user explicitly exits and continues on the outer line.
+    if(row.kind==='root-external'&&lane==='center'&&start===end&&end===row.nameEnd&&
+       p.map.some(m=>m.id===row.anchor&&m.char==='√')&&text&&!/^[=<>≤≥≠∧∨&),;]/u.test(text)){
+      const body=this.spatialProfile(p).rows.find(r=>r.legacyRadical&&r.owner===row.owner)?.lanes.center;
+      if(body?.present){
+        const name=[...'root'].map(c=>this.fresh(c,'AUTO',row.anchor));
+        const args=pairedFrame('(',')',this.divisionMembers(p,body.start,body.end),c=>this.fresh(c,'AUTO',row.anchor));
+        const tail=[...text].map(c=>this.fresh(c,origin,row.anchor));
+        const tokens=[...name,...args,...tail];
+        return this.replace(row.start,end,tokens.map(t=>t.char).join(''),origin,row.anchor,tokens,
+          {caretAnchor:tail.at(-1).id,leave:true});
+      }
+    }
     if(row.kind==='root-external'&&lane==='upper'&&!slot.operator&&p.map.find(m=>m.id===row.anchor)?.char==='√'){
       // An exterior power must bind to the entire unary radical, not its
       // last operand. Promote the shorthand in the same authored edit.
@@ -3472,11 +3666,6 @@ class Editor {
       if(close){this.spatial=null;return this.focus(close.end);}
     }
     if(slot.role==='indices'){
-      if(this.registry.indexBoundaryExit && slot.present && start===end && start===slot.end &&
-          /^[+−*/^=<>≤≥≠∧∨)-]/u.test(text)){
-        const boundary=p.map.find(t=>t.id===slot.close);
-        if(boundary&&!p.map.some(t=>t.owner===boundary.owner&&t.char===',')){const token=this.fresh(text,origin,row.anchor);return this.replace(boundary.end,boundary.end,text,origin,null,[token],{leave:true,caretAnchor:token.id});}
-      }
       const open=p.map.find(t=>t.id===slot.open),close=p.map.find(t=>t.id===slot.close);
       if(start===end&&close&&text===close.char&&start===slot.end)
         return this.setSpatialAddress(this.spatialProfile(p),{...this.spatial,lane:'center'},'up');
@@ -3546,8 +3735,8 @@ class Editor {
     if(start>=end)return null;
     const candidates=[], allowed=new Set(['number','variable','quantity','function','unod','binod','expression']);
     const logicalKinds=new Set(['relation','collection']);
-    const arithmetic=n=>n?.kind==='binod'&&['+','-','−','*','×','·','/','÷','^'].includes(n.meta.operator)&&
-      !n.meta.grouped&&!n.meta.derived&&n.parts.every(t=>isNode(t)||t?.hole||isToken(t)&&t.role==='operator'&&['+','-','−','*','×','·','/','÷','^'].includes(t.char));
+    const arithmetic=n=>n?.kind==='binod'&&['+','-','−','*','×','·',':','/','÷','^'].includes(n.meta.operator)&&
+      !n.meta.grouped&&!n.meta.derived&&n.parts.every(t=>isNode(t)||t?.hole||isToken(t)&&t.role==='operator'&&['+','-','−','*','×','·',':','/','÷','^'].includes(t.char));
     const radical=n=>n?.kind==='unod'&&n.meta.position==='prefix'&&n.parts[0]?.char==='√';
     // Source-ordered arithmetic spine. Only partial transparent branches
     // are opened; complete operands and other block families remain atomic.
@@ -3758,8 +3947,8 @@ class Editor {
       const nameEdge=p.map.find(m=>m.owner===r.list&&m.role==='open')?.start??r.nameEnd;
       if(direction==='right'&&(radical?pos===r.start:pos===nameEdge))return left===a.start?center(r,left):outside(r,left);
       if(direction==='left'&&pos===left&&(inside(r)||!this.spatial&&left!==r.start&&left!==end))return outside(r,radical?r.start:nameEdge);
-      if(direction==='right'&&end!=null&&a.present&&pos===a.end&&(inside(r)||!this.spatial&&!r.legacyRadical))return outside(r,end);
-      if(direction==='left'&&end!=null&&pos===end&&!inside(r))return center(r,a.end);
+      if(direction==='right'&&end!=null&&a.present&&pos===a.end&&(inside(r)||!this.spatial))return outside(r,end);
+      if(direction==='left'&&end!=null&&pos===end&&!inside(r)&&(!r.legacyRadical||active?.row.kind==='root-external'))return center(r,a.end);
     }
     return direction==='right'?this.rootDegreeExit(p,true):null;
   }
@@ -3806,6 +3995,16 @@ class Editor {
   // Same boundary rule serves both dispatch and the presentation. No speculative edits.
   spatialExit(slot, start, end, p = this.projection()) {
     if(!slot||start!==end||start!==slot.end||slot.componentEnd<end)return null;
+    if(slot.role==='indices'){
+      const close=p.map.find(t=>t.id===slot.close&&t.owner===slot.node&&t.role==='close');
+      const list=close&&[...walk(this.tree)].find(n=>n.id===slot.node&&n.kind==='index_list');
+      if(!slot.present||!list)return null;
+      const filled=this.builder.complete(list)&&list.meta.items.every(item=>item.ids.length);
+      const R=this.registry;
+      const operators=filled&&R.indexBoundaryExit?[...Object.keys(R.arithmetic),...R.blocks.unod.postfix]:[];
+      return {position:this.statementEnd(close.end,p),operatorAt:close.end,operators,owner:slot.owner,role:'outside',close:null,
+        relations:[...statementOperators(R),...operators].join('')};
+    }
     const arithmetic=['numerator','denominator','exponent'].includes(slot.role);
     if(!arithmetic&&(!slot.present||!slot.bounded&&slot.argIndex==null))return null;
     const close=p.map.find(t=>t.id===slot.close);
@@ -3816,10 +4015,9 @@ class Editor {
   // The keyboard may deliver one letter at a time. Keep unfinished words
   // outside the algebra and commit only canonical links to edit history.
   logicalInput(event) {
-    const pending=this.logicalDraft,canExtend=this.extendConjunction;
-    this.extendConjunction=false;
+    const pending=this.logicalDraft;
     this.logicalDraft=null;
-    if(pending && event.type==='DELETE' && event.direction!=='forward'){
+    if(pending && ['DELETE','FRACTION_DELETE'].includes(event.type) && event.direction!=='forward'){
       if(pending.word.length)this.logicalDraft={...pending,word:pending.word.slice(0,-1)};
       return null;
     }
@@ -3827,10 +4025,9 @@ class Editor {
     const start=event.start??event.position??this.caret,end=event.end??event.position??this.selectionEnd;
     const words=this.registry.logicalWords;
     const text=event.text.replace(/ (или|и|and|or) */giu,(_,word)=>words[word.toUpperCase()]);
-    if(/^ и$/iu.test(event.text))this.extendConjunction=true;
     if(start!==end)return {...event,text};
     const left=this.projection().text.slice(0,start);
-    if(text===' '&&!left.endsWith(',')){
+    if(!pending?.word&&text===' '&&!left.endsWith(',')){
       if(this.registry.logical.includes(left.at(-1)))return null;
       const exit=this.spatialExit(this.spatialAddress(),start,end);
       if(this.proposalsAt(exit?.position??this.statementEnd(start)).some(p=>p.law==='collection.link')){
@@ -3839,17 +4036,17 @@ class Editor {
         return null;
       }
     }
-    if(pending?.start===start || (canExtend && left.endsWith('∧') && /^л/iu.test(text))){
-      const extend=pending?.extend||!pending;
-      const word=(pending?.word||'')+text;
-      const key=(extend?'И'+word:word).toUpperCase();
-      if(key==='И')this.extendConjunction=true;
-      if(Object.hasOwn(words,key))return {...event,start:start-Number(extend),end,text:words[key]};
+    // И is also the prefix of ИЛИ. Keep keyboard words outside history
+    // until the delimiter or the first character of the next statement.
+    if(pending?.start===start){
+      const word=pending.word+text,key=word.toUpperCase();
       if(Object.keys(words).some(w=>w.startsWith(key))){
-        this.logicalDraft={start,word,extend};
+        this.logicalDraft={start,word};
         return null;
       }
-      if(pending?.word)return {...event,text:pending.word+text};
+      const link=words[pending.word.toUpperCase()];
+      if(link)return {...event,text:link+text.trimStart()};
+      if(pending.word)return {...event,text:pending.word+text};
     }
     return {...event,text};
   }
@@ -3887,7 +4084,19 @@ class Editor {
       if(!Number.isInteger(start)||!Number.isInteger(end)||start<0||start>=end||end>this.projection().text.length)return this.view();
       return this.replace(start,end,'','USER',null,null,{leave:true});
     }
+    if(type==='ROOT_DEGREE_FOCUS'){
+      const profile=this.spatialProfile(),row=profile.rows.find(r=>r.owner===event.owner&&r.lanes.upper.role==='degree');
+      if(!row)return this.view();
+      this.fractionCursor=null;
+      return this.setSpatialAddress(profile,{key:row.key,lane:'upper',trail:[]},'up');
+    }
     if(type==='ROOT_DEGREE_EXIT')return this.finishRootDegree()||this.view();
+    if(type==='RADICAL_CONTACT'){
+      const profile=this.spatialProfile(),row=profile.rows.find(r=>r.key===event.key);
+      if(!row||!(row.legacyRadical||row.kind==='root-external'))return this.view();
+      this.fractionCursor=null;
+      return this.setSpatialAddress(profile,{key:row.key,lane:'center',trail:[]},event.outside?'right':'left');
+    }
     if(type==='ROOT_HORIZONTAL')return this.moveRootHorizontal(event.direction);
     if (type === 'SPATIAL') return this.moveSpatial(event.direction, !!event.repeat);
     if (type === 'SET_SIMPLIFIED_ARGUMENTS') { this.simplifiedArguments = !!event.enabled; return this.view(); }
@@ -3935,6 +4144,42 @@ class Editor {
       return this.view();
     }
     if(start===end&&(type==='DELETE'||!event.text))return this.view();
+    // Enter only the owned lower lane. Keep the pre-contact navigation
+    // snapshot for Undo and perform one ordinary deletion in that lane.
+    if(type==='DELETE'&&event.direction!=='forward'&&this.caret===this.selectionEnd&&end===this.caret){
+      const close=p.map.find(t=>t.start===start&&t.end===end&&t.role==='close');
+      if(close){
+        const profile=this.spatialProfile(p);
+        const row=profile.rows.find(({lanes:{lower:l}})=>l?.role==='indices'&&
+          l.node===close.owner&&l.close===close.id&&l.end===close.start);
+        if(row){
+          this.fractionCursor=null;
+          this.setSpatialAddress(profile,{key:row.key,lane:'lower',at:close.start,trail:[]},'down');
+          end=close.start;
+          start=p.map.findLast(t=>t.end===end&&t.owner===close.owner)?.start??end;
+          if(start===end)return this.view();
+        }
+      }
+    }
+    // In sin(x)^2 the visible right edge of ')' belongs to the whole
+    // powered call. The exponent's own right edge remains a distinct stop.
+    if(start===end&&type!=='DELETE'&&event.text&&text[start-1]===')'&&text[start]==='^'){
+      const close=p.map.find(t=>t.end===start&&t.role==='close');
+      const row=close&&this.spatialProfile(p).rows.find(r=>r.kind==='function'&&r.list===close.owner&&
+        r.lanes.upper.role==='exponent'&&r.lanes.upper.present&&r.lanes.upper.operator===p.map.find(m=>m.start===start)?.id);
+      if(row?.power&&this.builder.complete([...walk(this.tree)].find(n=>n.id===row.power))){
+        this.spatial=this.fractionCursor=null;
+        // A new factor must not merge with the last digit or letter of the
+        // exponent. Use the existing power-before-list spelling in one edit.
+        if(this.registry.alphabets.digit(event.text[0])||this.registry.alphabets.letter(event.text[0])||event.text[0]==='('){
+          const open=p.map.find(t=>t.owner===row.list&&t.role==='open');
+          const added=Array.from(event.text,c=>this.fresh(c,origin));
+          const parts=[...this.divisionMembers(p,start,row.end),...this.divisionMembers(p,open.start,start),...added];
+          return this.replace(open.start,row.end,parts.map(t=>t.char).join(''),origin,null,parts,{caretAnchor:added.at(-1).id,leave:true});
+        }
+        return this.replace(row.end,row.end,event.text,origin);
+      }
+    }
     if(type==='DELETE'&&event.direction!=='forward'&&end===this.caret&&start<end){const detached=this.detachRoot(origin);if(detached)return detached;}
     if(this.fractionShells&&this.caret===this.selectionEnd){
       const ghosts=this.mixedGhosts(p);
@@ -3954,7 +4199,7 @@ class Editor {
     }
     // A provisional explicit product to the right of a newly typed prefix
     // can be replaced by an actual operator; normal authored stars cannot.
-    if(this.fractionShells&&type!=='DELETE'&&start===end&&/^[+\-−*×·/÷^]$/u.test(event.text||'')){
+    if(this.fractionShells&&type!=='DELETE'&&start===end&&/^[+\-−*×·:/÷^]$/u.test(event.text||'')){
       const m=p.map.find(t=>t.start===start),token=p.entries.find(t=>t.id===m?.id);
       if(token?.fractionJoin&&['*','+'].includes(token.char)){
         this.fractionCursor=null;this.spatial=null;
@@ -3968,13 +4213,16 @@ class Editor {
     // An authored underscore explicitly declares an isolated index lane.
     // The pair is structural even though the presentation hides it.
     if(type!=='DELETE'&&event.text==='_'&&start===end&&start===this.caret){
-      const profile=this.spatialProfile(p);
-      const row=profile.rows.filter(r=>r.kind==='variable'&&r.lanes.lower&&!r.lanes.lower.node&&r.lanes.center.at===start)
-        .sort((a,b)=>b.depth-a.depth)[0];
-      if(row&&this.spatialAddress(p)?.role!=='indices'){
-        const marker=this.fresh('_',origin,row.anchor),pair=pairedFrame('[',']',[],c=>this.fresh(c,'AUTO',row.anchor));
-        const next={key:row.key,lane:'lower',trail:[]};
-        return this.replace(start,end,'_[]',origin,row.anchor,[marker,...pair],{caretAnchor:pair[0].id,next});
+      const gaps=this.builder.fenceRoute?.gaps;
+      if(gaps?.some(g=>g.sign.char==='_' && this.tokenIndex(start,p.entries)===g.from))
+        return this.replace(start,end,event.text,origin);
+      const row=this.indexTarget(this.spatialProfile(p),start);
+      const slot=this.builder.fenceRoute?.slots?.find(s=>s.end===start);
+      const anchor=row?.anchor || (slot && slot.end===start && slot.indexAnchor);
+      if(anchor&&this.spatialAddress(p)?.role!=='indices'){
+        const marker=this.fresh('_',origin,anchor),pair=pairedFrame('[',']',[],c=>this.fresh(c,'AUTO',anchor));
+        const next=row && {key:row.key,lane:'lower',trail:[]};
+        return this.replace(start,end,'_[]',origin,anchor,[marker,...pair],{caretAnchor:pair[0].id,next});
       }
       this.lastRejection={char:'_',reason:'Нижний регистр доступен только у переменной без списка индексов'};return this.view();
     }
@@ -3982,16 +4230,17 @@ class Editor {
       const finished=this.finishRootDegree();if(finished)return finished;
     }
     const fraction=this.fractionAddress(p);
-    if(fraction&&type!=='DELETE'&&event.text&&start===end){const result=this.insertAtFraction(fraction,event.text,origin);if(result)return result;}
+    if(fraction&&type!=='DELETE'&&event.text&&start===end&&start===this.caret){const result=this.insertAtFraction(fraction,event.text,origin);if(result)return result;}
     this.fractionCursor=null;
-    if(type!=='DELETE'&&event.text==='^'&&start===end&&(!this.spatial||this.spatialAddress(p)?.role==='outside-division')){
+    const localEnd=start===end && this.builder.fenceRoute?.slots?.some(s=>s.end===start);
+    if(!localEnd&&type!=='DELETE'&&event.text==='^'&&start===end&&(!this.spatial||this.spatialAddress(p)?.role==='outside-division')){
       const result=this.externalFractionPower(p,start,origin);if(result)return result;
     }
     if(start===end&&event.text&&type!=='DELETE'&&event.text!=='^'&&!/^[=<>≤≥≠]$/u.test(event.text)){
       const root=this.spatialProfile(p).rows.find(r=>['root','sqrt'].includes(r.symbol)&&!r.list&&r.nameEnd===start);
       if(root&&(!this.spatial||this.spatial.key!==root.key))this.spatial={key:root.key,lane:'center'};
     }
-    if (!this.spatial && start === end && event.text) {
+    if (!this.spatial && start === end && event.text && !localEnd) {
       const startsBase = /^\d$/u.test(event.text) && text.slice(0,start).endsWith('log');
       const opensArgument = event.text === '(' || event.text === ';';
       if (startsBase || opensArgument) {
@@ -3999,6 +4248,15 @@ class Editor {
         const row = profile.rows.find(r => r.symbol === 'log' && (startsBase && r.nameEnd === start && !r.list ||
           opensArgument && r.list && r.lanes.lower.present && r.lanes.lower.end === start));
         if (row) this.spatial = {key:row.key,lane:'lower'};
+      }
+    }
+    // A pointer contact has the same exit as a keyboard lane. Determine
+    // ownership from the actual list, not the shape of its closing glyph.
+    if(type!=='DELETE'&&start===end&&event.text&&p.map.some(m=>m.start===start&&m.role==='close')){
+      const row=this.spatialProfile(p).rows.find(r=>r.lanes.lower?.role==='indices'&&r.lanes.lower.end===start);
+      if(row){
+        const exit=this.spatialExit({...row.lanes.lower,owner:row.owner,componentEnd:row.end},start,end,p);
+        if(exit?.operators?.includes(event.text[0]))return this.replace(exit.operatorAt,exit.operatorAt,event.text,origin,null,null,{leave:true});
       }
     }
     if (this.spatial && type !== 'DELETE' && event.text) {
@@ -4014,20 +4272,6 @@ class Editor {
         const sep=p.map.find(m=>m.owner===active?.row.list&&m.role==='separator');
         if(sep&&(slot.present&&start===slot.start&&end===slot.end||!slot.present&&start===sep.start&&end===sep.end))
           return this.replace(sep.start,slot.end,'',origin,sep.id,null,{next:this.spatial});
-      }
-      // A completed function's argument list must not be reinterpreted as
-      // the exponent when its last exponent token is erased. In that case
-      // remove the script atomically; the vacant exponent is not representable
-      // before an existing argument list in the current grammar.
-      if(!this.spatial.division&&slot?.role==='exponent'&&slot.present&&
-         this.caret===this.selectionEnd&&event.direction!=='forward'&&end===this.caret&&
-         start===slot.start&&end===slot.end){
-        const active=this.spatialProfile(p).read(this.spatial);
-        const marker=p.map.find(m=>m.id===slot.operator),list=active?.row.list;
-        const argumentOpen=p.map.find(m=>m.owner===list&&m.role==='open');
-        const scriptEnd=slot.endNode??slot.end;
-        if(marker&&list&&argumentOpen?.start===scriptEnd)
-          return this.replace(marker.start,scriptEnd,'',origin,marker.id,null,{leave:true});
       }
       // Backspace at an empty script removes its own separator and empty
       // enclosure as a single edit, without erasing the base.
@@ -4078,6 +4322,257 @@ class Editor {
     }
     return this.replace(start,end,type==='DELETE'?'':event.text||'',origin,event.cause);
   }
+  structuralSign(t) {
+    return ['operator','comparison','logical','separator','base_separator','decimal'].includes(t?.role);
+  }
+  interruptSign(route,removed) {
+    if (!route || removed.length!==1) return null;
+    const original=route.original || route.full;
+    const sign=original.find(t=>t.id===removed[0].id);
+    if (!this.structuralSign(sign)) return null;
+    return this.projectOperands(original,route.absent,route.slots,new Map(),false,
+      [...(route.gaps || []),{sign}]);
+  }
+  insertBetween(route,from,incoming,ids) {
+    const [token]=incoming;
+    const gap=route.gaps?.find(g=>g.from===from);
+    let full;
+    if (gap) {
+      if (incoming.length!==1) return null;
+      // A replacement division owns new shells.
+      full=route.original.filter(t=>t.autoGroup?.operator!==gap.sign.id);
+      const at=full.findIndex(t=>t.id===gap.sign.id);
+      if (at<0) return null;
+      full[at]=token;
+    } else {
+      if (route.slots?.some(s=>from>=s.from && from<=s.from+s.body.length)) return null;
+      // Two surviving adjacent tokens identify one unambiguous insertion site.
+      const left=this.tokens[from-1],right=this.tokens[from];
+      if (!left || !right) return null;
+      full=(route.original || route.full).slice();
+      const at=full.findIndex(t=>t.id===right.id);
+      if (full[at-1]?.id!==left.id) return null;
+      full.splice(at,0,...incoming);
+    }
+    return this.rebuildNeighbour(route,full,ids,false,gap,!route.slots||gap?token:null);
+  }
+  rebuildNeighbour(route,full,ids,settle,gap,sign) {
+    // Rebuild outside the drafts first. Then relocate every draft by source ID.
+    const trial=this.validateFenceTape(full.filter((t,i)=>this.sameProductContact(t,full,i)),ids,settle,true);
+    if (!trial || sign && !this.structuralSign(trial.builder.tokens.find(t=>t.id===sign.id))) return null;
+    const pending=route.gaps?.filter(g=>g!==gap);
+    return pending?.length || route.slots
+      ? this.projectOperands(trial.builder.tokens,route.absent,route.slots,trial.results,settle,pending)
+      : this.projectFenceRoute(trial,route.absent,settle);
+  }
+  resumeSign(route,from,token,ids) {
+    const {original,absent}=route;
+    // A user may return the fences before the separator. Validate the
+    // restored pair with the sign present, then project its absence again.
+    let visible=0;
+    for (const t of route.full) {
+      if (!absent.has(t.id)) { visible++; continue; }
+      if (visible!==from || t.char!==token.char) continue;
+      const tape=original.map(w=>({...w,id:w.id===t.id?token.id:w.id,
+        pairedWith:w.pairedWith===t.id?token.id:w.pairedWith}));
+      const trial=this.validateFenceTape(tape,ids,false);
+      if (!trial) return null;
+      const rest=new Set(absent);
+      rest.delete(t.id);
+      return this.projectOperands(trial.builder.tokens,rest,route.slots,trial.results,false,route.gaps);
+    }
+    return null;
+  }
+  // Address each suspended operand by its original tokens. Recompute the
+  // visible offsets after every edit, including edits to neighbours.
+  projectOperands(original,absent,slots=[],results,settle=false,gaps=[]) {
+    const next=original.slice(),located=[];
+    const signs=new Set(gaps.map(g=>g.sign.id));
+    const visible=t=>!signs.has(t.id) && !signs.has(t.autoGroup?.operator);
+    for (const slot of slots) {
+      const at=original.findIndex(t=>t.id===slot.source[0].id);
+      if (at<0 || slot.source.some((t,i)=>original[at+i]?.id!==t.id)) return null;
+      located.push({...slot,at});
+    }
+    located.sort((a,b)=>a.at-b.at);
+    let shift=0,end=0;
+    for (const slot of located) {
+      if (slot.at<end) return null;
+      end=slot.at+slot.source.length;
+      const at=slot.at+shift;
+      const prefix=next.slice(0,at).filter(t=>visible(t)&&!absent.has(t.id));
+      slot.from=prefix.length;
+      slot.end=prefix.concat(slot.body).reduce((n,t)=>n+t.char.length,0);
+      next.splice(at,slot.source.length,...slot.body);
+      shift+=slot.body.length-slot.source.length;
+
+    }
+    const pending=[],full=[];
+    let from=0;
+    for (const t of next) {
+      if (signs.has(t.id)) pending.push({sign:t,from});
+      if (!visible(t)) continue;
+      full.push(t);
+      if (!absent.has(t.id)) from++;
+    }
+    if (pending.length!==signs.size) return null;
+    const state={original,prior:full,cuts:absent};
+    if (located.length) state.slots=located;
+    if (pending.length) state.gaps=pending;
+    return this.projectFenceRoute({builder:{tokens:full},results},absent,settle,state);
+  }
+  stageOperand(tokens,ids,removed,from) {
+    const route=this.builder.fenceRoute;
+    if (!route) return null;
+    const slots=route.slots || [],original=route.original || route.full;
+    let slot=slots.find(s=>from>=s.from && from+removed.length<=s.from+s.body.length);
+    if (!slot) {
+      if (ids.size || !removed.length) return null;
+      const at=original.findIndex(t=>t.id===removed[0].id);
+      if (at<0 || removed.some((t,i)=>original[at+i]?.id!==t.id)) return null;
+      const part=this.assemble(removed).builder;
+      if (!this.valid(part) || this.invariant(part)) return null;
+      // A whole block may disappear without leaving a vacant operand.
+      // Test the join on the complete tape, away from unfinished neighbours.
+      if (removed.length>1) {
+        const joined=this.replayFenceEdits(tokens,ids,removed);
+        if (joined) return joined;
+      }
+      slot={from,source:original.slice(at,at+removed.length),body:removed};
+    }
+    const length=slot.body.length+tokens.length-this.tokens.length;
+    const trial=this.assemble(tokens.slice(slot.from,slot.from+length),ids);
+    if ([...trial.results.values()].some(r=>!r.admitted) || this.invariant(trial.builder)) return null;
+    const body=trial.builder.tokens,local=this.projection(trial.builder),caret=local.text.length;
+    const profile=new SpatialAddresses({...local,tree:trial.builder.top.root,caret},this.registry);
+    const updated={source:slot.source,body,ready:body.length>0&&this.valid(trial.builder),
+      indexAnchor:this.indexTarget(profile,caret)?.anchor};
+    return this.projectOperands(original,route.absent,[...slots.filter(s=>s!==slot),updated],trial.results,false,route.gaps);
+  }
+  // Align a partially restored tape against confirmed addresses. Only missing
+  // authored fences may be skipped. Retained IDs cannot move. A replacement
+  // of content must occupy its original slot and pass a full trial assembly.
+  replayFenceEdits(tokens, ids, removed, settle = false) {
+    const route = this.builder.fenceRoute;
+    const prior = route?.prior || this.confirmed?.tokens;
+    if (!prior) return null;
+    // Replace a contiguous run in the full expression first. This gives
+    // newly created blocks their own pairs, including generated shells.
+    if (route && removed.length && (ids.size || removed.length>1)) {
+      // Validate the neighbour before relocating suspended operands by ID.
+      const full = (route.original || route.full).slice();
+      const start = full.findIndex(t=>t.id===removed[0].id);
+      if (start<0 || removed.some((t,i)=>full[start+i]?.id!==t.id)) return null;
+      full.splice(start,removed.length,...tokens.filter(t=>ids.has(t.id)));
+      return this.rebuildNeighbour(route,full,ids,settle);
+    }
+    if (tokens.length > prior.length || ids.size > 1) return null;
+    const fence = t=>t.role==='open'||t.role==='close';
+    const cuts = new Set(route?.cuts);
+    for (const patch of this.patches) for (const t of patch.removed) cuts.add(t.id);
+    for (const t of removed) cuts.add(t.id);
+    const known = new Set(prior.map(t=>t.id));
+    const live = new Set(tokens.map(t=>t.id));
+    const absent = new Set(), tape = [], replacements = new Map();
+    let at = 0, count = 0;
+    for (const was of prior) {
+      const t = tokens[at];
+      if (t?.id !== was.id) {
+        if (!cuts.has(was.id) || live.has(was.id) || was.autoGroup || was.origin==='AUTO') return null;
+        if (fence(was)) {
+          count++;
+          if (!t || known.has(t.id) || t.char!==was.char) {
+            absent.add(was.id);
+            tape.push({...was});
+            continue;
+          }
+        }
+        if (!t || known.has(t.id) || t.origin==='AUTO') return null;
+        replacements.set(was.id,t.id);
+      } else if (was.char!==t.char) return null;
+      tape.push({...was,id:t.id,char:t.char,origin:t.origin,cause:t.cause});
+      at++;
+    }
+    if (at!==tokens.length || !count) return null;
+    // Single-fence drafts retain their normal offers. A mandatory fraction
+    // shell is the exception: replay can otherwise synthesize a product.
+    if (count===1 && !route) {
+      if (!absent.size || !prior.some(t=>t.autoGroup?.mandatory)) return null;
+      const normal = this.assemble(tokens,ids,settle);
+      if (!normal.builder.tokens.some(t=>t.fractionJoin && !live.has(t.id))) return null;
+    }
+    for (const t of tape) if (replacements.has(t.pairedWith)) t.pairedWith=replacements.get(t.pairedWith);
+    const trial = this.validateFenceTape(tape,ids,settle);
+    if (!trial) return null;
+    return this.projectFenceRoute(trial,absent,settle,{prior,cuts});
+  }
+  projectFenceRoute(trial,absent,settle,route) {
+    if (!absent.size && !route?.gaps && !route?.slots) return trial;
+    const prior = trial.builder.tokens;
+    let tokens = prior.filter(t=>!absent.has(t.id));
+    for (const {sign} of route?.gaps || []) if (sign.char===this.registry.membership.operator)
+      tokens=tokens.map(t=>t.owner==='domain:'+sign.id?{...t,pairedWith:null}:t);
+    // Keep only real tokens. Missing partners remain drafts until their turn.
+    const ends=new Set(),operandStarts=new Set();
+    for (const slot of route?.slots || []) {
+      if (slot.body.length) operandStarts.add(slot.body[0].id);
+      const after=tokens[slot.from+slot.body.length];
+      if (after) ends.add(after.id);
+    }
+    const partial = this.replay(tokens,new Set(),settle,new Set(),{operandStarts,ends});
+    if (this.invariant(partial.builder) || partial.builder.tokens.length!==tokens.length ||
+        partial.builder.tokens.some((t,i)=>t.id!==tokens[i].id)) return null;
+    // A subset can be a valid expression itself. Keep that confirmation
+    // intact while preserving the original addresses for the next edit.
+    partial.builder.fenceRoute={full:prior,absent,...(route || {prior,cuts:absent})};
+    partial.results=trial.results;
+    return partial;
+  }
+  // A surviving fence may have changed role, or borrowed a partner on focus.
+  // Match the confirmed sequence of fence IDs, allowing one new authored
+  // fence at the deletion site. Keep current content and re-evaluate owners.
+  recoverBoundaries(tokens, ids, settle = false) {
+    const prior = this.confirmed?.tokens;
+    if (!prior || ids.size > 1) return null;
+    const fences = prior.filter(t=>t.role==='open'||t.role==='close');
+    const known = new Set(fences.map(t=>t.id));
+    const current = tokens.filter(t=>known.has(t.id)||ids.has(t.id)||t.role==='open'||t.role==='close');
+    if (!fences.length || fences.length !== current.length) return null;
+    const bindings = new Map();
+    let fresh = null, lost = null;
+    for (const [i,t] of current.entries()) {
+      const was = fences[i];
+      if (t.char !== was.char) return null;
+      if (t.id !== was.id) {
+        if (fresh || !ids.has(t.id) || was.origin === 'AUTO' || t.origin === 'AUTO' || was.autoGroup) return null;
+        const patch = this.patches.findLast(p=>p.removed.some(r=>r.id===was.id));
+        const at = tokens.indexOf(t);
+        if (!patch || (tokens[at-1]?.id !== patch.left && tokens[at+1]?.id !== patch.right)) return null;
+        fresh = t; lost = was.id;
+      }
+      bindings.set(t.id,was);
+    }
+    const tape = tokens.map(t => {
+      const was = bindings.get(t.id);
+      if (!was) return t;
+      const partner = fresh && was.pairedWith === lost ? fresh.id : was.pairedWith;
+      return {...t,role:was.role,pairedWith:partner,leftStart:null,leftGlyph:null,rightStop:null};
+    });
+    return this.validateFenceTape(tape,ids,settle);
+  }
+  validateFenceTape(tape,ids,settle,resize = false,ends=[]) {
+    const strict = new Set(tape.filter(t=>t.pairedWith).map(t=>t.id));
+    if (!strict.size) return null;
+    for(const id of ends) strict.add(id);
+    const trial = this.assemble(tape,ids,settle,strict);
+    const b = trial.builder;
+    const expected = resize ? new Set(tape.map(t=>t.id)) : null;
+    const kept = resize ? b.tokens.filter(t=>expected.has(t.id)||t.origin!=='AUTO') : b.tokens;
+    if (!this.valid(b) || this.invariant(b) || b.replayBudgetExhausted ||
+        [...trial.results.values()].some(r=>!r.admitted) || kept.length !== tape.length ||
+        kept.some((t,i)=>t.id !== tape[i].id || !ids.has(t.id) && t.pairedWith !== tape[i].pairedWith)) return null;
+    return trial;
+  }
   replace(start,end,text,origin='USER',cause=null,template=null,spatialEdit=null) {
     const old = this.projection(), src = old.entries;
     if(start>end||!isSymbolOffset(old.text,start)||!isSymbolOffset(old.text,end)){
@@ -4092,7 +4587,7 @@ class Editor {
     this.lastRejection = null;
     const input = Array.from(text);
     const ids = new Set(), incoming = [];
-    if ((template?.flatMap(sourceSymbols).length ?? input.length) + src.flatMap(sourceSymbols).length - cut.flatMap(sourceSymbols).length > this.registry.limits.symbols) {
+    if ((template?.flatMap(sourceSymbols).length ?? input.length) + src.flatMap(sourceSymbols).length - cut.flatMap(sourceSymbols).length > this.registry.limits.sourceTokens) {
       this.lastRejection = {char:input[0]||'',reason:'Лимит числа символов'};
       return this.view();
     }
@@ -4102,6 +4597,13 @@ class Editor {
       incoming.push(token); if (!priorCut.has(token.id)) ids.add(token.id);
     }
     this.focusHint = null;
+    // A surviving domain fence constrains its missing counterpart at the domain slot.
+    if (incoming.length === 1 && !removed.length && Object.hasOwn(this.registry.membership.ranges, incoming[0].char) &&
+        src.some(t => t.missingDomainOpen && !t.pairedWith && t.leftStart === src[from]?.id &&
+          !this.boundaries.boundaryMatch('domain','close',t.char,incoming[0].char))) {
+      this.lastRejection = {char:input[0], reason:'Несовместимые границы ОДЗ'};
+      return this.view();
+    }
     const removedDomainFences = new Map(removed.filter(t=>t.role==='open'&&t.enclosureFamily==='domain').map(t=>[t.id,t]));
     const compose = list => [...src.slice(0,from), ...list, ...src.slice(to)].map(t => {
       const lost = removedDomainFences.get(t.pairedWith);
@@ -4118,12 +4620,46 @@ class Editor {
         ? list[0]?.id || old.map.find(m => m.start >= end)?.id : t.rightStop;
       return { ...t, leftStart, rightStop };
     });
-    let {builder,results} = this.assemble(compose(incoming),ids);
+    const composed = compose(incoming);
+    let emptied=null;
+    if(!incoming.length&&removed.length){
+      // Record the surviving edge, never a placeholder token. The marker
+      // itself owns the vacancy across replay, including history restores.
+      for(const power of walk(this.tree)){
+        if(power.kind!=='binod'||power.meta.operator!=='^')continue;
+        const [base,op,upper]=power.parts;
+        const marker=composed.findIndex(t=>t.id===op?.id);
+        if(marker<0)continue;
+        const lost=n=>{const r=old.ranges.get(n?.id);return r?.ids.length&&start<=r.start&&r.end<=end;};
+        if(lost(base))composed[marker]={...composed[marker],vacantAfter:composed[marker-1]?.id??null};
+        if(lost(upper))emptied=op.id;
+      }
+    }
+    const route=this.builder.fenceRoute;
+    let returning=false;
+    if (route?.slots?.every(s=>s.ready) && !removed.length && incoming.length===1) {
+      let visible=0;
+      for (const t of route.full) {
+        if (!route.absent.has(t.id)) visible++;
+        else if (visible===from && t.char===incoming[0].char) { returning=true; break; }
+      }
+    }
+    const resumed=route && !template && !removed.length && incoming.length &&
+      ((incoming.length===1 && route.gaps && this.resumeSign(route,from,incoming[0],ids)) ||
+       (incoming.length===1 || route.slots) && this.insertBetween(route,from,incoming,ids));
+    const staged=resumed || (!incoming.length && this.interruptSign(route,removed)) ||
+      (!returning && this.stageOperand(composed,ids,removed,from));
+    const multi = staged || (!template || route && removed.length===1 && removed[0].productLink) && (this.builder.fenceRoute || this.patches.length || removed.some(t=>t.role==='open'||t.role==='close')) &&
+      this.replayFenceEdits(composed,ids,removed);
+    const recovered = multi || !this.complete && !removed.length && incoming.length === 1 && !template &&
+      this.patches.some(p=>p.removed.some(t=>t.role==='open'||t.role==='close')) &&
+      this.recoverBoundaries(composed,ids);
+    let {builder,results} = recovered || this.assemble(composed,ids);
     if(this.fractionShells&&spatialEdit?.rotate?.length&&![...results.values()].some(t=>!t.admitted)){
       ({builder,results}=this.reassociateFractionPrefix({builder,results},ids,false,new Set(),spatialEdit.rotate));
     }
     const closingWaits = this.draftZones(old).filter(z => z.direction === 'left' && start >= z.maximum.start && end <= z.range.end);
-    for (const zone of closingWaits) {
+    for (const zone of recovered ? [] : closingWaits) {
       const closing = src.find(t => t.id === zone.causes[0]);
       const opening = incoming.find(t => closing.enclosureFamily === 'domain' ?
         this.boundaries.boundaryMatch('domain','close',closing.char,t.char) :
@@ -4152,14 +4688,14 @@ class Editor {
     const insidePair = old.entries.some(t => t.pairedWith &&
       old.map.find(m => m.id === t.pairedWith).end <= start &&
       start <= old.map.find(m => m.id === t.id).start);
-    if (boundaryInsertion && insidePair && !this.preservesReplay(this.builder, builder, new Set())) {
+    if (boundaryInsertion && insidePair && !recovered && !this.preservesReplay(this.builder, builder, new Set())) {
       this.lastRejection = { char: input.at(-1), reason: 'Биграница нарушает действующий контекст' };
       return this.view();
     }
     if (incoming.length>1 && this.registry.alphabets.letter(incoming.at(-1).char)) builder.finalizeTrailingCandidates();
     const violation = builder.replayBudgetExhausted ? 'Исчерпан бюджет пересмотра предложений' : this.invariant(builder);
     if (violation) { this.lastRejection = {char:input.at(-1)||'',reason:violation}; return this.view(); }
-    const joint = this.jointBoundaryReplay(builder, [start]);
+    const joint = multi ? null : this.jointBoundaryReplay(builder, [start]);
     if (joint?.builder) builder = joint.builder;
     if (joint?.deferred) this.log({type:'RECONSTRUCT', outcome:'WAIT_ADDRESS', reason:joint.deferred});
     const reconstructedViolation=this.invariant(builder);
@@ -4167,7 +4703,7 @@ class Editor {
     if(spatialEdit?.validate&&!spatialEdit.validate(builder)){
       this.lastRejection={char:input[0]||'',reason:'Выделение не образует допустимую оболочку'};return this.view();
     }
-    const last = spatialEdit ? incoming.find(t => t.id === spatialEdit.caretAnchor) : incoming.at(-1);
+    const last = spatialEdit?.caretAnchor ? incoming.find(t => t.id === spatialEdit.caretAnchor) : incoming.at(-1);
     if (last && results.get(last.id)) this.log({type:'EDIT',...results.get(last.id).entry});
     const oldAddressed = new Set(old.map.filter(m=>!m.draft).map(m=>m.id));
     const patch = {
@@ -4184,7 +4720,11 @@ class Editor {
     this.fractionCursor=null;
     const accepted = this.projection(builder).map;
     const anchor = spatialEdit?.caretAnchor || last?.id || patch.left;
-    const token = anchor && builder.tokens.find(candidate => hasSource(candidate, anchor));
+    let token = anchor && builder.tokens.find(candidate => hasSource(candidate, anchor));
+    // Deleting a fraction can retire the join or shell just left of the cut.
+    if(!token && !last && (src[from-1]?.productLink || src[from-1]?.autoGroup?.mandatory)){
+      for(let i=from-2;i>=0 && !token;i--)token=builder.tokens.find(t=>hasSource(t,src[i].id));
+    }
     this.caret = accepted.find(entry => entry.id === token?.id)?.end ?? Math.min(start, accepted.at(-1)?.end ?? 0);
     if (last) for (const t of accepted.filter(t => t.start >= this.caret)) {
       if (t.start !== this.caret || t.autoGroup?.kind !== 'unary' || t.autoGroup.side !== 'right') break;
@@ -4194,7 +4734,15 @@ class Editor {
     this.install(builder);
     if (joint?.builder) this.log({type:'RECONSTRUCT', outcome:'JOINT_PAIRS', bindings:joint.bindings});
     if (spatialEdit?.next) this.spatial = spatialEdit.next;
-    if (spatialEdit?.leave || this.spatial && !this.spatialAddress()) this.spatial = null;
+    if(emptied){
+      const host=this.spatialProfile().rows.find(r=>r.lanes.upper?.operator===emptied&&!r.lanes.upper.present);
+      if(host){
+        this.spatial={key:host.key,lane:'upper',trail:[]};
+        this.caret=this.selectionEnd=host.lanes.upper.at;
+      }
+    }
+    if(removed.some(t=>t.char==='^'&&t.role==='operator')&&!incoming.length)this.spatial=null;
+    if (spatialEdit?.leave&&!emptied || this.spatial && !this.spatialAddress()) this.spatial = null;
     if(this.fractionShells&&!this.spatial&&text&&this.caret===this.selectionEnd){
       const q=this.projection();let end=this.caret;
       for(const m of q.map.filter(m=>m.start>=end)){
@@ -4284,8 +4832,11 @@ class Editor {
     return this.boundaries.draftPartners(symbol.char, context).filter(o => o.side === symbol.role);
   }
   compatiblePair(open, close) {
-    const [opening, closing] = this.registry.blocks.unod.circumfix;
-    return (this.registry.groups[open.char] ?? (open.char === opening ? closing : null)) === close.char;
+    const left = this.boundaries.familyOf(open), right = this.boundaries.familyOf(close);
+    if (left && right && left !== right) return false;
+    const family = left || right;
+    const policy = this.registry.enclosures[family || 'group'];
+    return !!policy && this.boundaries.boundaryMatch(policy.kinds[0], 'close', close.char, open.char);
   }
   replayPairs(source, bindings, tokens = source.tokens) {
     const closingIds = [...bindings].filter(([, opening]) => opening).map(([closing]) => closing);
@@ -4410,21 +4961,54 @@ class Editor {
     if (!newWait) return false;
     const cause = this.patches.findLast(p => p.waitingFor === causes[0] || p.added.includes(causes[0]));
     if (cause) {
+      const prior = {};
+      for (const t of this.tokens) if ([closing,released,...displaced].includes(t.id))
+        prior[t.id] = {pairedWith:t.pairedWith,leftStart:t.leftStart,leftGlyph:t.leftGlyph,rightStop:t.rightStop};
+      (cause.transfers ??= []).push({direction, released, waiting:causes[0], prior,
+        open:fence.open.id, close:fence.close.id, opening, closing});
       cause.waitingFor = released;
       cause.originalBoundary ||= causes[0];
       cause.priorBindings ||= {};
-      for (const t of this.tokens) if ([closing,released,...displaced].includes(t.id) && !(t.id in cause.priorBindings))
-        cause.priorBindings[t.id] = {pairedWith:t.pairedWith,leftStart:t.leftStart,leftGlyph:t.leftGlyph,rightStop:t.rightStop};
+      for (const [id, binding] of Object.entries(prior)) cause.priorBindings[id] ??= binding;
     }
     this.install(builder);
     this.log({ type: 'RESOLVE_FOCUS', outcome: 'TRANSFER_PAIR', direction, opening, closing, released });
     return true;
+  }
+  restoreTransfer(from, to) {
+    // Retrace only live transfers. Old partners may have been edited or committed.
+    if (!this.patches.some(p => p.transfers?.length)) return null;
+    const projection = this.projection();
+    const byId = new Map(projection.map.map(t => [t.id,t]));
+    for (const patch of this.patches.slice().reverse()) {
+      const step = patch.transfers?.at(-1);
+      if (!step || step.released !== patch.waitingFor) continue;
+      const a = byId.get(step.open), b = byId.get(step.close);
+      if (!a || !b || byId.get(step.closing)?.pairedWith !== step.opening) continue;
+      const right = step.direction === 'right';
+      if (!(right ? from >= b.end && to <= b.start : from <= a.start && to >= a.end)) continue;
+      if (!this.builder.obligations().some(o => o.direction === step.direction && o.causes[0] === step.released)) continue;
+      const tape = this.tokens.map(t => step.prior[t.id] ? {...t,...step.prior[t.id]} : t);
+      const {builder} = this.assemble(tape,new Set());
+      if (this.invariant(builder) || builder.tokens.length !== this.tokens.length ||
+          !this.preservesReplay(this.builder,builder,new Set([step.closing,step.released])) ||
+          !builder.tokens.some(t => t.id === step.close && t.pairedWith === step.open) ||
+          !builder.obligations().some(o => o.direction === step.direction && o.causes[0] === step.waiting)) continue;
+      patch.transfers.pop();
+      patch.waitingFor = step.waiting;
+      this.install(builder);
+      this.log({type:'RESOLVE_FOCUS',outcome:'RESTORE_PAIR',opening:step.open,closing:step.close});
+      return right ? b.start : a.end;
+    }
+    return null;
   }
   transferAlong(from, to) {
     if (from === to) return false;
     const rightward = to > from, direction = rightward ? 'right' : 'left';
     let cursor = from, transferred = false;
     for (let pass = 0; pass < this.registry.limits.depth; pass++) {
+      const restored = this.restoreTransfer(cursor,to);
+      if (restored !== null) { cursor = restored; transferred = true; continue; }
       const zones = this.draftZones(this.projection()).filter(z => {
         if (z.direction !== direction || !z.fence || cursor < z.maximum.start || cursor > z.maximum.end) return false;
         return rightward ? to >= z.fence.close.end : to <= z.fence.open.start;
@@ -4504,7 +5088,9 @@ class Editor {
         if (subset && !subset.length) continue;
         const restored = this.inverse(patch,subset);
         if (!restored) { this.log({type:'RESOLVE_FOCUS',outcome:'WAIT_ANCHOR',owner:z.owner}); continue; }
-        const b = this.assemble(restored,new Set(),settling).builder;
+        const recovery = patch.removed.some(t=>t.role==='open'||t.role==='close') &&
+          this.recoverBoundaries(restored,new Set(),settling);
+        const b = (recovery || this.assemble(restored,new Set(),settling)).builder;
         if (this.invariant(b)) continue;
         if (subset) {
           for (const target of atomic ? insertions : [patch]) {
@@ -4528,13 +5114,32 @@ class Editor {
       return at >= scope.start && at <= scope.end;
     };
     this.addressOverflow = false;
-    const joint = this.jointBoundaryReplay(this.builder, [oldCaret, position], q);
+    const route=this.builder.fenceRoute,slots=route?.slots;
+    if ((slots || route?.gaps) && exit) {
+      let full=route.original.slice();
+      for (const slot of [...(slots || [])].reverse()) {
+        const local=this.assemble(slot.body,new Set(),true).builder;
+        const pending=new Set(local.obligations().flatMap(o=>o.causes));
+        const retained=slot.body.filter(t=>!pending.has(t.id) && !(t.origin==='AUTO' && pending.has(t.cause)));
+        if (retained.length) full.splice(slot.at,slot.source.length,...retained);
+      }
+      const ends=(slots || []).map(s=>route.original[s.at+s.source.length]?.id).filter(Boolean);
+      let settled=this.validateFenceTape(full,new Set(),true,false,ends);
+      // Keep compatible deletions even if another sign is mandatory.
+      for (const {sign} of route.gaps || []) {
+        const next=full.filter(t=>t.id!==sign.id && t.autoGroup?.operator!==sign.id);
+        const trial=this.validateFenceTape(next,new Set(),true,false,ends);
+        if (trial) { full=next; settled=trial; }
+      }
+      if (settled) this.install(settled.builder);
+    }
+    const joint = !slots && !route?.gaps && this.jointBoundaryReplay(this.builder, [oldCaret, position], q);
     if (joint?.builder) {
       this.install(joint.builder);
       this.log({type:'RESOLVE_FOCUS', outcome:'JOINT_PAIRS', bindings:joint.bindings});
     } else if (joint?.deferred) {
       this.log({type:'RESOLVE_FOCUS', outcome:'WAIT_ADDRESS', reason:joint.deferred});
-    } else {
+    } else if (!slots && !route?.gaps) {
       const exited = this.draftZones(q).filter(z => exit || inScope(z, oldCaret) && !inScope(z, position));
       const transferred = !exit && this.transferAlong(oldCaret, position);
       if (!this.addressOverflow && !transferred && (exit || exited.length)) this.resolve(exited, position, exit);
@@ -4556,7 +5161,9 @@ class Editor {
       replay:{revisions:this.builder.replayRevisions||[],cap:this.builder.replayBudgetExhausted||false}};
   }
   clipboardText(start, end) {
-    const {entries, map} = this.projection();
+    return Editor.rangeText({...this.projection(),tree:this.tree},start,end,this.registry);
+  }
+  static rangeText({entries,map,tree},start,end,rules=registry) {
     const selected = new Set(map.filter(token => token.start >= start && token.end <= end).map(token => token.id));
     const omit = new Set();
     const fractionFences = new Set(['fraction-shell', 'numerator', 'denominator', 'fraction-factor']);
@@ -4577,10 +5184,10 @@ class Editor {
       if (!contacts.length) return false;
       if (parent.kind === 'unod') return parent.meta.position !== 'circumfix';
       if (parent.kind !== 'binod') return false;
-      const priority = node.meta.priority ?? this.registry.arithmetic[node.meta.operator]?.priority;
-      const outer = parent.meta.priority ?? this.registry.arithmetic[parent.meta.operator]?.priority;
+      const priority = node.meta.priority ?? rules.arithmetic[node.meta.operator]?.priority;
+      const outer = parent.meta.priority ?? rules.arithmetic[parent.meta.operator]?.priority;
       return priority < outer || priority === outer &&
-        (this.registry.arithmetic[parent.meta.operator]?.associativity === 'right' ? index === 0 : index > 0);
+        (rules.arithmetic[parent.meta.operator]?.associativity === 'right' ? index === 0 : index > 0);
     };
     const visit = (node, parent = null, index = 0) => {
       // Consecutive system pairs around the same operand contribute at most
@@ -4597,7 +5204,7 @@ class Editor {
       }
       node.parts.forEach((part,i) => {if (isNode(part)) visit(part,node,i);});
     };
-    visit(this.tree);
+    visit(tree);
     return entries.filter(token => selected.has(token.id) && !omit.has(token.id)).map(token => token.char).join('');
   }
   tokenIndex(position, entries = this.projection().entries) {
@@ -4694,5 +5301,5 @@ function distributeSigns(n){
     get parts(){return parts??=[branch('+'),link,branch('-')];}};
 }
 
-return {distributeSigns,Editor,Assembler,registry,argumentSlots,characters,nodeText,walk,resolveUnitAlias,normalizeDimension,isSymbolOffset,isEditingEvent};
+return {authoredMixedJoin,distributeSigns,Editor,Assembler,registry,argumentSlots,characters,nodeText,walk,resolveUnitAlias,normalizeDimension,isSymbolOffset,isEditingEvent};
 })();

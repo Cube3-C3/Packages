@@ -2,7 +2,7 @@
 require('./content-policy.fixture.cjs');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const root=path.resolve(__dirname,'../..'),read=p=>fs.readFileSync(path.join(root,p),'utf8'),json=p=>JSON.parse(read(p));
-const html=read('Projection/index.html'),catalogs={usages:json('Fis_data/usages.json'),quantities:json('Fis_data/physi_quant.json'),domains:json('Fis_data/domains.json'),filters:json('Fis_data/Ontology/filter_ontology.json'),knowledgeContexts:json('math_data/knowledge.contexts.json'),transformations:json('math_data/transformations.catalog.json'),inference:json('math_data/inference.catalog.json'),formulas:json('Fis_data/physi_formulas.catalog.json'),blocks:json('math_data/block_registry.json')};
+const html=read('Projection/index.html'),catalogs={usages:require('./physical-registry.fixture.cjs').usage,quantities:require('./physical-registry.fixture.cjs').quants,domains:json('Fis_data/domains.json'),filters:json('Fis_data/Ontology/filter_ontology.json'),knowledgeContexts:json('math_data/knowledge.contexts.json'),transformations:require('./law-registry.fixture.cjs').transformations,inference:require('./law-registry.fixture.cjs').inference,formulas:require('./law-registry.fixture.cjs').formulas,blocks:json('math_data/block_registry.json')};
 const chunk=(a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i);assert.ok(i>=0&&j>i,a);return html.slice(i,j);};
 const D=new Function(chunk('const ProjectionData = ','\n</script>')+'\nreturn ProjectionData;')();
 const rows=D.records(catalogs);
@@ -37,26 +37,26 @@ for(const [g,ids] of Object.entries(expected)){
  }
 }
 filter.grade='5';
-check(api.topicMatches(key('inference','NUM004')),'early number knowledge retained');
-check(api.topicMatches(key('transformations','R004')),'arithmetic fraction topic');
+check(api.topicMatches(key('inference','E031')),'early number knowledge retained');
+check(api.topicMatches(key('transformations','T015')),'arithmetic fraction topic');
 check(!api.topicMatches(key('formulas','P001')),'physics strict 7');
 filter.grade='7';
 check(api.topicMatches(key('formulas','P001')),'mechanics available');
 check(!api.topicMatches(key('formulas','P009')),'electromagnetism strict 8');
-check(!api.topicMatches(key('transformations','S003')),'roots strict 8');
-check(!api.topicMatches(key('transformations','T001')),'trigonometry strict 10');
-check(!api.topicMatches(key('transformations','L008')),'logarithms strict 11');
+check(!api.topicMatches(key('transformations','T033')),'roots strict 8');
+check(!api.topicMatches(key('transformations','T039')),'trigonometry strict 10');
+check(!api.topicMatches(key('transformations','T089')),'logarithms strict 11');
 filter.grade='8';
 check(api.topicMatches(key('formulas','P009')),'electricity now available');
-check(api.topicMatches(key('transformations','S003')),'roots now available');
+check(api.topicMatches(key('transformations','T033')),'roots now available');
 check(!api.feedUsages(key('quantities','Q008')).some(u=>u.name_id==='S025'),'oscillation role beyond topic horizon');
 filter.grade='9';
 check(api.feedUsages(key('quantities','Q008')).some(u=>u.name_id==='S025'),'oscillation role available');
 topics.add('algebra:logarithms');
-check(api.topicMatches(key('transformations','S003')),'hidden selection ignored');
+check(api.topicMatches(key('transformations','T033')),'hidden selection ignored');
 filter.grade='11';
-check(!api.topicMatches(key('transformations','S003')),'visible selection filters its subject');
-check(api.topicMatches(key('transformations','L008')),'selected topic matches');
+check(!api.topicMatches(key('transformations','T033')),'visible selection filters its subject');
+check(api.topicMatches(key('transformations','T089')),'selected topic matches');
 filter.grade='all';
 check(api.topicDefs().some(t=>t.key==='physics:quantum'),'all restores topics');
 check(api.topicMatches(key('formulas','P035')),'all restores physical law');

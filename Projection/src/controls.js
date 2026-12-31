@@ -151,7 +151,8 @@ function activateC3(){
  if(open)renderContextMenu();
 }
 function selectContextGrade(grade){
- filter.grade=grade;filter.sort='relevance';
+ filter.sort='relevance';
+ filter.grade=grade;globalThis.educationProfile?.write(grade);
  $('gradeOptions').hidden=true;$('gradeToggle').setAttribute('aria-expanded','false');
  scheduleContext();revealTopicBar();
  $('gradeToggle').focus({preventScroll:true});

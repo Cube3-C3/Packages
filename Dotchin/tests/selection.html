@@ -1,0 +1,45 @@
+<iframe src="../index.html" width="1000" height="480"></iframe><pre></pre>
+<script>
+document.querySelector('iframe').onload=async function(){
+const w=this.contentWindow,f=w.Dotchin.fields[0],log=t=>document.querySelector('pre').textContent+=t+'\n';
+w.addEventListener('error',e=>log(e.message));
+const wait=()=>new Promise(r=>setTimeout(r,290));
+const finish=n=>n.getAnimations({subtree:true}).forEach(a=>{if(a.effect.getTiming().iterations===Infinity){a.pause();a.currentTime=800}else a.finish()});
+const shape=n=>{
+ finish(n);
+ const base=f.content.getBoundingClientRect();
+ return [...n.querySelectorAll('mi,mn,mo,.enclosure-ink')].map(e=>{
+ const r=e.getBoundingClientRect();return [e.dataset.enclosurePart||e.textContent,r.left-base.left,r.top-base.top,r.width,r.height]});
+};
+for(const [text,kind,part] of [['(a+b)','delete'],['(a+b)','unwrap'],['|x|','unwrap'],...['group','module','root'].flatMap(k=>[['x+a+y',k,true],['a/b',k],['(a/b)/(c/d)',k]])]){
+try{
+f.focus();f.act({type:'REPLACE',start:0,end:f.editor.view().text.length,text,origin:'USER'});
+const original=f.editor.view().text;f.select(part?2:0,part?3:original.length);await wait();finish(f.root);
+const b=f.root.querySelector('[data-selection-action="'+kind+'"]');
+if(b.disabled||!b.offsetWidth)throw Error('disabled');
+const hover=type=>b.dispatchEvent(new w.PointerEvent(type));
+const before=shape(f.formula);
+hover('pointerenter');finish(f.root);
+if(f.editor.view().text!==original)throw Error('mutation');
+if(['delete','unwrap'].includes(kind)){
+ const red=n=>w.getComputedStyle(n).color==='rgb(255, 130, 122)';
+ if([...f.formula.querySelectorAll('.enclosure-ink')].filter(red).length!==2||red(f.formula.querySelector('mi'))!==(kind==='delete'))throw Error('color');
+ hover('pointerleave');finish(f.root);
+ if([...f.formula.querySelectorAll('.enclosure-ink')].some(red))throw Error('reset');
+}else{
+ const ghost=f.content.querySelector('.object-ghost');
+ if(!ghost||ghost.querySelectorAll('.floating-ink').length!==2)throw Error('floating '+ghost?.querySelectorAll('.floating-ink').length);
+ const preview=shape(ghost);
+ if(part&&preview[2][1]<=before[2][1])throw Error('spacing');
+ hover('pointerleave');finish(f.root);
+ if(f.content.querySelector('.object-ghost')||JSON.stringify(shape(f.formula))!==JSON.stringify(before))throw Error('cancel');
+ hover('pointerenter');b.click();finish(f.root);
+ const actual=shape(f.formula);
+ if(actual.length!==preview.length||actual.some((a,i)=>a.some((n,j)=>j?Math.abs(n-preview[i][j])>.1:n!==preview[i][j])))throw Error('geometry '+JSON.stringify([preview,actual]).slice(0,300));
+}
+log(text+' '+kind+' OK')
+}catch(e){log(text+' '+kind+' '+e);f.dismissSelectionDraft()}
+}
+log('done')
+}
+</script>

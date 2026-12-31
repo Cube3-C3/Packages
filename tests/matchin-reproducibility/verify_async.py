@@ -52,18 +52,27 @@ def run(browser, url, build=None):
 def live_catalogue(browser, url):
     page = browser.new_page(reduced_motion="reduce")
     page.add_init_script(path=HERE / "async_proof_fixture.js")
+    # The first-run tour opens a second editor at the same revision. Measure
+    # only the catalog requests of the editor whose worker is under test.
+    page.add_init_script("localStorage.setItem('matchin.tour.v1','1')")
     prefix = f"https://raw.githubusercontent.com/Cube3-C3/Packages/{CATALOGUE_REVISION}/math_data/"
     loaded = []
 
     def serve(route):
         name = route.request.url.removeprefix(prefix)
-        if name in {"transformations.catalog.json", "inference.catalog.json"}:
+        if name in {"transforms.json", "inference.json"}:
             loaded.append(name)
             route.fulfill(path=ROOT / "math_data" / name, content_type="application/json")
         else:
             route.abort()
 
     try:
+        page.route(prefix.replace("math_data/", "Fis_data/*"),
+                   lambda route: route.fulfill(path=ROOT / "Fis_data" / route.request.url.split("/")[-1],
+                                               content_type="application/json"))
+        page.route(prefix.replace("math_data/", "Projection/content-policy.json"),
+                   lambda route: route.fulfill(path=ROOT / "Projection/content-policy.json",
+                                               content_type="application/json"))
         page.route(prefix + "*", serve)
         page.goto(url + "?ref=" + CATALOGUE_REVISION)
         page.wait_for_function("Matchin.physics.store.status === 'ready'")
@@ -79,7 +88,7 @@ def live_catalogue(browser, url):
           };
         }""")
         expected = {"admitted": True, "accepted": True, "revisions": [CATALOGUE_REVISION]}
-        ok = actual == expected and sorted(loaded) == ["inference.catalog.json", "transformations.catalog.json"]
+        ok = actual == expected and sorted(loaded) == ["inference.json", "transforms.json"]
         return {"id": "LIVE-CATALOGUE", "status": "PASS" if ok else "FAIL", **({} if ok else {"error": actual})}
     finally:
         page.close()

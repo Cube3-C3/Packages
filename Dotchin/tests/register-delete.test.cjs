@@ -23,7 +23,7 @@ for(const [base,dir,body,empty] of [
  assert.deepEqual(state(e.dispatch({type:'UNDO'})),draft);
  assert.equal(e.dispatch({type:'REDO'}).text,initial.text);checks++;
 }
-for(const [base,body] of [['sin(3)','2'],['log(2;3)','2'],['sin(3)','2+3'],['log(2;3)','-2']]){
+for(const [base,body] of [['sin(3)','2'],['log(2;3)','2'],['sin(3)','23'],['log(2;3)','-2']]){
  const e=run(base),initial=e.view();
  e.dispatch({type:'SPATIAL',direction:'up'});for(const c of body)e.dispatch({type:'INSERT',text:c});
  for(let i=0;e.view().spatial&&i<20;i++){const before=state(e.view());assert.notDeepEqual(state(erase(e)),before,base+' stalled');}

@@ -25,6 +25,14 @@ const createMatchinTasks = ({createAlgebra,toAST,Editor, functions, variableSymb
     const grouped=catalog.classes.flatMap(group=>group.subclasses.flatMap(part=>part.ids));
     if(new Set(grouped).size!==registered.length||grouped.length!==registered.length||
         registered.some(id=>!grouped.includes(id)))throw Error('Классификация не соответствует каталогу заданий');
+    const grades=catalog.grades_by_id;
+    if(new Set(registered).size!==registered.length || Object.keys(grades).length!==registered.length ||
+       registered.some(id=>!Number.isInteger(grades[id])||grades[id]<5||grades[id]>12))
+      throw Error('Неполная классификация по классам');
+    const tiled=catalog.tiles.flatMap(tile=>tile.ids);
+    if(tiled.length!==registered.length||registered.some(id=>!tiled.includes(id))||
+       catalog.tiles.some(tile=>!tile.ids.length)||catalog.classes.some(g=>!g.subclasses.length||g.subclasses.some(s=>!s.ids.length)))
+      throw Error('Некорректные группы заданий');
     return catalog;
   }
 
@@ -43,14 +51,28 @@ const createMatchinTasks = ({createAlgebra,toAST,Editor, functions, variableSymb
       ...catalog.tasks.filter(row=>row.category==='expressions')];
   }
 
-  function select(catalog, {id, category, family, ids, profile} = {}, random = Math.random) {
+  function available(catalog,grade,school) {
+    const weights=new Map();
+    for(const row of pool(catalog)){
+      const weight=classWeight(catalog.grades_by_id[row.id],grade,school);
+      if(weight>0)weights.set(row.id,weight);
+    }
+    // Keep the full scope for preferences only. Rendering uses the filtered IDs.
+    const filter=groups=>groups.map(g=>({...g,scope:g.ids,ids:g.ids.filter(id=>weights.has(id))})).filter(g=>g.ids.length);
+    const tiles=filter(catalog.tiles).map(tile=>({...tile,weight:Math.max(...tile.ids.map(id=>weights.get(id)))}))
+      .sort((a,b)=>b.weight-a.weight);
+    const classes=catalog.classes.map(g=>({...g,scope:g.subclasses.flatMap(s=>s.ids),subclasses:filter(g.subclasses)})).filter(g=>g.subclasses.length);
+    return {weights,tiles,classes};
+  }
+
+  function select(catalog, {id, category, family, ids, profile, weights} = {}, random = Math.random) {
     const legacy=catalog.legacyFractions.find(row=>row.id===id);
-    if(legacy)return legacy;
+    if(legacy&&!weights)return legacy;
     const candidates = pool(catalog).filter(row =>
-      (!ids?.length || ids.includes(row.id)) &&
+      (!weights || weights.get(row.id)>0) && (!ids || ids.includes(row.id)) &&
       (!id || row.id === id) && (!category || row.category === category) && (!family || row.family === family));
-    if (!candidates.length) throw Error('Шаблон задания не найден');
-    const selected=candidates.length === 1 ? candidates[0] : candidates[Math.floor(draw(random) * candidates.length)];
+    if (!candidates.length) throw Error(weights?'Нет доступных выбранных заданий':'Шаблон задания не найден');
+    const selected=candidates.length === 1 ? candidates[0] : sample({values:candidates,weights:candidates.map(row=>weights?.get(row.id)??1)},random);
     return selected.profile?{...selected,profile:profile||selected.profile,ids:candidates.filter(c=>c.profile).map(c=>c.id)}:selected;
   }
 
@@ -429,5 +451,5 @@ const createMatchinTasks = ({createAlgebra,toAST,Editor, functions, variableSymb
     return hints.join(' · ');
   }
 
-  return {plan, load, pool, select, generate, complete, importTask, importFormula, matches, describe};
+  return {plan, load, pool, available, select, generate, complete, importTask, importFormula, matches, describe};
 };

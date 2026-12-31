@@ -11,8 +11,8 @@ const readJson = file => JSON.parse(read(file));
 const html = read('Projection/index.html');
 
 const catalogs = {
-  transformations: readJson('math_data/transformations.catalog.json'),
-  inference: readJson('math_data/inference.catalog.json'),
+  transformations: require('./law-registry.fixture.cjs').transformations,
+  inference: require('./law-registry.fixture.cjs').inference,
   knowledgeContexts: readJson('math_data/knowledge.contexts.json')
 };
 const { knowledgeContexts } = catalogs;

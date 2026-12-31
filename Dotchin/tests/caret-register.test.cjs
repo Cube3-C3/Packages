@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const ui=fs.readFileSync(path.join(__dirname,'../interface.js'),'utf8');
-const api=new Function('rect',ui.slice(ui.indexOf('const CARET_SCRIPTS='),ui.indexOf('function mainLinePoint'))+';return {caretRegister,caretRegisterHeight,caretLine,caretLineAxis}') (n=>n.r);
+const api=new Function('rect',ui.slice(ui.indexOf('function fractionMid('),ui.indexOf('function visibleFence('))+ui.slice(ui.indexOf('const CARET_SCRIPTS='),ui.indexOf('function mainLinePoint'))+';return {caretRegister,caretRegisterHeight,caretLine,caretLineAxis}') (n=>n.r);
 const node=(localName,top,bottom,...children)=>{const n={localName,r:{top,bottom,height:bottom-top},children,firstElementChild:children[0],lastElementChild:children.at(-1),classList:{contains:()=>false}};for(const c of children)c.parentElement=n;return n};
 const a=node('mi',30,64),b=node('mn',0,34),c=node('mn',72,106),fraction=node('mfrac',0,106,b,c);
 const exp=node('mn',4,28),sub=node('mi',54,78),nested=node('mn',0,19),inner=node('msup',0,28,exp,nested);

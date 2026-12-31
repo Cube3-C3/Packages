@@ -1,4 +1,4 @@
-/* ProjectionUnits: local adaptation of Fis_runtime/units.js @ blob
+/* ProjectionUnits: local adaptation of the historical units runtime @ blob
  * d07064a7c5b77a02b6e1091b14a74aa0b050b946. Exact match -> greedy
  * signed dimensional coverage -> coherent SI remainder. No remote JS execution.
  * Formula adapter uses MatchinML tree and component defines_unit markers.

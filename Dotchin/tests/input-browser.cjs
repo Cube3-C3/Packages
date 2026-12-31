@@ -196,19 +196,34 @@ async function nativeChange(page, options) {
       assert.equal((await state(page,1)).text,'x+1');assert.equal((await state(page,1)).active,true);
     });
 
+    await check('double click inside one viewport selects its word',async()=>{
+      await open();await type('ab+1');
+      const point=await page.evaluate(()=>{
+        const r=Dotchin.fields[0].units.find(u=>u.kind==='glyph').dom.getBoundingClientRect();
+        return [r.left+r.width/2,r.top+r.height/2];
+      });
+      await page.mouse.dblclick(...point);
+      assert.deepEqual((await state(page)).selection.slice(0,2),[0,2]);
+    });
+
     await check('touch viewport creates a field, places a caret, and edits the correct expression',async()=>{
       const mobile=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true,reducedMotion:'reduce'});
       try {
         mobile.on('pageerror',error=>errors.push(error.message));
         await mobile.goto(url);
+        await mobile.waitForFunction(()=>window.Dotchin?.fields[0]?.input===document.activeElement);
         await mobile.keyboard.insertText('x');
+        assert.equal((await state(mobile)).text,'x');
         await mobile.touchscreen.tap(180,400);await mobile.touchscreen.tap(180,400);
         await mobile.waitForFunction(()=>window.Dotchin?.fields.length===2);
         await mobile.keyboard.insertText('1/2');
         assert.equal((await state(mobile,1)).text,'((1)/(2))');
         const first=await mobile.locator('[data-field="1"] .math-viewport').boundingBox();
         await mobile.touchscreen.tap(first.x+first.width-5,first.y+first.height/2);
-        assert.equal((await state(mobile)).active,true);
+        const restored=await state(mobile);
+        assert.equal(restored.active,true);
+        assert.equal(restored.text,'x');
+        assert.deepEqual(restored.selection.slice(0,2),[1,1]);
         await mobile.keyboard.insertText('+1');
         assert.equal((await state(mobile)).text,'x+1');
       } finally {

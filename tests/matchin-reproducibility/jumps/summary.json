@@ -1,0 +1,93 @@
+{
+  "groups": {
+    "education": {
+      "cases": 1200,
+      "positive": 800,
+      "verified": 800,
+      "negative": 400,
+      "accepted_invalid": 0,
+      "negative_limited_search": 0,
+      "negative_unconfirmed": 13,
+      "errors": 0,
+      "failures": 0
+    },
+    "functional": {
+      "cases": 252,
+      "positive": 124,
+      "verified": 124,
+      "negative": 128,
+      "accepted_invalid": 0,
+      "negative_limited_search": 128,
+      "negative_unconfirmed": 128,
+      "errors": 0,
+      "failures": 0
+    },
+    "operations": {
+      "cases": 36,
+      "positive": 26,
+      "verified": 26,
+      "negative": 10,
+      "accepted_invalid": 0,
+      "negative_limited_search": 0,
+      "negative_unconfirmed": 0,
+      "errors": 0,
+      "failures": 0
+    },
+    "trig": {
+      "cases": 130,
+      "positive": 62,
+      "verified": 62,
+      "negative": 68,
+      "accepted_invalid": 0,
+      "negative_limited_search": 0,
+      "negative_unconfirmed": 0,
+      "errors": 0,
+      "failures": 0
+    },
+    "physics": {
+      "cases": 1344,
+      "positive": 672,
+      "verified": 672,
+      "negative": 672,
+      "accepted_invalid": 0,
+      "negative_limited_search": 672,
+      "negative_unconfirmed": 432,
+      "errors": 0,
+      "failures": 0
+    },
+    "geometry": {
+      "cases": 308,
+      "positive": 154,
+      "verified": 154,
+      "negative": 154,
+      "accepted_invalid": 0,
+      "negative_limited_search": 154,
+      "negative_unconfirmed": 30,
+      "errors": 0,
+      "failures": 0
+    },
+    "transfer": {
+      "cases": 24,
+      "positive": 16,
+      "verified": 16,
+      "negative": 8,
+      "accepted_invalid": 0,
+      "negative_limited_search": 8,
+      "negative_unconfirmed": 8,
+      "errors": 0,
+      "failures": 0
+    }
+  },
+  "total": {
+    "cases": 3294,
+    "positive": 1854,
+    "verified": 1854,
+    "negative": 1440,
+    "accepted_invalid": 0,
+    "negative_limited_search": 962,
+    "negative_unconfirmed": 611,
+    "errors": 0,
+    "failures": 0
+  },
+  "different_lines": []
+}

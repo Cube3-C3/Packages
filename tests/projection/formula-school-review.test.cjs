@@ -4,13 +4,13 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 const root=path.resolve(__dirname,'../..'),read=p=>fs.readFileSync(path.join(root,p),'utf8'),json=p=>JSON.parse(read(p));
 require('./content-policy.fixture.cjs');
-const raw=json('Fis_data/physi_formulas.catalog.json'),usages=json('Fis_data/usages.json');
-const {hydrateFormulaCatalog:decode}=require('../../Fis_runtime/formula_catalog.cjs'),catalog=decode(raw,usages);
+const raw=require('./law-registry.fixture.cjs').formulas,usages=require('./physical-registry.fixture.cjs').usage;
+const {hydrateFormulaCatalog:decode}=require('../../shared/formula_catalog.cjs'),catalog=decode(raw,usages);
 const by=(c,id)=>c.formulas.find(l=>l.law_id===id);
 const html=read('Projection/index.html'),filter={grade:'all'};
 const api=new Function('filter',html.slice(html.indexOf('const formsFor='),html.indexOf('function renderFormula('))+'\nreturn {formsFor,availableForms,activeForm,presentationText,distinctFormAlternatives};')(filter);
 const row=id=>({id,source:'formulas',raw:by(catalog,id)});
-const refs=[['P002','states','P002'],['P005','cartesian_vector','P005'],['P010','signed','P010'],['P018','states','P018'],['P023','magnitude','P023'],['P026','angle','P026'],['P028','states','P028'],['P048','source','P047'],['G003','parallelogram','G003'],['G004','rhombus','G004'],['G011','altitude','G010'],['G048','surfaces','G048']];
+const refs=[['P002','states','P002'],['P005','cartesian_vector','P005'],['P010','signed','P010'],['P018','states','P018'],['P023','magnitude','P023'],['P026','angle','P026'],['P028','states','P028'],['P048','source','P047'],['P126','parallelogram','P126'],['P127','rhombus','P127'],['P134','altitude','P133'],['P171','surfaces','P171']];
 test('12 redundant stored expressions have direct references; contexts and all law IDs survive',()=>{
  const form=(c,id,f)=>f==='source'?by(c,id):by(c,id).forms.variants.find(v=>v.id===f);
  assert.equal(raw.formulas.length,172);
@@ -36,7 +36,7 @@ test('invalid expression reference (missing, conflicts, chained, cross-context a
  invalid(c=>by(c,'P048').expression_ref='P048/source');
  invalid(c=>by(c,'P048').expression='P=P');
  invalid(c=>by(c,'P002').forms.variants[0].expression_ref='P048/source',/Invalid same-context alias/);
- invalid(c=>by(c,'G011').forms.variants.find(v=>v.id==='altitude').same_context=true,/Invalid same-context alias/);
+ invalid(c=>by(c,'P134').forms.variants.find(v=>v.id==='altitude').same_context=true,/Invalid same-context alias/);
  // A 1.3 catalogue without references remains readable.
  const previous=structuredClone(raw);previous.schema_version='1.3.0';delete previous.normalization.form_expression;
  for(const l of previous.formulas)for(const f of [l,...l.forms?.variants||[]])if(f.expression_ref){const [id]=f.expression_ref.split('/');f[f===l?'expression':'lines']=f===l?by(raw,id).expression:[by(raw,id).expression];delete f.expression_ref;delete f.same_context;}
@@ -74,13 +74,13 @@ test('spelling aliases are not repeated in other-form choices, contextual varian
   }
   assert.ok(api.availableForms(r).some(x=>x.id===f),id);
  }
- for(const [id,f] of [['G003','parallelogram'],['G004','rhombus'],['G048','surfaces']]){
+ for(const [id,f] of [['P126','parallelogram'],['P127','rhombus'],['P171','surfaces']]){
   const r=row(id);assert.ok(api.distinctFormAlternatives(r,api.formsFor(r)[0]).some(v=>v.id===f),id);
  }
 });
 test('logarithmic inverse directions retain their separate execution roles but have one knowledge presentation',()=>{
- const rules=json('math_data/transformations.catalog.json').rules;
- const forward=rules.find(r=>r.rule_id==='L019'),reverse=rules.find(r=>r.rule_id==='L020');
+ const rules=require('./law-registry.fixture.cjs').transformations.rules;
+ const forward=rules.find(r=>r.rule_id==='T100'),reverse=rules.find(r=>r.rule_id==='T101');
  assert.equal(forward.mode,'normalize');assert.equal(reverse.mode,'manual_only');assert.equal(reverse.presentation_alias_of,forward.rule_id);
  const fn=new Function(html.slice(html.indexOf('function distinctRulePresentations('),html.indexOf('function collapseKnowledgePosts('))+'\nreturn distinctRulePresentations;')();
  const rows=[forward,reverse].map(raw=>({source:'transformations',id:raw.rule_id,key:'transformations:'+raw.rule_id,raw}));

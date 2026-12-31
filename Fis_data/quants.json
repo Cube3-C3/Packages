@@ -1,0 +1,656 @@
+{
+  "schema_version": "1.0.0",
+  "quantities": {
+    "физическая величина": {
+      "наблюдаемая величина": {
+        "Q001": {
+          "dimension": "[M L^2 T^{-2}]",
+          "math_kind": "scalar",
+          "invariants": [
+            "depends on the reference frame (except mc²)",
+            "зависит от системы отсчёта (кроме mc²)"
+          ]
+        },
+        "Q009": {
+          "dimension": "[M L^2 T^{-2}]",
+          "math_kind": "scalar",
+          "invariants": [
+            "depends on context",
+            "зависит от контекста"
+          ]
+        },
+        "Q010": {
+          "dimension": "[M L^2 T^{-2}]",
+          "math_kind": "scalar",
+          "invariants": [
+            "depends on the process",
+            "зависит от процесса"
+          ]
+        },
+        "Q003": {
+          "dimension": "[M]",
+          "math_kind": "scalar",
+          "invariants": [
+            "invariant (rest mass)",
+            "инвариантна (масса покоя)"
+          ]
+        },
+        "Q004": {
+          "dimension": "[M L T^{-2}]",
+          "math_kind": "vector",
+          "invariants": [
+            "depends on the reference frame",
+            "зависит от системы отсчёта"
+          ]
+        },
+        "Q002": {
+          "dimension": "[M L T^{-1}]",
+          "math_kind": "vector",
+          "invariants": [
+            "depends on the reference frame",
+            "зависит от системы отсчёта"
+          ]
+        },
+        "Q005": {
+          "dimension": "[L T^{-1}]",
+          "math_kind": "vector",
+          "invariants": [
+            "depends on the reference frame",
+            "зависит от системы отсчёта"
+          ]
+        },
+        "Q006": {
+          "dimension": "[L T^{-2}]",
+          "math_kind": "vector",
+          "invariants": [
+            "depends on the reference frame",
+            "зависит от системы отсчёта"
+          ]
+        },
+        "Q007": {
+          "dimension": "[T]",
+          "math_kind": "scalar",
+          "invariants": [
+            "depends on the reference frame (SR)",
+            "зависит от системы отсчёта (СТО)"
+          ]
+        },
+        "Q008": {
+          "dimension": "[L]",
+          "math_kind": "scalar",
+          "invariants": [
+            "depends on the reference frame",
+            "зависит от системы отсчёта"
+          ]
+        },
+        "Q011": {
+          "dimension": "[M L^2 T^{-3}]",
+          "math_kind": "scalar",
+          "invariants": [
+            "depends on the reference frame",
+            "зависит от системы отсчёта"
+          ]
+        },
+        "Q012": {
+          "dimension": "[M L^2 T^{-3} I^{-1}]",
+          "math_kind": "scalar",
+          "invariants": [
+            "depends on the reference frame",
+            "зависит от системы отсчёта"
+          ]
+        },
+        "Q013": {
+          "dimension": "[M T^{-2}]",
+          "math_kind": "scalar",
+          "invariants": [
+            "property of the system",
+            "свойство системы"
+          ]
+        },
+        "Q014": {
+          "dimension": "[1]",
+          "math_kind": "scalar",
+          "invariants": [
+            "property of a pair of surfaces",
+            "свойство пары поверхностей"
+          ]
+        },
+        "Q015": {
+          "dimension": "[1]",
+          "math_kind": "scalar",
+          "invariants": [
+            "property of the medium",
+            "свойство среды"
+          ]
+        },
+        "Q016": {
+          "dimension": "[L^2 T^{-2} Θ^{-1}]",
+          "math_kind": "scalar",
+          "invariants": [
+            "property of the substance",
+            "свойство вещества"
+          ]
+        },
+        "Q017": {
+          "dimension": "[L^2 T^{-2}]",
+          "math_kind": "scalar",
+          "invariants": [
+            "property of the substance",
+            "свойство вещества"
+          ]
+        },
+        "Q018": {
+          "dimension": "[L^2 T^{-2}]",
+          "math_kind": "scalar",
+          "invariants": [
+            "property of the substance",
+            "свойство вещества"
+          ]
+        },
+        "Q019": {
+          "dimension": "[M^{-1} L^{-3} T^4 I^2]",
+          "math_kind": "scalar",
+          "invariants": [
+            "property of the medium",
+            "свойство среды"
+          ]
+        },
+        "Q020": {
+          "dimension": "[M L T^{-2} I^{-2}]",
+          "math_kind": "scalar",
+          "invariants": [
+            "property of the medium",
+            "свойство среды"
+          ]
+        },
+        "Q021": {
+          "dimension": "[M N^{-1}]",
+          "math_kind": "scalar",
+          "invariants": [
+            "property of the substance",
+            "свойство вещества"
+          ]
+        },
+        "Q022": {
+          "dimension": "[1]",
+          "math_kind": "scalar",
+          "invariants": [
+            "invariant",
+            "инвариантна"
+          ]
+        },
+        "Q023": {
+          "dimension": "[L^{-3}]",
+          "math_kind": "scalar",
+          "invariants": [
+            "depends on the system",
+            "зависит от системы"
+          ]
+        },
+        "Q024": {
+          "dimension": "[N]",
+          "math_kind": "scalar",
+          "invariants": [
+            "invariant",
+            "инвариантна"
+          ]
+        },
+        "Q025": {
+          "dimension": "[M L^{-3}]",
+          "math_kind": "scalar",
+          "invariants": [
+            "property of the substance / state",
+            "свойство вещества / состояния"
+          ]
+        },
+        "Q026": {
+          "dimension": "[M L^2 T^{-2}]",
+          "math_kind": "pseudovector",
+          "invariants": [
+            "depends on the reference frame",
+            "зависит от системы отсчёта"
+          ]
+        },
+        "Q027": {
+          "dimension": "[M L^{-1} T^{-2}]",
+          "math_kind": "scalar",
+          "invariants": [
+            "depends on the system",
+            "зависит от системы"
+          ]
+        },
+        "Q028": {
+          "dimension": "[L^3]",
+          "math_kind": "scalar",
+          "invariants": [
+            "depends on the reference frame",
+            "зависит от системы отсчёта"
+          ]
+        },
+        "Q029": {
+          "dimension": "[Θ]",
+          "math_kind": "scalar",
+          "invariants": [
+            "invariant",
+            "инвариантна"
+          ]
+        },
+        "Q030": {
+          "dimension": "[T I]",
+          "math_kind": "scalar",
+          "invariants": [
+            "invariant",
+            "инвариантна"
+          ]
+        },
+        "Q031": {
+          "dimension": "[I]",
+          "math_kind": "scalar",
+          "invariants": [
+            "depends on the system",
+            "зависит от системы"
+          ]
+        },
+        "Q032": {
+          "dimension": "[M T^{-2} I^{-1}]",
+          "math_kind": "vector",
+          "invariants": [
+            "depends on the reference frame",
+            "зависит от системы отсчёта"
+          ]
+        },
+        "Q033": {
+          "dimension": "[M L^2 T^{-2} I^{-1}]",
+          "math_kind": "scalar",
+          "invariants": [
+            "depends on the system",
+            "зависит от системы"
+          ]
+        },
+        "Q034": {
+          "dimension": "[M^{-1} L^{-2} T^4 I^2]",
+          "math_kind": "scalar",
+          "invariants": [
+            "property of the system",
+            "свойство системы"
+          ]
+        },
+        "Q035": {
+          "dimension": "[M L^2 T^{-2} I^{-2}]",
+          "math_kind": "scalar",
+          "invariants": [
+            "property of the system",
+            "свойство системы"
+          ]
+        },
+        "Q036": {
+          "dimension": "[L^{-1}]",
+          "math_kind": "scalar",
+          "invariants": [
+            "property of the lens / system",
+            "свойство линзы / системы"
+          ]
+        },
+        "Q037": {
+          "dimension": "[T^{-1}]",
+          "math_kind": "scalar",
+          "invariants": [
+            "depends on the reference frame",
+            "зависит от системы отсчёта"
+          ]
+        },
+        "Q038": {
+          "dimension": "[M L^2 T^{-3} I^{-2}]",
+          "math_kind": "scalar",
+          "invariants": [
+            "property of the conductor / circuit",
+            "свойство проводника / цепи"
+          ]
+        },
+        "Q039": {
+          "dimension": "[M^{-1} L^{-2} T^3 I^2]",
+          "math_kind": "scalar",
+          "invariants": [
+            "property of the conductor / circuit",
+            "свойство проводника / цепи"
+          ]
+        },
+        "Q040": {
+          "dimension": "[M L^3 T^{-3} I^{-2}]",
+          "math_kind": "scalar",
+          "invariants": [
+            "property of the substance",
+            "свойство вещества"
+          ]
+        },
+        "Q041": {
+          "dimension": "[M^{-1} L^{-3} T^3 I^2]",
+          "math_kind": "scalar",
+          "invariants": [
+            "property of the substance",
+            "свойство вещества"
+          ]
+        },
+        "Q042": {
+          "dimension": "[L^2]",
+          "math_kind": "scalar",
+          "invariants": [
+            "depends on the geometry / reference frame",
+            "зависит от геометрии / системы отсчёта"
+          ]
+        },
+        "Q043": {
+          "dimension": "[1]",
+          "math_kind": "scalar",
+          "invariants": [
+            "depends on the chosen angular reference",
+            "зависит от выбранного углового отсчёта"
+          ]
+        },
+        "Q044": {
+          "dimension": "[1]",
+          "math_kind": "scalar",
+          "invariants": [
+            "discrete index chosen by the interference/diffraction condition",
+            "дискретный индекс, задаваемый условием интерференции/дифракции"
+          ]
+        },
+        "Q045": {
+          "dimension": "[T^{-1}]",
+          "math_kind": "scalar",
+          "invariants": [
+            "depends on the oscillatory system and reference frame",
+            "зависит от колебательной системы и системы отсчёта"
+          ]
+        },
+        "Q047": {
+          "dimension": "[M L^2 T^{-2} I^{-1}]",
+          "math_kind": "scalar",
+          "invariants": [
+            "depends on circuit geometry and magnetic field",
+            "зависит от геометрии цепи и магнитного поля"
+          ]
+        },
+        "Q048": {
+          "dimension": "[1]",
+          "math_kind": "scalar",
+          "invariants": [
+            "property of the medium",
+            "свойство среды"
+          ]
+        },
+        "Q049": {
+          "dimension": "[1]",
+          "math_kind": "scalar",
+          "invariants": [
+            "property of the medium",
+            "свойство среды"
+          ]
+        },
+        "Q050": {
+          "dimension": "[M L T^{-3} I^{-1}]",
+          "math_kind": "vector",
+          "invariants": [
+            "model dependent",
+            "зависит от модели"
+          ]
+        },
+        "Q051": {
+          "dimension": "[M L T^{-1}]",
+          "math_kind": "vector",
+          "invariants": [
+            "model dependent",
+            "зависит от модели"
+          ]
+        },
+        "Q052": {
+          "dimension": "[1]",
+          "math_kind": "scalar",
+          "invariants": [
+            "model dependent",
+            "зависит от модели"
+          ]
+        },
+        "Q053": {
+          "dimension": "[1]",
+          "math_kind": "scalar",
+          "invariants": [
+            "model dependent",
+            "зависит от модели"
+          ]
+        },
+        "Q054": {
+          "dimension": "[L^2 T^{-2}]",
+          "math_kind": "scalar",
+          "invariants": [
+            "model dependent",
+            "зависит от модели"
+          ]
+        },
+        "Q055": {
+          "dimension": "[L^3 T^{-1}]",
+          "math_kind": "scalar",
+          "invariants": [
+            "model dependent",
+            "зависит от модели"
+          ]
+        },
+        "Q056": {
+          "dimension": "[M T^{-1}]",
+          "math_kind": "scalar",
+          "invariants": [
+            "model dependent",
+            "зависит от модели"
+          ]
+        },
+        "Q057": {
+          "dimension": "[1]",
+          "math_kind": "scalar",
+          "invariants": [
+            "model dependent",
+            "зависит от модели"
+          ]
+        },
+        "Q058": {
+          "dimension": "[1]",
+          "math_kind": "scalar",
+          "invariants": [
+            "model dependent",
+            "зависит от модели"
+          ]
+        },
+        "Q059": {
+          "dimension": "[T^{-1}]",
+          "math_kind": "pseudovector",
+          "invariants": [
+            "model dependent",
+            "зависит от модели"
+          ]
+        },
+        "Q060": {
+          "dimension": "[1]",
+          "math_kind": "vector",
+          "invariants": [
+            "model dependent",
+            "зависит от модели"
+          ]
+        },
+        "Q061": {
+          "dimension": "[M L^2]",
+          "math_kind": "scalar",
+          "invariants": [
+            "model dependent",
+            "зависит от модели"
+          ]
+        },
+        "Q062": {
+          "dimension": "[T^{-2}]",
+          "math_kind": "pseudovector",
+          "invariants": [
+            "model dependent",
+            "зависит от модели"
+          ]
+        }
+      },
+      "фундаментальная константа": {
+        "C001": {
+          "dimension": "[L T^{-1}]",
+          "math_kind": "scalar",
+          "invariants": [
+            "invariant (in vacuum)",
+            "инвариантна (в вакууме)"
+          ],
+          "value": "299792458"
+        },
+        "C002": {
+          "dimension": "[M L^2 T^{-1}]",
+          "math_kind": "scalar",
+          "invariants": [
+            "invariant",
+            "инвариантна"
+          ],
+          "value": "6.62607015e-34"
+        },
+        "C003": {
+          "dimension": "[M^{-1} L^3 T^{-2}]",
+          "math_kind": "scalar",
+          "invariants": [
+            "invariant",
+            "инвариантна"
+          ],
+          "value": "6.67430(15)e-11"
+        },
+        "C004": {
+          "dimension": "[M L^2 T^{-2} Θ^{-1} N^{-1}]",
+          "math_kind": "scalar",
+          "invariants": [
+            "invariant",
+            "инвариантна"
+          ],
+          "value": "8.31446261815324"
+        },
+        "C005": {
+          "dimension": "[M L^2 T^{-2} Θ^{-1}]",
+          "math_kind": "scalar",
+          "invariants": [
+            "invariant",
+            "инвариантна"
+          ],
+          "value": "1.380649e-23"
+        },
+        "C006": {
+          "dimension": "[M^{-1} L^{-3} T^4 I^2]",
+          "math_kind": "scalar",
+          "invariants": [
+            "invariant",
+            "инвариантна"
+          ],
+          "value": "~8.8541878128e-12"
+        },
+        "C007": {
+          "dimension": "[M L T^{-2} I^{-2}]",
+          "math_kind": "scalar",
+          "invariants": [
+            "invariant",
+            "инвариантна"
+          ],
+          "value": "~1.25663706212e-6"
+        },
+        "C008": {
+          "dimension": "[T I]",
+          "math_kind": "scalar",
+          "invariants": [
+            "invariant",
+            "инвариантна"
+          ],
+          "value": "1.602176634e-19"
+        },
+        "C009": {
+          "dimension": "[M L^2 T^{-1}]",
+          "math_kind": "scalar",
+          "invariants": [
+            "invariant",
+            "инвариантна"
+          ],
+          "value": "C002/(2π)"
+        },
+        "C010": {
+          "dimension": "[N^{-1}]",
+          "math_kind": "scalar",
+          "invariants": [
+            "invariant",
+            "инвариантна"
+          ],
+          "value": "6.02214076e23"
+        },
+        "C011": {
+          "dimension": "[M L^3 T^{-4} I^{-2}]",
+          "math_kind": "scalar",
+          "invariants": [
+            "invariant",
+            "инвариантна"
+          ],
+          "value": "~8987551792.261171"
+        }
+      }
+    },
+    "математическая константа": {
+      "фундаментальная": {
+        "M001": {
+          "dimension": "[1]",
+          "math_kind": "scalar",
+          "invariants": [
+            "invariant",
+            "инвариантна"
+          ],
+          "value": "π"
+        },
+        "M002": {
+          "dimension": "[1]",
+          "math_kind": "scalar",
+          "invariants": [
+            "invariant",
+            "инвариантна"
+          ],
+          "value": "e"
+        },
+        "M003": {
+          "dimension": "[1]",
+          "math_kind": "scalar",
+          "invariants": [
+            "invariant",
+            "инвариантна"
+          ],
+          "value": "(1+√5)/2"
+        },
+        "M004": {
+          "dimension": "[1]",
+          "math_kind": "scalar",
+          "invariants": [
+            "invariant",
+            "инвариантна"
+          ],
+          "value": "γ"
+        },
+        "M009": {
+          "dimension": "[1]",
+          "math_kind": "scalar",
+          "invariants": [
+            "invariant",
+            "инвариантна"
+          ],
+          "value": "2π"
+        },
+        "M010": {
+          "dimension": "[1]",
+          "math_kind": "complex",
+          "invariants": [
+            "invariant",
+            "инвариантна"
+          ],
+          "value": "i"
+        }
+      }
+    }
+  }
+}

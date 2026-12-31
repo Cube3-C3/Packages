@@ -8,10 +8,10 @@ const root = path.resolve(__dirname, '../..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const readJson = file => JSON.parse(read(file));
 
-const transformations = readJson('math_data/transformations.catalog.json');
+const transformations = require('./law-registry.fixture.cjs').transformations;
 const contexts = readJson('math_data/knowledge.contexts.json');
 const post = contexts.posts.find(p => p.id === 'trigonometric-operations');
-const ids = Array.from({length:26}, (_, index) => 'T' + String(index + 6).padStart(3, '0'));
+const ids = transformations.rules.filter(r=>/^T\d{3}$/.test(r.legacy_id)&&Number(r.legacy_id.slice(1))>=6).map(r=>r.rule_id);
 const registered = transformations.rules.filter(r => ids.includes(r.rule_id));
 
 assert.deepEqual(post.groups.map(g => g.rules.length), [6,3,2,4,3,8]);
@@ -22,37 +22,37 @@ assert.ok(post.groups.every(g => g.rules.every(r => r.source === 'transformation
 
 // The expanded spellings are independent reference fixtures for the 31 rules.
 const explicitTrigonometry = {
-  "T001": ["sin(−x) ⇔ −sin(x)", "x ∈ R"],
-  "T002": ["cos(−x) ⇔ cos(x)", "x ∈ R"],
-  "T003": ["tan(x) ⇔ sin(x) / cos(x)", "cos(x) ≠ 0"],
-  "T004": ["cot(x) ⇔ cos(x) / sin(x)", "sin(x) ≠ 0"],
-  "T005": ["sin(x) ^ 2 + cos(x) ^ 2 ⇔ 1", "x ∈ R"],
-  "T006": ["sin(a + b) ⇔ sin(a) * cos(b) + cos(a) * sin(b)", "a ∈ R ∧ b ∈ R"],
-  "T007": ["sin(a − b) ⇔ sin(a) * cos(b) − cos(a) * sin(b)", "a ∈ R ∧ b ∈ R"],
-  "T008": ["cos(a + b) ⇔ cos(a) * cos(b) − sin(a) * sin(b)", "a ∈ R ∧ b ∈ R"],
-  "T009": ["cos(a − b) ⇔ cos(a) * cos(b) + sin(a) * sin(b)", "a ∈ R ∧ b ∈ R"],
-  "T010": ["tan(a + b) ⇔ (tan(a) + tan(b)) / (1 − tan(a) * tan(b))", "a ∈ R ∧ b ∈ R ∧ cos(a) ≠ 0 ∧ cos(b) ≠ 0 ∧ cos(a + b) ≠ 0"],
-  "T011": ["tan(a − b) ⇔ (tan(a) − tan(b)) / (1 + tan(a) * tan(b))", "a ∈ R ∧ b ∈ R ∧ cos(a) ≠ 0 ∧ cos(b) ≠ 0 ∧ cos(a − b) ≠ 0"],
-  "T012": ["sin(2 * x) ⇔ 2 * sin(x) * cos(x)", "x ∈ R"],
-  "T013": ["cos(2 * x) ⇔ cos(x) ^ 2 − sin(x) ^ 2", "x ∈ R"],
-  "T014": ["tan(2 * x) ⇔ 2 * tan(x) / (1 − tan(x) ^ 2)", "x ∈ R ∧ cos(x) ≠ 0 ∧ cos(2 * x) ≠ 0"],
-  "T015": ["sin(x) ^ 2 ⇔ (1 − cos(2 * x)) / 2", "x ∈ R"],
-  "T016": ["cos(x) ^ 2 ⇔ (1 + cos(2 * x)) / 2", "x ∈ R"],
-  "T017": ["sin(a) + sin(b) ⇔ 2 * sin((a + b) / 2) * cos((a − b) / 2)", "a ∈ R ∧ b ∈ R"],
-  "T018": ["sin(a) − sin(b) ⇔ 2 * cos((a + b) / 2) * sin((a − b) / 2)", "a ∈ R ∧ b ∈ R"],
-  "T019": ["cos(a) + cos(b) ⇔ 2 * cos((a + b) / 2) * cos((a − b) / 2)", "a ∈ R ∧ b ∈ R"],
-  "T020": ["cos(a) − cos(b) ⇔ −2 * sin((a + b) / 2) * sin((a − b) / 2)", "a ∈ R ∧ b ∈ R"],
-  "T021": ["sin(a) * sin(b) ⇔ (cos(a − b) − cos(a + b)) / 2", "a ∈ R ∧ b ∈ R"],
-  "T022": ["cos(a) * cos(b) ⇔ (cos(a − b) + cos(a + b)) / 2", "a ∈ R ∧ b ∈ R"],
-  "T023": ["sin(a) * cos(b) ⇔ (sin(a + b) + sin(a − b)) / 2", "a ∈ R ∧ b ∈ R"],
-  "T024": ["sin(π / 2 + x) ⇔ cos(x)", "x ∈ R"],
-  "T025": ["sin(π / 2 − x) ⇔ cos(x)", "x ∈ R"],
-  "T026": ["cos(π / 2 + x) ⇔ −sin(x)", "x ∈ R"],
-  "T027": ["cos(π / 2 − x) ⇔ sin(x)", "x ∈ R"],
-  "T028": ["sin(π + x) ⇔ −sin(x)", "x ∈ R"],
-  "T029": ["sin(π − x) ⇔ sin(x)", "x ∈ R"],
-  "T030": ["cos(π + x) ⇔ −cos(x)", "x ∈ R"],
-  "T031": ["cos(π − x) ⇔ −cos(x)", "x ∈ R"]
+  "T039": ["sin(−x) ⇔ −sin(x)", "x ∈ R"],
+  "T040": ["cos(−x) ⇔ cos(x)", "x ∈ R"],
+  "T041": ["tan(x) ⇔ sin(x) / cos(x)", "cos(x) ≠ 0"],
+  "T042": ["cot(x) ⇔ cos(x) / sin(x)", "sin(x) ≠ 0"],
+  "T043": ["sin(x) ^ 2 + cos(x) ^ 2 ⇔ 1", "x ∈ R"],
+  "T044": ["sin(a + b) ⇔ sin(a) * cos(b) + cos(a) * sin(b)", "a ∈ R ∧ b ∈ R"],
+  "T045": ["sin(a − b) ⇔ sin(a) * cos(b) − cos(a) * sin(b)", "a ∈ R ∧ b ∈ R"],
+  "T046": ["cos(a + b) ⇔ cos(a) * cos(b) − sin(a) * sin(b)", "a ∈ R ∧ b ∈ R"],
+  "T047": ["cos(a − b) ⇔ cos(a) * cos(b) + sin(a) * sin(b)", "a ∈ R ∧ b ∈ R"],
+  "T048": ["tan(a + b) ⇔ (tan(a) + tan(b)) / (1 − tan(a) * tan(b))", "a ∈ R ∧ b ∈ R ∧ cos(a) ≠ 0 ∧ cos(b) ≠ 0 ∧ cos(a + b) ≠ 0"],
+  "T049": ["tan(a − b) ⇔ (tan(a) − tan(b)) / (1 + tan(a) * tan(b))", "a ∈ R ∧ b ∈ R ∧ cos(a) ≠ 0 ∧ cos(b) ≠ 0 ∧ cos(a − b) ≠ 0"],
+  "T050": ["sin(2 * x) ⇔ 2 * sin(x) * cos(x)", "x ∈ R"],
+  "T051": ["cos(2 * x) ⇔ cos(x) ^ 2 − sin(x) ^ 2", "x ∈ R"],
+  "T052": ["tan(2 * x) ⇔ 2 * tan(x) / (1 − tan(x) ^ 2)", "x ∈ R ∧ cos(x) ≠ 0 ∧ cos(2 * x) ≠ 0"],
+  "T053": ["sin(x) ^ 2 ⇔ (1 − cos(2 * x)) / 2", "x ∈ R"],
+  "T054": ["cos(x) ^ 2 ⇔ (1 + cos(2 * x)) / 2", "x ∈ R"],
+  "T055": ["sin(a) + sin(b) ⇔ 2 * sin((a + b) / 2) * cos((a − b) / 2)", "a ∈ R ∧ b ∈ R"],
+  "T056": ["sin(a) − sin(b) ⇔ 2 * cos((a + b) / 2) * sin((a − b) / 2)", "a ∈ R ∧ b ∈ R"],
+  "T057": ["cos(a) + cos(b) ⇔ 2 * cos((a + b) / 2) * cos((a − b) / 2)", "a ∈ R ∧ b ∈ R"],
+  "T058": ["cos(a) − cos(b) ⇔ −2 * sin((a + b) / 2) * sin((a − b) / 2)", "a ∈ R ∧ b ∈ R"],
+  "T059": ["sin(a) * sin(b) ⇔ (cos(a − b) − cos(a + b)) / 2", "a ∈ R ∧ b ∈ R"],
+  "T060": ["cos(a) * cos(b) ⇔ (cos(a − b) + cos(a + b)) / 2", "a ∈ R ∧ b ∈ R"],
+  "T061": ["sin(a) * cos(b) ⇔ (sin(a + b) + sin(a − b)) / 2", "a ∈ R ∧ b ∈ R"],
+  "T062": ["sin(π / 2 + x) ⇔ cos(x)", "x ∈ R"],
+  "T063": ["sin(π / 2 − x) ⇔ cos(x)", "x ∈ R"],
+  "T064": ["cos(π / 2 + x) ⇔ −sin(x)", "x ∈ R"],
+  "T065": ["cos(π / 2 − x) ⇔ sin(x)", "x ∈ R"],
+  "T066": ["sin(π + x) ⇔ −sin(x)", "x ∈ R"],
+  "T067": ["sin(π − x) ⇔ sin(x)", "x ∈ R"],
+  "T068": ["cos(π + x) ⇔ −cos(x)", "x ∈ R"],
+  "T069": ["cos(π − x) ⇔ −cos(x)", "x ∈ R"]
 };
 
 // Use the actual Fields compiler from the standalone Matchin build, with its
@@ -62,7 +62,7 @@ const scripts = [...html.matchAll(/<script data-proof-runtime>([\s\S]*?)<\/scrip
 const prefix = scripts.slice(0, scripts.findIndex(s => s.includes('const statementLaws =')) + 1).join('\n');
 const bundled = JSON.parse(html.match(/const bundledV484=(\{[^\n]*\});/)[1]);
 const bundle = {constraints:bundled.constraints, transformations_catalog:transformations,
-  inference_catalog:readJson('math_data/inference.catalog.json')};
+  inference_catalog:require('./law-registry.fixture.cjs').inference};
 const context = {console, structuredClone, setTimeout, clearTimeout, performance, URL, URLSearchParams,
   location:{search:'',href:'file:///Matchin.html'}, bundle, ids, explicitTrigonometry};
 const {result, baseline, expanded, readTree, fieldTree} = vm.runInNewContext(prefix + `
@@ -154,9 +154,9 @@ for(const rule of rules) {
   assert.ok(checked>0,rule.id); probes+=checked;
 }
 for(const [id,envs] of [
-  ['T010',[{$a:Math.PI/2,$b:0.2},{$a:0.2,$b:Math.PI/2},{$a:Math.PI/4,$b:Math.PI/4}]],
-  ['T011',[{$a:Math.PI/2,$b:0.2},{$a:0.2,$b:Math.PI/2},{$a:Math.PI/4,$b:-Math.PI/4}]],
-  ['T014',[{$x:Math.PI/2},{$x:Math.PI/4}]]
+  ['T048',[{$a:Math.PI/2,$b:0.2},{$a:0.2,$b:Math.PI/2},{$a:Math.PI/4,$b:Math.PI/4}]],
+  ['T049',[{$a:Math.PI/2,$b:0.2},{$a:0.2,$b:Math.PI/2},{$a:Math.PI/4,$b:-Math.PI/4}]],
+  ['T052',[{$x:Math.PI/2},{$x:Math.PI/4}]]
 ]){
   const rule=rules.find(r=>r.id===id);
   for(const env of envs)assert.ok(!rule.guards.every(g=>evaluate(g,env)),id);

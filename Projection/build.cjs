@@ -7,7 +7,8 @@ function build() {
   const read = name => fs.readFileSync(path.join(__dirname, 'src', name), 'utf8');
   return read('index.template.html').replace(/\{\{([\w.-]+)\}\}/g, (_, name) => {
     if (name === 'scenes') return scenes;
-    const source = read(name);
+    const source = ['education-profile.js','class-weight.js'].includes(name)
+      ? fs.readFileSync(path.join(__dirname,'../shared',name),'utf8') : read(name);
     if (/<\/script/i.test(source)) throw Error('Unexpected script boundary in ' + name);
     return source;
   });

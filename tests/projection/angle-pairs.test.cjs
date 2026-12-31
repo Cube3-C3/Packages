@@ -2,7 +2,10 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const root=path.resolve(__dirname,'../..'),read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const catalog=JSON.parse(read('math_data/knowledge.contexts.json'));
-const post=catalog.posts.find(p=>p.id==='line-angle-pairs'),scene=post.scene;
+const posts=catalog.posts.filter(p=>p.scene?.kind==='angle_pairs');
+assert.equal(posts.length,2);
+const post={groups:posts.flatMap(p=>p.groups)},scene={kind:'angle_pairs',configurations:Object.assign({},...posts.map(p=>p.scene.configurations)),view_box:posts[0].scene.view_box};
+post.scene=scene;
 const rules=post.groups.flatMap(g=>g.rules.map(ref=>catalog.geometry_rules.find(r=>r.id===ref.id)));
 assert.deepEqual(post.groups.map(g=>g.rules.length),[2,3]);
 const expected=[
@@ -14,7 +17,7 @@ const api=new Function('document','make','label',read('Projection/src/geometry.j
  {createElementNS:(_,tag)=>make(tag)},make,v=>v[1]);
 const validate=new Function(read('Projection/src/validation.js')+'return validateContent;')();
 const check=(data)=>validate(data.geometry_rules.map(raw=>({source:'geometry',key:'geometry:'+raw.id,level:'law',raw})),data);
-const context={posts:[post],geometry_rules:rules};
+const context={posts,geometry_rules:rules};
 assert.doesNotThrow(()=>check(context));
 for(let i=0;i<rules.length;i++){
  const rule=rules[i],variants=api.anglePairVariants(scene,rule);
@@ -37,7 +40,7 @@ for(const mutate of [
  x=>x.geometry_rules[0].pairs[0][0]='missing',
  x=>x.geometry_rules[0].pairs[0]=['angle-1','angle-3'],
  x=>x.geometry_rules[0].pairs.push(x.geometry_rules[0].pairs[0].slice().reverse()),
- x=>x.posts[0].scene.configurations.parallel.points.R2[1]+=5
+ x=>x.posts[1].scene.configurations.parallel.points.R2[1]+=5
 ]){
  const bad=structuredClone(context);mutate(bad);assert.throws(()=>check(bad),/Invalid geometry/);
 }
@@ -45,7 +48,7 @@ console.log('PASS 5 properties, 14 distinct pairs, exact relation/marks, both mo
 
 // Exercise the actual shared series controller (including preview and cycling)
 // using the same DOM-light pattern as the existing renderer tests.
-const source=read('Projection/src/studies.js'),series=source.slice(source.indexOf('function triangleSeries('),source.indexOf('function studyRecords('));
+const source=read('Projection/src/studies.js'),series=source.slice(source.indexOf('function triangleSeries('),source.indexOf('function diagramSeries('));
 const node=(tag,text,cls)=>Object.assign(make(tag,text,cls),{
  replaceChildren(...v){this.children=v;},querySelector(){return this.children[0];}
 });
@@ -83,3 +86,14 @@ for(let i=0;i<groups.length;i++){
 el.navigateScene('x',-1);assert.equal(currentPage,0);
 assert.equal(body.children[1].dataset.case,'AP002');
 console.log('PASS actual series controller: page switching, repeated clicks, next-pair previews and retained selections');
+
+const diagram=new Function('document','make','title',read('Projection/src/geometry.js')+'return diagramScene;')({createElementNS:(_,tag)=>make(tag)},make,m=>m.raw.name[1]);
+let count=0;
+for(const p of catalog.posts.filter(p=>p.scene?.kind==='diagram'))for(const g of p.groups)for(const ref of g.rules){
+ const raw=catalog.statements.find(r=>r.id===ref.id);
+ const fig=diagram(g,{id:ref.id,raw});
+ assert.equal(fig.dataset.case,ref.id);
+ assert(!/NaN|Infinity|undefined/.test(JSON.stringify(fig)),ref.id);
+ count++;
+}
+assert.equal(count,64);

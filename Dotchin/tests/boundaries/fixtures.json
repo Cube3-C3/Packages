@@ -1,0 +1,7 @@
+{
+  "operands": [{"left":"a","right":"b"},{"left":"2","right":"3"}],
+  "groups": [{"open":"(","close":")"},{"open":"[","close":"]"},{"open":"{","close":"}"}],
+  "domains": [{"open":"(","close":")"},{"open":"(","close":"]"},{"open":"[","close":")"},{"open":"[","close":"]"},{"open":"{","close":"}"}],
+  "domainLaw": {"(": [")","]"], "[": [")","]"], "{": ["}"]},
+  "origins": ["PASTE","USER"]
+}

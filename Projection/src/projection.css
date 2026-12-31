@@ -452,8 +452,9 @@ study-preview{display:block;position:relative;width:min(100%,32vh,300px);margin:
 .post-layer .etude-track .study{border:1px solid #56565e;border-radius:12px;background:var(--panel)}
 .post-layer .etude-track .study .card-head{padding-inline:7px}
 .post-layer .etude-track .knowledge-title{cursor:pointer}
+.matchin-link{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;color:inherit;font-weight:600;text-decoration:none;border:1px solid var(--line);border-radius:24px}
 
-/* Angle-pair construction uses one fixed coordinate frame per model. */
+
 .angle-pair-scene .angle-pair-line,.angle-pair-scene .angle-pair-parallel{stroke:#159c99;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;fill:none}
 .angle-pair-scene .angle-pair-parallel{stroke-width:2}
 .angle-pair-scene .angle-pair-fill{fill:var(--mark);fill-opacity:.24;stroke:none}
@@ -464,3 +465,23 @@ study-preview{display:block;position:relative;width:min(100%,32vh,300px);margin:
 @container (aspect-ratio < 1/1){
  :is(.series-stage,.series-cover) .angle-pair-scene svg{position:static;width:100%;height:100%;overflow:visible}
 }
+
+.geometry-scene{--geo-line:1.55;--geo-emphasis:2.55;--geo-ink:#8eafbe}
+.geometry-scene :is(.geo-base,.geo-active,.angle-pair-line,.scene-segment){fill:none;stroke:var(--geo-ink);stroke-width:var(--geo-line);stroke-linecap:round;stroke-linejoin:round}
+.geometry-scene :is(.geo-active,.scene-highlight,.scene-mark){stroke:var(--mark,var(--cyan));stroke-width:var(--geo-emphasis)}
+.geometry-scene .geo-active{stroke:var(--cyan)}
+.geometry-scene .geo-dot{fill:#f4fafb;stroke:#12202b;stroke-width:1.2}
+.geometry-scene .geo-name{font:italic 14px Georgia,serif;paint-order:stroke;stroke:#16202e;stroke-width:3px;fill:#edf5fb}
+.series-thumb .geometry-scene{--geo-line:4;--geo-emphasis:7}
+.series-thumb .geo-dot{r:5px}
+.series-thumb .diagram{height:calc(100% - 15px)}
+.diagram-series .series-thumb{height:clamp(62px,19vw,90px);font-size:clamp(9px,2.4vw,12px);color:#c4d2e0}
+.diagram-link{background:none;color:var(--cyan);padding:2px 6px;text-decoration:underline;text-underline-offset:5px;text-decoration-color:#87e8da55}
+.diagram-series .series-context-info{overflow:auto}
+:is(.series-stage,.series-cover) .geometry-scene:is(.diagram,.angle-pair-scene) svg{position:static;width:100%;height:100%}
+
+/* Release hold and pointer navigation: keep keyboard focus indicators. */
+.matchin-link[aria-disabled=true]{opacity:.55;cursor:default}
+.feed,.post-layer{-webkit-tap-highlight-color:transparent}
+html[data-projection-pointer-nav] :is(.feed,.post-layer) :focus-visible{outline:none}
+html[data-projection-pointer-nav] .vertical .study-view :is(.post-back,.heart):focus-visible{background:transparent;color:inherit}

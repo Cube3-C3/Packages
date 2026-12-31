@@ -25,9 +25,11 @@ def check(page, url):
         const {catalog,select}=Matchin.tasks;
         const ids=catalog.classes.flatMap(c=>c.subclasses.flatMap(s=>s.ids));
         const pool=Array.from({length:48},(_,i)=>select(catalog,{},()=>(i+.5)/48).id);
-        return new Set(ids).size===48 && ids.includes('V001') &&
+        let emptyRejected=false;
+        try { select(catalog,{ids:[]}) } catch(e) { emptyRejected=e.message==='Шаблон задания не найден' }
+        return emptyRejected && new Set(ids).size===48 && ids.includes('V001') &&
             pool.sort().join()===ids.sort().join() &&
-            select(catalog,{ids:[]},()=>(12.5/48)).id==='V001';
+            select(catalog,{},()=>(12.5/48)).id==='V001';
     }""")
     title = page.locator(".component-title")
     title.click()
@@ -40,23 +42,36 @@ def check(page, url):
     expect(label).to_contain_text("0 из 48")
     expect(page.locator(".history-start")).to_be_disabled()
     page.locator(".task-disclosure").nth(2).click()
-    page.get_by_role("checkbox", name="Теорема Виета").check()
+    page.get_by_role("checkbox", name="Квадратные уравнения").check()
     group = page.get_by_role("checkbox", name="Уравнения", exact=True)
     assert group.evaluate("box=>box.indeterminate")
-    expect(label).to_contain_text("1 из 48")
+    expect(label).to_contain_text("3 из 48")
     trig = page.get_by_role("checkbox", name="Тригонометрия")
     trig.check()
-    expect(label).to_contain_text("2 из 48")
+    expect(label).to_contain_text("4 из 48")
     group.click()
     expect(label).to_contain_text("9 из 48")
     group.click()
     expect(label).to_contain_text("1 из 48")
-    page.get_by_role("checkbox", name="Теорема Виета").check()
-    ev("Math.random=()=>.1")
+    page.get_by_role("checkbox", name="Квадратные уравнения").check()
+    # Select Vieta from the weighted quadratic group, alongside trigonometry.
+    ev("""() => {
+        const {catalog,weights,select}=Matchin.tasks;
+        const ids=catalog.classes.flatMap(c=>c.subclasses).filter(s=>
+            s.ids.includes('V001')).flatMap(s=>s.ids);
+        const trig=catalog.classes.find(c=>c.name==='Тригонометрия').subclasses.flatMap(s=>s.ids);
+        const group=[...ids,...trig];
+        for(let i=0;i<1000;i++){
+            const r=(i+.5)/1000;
+            if(select(catalog,{ids:group,weights},()=>r).id==='V001'){Math.random=()=>r;return;}
+        }
+        throw Error('V001 unavailable');
+    }""")
+    title.click()
     page.locator(".history-start").click()
     expect(page.locator(".field[data-task=V001]")).to_be_visible()
     title.click()
-    expect(label).to_contain_text("2 из 48")
+    expect(label).to_contain_text("4 из 48")
     expect(page.locator(".task-class")).to_have_count(9)
 
     load()

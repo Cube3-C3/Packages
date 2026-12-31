@@ -68,3 +68,28 @@ function authoredOffsets(page, start, end) {
 }
 
 module.exports = {startBrowser,authoredOffsets};
+
+// Wrapping previews replace glyph highlighting with a single outline.
+// Check its actual screen bounds against the planned span, including
+// native fraction operators and their structural fences.
+async function assertWrapPreview(page,kind) {
+  const assert=require('node:assert/strict');
+  const result=await page.evaluate(()=>{
+    const f=Dotchin.fields[0],p=f.selectionPlan.plan;
+    const outline=f.root.querySelector('.wrap-outline');
+    const r=outline.getBoundingClientRect(),base=f.content.getBoundingClientRect();
+    const units=f.layout.units.filter(u=>u.start<p.end&&u.end>p.start);
+    const edge=(fn,key)=>fn(...units.map(u=>u.rect[key]));
+    return {
+      kind:outline.dataset.kind,visible:!outline.hidden&&r.width>0&&r.height>0&&getComputedStyle(outline).visibility==='visible',
+      marks:f.formula.querySelectorAll('.selection-symbol').length,
+      gaps:[base.left+edge(Math.min,'left')-r.left,r.right-base.left-edge(Math.max,'right'),
+        base.top+edge(Math.min,'top')-r.top,r.bottom-base.top-edge(Math.max,'bottom')]
+    };
+  });
+  assert.equal(result.kind,kind);
+  assert.ok(result.visible);
+  assert.equal(result.marks,0);
+  result.gaps.forEach((gap,i)=>assert.ok(Math.abs(gap-(i<2?6:3))<1,JSON.stringify(result)));
+}
+module.exports.assertWrapPreview=assertWrapPreview;

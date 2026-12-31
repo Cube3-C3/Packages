@@ -21,7 +21,7 @@ def check(page, url):
         tile.tap()
         expect(tile).to_have_attribute("aria-pressed", "false")
     expect(start).to_be_disabled()
-    tiles.nth(1).tap()
+    tiles.filter(has_text="Смешанные дроби").tap()
     expect(start).to_be_enabled()
     enter(page, "x+2")
     expect(tiles.first).to_be_hidden()
@@ -53,7 +53,7 @@ def check(page, url):
     grip.tap()
     expect(tiles.first).to_be_visible()
     assert text() == ""
-    expect(tiles.nth(1)).to_have_attribute("aria-pressed", "true")
+    expect(tiles.filter(has_text="Смешанные дроби")).to_have_attribute("aria-pressed", "true")
     start.tap()
     expect(page.locator('.field[data-task="FR002"]')).to_be_visible()
     expect(tiles).to_have_count(0)
