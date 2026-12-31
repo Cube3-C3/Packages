@@ -23,7 +23,9 @@ function enterPanel(node,x,y){
 function showFrame(frame){
  // A forward history entry can outlive the profile or unit system that created it.
  if(frame.row.source==='etudes'&&!(frame.context?.studies
-  ?relatedStudies(frame.context.law,frame.context.form).some(r=>r.key===frame.key)
+  ?(frame.context.collectionKey
+    ?studyRecords().some(r=>r.key===frame.key&&matchesContext(r,true))
+    :relatedStudies(frame.context.law,frame.context.form).some(r=>r.key===frame.key))
   :studyRecords().some(r=>r.key===frame.key&&matches(r)))){
   restoreFeed();
   return;

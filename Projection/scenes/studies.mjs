@@ -43,8 +43,12 @@ export function hasEmbeddedPoster(row){
 // Build a new registry per snapshot. Never mutate the embedded defaults on refresh.
 export function studyCatalog(contexts,laws){
  const all=studies.concat((contexts.studies||[]).map(study));
- const ids=all.map(s=>s.id).concat(contexts.posts.filter(p=>p.scene?.triangles||p.static_series).map(p=>p.id));
- if(new Set(ids).size!==ids.length)throw Error('Duplicate study ID');
+ const ids=all.map(s=>s.id).concat(contexts.posts.filter(p=>p.scene?.triangles||p.scene?.kind==='diagram'||p.scene?.kind==='angle_pairs'||p.static_series).map(p=>p.id));
+ const known=new Set(ids);
+ if(known.size!==ids.length)throw Error('Duplicate study ID');
+ for(const collection of contexts.study_collections||[])for(const id of collection.studies){
+  if(!known.has(id))throw Error('Missing study: '+collection.id+' → '+id);
+ }
  const registry=Object.assign(Object.create(null),bindings);
  for(const law of laws){
   if(!law.scene_bindings)continue;

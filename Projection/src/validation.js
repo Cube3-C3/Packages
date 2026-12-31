@@ -148,6 +148,17 @@ function validateContent(records,contexts){
   }
   for(const id of p.preview||[])if(!members.has(id))throw Error('Missing preview: '+p.id+' → '+id);
  }
+ const collections=contexts.study_collections??[],collectionIds=new Set();
+ if(!Array.isArray(collections))throw Error('Invalid study collections');
+ for(const c of collections){
+  if(typeof c.id!=='string'||!c.id.trim()||collectionIds.has(c.id)||!Array.isArray(c.name)||
+   c.name.length!==2||!c.name.every(n=>typeof n==='string'&&n.trim())||!Array.isArray(c.description)||
+   c.description.length!==2||!c.description.every(n=>typeof n==='string'&&n.trim())||
+   !Array.isArray(c.studies)||!c.studies.length||new Set(c.studies).size!==c.studies.length||
+   c.studies.some(id=>typeof id!=='string'||!id.trim())||
+   c.feed_priority!=null&&!Number.isFinite(c.feed_priority))throw Error('Invalid study collection: '+c.id);
+  collectionIds.add(c.id);
+ }
  for(const [a,b] of contexts.links||[])for(const [from,to] of [[a,b],[b,a]]){
   if(!index.has(to))throw Error('Missing link: '+to);
   if(!edges.has(from))edges.set(from,new Set());

@@ -7,6 +7,27 @@ const cards=new Set(),paused=new Set();
 let returning=null,current=null,hover=null,focus=null,manual=null,timer,events,suspended=false,posterObserver;
 const posterCache=new Map();
 function posterKey(c){return [c.sceneId,c.phenomenon,c.shape].join(':')}
+const pendingPosters=new Map();
+function resolvedPoster(config){
+ const key=posterKey(config);
+ if(posterCache.has(key))return Promise.resolve(posterCache.get(key));
+ if(!pendingPosters.has(key))pendingPosters.set(key,import('./preview.mjs').then(({poster})=>{
+  const result=poster(config);posterCache.set(key,result);return result;
+ }).finally(()=>pendingPosters.delete(key)));
+ return pendingPosters.get(key);
+}
+function posterImage(config,title){
+ const img=new Image();
+ img.loading='lazy';img.alt='';
+ img.onerror=()=>{img.alt=title};
+ if(hasEmbeddedPoster(config))img.src=new URL('./posters/'+config.sceneId+'.webp',import.meta.url);
+ return img;
+}
+export function stillPoster(config,title){
+ const img=posterImage(config,title);
+ if(!img.src)resolvedPoster(config).then(src=>{img.src=src}).catch(()=>{img.alt=title});
+ return img;
+}
 function watchPoster(card){
  if(card.img.src)return;
  const key=posterKey(card.config);
@@ -15,11 +36,8 @@ function watchPoster(card){
   for(const entry of entries){
    if(!entry.isIntersecting)continue;
    const card=entry.target;posterObserver.unobserve(card);
-   import('./preview.mjs').then(({poster})=>{
-    const key=posterKey(card.config);
-    if(!posterCache.has(key))posterCache.set(key,poster(card.config));
-    if(card.isConnected)card.img.src=posterCache.get(key);
-   }).catch(()=>{card.img.alt=card.stage.getAttribute('aria-label')});
+   resolvedPoster(card.config).then(src=>{if(card.isConnected)card.img.src=src;})
+    .catch(()=>{card.img.alt=card.stage.getAttribute('aria-label')});
   }
  },{rootMargin:'100px'});
  posterObserver.observe(card);
@@ -176,11 +194,7 @@ export function preview(config,title,open,t){
  stage.setAttribute('aria-label',title);
  stage.setAttribute('aria-haspopup','dialog');
  stage.onclick=open;
- const img=new Image();
- img.loading='lazy';
- img.alt='';
- img.onerror=()=>{img.alt=title};
- if(hasEmbeddedPoster(config))img.src=new URL('./posters/'+config.sceneId+'.webp',import.meta.url);
+ const img=posterImage(config,title);
  stage.append(img);
  play.className='study-play';
  Object.assign(card,{config,stage,play,img,error:t('Недоступно','Unavailable'),

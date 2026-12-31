@@ -5950,5 +5950,81 @@
       "statements:out4",
       "statements:tangent"
     ]
+  ],
+  "study_collections": [
+    {
+      "id": "triangles",
+      "name": [
+        "Triangles",
+        "Треугольники"
+      ],
+      "description": [
+        "Types, constructions, congruence, similarity and trigonometry.",
+        "Виды, построения, равенство, подобие и тригонометрия."
+      ],
+      "studies": [
+        "triangle-types",
+        "triangle-lines",
+        "triangle-congruence",
+        "similar-triangles",
+        "height-trig"
+      ],
+      "feed_priority": -3
+    },
+    {
+      "id": "lines-and-angles",
+      "name": [
+        "Lines and angles",
+        "Прямые и углы"
+      ],
+      "description": [
+        "Basic objects and their relationships.",
+        "Базовые объекты и их взаимосвязи."
+      ],
+      "studies": [
+        "linear-objects",
+        "angle-types",
+        "angles-intersecting",
+        "angles-parallel",
+        "halves-distance"
+      ],
+      "feed_priority": -1
+    },
+    {
+      "id": "circles",
+      "name": [
+        "Circle geometry",
+        "Геометрия окружности"
+      ],
+      "description": [
+        "Circle, angles, inscribed and circumscribed figures.",
+        "Окружность, углы, вписанные и описанные фигуры."
+      ],
+      "studies": [
+        "circle-parts",
+        "circle-angles",
+        "circle-polygons"
+      ],
+      "feed_priority": 1
+    },
+    {
+      "id": "mechanical-motion",
+      "name": [
+        "Mechanical motion",
+        "Механическое движение"
+      ],
+      "description": [
+        "Translational motion, trajectories and rotation.",
+        "Поступательное движение, траектории и вращение."
+      ],
+      "studies": [
+        "translational-straight-box",
+        "translational-circle-box",
+        "ballistics-vacuum_only-sphere",
+        "ballistics-compare-sphere",
+        "rotational-z-dumbbell"
+      ],
+      "feed_priority": -2
+    }
   ]
 }
