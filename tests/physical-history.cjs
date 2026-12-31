@@ -51,4 +51,28 @@ for (let i=0;i<scripts.length;i++){
  check('R=N_[A]*k_[B]','k_[B]=R/N_[A]',true,true,'statistical_physics');
  for(const a of ['R=N_[A]*k_[B]','R=2*N_[A]*k_[B]','R=1,000001*N_[A]*k_[B]'])
    check(a,a,a.startsWith('R=N'),true,'statistical_physics');
+ for(const [text,valid] of [
+   ['2*S=2*π*R^2',true],['S=3*π*R^2+x-x',false],['S=π*R^2*1,000001',false]
+ ])check(text,text,valid,true,'geometry');
+ // The principal root has the sign of |cos|. Only the original scope
+ // may supply the missing sign condition, never the candidate itself.
+ {
+   const work='A=F*s*cos(α)';
+   const {reference,start,options}=check(work,work,true);
+   const sign=read('cos(α)≥0');
+   const guard=M.physicsHistory.project(sign,M.physicsHistory.inspect(sign,{
+     session:options.physicsSession,registry
+   })).tree;
+   for(const [text,positive,expected] of [
+     ['A=F*s*sqrt(1-sin(α)^2)',true,true],
+     ['A=F*s*sqrt(1-sin(α)^2)',false,false],
+     ['A=2*F*s*sqrt(1-sin(α)^2)',true,false]
+   ]){
+     const result=M.equivalence.evaluate(reference,read(text),undefined,{...options,
+       previousTree:reference,initialPhysics:start.semanticSnapshot,
+       preservedSemanticDomain:start.preservedSemanticDomain,assumptions:positive?[guard]:[]});
+     assert.equal(result.accepted,expected,text);
+     if(expected)assert.equal(result.statementProof.substitution.direction,'principal-root');
+   }
+ }
 })().catch(error=>{console.error(error);process.exitCode=1});

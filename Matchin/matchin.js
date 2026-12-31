@@ -31,7 +31,7 @@
     treeMatch: algebra.treeMatch, algebra, syntax, mathRuntime, solutionSets: createMatchinSolutionSets(mathRuntime, createAlgebra)
   });
   const equivalence = createMatchinEquivalence({
-    registry, defaultCatalogue, dimensions, domain, algebra, physicalChecks, statementProof, mathRuntime
+    registry, defaultCatalogue, dimensions, domain, algebra, physicalChecks, statementProof, mathRuntime, formulas:createMatchinFormulaChecks({physics,algebra,mathRuntime})
   });
   const createTasks = () => createMatchinTasks({
     createAlgebra,toAST:syntax.toAST,Editor: core.fields.FieldsEditor, functions: core.fields.dotchinRegistry.functions,

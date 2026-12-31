@@ -15824,6 +15824,208 @@ const createMatchinDimensions = ({physics:F, registry:measurementRegistry, readN
 </script>
 <script data-proof-runtime>'use strict';
 
+// The school registry owns the notation and the bindings. Keep the parsed
+// trees detached from both the editable blocks and the semantic projections.
+const createMatchinFormulaChecks = ({physics,algebra,mathRuntime}) => {
+  const {variableSymbol}=physics.structural;
+  const {unwrap,treeMatch}=algebra;
+  const cache=new WeakMap();
+  const spelling=s=>physics.canonicalSymbol(s).replace(/^vec\((.+)\)$/u,'$1').replace(/_+$/u,'').replace(/_\[([^,\]]+)\]/gu,'_$1');
+  const constant=c=>/^[CM]\d+$/.test(c.ref_id);
+  const componentKey=c=>spelling(c.symbol);
+  const acceptsRole=(c,role)=>!role||role.quantity_id===c.ref_id&&(!c.usage_id||role.name_id===c.usage_id);
+  function catalogueForms(catalogue){
+    if(cache.has(catalogue))return cache.get(catalogue);
+    const forms=[];
+    for(const law of catalogue.physicalLaws){
+      for(const form of [law,...(law.forms?.variants||[])]){
+        const id=form===law?'source':form.id;
+        const components=form.components||law.components;
+        const size=form.lines?.length||1;
+        let parsed;
+        for(let i=0;i<size;i++){
+          const parts=size===1?components:components.filter(c=>c.line===i+1);
+          forms.push({id:law.law_id+'/'+id+(size>1?'#'+(i+1):''),domain:law.domain,components:parts,
+            tree(){
+              parsed??=physics.readPhysicalForm(law.law_id,id,catalogue).trees;
+              return parsed[i];
+            }});
+        }
+      }
+    }
+    cache.set(catalogue,forms);
+    return forms;
+  }
+  function variables(tree){
+    const map=new Map();
+    function visit(n){
+      if(n.kind==='variable')map.set(variableSymbol(n),n);
+      else for(const child of n.children||[])visit(child);
+    }
+    visit(tree);
+    return map;
+  }
+  function replace(tree,bindings){
+    if(tree.kind==='variable')return bindings.get(variableSymbol(tree))||tree;
+    return {...tree,children:(tree.children||[]).map(child=>replace(child,bindings))};
+  }
+  function context(rows,catalogue){
+    const roles=new Map(),domains=rows[0]?.context?.domains||[];
+    for(const row of rows){
+      if(row.kind!=='variable'||row.ordinary)continue;
+      if(row.selection?.quantity_id)roles.set(spelling(row.symbol),row.selection);
+    }
+    if(!roles.size||rows[0]?.context?.role==='arithmetic-algebra')return null;
+    const allowed=new Set(catalogue.domainRecords.filter(r=>r.path.some(d=>domains.includes(d))).map(r=>r.id));
+    const forms=catalogueForms(catalogue).filter(f=>!domains.length||allowed.has(f.domain)||domains.includes(f.domain));
+    const compatible=c=>acceptsRole(c,roles.get(componentKey(c)));
+    return {forms,compatible,roles};
+  }
+  // An isolated output is the only orientation we can substitute without
+  // solving an equation or choosing a sign. Never drop an index or a vector.
+  function definition(form,name){
+    const tree=form.tree(),lhs=unwrap(tree?.children[0]);
+    if(tree?.operator!=='='||lhs?.kind!=='variable'||variableSymbol(lhs)!==name)return null;
+    const rhs=unwrap(tree.children[1]);
+    return variables(rhs).has(name)?null:rhs;
+  }
+  function check(tree,rows,catalogue,reduced=null){
+    const root=unwrap(tree);
+    if(!['relation','collection'].includes(root?.kind))return null;
+    const ctx=context(rows,catalogue);
+    if(!ctx)return null;
+    const vars=reduced||variables(tree),{forms,compatible,roles}=ctx;
+    const constants=new Set([...vars.keys()].filter(s=>{
+      const choices=roles.has(s)?[roles.get(s)]:catalogue.lookupSymbol(s);
+      return choices.length&&choices.every(r=>/^[CM]\d+$/.test(r.quantity_id));
+    }));
+    const missing=c=>!vars.has(componentKey(c))&&!constant(c);
+    const covers=(components,form)=>{
+      const names=new Set(components.map(componentKey));
+      // Differential notation has a lexical d in the tree, but no quantity d.
+      if(form&&vars.has('d')&&!names.has('d')&&variables(form.tree()).has('d'))names.add('d');
+      return components.every(compatible)&&[...vars.keys()].every(s=>names.has(s)||constants.has(s))&&
+        components.some(c=>roles.has(componentKey(c)))&&
+        (components.some(c=>!constant(c))||components.every(c=>vars.has(componentKey(c))));
+    };
+    const matches=[],candidates=[];
+    function compare(expected,ids){
+      if(!expected||expected.kind!==root.kind||(expected.operator==='=')!==(root.operator==='='))return;
+      candidates.push(ids);
+      if(treeMatch(expected,tree,null,{catalogue}).ok)matches.push(ids);
+    }
+    for(const f of forms){
+      if(!f.components.some(missing)&&covers(f.components,f))compare(f.tree(),[f.id]);
+    }
+    if(root.operator==='='&&!candidates.length)for(const outer of forms){
+      const absent=outer.components.filter(missing);
+      if(absent.length!==1)continue;
+      const slot=absent[0],name=componentKey(slot);
+      const rest=outer.components.filter(c=>c!==slot);
+      if(!rest.some(c=>!constant(c)&&vars.has(componentKey(c))))continue;
+      for(const inner of forms){
+        const [out,...args]=inner.components;
+        if(!out||componentKey(out)!==name||out.ref_id!==slot.ref_id||!args.length||args.some(missing)||
+           !covers([...rest,...args]))continue;
+        const rhs=definition(inner,name),base=outer.tree();
+        if(rhs&&base?.operator==='='&&variables(base).has(name))compare(replace(base,new Map([[name,rhs]])),[outer.id,inner.id]);
+      }
+    }
+    // A cancelled dummy symbol must not hide a law from the binding lookup.
+    // Keep the original equation (and its ODZ) for the actual comparison.
+    if(!candidates.length&&!reduced&&root.operator==='='&&vars.size>1){
+      const a=new algebra.Algebra({catalogue});
+      const [l,r]=root.children.map(n=>a.expression(n));
+      const ids=a.dependencies(a.plus(l,a.negative(r)));
+      const active=new Map([...vars].filter(([,n])=>ids.has(algebra.variableInfo(n).id)));
+      if(active.size&&active.size<vars.size)return check(tree,rows,catalogue,active);
+    }
+    return candidates.length?{ok:!!matches.length,matches,candidates}:null;
+  }
+  // Only short-circuit a coefficient change on the same monomials.
+  // A different support (e.g. a trig identity) still needs ordinary proof.
+  function changedRatio(before,after,catalogue){
+    if(before.operator!=='='||after.operator!=='=')return false;
+    const a=new algebra.Algebra({catalogue});
+    const support=tree=>{
+      const [l,r]=tree.children.map(n=>a.expression(n));
+      return [...a.plus(l,a.negative(r)).p.keys()].sort();
+    };
+    const x=support(before),y=support(after);
+    return x.length>1&&x.length===y.length&&x.every((key,i)=>key===y[i])&&
+      treeMatch(before,after,null,{catalogue}).status==='different';
+  }
+  // Build an equality in the vocabulary of the expanded side. Preserve its
+  // actual node IDs so the ordinary proof can project the very same roles.
+  function expand(source,target,sourceRows,targetRows,catalogue){
+    if(unwrap(source)?.operator!=='='||unwrap(target)?.operator!=='=')return null;
+    const from=variables(source),to=variables(target);
+    const removed=[...from.keys()].filter(s=>!to.has(s));
+    if(removed.length!==1||![...to.keys()].some(s=>!from.has(s)))return null;
+    const name=removed[0],ctx=context([...sourceRows,...targetRows],catalogue);
+    if(!ctx?.roles.has(name))return null;
+    let mismatch=null;
+    for(const f of ctx.forms){
+      const [out,...args]=f.components;
+      if(!out||componentKey(out)!==name||!args.length||!f.components.every(ctx.compatible)||
+         !args.every(c=>to.has(componentKey(c))))continue;
+      const rhs=definition(f,name);
+      if(!rhs||![...variables(rhs).keys()].every(s=>to.has(s)))continue;
+      const expanded=replace(source,new Map([[name,replace(rhs,to)]]));
+      if(changedRatio(expanded,target,catalogue))mismatch={mismatch:true,law:f.id};
+      if(treeMatch(expanded,target,null,{catalogue}).ok&&check(target,targetRows,catalogue)?.ok!==false)
+        return {tree:expanded,rows:[...sourceRows.filter(r=>r.symbol!==name),...targetRows],law:f.id};
+    }
+    return mismatch;
+  }
+  // A square determines a principal root only with a sign witness. Ask
+  // math_data to prove the complementary-square identity on the old ODZ.
+  function guardedRoot(source,target,options){
+    const functions=[],rt=mathRuntime;
+    function collect(n){
+      if(n.kind==='function'&&['sin','cos'].includes(n.children[0]?.value))functions.push(n);
+      for(const child of n.children||[])collect(child);
+    }
+    collect(target);
+    if(!functions.length)return null;
+    const context={...options,initialDomain:options.domain,autoODZ:false};
+    const guards=[];
+    function visit(n){
+      if(n.kind==='function'&&n.children[0]?.value==='sqrt'||n.kind==='unod'&&n.operator==='√'){
+        const [,difference]=rt.toAST(n);
+        if(difference?.[0]==='sub'&&difference[1][0]==='int'&&difference[1][1]==='1'){
+          for(const trig of functions){
+            const t=rt.toAST(trig),guard=['ge',t,['int','0']];
+            if(rt.prove(guard,context)!==true)continue;
+            const sum=['add',difference[2],['pow',t,['int','2']]];
+            const proof=rt.compare(rt.fromAST(sum),rt.fromAST(['int','1']),null,context);
+            if(proof.ok){guards.push({guard,rules:proof.proof.rule_ids});return trig;}
+          }
+        }
+      }
+      return {...n,children:(n.children||[]).map(visit)};
+    }
+    const tree=visit(source);
+    return guards.length&&treeMatch(tree,target,null,options).ok?{tree,guards}:null;
+  }
+  function matchingDomains(tree,rows,catalogue){
+    const found=new Set();
+    if(unwrap(tree)?.kind!=='relation')return found;
+    const names=variables(tree);
+    if(names.size<2)return found;
+    const roles=new Map(rows.filter(r=>r.selection?.quantity_id).map(r=>[r.symbol,r.selection]));
+    for(const f of catalogueForms(catalogue)){
+      const symbols=new Set(f.components.map(componentKey));
+      if(symbols.size!==names.size||!f.components.every(c=>names.has(componentKey(c))))continue;
+      if(f.components.every(c=>acceptsRole(c,roles.get(componentKey(c)))))found.add(f.domain);
+    }
+    return found;
+  }
+  return {check,expand,matchingDomains,guardedRoot,changedRatio};
+};
+</script>
+<script data-proof-runtime>'use strict';
+
 const createMatchinPhysicalChecks = ({registry:measurementRegistry, expansion, defaultCatalogue, algebra, dimensions, domain, compareRegistered}) => {
 const {Algebra,unwrap,variableInfo,treeMatch}=algebra;
 const {abs,gcd,q,ONE,ZERO,qa,qm,qn,qi,sameQ}=matchinRationals;
@@ -17281,7 +17483,7 @@ return {create:statementProofEngine,compareDirections:compareStatementDirections
 </script>
 <script data-proof-runtime>'use strict';
 
-const createMatchinEquivalence = ({registry:measurementRegistry, defaultCatalogue, dimensions, domain, algebra, physicalChecks, statementProof, mathRuntime}) => {
+const createMatchinEquivalence = ({registry:measurementRegistry, defaultCatalogue, dimensions, domain, algebra, physicalChecks, statementProof, mathRuntime, formulas}) => {
 const {chooseTarget,recordKey,hasRecord,unwrap,treeMatch}=algebra;
 const {deriveRestrictions,solutionRangeMatch,denominatorRestrictions,constructionRestrictions,accumulateDomains,physicalRestrictions}=domain;
 const {physicalTreeMatch,coefficients:coefficientProjection,numericIntegrity:numericCheck}=physicalChecks;
@@ -17329,10 +17531,55 @@ function evaluateStatements(reference,candidate,target,options,choices){
     }
     mathOptions.inheritedRestrictions=C.merge(inherited,{conditions:addedConditions});
   }
-  let engine,proof;
+  const catalogue=session?.catalogue||defaultCatalogue();
+  let engine,proof,substitution,law,ratioError;
+  let numericLeft=H.project(reference,options.initialPhysics.rows).tree,numericRight=right;
+  let numericRows=options.initialPhysics.rows,candidateRows=choices.rows;
+  if(options.previousPhysics?.usedFormula){
+    numericLeft=left;
+    numericRows=referenceRows;
+  }
   try{
     engine=statementProofEngine(left,right,{...mathOptions,familySource:reference,physical});
+    if(physical&&catalogue?.physicalLaws?.length){
+      law=formulas.check(reference,options.initialPhysics.rows,catalogue);
+      if(engine.dimensionStatus.ok&&law?.ok!==false&&recordKey(previous)!==recordKey(candidate)){
+        const forward=formulas.expand(previous,candidate,referenceRows,choices.rows,catalogue);
+        const backward=!forward&&formulas.expand(candidate,previous,choices.rows,referenceRows,catalogue);
+        if(forward?.mismatch||backward?.mismatch||law?.ok&&formulas.changedRatio(previous,candidate,catalogue)){
+          ratioError='Изменилось соотношение коэффициентов зарегистрированной формулы';
+          throw Error(ratioError);
+        }
+        if(forward||backward){
+          const expansion=forward||backward;
+          substitution={law:expansion.law,direction:forward?'expand':'fold'};
+          numericRows=forward?expansion.rows:referenceRows;
+          candidateRows=backward?expansion.rows:choices.rows;
+          numericLeft=forward?H.project(expansion.tree,numericRows).tree:left;
+          numericRight=backward?H.project(expansion.tree,candidateRows).tree:right;
+          const requirements=C.requirements(forward?numericLeft:numericRight,{...mathOptions,domain:engine.ambient});
+          if(requirements.unsupported.length||requirements.conditions.some(c=>
+              C.proveCondition(c,{...mathOptions,domain:engine.ambient})!==true))
+            throw Error('Не доказана ОДЗ подставляемой формулы');
+        }else{
+          const context={...mathOptions,domain:engine.ambient};
+          const reduced=formulas.guardedRoot(right,left,context);
+          const root=reduced||formulas.guardedRoot(left,right,context);
+          if(root){
+            substitution={direction:'principal-root',guards:root.guards};
+            numericLeft=reduced?left:root.tree;
+            numericRight=reduced?root.tree:right;
+            numericRows=referenceRows;
+          }
+        }
+        if(substitution){
+          engine=statementProofEngine(numericLeft,numericRight,{...mathOptions,physical,
+            comparisonRows:numericRows,resolvedCandidateRows:candidateRows});
+        }
+      }
+    }
     proof=compareStatementDirections(engine,mathOptions);
+    if(substitution)proof={...proof,substitution};
   }catch(error){
     proof=unavailableStatementProof(error);
   }
@@ -17343,6 +17590,7 @@ function evaluateStatements(reference,candidate,target,options,choices){
       proof.equivalent?(proof.method==='solution-set-normalization'?'Доказано совпадение точных множеств решений':'Доказаны оба направления следования'):
       refuted?'Найден точный контрпример для одного из направлений':'Доказательство обоих направлений не завершено',
     proof};
+  if(ratioError)Object.assign(trees,{status:'different',reason:ratioError});
   const correctDimensions=!!engine?.dimensionStatus.ok;
   const dimensionMismatch=engine?.dimensionStatus.reason==='incompatible-dimensions';
   const dimension={id:'dimensionalClasses',implemented:!!engine,ok:proof.equivalent&&correctDimensions,
@@ -17360,10 +17608,16 @@ function evaluateStatements(reference,candidate,target,options,choices){
   if(proof.equivalent&&!C.absoluteRange(right,{...mathOptions,domain:inherited})){
     Object.assign(ranges,{ok:false,status:'different',reason:'Каждое значение модуля должно быть неотрицательным (ABS001)'});
   }
-  const numeric=proof.equivalent&&physical?numericCheck.compare(H.project(reference,options.initialPhysics.rows).tree,right,{
-    ...mathOptions,registeredConditions:engine.ambient,referenceRows:options.initialPhysics.rows,candidateRows:choices.rows
+  const numeric=proof.equivalent&&physical?numericCheck.compare(numericLeft,numericRight,{
+    ...mathOptions,registeredConditions:engine.ambient,referenceRows:numericRows,candidateRows
   }):{id:'numericIntegrity',implemented:true,ok:proof.equivalent,status:proof.equivalent?'match':'unknown',
     reason:proof.equivalent?'Значения и условия подтверждены в обоих направлениях':'Двустороннее числовое подтверждение отсутствует'};
+  if(ratioError)Object.assign(numeric,{status:'different',reason:ratioError});
+  if(law){
+    numeric.registeredFormula=law;
+    if(!law.ok)Object.assign(numeric,{ok:false,status:'different',
+      reason:'Проверьте коэффициенты и константы формулы '+law.candidates.map(ids=>ids.join(' + ')).join(', ')});
+  }
   // Reflexivity certifies equivalence, never the truth of an assertion.
   // A contradiction can still be the equivalent result of solving an open equation.
   if(engine&&proof.equivalent&&numeric.ok){
@@ -17387,6 +17641,7 @@ function evaluateStatements(reference,candidate,target,options,choices){
     const snapshot=H.capture(candidate,{session,registry,rows:choices.rows});
     // An alternative's assumptions and dimensions stay within its proof.
     snapshot.model.constraints=engine.dimensionAnchor.constraints;
+    if(substitution||options.previousPhysics?.usedFormula)snapshot.usedFormula=true;
     result.semanticSnapshot=snapshot;
     result.preservedSemanticDomain=engine.ambient;
     result.agreement={method:result.method,algebraicIdentity:false,dimensionalAgreement:true,
@@ -17539,7 +17794,7 @@ function evaluate(reference,candidate,target=chooseTarget(reference),options={})
   return result;
 }
 
-return {evaluate,logic,canConfirmTrees,chooseTarget,criteria,recordKey,hasRecord,deriveRestrictions,mathRuntime,
+return {evaluate,matchingDomains:formulas.matchingDomains,logic,canConfirmTrees,chooseTarget,criteria,recordKey,hasRecord,deriveRestrictions,mathRuntime,
   denominatorRestrictions,constructionRestrictions,accumulateDomains,physicalRestrictions};
 };
 </script>
@@ -32176,6 +32431,31 @@ const inputContext=(()=>{
     const domains=(group?.match_domains||(id?[id]:[])).filter(key=>store.catalogue?.domains.includes(key));
     session.setContext({domains,role:id==='algebra'?'arithmetic-algebra':null});
   };
+  function availableContexts(field){
+    const catalogue=store.catalogue;
+    if(!catalogue)return contexts;
+    const rows=field.physics.inspect().occurrences.filter(r=>r.kind==='variable'&&!r.ordinary);
+    // Unbound letters can still denote any of their registered usages.
+    // Mathematical constants and unknown parameters impose no subject.
+    const groups=rows.map(r=>{
+      const choices=r.selection?[r.selection]:r.candidates.filter(c=>c.kind==='quantity');
+      return {symbol:r.symbol,choices,bound:!!r.selection};
+    }).filter(g=>g.choices.length&&!g.choices.some(c=>c.quantity_id?.startsWith('M')));
+    const matches=equivalence.matchingDomains(field.editor.view().expressionTree,rows,catalogue);
+    if(!groups.length&&!matches.size)return contexts;
+    return contexts.filter(group=>{
+      if(group.id===field.contextId||group.id==='algebra')return true;
+      const domains=group.match_domains;
+      const permits=id=>catalogue.domainRecords.find(r=>r.id===id)?.path.some(d=>domains.includes(d));
+      if(matches.size)return [...matches].some(permits);
+      const laws=catalogue.physicalLaws.filter(law=>permits(law.domain));
+      return groups.every(({choices,symbol,bound})=>
+        choices.some(c=>catalogue.domainScore(c,{domains})>0)||
+        laws.some(law=>[law,...(law.forms?.variants||[])].some(form=>
+          form.components.some(c=>c.symbol.replace(/_\[([^,\]]+)\]/gu,'_$1')===symbol&&
+            (!bound||choices.some(q=>q.quantity_id===c.ref_id&&(!c.usage_id||q.name_id===c.usage_id)))))));
+    });
+  }
   const setDomain=(field,value,{reset=false}={})=>{
     field.contextId=value;
     field.physicsSession.resetSelections({includeExplicit:reset});apply(field.physicsSession,value);
@@ -32218,7 +32498,7 @@ const inputContext=(()=>{
       panel.setAttribute('aria-label',(roles?'Контекст':'Виды заданий')+' для '+field.id);
       if(roles){
         caption.textContent='Контекст обозначений';
-        for(const group of contexts){
+        for(const group of availableContexts(field)){
           const option=el('button','context-option',group.label[1]);
           option.type='button';option.dataset.domain=group.id;
           option.setAttribute('role','menuitemradio');
@@ -33886,7 +34166,7 @@ globalThis.matchinTour = {
     treeMatch: algebra.treeMatch, algebra, syntax, mathRuntime, solutionSets: createMatchinSolutionSets(mathRuntime, createAlgebra)
   });
   const equivalence = createMatchinEquivalence({
-    registry, defaultCatalogue, dimensions, domain, algebra, physicalChecks, statementProof, mathRuntime
+    registry, defaultCatalogue, dimensions, domain, algebra, physicalChecks, statementProof, mathRuntime, formulas:createMatchinFormulaChecks({physics,algebra,mathRuntime})
   });
   const createTasks = () => createMatchinTasks({
     createAlgebra,toAST:syntax.toAST,Editor: core.fields.FieldsEditor, functions: core.fields.dotchinRegistry.functions,

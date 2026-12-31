@@ -741,6 +741,31 @@ const inputContext=(()=>{
     const domains=(group?.match_domains||(id?[id]:[])).filter(key=>store.catalogue?.domains.includes(key));
     session.setContext({domains,role:id==='algebra'?'arithmetic-algebra':null});
   };
+  function availableContexts(field){
+    const catalogue=store.catalogue;
+    if(!catalogue)return contexts;
+    const rows=field.physics.inspect().occurrences.filter(r=>r.kind==='variable'&&!r.ordinary);
+    // Unbound letters can still denote any of their registered usages.
+    // Mathematical constants and unknown parameters impose no subject.
+    const groups=rows.map(r=>{
+      const choices=r.selection?[r.selection]:r.candidates.filter(c=>c.kind==='quantity');
+      return {symbol:r.symbol,choices,bound:!!r.selection};
+    }).filter(g=>g.choices.length&&!g.choices.some(c=>c.quantity_id?.startsWith('M')));
+    const matches=equivalence.matchingDomains(field.editor.view().expressionTree,rows,catalogue);
+    if(!groups.length&&!matches.size)return contexts;
+    return contexts.filter(group=>{
+      if(group.id===field.contextId||group.id==='algebra')return true;
+      const domains=group.match_domains;
+      const permits=id=>catalogue.domainRecords.find(r=>r.id===id)?.path.some(d=>domains.includes(d));
+      if(matches.size)return [...matches].some(permits);
+      const laws=catalogue.physicalLaws.filter(law=>permits(law.domain));
+      return groups.every(({choices,symbol,bound})=>
+        choices.some(c=>catalogue.domainScore(c,{domains})>0)||
+        laws.some(law=>[law,...(law.forms?.variants||[])].some(form=>
+          form.components.some(c=>c.symbol.replace(/_\[([^,\]]+)\]/gu,'_$1')===symbol&&
+            (!bound||choices.some(q=>q.quantity_id===c.ref_id&&(!c.usage_id||q.name_id===c.usage_id)))))));
+    });
+  }
   const setDomain=(field,value,{reset=false}={})=>{
     field.contextId=value;
     field.physicsSession.resetSelections({includeExplicit:reset});apply(field.physicsSession,value);
@@ -783,7 +808,7 @@ const inputContext=(()=>{
       panel.setAttribute('aria-label',(roles?'Контекст':'Виды заданий')+' для '+field.id);
       if(roles){
         caption.textContent='Контекст обозначений';
-        for(const group of contexts){
+        for(const group of availableContexts(field)){
           const option=el('button','context-option',group.label[1]);
           option.type='button';option.dataset.domain=group.id;
           option.setAttribute('role','menuitemradio');

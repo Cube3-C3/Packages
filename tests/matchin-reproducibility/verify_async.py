@@ -60,7 +60,7 @@ def live_catalogue(browser, url):
 
     def serve(route):
         name = route.request.url.removeprefix(prefix)
-        if name in {"transformations.catalog.json", "inference.catalog.json"}:
+        if name in {"transforms.json", "inference.json"}:
             loaded.append(name)
             route.fulfill(path=ROOT / "math_data" / name, content_type="application/json")
         else:
@@ -69,6 +69,9 @@ def live_catalogue(browser, url):
     try:
         page.route(prefix.replace("math_data/", "Fis_data/*"),
                    lambda route: route.fulfill(path=ROOT / "Fis_data" / route.request.url.split("/")[-1],
+                                               content_type="application/json"))
+        page.route(prefix.replace("math_data/", "Projection/content-policy.json"),
+                   lambda route: route.fulfill(path=ROOT / "Projection/content-policy.json",
                                                content_type="application/json"))
         page.route(prefix + "*", serve)
         page.goto(url + "?ref=" + CATALOGUE_REVISION)
@@ -85,7 +88,7 @@ def live_catalogue(browser, url):
           };
         }""")
         expected = {"admitted": True, "accepted": True, "revisions": [CATALOGUE_REVISION]}
-        ok = actual == expected and sorted(loaded) == ["inference.catalog.json", "transformations.catalog.json"]
+        ok = actual == expected and sorted(loaded) == ["inference.json", "transforms.json"]
         return {"id": "LIVE-CATALOGUE", "status": "PASS" if ok else "FAIL", **({} if ok else {"error": actual})}
     finally:
         page.close()

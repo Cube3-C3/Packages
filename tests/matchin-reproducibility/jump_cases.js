@@ -184,7 +184,7 @@ async ({groups,identities,fullSearch})=>{
   }
   if(groups.some(g=>["physics","geometry"].includes(g))&&physics.store.catalogue.physicalLaws.length!==172)throw Error("Incomplete formula registry");
   for(const law of physics.store.catalogue.physicalLaws){
-    const id=law.law_id, group=id.startsWith('G')?'geometry':'physics';
+    const id=law.law_id, group=law.domain==='geometry'?'geometry':'physics';
     if(!groups.includes(group))continue;
     for(const form of ['source',...(law.forms?.variants||[]).map(f=>f.id)]){
       const {trees}=physics.readPhysicalForm(id,form);
