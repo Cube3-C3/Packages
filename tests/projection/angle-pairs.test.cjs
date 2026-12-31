@@ -96,4 +96,4 @@ for(const p of catalog.posts.filter(p=>p.scene?.kind==='diagram'))for(const g of
  assert(!/NaN|Infinity|undefined/.test(JSON.stringify(fig)),ref.id);
  count++;
 }
-assert.equal(count,64);
+assert.equal(count,91);

@@ -4265,6 +4265,1731 @@
           ]
         }
       ]
+    },
+    {
+      "id": "axiom-line",
+      "name": [
+        "Two points and a line",
+        "Прямая через две точки"
+      ],
+      "description": [
+        "Two points and a line",
+        "Прямая через две точки"
+      ],
+      "scene": {
+        "kind": "diagram",
+        "schema_version": "1.0"
+      },
+      "groups": [
+        {
+          "id": "axiom-line",
+          "name": [
+            "Two points and a line",
+            "Прямая через две точки"
+          ],
+          "points": {
+            "A": [
+              83,
+              155
+            ],
+            "B": [
+              237,
+              85
+            ]
+          },
+          "edges": [
+            "AB"
+          ],
+          "circles": [],
+          "rules": [
+            {
+              "source": "statements",
+              "id": "ax-line",
+              "marks": [
+                "AB"
+              ]
+            }
+          ],
+          "extensions": {
+            "AB": "both"
+          }
+        }
+      ]
+    },
+    {
+      "id": "axiom-length",
+      "name": [
+        "Segment addition",
+        "Сложение отрезков"
+      ],
+      "description": [
+        "Segment addition",
+        "Сложение отрезков"
+      ],
+      "scene": {
+        "kind": "diagram",
+        "schema_version": "1.0"
+      },
+      "groups": [
+        {
+          "id": "axiom-length",
+          "name": [
+            "Segment addition",
+            "Сложение отрезков"
+          ],
+          "points": {
+            "A": [
+              40,
+              120
+            ],
+            "B": [
+              130,
+              120
+            ],
+            "C": [
+              280,
+              120
+            ]
+          },
+          "edges": [
+            "AB",
+            "BC"
+          ],
+          "circles": [],
+          "rules": [
+            {
+              "source": "statements",
+              "id": "ax-length",
+              "marks": [
+                "AB",
+                "BC"
+              ]
+            }
+          ],
+          "offsets": {
+            "A": [
+              -10,
+              16
+            ],
+            "B": [
+              0,
+              16
+            ],
+            "C": [
+              10,
+              16
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "axiom-angle",
+      "name": [
+        "Angle addition",
+        "Сложение углов"
+      ],
+      "description": [
+        "Angle addition",
+        "Сложение углов"
+      ],
+      "scene": {
+        "kind": "diagram",
+        "schema_version": "1.0"
+      },
+      "groups": [
+        {
+          "id": "axiom-angle",
+          "name": [
+            "Angle addition",
+            "Сложение углов"
+          ],
+          "points": {
+            "O": [
+              64,
+              184
+            ],
+            "A": [
+              268,
+              184
+            ],
+            "B": [
+              226,
+              103
+            ],
+            "C": [
+              111,
+              42
+            ]
+          },
+          "edges": [
+            "OA",
+            "OB",
+            "OC"
+          ],
+          "circles": [],
+          "rules": [
+            {
+              "source": "statements",
+              "id": "ax-angle",
+              "marks": [
+                "AOB",
+                "BOC",
+                "OB"
+              ]
+            }
+          ],
+          "offsets": {
+            "B": [
+              15,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "axiom-parallel",
+      "name": [
+        "Parallel postulate",
+        "Аксиома параллельных"
+      ],
+      "description": [
+        "Parallel postulate",
+        "Аксиома параллельных"
+      ],
+      "scene": {
+        "kind": "diagram",
+        "schema_version": "1.0"
+      },
+      "groups": [
+        {
+          "id": "axiom-parallel",
+          "name": [
+            "Parallel postulate",
+            "Аксиома параллельных"
+          ],
+          "points": {
+            "A": [
+              62,
+              78
+            ],
+            "B": [
+              258,
+              78
+            ],
+            "C": [
+              62,
+              166
+            ],
+            "D": [
+              258,
+              166
+            ],
+            "M": [
+              160,
+              78
+            ]
+          },
+          "edges": [
+            "AB",
+            "CD"
+          ],
+          "circles": [],
+          "rules": [
+            {
+              "source": "statements",
+              "id": "ax-parallel",
+              "marks": [
+                "AB",
+                "M"
+              ]
+            }
+          ],
+          "extensions": {
+            "AB": "both",
+            "CD": "both"
+          }
+        }
+      ]
+    },
+    {
+      "id": "triangle-perimeter",
+      "name": [
+        "Triangle perimeter",
+        "Периметр треугольника"
+      ],
+      "description": [
+        "Triangle perimeter",
+        "Периметр треугольника"
+      ],
+      "scene": {
+        "kind": "diagram",
+        "schema_version": "1.0"
+      },
+      "groups": [
+        {
+          "id": "triangle-perimeter",
+          "name": [
+            "Triangle perimeter",
+            "Периметр треугольника"
+          ],
+          "points": {
+            "A": [
+              70,
+              174
+            ],
+            "B": [
+              250,
+              174
+            ],
+            "C": [
+              124,
+              48
+            ],
+            "H": [
+              124,
+              174
+            ],
+            "O": [
+              160,
+              138
+            ],
+            "I": [
+              139.44650352327022,
+              128.20724239157232
+            ],
+            "T": [
+              139.44650352327022,
+              174
+            ]
+          },
+          "edges": [
+            "AB",
+            "BC",
+            "CA"
+          ],
+          "circles": [],
+          "rules": [
+            {
+              "source": "statements",
+              "id": "per-tri",
+              "marks": [
+                "AB",
+                "BC",
+                "CA"
+              ],
+              "caption": "a+b+c",
+              "labels": [
+                [
+                  160,
+                  192,
+                  "a"
+                ],
+                [
+                  86,
+                  108,
+                  "b"
+                ],
+                [
+                  203,
+                  101,
+                  "c"
+                ]
+              ]
+            },
+            {
+              "source": "statements",
+              "id": "per-half",
+              "marks": [
+                "AB",
+                "BC",
+                "CA"
+              ],
+              "caption": "2p",
+              "labels": [
+                [
+                  160,
+                  192,
+                  "a"
+                ],
+                [
+                  86,
+                  108,
+                  "b"
+                ],
+                [
+                  203,
+                  101,
+                  "c"
+                ]
+              ]
+            },
+            {
+              "source": "statements",
+              "id": "per-in",
+              "marks": [
+                "AB",
+                "BC",
+                "CA",
+                "IT"
+              ],
+              "caption": "2S/r",
+              "labels": [
+                [
+                  110,
+                  154,
+                  "r"
+                ]
+              ],
+              "circle": "IT",
+              "fill": "ABC"
+            }
+          ],
+          "offsets": {
+            "H": [
+              0,
+              16
+            ],
+            "T": [
+              0,
+              16
+            ],
+            "I": [
+              15,
+              -3
+            ],
+            "O": [
+              14,
+              -8
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "triangle-area",
+      "name": [
+        "Triangle area",
+        "Площадь треугольника"
+      ],
+      "description": [
+        "Triangle area",
+        "Площадь треугольника"
+      ],
+      "scene": {
+        "kind": "diagram",
+        "schema_version": "1.0"
+      },
+      "groups": [
+        {
+          "id": "triangle-area",
+          "name": [
+            "Triangle area",
+            "Площадь треугольника"
+          ],
+          "points": {
+            "A": [
+              70,
+              174
+            ],
+            "B": [
+              250,
+              174
+            ],
+            "C": [
+              124,
+              48
+            ],
+            "H": [
+              124,
+              174
+            ],
+            "O": [
+              160,
+              138
+            ],
+            "I": [
+              139.44650352327022,
+              128.20724239157232
+            ],
+            "T": [
+              139.44650352327022,
+              174
+            ]
+          },
+          "edges": [
+            "AB",
+            "BC",
+            "CA"
+          ],
+          "circles": [],
+          "rules": [
+            {
+              "source": "statements",
+              "id": "area-alt",
+              "marks": [
+                "AB",
+                "CH",
+                "CHA"
+              ],
+              "caption": "a, h",
+              "labels": [
+                [
+                  175,
+                  192,
+                  "a"
+                ],
+                [
+                  110,
+                  109,
+                  "h"
+                ]
+              ],
+              "fill": "ABC"
+            },
+            {
+              "source": "statements",
+              "id": "area-sin",
+              "marks": [
+                "AB",
+                "CA",
+                "BAC"
+              ],
+              "caption": "sin α",
+              "labels": [
+                [
+                  160,
+                  192,
+                  "a"
+                ],
+                [
+                  86,
+                  108,
+                  "b"
+                ],
+                [
+                  101,
+                  154,
+                  "α"
+                ]
+              ],
+              "fill": "ABC"
+            },
+            {
+              "source": "statements",
+              "id": "area-heron",
+              "marks": [
+                "AB",
+                "BC",
+                "CA"
+              ],
+              "caption": [
+                "Heron",
+                "Герон"
+              ],
+              "labels": [
+                [
+                  160,
+                  192,
+                  "a"
+                ],
+                [
+                  86,
+                  108,
+                  "b"
+                ],
+                [
+                  203,
+                  101,
+                  "c"
+                ]
+              ],
+              "fill": "ABC"
+            },
+            {
+              "source": "statements",
+              "id": "area-in",
+              "marks": [
+                "AB",
+                "BC",
+                "CA",
+                "IT",
+                "ATI"
+              ],
+              "caption": "p, r",
+              "labels": [
+                [
+                  110,
+                  154,
+                  "r"
+                ]
+              ],
+              "circle": "IT",
+              "fill": "ABC"
+            },
+            {
+              "source": "statements",
+              "id": "area-out",
+              "marks": [
+                "AB",
+                "BC",
+                "CA",
+                "OA"
+              ],
+              "caption": "a, b, c, R",
+              "labels": [
+                [
+                  160,
+                  192,
+                  "a"
+                ],
+                [
+                  86,
+                  108,
+                  "b"
+                ],
+                [
+                  203,
+                  101,
+                  "c"
+                ],
+                [
+                  109,
+                  145,
+                  "R"
+                ]
+              ],
+              "circle": "OA",
+              "fill": "ABC"
+            }
+          ],
+          "offsets": {
+            "H": [
+              0,
+              16
+            ],
+            "T": [
+              0,
+              16
+            ],
+            "I": [
+              15,
+              -3
+            ],
+            "O": [
+              14,
+              -8
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "rectangle-perimeter",
+      "name": [
+        "Rectangle perimeter",
+        "Периметр прямоугольника"
+      ],
+      "description": [
+        "Rectangle perimeter",
+        "Периметр прямоугольника"
+      ],
+      "scene": {
+        "kind": "diagram",
+        "schema_version": "1.0"
+      },
+      "groups": [
+        {
+          "id": "rectangle-perimeter",
+          "name": [
+            "Rectangle perimeter",
+            "Периметр прямоугольника"
+          ],
+          "points": {
+            "A": [
+              50,
+              184
+            ],
+            "B": [
+              270,
+              184
+            ],
+            "C": [
+              270,
+              56
+            ],
+            "D": [
+              50,
+              56
+            ]
+          },
+          "edges": [
+            "AB",
+            "BC",
+            "CD",
+            "DA"
+          ],
+          "circles": [],
+          "rules": [
+            {
+              "source": "statements",
+              "id": "per-rectangle",
+              "marks": [
+                "AB",
+                "BC",
+                "CD",
+                "DA"
+              ],
+              "labels": [
+                [
+                  160,
+                  201,
+                  "a"
+                ],
+                [
+                  286,
+                  120,
+                  "b"
+                ]
+              ]
+            }
+          ],
+          "offsets": {}
+        }
+      ]
+    },
+    {
+      "id": "rectangle-area",
+      "name": [
+        "Rectangle area",
+        "Площадь прямоугольника"
+      ],
+      "description": [
+        "Rectangle area",
+        "Площадь прямоугольника"
+      ],
+      "scene": {
+        "kind": "diagram",
+        "schema_version": "1.0"
+      },
+      "groups": [
+        {
+          "id": "rectangle-area",
+          "name": [
+            "Rectangle area",
+            "Площадь прямоугольника"
+          ],
+          "points": {
+            "A": [
+              50,
+              184
+            ],
+            "B": [
+              270,
+              184
+            ],
+            "C": [
+              270,
+              56
+            ],
+            "D": [
+              50,
+              56
+            ]
+          },
+          "edges": [
+            "AB",
+            "BC",
+            "CD",
+            "DA"
+          ],
+          "circles": [],
+          "rules": [
+            {
+              "source": "statements",
+              "id": "area-rectangle",
+              "marks": [
+                "AB",
+                "BC"
+              ],
+              "labels": [
+                [
+                  160,
+                  201,
+                  "a"
+                ],
+                [
+                  286,
+                  120,
+                  "b"
+                ]
+              ],
+              "fill": "ABCD"
+            }
+          ],
+          "offsets": {}
+        }
+      ]
+    },
+    {
+      "id": "square-perimeter",
+      "name": [
+        "Square perimeter",
+        "Периметр квадрата"
+      ],
+      "description": [
+        "Square perimeter",
+        "Периметр квадрата"
+      ],
+      "scene": {
+        "kind": "diagram",
+        "schema_version": "1.0"
+      },
+      "groups": [
+        {
+          "id": "square-perimeter",
+          "name": [
+            "Square perimeter",
+            "Периметр квадрата"
+          ],
+          "points": {
+            "A": [
+              79,
+              201
+            ],
+            "B": [
+              241,
+              201
+            ],
+            "C": [
+              241,
+              39
+            ],
+            "D": [
+              79,
+              39
+            ]
+          },
+          "edges": [
+            "AB",
+            "BC",
+            "CD",
+            "DA"
+          ],
+          "circles": [],
+          "rules": [
+            {
+              "source": "statements",
+              "id": "per-square",
+              "marks": [
+                "AB",
+                "BC",
+                "CD",
+                "DA"
+              ],
+              "labels": [
+                [
+                  160,
+                  217,
+                  "a"
+                ]
+              ]
+            }
+          ],
+          "offsets": {}
+        }
+      ]
+    },
+    {
+      "id": "square-area",
+      "name": [
+        "Square area",
+        "Площадь квадрата"
+      ],
+      "description": [
+        "Square area",
+        "Площадь квадрата"
+      ],
+      "scene": {
+        "kind": "diagram",
+        "schema_version": "1.0"
+      },
+      "groups": [
+        {
+          "id": "square-area",
+          "name": [
+            "Square area",
+            "Площадь квадрата"
+          ],
+          "points": {
+            "A": [
+              79,
+              201
+            ],
+            "B": [
+              241,
+              201
+            ],
+            "C": [
+              241,
+              39
+            ],
+            "D": [
+              79,
+              39
+            ]
+          },
+          "edges": [
+            "AB",
+            "BC",
+            "CD",
+            "DA"
+          ],
+          "circles": [],
+          "rules": [
+            {
+              "source": "statements",
+              "id": "area-square",
+              "marks": [
+                "AB",
+                "BC"
+              ],
+              "labels": [
+                [
+                  160,
+                  217,
+                  "a"
+                ],
+                [
+                  257,
+                  120,
+                  "a"
+                ]
+              ],
+              "fill": "ABCD"
+            }
+          ],
+          "offsets": {}
+        }
+      ]
+    },
+    {
+      "id": "parallelogram-perimeter",
+      "name": [
+        "Parallelogram perimeter",
+        "Периметр параллелограмма"
+      ],
+      "description": [
+        "Parallelogram perimeter",
+        "Периметр параллелограмма"
+      ],
+      "scene": {
+        "kind": "diagram",
+        "schema_version": "1.0"
+      },
+      "groups": [
+        {
+          "id": "parallelogram-perimeter",
+          "name": [
+            "Parallelogram perimeter",
+            "Периметр параллелограмма"
+          ],
+          "points": {
+            "A": [
+              37,
+              185
+            ],
+            "B": [
+              217,
+              185
+            ],
+            "C": [
+              283,
+              55
+            ],
+            "D": [
+              103,
+              55
+            ],
+            "H": [
+              103,
+              185
+            ]
+          },
+          "edges": [
+            "AB",
+            "BC",
+            "CD",
+            "DA"
+          ],
+          "circles": [],
+          "rules": [
+            {
+              "source": "statements",
+              "id": "per-parallelogram",
+              "marks": [
+                "AB",
+                "BC",
+                "CD",
+                "DA"
+              ],
+              "labels": [
+                [
+                  127,
+                  201,
+                  "a"
+                ],
+                [
+                  267,
+                  120,
+                  "b"
+                ]
+              ]
+            }
+          ],
+          "offsets": {
+            "H": [
+              0,
+              17
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "parallelogram-area",
+      "name": [
+        "Parallelogram area",
+        "Площадь параллелограмма"
+      ],
+      "description": [
+        "Parallelogram area",
+        "Площадь параллелограмма"
+      ],
+      "scene": {
+        "kind": "diagram",
+        "schema_version": "1.0"
+      },
+      "groups": [
+        {
+          "id": "parallelogram-area",
+          "name": [
+            "Parallelogram area",
+            "Площадь параллелограмма"
+          ],
+          "points": {
+            "A": [
+              37,
+              185
+            ],
+            "B": [
+              217,
+              185
+            ],
+            "C": [
+              283,
+              55
+            ],
+            "D": [
+              103,
+              55
+            ],
+            "H": [
+              103,
+              185
+            ]
+          },
+          "edges": [
+            "AB",
+            "BC",
+            "CD",
+            "DA"
+          ],
+          "circles": [],
+          "rules": [
+            {
+              "source": "statements",
+              "id": "area-parallelogram",
+              "marks": [
+                "AB",
+                "DH",
+                "DHA"
+              ],
+              "labels": [
+                [
+                  149,
+                  202,
+                  "a"
+                ],
+                [
+                  118,
+                  121,
+                  "h"
+                ]
+              ],
+              "fill": "ABCD"
+            }
+          ],
+          "offsets": {
+            "H": [
+              0,
+              17
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "rhombus-perimeter",
+      "name": [
+        "Rhombus perimeter",
+        "Периметр ромба"
+      ],
+      "description": [
+        "Rhombus perimeter",
+        "Периметр ромба"
+      ],
+      "scene": {
+        "kind": "diagram",
+        "schema_version": "1.0"
+      },
+      "groups": [
+        {
+          "id": "rhombus-perimeter",
+          "name": [
+            "Rhombus perimeter",
+            "Периметр ромба"
+          ],
+          "points": {
+            "A": [
+              36,
+              120
+            ],
+            "B": [
+              160,
+              203
+            ],
+            "C": [
+              284,
+              120
+            ],
+            "D": [
+              160,
+              37
+            ]
+          },
+          "edges": [
+            "AB",
+            "BC",
+            "CD",
+            "DA"
+          ],
+          "circles": [],
+          "rules": [
+            {
+              "source": "statements",
+              "id": "per-rhombus",
+              "marks": [
+                "AB",
+                "BC",
+                "CD",
+                "DA"
+              ],
+              "labels": [
+                [
+                  90,
+                  178,
+                  "a"
+                ]
+              ]
+            }
+          ],
+          "offsets": {}
+        }
+      ]
+    },
+    {
+      "id": "rhombus-area",
+      "name": [
+        "Rhombus area",
+        "Площадь ромба"
+      ],
+      "description": [
+        "Rhombus area",
+        "Площадь ромба"
+      ],
+      "scene": {
+        "kind": "diagram",
+        "schema_version": "1.0"
+      },
+      "groups": [
+        {
+          "id": "rhombus-area",
+          "name": [
+            "Rhombus area",
+            "Площадь ромба"
+          ],
+          "points": {
+            "A": [
+              36,
+              120
+            ],
+            "B": [
+              160,
+              203
+            ],
+            "C": [
+              284,
+              120
+            ],
+            "D": [
+              160,
+              37
+            ]
+          },
+          "edges": [
+            "AB",
+            "BC",
+            "CD",
+            "DA"
+          ],
+          "circles": [],
+          "rules": [
+            {
+              "source": "statements",
+              "id": "area-rhombus",
+              "marks": [
+                "AC",
+                "BD"
+              ],
+              "labels": [
+                [
+                  94,
+                  107,
+                  "d₁"
+                ],
+                [
+                  177,
+                  81,
+                  "d₂"
+                ]
+              ],
+              "fill": "ABCD"
+            }
+          ],
+          "offsets": {}
+        }
+      ]
+    },
+    {
+      "id": "trapezoid-perimeter",
+      "name": [
+        "Trapezoid perimeter",
+        "Периметр трапеции"
+      ],
+      "description": [
+        "Trapezoid perimeter",
+        "Периметр трапеции"
+      ],
+      "scene": {
+        "kind": "diagram",
+        "schema_version": "1.0"
+      },
+      "groups": [
+        {
+          "id": "trapezoid-perimeter",
+          "name": [
+            "Trapezoid perimeter",
+            "Периметр трапеции"
+          ],
+          "points": {
+            "A": [
+              36,
+              185
+            ],
+            "B": [
+              284,
+              185
+            ],
+            "C": [
+              220,
+              55
+            ],
+            "D": [
+              111,
+              55
+            ],
+            "H": [
+              111,
+              185
+            ]
+          },
+          "edges": [
+            "AB",
+            "BC",
+            "CD",
+            "DA"
+          ],
+          "circles": [],
+          "rules": [
+            {
+              "source": "statements",
+              "id": "per-trapezoid",
+              "marks": [
+                "AB",
+                "BC",
+                "CD",
+                "DA"
+              ],
+              "labels": [
+                [
+                  160,
+                  201,
+                  "a"
+                ],
+                [
+                  166,
+                  39,
+                  "b"
+                ],
+                [
+                  58,
+                  118,
+                  "c"
+                ],
+                [
+                  267,
+                  119,
+                  "d"
+                ]
+              ]
+            }
+          ],
+          "offsets": {
+            "H": [
+              0,
+              16
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "trapezoid-area",
+      "name": [
+        "Trapezoid area",
+        "Площадь трапеции"
+      ],
+      "description": [
+        "Trapezoid area",
+        "Площадь трапеции"
+      ],
+      "scene": {
+        "kind": "diagram",
+        "schema_version": "1.0"
+      },
+      "groups": [
+        {
+          "id": "trapezoid-area",
+          "name": [
+            "Trapezoid area",
+            "Площадь трапеции"
+          ],
+          "points": {
+            "A": [
+              36,
+              185
+            ],
+            "B": [
+              284,
+              185
+            ],
+            "C": [
+              220,
+              55
+            ],
+            "D": [
+              111,
+              55
+            ],
+            "H": [
+              111,
+              185
+            ]
+          },
+          "edges": [
+            "AB",
+            "BC",
+            "CD",
+            "DA"
+          ],
+          "circles": [],
+          "rules": [
+            {
+              "source": "statements",
+              "id": "area-trapezoid",
+              "marks": [
+                "AB",
+                "CD",
+                "DH",
+                "DHA"
+              ],
+              "labels": [
+                [
+                  172,
+                  201,
+                  "a"
+                ],
+                [
+                  166,
+                  39,
+                  "b"
+                ],
+                [
+                  126,
+                  123,
+                  "h"
+                ]
+              ],
+              "fill": "ABCD"
+            }
+          ],
+          "offsets": {
+            "H": [
+              0,
+              16
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "regular-perimeter",
+      "name": [
+        "Regular polygon perimeter",
+        "Периметр правильного многоугольника"
+      ],
+      "description": [
+        "Regular polygon perimeter",
+        "Периметр правильного многоугольника"
+      ],
+      "scene": {
+        "kind": "diagram",
+        "schema_version": "1.0"
+      },
+      "groups": [
+        {
+          "id": "regular-perimeter",
+          "name": [
+            "Regular polygon perimeter",
+            "Периметр правильного многоугольника"
+          ],
+          "points": {
+            "A": [
+              110,
+              206.60254037844385
+            ],
+            "B": [
+              210,
+              206.60254037844385
+            ],
+            "C": [
+              260,
+              120
+            ],
+            "D": [
+              210,
+              33.39745962155614
+            ],
+            "E": [
+              110,
+              33.39745962155614
+            ],
+            "F": [
+              60,
+              120
+            ],
+            "O": [
+              160,
+              120
+            ],
+            "T": [
+              160,
+              206.60254037844385
+            ]
+          },
+          "edges": [
+            "AB",
+            "BC",
+            "CD",
+            "DE",
+            "EF",
+            "FA"
+          ],
+          "circles": [],
+          "rules": [
+            {
+              "source": "statements",
+              "id": "per-regular",
+              "marks": [
+                "AB",
+                "BC",
+                "CD",
+                "DE",
+                "EF",
+                "FA"
+              ],
+              "labels": [
+                [
+                  160,
+                  222,
+                  "a"
+                ]
+              ]
+            }
+          ],
+          "offsets": {
+            "T": [
+              0,
+              16
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "regular-area",
+      "name": [
+        "Regular polygon area",
+        "Площадь правильного многоугольника"
+      ],
+      "description": [
+        "Regular polygon area",
+        "Площадь правильного многоугольника"
+      ],
+      "scene": {
+        "kind": "diagram",
+        "schema_version": "1.0"
+      },
+      "groups": [
+        {
+          "id": "regular-area",
+          "name": [
+            "Regular polygon area",
+            "Площадь правильного многоугольника"
+          ],
+          "points": {
+            "A": [
+              110,
+              206.60254037844385
+            ],
+            "B": [
+              210,
+              206.60254037844385
+            ],
+            "C": [
+              260,
+              120
+            ],
+            "D": [
+              210,
+              33.39745962155614
+            ],
+            "E": [
+              110,
+              33.39745962155614
+            ],
+            "F": [
+              60,
+              120
+            ],
+            "O": [
+              160,
+              120
+            ],
+            "T": [
+              160,
+              206.60254037844385
+            ]
+          },
+          "edges": [
+            "AB",
+            "BC",
+            "CD",
+            "DE",
+            "EF",
+            "FA"
+          ],
+          "circles": [
+            "OT"
+          ],
+          "rules": [
+            {
+              "source": "statements",
+              "id": "area-regular",
+              "marks": [
+                "AB",
+                "BC",
+                "CD",
+                "DE",
+                "EF",
+                "FA",
+                "OT",
+                "ATO"
+              ],
+              "labels": [
+                [
+                  145,
+                  162,
+                  "r"
+                ]
+              ],
+              "fill": "ABCDEF"
+            }
+          ],
+          "offsets": {
+            "T": [
+              0,
+              16
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "circle-length",
+      "name": [
+        "Circumference",
+        "Длина окружности"
+      ],
+      "description": [
+        "Circumference",
+        "Длина окружности"
+      ],
+      "scene": {
+        "kind": "diagram",
+        "schema_version": "1.0"
+      },
+      "groups": [
+        {
+          "id": "circle-length",
+          "name": [
+            "Circumference",
+            "Длина окружности"
+          ],
+          "points": {
+            "O": [
+              160,
+              120
+            ],
+            "A": [
+              250,
+              120
+            ],
+            "B": [
+              70,
+              120
+            ]
+          },
+          "edges": [],
+          "circles": [
+            "OA"
+          ],
+          "rules": [
+            {
+              "source": "statements",
+              "id": "circle-length",
+              "marks": [
+                "OA"
+              ],
+              "labels": [
+                [
+                  205,
+                  106,
+                  "R"
+                ]
+              ],
+              "circle": "OA"
+            },
+            {
+              "source": "statements",
+              "id": "circle-diameter",
+              "marks": [
+                "AB"
+              ],
+              "labels": [
+                [
+                  190,
+                  104,
+                  "d"
+                ]
+              ],
+              "circle": "OA"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "circle-area",
+      "name": [
+        "Disk area",
+        "Площадь круга"
+      ],
+      "description": [
+        "Disk area",
+        "Площадь круга"
+      ],
+      "scene": {
+        "kind": "diagram",
+        "schema_version": "1.0"
+      },
+      "groups": [
+        {
+          "id": "circle-area",
+          "name": [
+            "Disk area",
+            "Площадь круга"
+          ],
+          "points": {
+            "O": [
+              160,
+              120
+            ],
+            "A": [
+              250,
+              120
+            ],
+            "B": [
+              70,
+              120
+            ]
+          },
+          "edges": [],
+          "circles": [
+            "OA"
+          ],
+          "rules": [
+            {
+              "source": "statements",
+              "id": "circle-area",
+              "marks": [
+                "OA"
+              ],
+              "labels": [
+                [
+                  205,
+                  106,
+                  "R"
+                ]
+              ],
+              "circle": "OA",
+              "fill": "disk"
+            }
+          ]
+        }
+      ]
     }
   ],
   "geometry_rules": [
@@ -5747,6 +7472,438 @@
         "Все стороны касаются окружности. M — точка касания."
       ],
       "expression": "OM ⟂ AB"
+    },
+    {
+      "id": "ax-line",
+      "kind": "axiom",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 7,
+      "name": [
+        "Unique line",
+        "Единственность прямой"
+      ],
+      "description": [
+        "Exactly one line passes through two distinct points.",
+        "Через две различные точки проходит ровно одна прямая."
+      ],
+      "expression": "A ≠ B"
+    },
+    {
+      "id": "ax-length",
+      "kind": "axiom",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 7,
+      "name": [
+        "Segment addition",
+        "Сложение отрезков"
+      ],
+      "description": [
+        "If B lies between A and C, the lengths add.",
+        "Если B лежит между A и C, длина AC равна сумме длин AB и BC."
+      ],
+      "expression": "AC = AB + BC"
+    },
+    {
+      "id": "ax-angle",
+      "kind": "axiom",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 7,
+      "name": [
+        "Angle addition",
+        "Сложение углов"
+      ],
+      "description": [
+        "Ray OB lies inside angle AOC and divides it into two angles.",
+        "Луч OB проходит внутри угла AOC и делит его на два угла."
+      ],
+      "expression": "∠AOC = ∠AOB + ∠BOC"
+    },
+    {
+      "id": "ax-parallel",
+      "kind": "axiom",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 7,
+      "name": [
+        "Parallel postulate",
+        "Аксиома параллельных"
+      ],
+      "description": [
+        "Exactly one line through M outside CD is parallel to CD.",
+        "Через точку M вне прямой CD проходит ровно одна прямая, параллельная CD."
+      ],
+      "expression": "M ∉ CD,  AB ∥ CD"
+    },
+    {
+      "id": "per-tri",
+      "kind": "property",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 5,
+      "name": [
+        "Three sides",
+        "По трём сторонам"
+      ],
+      "description": [
+        "Add the three side lengths.",
+        "Сложите длины трёх сторон."
+      ],
+      "expression": "P = a + b + c"
+    },
+    {
+      "id": "per-half",
+      "kind": "property",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 8,
+      "name": [
+        "Semiperimeter",
+        "Через полупериметр"
+      ],
+      "description": [
+        "The semiperimeter is p = (a + b + c)/2.",
+        "Полупериметр p = (a + b + c)/2."
+      ],
+      "expression": "P = 2p"
+    },
+    {
+      "id": "per-in",
+      "kind": "property",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 9,
+      "name": [
+        "Area and inradius",
+        "Через площадь и радиус"
+      ],
+      "description": [
+        "S is the area and r is the inradius.",
+        "S — площадь, r — радиус вписанной окружности."
+      ],
+      "expression": "P = 2S/r"
+    },
+    {
+      "id": "area-alt",
+      "kind": "property",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 8,
+      "name": [
+        "Base and altitude",
+        "Основание и высота"
+      ],
+      "description": [
+        "CH is the altitude to AB.",
+        "CH — высота к основанию AB."
+      ],
+      "expression": "S = ah/2"
+    },
+    {
+      "id": "area-sin",
+      "kind": "property",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 9,
+      "name": [
+        "Two sides and the included angle",
+        "Две стороны и угол"
+      ],
+      "description": [
+        "α is the angle between a and b.",
+        "α — угол между сторонами a и b."
+      ],
+      "expression": "S = ab sin α / 2"
+    },
+    {
+      "id": "area-heron",
+      "kind": "property",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 9,
+      "name": [
+        "Heron's formula",
+        "Формула Герона"
+      ],
+      "description": [
+        "p = (a + b + c)/2 is the semiperimeter.",
+        "p = (a + b + c)/2 — полупериметр."
+      ],
+      "expression": "S = √(p(p−a)(p−b)(p−c))"
+    },
+    {
+      "id": "area-in",
+      "kind": "property",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 9,
+      "name": [
+        "Inradius",
+        "Вписанная окружность"
+      ],
+      "description": [
+        "p is the semiperimeter and IT = r.",
+        "p — полупериметр, IT = r."
+      ],
+      "expression": "S = pr"
+    },
+    {
+      "id": "area-out",
+      "kind": "property",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 9,
+      "name": [
+        "Circumradius",
+        "Описанная окружность"
+      ],
+      "description": [
+        "OA = R is the circumradius.",
+        "OA = R — радиус описанной окружности."
+      ],
+      "expression": "S = abc/(4R)"
+    },
+    {
+      "id": "per-rectangle",
+      "kind": "property",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 5,
+      "name": [
+        "Rectangle perimeter",
+        "Периметр прямоугольника"
+      ],
+      "description": [
+        "Sum of all side lengths.",
+        "Сумма длин всех сторон."
+      ],
+      "expression": "P = 2(a + b)"
+    },
+    {
+      "id": "area-rectangle",
+      "kind": "property",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 5,
+      "name": [
+        "Rectangle area",
+        "Площадь прямоугольника"
+      ],
+      "description": [
+        "a and b are adjacent sides.",
+        "a и b — соседние стороны."
+      ],
+      "expression": "S = ab"
+    },
+    {
+      "id": "per-square",
+      "kind": "property",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 5,
+      "name": [
+        "Square perimeter",
+        "Периметр квадрата"
+      ],
+      "description": [
+        "Sum of all side lengths.",
+        "Сумма длин всех сторон."
+      ],
+      "expression": "P = 4a"
+    },
+    {
+      "id": "area-square",
+      "kind": "property",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 5,
+      "name": [
+        "Square area",
+        "Площадь квадрата"
+      ],
+      "description": [
+        "a is the side length.",
+        "a — сторона квадрата."
+      ],
+      "expression": "S = a²"
+    },
+    {
+      "id": "per-parallelogram",
+      "kind": "property",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 5,
+      "name": [
+        "Parallelogram perimeter",
+        "Периметр параллелограмма"
+      ],
+      "description": [
+        "Sum of all side lengths.",
+        "Сумма длин всех сторон."
+      ],
+      "expression": "P = 2(a + b)"
+    },
+    {
+      "id": "area-parallelogram",
+      "kind": "property",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 8,
+      "name": [
+        "Parallelogram area",
+        "Площадь параллелограмма"
+      ],
+      "description": [
+        "DH is the altitude to AB.",
+        "DH — высота к стороне AB."
+      ],
+      "expression": "S = ah"
+    },
+    {
+      "id": "per-rhombus",
+      "kind": "property",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 5,
+      "name": [
+        "Rhombus perimeter",
+        "Периметр ромба"
+      ],
+      "description": [
+        "Sum of all side lengths.",
+        "Сумма длин всех сторон."
+      ],
+      "expression": "P = 4a"
+    },
+    {
+      "id": "area-rhombus",
+      "kind": "property",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 8,
+      "name": [
+        "Rhombus area",
+        "Площадь ромба"
+      ],
+      "description": [
+        "The diagonals are perpendicular.",
+        "Диагонали ромба взаимно перпендикулярны."
+      ],
+      "expression": "S = d₁d₂/2"
+    },
+    {
+      "id": "per-trapezoid",
+      "kind": "property",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 5,
+      "name": [
+        "Trapezoid perimeter",
+        "Периметр трапеции"
+      ],
+      "description": [
+        "Sum of all side lengths.",
+        "Сумма длин всех сторон."
+      ],
+      "expression": "P = a + b + c + d"
+    },
+    {
+      "id": "area-trapezoid",
+      "kind": "property",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 8,
+      "name": [
+        "Trapezoid area",
+        "Площадь трапеции"
+      ],
+      "description": [
+        "a and b are bases and DH is the altitude.",
+        "a и b — основания, DH — высота."
+      ],
+      "expression": "S = (a + b)h/2"
+    },
+    {
+      "id": "per-regular",
+      "kind": "property",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 9,
+      "name": [
+        "Regular polygon perimeter",
+        "Периметр правильного многоугольника"
+      ],
+      "description": [
+        "n equal sides of length a. Here n = 6.",
+        "n равных сторон длины a. Здесь n = 6."
+      ],
+      "expression": "P = na"
+    },
+    {
+      "id": "area-regular",
+      "kind": "property",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 9,
+      "name": [
+        "Regular polygon area",
+        "Площадь правильного многоугольника"
+      ],
+      "description": [
+        "P is the perimeter, OT the apothem. Six sides are shown.",
+        "P — периметр, OT — апофема. На рисунке шесть сторон."
+      ],
+      "expression": "S = Pr/2"
+    },
+    {
+      "id": "circle-length",
+      "kind": "property",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 6,
+      "name": [
+        "Circumference",
+        "Длина окружности"
+      ],
+      "description": [
+        "OA = R is the radius.",
+        "OA = R — радиус."
+      ],
+      "expression": "P = 2πR"
+    },
+    {
+      "id": "circle-diameter",
+      "kind": "property",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 6,
+      "name": [
+        "Diameter",
+        "Через диаметр"
+      ],
+      "description": [
+        "AB = d = 2R is the diameter.",
+        "AB = d = 2R — диаметр."
+      ],
+      "expression": "P = πd"
+    },
+    {
+      "id": "circle-area",
+      "kind": "property",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 6,
+      "name": [
+        "Disk area",
+        "Площадь круга"
+      ],
+      "description": [
+        "OA = R is the radius.",
+        "OA = R — радиус."
+      ],
+      "expression": "S = πR²"
     }
   ],
   "links": [
@@ -5949,6 +8106,114 @@
     [
       "statements:out4",
       "statements:tangent"
+    ],
+    [
+      "statements:per-tri",
+      "formulas:P124"
+    ],
+    [
+      "statements:per-half",
+      "formulas:P129"
+    ],
+    [
+      "statements:per-half",
+      "formulas:P124"
+    ],
+    [
+      "statements:per-in",
+      "formulas:P124"
+    ],
+    [
+      "statements:per-in",
+      "formulas:P129"
+    ],
+    [
+      "statements:area-alt",
+      "formulas:P132"
+    ],
+    [
+      "statements:area-sin",
+      "formulas:P132"
+    ],
+    [
+      "statements:area-heron",
+      "formulas:P129"
+    ],
+    [
+      "statements:area-heron",
+      "formulas:P132"
+    ],
+    [
+      "statements:area-in",
+      "formulas:P129"
+    ],
+    [
+      "statements:area-in",
+      "formulas:P132"
+    ],
+    [
+      "statements:area-out",
+      "formulas:P132"
+    ],
+    [
+      "statements:per-rectangle",
+      "formulas:P126"
+    ],
+    [
+      "statements:area-rectangle",
+      "formulas:P130"
+    ],
+    [
+      "statements:per-square",
+      "formulas:P127"
+    ],
+    [
+      "statements:area-square",
+      "formulas:P131"
+    ],
+    [
+      "statements:per-parallelogram",
+      "formulas:P126"
+    ],
+    [
+      "statements:area-parallelogram",
+      "formulas:P133"
+    ],
+    [
+      "statements:per-rhombus",
+      "formulas:P127"
+    ],
+    [
+      "statements:area-rhombus",
+      "formulas:P134"
+    ],
+    [
+      "statements:per-trapezoid",
+      "formulas:P125"
+    ],
+    [
+      "statements:area-trapezoid",
+      "formulas:P135"
+    ],
+    [
+      "statements:per-regular",
+      "formulas:P128"
+    ],
+    [
+      "statements:area-regular",
+      "formulas:P136"
+    ],
+    [
+      "statements:circle-length",
+      "formulas:P138"
+    ],
+    [
+      "statements:circle-diameter",
+      "formulas:P138"
+    ],
+    [
+      "statements:circle-area",
+      "formulas:P139"
     ]
   ],
   "study_collections": [
@@ -5967,7 +8232,9 @@
         "triangle-lines",
         "triangle-congruence",
         "similar-triangles",
-        "height-trig"
+        "height-trig",
+        "triangle-perimeter",
+        "triangle-area"
       ],
       "feed_priority": -3
     },
@@ -6025,6 +8292,68 @@
         "rotational-z-dumbbell"
       ],
       "feed_priority": -2
+    },
+    {
+      "id": "axioms",
+      "name": [
+        "Plane geometry axioms",
+        "Аксиомы планиметрии"
+      ],
+      "description": [
+        "Four starting points of Euclidean geometry.",
+        "Прямая, измерение отрезков и углов, параллельность."
+      ],
+      "studies": [
+        "axiom-line",
+        "axiom-length",
+        "axiom-angle",
+        "axiom-parallel"
+      ],
+      "feed_priority": 2
+    },
+    {
+      "id": "perimeters",
+      "name": [
+        "Perimeters",
+        "Периметры"
+      ],
+      "description": [
+        "Select a figure to see its measurements.",
+        "Выберите фигуру, чтобы увидеть формулу и нужные элементы."
+      ],
+      "studies": [
+        "triangle-perimeter",
+        "rectangle-perimeter",
+        "square-perimeter",
+        "parallelogram-perimeter",
+        "rhombus-perimeter",
+        "trapezoid-perimeter",
+        "regular-perimeter",
+        "circle-length"
+      ],
+      "feed_priority": 3
+    },
+    {
+      "id": "areas",
+      "name": [
+        "Areas",
+        "Площади"
+      ],
+      "description": [
+        "Select a figure to see its measurements.",
+        "Выберите фигуру, чтобы увидеть формулу и нужные элементы."
+      ],
+      "studies": [
+        "triangle-area",
+        "rectangle-area",
+        "square-area",
+        "parallelogram-area",
+        "rhombus-area",
+        "trapezoid-area",
+        "regular-area",
+        "circle-area"
+      ],
+      "feed_priority": 4
     }
   ]
 }

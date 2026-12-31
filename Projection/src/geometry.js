@@ -342,16 +342,17 @@ function anglePairScene(scene,rule){
 // A page owns coordinates. The active statement selects only its marks.
 function diagramScene(group,member){
  const {points,edges,circles,extensions={}}=group;
- const marks=group.rules.find(r=>r.id===member.id).marks;
+ const rule=group.rules.find(r=>r.id===member.id),{marks}=rule;
  const fig=make('figure',null,'geometry-scene diagram');
  const svg=geometrySvg('svg',{viewBox:'0 0 320 240',role:'img','aria-label':title(member)+' · '+member.raw.expression});
  fig.append(svg);fig.dataset.case=member.id;
  const draw=(tag,attrs,text)=>svg.append(geometrySvg(tag,attrs,text));
  const visible=new Set(),coords=s=>[...s].map(k=>{visible.add(k);return points[k]});
  const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
- for(const id of circles){
+ if(rule.fill&&rule.fill!=='disk')draw('polygon',{points:coords(rule.fill).map(p=>p.join(',')).join(' '),class:'geo-area'});
+ for(const id of new Set([...circles,...(rule.circle?[rule.circle]:[])])){
   const [a,b]=coords(id);
-  draw('circle',{cx:a[0],cy:a[1],r:dist(a,b),class:'geo-base'});
+  draw('circle',{cx:a[0],cy:a[1],r:dist(a,b),class:(rule.circle===id?'geo-active':'geo-base')+(rule.fill==='disk'?' geo-area':'')});
  }
  for(const id of [...edges,...marks.filter(k=>k.length===2&&!edges.includes(k))]){
   const [a,b]=coords(id),l=dist(a,b),x=(b[0]-a[0])/l,y=(b[1]-a[1])/l;
@@ -371,6 +372,7 @@ function diagramScene(group,member){
   const right=Math.abs((a[0]-v[0])*(b[0]-v[0])+(a[1]-v[1])*(b[1]-v[1]))<.01;
   draw('path',{d:geometryAnglePath([a,v,b],arc?dist(a,v):right?10:21,!arc&&right),class:'geo-active'});
  }
+ for(const [x,y,text] of rule.labels||[])draw('text',{x,y,class:'geo-name geo-measure'},text);
  for(const k of visible){
   const [x,y]=points[k],dx=x-160,dy=y-120,l=Math.hypot(dx,dy);
   const offset=group.offsets?.[k]||(!l?[0,-14]:[dx*14/l,dy*14/l]);
