@@ -33,13 +33,13 @@ function circuitDiagram(topology,pair){
  label(180,192,pair.symbol+'₀');
  fig.append(svg);return fig;
 }
-function circuitSeries(el,row){
+function circuitSeries(el,row,context){
  const pairs=row.circuitPairs,topologies=['series','parallel'],names=[t('Последовательно','Series'),t('Параллельно','Parallel')];
- const {body,stage,contexts,index,position}=seriesLayout(el,row,move,'series-contexts circuit-series-contexts');
+ const {body,stage,contexts,index,position}=seriesLayout(el,row,move,'series-contexts circuit-series-contexts',context);
  const query=normalizeSearch(filter.search);
  const matched=pairs.find(p=>query&&[p.symbol,p.series.id,p.parallel.id,circuitPairName(p)].some(v=>normalizeSearch(v)===query));
  let page=matched&&normalizeSearch(matched.parallel.id)===query?1:0,active=Math.max(0,pairs.findIndex(p=>p.id===(matched?.id||circuitChoice)));
- const vertical=studyTrack(el,index);
+ const vertical=studyTrack(el,index,context);
  const contextButtons=pairs.map((pair,i)=>{
   const b=button(pair.symbol,()=>{active=i;circuitChoice=pair.id;draw()},'series-thumb circuit-series-context');
   b.dataset.quantity=pair.id;b.setAttribute('aria-label',circuitPairName(pair));return b;

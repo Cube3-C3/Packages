@@ -12,12 +12,34 @@ function composeCards(ordinary,records,studies=[]){
 
 function composeFeed(records,studies){
  const ordinary=records.filter(matches),visibleStudies=composeStudies(studies);
+ const cards=relevanceRows(composeCards(ordinary,records,visibleStudies)),collections=studyCollections(studies);
+ const hits=cards.slice();
+ if(filter.sort==='relevance'){
+  // Give visual collections room in the normal feed without replacing the shelf or laws.
+  collections.forEach((collection,i)=>hits.splice(Math.min(i*4,hits.length),0,collection));
+ }else if(collections.length)hits.push(...collections),hits.sort(compare);
  return {
   ordinary,
   quantities:composeQuantities(ordinary),
   studies:visibleStudies,
-  hits:relevanceRows(composeCards(ordinary,records,visibleStudies))
+  hits
  };
+}
+
+function studyCollections(studies,query=normalizeSearch(filter.search)){
+ if(author||filter.author||!['all','etudes'].includes(filter.type))return [];
+ const byId=new Map(studies.filter(r=>matchesContext(r,true)).map(r=>[r.id,r]));
+ return (snapshot?.data.knowledgeContexts?.study_collections||[]).flatMap(collection=>{
+  const key='study-collection:'+collection.id;
+  if(view==='favorites'&&!favs.has(key))return [];
+  const eligible=collection.studies.map(id=>byId.get(id)).filter(Boolean);
+  const own=normalizeSearch([collection.id,collection.name,collection.description]);
+  const members=query&&!own.includes(query)?eligible.filter(row=>searchText(row).includes(query)):eligible;
+  if(!members.length)return [];
+  return [{source:'study-collection',key,id:collection.id,subject:members[0].subject,level:'etude',
+   raw:{...collection,domains:[...new Set(members.flatMap(r=>[...rowDomains(r)]))]},
+   studyMembers:members,weight:Math.max(...members.map(relevanceWeight))}];
+ }).sort(compare);
 }
 
 function composeStudies(studies){

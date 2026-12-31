@@ -485,3 +485,22 @@ study-preview{display:block;position:relative;width:min(100%,32vh,300px);margin:
 .feed,.post-layer{-webkit-tap-highlight-color:transparent}
 html[data-projection-pointer-nav] :is(.feed,.post-layer) :focus-visible{outline:none}
 html[data-projection-pointer-nav] .vertical .study-view :is(.post-back,.heart):focus-visible{background:transparent;color:inherit}
+
+/* A collection is a regular feed post; the opened post uses native vertical
+   scrolling. Covers are stills and share the existing study renderer. */
+.study-collection-card{container-type:inline-size}
+.study-collection-card .card-bottom{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.study-collection-card .card-bottom .caption{margin:0;white-space:nowrap}
+.study-collection-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:9px;row-gap:16px;margin:12px 12px 4px;align-items:start}
+@container (min-width:560px){.post-layer .study-collection-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@container (min-width:680px){.post-layer .study-collection-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.study-collection-tile{min-width:0;display:grid;gap:7px;align-content:start;padding:0;text-align:left;background:transparent;border:0;color:var(--text);border-radius:8px;cursor:pointer}
+.study-collection-cover{display:grid;place-items:center;aspect-ratio:4/5;width:100%;overflow:hidden;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.study-collection-cover > figure{width:100%;height:auto;max-height:100%;margin:0;padding:0;min-width:0}
+.study-collection-cover :is(svg,img){width:100%;height:100%;object-fit:contain;display:block}
+.study-collection-cover > img{object-fit:contain}
+.study-collection-name{font-size:13px;font-weight:550;line-height:1.3;overflow-wrap:anywhere;padding-inline:1px}
+.study-collection-tile:hover .study-collection-cover,.study-collection-tile:focus-visible .study-collection-cover{border-color:var(--cyan)}
+.study-collection-expand{display:block;color:var(--muted);margin:10px 12px 8px auto;padding:5px 0;text-align:right;font-size:13px}
+.study-collection-expand:hover{color:var(--text)}
+.post-layer .study-collection-card>.caption{margin:8px 0 12px}

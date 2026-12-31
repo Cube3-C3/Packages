@@ -36,3 +36,33 @@ function bothSidesCard(row,post){
  }
  return el;
 }
+
+function studyCollectionCard(row,post){
+ const el=make('article',null,'knowledge study-collection-card');
+ el.dataset.key=row.key;el.dataset.format='list';
+ postHeader(el,row,post);
+ const name=title(row),members=row.studyMembers;
+ const bottom=make('div',null,'card-bottom'),heading=post?make('h1',name,'knowledge-title'):button(name,()=>openPost(row,heading),'knowledge-title');
+ if(!post)heading.setAttribute('aria-haspopup','dialog');
+ bottom.append(heading,make('span',String(members.length)+' '+t('этюдов','studies'),'caption'));
+ el.append(bottom);
+ if(post)el.append(make('p',label(row.raw.description),'caption'));
+ const grid=make('div',null,'study-collection-grid');
+ const context={studies:members,collectionKey:row.key};
+ for(const member of post?members:members.slice(0,3)){
+  const tile=button(null,()=>post?openPost(member,tile,true,context):openPost(row,tile),'study-collection-tile');
+  tile.dataset.member=member.key;
+  tile.setAttribute('aria-haspopup','dialog');
+  const cover=make('span',null,'study-collection-cover');
+  cover.append(studyCoverContent(member));
+  tile.append(cover,make('span',title(member),'study-collection-name'));
+  tile.setAttribute('aria-label',post?title(member):name+' · '+title(member));
+  grid.append(tile);
+ }
+ el.append(grid);
+ if(!post){
+  const expand=button(t('Открыть сборник','Open collection')+' ›',()=>openPost(row,expand),'study-collection-expand');
+  expand.setAttribute('aria-haspopup','dialog');el.append(expand);bindPostOpen(el,row);
+ }
+ return el;
+}

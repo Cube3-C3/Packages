@@ -15,7 +15,10 @@ async function refresh(){if($('refresh').disabled)return false;$('refresh').disa
  relevanceSeed=Math.floor(Math.random()*4294967296)>>>0;
  migrateFavorites(rows);
  rebuildUnits();$('status').textContent=Object.keys(next.data).length+'/'+Object.keys(D.FILES).length+' JSON · '+(next.local?'Pages':branch+' @ '+next.revision.slice(0,9))+ (registry?' · MatchinML '+registry.version:' · MatchinML недоступен');$('files').replaceChildren();for(const [k,path] of Object.entries(D.FILES)){const p=make('p',(next.data[k]?'✓ ':'× ')+path+(next.errors[k]?' · '+next.errors[k]:''));$('files').append(p)}render();
- if(firstLoad&&params.has('study')){
+ if(firstLoad&&params.has('collection')){
+  const collection=hits.find(r=>r.studyMembers&&r.id===params.get('collection'));
+  if(collection)openPost(collection,document.querySelector('[data-key="'+CSS.escape(collection.key)+'"] .knowledge-title'));
+ }else if(firstLoad&&params.has('study')){
   const study=studyEntries.find(r=>r.id===params.get('study'));
   if(study)openPost(study,document.querySelector('[data-key="'+CSS.escape(study.key)+'"] .series-cover'));
  }

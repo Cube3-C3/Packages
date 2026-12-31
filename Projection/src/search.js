@@ -26,12 +26,12 @@ function buildSearchIndex(){
   entries.push({row,id:row.id,name:title(row),text:searchText(row)});
  }
  const grouped=filter.search
-  ?composeCards(ordinary,rows)
+  ?[...studyCollections(studyRecords(),''),...composeCards(ordinary,rows)]
   :searchModel.hits;
  for(const row of grouped){
-  if(!row.knowledgePost&&!row.operationMembers&&!row.circuitPairs)continue;
+  if(!row.knowledgePost&&!row.operationMembers&&!row.circuitPairs&&!row.studyMembers)continue;
   const name=title(row);
-  entries.push({row,id:row.id,name,text:normalizeSearch([row.id,name,label(row.knowledgePost?.description)])});
+  entries.push({row,id:row.id,name,text:normalizeSearch([row.id,name,label(row.knowledgePost?.description||row.raw.description),...(row.studyMembers||[]).map(searchText)])});
  }
  for(const id of authors){
   const name=personName(id);
@@ -45,6 +45,10 @@ function buildSearchIndex(){
 function openResult(item,origin,query){
  if(item.person)return openAuthor(item.person);
  let row=item.row;
+ if(row.studyMembers){
+  if(filter.search){filter.search='';render();origin=input;}
+  row=hits.find(r=>r.key===row.key)||row;
+ }
  if(row.source==='etudes'){
   // Vertical scene navigation uses the actual shelf objects.
   if(!studyEntries.some(r=>r.key===row.key)){

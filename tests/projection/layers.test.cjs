@@ -343,3 +343,49 @@ test('geometry studies share searchable statements, relations and grade filters'
  api.type('all');api.filter.grade='5';assert.ok(!api.feed('').studies.some(r=>r.id==='height-trig'));
  api.scope('physics');assert.ok(!api.feed('').studies.some(r=>r.series?.post.scene));
 });
+
+test('study collections reuse filtered studies and remain independent of the horizontal shelf',async()=>{
+ const api=model(),scenes=await import('../../Projection/scenes/studies.mjs');
+ const snapshot=await api.load(fetchLocal,scenes);api.install(snapshot);
+ api.filter.grade='all';
+ const collections=()=>api.feed('').hits.filter(r=>r.studyMembers);
+ const full=api.feed('');
+ const registered=snapshot.data.knowledgeContexts.study_collections;
+ assert.equal(collections().length,4);
+ for(const collection of collections()){
+  assert.deepEqual(collection.studyMembers.map(r=>r.id),registered.find(c=>c.id===collection.id).studies);
+  assert(collection.studyMembers.every(r=>full.studies.some(s=>s.key===r.key)));
+ }
+ assert.ok(full.hits[0].studyMembers,'a collection is visible in the ordinary feed');
+ api.scope('geometry');
+ assert.equal(collections().length,3);
+ const triangle=collections().find(c=>c.id==='triangles');
+ assert.equal(triangle.studyMembers.length,5);
+ const narrow=api.feed('triangle-congruence').hits.find(r=>r.key===triangle.key);
+ assert.deepEqual(narrow.studyMembers.map(r=>r.id),['triangle-congruence']);
+ assert.equal(api.feed('Треугольники').hits.find(r=>r.key===triangle.key).studyMembers.length,5);
+ api.type('etudes');assert.ok(collections().length);
+ api.type('laws');assert.equal(collections().length,0);
+ api.type('all');api.filter.grade='5';assert.ok(!collections().some(r=>r.id==='triangles'&&r.studyMembers.some(m=>m.id==='height-trig')));
+ api.filter.grade='all';api.scope('physics');
+ assert.deepEqual(collections().map(r=>r.id),['mechanical-motion']);
+ api.filter.unit_sys='CGS';assert.equal(collections().length,0);
+ api.filter.unit_sys='SI';api.scope('geometry');
+ api.toggleFavorite(triangle.key);api.favorites();
+ assert.deepEqual(collections().map(r=>r.key),[triangle.key]);
+ assert.equal(collections()[0].studyMembers.length,5);
+ assert.equal(api.feed('').studies.length,0,'favorite collection does not star individual studies');
+ api.toggleFavorite(triangle.key);
+ assert.equal(collections().length,0);
+});
+
+test('study collection registration rejects duplicate and dangling references',async()=>{
+ const api=model(),scenes=await import('../../Projection/scenes/studies.mjs');
+ const corrupted=modify=>async url=>{
+  const data=await (await fetchLocal(url)).json();
+  if(data.study_collections)modify(data.study_collections);
+  return {ok:true,json:async()=>data};
+ };
+ await assert.rejects(api.load(corrupted(c=>c[0].studies.push(c[0].studies[0])),scenes),/Invalid study collection/);
+ await assert.rejects(api.load(corrupted(c=>c[0].studies.push('missing-study')),scenes),/Missing study/);
+});

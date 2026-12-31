@@ -159,10 +159,10 @@ function seriesPosition(count,page){
  return nav;
 }
 // One layout and one pair of navigation axes for every construction renderer.
-function seriesLayout(el,row,move,contextClass='series-contexts'){
+function seriesLayout(el,row,move,contextClass='series-contexts',context=null){
  const header=make('header'),bar=make('div',null,'series-bar'),stage=make('div',null,'series-stage');
  const body=make('section',null,'series-body'),contexts=make('nav',null,contextClass);
- const index=studyEntries.findIndex(r=>r.key===row.key);
+ const records=context?.studies||studyEntries,index=records.findIndex(r=>r.key===row.key);
  header.append(make('h1',title(row)),el.querySelector('.heart'));
  stage.setAttribute('aria-live','polite');stage.tabIndex=0;
  function arrow(axis,d,text,name,cls){
@@ -179,7 +179,7 @@ function seriesLayout(el,row,move,contextClass='series-contexts'){
  const steps=make('nav',null,'series-steps');steps.setAttribute('aria-label',t('Этюды','Études'));
  for(const d of [-1,1]){
   const b=arrow('y',d,d<0?'↑':'↓',d<0?t('Предыдущая сцена','Previous scene'):t('Следующая сцена','Next scene'),'series-step');
-  b.disabled=!studyEntries[index+d];steps.append(b);
+  b.disabled=!records[index+d];steps.append(b);
  }
  el.className='study-view series';el.replaceChildren(header,bar,stage,contexts,steps);
  return {body,stage,contexts,index,position(count,page){
@@ -195,18 +195,18 @@ function seriesContext(formula,description,root=make('div')){
  root.append(formula,make('span',description,'series-context-description caption'));
  return root;
 }
-function triangleSeries(el,row){return constructionSeries(el,row)}
-function constructionSeries(el,row){
+function triangleSeries(el,row,context){return constructionSeries(el,row,context)}
+function constructionSeries(el,row,context){
  const {post,groups}=row.series,scene=post.scene,anglePairs=scene.kind==='angle_pairs';
  const variantsFor=anglePairs?anglePairVariants:triangleVariants;
  const figureFor=anglePairs?anglePairScene:fixedTriangle;
  const formulaFor=rule=>anglePairs?anglePairFormula(scene,rule):geometryPremises(scene,rule).join(' · ')+' ⇒ '+rule.conclusion;
  const previewFor=rule=>anglePairs?anglePairFormula(scene,rule):geometryPremises(scene,rule).join(', ');
- const {body,stage,contexts,index,position}=seriesLayout(el,row,move);
+ const {body,stage,contexts,index,position}=seriesLayout(el,row,move,undefined,context);
  const selected=new Map();
  let page=0;
  function move(axis,d){trackFor(axis).finish(d)}
- const vertical=studyTrack(el,index);
+ const vertical=studyTrack(el,index,context);
  const variants=new Map(groups.flatMap(g=>g.members.map(r=>[r.id,variantsFor(scene,r.raw)])));
  const chosen=i=>selected.get(groups[i].id)||variants.get(groups[i].members[0].id)[0];
  if(anglePairs&&typeof filter!=='undefined'&&filter.search){
@@ -252,9 +252,9 @@ function constructionSeries(el,row){
  el.navigateScene=move;draw();
  return el;
 }
-function diagramSeries(el,row){
+function diagramSeries(el,row,context){
  const {groups}=row.series,selected=new Map();
- const {body,stage,contexts,index,position}=seriesLayout(el,row,move);
+ const {body,stage,contexts,index,position}=seriesLayout(el,row,move,undefined,context);
  el.classList.add('diagram-series');
  let page=0;
  const query=normalizeSearch(filter.search);
@@ -285,7 +285,7 @@ function diagramSeries(el,row){
    b.append(diagramScene(g,m),make('span',g.members.every(x=>x.raw.kind===m.raw.kind)?title(m).split(' ')[0]:category(m)));contexts.append(b);
   }
  }
- const vertical=studyTrack(el,index);
+ const vertical=studyTrack(el,index,context);
  const horizontal=pageTrack(body,'X',d=>{
   if(!groups[page+d])return null;
   const next=make('section',null,'series-body');paint(next,page+d);return next;
@@ -418,7 +418,7 @@ function studyPost(el,row,context){
  globalThis.ProjectionSceneBundle.load('player.mjs').then(({createPlayer,createSession})=>{
   const session=el.studySession??=createSession();
   const player=createPlayer({sceneId:row.sceneId,studyId:row.id,phenomenon:row.phenomenon,shape:row.shape,session,
-   feedOrder:records.map(title),current:index,initialLaw:context?.law.id,
+   feedOrder:records.map(title),current:index,initialLaw:context?.law?.id,
    previewOnly:el.previewOnly,vertical,zones,onSelection,contextLabel:id=>t(...labels[id])});
   player.append(heart,summary,description);
   const back=el.querySelector('.post-back');if(back)player.prepend(back);
@@ -426,9 +426,9 @@ function studyPost(el,row,context){
   if(player.isConnected&&!el.previewOnly)postBack.focus({preventScroll:true});
  }).catch(()=>{loading.textContent=t('Сцена недоступна','Scene unavailable')});
 }
-function staticSeries(el,row){
+function staticSeries(el,row,context){
  const members=row.series.groups.flatMap(g=>g.members);
- const {body,stage,contexts:footer,index,position}=seriesLayout(el,row,move);
+ const {body,stage,contexts:footer,index,position}=seriesLayout(el,row,move,undefined,context);
  let page=0;
  function paint(container,member){
   seriesPage(container,title(member),knowledgeMemberProjection(member),make('p',label(row.series.post.description),'series-context-description caption'));
@@ -439,7 +439,7 @@ function staticSeries(el,row){
   footer.replaceChildren(button(t('Открыть знание','Open knowledge'),()=>openPost(member,footer.firstChild),'component-reference'));
   position(members.length,page);settle(body);
  }
- const vertical=studyTrack(el,index);
+ const vertical=studyTrack(el,index,context);
  const horizontal=members.length>1?pageTrack(body,'X',d=>{
   if(!members[page+d])return null;
   const next=make('section',null,'series-body');paint(next,members[page+d]);return next;
@@ -450,11 +450,19 @@ function staticSeries(el,row){
  el.navigateScene=move;draw();
  return el;
 }
+function studyCoverContent(row){
+ if(row.circuitPairs)return circuitDiagram('series',row.circuitPairs[0]);
+ if(!row.series)return etudes.stillPoster(row,title(row));
+ const {post,groups}=row.series,g=groups[0],member=g.members[0];
+ if(post.static_series)return knowledgeMemberProjection(member);
+ if(post.scene.kind==='diagram')return diagramScene(g,member);
+ return (post.scene.kind==='angle_pairs'?anglePairScene:fixedTriangle)(post.scene,member.raw);
+}
 function studyCard(el,top,row,post,context){
- if(post&&row.circuitPairs)return circuitSeries(el,row);
- if(post&&row.series?.post.static_series)return staticSeries(el,row);
- if(post&&row.series?.post.scene?.kind==="diagram")return diagramSeries(el,row);
- if(post&&row.series)return row.series.post.scene.kind==='angle_pairs'?constructionSeries(el,row):triangleSeries(el,row);
+ if(post&&row.circuitPairs)return circuitSeries(el,row,context);
+ if(post&&row.series?.post.static_series)return staticSeries(el,row,context);
+ if(post&&row.series?.post.scene?.kind==="diagram")return diagramSeries(el,row,context);
+ if(post&&row.series)return row.series.post.scene.kind==='angle_pairs'?constructionSeries(el,row,context):triangleSeries(el,row,context);
  if(post){studyPost(el,row,context);return el}
  el.classList.add('study');
  const name=title(row);
@@ -463,7 +471,7 @@ function studyCard(el,top,row,post,context){
  if(row.series||row.circuitPairs){
   const cover=button(null,()=>openPost(row,cover),'study-stage series-cover');
   cover.setAttribute('aria-label',name);
-  cover.append(row.circuitPairs?circuitDiagram('series',row.circuitPairs[0]):row.series.post.static_series?knowledgeMemberProjection(row.series.groups[0].members[0]):row.series.post.scene.kind==='diagram'?diagramScene(row.series.groups[0],row.series.groups[0].members[0]):(row.series.post.scene.kind==='angle_pairs'?anglePairScene:fixedTriangle)(row.series.post.scene,row.series.groups[0].members[0].raw));
+  cover.append(studyCoverContent(row));
   el.append(cover);return el;
  }
  top.append(make('span',t('Этюд · СИ','Study · SI'),'caption'));
