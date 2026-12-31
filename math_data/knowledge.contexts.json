@@ -2098,6 +2098,2173 @@
           ]
         }
       ]
+    },
+    {
+      "id": "angles-intersecting",
+      "name": [
+        "Two intersecting lines",
+        "Две пересекающиеся прямые"
+      ],
+      "description": [
+        "Tap again for another pair.",
+        "Нажмите ещё раз для смены пары."
+      ],
+      "groups": [
+        {
+          "id": "intersecting",
+          "name": [
+            "Two intersecting lines",
+            "Две пересекающиеся прямые"
+          ],
+          "rules": [
+            {
+              "source": "geometry",
+              "id": "AP001",
+              "min_grade": 7
+            },
+            {
+              "source": "geometry",
+              "id": "AP002",
+              "min_grade": 7
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "schema_version": "1.0",
+        "kind": "angle_pairs",
+        "view_box": [
+          0,
+          0,
+          390,
+          194
+        ],
+        "configurations": {
+          "intersecting": {
+            "points": {
+              "L": [
+                35,
+                97
+              ],
+              "R": [
+                355,
+                97
+              ],
+              "T": [
+                247,
+                19
+              ],
+              "U": [
+                143,
+                175
+              ],
+              "O": [
+                195,
+                97
+              ]
+            },
+            "lines": [
+              {
+                "id": "a",
+                "points": [
+                  "L",
+                  "R"
+                ],
+                "label": "a"
+              },
+              {
+                "id": "c",
+                "points": [
+                  "U",
+                  "T"
+                ],
+                "label": "c"
+              }
+            ],
+            "angles": [
+              {
+                "id": "angle-1",
+                "points": [
+                  "L",
+                  "O",
+                  "T"
+                ],
+                "label": "1"
+              },
+              {
+                "id": "angle-2",
+                "points": [
+                  "T",
+                  "O",
+                  "R"
+                ],
+                "label": "2"
+              },
+              {
+                "id": "angle-3",
+                "points": [
+                  "R",
+                  "O",
+                  "U"
+                ],
+                "label": "3"
+              },
+              {
+                "id": "angle-4",
+                "points": [
+                  "U",
+                  "O",
+                  "L"
+                ],
+                "label": "4"
+              }
+            ]
+          }
+        },
+        "default_configuration": "intersecting"
+      }
+    },
+    {
+      "id": "angles-parallel",
+      "name": [
+        "Parallel lines and transversal",
+        "Параллельные прямые и секущая"
+      ],
+      "description": [
+        "Tap again for another pair.",
+        "Нажмите ещё раз для смены пары."
+      ],
+      "groups": [
+        {
+          "id": "parallel",
+          "name": [
+            "Parallel lines and transversal",
+            "Параллельные прямые и секущая"
+          ],
+          "rules": [
+            {
+              "source": "geometry",
+              "id": "AP003",
+              "min_grade": 7
+            },
+            {
+              "source": "geometry",
+              "id": "AP004",
+              "min_grade": 7
+            },
+            {
+              "source": "geometry",
+              "id": "AP005",
+              "min_grade": 7
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "schema_version": "1.0",
+        "kind": "angle_pairs",
+        "view_box": [
+          0,
+          0,
+          390,
+          194
+        ],
+        "configurations": {
+          "parallel": {
+            "points": {
+              "L1": [
+                35,
+                58
+              ],
+              "R1": [
+                355,
+                58
+              ],
+              "L2": [
+                35,
+                136
+              ],
+              "R2": [
+                355,
+                136
+              ],
+              "T": [
+                246,
+                19
+              ],
+              "U": [
+                142,
+                175
+              ],
+              "P": [
+                220,
+                58
+              ],
+              "Q": [
+                168,
+                136
+              ]
+            },
+            "lines": [
+              {
+                "id": "a",
+                "points": [
+                  "L1",
+                  "R1"
+                ],
+                "label": "a"
+              },
+              {
+                "id": "b",
+                "points": [
+                  "L2",
+                  "R2"
+                ],
+                "label": "b"
+              },
+              {
+                "id": "c",
+                "points": [
+                  "U",
+                  "T"
+                ],
+                "label": "c"
+              }
+            ],
+            "angles": [
+              {
+                "id": "angle-1",
+                "points": [
+                  "L1",
+                  "P",
+                  "T"
+                ],
+                "label": "1"
+              },
+              {
+                "id": "angle-2",
+                "points": [
+                  "T",
+                  "P",
+                  "R1"
+                ],
+                "label": "2"
+              },
+              {
+                "id": "angle-3",
+                "points": [
+                  "R1",
+                  "P",
+                  "Q"
+                ],
+                "label": "3"
+              },
+              {
+                "id": "angle-4",
+                "points": [
+                  "Q",
+                  "P",
+                  "L1"
+                ],
+                "label": "4"
+              },
+              {
+                "id": "angle-5",
+                "points": [
+                  "L2",
+                  "Q",
+                  "P"
+                ],
+                "label": "5"
+              },
+              {
+                "id": "angle-6",
+                "points": [
+                  "P",
+                  "Q",
+                  "R2"
+                ],
+                "label": "6"
+              },
+              {
+                "id": "angle-7",
+                "points": [
+                  "R2",
+                  "Q",
+                  "U"
+                ],
+                "label": "7"
+              },
+              {
+                "id": "angle-8",
+                "points": [
+                  "U",
+                  "Q",
+                  "L2"
+                ],
+                "label": "8"
+              }
+            ],
+            "parallel": [
+              "a",
+              "b"
+            ]
+          }
+        },
+        "default_configuration": "parallel"
+      }
+    },
+    {
+      "id": "linear-objects",
+      "name": [
+        "Line, ray and segment",
+        "Прямая, луч и отрезок"
+      ],
+      "description": [
+        "Line, ray and segment",
+        "Прямая, луч и отрезок"
+      ],
+      "scene": {
+        "kind": "diagram",
+        "schema_version": "1.0"
+      },
+      "groups": [
+        {
+          "id": "lines",
+          "name": [
+            "Endpoints and directions",
+            "Границы и направления"
+          ],
+          "points": {
+            "A": [
+              70,
+              52
+            ],
+            "B": [
+              250,
+              52
+            ],
+            "C": [
+              70,
+              120
+            ],
+            "D": [
+              250,
+              120
+            ],
+            "E": [
+              70,
+              188
+            ],
+            "F": [
+              250,
+              188
+            ]
+          },
+          "edges": [
+            "AB",
+            "CD",
+            "EF"
+          ],
+          "circles": [],
+          "rules": [
+            {
+              "source": "statements",
+              "id": "line",
+              "marks": [
+                "AB"
+              ]
+            },
+            {
+              "source": "statements",
+              "id": "ray",
+              "marks": [
+                "CD",
+                "C"
+              ]
+            },
+            {
+              "source": "statements",
+              "id": "segment",
+              "marks": [
+                "EF",
+                "E",
+                "F"
+              ]
+            }
+          ],
+          "extensions": {
+            "AB": "both",
+            "CD": "end"
+          }
+        }
+      ]
+    },
+    {
+      "id": "halves-distance",
+      "name": [
+        "Halves and shortest distance",
+        "Пополам и по кратчайшему пути"
+      ],
+      "description": [
+        "Halves and shortest distance",
+        "Пополам и по кратчайшему пути"
+      ],
+      "scene": {
+        "kind": "diagram",
+        "schema_version": "1.0"
+      },
+      "groups": [
+        {
+          "id": "bisector",
+          "name": [
+            "Angle bisector",
+            "Биссектриса угла"
+          ],
+          "points": {
+            "O": [
+              50,
+              120
+            ],
+            "A": [
+              230,
+              30
+            ],
+            "B": [
+              230,
+              210
+            ],
+            "M": [
+              260,
+              120
+            ]
+          },
+          "edges": [
+            "OA",
+            "OB",
+            "OM"
+          ],
+          "circles": [],
+          "rules": [
+            {
+              "source": "statements",
+              "id": "bisector",
+              "marks": [
+                "OM",
+                "AOM",
+                "MOB"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "midpoint",
+          "name": [
+            "Midpoint",
+            "Середина отрезка"
+          ],
+          "points": {
+            "A": [
+              40,
+              120
+            ],
+            "M": [
+              160,
+              120
+            ],
+            "B": [
+              280,
+              120
+            ]
+          },
+          "edges": [
+            "AM",
+            "MB"
+          ],
+          "circles": [],
+          "rules": [
+            {
+              "source": "statements",
+              "id": "midpoint",
+              "marks": [
+                "M",
+                "AM",
+                "MB"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "perp",
+          "name": [
+            "Perpendicular bisector",
+            "Серединный перпендикуляр"
+          ],
+          "points": {
+            "A": [
+              40,
+              142
+            ],
+            "M": [
+              160,
+              142
+            ],
+            "B": [
+              280,
+              142
+            ],
+            "P": [
+              160,
+              42
+            ],
+            "Q": [
+              160,
+              202
+            ]
+          },
+          "edges": [
+            "AM",
+            "MB",
+            "PQ",
+            "PA",
+            "PB"
+          ],
+          "circles": [],
+          "rules": [
+            {
+              "source": "statements",
+              "id": "perp",
+              "marks": [
+                "M",
+                "PQ",
+                "PMB"
+              ]
+            },
+            {
+              "source": "statements",
+              "id": "equidistant",
+              "marks": [
+                "PA",
+                "PB"
+              ]
+            }
+          ],
+          "extensions": {
+            "PQ": "both"
+          },
+          "offsets": {
+            "M": [
+              13,
+              14
+            ]
+          }
+        },
+        {
+          "id": "distance",
+          "name": [
+            "Point-to-line distance",
+            "Расстояние от точки до прямой"
+          ],
+          "points": {
+            "A": [
+              50,
+              185
+            ],
+            "B": [
+              265,
+              185
+            ],
+            "H": [
+              128,
+              185
+            ],
+            "P": [
+              128,
+              40
+            ]
+          },
+          "edges": [
+            "AB",
+            "PH",
+            "PA",
+            "PB"
+          ],
+          "circles": [],
+          "rules": [
+            {
+              "source": "statements",
+              "id": "distance",
+              "marks": [
+                "PH",
+                "PHB",
+                "H"
+              ]
+            }
+          ],
+          "extensions": {
+            "AB": "both"
+          }
+        }
+      ]
+    },
+    {
+      "id": "angle-types",
+      "name": [
+        "Types of angles",
+        "Виды углов"
+      ],
+      "description": [
+        "Types of angles",
+        "Виды углов"
+      ],
+      "scene": {
+        "kind": "diagram",
+        "schema_version": "1.0"
+      },
+      "groups": [
+        {
+          "id": "acute",
+          "name": [
+            "Acute angle",
+            "Острый угол"
+          ],
+          "points": {
+            "O": [
+              150,
+              165
+            ],
+            "A": [
+              275,
+              165
+            ],
+            "B": [
+              231.317,
+              83.683
+            ]
+          },
+          "edges": [
+            "OA",
+            "OB"
+          ],
+          "circles": [],
+          "rules": [
+            {
+              "source": "statements",
+              "id": "angle-acute",
+              "marks": [
+                "AOB"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "right",
+          "name": [
+            "Right angle",
+            "Прямой угол"
+          ],
+          "points": {
+            "O": [
+              150,
+              165
+            ],
+            "A": [
+              275,
+              165
+            ],
+            "B": [
+              150.0,
+              50.0
+            ]
+          },
+          "edges": [
+            "OA",
+            "OB"
+          ],
+          "circles": [],
+          "rules": [
+            {
+              "source": "statements",
+              "id": "angle-right",
+              "marks": [
+                "AOB"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "obtuse",
+          "name": [
+            "Obtuse angle",
+            "Тупой угол"
+          ],
+          "points": {
+            "O": [
+              150,
+              165
+            ],
+            "A": [
+              275,
+              165
+            ],
+            "B": [
+              76.079,
+              76.905
+            ]
+          },
+          "edges": [
+            "OA",
+            "OB"
+          ],
+          "circles": [],
+          "rules": [
+            {
+              "source": "statements",
+              "id": "angle-obtuse",
+              "marks": [
+                "AOB"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "straight",
+          "name": [
+            "Straight angle",
+            "Развёрнутый угол"
+          ],
+          "points": {
+            "O": [
+              150,
+              165
+            ],
+            "A": [
+              275,
+              165
+            ],
+            "B": [
+              35.0,
+              165.0
+            ]
+          },
+          "edges": [
+            "OA",
+            "OB"
+          ],
+          "circles": [],
+          "rules": [
+            {
+              "source": "statements",
+              "id": "angle-straight",
+              "marks": [
+                "AOB"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "triangle-types",
+      "name": [
+        "Triangle types",
+        "Виды треугольников"
+      ],
+      "description": [
+        "Triangle types",
+        "Виды треугольников"
+      ],
+      "scene": {
+        "kind": "diagram",
+        "schema_version": "1.0"
+      },
+      "groups": [
+        {
+          "id": "scalene",
+          "name": [
+            "Scalene",
+            "Разносторонний"
+          ],
+          "points": {
+            "A": [
+              60,
+              210
+            ],
+            "B": [
+              260,
+              210
+            ],
+            "C": [
+              110,
+              50
+            ]
+          },
+          "edges": [
+            "AB",
+            "BC",
+            "CA"
+          ],
+          "circles": [],
+          "rules": [
+            {
+              "source": "statements",
+              "id": "tri-scalene",
+              "marks": [
+                "AC",
+                "BC",
+                "AB"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "isosceles",
+          "name": [
+            "Isosceles",
+            "Равнобедренный"
+          ],
+          "points": {
+            "A": [
+              60,
+              210
+            ],
+            "B": [
+              260,
+              210
+            ],
+            "C": [
+              160,
+              40
+            ]
+          },
+          "edges": [
+            "AB",
+            "BC",
+            "CA"
+          ],
+          "circles": [],
+          "rules": [
+            {
+              "source": "statements",
+              "id": "tri-isosceles",
+              "marks": [
+                "AC",
+                "BC"
+              ]
+            },
+            {
+              "source": "statements",
+              "id": "iso-angles",
+              "marks": [
+                "CAB",
+                "ABC"
+              ]
+            },
+            {
+              "source": "statements",
+              "id": "iso-test",
+              "marks": [
+                "AC",
+                "BC"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "equilateral",
+          "name": [
+            "Equilateral",
+            "Равносторонний"
+          ],
+          "points": {
+            "A": [
+              60,
+              210
+            ],
+            "B": [
+              260,
+              210
+            ],
+            "C": [
+              160,
+              36.795
+            ]
+          },
+          "edges": [
+            "AB",
+            "BC",
+            "CA"
+          ],
+          "circles": [],
+          "rules": [
+            {
+              "source": "statements",
+              "id": "tri-equilateral",
+              "marks": [
+                "AB",
+                "BC",
+                "CA"
+              ]
+            },
+            {
+              "source": "statements",
+              "id": "equal-angles",
+              "marks": [
+                "CAB",
+                "ABC",
+                "BCA"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "acute",
+          "name": [
+            "Acute",
+            "Остроугольный"
+          ],
+          "points": {
+            "A": [
+              60,
+              210
+            ],
+            "B": [
+              260,
+              210
+            ],
+            "C": [
+              143,
+              36
+            ]
+          },
+          "edges": [
+            "AB",
+            "BC",
+            "CA"
+          ],
+          "circles": [],
+          "rules": [
+            {
+              "source": "statements",
+              "id": "tri-acute",
+              "marks": [
+                "CAB",
+                "ABC",
+                "BCA"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "right",
+          "name": [
+            "Right",
+            "Прямоугольный"
+          ],
+          "points": {
+            "A": [
+              60,
+              210
+            ],
+            "B": [
+              260,
+              210
+            ],
+            "C": [
+              60,
+              45
+            ]
+          },
+          "edges": [
+            "AB",
+            "BC",
+            "CA"
+          ],
+          "circles": [],
+          "rules": [
+            {
+              "source": "statements",
+              "id": "tri-right",
+              "marks": [
+                "CAB"
+              ]
+            },
+            {
+              "source": "statements",
+              "id": "pythagoras",
+              "marks": [
+                "BC",
+                "AB",
+                "AC"
+              ]
+            },
+            {
+              "source": "statements",
+              "id": "pythagoras-test",
+              "marks": [
+                "CAB"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "obtuse",
+          "name": [
+            "Obtuse",
+            "Тупоугольный"
+          ],
+          "points": {
+            "A": [
+              60,
+              210
+            ],
+            "B": [
+              260,
+              210
+            ],
+            "C": [
+              130,
+              130
+            ]
+          },
+          "edges": [
+            "AB",
+            "BC",
+            "CA"
+          ],
+          "circles": [],
+          "rules": [
+            {
+              "source": "statements",
+              "id": "tri-obtuse",
+              "marks": [
+                "BCA"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "triangle-lines",
+      "name": [
+        "Triangle lines",
+        "Линии треугольника"
+      ],
+      "description": [
+        "Triangle lines",
+        "Линии треугольника"
+      ],
+      "scene": {
+        "kind": "diagram",
+        "schema_version": "1.0"
+      },
+      "groups": [
+        {
+          "id": "lines",
+          "name": [
+            "From vertex to base",
+            "От вершины к основанию"
+          ],
+          "points": {
+            "A": [
+              40,
+              190
+            ],
+            "B": [
+              280,
+              190
+            ],
+            "C": [
+              110,
+              40
+            ],
+            "M": [
+              160,
+              190
+            ],
+            "H": [
+              110,
+              190
+            ],
+            "D": [
+              141.2812,
+              190
+            ],
+            "E": [
+              75,
+              115
+            ],
+            "F": [
+              195,
+              115
+            ]
+          },
+          "edges": [
+            "AB",
+            "BC",
+            "CA"
+          ],
+          "circles": [],
+          "rules": [
+            {
+              "source": "statements",
+              "id": "median",
+              "marks": [
+                "CM",
+                "AM",
+                "MB"
+              ]
+            },
+            {
+              "source": "statements",
+              "id": "height",
+              "marks": [
+                "CH",
+                "CHB"
+              ]
+            },
+            {
+              "source": "statements",
+              "id": "triangle-bisector",
+              "marks": [
+                "CD",
+                "ACD",
+                "DCB"
+              ]
+            },
+            {
+              "source": "statements",
+              "id": "midline",
+              "marks": [
+                "EF",
+                "AB"
+              ]
+            }
+          ],
+          "offsets": {
+            "M": [
+              0,
+              15
+            ],
+            "H": [
+              0,
+              15
+            ],
+            "D": [
+              0,
+              15
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "height-trig",
+      "name": [
+        "Altitude and trigonometry",
+        "Высота и тригонометрия"
+      ],
+      "description": [
+        "Altitude and trigonometry",
+        "Высота и тригонометрия"
+      ],
+      "scene": {
+        "kind": "diagram",
+        "schema_version": "1.0"
+      },
+      "groups": [
+        {
+          "id": "ratios",
+          "name": [
+            "Acute angle α = ∠CAH",
+            "Острый угол α = ∠CAH"
+          ],
+          "points": {
+            "A": [
+              38,
+              185
+            ],
+            "B": [
+              277,
+              185
+            ],
+            "C": [
+              184,
+              38
+            ],
+            "H": [
+              184,
+              185
+            ]
+          },
+          "edges": [
+            "AB",
+            "BC",
+            "CA",
+            "CH"
+          ],
+          "circles": [],
+          "rules": [
+            {
+              "source": "statements",
+              "id": "ratio-sin",
+              "marks": [
+                "CH",
+                "AC",
+                "CAH",
+                "CHA"
+              ]
+            },
+            {
+              "source": "statements",
+              "id": "ratio-cos",
+              "marks": [
+                "AH",
+                "AC",
+                "CAH",
+                "CHA"
+              ]
+            },
+            {
+              "source": "statements",
+              "id": "ratio-tg",
+              "marks": [
+                "CH",
+                "AH",
+                "CAH",
+                "CHA"
+              ]
+            }
+          ],
+          "offsets": {
+            "H": [
+              0,
+              15
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "similar-triangles",
+      "name": [
+        "Similar triangles",
+        "Подобие треугольников"
+      ],
+      "description": [
+        "Similar triangles",
+        "Подобие треугольников"
+      ],
+      "scene": {
+        "kind": "diagram",
+        "schema_version": "1.0"
+      },
+      "groups": [
+        {
+          "id": "similar",
+          "name": [
+            "A ↔ D, B ↔ E, C ↔ F",
+            "Соответствие A ↔ D, B ↔ E, C ↔ F"
+          ],
+          "points": {
+            "A": [
+              18,
+              175
+            ],
+            "B": [
+              158,
+              175
+            ],
+            "C": [
+              60,
+              49
+            ],
+            "D": [
+              191,
+              156
+            ],
+            "E": [
+              291,
+              156
+            ],
+            "F": [
+              221,
+              66
+            ]
+          },
+          "edges": [
+            "AB",
+            "BC",
+            "CA",
+            "DE",
+            "EF",
+            "FD"
+          ],
+          "circles": [],
+          "rules": [
+            {
+              "source": "statements",
+              "id": "similar",
+              "marks": [
+                "AB",
+                "DE",
+                "BC",
+                "EF",
+                "CA",
+                "FD"
+              ]
+            },
+            {
+              "source": "statements",
+              "id": "similar-aa",
+              "marks": [
+                "CAB",
+                "FDE",
+                "ABC",
+                "DEF"
+              ]
+            },
+            {
+              "source": "statements",
+              "id": "similar-sas",
+              "marks": [
+                "AB",
+                "DE",
+                "AC",
+                "DF",
+                "CAB",
+                "FDE"
+              ]
+            },
+            {
+              "source": "statements",
+              "id": "similar-sss",
+              "marks": [
+                "AB",
+                "DE",
+                "BC",
+                "EF",
+                "CA",
+                "FD"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quadrilaterals",
+      "name": [
+        "Quadrilaterals",
+        "Четырёхугольники"
+      ],
+      "description": [
+        "Quadrilaterals",
+        "Четырёхугольники"
+      ],
+      "scene": {
+        "kind": "diagram",
+        "schema_version": "1.0"
+      },
+      "groups": [
+        {
+          "id": "trap",
+          "name": [
+            "Trapezoid",
+            "Трапеция"
+          ],
+          "points": {
+            "A": [
+              35,
+              180
+            ],
+            "B": [
+              285,
+              180
+            ],
+            "C": [
+              205,
+              60
+            ],
+            "D": [
+              85,
+              60
+            ]
+          },
+          "edges": [
+            "AB",
+            "BC",
+            "CD",
+            "DA"
+          ],
+          "circles": [],
+          "rules": [
+            {
+              "source": "statements",
+              "id": "trap",
+              "marks": [
+                "AB",
+                "CD"
+              ]
+            },
+            {
+              "source": "statements",
+              "id": "trap-prop",
+              "marks": [
+                "DAB",
+                "CDA"
+              ]
+            },
+            {
+              "source": "statements",
+              "id": "trap-test",
+              "marks": [
+                "AB",
+                "CD",
+                "DAB",
+                "CDA"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "para",
+          "name": [
+            "Parallelogram",
+            "Параллелограмм"
+          ],
+          "points": {
+            "A": [
+              35,
+              180
+            ],
+            "B": [
+              222,
+              180
+            ],
+            "C": [
+              285,
+              60
+            ],
+            "D": [
+              98,
+              60
+            ],
+            "O": [
+              160.0,
+              120.0
+            ]
+          },
+          "edges": [
+            "AB",
+            "BC",
+            "CD",
+            "DA"
+          ],
+          "circles": [],
+          "rules": [
+            {
+              "source": "statements",
+              "id": "para",
+              "marks": [
+                "AB",
+                "CD",
+                "AD",
+                "BC"
+              ]
+            },
+            {
+              "source": "statements",
+              "id": "para-prop",
+              "marks": [
+                "AC",
+                "BD",
+                "O"
+              ]
+            },
+            {
+              "source": "statements",
+              "id": "para-test",
+              "marks": [
+                "AC",
+                "BD",
+                "O"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rect",
+          "name": [
+            "Rectangle",
+            "Прямоугольник"
+          ],
+          "points": {
+            "A": [
+              45,
+              180
+            ],
+            "B": [
+              275,
+              180
+            ],
+            "C": [
+              275,
+              60
+            ],
+            "D": [
+              45,
+              60
+            ],
+            "O": [
+              160.0,
+              120.0
+            ]
+          },
+          "edges": [
+            "AB",
+            "BC",
+            "CD",
+            "DA"
+          ],
+          "circles": [],
+          "rules": [
+            {
+              "source": "statements",
+              "id": "rect",
+              "marks": [
+                "DAB",
+                "ABC",
+                "BCD",
+                "CDA"
+              ]
+            },
+            {
+              "source": "statements",
+              "id": "rect-prop",
+              "marks": [
+                "AC",
+                "BD"
+              ]
+            },
+            {
+              "source": "statements",
+              "id": "rect-test",
+              "marks": [
+                "DAB",
+                "ABC",
+                "BCD",
+                "CDA",
+                "AC",
+                "BD"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rhomb",
+          "name": [
+            "Rhombus",
+            "Ромб"
+          ],
+          "points": {
+            "A": [
+              40,
+              120
+            ],
+            "B": [
+              160,
+              200
+            ],
+            "C": [
+              280,
+              120
+            ],
+            "D": [
+              160,
+              40
+            ],
+            "O": [
+              160.0,
+              120.0
+            ]
+          },
+          "edges": [
+            "AB",
+            "BC",
+            "CD",
+            "DA"
+          ],
+          "circles": [],
+          "rules": [
+            {
+              "source": "statements",
+              "id": "rhomb",
+              "marks": [
+                "AB",
+                "BC",
+                "CD",
+                "DA"
+              ]
+            },
+            {
+              "source": "statements",
+              "id": "rhomb-prop",
+              "marks": [
+                "AC",
+                "BD",
+                "AOB"
+              ]
+            },
+            {
+              "source": "statements",
+              "id": "rhomb-test",
+              "marks": [
+                "AB",
+                "BC",
+                "CD",
+                "DA",
+                "AC",
+                "BD"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "square",
+          "name": [
+            "Square",
+            "Квадрат"
+          ],
+          "points": {
+            "A": [
+              80,
+              200
+            ],
+            "B": [
+              240,
+              200
+            ],
+            "C": [
+              240,
+              40
+            ],
+            "D": [
+              80,
+              40
+            ],
+            "O": [
+              160.0,
+              120.0
+            ]
+          },
+          "edges": [
+            "AB",
+            "BC",
+            "CD",
+            "DA"
+          ],
+          "circles": [],
+          "rules": [
+            {
+              "source": "statements",
+              "id": "square",
+              "marks": [
+                "AB",
+                "BC",
+                "CD",
+                "DA",
+                "DAB"
+              ]
+            },
+            {
+              "source": "statements",
+              "id": "square-prop",
+              "marks": [
+                "AC",
+                "BD",
+                "AOB"
+              ]
+            },
+            {
+              "source": "statements",
+              "id": "square-test",
+              "marks": [
+                "AB",
+                "BC",
+                "CD",
+                "DA",
+                "DAB",
+                "AC",
+                "BD"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "circle-parts",
+      "name": [
+        "Circle and disk",
+        "Окружность и круг"
+      ],
+      "description": [
+        "Circle and disk",
+        "Окружность и круг"
+      ],
+      "scene": {
+        "kind": "diagram",
+        "schema_version": "1.0"
+      },
+      "groups": [
+        {
+          "id": "parts",
+          "name": [
+            "Elements of a circle",
+            "Элементы окружности"
+          ],
+          "points": {
+            "O": [
+              160,
+              120
+            ],
+            "A": [
+              65,
+              120
+            ],
+            "B": [
+              255,
+              120
+            ],
+            "C": [
+              103,
+              44
+            ],
+            "D": [
+              217,
+              44
+            ],
+            "T": [
+              160,
+              215
+            ],
+            "E": [
+              40,
+              215
+            ],
+            "F": [
+              280,
+              215
+            ],
+            "G": [
+              40,
+              44
+            ],
+            "H": [
+              280,
+              44
+            ]
+          },
+          "edges": [],
+          "circles": [
+            "OA"
+          ],
+          "rules": [
+            {
+              "source": "statements",
+              "id": "radius",
+              "marks": [
+                "OA"
+              ]
+            },
+            {
+              "source": "statements",
+              "id": "diameter",
+              "marks": [
+                "AB",
+                "O"
+              ]
+            },
+            {
+              "source": "statements",
+              "id": "chord",
+              "marks": [
+                "CD"
+              ]
+            },
+            {
+              "source": "statements",
+              "id": "arc",
+              "marks": [
+                "~COD"
+              ]
+            },
+            {
+              "source": "statements",
+              "id": "secant",
+              "marks": [
+                "GH",
+                "C",
+                "D"
+              ]
+            },
+            {
+              "source": "statements",
+              "id": "tangent",
+              "marks": [
+                "EF",
+                "OT",
+                "OTF"
+              ]
+            }
+          ],
+          "offsets": {
+            "O": [
+              0,
+              -14
+            ],
+            "T": [
+              0,
+              14
+            ],
+            "C": [
+              -8,
+              -14
+            ],
+            "D": [
+              8,
+              -14
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "circle-angles",
+      "name": [
+        "Circle angles",
+        "Углы и окружность"
+      ],
+      "description": [
+        "Circle angles",
+        "Углы и окружность"
+      ],
+      "scene": {
+        "kind": "diagram",
+        "schema_version": "1.0"
+      },
+      "groups": [
+        {
+          "id": "angles",
+          "name": [
+            "One arc AB",
+            "Одна дуга AB"
+          ],
+          "points": {
+            "O": [
+              160,
+              140
+            ],
+            "A": [
+              112,
+              104
+            ],
+            "B": [
+              208,
+              104
+            ],
+            "C": [
+              160,
+              200
+            ],
+            "T": [
+              160,
+              40
+            ]
+          },
+          "edges": [
+            "OA",
+            "OB"
+          ],
+          "circles": [
+            "OA"
+          ],
+          "rules": [
+            {
+              "source": "statements",
+              "id": "central",
+              "marks": [
+                "AOB",
+                "~AOB"
+              ]
+            },
+            {
+              "source": "statements",
+              "id": "inscribed",
+              "marks": [
+                "CA",
+                "CB",
+                "ACB",
+                "~AOB"
+              ]
+            },
+            {
+              "source": "statements",
+              "id": "tangent-angle",
+              "marks": [
+                "TA",
+                "TB",
+                "ATB",
+                "AOB",
+                "OAT",
+                "OBT"
+              ]
+            }
+          ],
+          "offsets": {
+            "O": [
+              0,
+              15
+            ],
+            "A": [
+              -15,
+              -4
+            ],
+            "B": [
+              15,
+              -4
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "circle-polygons",
+      "name": [
+        "Inscribed and circumscribed figures",
+        "Вписанные и описанные фигуры"
+      ],
+      "description": [
+        "Inscribed and circumscribed figures",
+        "Вписанные и описанные фигуры"
+      ],
+      "scene": {
+        "kind": "diagram",
+        "schema_version": "1.0"
+      },
+      "groups": [
+        {
+          "id": "in3",
+          "name": [
+            "Inscribed Triangle",
+            "Треугольник в окружности"
+          ],
+          "points": {
+            "O": [
+              160,
+              120
+            ],
+            "A": [
+              160.0,
+              24.0
+            ],
+            "B": [
+              243.1384,
+              168.0
+            ],
+            "C": [
+              76.8616,
+              168.0
+            ]
+          },
+          "edges": [
+            "CA",
+            "AB",
+            "BC"
+          ],
+          "circles": [
+            "OA"
+          ],
+          "rules": [
+            {
+              "source": "statements",
+              "id": "in3",
+              "marks": [
+                "OA",
+                "OB",
+                "OC"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "out3",
+          "name": [
+            "Circumscribed Triangle",
+            "Треугольник вокруг окружности"
+          ],
+          "points": {
+            "O": [
+              160,
+              120
+            ],
+            "A": [
+              160.0,
+              24.0
+            ],
+            "B": [
+              243.1384,
+              168.0
+            ],
+            "C": [
+              76.8616,
+              168.0
+            ],
+            "M": [
+              201.5692,
+              96.0
+            ]
+          },
+          "edges": [
+            "CA",
+            "AB",
+            "BC"
+          ],
+          "circles": [
+            "OM"
+          ],
+          "rules": [
+            {
+              "source": "statements",
+              "id": "out3",
+              "marks": [
+                "OM",
+                "OMA"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "in4",
+          "name": [
+            "Inscribed Quadrilateral",
+            "Четырёхугольник в окружности"
+          ],
+          "points": {
+            "O": [
+              160,
+              120
+            ],
+            "A": [
+              227.8823,
+              187.8823
+            ],
+            "B": [
+              92.1177,
+              187.8823
+            ],
+            "C": [
+              92.1177,
+              52.1177
+            ],
+            "D": [
+              227.8823,
+              52.1177
+            ]
+          },
+          "edges": [
+            "DA",
+            "AB",
+            "BC",
+            "CD"
+          ],
+          "circles": [
+            "OA"
+          ],
+          "rules": [
+            {
+              "source": "statements",
+              "id": "in4",
+              "marks": [
+                "OA",
+                "OB",
+                "OC",
+                "OD"
+              ]
+            },
+            {
+              "source": "statements",
+              "id": "cyclic-prop",
+              "marks": [
+                "DAB",
+                "BCD"
+              ]
+            },
+            {
+              "source": "statements",
+              "id": "cyclic-test",
+              "marks": [
+                "DAB",
+                "BCD"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "out4",
+          "name": [
+            "Circumscribed Quadrilateral",
+            "Четырёхугольник вокруг окружности"
+          ],
+          "points": {
+            "O": [
+              160,
+              120
+            ],
+            "A": [
+              227.8823,
+              187.8823
+            ],
+            "B": [
+              92.1177,
+              187.8823
+            ],
+            "C": [
+              92.1177,
+              52.1177
+            ],
+            "D": [
+              227.8823,
+              52.1177
+            ],
+            "M": [
+              160.0,
+              187.8823
+            ]
+          },
+          "edges": [
+            "DA",
+            "AB",
+            "BC",
+            "CD"
+          ],
+          "circles": [
+            "OM"
+          ],
+          "rules": [
+            {
+              "source": "statements",
+              "id": "out4",
+              "marks": [
+                "OM",
+                "OMA"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ],
   "geometry_rules": [
@@ -2408,6 +4575,1380 @@
         "Оба треугольника равносторонние."
       ],
       "conclusion": "△ABC = △A′B′C′"
+    },
+    {
+      "id": "AP001",
+      "name": [
+        "Adjacent supplementary angles",
+        "Смежные углы"
+      ],
+      "domain": "geometry",
+      "min_grade": 7,
+      "configuration": "intersecting",
+      "relation": "supplementary",
+      "pairs": [
+        [
+          "angle-1",
+          "angle-2"
+        ],
+        [
+          "angle-2",
+          "angle-3"
+        ],
+        [
+          "angle-3",
+          "angle-4"
+        ],
+        [
+          "angle-4",
+          "angle-1"
+        ]
+      ],
+      "conditions": [
+        "The angles form a linear pair: their non-common rays are opposite.",
+        "Углы смежные: одна сторона общая, две другие — противоположные лучи."
+      ],
+      "conclusion": "α + β = 180°"
+    },
+    {
+      "id": "AP002",
+      "name": [
+        "Vertical angles",
+        "Вертикальные углы"
+      ],
+      "domain": "geometry",
+      "min_grade": 7,
+      "configuration": "intersecting",
+      "relation": "equal",
+      "pairs": [
+        [
+          "angle-1",
+          "angle-3"
+        ],
+        [
+          "angle-2",
+          "angle-4"
+        ]
+      ],
+      "conditions": [
+        "The angles are vertical, formed by two intersecting lines.",
+        "Углы вертикальные, образованы двумя пересекающимися прямыми."
+      ],
+      "conclusion": "α = β"
+    },
+    {
+      "id": "AP003",
+      "name": [
+        "Alternate interior angles",
+        "Накрест лежащие углы"
+      ],
+      "domain": "geometry",
+      "min_grade": 7,
+      "configuration": "parallel",
+      "relation": "equal",
+      "pairs": [
+        [
+          "angle-3",
+          "angle-5"
+        ],
+        [
+          "angle-4",
+          "angle-6"
+        ]
+      ],
+      "conditions": [
+        "Two parallel lines cut by a transversal; alternate interior angles.",
+        "Две параллельные прямые пересечены секущей; углы накрест лежащие внутренние."
+      ],
+      "conclusion": "α = β"
+    },
+    {
+      "id": "AP004",
+      "name": [
+        "Corresponding angles",
+        "Соответственные углы"
+      ],
+      "domain": "geometry",
+      "min_grade": 7,
+      "configuration": "parallel",
+      "relation": "equal",
+      "pairs": [
+        [
+          "angle-1",
+          "angle-5"
+        ],
+        [
+          "angle-2",
+          "angle-6"
+        ],
+        [
+          "angle-3",
+          "angle-7"
+        ],
+        [
+          "angle-4",
+          "angle-8"
+        ]
+      ],
+      "conditions": [
+        "Two parallel lines cut by a transversal; corresponding angles.",
+        "Две параллельные прямые пересечены секущей; углы соответственные."
+      ],
+      "conclusion": "α = β"
+    },
+    {
+      "id": "AP005",
+      "name": [
+        "Same-side interior angles",
+        "Односторонние углы"
+      ],
+      "domain": "geometry",
+      "min_grade": 7,
+      "configuration": "parallel",
+      "relation": "supplementary",
+      "pairs": [
+        [
+          "angle-3",
+          "angle-6"
+        ],
+        [
+          "angle-4",
+          "angle-5"
+        ]
+      ],
+      "conditions": [
+        "Two parallel lines cut by a transversal; interior angles on the same side.",
+        "Две параллельные прямые пересечены секущей; углы односторонние внутренние."
+      ],
+      "conclusion": "α + β = 180°"
     }
+  ],
+  "statements": [
+    {
+      "id": "line",
+      "kind": "definition",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 5,
+      "name": [
+        "Line",
+        "Прямая"
+      ],
+      "description": [
+        "Extends in both directions.",
+        "Продолжается в обе стороны."
+      ],
+      "expression": "↔ AB"
+    },
+    {
+      "id": "ray",
+      "kind": "definition",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 5,
+      "name": [
+        "Ray",
+        "Луч"
+      ],
+      "description": [
+        "Starts at C and passes through D.",
+        "Начинается в C и проходит через D."
+      ],
+      "expression": "→ CD"
+    },
+    {
+      "id": "segment",
+      "kind": "definition",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 5,
+      "name": [
+        "Segment",
+        "Отрезок"
+      ],
+      "description": [
+        "Bounded by E and F.",
+        "Ограничен точками E и F."
+      ],
+      "expression": "EF"
+    },
+    {
+      "id": "bisector",
+      "kind": "definition",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 7,
+      "name": [
+        "Angle bisector",
+        "Биссектриса угла"
+      ],
+      "description": [
+        "Ray OM bisects the angle.",
+        "Луч OM делит угол пополам."
+      ],
+      "expression": "∠AOM = ∠MOB"
+    },
+    {
+      "id": "midpoint",
+      "kind": "definition",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 7,
+      "name": [
+        "Midpoint",
+        "Середина отрезка"
+      ],
+      "description": [
+        "M divides segment AB into equal parts.",
+        "Точка M лежит на AB и делит его пополам."
+      ],
+      "expression": "AM = MB"
+    },
+    {
+      "id": "perp",
+      "kind": "definition",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 7,
+      "name": [
+        "Perpendicular bisector",
+        "Серединный перпендикуляр"
+      ],
+      "description": [
+        "The line passes through the midpoint at right angles.",
+        "Прямая проходит через середину отрезка под прямым углом."
+      ],
+      "expression": "AM = MB,  PQ ⟂ AB"
+    },
+    {
+      "id": "equidistant",
+      "kind": "property",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 7,
+      "name": [
+        "Equal distances",
+        "Равноудалённость от концов"
+      ],
+      "description": [
+        "Every point on the perpendicular bisector is equidistant from the endpoints.",
+        "Любая точка серединного перпендикуляра равноудалена от концов отрезка."
+      ],
+      "expression": "PA = PB"
+    },
+    {
+      "id": "distance",
+      "kind": "property",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 7,
+      "name": [
+        "Shortest segment",
+        "Кратчайший отрезок"
+      ],
+      "description": [
+        "The perpendicular PH gives the distance from P to line AB.",
+        "Длина перпендикуляра PH равна расстоянию от P до прямой AB."
+      ],
+      "expression": "PH < PA,  PH < PB"
+    },
+    {
+      "id": "angle-acute",
+      "kind": "definition",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 5,
+      "name": [
+        "Acute angle",
+        "Острый угол"
+      ],
+      "description": [
+        "α measures angle AOB.",
+        "α — величина угла AOB."
+      ],
+      "expression": "0° < α < 90°"
+    },
+    {
+      "id": "angle-right",
+      "kind": "definition",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 5,
+      "name": [
+        "Right angle",
+        "Прямой угол"
+      ],
+      "description": [
+        "α measures angle AOB.",
+        "α — величина угла AOB."
+      ],
+      "expression": "α = 90°"
+    },
+    {
+      "id": "angle-obtuse",
+      "kind": "definition",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 5,
+      "name": [
+        "Obtuse angle",
+        "Тупой угол"
+      ],
+      "description": [
+        "α measures angle AOB.",
+        "α — величина угла AOB."
+      ],
+      "expression": "90° < α < 180°"
+    },
+    {
+      "id": "angle-straight",
+      "kind": "definition",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 5,
+      "name": [
+        "Straight angle",
+        "Развёрнутый угол"
+      ],
+      "description": [
+        "α measures angle AOB.",
+        "α — величина угла AOB."
+      ],
+      "expression": "α = 180°"
+    },
+    {
+      "id": "tri-scalene",
+      "kind": "definition",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 7,
+      "name": [
+        "Scalene triangle",
+        "Разносторонний треугольник"
+      ],
+      "description": [
+        "Classification by sides or angles.",
+        "Классификация по сторонам."
+      ],
+      "expression": "AC ≠ BC, BC ≠ AB, AB ≠ AC"
+    },
+    {
+      "id": "tri-isosceles",
+      "kind": "definition",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 7,
+      "name": [
+        "Isosceles triangle",
+        "Равнобедренный треугольник"
+      ],
+      "description": [
+        "Classification by sides or angles.",
+        "Классификация по сторонам."
+      ],
+      "expression": "AC = BC"
+    },
+    {
+      "id": "iso-angles",
+      "kind": "property",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 7,
+      "name": [
+        "Base angles",
+        "Углы при основании"
+      ],
+      "description": [
+        "Base angles of an isosceles triangle are equal.",
+        "У равнобедренного треугольника углы при основании равны."
+      ],
+      "expression": "AC = BC ⇒ ∠A = ∠B"
+    },
+    {
+      "id": "iso-test",
+      "kind": "criterion",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 7,
+      "name": [
+        "Isosceles criterion",
+        "Признак равнобедренности"
+      ],
+      "description": [
+        "Equal angles have equal opposite sides.",
+        "Против равных углов лежат равные стороны."
+      ],
+      "expression": "∠A = ∠B ⇒ AC = BC"
+    },
+    {
+      "id": "tri-equilateral",
+      "kind": "definition",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 7,
+      "name": [
+        "Equilateral triangle",
+        "Равносторонний треугольник"
+      ],
+      "description": [
+        "Classification by sides or angles.",
+        "Классификация по сторонам."
+      ],
+      "expression": "AB = BC = CA"
+    },
+    {
+      "id": "equal-angles",
+      "kind": "property",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 7,
+      "name": [
+        "Three equal angles",
+        "Три равных угла"
+      ],
+      "description": [
+        "All angles are equal.",
+        "Все углы равностороннего треугольника равны."
+      ],
+      "expression": "∠A = ∠B = ∠C = 60°"
+    },
+    {
+      "id": "tri-acute",
+      "kind": "definition",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 7,
+      "name": [
+        "Acute triangle",
+        "Остроугольный треугольник"
+      ],
+      "description": [
+        "Classification by sides or angles.",
+        "Классификация по углам."
+      ],
+      "expression": "∠A, ∠B, ∠C < 90°"
+    },
+    {
+      "id": "tri-right",
+      "kind": "definition",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 7,
+      "name": [
+        "Right triangle",
+        "Прямоугольный треугольник"
+      ],
+      "description": [
+        "Classification by sides or angles.",
+        "Классификация по углам."
+      ],
+      "expression": "∠A = 90°"
+    },
+    {
+      "id": "pythagoras",
+      "kind": "property",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 8,
+      "name": [
+        "Pythagorean theorem",
+        "Теорема Пифагора"
+      ],
+      "description": [
+        "The squared hypotenuse equals the sum of the squared legs.",
+        "Квадрат гипотенузы равен сумме квадратов катетов."
+      ],
+      "expression": "BC² = AB² + AC²"
+    },
+    {
+      "id": "pythagoras-test",
+      "kind": "criterion",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 8,
+      "name": [
+        "Converse of Pythagoras",
+        "Обратная теорема Пифагора"
+      ],
+      "description": [
+        "The equality implies a right angle opposite BC.",
+        "Равенство определяет прямой угол напротив BC."
+      ],
+      "expression": "BC² = AB² + AC² ⇒ ∠A = 90°"
+    },
+    {
+      "id": "tri-obtuse",
+      "kind": "definition",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 7,
+      "name": [
+        "Obtuse triangle",
+        "Тупоугольный треугольник"
+      ],
+      "description": [
+        "Classification by sides or angles.",
+        "Классификация по углам."
+      ],
+      "expression": "∠C > 90°"
+    },
+    {
+      "id": "median",
+      "kind": "definition",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 7,
+      "name": [
+        "Median",
+        "Медиана"
+      ],
+      "description": [
+        "A median joins a vertex to the opposite midpoint.",
+        "Медиана соединяет вершину с серединой противоположной стороны."
+      ],
+      "expression": "AM = MB"
+    },
+    {
+      "id": "height",
+      "kind": "definition",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 7,
+      "name": [
+        "Altitude",
+        "Высота"
+      ],
+      "description": [
+        "An altitude is perpendicular to the opposite side line.",
+        "Высота — перпендикуляр из вершины к прямой противоположной стороны."
+      ],
+      "expression": "CH ⟂ AB"
+    },
+    {
+      "id": "triangle-bisector",
+      "kind": "definition",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 7,
+      "name": [
+        "Triangle bisector",
+        "Биссектриса треугольника"
+      ],
+      "description": [
+        "CD bisects angle C.",
+        "Отрезок CD делит угол C пополам."
+      ],
+      "expression": "∠ACD = ∠DCB"
+    },
+    {
+      "id": "midline",
+      "kind": "property",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 8,
+      "name": [
+        "Midsegment",
+        "Средняя линия"
+      ],
+      "description": [
+        "The midsegment is parallel to the third side and half as long.",
+        "Отрезок между серединами двух сторон параллелен третьей и равен её половине."
+      ],
+      "expression": "EF ∥ AB,  EF = AB/2"
+    },
+    {
+      "id": "ratio-sin",
+      "kind": "definition",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 8,
+      "name": [
+        "Sine of an acute angle",
+        "Синус острого угла"
+      ],
+      "description": [
+        "Numerator and denominator are highlighted in right triangle ACH.",
+        "Отношение противолежащего катета к гипотенузе."
+      ],
+      "expression": "sin α = CH/AC"
+    },
+    {
+      "id": "ratio-cos",
+      "kind": "definition",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 8,
+      "name": [
+        "Cosine of an acute angle",
+        "Косинус острого угла"
+      ],
+      "description": [
+        "Numerator and denominator are highlighted in right triangle ACH.",
+        "Отношение прилежащего катета к гипотенузе."
+      ],
+      "expression": "cos α = AH/AC"
+    },
+    {
+      "id": "ratio-tg",
+      "kind": "definition",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 8,
+      "name": [
+        "Tangent of an acute angle",
+        "Тангенс острого угла"
+      ],
+      "description": [
+        "Numerator and denominator are highlighted in right triangle ACH.",
+        "Отношение противолежащего катета к прилежащему."
+      ],
+      "expression": "tg α = CH/AH"
+    },
+    {
+      "id": "similar",
+      "kind": "definition",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 8,
+      "name": [
+        "Similar triangles",
+        "Подобные треугольники"
+      ],
+      "description": [
+        "Corresponding angles are equal and corresponding sides proportional.",
+        "Соответственные углы равны, соответствующие стороны пропорциональны."
+      ],
+      "expression": "AB/DE = BC/EF = CA/FD"
+    },
+    {
+      "id": "similar-aa",
+      "kind": "criterion",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 8,
+      "name": [
+        "Two angles",
+        "По двум углам"
+      ],
+      "description": [
+        "Two equal angle pairs imply similarity.",
+        "Двух пар равных углов достаточно для подобия."
+      ],
+      "expression": "∠A = ∠D, ∠B = ∠E"
+    },
+    {
+      "id": "similar-sas",
+      "kind": "criterion",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 8,
+      "name": [
+        "Side-angle-side",
+        "По двум сторонам и углу между ними"
+      ],
+      "description": [
+        "Two pairs of proportional sides enclose equal angles.",
+        "Две пары сторон пропорциональны, углы между ними равны."
+      ],
+      "expression": "AB/DE = AC/DF, ∠A = ∠D"
+    },
+    {
+      "id": "similar-sss",
+      "kind": "criterion",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 8,
+      "name": [
+        "Three sides",
+        "По трём сторонам"
+      ],
+      "description": [
+        "Three proportional side pairs imply similarity.",
+        "Пропорциональности трёх пар сторон достаточно для подобия."
+      ],
+      "expression": "AB/DE = BC/EF = CA/FD"
+    },
+    {
+      "id": "trap",
+      "kind": "definition",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 8,
+      "name": [
+        "Trapezoid",
+        "Трапеция"
+      ],
+      "description": [
+        "Condition for convex quadrilateral ABCD.",
+        "Условие для выпуклого четырёхугольника ABCD."
+      ],
+      "expression": "AB ∥ CD, AD ∦ BC"
+    },
+    {
+      "id": "trap-prop",
+      "kind": "property",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 8,
+      "name": [
+        "Trapezoid property",
+        "Трапеция · свойство"
+      ],
+      "description": [
+        "The figure implies this relation.",
+        "Сумма углов при боковой стороне равна 180°."
+      ],
+      "expression": "∠A + ∠D = 180°"
+    },
+    {
+      "id": "trap-test",
+      "kind": "criterion",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 8,
+      "name": [
+        "Trapezoid criterion",
+        "Трапеция · признак"
+      ],
+      "description": [
+        "For a convex quadrilateral this condition is sufficient.",
+        "Если у выпуклого четырёхугольника указанные углы в сумме дают 180° и AD не параллельна BC, это трапеция."
+      ],
+      "expression": "∠A + ∠D = 180°, AD ∦ BC"
+    },
+    {
+      "id": "para",
+      "kind": "definition",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 8,
+      "name": [
+        "Parallelogram",
+        "Параллелограмм"
+      ],
+      "description": [
+        "Condition for convex quadrilateral ABCD.",
+        "Условие для выпуклого четырёхугольника ABCD."
+      ],
+      "expression": "AB ∥ CD, AD ∥ BC"
+    },
+    {
+      "id": "para-prop",
+      "kind": "property",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 8,
+      "name": [
+        "Parallelogram property",
+        "Параллелограмм · свойство"
+      ],
+      "description": [
+        "The figure implies this relation.",
+        "Диагонали делятся точкой пересечения пополам."
+      ],
+      "expression": "AO = OC, BO = OD"
+    },
+    {
+      "id": "para-test",
+      "kind": "criterion",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 8,
+      "name": [
+        "Parallelogram criterion",
+        "Параллелограмм · признак"
+      ],
+      "description": [
+        "For a convex quadrilateral this condition is sufficient.",
+        "Если у выпуклого четырёхугольника диагонали делятся точкой пересечения пополам, это параллелограмм."
+      ],
+      "expression": "AO = OC, BO = OD"
+    },
+    {
+      "id": "rect",
+      "kind": "definition",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 8,
+      "name": [
+        "Rectangle",
+        "Прямоугольник"
+      ],
+      "description": [
+        "Condition for convex quadrilateral ABCD.",
+        "Условие для выпуклого четырёхугольника ABCD."
+      ],
+      "expression": "∠A = ∠B = ∠C = ∠D = 90°"
+    },
+    {
+      "id": "rect-prop",
+      "kind": "property",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 8,
+      "name": [
+        "Rectangle property",
+        "Прямоугольник · свойство"
+      ],
+      "description": [
+        "The figure implies this relation.",
+        "Диагонали равны."
+      ],
+      "expression": "AC = BD"
+    },
+    {
+      "id": "rect-test",
+      "kind": "criterion",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 8,
+      "name": [
+        "Rectangle criterion",
+        "Прямоугольник · признак"
+      ],
+      "description": [
+        "For a parallelogram this condition is sufficient.",
+        "Если у параллелограмма диагонали равны, это прямоугольник."
+      ],
+      "expression": "AC = BD"
+    },
+    {
+      "id": "rhomb",
+      "kind": "definition",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 8,
+      "name": [
+        "Rhombus",
+        "Ромб"
+      ],
+      "description": [
+        "Condition for convex quadrilateral ABCD.",
+        "Условие для выпуклого четырёхугольника ABCD."
+      ],
+      "expression": "AB = BC = CD = DA"
+    },
+    {
+      "id": "rhomb-prop",
+      "kind": "property",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 8,
+      "name": [
+        "Rhombus property",
+        "Ромб · свойство"
+      ],
+      "description": [
+        "The figure implies this relation.",
+        "Диагонали перпендикулярны."
+      ],
+      "expression": "AC ⟂ BD"
+    },
+    {
+      "id": "rhomb-test",
+      "kind": "criterion",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 8,
+      "name": [
+        "Rhombus criterion",
+        "Ромб · признак"
+      ],
+      "description": [
+        "For a parallelogram this condition is sufficient.",
+        "Если у параллелограмма диагонали перпендикулярны, это ромб."
+      ],
+      "expression": "AC ⟂ BD"
+    },
+    {
+      "id": "square",
+      "kind": "definition",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 8,
+      "name": [
+        "Square",
+        "Квадрат"
+      ],
+      "description": [
+        "Condition for convex quadrilateral ABCD.",
+        "Условие для выпуклого четырёхугольника ABCD."
+      ],
+      "expression": "AB = BC = CD = DA, ∠A = 90°"
+    },
+    {
+      "id": "square-prop",
+      "kind": "property",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 8,
+      "name": [
+        "Square property",
+        "Квадрат · свойство"
+      ],
+      "description": [
+        "The figure implies this relation.",
+        "Диагонали равны и перпендикулярны."
+      ],
+      "expression": "AC = BD, AC ⟂ BD"
+    },
+    {
+      "id": "square-test",
+      "kind": "criterion",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 8,
+      "name": [
+        "Square criterion",
+        "Квадрат · признак"
+      ],
+      "description": [
+        "For a parallelogram this condition is sufficient.",
+        "Если у параллелограмма диагонали равны и перпендикулярны, это квадрат."
+      ],
+      "expression": "AC = BD, AC ⟂ BD"
+    },
+    {
+      "id": "radius",
+      "kind": "definition",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 7,
+      "name": [
+        "Radius",
+        "Радиус"
+      ],
+      "description": [
+        "Radius of the circle with centre O.",
+        "Отрезок от центра до точки окружности."
+      ],
+      "expression": "OA = R"
+    },
+    {
+      "id": "diameter",
+      "kind": "definition",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 7,
+      "name": [
+        "Diameter",
+        "Диаметр"
+      ],
+      "description": [
+        "Diameter of the circle with centre O.",
+        "Хорда, проходящая через центр."
+      ],
+      "expression": "AB = 2R"
+    },
+    {
+      "id": "chord",
+      "kind": "definition",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 7,
+      "name": [
+        "Chord",
+        "Хорда"
+      ],
+      "description": [
+        "Chord of the circle with centre O.",
+        "Отрезок между двумя точками окружности."
+      ],
+      "expression": "CD"
+    },
+    {
+      "id": "arc",
+      "kind": "definition",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 7,
+      "name": [
+        "Arc",
+        "Дуга"
+      ],
+      "description": [
+        "Arc of the circle with centre O.",
+        "Часть окружности между C и D."
+      ],
+      "expression": "⌢CD"
+    },
+    {
+      "id": "secant",
+      "kind": "definition",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 7,
+      "name": [
+        "Secant",
+        "Секущая"
+      ],
+      "description": [
+        "Secant of the circle with centre O.",
+        "Прямая пересекает окружность в C и D."
+      ],
+      "expression": "GH"
+    },
+    {
+      "id": "tangent",
+      "kind": "definition",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 7,
+      "name": [
+        "Tangent",
+        "Касательная"
+      ],
+      "description": [
+        "Tangent of the circle with centre O.",
+        "Прямая касается окружности только в T."
+      ],
+      "expression": "EF ⟂ OT"
+    },
+    {
+      "id": "central",
+      "kind": "definition",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 8,
+      "name": [
+        "Central angle",
+        "Центральный угол"
+      ],
+      "description": [
+        "The vertex is the centre.",
+        "Вершина совпадает с центром окружности."
+      ],
+      "expression": "∠AOB"
+    },
+    {
+      "id": "inscribed",
+      "kind": "property",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 8,
+      "name": [
+        "Inscribed angle",
+        "Вписанный угол"
+      ],
+      "description": [
+        "An inscribed angle is half the central angle on the same arc.",
+        "Вписанный угол равен половине центрального, опирающегося на ту же дугу."
+      ],
+      "expression": "∠ACB = ∠AOB/2"
+    },
+    {
+      "id": "tangent-angle",
+      "kind": "property",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 8,
+      "name": [
+        "Angle between tangents",
+        "Угол между касательными"
+      ],
+      "description": [
+        "The radii are perpendicular to the tangents at contact.",
+        "Радиусы к точкам касания перпендикулярны касательным."
+      ],
+      "expression": "∠ATB + ∠AOB = 180°"
+    },
+    {
+      "id": "in3",
+      "kind": "definition",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 8,
+      "name": [
+        "Inscribed Triangle",
+        "Вписанный треугольник"
+      ],
+      "description": [
+        "All vertices lie on the circle.",
+        "Все вершины лежат на окружности."
+      ],
+      "expression": "OA = OB = OC"
+    },
+    {
+      "id": "out3",
+      "kind": "definition",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 8,
+      "name": [
+        "Circumscribed Triangle",
+        "Описанный треугольник"
+      ],
+      "description": [
+        "Each side is tangent to the circle.",
+        "Все стороны касаются окружности. M — точка касания."
+      ],
+      "expression": "OM ⟂ AB"
+    },
+    {
+      "id": "in4",
+      "kind": "definition",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 8,
+      "name": [
+        "Inscribed Quadrilateral",
+        "Вписанный четырёхугольник"
+      ],
+      "description": [
+        "All vertices lie on the circle.",
+        "Все вершины лежат на окружности."
+      ],
+      "expression": "OA = OB = OC = OD"
+    },
+    {
+      "id": "cyclic-prop",
+      "kind": "property",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 8,
+      "name": [
+        "Opposite angles",
+        "Противоположные углы"
+      ],
+      "description": [
+        "Opposite angles of a cyclic quadrilateral are supplementary.",
+        "У вписанного четырёхугольника противоположные углы в сумме дают 180°."
+      ],
+      "expression": "∠A + ∠C = 180°"
+    },
+    {
+      "id": "cyclic-test",
+      "kind": "criterion",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 8,
+      "name": [
+        "Cyclic criterion",
+        "Признак вписанного четырёхугольника"
+      ],
+      "description": [
+        "Supplementary opposite angles imply cyclicity for a convex quadrilateral.",
+        "Если сумма противоположных углов выпуклого четырёхугольника равна 180°, его можно вписать в окружность."
+      ],
+      "expression": "∠A + ∠C = 180°"
+    },
+    {
+      "id": "out4",
+      "kind": "definition",
+      "subject": "mathematics",
+      "domain": "geometry",
+      "min_grade": 8,
+      "name": [
+        "Circumscribed Quadrilateral",
+        "Описанный четырёхугольник"
+      ],
+      "description": [
+        "Each side is tangent to the circle.",
+        "Все стороны касаются окружности. M — точка касания."
+      ],
+      "expression": "OM ⟂ AB"
+    }
+  ],
+  "links": [
+    [
+      "statements:midpoint",
+      "statements:segment"
+    ],
+    [
+      "statements:perp",
+      "statements:midpoint"
+    ],
+    [
+      "statements:tri-scalene",
+      "formulas:P124"
+    ],
+    [
+      "statements:tri-scalene",
+      "formulas:P132"
+    ],
+    [
+      "statements:tri-isosceles",
+      "formulas:P124"
+    ],
+    [
+      "statements:tri-isosceles",
+      "formulas:P132"
+    ],
+    [
+      "statements:tri-equilateral",
+      "formulas:P124"
+    ],
+    [
+      "statements:tri-equilateral",
+      "formulas:P132"
+    ],
+    [
+      "statements:tri-acute",
+      "formulas:P124"
+    ],
+    [
+      "statements:tri-acute",
+      "formulas:P132"
+    ],
+    [
+      "statements:tri-right",
+      "formulas:P124"
+    ],
+    [
+      "statements:tri-right",
+      "formulas:P132"
+    ],
+    [
+      "statements:tri-obtuse",
+      "formulas:P124"
+    ],
+    [
+      "statements:tri-obtuse",
+      "formulas:P132"
+    ],
+    [
+      "statements:median",
+      "statements:midpoint"
+    ],
+    [
+      "statements:height",
+      "statements:distance"
+    ],
+    [
+      "statements:height",
+      "formulas:P132"
+    ],
+    [
+      "statements:triangle-bisector",
+      "statements:bisector"
+    ],
+    [
+      "statements:ratio-sin",
+      "statements:height"
+    ],
+    [
+      "statements:ratio-cos",
+      "statements:height"
+    ],
+    [
+      "statements:ratio-tg",
+      "statements:height"
+    ],
+    [
+      "statements:similar",
+      "formulas:P170"
+    ],
+    [
+      "statements:similar",
+      "formulas:P171"
+    ],
+    [
+      "statements:trap",
+      "formulas:P125"
+    ],
+    [
+      "statements:trap",
+      "formulas:P135"
+    ],
+    [
+      "statements:para",
+      "formulas:P126"
+    ],
+    [
+      "statements:para",
+      "formulas:P133"
+    ],
+    [
+      "statements:rect",
+      "formulas:P126"
+    ],
+    [
+      "statements:rect",
+      "formulas:P130"
+    ],
+    [
+      "statements:rhomb",
+      "formulas:P127"
+    ],
+    [
+      "statements:rhomb",
+      "formulas:P134"
+    ],
+    [
+      "statements:square",
+      "formulas:P127"
+    ],
+    [
+      "statements:square",
+      "formulas:P131"
+    ],
+    [
+      "statements:radius",
+      "formulas:P138"
+    ],
+    [
+      "statements:radius",
+      "formulas:P139"
+    ],
+    [
+      "statements:diameter",
+      "formulas:P138"
+    ],
+    [
+      "statements:diameter",
+      "formulas:P139"
+    ],
+    [
+      "statements:chord",
+      "formulas:P138"
+    ],
+    [
+      "statements:chord",
+      "formulas:P139"
+    ],
+    [
+      "statements:arc",
+      "formulas:P140"
+    ],
+    [
+      "statements:secant",
+      "formulas:P138"
+    ],
+    [
+      "statements:secant",
+      "formulas:P139"
+    ],
+    [
+      "statements:tangent",
+      "formulas:P138"
+    ],
+    [
+      "statements:tangent",
+      "formulas:P139"
+    ],
+    [
+      "statements:central",
+      "formulas:P141"
+    ],
+    [
+      "statements:tangent-angle",
+      "statements:tangent"
+    ],
+    [
+      "statements:in3",
+      "statements:radius"
+    ],
+    [
+      "statements:out3",
+      "statements:tangent"
+    ],
+    [
+      "statements:in4",
+      "statements:radius"
+    ],
+    [
+      "statements:out4",
+      "statements:tangent"
+    ]
   ]
 }

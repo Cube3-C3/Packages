@@ -51,7 +51,7 @@ function constantLine(row,context){const raw=row.raw;if(raw.value===undefined||r
 }
 function renderMath(row,zone,{post=false,context=null,form=null}={}){
  if(['statements','resources','geometry'].includes(row.source)){
-  zone.append(make('p',row.raw.conclusion||category(row)+(post?'':' · '+label(row.raw.description)),'caption'));return;
+  zone.append(make('p',row.raw.conclusion||row.raw.expression||category(row)+(post?'':' · '+label(row.raw.description)),'caption'));return;
  }
  if(row.source==='transformations'||row.source==='inference'){zone.append(ruleProjection(row));return;}const r=row.raw;const number=row.source==='quantities'&&r.value!==undefined?constantLine(row,context):null;if(number){zone.append(number);return;}let expr='',opts={},approx=null;if(row.source==='formulas'){renderFormula(row,zone,form||activeForm(row,post),post);return;}if(row.source==='quantities'){const sym=context?.symbol||relevanceUsages(row,feedUsages(row))[0]?.symbol||row.id;expr=sym;opts={physics:row.subject==='physics'||!!context,symbolic:!!context};}else expr=label(r.name)||row.id;if(!expr)return;
 try{if(!registry||row.source==='blocks')throw Error('no registry');if(approx){const line=make('span',null,'matchin-line');line.append(MatchinML.render(approx[0],registry,opts),make('span','≈','matchin-arrow'),MatchinML.render(approx[1],registry,opts));zone.append(line);}else zone.append(MatchinML.render(expr,registry,opts));}catch{zone.append(mathFallback(expr))}if(row.source==='quantities'&&row.subject==='physics'){const unit=unitView(row,context?.usageRole);if(unit)zone.append(unit);else if(r.value_unit)zone.append(make('span',r.value_unit,'caption'));}}

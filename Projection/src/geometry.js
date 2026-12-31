@@ -295,3 +295,87 @@ function bindSceneNavigation(stage,move,preview){
   if(Math.abs(total)>=32){spent=true;move(locked,Math.sign(total));}
  },{passive:false});
 }
+
+// Both the highlighted geometry and the displayed relation use the same pair.
+// Angle labels are model-local; no duplicated per-variant equations.
+function anglePairVariants(scene,rule){
+ return rule.pairs.map(pair=>({...rule,pair}));
+}
+function anglePairFormula(scene,rule){
+ const cfg=scene.configurations[rule.configuration];
+ const [a,b]=(rule.pair||rule.pairs[0]).map(id=>'∠'+cfg.angles.find(o=>o.id===id).label);
+ return rule.relation==='equal'?a+' = '+b:a+' + '+b+' = 180°';
+}
+function anglePairScene(scene,rule){
+ const cfg=scene.configurations[rule.configuration],pair=rule.pair||rule.pairs[0],selected=new Set(pair);
+ const figure=make('figure',null,'geometry-scene angle-pair-scene');
+ figure.dataset.case=rule.id;figure.dataset.configuration=rule.configuration;
+ const svg=geometrySvg('svg',{viewBox:scene.view_box.join(' '),role:'img',preserveAspectRatio:'xMidYMid meet',
+  'aria-label':label(rule.name)+' · '+anglePairFormula(scene,rule)});
+ figure.append(svg);
+ const point=id=>cfg.points[id];
+ for(const line of cfg.lines){
+  const [a,b]=line.points.map(point);
+  svg.append(geometrySvg('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],class:'angle-pair-line','data-line':line.id}));
+  const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy),ux=dx/d,uy=dy/d;
+  if(cfg.parallel?.includes(line.id)){
+   const x=a[0]+dx*.22,y=a[1]+dy*.22;
+   svg.append(geometrySvg('path',{d:'M '+[x-5*ux+4*uy,y-5*uy-4*ux].join(' ')+' L '+[x+3*ux,y+3*uy].join(' ')+' L '+[x-5*ux-4*uy,y-5*uy+4*ux].join(' '),class:'angle-pair-parallel'}));
+  }
+  svg.append(geometrySvg('text',{x:b[0]+8*ux+6*uy,y:b[1]+8*uy-6*ux,class:'angle-pair-line-label'},line.label));
+ }
+ for(const angle of cfg.angles){
+  const points=angle.points.map(point),[a,v,b]=points;
+  const unit=p=>{const x=p[0]-v[0],y=p[1]-v[1],d=Math.hypot(x,y);return [x/d,y/d]};
+  const u=unit(a),w=unit(b),bis=[u[0]+w[0],u[1]+w[1]],l=Math.hypot(...bis);
+  if(selected.has(angle.id)){
+   const arc=geometryAnglePath(points,20),mark=rule.relation==='supplementary'&&angle.id===pair[1]?'scene-mark-2':'scene-mark-1';
+   svg.append(geometrySvg('path',{d:arc.replace('M ','M '+v.join(' ')+' L ')+' Z',class:'angle-pair-fill '+mark}));
+   svg.append(geometrySvg('path',{d:arc,class:'scene-mark '+mark,'data-mark-for':angle.id,'data-object':angle.id}));
+  }
+  const r=30;
+  svg.append(geometrySvg('text',{x:v[0]+r*bis[0]/l,y:v[1]+r*bis[1]/l,class:'angle-pair-number'+(selected.has(angle.id)?' angle-pair-selected '+(rule.relation==='supplementary'&&angle.id===pair[1]?'scene-mark-2':'scene-mark-1'):''),'data-angle':angle.id},angle.label));
+ }
+ return figure;
+}
+
+// A page owns coordinates. The active statement selects only its marks.
+function diagramScene(group,member){
+ const {points,edges,circles,extensions={}}=group;
+ const marks=group.rules.find(r=>r.id===member.id).marks;
+ const fig=make('figure',null,'geometry-scene diagram');
+ const svg=geometrySvg('svg',{viewBox:'0 0 320 240',role:'img','aria-label':title(member)+' · '+member.raw.expression});
+ fig.append(svg);fig.dataset.case=member.id;
+ const draw=(tag,attrs,text)=>svg.append(geometrySvg(tag,attrs,text));
+ const visible=new Set(),coords=s=>[...s].map(k=>{visible.add(k);return points[k]});
+ const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+ for(const id of circles){
+  const [a,b]=coords(id);
+  draw('circle',{cx:a[0],cy:a[1],r:dist(a,b),class:'geo-base'});
+ }
+ for(const id of [...edges,...marks.filter(k=>k.length===2&&!edges.includes(k))]){
+  const [a,b]=coords(id),l=dist(a,b),x=(b[0]-a[0])/l,y=(b[1]-a[1])/l;
+  const start=extensions[id]==='both'?24:0,end=extensions[id]?24:0;
+  const A=[a[0]-x*start,a[1]-y*start],B=[b[0]+x*end,b[1]+y*end];
+  draw('line',{x1:A[0],y1:A[1],x2:B[0],y2:B[1],class:marks.includes(id)?'geo-active':'geo-base'});
+  function arrow([u,v],s){
+   const wing=k=>[u-s*8*x+k*4*y,v-s*8*y-k*4*x].join(',');
+   draw('polyline',{points:wing(1)+' '+u+','+v+' '+wing(-1),class:'geo-base'});
+  }
+  if(start)arrow(A,-1);if(end)arrow(B,1);
+ }
+ for(const id of marks){
+  if(id.length===1)visible.add(id);
+  if(id.length<3)continue;
+  const arc=id.startsWith('~'),[a,v,b]=coords(arc?id.slice(1):id);
+  const right=Math.abs((a[0]-v[0])*(b[0]-v[0])+(a[1]-v[1])*(b[1]-v[1]))<.01;
+  draw('path',{d:geometryAnglePath([a,v,b],arc?dist(a,v):right?10:21,!arc&&right),class:'geo-active'});
+ }
+ for(const k of visible){
+  const [x,y]=points[k],dx=x-160,dy=y-120,l=Math.hypot(dx,dy);
+  const offset=group.offsets?.[k]||(!l?[0,-14]:[dx*14/l,dy*14/l]);
+  draw('circle',{cx:x,cy:y,r:3.1,class:'geo-dot'});
+  draw('text',{x:x+offset[0],y:y+offset[1],class:'geo-name'},k);
+ }
+ return fig;
+}

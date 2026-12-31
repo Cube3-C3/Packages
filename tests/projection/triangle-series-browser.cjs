@@ -95,7 +95,7 @@ async function run(browser,width){
  await swipe(0,first?-100:100);
  const neighbor=page.locator('.post-layer [data-key="'+adjacent+'"]');await neighbor.waitFor();
  const player=neighbor.locator('projection-scene-player');
- const control=adjacent==='etudes:series-parallel'?neighbor.locator('.series-stage'):player.locator('canvas');
+ const control=await neighbor.locator('.series-stage').count()?neighbor.locator('.series-stage'):player.locator('canvas');
  await control.press(first?'ArrowUp':'ArrowDown');await page.waitForTimeout(320);
  await page.locator('.post-layer [data-key="etudes:'+post.id+'"] .series-stage').waitFor();
  assert.equal(await player.count(),0);

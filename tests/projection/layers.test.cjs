@@ -266,7 +266,7 @@ test('every classified item and form is reachable by first year in its subject',
  for(const row of snapshot.rows)assert.ok(year.keys.has(row.key),'Unreachable '+row.key);
  assert.equal(year.forms.size,403);
  assert.equal(year.roles.size,116);
- assert.equal(year.studies.size,11);
+ assert.equal(year.studies.size,24);
  assert.equal(year.posts.size,18);
  for(const row of snapshot.lawIndex.values()){
   assert.ok(Number.isInteger(row.raw.min_grade),row.key);
@@ -323,4 +323,23 @@ test('classified alternatives respect exact class independently of next-class pr
  api.filter.contentView='scalar';
  api.filter.grade='9';
  assert.equal(api.activeForm(law('P002')).id,'axis_delta');
+});
+
+test('geometry studies share searchable statements, relations and grade filters',async()=>{
+ const api=model(),snapshot=await api.load(fetchLocal);
+ api.install(snapshot);api.scope('geometry');api.filter.grade='all';
+ const studies=api.feed('').studies.filter(r=>r.series);
+ assert.equal(studies.length,14);
+ for(const study of studies){
+  for(const g of study.series.groups)for(const m of g.members){
+   assert.ok(api.feed(m.id).studies.some(r=>r.id===study.id),m.id);
+  }
+ }
+ for(const [term,id] of [['смежные','angles-intersecting'],['соответственные','angles-parallel'],['биссектриса','halves-distance'],['признак','quadrilaterals'],['вписанный угол','circle-angles'],['синус','height-trig']]){
+  assert.ok(api.feed(term).studies.some(r=>r.id===id),term);
+ }
+ assert.ok([...snapshot.neighbors.get('statements:height')].some(r=>r.id==='P132'));
+ api.type('statements');assert.ok(api.feed('медиана').hits.some(r=>r.id==='median'));
+ api.type('all');api.filter.grade='5';assert.ok(!api.feed('').studies.some(r=>r.id==='height-trig'));
+ api.scope('physics');assert.ok(!api.feed('').studies.some(r=>r.series?.post.scene));
 });
