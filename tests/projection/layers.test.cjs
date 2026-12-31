@@ -266,7 +266,7 @@ test('every classified item and form is reachable by first year in its subject',
  for(const row of snapshot.rows)assert.ok(year.keys.has(row.key),'Unreachable '+row.key);
  assert.equal(year.forms.size,403);
  assert.equal(year.roles.size,116);
- assert.equal(year.studies.size,24);
+ assert.equal(year.studies.size,44);
  assert.equal(year.posts.size,18);
  for(const row of snapshot.lawIndex.values()){
   assert.ok(Number.isInteger(row.raw.min_grade),row.key);
@@ -329,7 +329,7 @@ test('geometry studies share searchable statements, relations and grade filters'
  const api=model(),snapshot=await api.load(fetchLocal);
  api.install(snapshot);api.scope('geometry');api.filter.grade='all';
  const studies=api.feed('').studies.filter(r=>r.series);
- assert.equal(studies.length,14);
+ assert.equal(studies.length,34);
  for(const study of studies){
   for(const g of study.series.groups)for(const m of g.members){
    assert.ok(api.feed(m.id).studies.some(r=>r.id===study.id),m.id);
@@ -351,19 +351,19 @@ test('study collections reuse filtered studies and remain independent of the hor
  const collections=()=>api.feed('').hits.filter(r=>r.studyMembers);
  const full=api.feed('');
  const registered=snapshot.data.knowledgeContexts.study_collections;
- assert.equal(collections().length,4);
+ assert.equal(collections().length,7);
  for(const collection of collections()){
   assert.deepEqual(collection.studyMembers.map(r=>r.id),registered.find(c=>c.id===collection.id).studies);
   assert(collection.studyMembers.every(r=>full.studies.some(s=>s.key===r.key)));
  }
  assert.ok(full.hits[0].studyMembers,'a collection is visible in the ordinary feed');
  api.scope('geometry');
- assert.equal(collections().length,3);
+ assert.equal(collections().length,6);
  const triangle=collections().find(c=>c.id==='triangles');
- assert.equal(triangle.studyMembers.length,5);
+ assert.equal(triangle.studyMembers.length,7);
  const narrow=api.feed('triangle-congruence').hits.find(r=>r.key===triangle.key);
  assert.deepEqual(narrow.studyMembers.map(r=>r.id),['triangle-congruence']);
- assert.equal(api.feed('Треугольники').hits.find(r=>r.key===triangle.key).studyMembers.length,5);
+ assert.equal(api.feed('Треугольники').hits.find(r=>r.key===triangle.key).studyMembers.length,7);
  api.type('etudes');assert.ok(collections().length);
  api.type('laws');assert.equal(collections().length,0);
  api.type('all');api.filter.grade='5';assert.ok(!collections().some(r=>r.id==='triangles'&&r.studyMembers.some(m=>m.id==='height-trig')));
@@ -373,7 +373,7 @@ test('study collections reuse filtered studies and remain independent of the hor
  api.filter.unit_sys='SI';api.scope('geometry');
  api.toggleFavorite(triangle.key);api.favorites();
  assert.deepEqual(collections().map(r=>r.key),[triangle.key]);
- assert.equal(collections()[0].studyMembers.length,5);
+ assert.equal(collections()[0].studyMembers.length,7);
  assert.equal(api.feed('').studies.length,0,'favorite collection does not star individual studies');
  api.toggleFavorite(triangle.key);
  assert.equal(collections().length,0);
@@ -388,4 +388,27 @@ test('study collection registration rejects duplicate and dangling references',a
  };
  await assert.rejects(api.load(corrupted(c=>c[0].studies.push(c[0].studies[0])),scenes),/Invalid study collection/);
  await assert.rejects(api.load(corrupted(c=>c[0].studies.push('missing-study')),scenes),/Missing study/);
+});
+
+test('plane measurements share triangle studies, correct circles and contexts',async()=>{
+ const api=model(),snapshot=await api.load(fetchLocal);
+ api.install(snapshot);api.scope('geometry');api.filter.grade='all';
+ const feed=api.feed(''),members=id=>feed.hits.find(r=>r.studyMembers&&r.id===id).studyMembers;
+ assert.equal(members('axioms').length,4);
+ assert.ok(members('axioms').every(s=>s.series.groups[0].members[0].raw.kind==='axiom'));
+ for(const kind of ['area','perimeter']){
+  const study=members('triangles').find(r=>r.id==='triangle-'+kind);
+  assert.equal(members(kind+'s').length,8);
+  assert.ok(members(kind+'s').includes(study));
+ }
+ const group=members('areas')[0].series.groups[0];
+ assert.deepEqual(group.rules.map(r=>r.circle||null),[null,null,null,'IT','OA']);
+ const {A,B,C,H,I,T,O}=group.points;
+ const length=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+ const a=length(A,B),b=length(A,C),c=length(B,C),p=(a+b+c)/2;
+ const area=a*length(C,H)/2;
+ for(const value of [Math.sqrt(p*(p-a)*(p-b)*(p-c)),p*length(I,T),a*b*c/(4*length(O,A))])
+  assert.ok(Math.abs(value-area)<1e-8);
+ for(const point of [B,C])assert.ok(Math.abs(length(O,A)-length(O,point))<1e-8);
+ for(const key of ['areas','triangles'])assert.ok(api.feed('Герона').hits.some(r=>r.studyMembers&&r.id===key));
 });

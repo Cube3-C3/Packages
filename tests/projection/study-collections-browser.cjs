@@ -16,7 +16,7 @@ async function run(browser,width){
  await triangle.locator('.study-collection-expand').click();
  const layer=page.locator('.post-layer'),grid=layer.locator('.study-collection-grid');
  await grid.waitFor();
- assert.equal(await grid.locator('.study-collection-tile').count(),5);
+ assert.equal(await grid.locator('.study-collection-tile').count(),7);
  const columns=await grid.evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length);
  assert.ok(columns>=3&&columns<=5);
  const bounds=await grid.evaluate(e=>({width:e.clientWidth,scroll:e.scrollWidth}));
@@ -30,7 +30,7 @@ async function run(browser,width){
  await layer.locator('[data-key="etudes:triangle-lines"]').waitFor();
  await layer.locator('.post-back').click();
  await grid.waitFor();
- assert.equal(await grid.locator('.study-collection-tile').count(),5);
+ assert.equal(await grid.locator('.study-collection-tile').count(),7);
  await layer.locator('.post-back').click();
  await triangle.waitFor();
  const physics=feed.locator('[data-key="study-collection:mechanical-motion"]');

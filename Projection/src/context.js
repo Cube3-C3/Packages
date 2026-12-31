@@ -2,7 +2,7 @@ function title(row){if(row.source==='etudes'||row.source==='study-collection')re
 function isQuantity(row){return row.source==='quantities'&&row.type==='физическая величина'&&row.status!=='фундаментальная константа';}
 function category(row){
  if(row.source==='resources')return t('Ресурс','Resource');
- if(row.source==='statements')return label({definition:['Definition','Определение'],property:['Property','Свойство'],criterion:['Criterion','Признак']}[row.raw.kind]);
+ if(row.source==='statements')return label({axiom:['Axiom','Аксиома'],definition:['Definition','Определение'],property:['Property','Свойство'],criterion:['Criterion','Признак']}[row.raw.kind]);
  if(row.source==='etudes')return t('Этюд','Study');
  if(row.source==='study-collection')return t('Сборник этюдов','Study collection');
  return ['formulas','geometry'].includes(row.source)?(label(snapshot.data.domains?.domains?.[row.raw.domain]?.name)||row.raw.domain):row.source==='quantities'?(!isQuantity(row)?t('Константа','Constant'):t('Величина','Quantity')):row.source==='blocks'?t('Математический блок','Math block'):t('Математика','Mathematics')+' · '+familyName(row.raw.family);}

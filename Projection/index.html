@@ -505,6 +505,9 @@ html[data-projection-pointer-nav] .vertical .study-view :is(.post-back,.heart):f
 .study-collection-expand{display:block;color:var(--muted);margin:10px 12px 8px auto;padding:5px 0;text-align:right;font-size:13px}
 .study-collection-expand:hover{color:var(--text)}
 .post-layer .study-collection-card>.caption{margin:8px 0 12px}
+.geometry-scene.diagram .geo-area{fill:#4cdaca;fill-opacity:.13}
+.geometry-scene.diagram .geo-measure{font-size:16px;fill:#9eece3}
+.diagram-series .series-contexts:has(> :nth-child(5)) .series-thumb{padding-inline:1px;font-size:clamp(9px,2.4vw,11px)}
 </style></head><body><main class="app"><header id="topicBar" class="topic-bar"><section id="searchPanel" role="search" hidden>
  <div class="search-row">
   <input id="search" type="search" autocomplete="off" placeholder="Формула, величина, исследователь…" aria-label="Поиск знаний" aria-controls="searchResults">
@@ -5906,7 +5909,7 @@ function title(row){if(row.source==='etudes'||row.source==='study-collection')re
 function isQuantity(row){return row.source==='quantities'&&row.type==='физическая величина'&&row.status!=='фундаментальная константа';}
 function category(row){
  if(row.source==='resources')return t('Ресурс','Resource');
- if(row.source==='statements')return label({definition:['Definition','Определение'],property:['Property','Свойство'],criterion:['Criterion','Признак']}[row.raw.kind]);
+ if(row.source==='statements')return label({axiom:['Axiom','Аксиома'],definition:['Definition','Определение'],property:['Property','Свойство'],criterion:['Criterion','Признак']}[row.raw.kind]);
  if(row.source==='etudes')return t('Этюд','Study');
  if(row.source==='study-collection')return t('Сборник этюдов','Study collection');
  return ['formulas','geometry'].includes(row.source)?(label(snapshot.data.domains?.domains?.[row.raw.domain]?.name)||row.raw.domain):row.source==='quantities'?(!isQuantity(row)?t('Константа','Constant'):t('Величина','Quantity')):row.source==='blocks'?t('Математический блок','Math block'):t('Математика','Mathematics')+' · '+familyName(row.raw.family);}
@@ -7182,16 +7185,17 @@ function anglePairScene(scene,rule){
 // A page owns coordinates. The active statement selects only its marks.
 function diagramScene(group,member){
  const {points,edges,circles,extensions={}}=group;
- const marks=group.rules.find(r=>r.id===member.id).marks;
+ const rule=group.rules.find(r=>r.id===member.id),{marks}=rule;
  const fig=make('figure',null,'geometry-scene diagram');
  const svg=geometrySvg('svg',{viewBox:'0 0 320 240',role:'img','aria-label':title(member)+' · '+member.raw.expression});
  fig.append(svg);fig.dataset.case=member.id;
  const draw=(tag,attrs,text)=>svg.append(geometrySvg(tag,attrs,text));
  const visible=new Set(),coords=s=>[...s].map(k=>{visible.add(k);return points[k]});
  const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
- for(const id of circles){
+ if(rule.fill&&rule.fill!=='disk')draw('polygon',{points:coords(rule.fill).map(p=>p.join(',')).join(' '),class:'geo-area'});
+ for(const id of new Set([...circles,...(rule.circle?[rule.circle]:[])])){
   const [a,b]=coords(id);
-  draw('circle',{cx:a[0],cy:a[1],r:dist(a,b),class:'geo-base'});
+  draw('circle',{cx:a[0],cy:a[1],r:dist(a,b),class:(rule.circle===id?'geo-active':'geo-base')+(rule.fill==='disk'?' geo-area':'')});
  }
  for(const id of [...edges,...marks.filter(k=>k.length===2&&!edges.includes(k))]){
   const [a,b]=coords(id),l=dist(a,b),x=(b[0]-a[0])/l,y=(b[1]-a[1])/l;
@@ -7211,6 +7215,7 @@ function diagramScene(group,member){
   const right=Math.abs((a[0]-v[0])*(b[0]-v[0])+(a[1]-v[1])*(b[1]-v[1]))<.01;
   draw('path',{d:geometryAnglePath([a,v,b],arc?dist(a,v):right?10:21,!arc&&right),class:'geo-active'});
  }
+ for(const [x,y,text] of rule.labels||[])draw('text',{x,y,class:'geo-name geo-measure'},text);
  for(const k of visible){
   const [x,y]=points[k],dx=x-160,dy=y-120,l=Math.hypot(dx,dy);
   const offset=group.offsets?.[k]||(!l?[0,-14]:[dx*14/l,dy*14/l]);
@@ -8440,7 +8445,8 @@ function diagramSeries(el,row,context){
    },'series-thumb');
    b.dataset.rule=m.id;b.setAttribute('aria-label',category(m)+' · '+title(m));
    b.setAttribute('aria-pressed',String(m===(selected.get(page)||g.members[0])));
-   b.append(diagramScene(g,m),make('span',g.members.every(x=>x.raw.kind===m.raw.kind)?title(m).split(' ')[0]:category(m)));contexts.append(b);
+   const short=g.rules.find(r=>r.id===m.id).caption;
+   b.append(diagramScene(g,m),make('span',short?label(short):g.members.every(x=>x.raw.kind===m.raw.kind)?title(m).split(' ')[0]:category(m)));contexts.append(b);
   }
  }
  const vertical=studyTrack(el,index,context);
@@ -8646,7 +8652,7 @@ function validateContent(records,contexts){
   if(['resources','statements'].includes(row.source)){
    const r=row.raw;
    if(!r.name||!r.domain||!r.description||!['physics','mathematics'].includes(r.subject)||
-    (row.source==='resources'?!/^https?:$/.test(new URL(r.url).protocol):!['definition','property','criterion'].includes(r.kind)))
+    (row.source==='resources'?!/^https?:$/.test(new URL(r.url).protocol):!['definition','property','criterion','axiom'].includes(r.kind)))
     throw Error('Invalid content: '+row.key);
   }
  }
@@ -8776,6 +8782,9 @@ function validateContent(records,contexts){
       const xy=g.points?.[k];return Array.isArray(xy)&&xy.length===2&&xy.every(Number.isFinite);
      });
      if(ref.source!=='statements'||!member.raw.expression||!Array.isArray(ref.marks)||
+      (ref.circle!=null&&!valid(ref.circle,2))||
+      (ref.fill!=null&&(ref.fill==='disk'?!ref.circle:typeof ref.fill!=='string'||ref.fill.length<3||!valid(ref.fill,ref.fill.length)))||
+      (ref.labels!=null&&(!Array.isArray(ref.labels)||!ref.labels.every(l=>Array.isArray(l)&&l.length===3&&Number.isFinite(l[0])&&Number.isFinite(l[1])&&typeof l[2]==='string')))||
       !ref.marks.every(k=>valid(k,1)||valid(k,2)||valid(k,3)||k.startsWith('~')&&valid(k.slice(1),3))||
       ![...g.edges,...g.circles].every(k=>valid(k,2)&&g.points[k[0]].some((v,i)=>v!==g.points[k[1]][i])))
       throw Error('Invalid diagram '+p.id+' → '+key);

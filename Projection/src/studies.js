@@ -282,7 +282,8 @@ function diagramSeries(el,row,context){
    },'series-thumb');
    b.dataset.rule=m.id;b.setAttribute('aria-label',category(m)+' · '+title(m));
    b.setAttribute('aria-pressed',String(m===(selected.get(page)||g.members[0])));
-   b.append(diagramScene(g,m),make('span',g.members.every(x=>x.raw.kind===m.raw.kind)?title(m).split(' ')[0]:category(m)));contexts.append(b);
+   const short=g.rules.find(r=>r.id===m.id).caption;
+   b.append(diagramScene(g,m),make('span',short?label(short):g.members.every(x=>x.raw.kind===m.raw.kind)?title(m).split(' ')[0]:category(m)));contexts.append(b);
   }
  }
  const vertical=studyTrack(el,index,context);

@@ -8,7 +8,7 @@ function validateContent(records,contexts){
   if(['resources','statements'].includes(row.source)){
    const r=row.raw;
    if(!r.name||!r.domain||!r.description||!['physics','mathematics'].includes(r.subject)||
-    (row.source==='resources'?!/^https?:$/.test(new URL(r.url).protocol):!['definition','property','criterion'].includes(r.kind)))
+    (row.source==='resources'?!/^https?:$/.test(new URL(r.url).protocol):!['definition','property','criterion','axiom'].includes(r.kind)))
     throw Error('Invalid content: '+row.key);
   }
  }
@@ -138,6 +138,9 @@ function validateContent(records,contexts){
       const xy=g.points?.[k];return Array.isArray(xy)&&xy.length===2&&xy.every(Number.isFinite);
      });
      if(ref.source!=='statements'||!member.raw.expression||!Array.isArray(ref.marks)||
+      (ref.circle!=null&&!valid(ref.circle,2))||
+      (ref.fill!=null&&(ref.fill==='disk'?!ref.circle:typeof ref.fill!=='string'||ref.fill.length<3||!valid(ref.fill,ref.fill.length)))||
+      (ref.labels!=null&&(!Array.isArray(ref.labels)||!ref.labels.every(l=>Array.isArray(l)&&l.length===3&&Number.isFinite(l[0])&&Number.isFinite(l[1])&&typeof l[2]==='string')))||
       !ref.marks.every(k=>valid(k,1)||valid(k,2)||valid(k,3)||k.startsWith('~')&&valid(k.slice(1),3))||
       ![...g.edges,...g.circles].every(k=>valid(k,2)&&g.points[k[0]].some((v,i)=>v!==g.points[k[1]][i])))
       throw Error('Invalid diagram '+p.id+' → '+key);

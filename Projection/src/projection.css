@@ -504,3 +504,6 @@ html[data-projection-pointer-nav] .vertical .study-view :is(.post-back,.heart):f
 .study-collection-expand{display:block;color:var(--muted);margin:10px 12px 8px auto;padding:5px 0;text-align:right;font-size:13px}
 .study-collection-expand:hover{color:var(--text)}
 .post-layer .study-collection-card>.caption{margin:8px 0 12px}
+.geometry-scene.diagram .geo-area{fill:#4cdaca;fill-opacity:.13}
+.geometry-scene.diagram .geo-measure{font-size:16px;fill:#9eece3}
+.diagram-series .series-contexts:has(> :nth-child(5)) .series-thumb{padding-inline:1px;font-size:clamp(9px,2.4vw,11px)}
