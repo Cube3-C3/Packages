@@ -3989,7 +3989,7 @@ class Editor {
       if(direction==='right'&&(radical?pos===r.start:pos===nameEdge))return left===a.start?center(r,left):outside(r,left);
       if(direction==='left'&&pos===left&&(inside(r)||!this.spatial&&left!==r.start&&left!==end))return outside(r,radical?r.start:nameEdge);
       if(direction==='right'&&end!=null&&a.present&&pos===a.end&&(inside(r)||!this.spatial))return outside(r,end);
-      if(direction==='left'&&end!=null&&pos===end&&!inside(r)&&(!r.legacyRadical||active?.row.kind==='root-external'))return center(r,a.end);
+      if(direction==='left'&&end!=null&&pos===end&&!inside(r)&&(!r.legacyRadical||!this.spatial||active?.row.kind==='root-external'))return center(r,a.end);
     }
     return direction==='right'?this.rootDegreeExit(p,true):null;
   }

@@ -132,6 +132,11 @@ const {startBrowser}=require('./browser-harness.cjs');
  await page.keyboard.press('Home');await page.keyboard.press('ArrowUp');assert.equal(await role(),'degree');await page.keyboard.insertText('3');assert.equal((await state()).text,'sqrt(x;3)');
  await open('√x');assert.equal(await page.locator('[data-default-degree]').count(),1);
  await page.keyboard.press('Home');await page.keyboard.press('ArrowUp');assert.equal(await role(),'degree');await page.keyboard.insertText('3');assert.equal((await state()).text,'root(x;3)');
+ await open('√x');
+ for(const key of ['ArrowLeft','ArrowUp','ArrowUp'])await page.keyboard.press(key);
+ assert.equal(await role(),'degree');
+ await page.keyboard.insertText('3');assert.equal((await state()).text,'root(x;3)');
+ await page.keyboard.press('Control+z');assert.equal((await state()).text,'√x');
  await open('√x');await page.keyboard.press('ArrowUp');await page.keyboard.insertText('2');assert.equal((await state()).text,'root(x)^2');assert.equal(await page.locator('msup mroot').count(),1);
  // A retained argument list is waiting, never a confirmed expression.
  await open('root(x;3)');await page.keyboard.press('Home');await page.keyboard.press('ArrowRight');await page.keyboard.press('Backspace');
