@@ -25,16 +25,18 @@ const {startBrowser}=require('./browser-harness.cjs');
   const move=p=>page.mouse.move(p.x,p.y),press=async p=>{await move(p);await page.mouse.down({button:'right'})},up=()=>page.mouse.up({button:'right'});
   const twice=async(p,button='right')=>page.mouse.dblclick(p.x,p.y,{button,delay:35});
   const select=()=>page.evaluate(()=>{const f=Dotchin.fields[0];f.select(0,f.editor.view().text.length,null,false)});
+  const failures=[];
   for(const [text,i,expected] of [['(a+b)+c',0,'(a+b)'],['(a+b)/c',4,'(a+b)'],['c/(a+b)',2,'(a+b)'],['a^(b+c)',6,'(b+c)'],['|a+b|',0,'|a+b|'],['((a+b)+c)',1,'(a+b)']]){
     for(const mode of ['tap','down']){
-      await open(text);const p=await point(i),before=await state();
+      try{await open(text);const p=await point(i),before=await state();
       if(mode==='tap')await twice(p);
       else {await press(p);await page.mouse.move(p.x,p.bottom+9,{steps:5});await up()}
       const s=await state();assert.equal(s.selected,expected,JSON.stringify({text,mode,p,s}));
-      assert.equal(s.history,before.history);assert.equal(s.text,before.text);assert.ok(!s.column&&!s.ghost);
+      assert.equal(s.history,before.history);assert.equal(s.text,before.text);assert.ok(!s.column&&!s.ghost,JSON.stringify({text,mode,p,s}));
+      }catch(err){console.error(text,mode,err.message);failures.push(err.message);await up()}
     }
   }
-  console.log('PASS: both group gestures on main row, numerator, denominator, exponent, module and nested pair');
+  if(!failures.length)console.log('PASS: both group gestures on main row, numerator, denominator, exponent, module and nested pair');
   for(const [text,a,b,want,note] of [['(a+x)-(b+x)',3,9,'a-b',''],['x/x',0,2,'1','x ≠ 0'],['ax/(bx)',1,5,'a/b','x ≠ 0'],['x-x',0,2,'0','']]){
    for(const reverse of [false,true]){
     await open(text,reverse?standaloneUrl:url);
@@ -67,6 +69,6 @@ const {startBrowser}=require('./browser-harness.cjs');
   }
   await open('98-48');await select();await twice(await point(2));assert.ok((await state()).column);
   await page.keyboard.press('Escape');assert.equal((await state()).text,'98-48');
-  assert.deepEqual(errors,[]);console.log('PASS: forbidden cancellations, symmetric form, zero guard, independent column gesture');
+  assert.deepEqual(errors,[]);assert.deepEqual(failures,[]);console.log('PASS: forbidden cancellations, symmetric form, zero guard, independent column gesture');
  }finally{await close()}
 })().catch(err=>{console.error(err);process.exitCode=1});

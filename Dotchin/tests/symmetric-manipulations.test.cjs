@@ -67,3 +67,42 @@ for(const [text,a,b] of [['(a+b)/(a+b)',1,6],['(a+b)/(a+b)',7,0]]){
  check(o,plan(o.v,{...o.m[a],operandId:owner.id},o.m[b],o.m[b].start),'1',['(a+b) ≠ 0']);
 }
 console.log('PASS:',count,'symmetric cases including both directions, signs, domains, invalid inputs, trial, history and nested scopes');
+// Independent integer oracle. Check both the resulting values and the
+// invariant by subtraction or cross multiplication, without using the UI parser.
+let vectors=0;
+for(const [a,b] of [[2,5],[19,3],[7,7],[0,9],[111,37],[98,48]]){
+ for(const k of [1,2,3,7]){
+  for(const op of ['+','-','*','/']){
+   const frac=op==='*'||op==='/';
+   const o=init(frac?(a*k)+'/'+(b*k):a+'-'+b);
+   const p=o.s.change(o.s.selected(0,o.v.text.length),op,String(k));
+   if(frac&&k===1){assert.equal(p,undefined);vectors++;continue;}
+   const l=frac?op==='*'?a*k*k:a:a+(op==='+'?k:-k);
+   const r=frac?op==='*'?b*k*k:b:b+(op==='+'?k:-k);
+   const fmt=n=>n<0?'('+n+')':String(n);
+   assert.equal(p?.text,fmt(l)+(frac?'/':'-')+fmt(r));
+   if(frac)assert.equal(l*b,r*a);else assert.equal(l-r,a-b);
+   vectors++;
+  }
+ }
+}
+for(const t of ['(1-1)','2-1-1','1/2-0,5','1/(2-2)','0/2','(-0)']){
+ const o=init('a/b');
+ for(const op of ['/','*']){assert.ok(!o.s.change(o.s.selected(0,o.v.text.length),op,t),t);vectors++}
+}
+{
+ const o=init('x/x+y/y');
+ for(const letter of ['x','y']){
+  const v=o.e.view(),hits=v.map.filter(m=>m.char===letter);
+  const p=model(v).cancellation(...hits);assert.ok(p);
+  o.e.dispatch({...p,type:'REPLACE',preserveConditions:true});
+ }
+ assert.deepEqual(o.e.view().conditions,['x ≠ 0','y ≠ 0']);
+ assert.deepEqual(o.e.dispatch({type:'UNDO'}).conditions,['x ≠ 0']);
+ assert.deepEqual(o.e.dispatch({type:'REDO'}).conditions,['x ≠ 0','y ≠ 0']);
+ const copy=new Editor({fractionShells:true});copy.restore(o.e.snapshot());
+ assert.deepEqual(copy.view().conditions,o.e.view().conditions);
+ const reset=copy.dispatch({type:'REPLACE',start:0,end:copy.view().text.length,text:'42'});
+ assert.deepEqual(reset.conditions,[]);assert.deepEqual(copy.dispatch({type:'UNDO'}).conditions,o.e.view().conditions);vectors++;
+}
+console.log('PASS:',vectors,'independent arithmetic vectors, compound zero guards and accumulated conditions');

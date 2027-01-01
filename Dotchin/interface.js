@@ -1708,7 +1708,15 @@ function installSelectionActions(field,{isActive,isBusy,bottomLimit=()=>window.i
   };
   for(const [kind,button] of Object.entries(buttons)){
     button.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();});
-    button.addEventListener('pointerenter',()=>{if(button.disabled)return;field.selectionPreview=kind;field.paint();});
+    const hover=e=>{
+      const at=field.groupRelease;
+      if(at&&Math.hypot(e.clientX-at.x,e.clientY-at.y)<4)return;
+      field.groupRelease=null;
+      if(button.disabled||field.selectionPreview===kind)return;
+      field.selectionPreview=kind;field.paint();
+    };
+    button.addEventListener('pointerenter',hover);
+    button.addEventListener('pointermove',e=>{if(field.groupRelease)hover(e)});
     button.addEventListener('pointerleave',()=>{field.selectionPreview=null;field.paint();});
     button.addEventListener('click',e=>{
       e.stopPropagation();
@@ -1988,6 +1996,33 @@ function symmetricModel(v){
     return {start,end,text,caret:start+text.length,conditions:[...new Set(conditions)],symmetric:true};
   };
   const contains=(node,t)=>t.ancestors.includes(node.id)&&(!t.operandId||range(index.get(t.operandId)).start>=range(node).start&&range(index.get(t.operandId)).end<=range(node).end);
+  // Zero guards are local to arithmetic trees. Unresolved expressions
+  // remain explicit nonzero hypotheses rather than proven identities.
+  function zeroNode(node,view=v){
+    const spelling=k=>{const r=view.ranges.get(k.id);return dotchinCore.Editor.rangeText(view,r.start,r.end)};
+    function rational(k){
+      const a=peel(k),items=kids(a);
+      if(a.kind==='number'){
+        const s=spelling(a);
+        if(zero(s))return [0n,1n];
+        if(typeof dotchinColumn==='undefined')return null;
+        const q=dotchinColumn.parse(s)?.value;
+        return q?[q.n,q.d]:null;
+      }
+      if(a.kind==='unod'&&['-','−','+'].includes(a.parts[0].char)){
+        const q=rational(items[0]);return q&&[a.parts[0].char==='+'?q[0]:-q[0],q[1]];
+      }
+      if(!sum(a)&&!div(a)&&!mul(a))return null;
+      if(sum(a)&&items.length===2&&sign(a,items[1])===-1&&spelling(items[0])===spelling(items[1]))return [0n,1n];
+      const values=items.map(rational);
+      if(mul(a)&&values.some(q=>q?.[0]===0n))return [0n,1n];
+      if(values.some(q=>!q))return null;
+      return values.reduce(([x,y],[z,w],i)=>sum(a)?[x*w+BigInt(sign(a,items[i]))*z*y,y*w]:
+        mul(a)?[x*z,y*w]:[x*w,y*z]);
+    }
+    const q=rational(node);
+    return !!q&&(q[0]===0n||q[1]===0n);
+  }
   function cancellation(from,to){
     if(!v.complete||!from||!to||from.id===to.id||to.role==='operator'||to.fenceContact===false)return;
     for(const n of nodes.slice().reverse()){
@@ -2006,7 +2041,7 @@ function symmetricModel(v){
         if(!whole&&(!allowed(x,u)||!allowed(y,w)||raw(x)!==raw(y)))continue;
         if(!whole&&(!mul(left)&&sum(left)||!mul(right)&&sum(right)))continue;
         const cancelled=whole?left:x;
-        if(zero(raw(peel(cancelled)))||r.some(k=>zero(raw(peel(k)))))return null;
+        if(zeroNode(cancelled)||zeroNode(right))return null;
         const rest=(list,cut)=>list.filter(k=>k!==cut).map(factorText).join('*')||'1';
         const top=whole?'1':rest(l,x),bottom=whole?'1':rest(r,y);
         const conditions=r.flatMap(k=>condition(factorText(k)));
@@ -2036,19 +2071,11 @@ function symmetricModel(v){
     const p=probe.dispatch({type:'INSERT',text:t,origin:'USER'});
     if(p.rejection||!p.complete||!p.text||[...dotchinCore.walk(p.tree)].some(k=>['relation','collection','quantity','domain','function'].includes(k.kind)))return;
     const [arg]=kids(p.tree);
-    const badZero=k=>{
-      const a=peel(k),items=kids(a);
-      if(a.kind==='number')return zero(dotchinCore.Editor.rangeText(p,p.ranges.get(a.id).start,p.ranges.get(a.id).end));
-      if(mul(a))return items.some(badZero);
-      if(a.kind==='unod'&&['-','−','+'].includes(a.parts[0].char))return badZero(items[0]);
-      const spelling=x=>dotchinCore.Editor.rangeText(p,p.ranges.get(x.id).start,p.ranges.get(x.id).end);
-      return sum(a)&&items.length===2&&sign(a,items[1])===-1&&spelling(items[0])===spelling(items[1]);
-    };
-    if([...dotchinCore.walk(p.tree)].some(k=>div(k)&&badZero(kids(k)[1])))return;
+    if([...dotchinCore.walk(p.tree)].some(k=>div(k)&&zeroNode(kids(k)[1],p)))return;
     if(!arg||!['number','variable','binod','unod','expression'].includes(arg.kind))return;
     const [a,b]=kids(n).map(auto),frac=div(n);
     const operand=known(t)||arg.kind==='variable'?t:'('+t+')';
-    if(frac&&(badZero(arg)||zero(raw(peel(b)))))return;
+    if(frac&&(zeroNode(arg,p)||zeroNode(b)))return;
     const numeric=s=>{
       const q=dotchinColumn.parse(s.replace(/^[-+]/,''));
       return q&&{n:s.startsWith('-')?-q.value.n:q.value.n,d:q.value.d};
@@ -2100,7 +2127,7 @@ function installSymmetricActions(field){
     if(!session)return;
     const {model,node,revision}=session;
     apply.disabled=true;session.event=null;result.textContent='';
-    if(revision!==editor.revision)return close(false);
+    if(revision!==editor.revision||field.column||field.removed||field.softDeleted||field.taskCompleted)return close(false);
     if(!value.value.trim())return;
     const plan=model.change(node,operation.value,value.value);
     const invalid=()=>{result.textContent=model.div(node)?'Нужен допустимый ненулевой множитель':'Проверьте компонент';};
@@ -2148,6 +2175,8 @@ function installSymmetricActions(field){
     if(start===end)return;
     const hit=unitAt(field,x,y);
     if(!hit||hit.start<start||hit.end>end)return;
+    const base=rect(field.content),r=hit.rect;
+    if(x<base.left+r.left-4||x>base.left+r.right+4||y<base.top+r.top-4||y>base.top+r.bottom+4)return;
     const v=editor.view(),model=symmetricModel(v),node=model.selected(start,end);
     if(node)first={model,node,start,end,revision:v.revision,time:now,x,y};
   },true);
@@ -2361,6 +2390,7 @@ function installObjectDrag(field,viewport){
   }
   viewport.addEventListener('contextmenu',e=>e.preventDefault());
   viewport.addEventListener('pointerdown',e=>{
+    field.groupRelease=null;
     if(e.button!==2){operatorPress=null;lastOperatorTap=lastFenceTap=null;return;}
     if(field.taskCompleted||field.composing||field.removed||field.softDeleted||drag)return;
     e.preventDefault();field.focus();
@@ -2433,7 +2463,7 @@ function installObjectDrag(field,viewport){
     if(!drag||e.pointerId!==drag.id)return;
     move(e);if(!drag)return;
     const {plan,v,group,from}=drag;
-    if(drag.groupGesture){clear();field.select(group.start,group.end,null,false);return;}
+    if(drag.groupGesture){field.groupRelease={x:e.clientX,y:e.clientY};clear();field.select(group.start,group.end,null,false);return;}
     if(group&&!drag.moved&&e.button===2){
       const t=Date.now(),twice=lastFenceTap?.id===from.id&&lastFenceTap.revision===v.revision&&t-lastFenceTap.t<450;
       lastFenceTap=twice?null:{id:from.id,revision:v.revision,t};
@@ -2729,7 +2759,7 @@ function installColumnMode(field){
     const v=editor.view(),p=dotchinColumn.plan(v,id,editor.registry.limits.digits);
     if(!p)return false;
     if(p.error){message(p.error);return false;}
-    const event={type:'REPLACE',start:p.start,end:p.end,text:p.replacement,origin:'USER'};
+    const event={type:'REPLACE',start:p.start,end:p.end,text:p.replacement,origin:'USER',preserveConditions:true};
     const trial=new editor.constructor({registry:editor.registry,fractionShells:editor.fractionShells});
     trial.restore(editor.snapshot());
     const next=trial.dispatch(event),visible=t=>!t.autoGroup?.mandatory;
