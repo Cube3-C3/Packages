@@ -7682,6 +7682,7 @@ function objectPlan(v,from,to,pos,overflow=0){
   }
   if(to.role==='operator'||to.fenceContact===false)return;
   if(hi(a)<=lo(b)||hi(b)<=lo(a)){
+    if(raw(a)===raw(b))return;
     const [x,y]=lo(a)<lo(b)?[a,b]:[b,a],left=raw(y),gap=between(x,y),right=raw(x);
     const start=a===x?left.length+gap.length:0;
     return contact(replace(lo(x),hi(y),left+gap+right),b,start,start+raw(a).length);
@@ -8086,7 +8087,7 @@ function installObjectDrag(field,viewport){
     const next=trial.dispatch(event);
     const requested=v.map.filter(m=>authored(m)&&m.end<=plan.start).map(m=>m.char).join('')+plan.text+
       v.map.filter(m=>authored(m)&&m.start>=plan.end).map(m=>m.char).join('');
-    if(next.rejection||plan.symmetric&&!next.complete||next.text!==expected&&next.map.filter(authored).map(m=>m.char).join('')!==requested)return preview(null);
+    if(next.rejection||next.text===v.text||plan.symmetric&&!next.complete||next.text!==expected&&next.map.filter(authored).map(m=>m.char).join('')!==requested)return preview(null);
     const before=screenFrame(drag.preview||field);
     discard();
     const old=to&&rangeBox(field,plan.contact?.oldStart??to.start,plan.contact?.oldEnd??to.end);

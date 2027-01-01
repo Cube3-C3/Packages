@@ -106,3 +106,8 @@ for(const t of ['(1-1)','2-1-1','1/2-0,5','1/(2-2)','0/2','(-0)']){
  assert.deepEqual(reset.conditions,[]);assert.deepEqual(copy.dispatch({type:'UNDO'}).conditions,o.e.view().conditions);vectors++;
 }
 console.log('PASS:',vectors,'independent arithmetic vectors, compound zero guards and accumulated conditions');
+for(const text of ['(a+x)/(b+x)','x/(a+x)','x/(x+1)','(a+x)/(a+x)']){
+ const o=init(text),hits=o.m.filter(t=>t.char==='x');
+ for(const [a,b] of [hits,[...hits].reverse()])assert.equal(plan(o.v,a,b,b.start),undefined,text+' must not commit an identical swap');
+}
+console.log('PASS: 8 no-op swap routes across hidden fraction shells');
