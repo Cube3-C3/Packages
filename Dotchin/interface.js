@@ -313,10 +313,13 @@ function columnTable(session){
   table.setAttribute('data-column-owner',p.owner);
   table.setAttribute('align','baseline 2');
   table.setAttribute('columnspacing','0em');
-  table.setAttribute('rowspacing','0em');
+  table.setAttribute('rowspacing','.10em');
   const cell=(value,cls='',attrs={})=>{
-    const token=math('mtext');token.textContent=value||'\u00a0';
+    // An invisible digit reserves the exact same glyph box before entry.
+    // NBSP collapses to a short or zero-height MathML result row.
+    const token=math('mtext');token.textContent=value||'0';
     const td=math('mtd',token);if(cls)td.setAttribute('class',cls);
+    td.classList.toggle('column-empty',!value);
     for(const [k,v] of Object.entries(attrs))td.setAttribute(k,String(v));return td;
   };
   const makeRow=(lead,items,cls)=>{
@@ -338,7 +341,7 @@ function columnTable(session){
   updateColumnTable(table,session);return table;
 }
 function updateColumnTable(table,session){
-  const set=(n,value)=>{n.firstElementChild.textContent=value||'\u00a0';};
+  const set=(n,value)=>{n.firstElementChild.textContent=value||'0';n.classList.toggle('column-empty',!value);};
   for(const n of table.querySelectorAll('[data-column-carry]')){
     const value=session.marks.get(Number(n.getAttribute('data-column-carry')));
     set(n,value?value<0?'−'+(-value):String(value):'');
@@ -881,7 +884,7 @@ function enclosureMetrics(axis,top,bottom,em,stacked=false){
 // MathML rows include struts, hidden fences and script padding. Measure
 // the visible edge of the contents after settling each inner fraction.
 function fractionInk(row,outline){
-  const selector='mi,mn,mo,mtext,.math-hole,.enclosure-root,[data-fence],[data-logic-brace]';
+  const selector='mi,mn,mo,mtext,.math-hole,.enclosure-root,[data-fence],[data-logic-brace],[data-column-owner]';
   const leaves=row.matches(selector)?[row]:Array.from(row.querySelectorAll(selector));
   const boxes=leaves.filter(n=>!n.closest('.zone-fence,[data-default-degree]'))
     .map(n=>outline(n)||rect(n)).filter(r=>r.bottom>r.top);
@@ -909,6 +912,10 @@ function enclosureAxis(n){
   if(n.localName==='mfrac'&&n.firstElementChild&&n.lastElementChild){
     return {axis:fractionMid(n.firstElementChild,n.lastElementChild),stacked:true};
   }
+  if(n.hasAttribute?.('data-column-owner')){
+    const r=rect(n.querySelector('.column-operand')||n);
+    return {axis:(r.top+r.bottom)/2,stacked:true};
+  }
   if(['msub','msup','msubsup','mroot','msqrt','mover'].includes(n.localName))return enclosureAxis(n.firstElementChild);
   if(['mi','mn','mo','mtext'].includes(n.localName)){
     const r=rect(n);return r.height?{axis:(r.top+r.bottom)/2,stacked:false}:null;
@@ -921,8 +928,8 @@ function enclosureFor(nodes,em,axisHint=null){
   const axes=content.map(enclosureAxis).filter(Boolean),a=axes.find(x=>x.stacked)||axes[0];
   const axis=a?.stacked?a.axis:axisHint??a?.axis??0;
   // Only structures can expand the nominal register. Ordinary glyphs cannot.
-  const structural=content.filter(n=>n.matches?.('mfrac,msup,msub,msubsup,mroot,msqrt,mover,mpadded')||
-    n.querySelector?.('mfrac,msup,msub,msubsup,mroot,msqrt,mover,[data-fence]'));
+  const structural=content.filter(n=>n.matches?.('mfrac,msup,msub,msubsup,mroot,msqrt,mover,mpadded,[data-column-owner]')||
+    n.querySelector?.('mfrac,msup,msub,msubsup,mroot,msqrt,mover,[data-fence],[data-column-owner]'));
   const extent=structural.map(rect).filter(r=>r.height>0);
   const top=Math.min(axis-em*.45,...extent.map(r=>r.top));
   const bottom=Math.max(axis+em*.45,...extent.map(r=>r.bottom));

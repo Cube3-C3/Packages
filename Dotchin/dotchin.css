@@ -113,7 +113,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .column-mode .selection-actions{display:none!important}
 .column-mode .grip{cursor:default}
 .formula .column-arithmetic{padding:.12em .22em;outline:1px solid #a6b69b50;border-radius:.2em;color:var(--ink)}
-.formula .column-arithmetic mtd{padding:0 .065em;text-align:center;min-width:.48em}
+.formula .column-arithmetic mtd{padding:.055em .065em;text-align:center;min-width:.48em}
 .formula .column-arithmetic .column-separator{min-width:.12em;padding:0}
 .formula .column-arithmetic .column-marks mtd{font-size:.52em;height:1.55em;color:var(--draft);cursor:pointer}
 .formula .column-arithmetic .column-mark:hover{background:#a6b69b25}
@@ -126,3 +126,5 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .formula .column-arithmetic .column-marks .column-mark{min-width:1.2em}
 .formula .column-arithmetic .column-result-sign{min-width:.48em}
 .column-mode .state{background:var(--selected)}
+.formula .column-arithmetic .column-empty>mtext{visibility:hidden}
+.formula .column-arithmetic .column-result mtd{padding-top:.10em;padding-bottom:.055em}

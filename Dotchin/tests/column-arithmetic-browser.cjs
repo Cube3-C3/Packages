@@ -31,6 +31,16 @@ const {startBrowser}=require('./browser-harness.cjs');
   await clickOp(1);let s=await state();
   assert.ok(s.mode&&s.localRows===2&&s.resultLine&&!s.caretHidden&&s.caretRole==='column-result'&&s.input,JSON.stringify(s));
   assert.equal(s.text,before.text);assert.equal(s.revision,before.revision);assert.equal(s.history,before.history);
+  const geometry=await page.evaluate(()=>{
+    const f=Dotchin.fields[0],table=f.formula.querySelector('[data-column-owner]'),r=n=>{const b=n.getBoundingClientRect();return {top:b.top,bottom:b.bottom,height:b.height,left:b.left,right:b.right};};
+    const operands=[...table.querySelectorAll('.column-operand')].map(r),result=r(table.querySelector('.column-result')),caret=r(f.caret),box=r(table);
+    const fences=f.enclosureInk.filter(x=>x.svg.dataset.enclosurePart==='fence').map(x=>r(x.svg));
+    return {operands,result,caret,box,fences};
+  });
+  assert.ok(geometry.result.height>=geometry.operands[0].height*.8,JSON.stringify(geometry));
+  assert.ok(geometry.operands[0].bottom<=geometry.operands[1].top+.5,JSON.stringify(geometry));
+  assert.ok(geometry.caret.top>=geometry.result.top-1&&geometry.caret.bottom<=geometry.box.bottom+1,JSON.stringify(geometry));
+  assert.ok(geometry.fences.length===2&&geometry.fences.every(r=>r.bottom>=geometry.result.bottom-2),JSON.stringify(geometry));
   await page.screenshot({path:'/tmp/dotchin-column.png'});
   const carry=page.locator('[data-column-carry="1"]');
   await carry.click();s=await state();assert.deepEqual(s.marks,[[1,1]]);
