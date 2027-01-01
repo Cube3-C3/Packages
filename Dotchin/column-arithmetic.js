@@ -30,10 +30,119 @@ const dotchinColumn=(()=>{
   }
   const digit=(n,i)=>i<n.prefix.length?n.prefix[i]:n.period?n.period[(i-n.prefix.length)%n.period.length]:'0';
   const lcm=(a,b)=>a/gcd(a,b)*b;
+  const operation=c=>['*','×','·'].includes(c)?'*':[':','/','÷'].includes(c)?'/':c==='−'?'-':c;
+  const digits=n=>BigInt(n.integer+n.prefix);
+  function fixed(x,s){
+    const t=String(x).padStart(s+1,'0');
+    return s?t.slice(0,-s)+','+t.slice(-s):t;
+  }
+  function shifted(n,k){
+    const s=n.prefix.length-k;
+    return fixed(digits(n)*ten(Math.max(0,-s)),Math.max(0,s));
+  }
+  function products(a,b){
+    return [...(b.integer+b.prefix)].reverse().map((d,i)=>{
+      const scale=a.prefix.length+b.prefix.length-i;
+      const str=fixed(digits(a)*BigInt(d),Math.max(0,scale));
+      return {right:-scale,text:str.replace(',',''),i};
+    });
+  }
+  // With the full dividend consumed, a repeated remainder uniquely determines
+  // all subsequent steps. decimal() already bounds the quotient at that point.
+  function division(a,b,answer,k){
+    const left=shifted(a,k),right=shifted(b,k);
+    const divisor=BigInt(right),source=left.replace(',','');
+    const start=left.split(',')[0].length-answer.integer.length;
+    let rest=BigInt(source.slice(0,start)||0);
+    const steps=[];
+    for(const q of answer.integer+answer.prefix+answer.period){
+      const end=start+steps.length,down=source[end]||'0';
+      const product=BigInt(q)*divisor;
+      rest=rest*10n+BigInt(down)-product;
+      steps.push({q,end,down,product:String(product),rest:String(rest)});
+    }
+    return {left,right,steps};
+  }
+  class Work{
+    constructor(p){
+      this.plan=p;this.cells=new Map();this.marks=new Map();this.log=[];
+      this.index=0;this.note=null;this.rejected=null;this.complete=false;
+      this.pair=1;this.a=p.operands[0];this.b=p.operands[1];this.shift=0;
+      if(p.op==='*')this.multiply();else this.divide();
+    }
+    multiply(){
+      const {a,b}=this;
+      this.scale=a.prefix.length+b.prefix.length;
+      this.total=fixed(digits(a)*digits(b),this.scale);
+      this.options=[products(a,b),products(b,a)];this.done=[];
+      this.begin('partial',this.options[0][0].right);
+    }
+    divide(){
+      const {a,b,shift}=this;
+      this.div=division(a,b,this.plan.answer,Math.max(shift,b.prefix.length));
+      this.step=0;this.begin('quotient',0);
+    }
+    movePoint(delta){
+      if(this.plan.op!=='/'||this.index||!Number.isInteger(delta)||Math.abs(this.shift+delta)>128)return;
+      this.shift+=delta;this.note=null;this.divide();
+    }
+    begin(phase,right){
+      this.phase=phase;this.right=right;this.typed='';this.marks.clear();this.note=null;
+    }
+    get cursor(){return this.complete?null:this.right+this.typed.length;}
+    get candidates(){
+      return this.options.flat().filter(o=>o.right===this.right&&o.text.endsWith(this.typed));
+    }
+    move(dx){
+      if(this.phase!=='partial'||this.typed)return;
+      const positions=this.options.flat().map(o=>o.right).filter(x=>dx*(x-this.right)>0);
+      if(positions.length)this.right=dx>0?Math.min(...positions):Math.max(...positions);
+      this.note=null;this.rejected=null;
+    }
+    mark(i){this.note=this.note===i?null:i;}
+    backspace(){
+      if(this.note!=null){this.marks.delete(this.note);this.note=null;return;}
+      if(!this.index)return;
+      const log=this.log.slice(0,-1),shift=this.shift;
+      Object.assign(this,new Work(this.plan));this.movePoint(shift);
+      for(const [right,c] of log){this.right=right;this.enter(c);}
+    }
+    enter(c){
+      if(this.complete)return false;
+      if(this.note!=null&&/^\d$/.test(c)){
+        this.marks.set(this.note,c);this.note=null;this.rejected=null;return true;
+      }
+      const s=this.div?.steps[this.step],partial=this.phase==='partial';
+      const target=partial?null:this.phase==='sum'?this.total.replace(',',''):this.phase==='quotient'?s.q:s[this.phase];
+      const next=c==='Enter'?this.typed:c+this.typed;
+      const valid=partial?this.candidates.filter(o=>o.text.endsWith(next)):[];
+      if(c==='Enter'?(!partial||!valid.some(o=>o.text===next)):
+        !/^\d$/.test(c)||(partial?!valid.length:!target.endsWith(next))){this.rejected=c;return false;}
+      this.log.push([this.right,c]);this.index++;this.typed=next;this.rejected=null;
+      if(partial){
+        if(c!=='Enter'&&valid.some(o=>o.text!==next))return true;
+        this.done.push({right:this.right,text:next});
+        this.options=this.options.filter(list=>list.some(o=>valid.includes(o)&&o.text===next))
+          .map(list=>list.filter(o=>o.right!==this.right));
+        if(this.options[0].length)this.begin('partial',this.options[0][0].right);
+        else this.begin('sum',-this.scale);
+      }else if(target===next){
+        this.marks.clear();
+        if(this.phase==='sum'){
+          if(++this.pair===this.plan.operands.length)this.complete=true;
+          else{this.a=parse(this.total);this.b=this.plan.operands[this.pair];this.multiply();}
+        }else if(this.phase==='quotient')this.begin('product',0);
+        else if(this.phase==='product')this.begin('rest',0);
+        else if(++this.step===this.div.steps.length)this.complete=true;
+        else this.begin('quotient',0);
+      }
+      return true;
+    }
+  }
   function plan(view,operatorId,limit=128){
     if(!view.complete||view.drafts.length||view.logicalDraft)return null;
     const operator=view.map.find(t=>t.id===operatorId);
-    if(!operator||operator.draft||operator.role!=='operator'||!['+','-','−'].includes(operator.char))return null;
+    if(!operator||operator.draft||operator.role!=='operator'||!['+','-','*','/'].includes(operation(operator.char)))return null;
     const find=n=>n.kind==='binod'&&n.parts.some(p=>p.id===operatorId)?n:
       n.parts.filter(p=>p.kind).map(find).find(Boolean);
     const owner=find(view.tree);if(!owner)return null;
@@ -48,15 +157,17 @@ const dotchinColumn=(()=>{
       last=parts.findIndex(p=>p.kind&&view.ranges.get(p.id)?.end===end);
       if(first<0||last<=first||at<=first||at>=last)return null;
     }
-    const op=operator.char==='+'?'+':'-';
-    if(op==='-'&&last-first!==2)return null;
+    const op=operation(operator.char);
+    if((op==='-'||op==='/')&&last-first!==2)return null;
     // a-b+c cannot be replaced with a-(b+c); the prior sign governs
     // the left operand, so the chosen range is not an independent sum.
-    if(first>0&&['-','−','±'].includes(parts[first-1]?.char))return null;
+    if(first>0&&['-','−','±',':','/','÷'].includes(parts[first-1]?.char))return null;
     const operands=[];
     for(let i=first;i<=last;i++){
-      const p=parts[i];
-      if((i-first)%2){if(p.role!=='operator'||(op==='+'?p.char!=='+':!['-','−'].includes(p.char)))return null;continue;}
+      let p=parts[i];
+      if(op==='/'&&p.kind==='expression'&&p.parts.length===3&&
+         view.map.find(t=>t.id===p.parts[0].id)?.autoGroup?.mandatory)p=p.parts[1];
+      if((i-first)%2){if(p.role!=='operator'||operation(p.char)!==op)return null;continue;}
       if(p.kind!=='number')return null; // no UNOD, quantity or other operand
       const range=view.ranges.get(p.id);
       if(!range?.ids.length)return null;
@@ -65,6 +176,17 @@ const dotchinColumn=(()=>{
       operands.push({...n,id:p.id,range});
     }
     if(operands.length<2)return null;
+    if(op==='*'||op==='/'){
+      if(operands.some(n=>n.period))return {error:'Нужны целые или конечные десятичные операнды'};
+      if(op==='/'&&!digits(operands[1]))return {error:'Деление на ноль невозможно'};
+      const value=operands.slice(1).reduce((a,{value:b})=>op==='*'?ratio(a.n*b.n,a.d*b.d):ratio(a.n*b.d,a.d*b.n),operands[0].value);
+      const answer=decimal(value,limit);
+      if(!answer||answer.integer.length>limit||op==='*'&&operands.reduce((k,n)=>k+n.prefix.length,0)>limit)
+        return {error:'Превышен предел разрядов столбика'};
+      return {owner:owner.id,operatorId,first,last,start:view.ranges.get(parts[first].id).start,
+        end:view.ranges.get(parts[last].id).end,op,operands,answer,replacement:answer.raw,
+        revision:view.revision,source:view.text,work:true};
+    }
     const value=operands.slice(1).reduce((a,b)=>add(a,b.value,op==='+'?1n:-1n),operands[0].value);
     const answer=decimal(value,limit);if(!answer)return {error:'Результат превышает предел длины периодической записи'};
     const replacement=answer.negative?'('+answer.raw+')':answer.raw;
@@ -91,6 +213,7 @@ const dotchinColumn=(()=>{
   }
   class Session{
     constructor(plan){
+      if(plan.work)return new Work(plan);
       this.plan=plan;this.cells=new Map();this.marks=new Map();this.index=0;this.rejected=null;
     }
     get cursor(){return this.plan.slots[this.index]??null;}
@@ -109,6 +232,6 @@ const dotchinColumn=(()=>{
       this.marks.set(i,this.plan.op==='+'?next:-next);
     }
   }
-  return {parse,decimal,plan,Session};
+  return {parse,decimal,plan,Session,shifted};
 })();
 if(typeof module!=='undefined')module.exports=dotchinColumn;

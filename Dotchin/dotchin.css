@@ -128,3 +128,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .column-mode .state{background:var(--selected)}
 .formula .column-arithmetic .column-empty>mtext{visibility:hidden}
 .formula .column-arithmetic .column-result mtd{padding-top:.10em;padding-bottom:.055em}
+.formula .column-work .column-current{background:#a6b69b38;outline:1px solid var(--selected)}
+.formula .column-work .corner{border-left:1.5px solid var(--ink)}
+.formula .column-work :is(.quotient,.difference){border-top:1.5px solid var(--ink);color:var(--selected)}
+.formula .column-work [data-point]{cursor:ew-resize;color:var(--selected);padding:0 .06em}

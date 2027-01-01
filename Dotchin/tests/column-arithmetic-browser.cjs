@@ -19,7 +19,7 @@ const {startBrowser}=require('./browser-harness.cjs');
       localRows:t?.querySelectorAll('.column-operand').length,resultLine:!!t?.querySelector('.column-result')};
   });
   const clickOp=async(i=0,move=false)=>{
-    const id=await page.evaluate(i=>Dotchin.fields[0].editor.view().map.filter(m=>m.role==='operator'&&['+','-','−'].includes(m.char))[i]?.id,i);
+    const id=await page.evaluate(i=>Dotchin.fields[0].editor.view().map.filter(m=>m.role==='operator'&&['+','-','−','*',':'].includes(m.char))[i]?.id,i);
     const l=page.locator('[data-unit="glyph:'+id+'"]');const box=await l.boundingBox();
     assert.ok(box,'operator visible');const x=box.x+box.width/2,y=box.y+box.height/2;
     if(move){await page.mouse.move(x,y);await page.mouse.down({button:'right'});await page.mouse.move(x+8,y);await page.mouse.up({button:'right'});return;}
@@ -71,6 +71,20 @@ const {startBrowser}=require('./browser-harness.cjs');
   await open('x-2+3');await clickOp(1);assert.equal((await state()).mode,false);
   await open('2+(-3)');await clickOp();assert.equal((await state()).mode,false);
   await open('1+2');await clickOp(0,true);assert.equal((await state()).mode,false);
+  await open('12*34');await clickOp();assert.ok((await state()).mode,JSON.stringify(errors));
+  await page.locator('[data-column-carry="1"]').click();await type('7');assert.deepEqual((await state()).marks,[[1,'7']]);
+  await page.keyboard.press('ArrowLeft');await type('63');assert.deepEqual((await state()).marks,[]);
+  await type('84804');assert.equal((await state()).text,'408');
+  await page.keyboard.press('Control+z');assert.equal((await state()).text,'12*34');
+  await open('1:6',standaloneUrl);await clickOp();await type('0011646');
+  await page.locator('[data-column-carry]').first().click();await type('5');
+  assert.deepEqual((await state()).marks,[[0,'5']]);await type('63');assert.deepEqual((await state()).marks,[]);
+  await type('4');assert.equal((await state()).text,'0,1(6)');
+  await open('12/3');
+  const bar=await page.evaluate(()=>{const r=Dotchin.fields[0].enclosureInk.find(o=>o.svg.dataset.enclosurePart==='fraction-bar').svg.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]});
+  for(let i=0;i<2;i++)await page.mouse.click(...bar,{button:'right'});
+  assert.ok((await state()).mode,JSON.stringify(errors));await type('4210');assert.equal((await state()).text,'4');
+  console.log('PASS: multiplication, division, reversed partial order, notes, repeating result, fraction bar');
   assert.deepEqual(errors,[]);
   console.log('PASS: right-click gestures, inline column geometry, RTL caret and rejection, carry/borrow, lock, cancel, atomic undo, chain, negative, decimal and periodic, standalone');
  }finally{await close();}

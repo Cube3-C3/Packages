@@ -307,6 +307,78 @@ function plainTail(field,v){
 }
 // A single projection of the child session. Decimal separators have their
 // own columns; a periodic tail is shown as one common cycle, never truncated.
+function workTable(w,table,cell){
+  const p=w.plan,op=cell(p.op==='*'?'×':'÷','column-operator',{'data-column-close':p.operatorId});
+  const blank=()=>cell(''),row=(cells,cls='')=>{
+    const tr=math('mtr',...cells);tr.setAttribute('class',cls);table.append(tr);
+  };
+  const mark=i=>cell(w.marks.get(i)||'','column-mark'+(w.note===i?' column-current':''),{'data-column-carry':i});
+  const digit=(d,active=false)=>cell(d,'column-digit'+(active&&w.note==null?' column-current':''));
+  const span=(n,fn)=>Array.from({length:n},(_,i)=>fn(i));
+  table.classList.add('column-work');table.dataset.phase=w.phase;
+  if(p.op==='*'){
+    const left=Math.max(w.total.split(',')[0].length,w.a.integer.length,w.b.integer.length)+1;
+    const line=(lead,fn,cls)=>{
+      const cells=[lead];
+      for(let j=left-1;j>=-w.scale;j--){
+        if(j===-1)cells.push(cell(cls==='column-marks'?'':',','column-separator'));
+        cells.push(fn(j));
+      }
+      row(cells,cls);
+    };
+    line(blank(),j=>mark(left-1-j),'column-marks');
+    for(const n of [w.a,w.b])line(n===w.b?op:blank(),j=>digit(j>=0?n.integer.at(-1-j):n.prefix[-1-j]),'column-operand');
+    const parts=[...w.done,{right:w.right,text:w.typed}];
+    parts.forEach(({text,right},i)=>line(i===1&&w.phase==='sum'&&i<w.done.length?cell('+'):blank(),j=>{
+      const k=j-right;
+      return digit(k>=0?text.at(-1-k):j>=0?'0':'',i===w.done.length&&j===w.cursor);
+    },!i||i===w.done.length&&w.phase==='sum'?'column-result':''));
+  }else{
+    const d=w.div,steps=d.steps,s=steps[w.step],a=p.answer;
+    const left=w.index?d.left:dotchinColumn.shifted(w.a,w.shift);
+    const right=w.index?d.right:dotchinColumn.shifted(w.b,w.shift);
+    const L=Math.max(left.replace(',','').length,s.end+1),R=Math.max(right.replace(',','').length,w.step+1);
+    const point=(side)=>cell(',','column-separator',w.index?{}:{'data-point':side});
+    const number=(str,len,side)=>{
+      const chars=str.replace(',',''),pos=str.split(',')[0].length;
+      const cells=span(len,i=>digit(chars[i]));
+      if(str.includes(',')||!w.index)cells.splice(pos,0,point(side));
+      else cells.push(blank());
+      return cells;
+    };
+    const pad=n=>span(n,blank);
+    const marks=span(R,i=>i<right.replace(',','').length?mark(i):blank());
+    marks.splice(right.split(',')[0].length,0,blank());
+    row([...pad(L+2),blank(),...marks],'column-marks');
+    op.classList.add('corner');
+    row([blank(),...number(left,L,'left'),op,...number(right,R,'right')],'column-operand');
+    const quotient=span(R,i=>{
+      const active=i===w.step&&w.phase==='quotient';
+      const td=digit(i<w.step||i===w.step&&!active?steps[i].q:'',active);
+      if(a.period&&i>=a.integer.length+a.prefix.length)td.classList.add('column-repeated');
+      return td;
+    });
+    quotient.splice(a.integer.length,0,w.step>=a.integer.length?cell(',','column-separator'):blank());
+    quotient.unshift(blank());quotient.forEach(td=>td.classList.add('quotient'));
+    for(let i=0;i<=w.step;i++){
+      const t=steps[i],current=i===w.step;
+      const work=(phase,text)=>{
+        const active=current&&w.phase===phase;
+        const cells=span(L,j=>{
+          const k=t.end-j;
+          const td=digit(k>=0?text.at(-1-k):phase==='rest'&&!current&&k===-1?steps[i+1].down:'',active&&k===w.cursor);
+          if(phase==='rest'&&k>=0&&k<Math.max(t.product.length,t.rest.length))td.classList.add('difference');
+          return td;
+        });
+        cells.splice(left.split(',')[0].length,0,blank());
+        row([phase==='product'?cell('−'):blank(),...cells,...(!i&&phase==='product'?quotient:[])]);
+      };
+      work('product',!current||w.phase==='rest'?t.product:w.phase==='product'?w.typed:'');
+      if(!current||w.phase==='rest')work('rest',current?w.typed:t.rest);
+    }
+  }
+  return table;
+}
 function columnTable(session){
   const p=session.plan,table=math('mtable');
   table.classList.add('column-arithmetic');
@@ -322,6 +394,7 @@ function columnTable(session){
     td.classList.toggle('column-empty',!value);
     for(const [k,v] of Object.entries(attrs))td.setAttribute(k,String(v));return td;
   };
+  if(p.work)return workTable(session,table,cell);
   const makeRow=(lead,items,cls)=>{
     const tr=math('mtr',lead);
     items.forEach((item,i)=>{
@@ -341,6 +414,7 @@ function columnTable(session){
   updateColumnTable(table,session);return table;
 }
 function updateColumnTable(table,session){
+  if(session.plan.work){table.classList.toggle("column-rejected",session.rejected!=null);return;}
   const set=(n,value)=>{n.firstElementChild.textContent=value||'0';n.classList.toggle('column-empty',!value);};
   for(const n of table.querySelectorAll('[data-column-carry]')){
     const value=session.marks.get(Number(n.getAttribute('data-column-carry')));
@@ -1967,8 +2041,10 @@ function installObjectDrag(field,viewport){
     e.preventDefault();field.focus();
     const v=field.editor.view(),from=pick(e,v);if(!from)return;
     if(from.role==='operator'&&from.char!=='√'){
-      const unit=field.units.find(u=>u.key==='glyph:'+from.id),r=unit&&rect(unit.dom);
-      if(field.openColumn&&['+','-','−'].includes(from.char)&&r&&e.clientX>=r.left-2&&e.clientX<=r.right+2&&e.clientY>=r.top-2&&e.clientY<=r.bottom+2){
+      const unit=field.units.find(u=>u.key==='glyph:'+from.id||u.kind==='fraction'&&u.start===from.start);
+      const bar=field.enclosureInk?.find(o=>o.anchor===unit?.dom&&o.svg.dataset.enclosurePart==='fraction-bar');
+      const r=unit&&rect(bar?.svg||unit.dom);
+      if(field.openColumn&&['+','-','−','*','×','·',':','/','÷'].includes(from.char)&&r&&e.clientX>=r.left-2&&e.clientX<=r.right+2&&e.clientY>=r.top-2&&e.clientY<=r.bottom+2){
         operatorPress={id:e.pointerId,operator:from.id,x:e.clientX,y:e.clientY,revision:v.revision};
       }else lastOperatorTap=null;
       return;
@@ -2329,7 +2405,7 @@ function installColumnMode(field){
     const cell=table.querySelector('.column-current');
     caret.hidden=!cell||document.activeElement!==input;
     if(!cell)return;
-    const r=rect(cell),base=rect(content),pos={left:r.right-base.left-2,top:r.top-base.top,height:Math.max(14,r.height)};
+    const r=rect(cell),base=rect(content),pos={left:(field.column.phase==="quotient"&&field.column.note==null?r.left:r.right-2)-base.left,top:r.top-base.top,height:Math.max(14,r.height)};
     drawCaret(field,pos,false);
     caret.dataset.role='column-result';caret.dataset.position=String(field.column.cursor);
     Object.assign(input.style,{left:pos.left+'px',top:pos.top+'px'});
@@ -2358,21 +2434,26 @@ function installColumnMode(field){
       }
       if(local.complete){field.closeColumn(true);return;}
     }
-    field.paintColumn(true);
+    refresh();
   };
+  const refresh=()=>field.column.plan.work?field.renderColumn():field.paintColumn(true);
   const halt=e=>{if(e.cancelable)e.preventDefault();e.stopImmediatePropagation();};
   root.addEventListener('pointerdown',e=>{
     if(!field.column)return;
     halt(e);input.focus({preventScroll:true});
-    const target=e.target.closest('[data-column-close],[data-column-carry]');
+    const target=e.target.closest('[data-column-close],[data-column-carry],[data-point]');
     press={target,button:e.button,x:e.clientX,y:e.clientY};
   },true);
   root.addEventListener('pointerup',e=>{
     if(!field.column)return;halt(e);const p=press;press=null;
-    const target=e.target.closest('[data-column-close],[data-column-carry]');
+    const target=e.target.closest('[data-column-close],[data-column-carry],[data-point]');
+    if(p?.target?.hasAttribute('data-point')&&e.button===0){
+      const size=rect(p.target.closest('mtable').querySelector('.column-operand .column-digit')).width;
+      field.column.movePoint(Math.round((e.clientX-p.x)/size));refresh();return;
+    }
     if(!p||!target||p.target!==target||p.button!==e.button||Math.hypot(e.clientX-p.x,e.clientY-p.y)>=4){closeTap=0;return;}
     if(e.button===0&&target.hasAttribute('data-column-carry')){
-      field.column.mark(Number(target.getAttribute('data-column-carry')));field.paintColumn();closeTap=0;
+      field.column.mark(Number(target.getAttribute('data-column-carry')));refresh();closeTap=0;
     }else if(e.button===2&&target.hasAttribute('data-column-close')){
       const now=Date.now();if(now-closeTap<450)field.closeColumn();else closeTap=now;
     }
@@ -2382,13 +2463,17 @@ function installColumnMode(field){
   }
   input.addEventListener('keydown',e=>{
     if(!field.column)return;halt(e);
+    if(field.column.plan.work){
+      if(e.key==='ArrowLeft'||e.key==='ArrowRight'){field.column.move(e.key==='ArrowLeft'?1:-1);refresh();return;}
+      if(e.key==='Enter'&&field.column.phase==='partial'){enter(['Enter']);return;}
+    }
     if(e.key==='Escape'){field.closeColumn();return;}
-    if(e.key==='Backspace'){field.column.backspace();field.paintColumn(true);return;}
+    if(e.key==='Backspace'){field.column.backspace();refresh();return;}
     if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&/^[0-9−-]$/.test(e.key))enter(e.key);
   },true);
   input.addEventListener('beforeinput',e=>{
     if(!field.column)return;halt(e);
-    if(e.inputType==='deleteContentBackward'){field.column.backspace();field.paintColumn(true);}
+    if(e.inputType==='deleteContentBackward'){field.column.backspace();refresh();}
     else if(e.inputType==='insertText'&&e.data&&/^[0-9−-]$/.test(e.data))enter(e.data);
   },true);
   for(const name of ['paste','cut','copy','compositionstart','compositionupdate','compositionend','input']){

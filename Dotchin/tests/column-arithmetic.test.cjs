@@ -50,3 +50,30 @@ for(const [text,opIndex,sel] of [
   assert.equal(p,null,text);count++;
 }
 console.log('PASS: '+count+' column arithmetic scenarios (exact result, eligibility, local addresses, undo/redo)');
+function work(text,all=false){
+ const e=make(text);
+ if(all)e.dispatch({type:'SELECT',start:0,end:text.length});
+ const v=e.view(),p=C.plan(v,v.map.find(t=>t.role==='operator').id);
+ assert.ok(p?.work,text);
+ return new C.Session(p);
+}
+function input(w,seq){
+ for(const c of seq)assert.ok(w.enter(c),w.phase+' '+c+' after '+w.typed);
+}
+for(const [text,seq,result] of [
+ ['12*34','8463804','408'],['12*34','8643804','408'],
+ ['1,2*3,45','0600840630414','4,14'],['12/3','4210','4'],['12÷3','4210','4'],
+ ['1:6','0011646634','0,1(6)'],['1,2:0,04','3210000','30'],
+ ['2*3*4','664242','24'],['0:4','000','0'],['100:4','2825020','25']
+]){
+ const w=work(text,text==='2*3*4');
+ w.mark(0);input(w,'7');assert.equal(w.marks.get(0),'7');assert.equal(w.index,0);
+ input(w,seq);assert.ok(w.complete,text);assert.equal(w.plan.replacement,result);assert.equal(w.marks.size,0);
+ w.backspace();assert.ok(!w.complete);input(w,seq.at(-1));assert.ok(w.complete);
+}
+const m=work('12*34');m.move(1);input(m,'63');assert.equal(m.cursor,0);input(m,'84804');assert.ok(m.complete);
+const d=work('1,2:0,04');d.movePoint(2);assert.equal(d.div.left,'120');input(d,'3');d.movePoint(-1);assert.equal(d.shift,2);
+for(const text of ['2:0','2*0,(3)','1,(3)/2']){
+ const v=make(text).view();assert.ok(C.plan(v,v.map.find(t=>t.role==='operator').id)?.error);
+}
+console.log('PASS: products, alternate order, chains, divisions, shifts, remainders, notes, undo, exclusions');
