@@ -39,3 +39,25 @@ jobs:
             echo "::endgroup::"
           done
           exit "$status"
+  baseline-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ae9bdf4300f83af32da5a84002c5192e0e57f152
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --no-save --package-lock=false playwright@1.58.2
+          npx playwright install --with-deps --only-shell chromium
+      - name: Baseline browser regressions (unmodified dev)
+        run: |
+          status=0
+          for test in Dotchin/tests/*-browser.cjs; do
+            echo "::group::$test"
+            node "$test" || status=1
+            echo "::endgroup::"
+          done
+          exit "$status"
