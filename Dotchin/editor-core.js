@@ -3782,7 +3782,15 @@ class Editor {
         }
         flush();return;
       }
-      if(['number','variable','quantity','unit_name','compound_unit','function_name','index_list','domain'].includes(n.kind))return;
+      // A quantity is atomic across its unit boundary, but its scalar is
+      // itself an operand. Never descend into the dimension or across it.
+      if(n.kind==='quantity'){
+        const scalar=children(n).find(k=>!['unit_name','compound_unit'].includes(k.kind));
+        const value=p.ranges.get(scalar?.id);
+        if(value&&start>=value.start&&end<=value.end)visit(scalar);
+        return;
+      }
+      if(['number','variable','unit_name','compound_unit','function_name','index_list','domain'].includes(n.kind))return;
       for(const child of children(n))visit(child);
     };
     visit(this.tree);
@@ -3802,7 +3810,12 @@ class Editor {
       const prior=n.parts[i-1];
       return isNode(part)&&isNode(prior)&&p.ranges.get(part.id)?.start===plan.start&&p.ranges.get(prior.id)?.end===plan.start;
     }));
-    return {...plan,implicit,revision:this.revision};
+    const quantity=[...walk(this.tree)].find(n=>{
+      if(n.kind!=='quantity')return false;
+      const scalar=children(n).find(k=>!['unit_name','compound_unit'].includes(k.kind)),r=p.ranges.get(scalar?.id);
+      return r&&plan.start>=r.start&&plan.end<=r.end;
+    });
+    return {...plan,implicit,revision:this.revision,...(quantity?{quantity:quantity.id}:{})};
   }
   // A selected authored pair is removable, not its contents. A unique
   // outermost pair is required; disjoint selections are ambiguous.
@@ -3866,24 +3879,52 @@ class Editor {
     const open=kind==='module'?'|':'(',close=kind==='module'?'|':')';
     const frame=pairedFrame(open,close,body,(char,side)=>{
       const t=this.fresh(char,'USER',plan.owner);
-      if(kind!=='root')t.choice=kind+'.'+(side==='left'?(kind==='group'&&plan.implicit?'implicit-open':'open'):'close');
+      if(kind!=='root'||plan.quantity){
+        const type=kind==='root'?'group':kind;
+        t.choice=type+'.'+(side==='left'?(type==='group'&&plan.implicit?'implicit-open':'open'):'close');
+      }
       return t;
     });
     const first=frame[0],last=frame.at(-1);
-    if(kind==='root')frame.unshift(...Array.from('root',c=>this.fresh(c,'USER',plan.owner)));
-    const combined=[...source.slice(0,from).filter(retain),...frame,...source.slice(to).filter(retain)];
+    let replacement=frame;
+    if(kind==='root'){
+      if(plan.quantity){
+        // Registered quantity scalars exclude function nodes. A unary
+        // radical enclosed as a scalar stays inside the same quantity.
+        const radicand=[this.fresh('√','USER',plan.owner),...frame];
+        replacement=pairedFrame('(',')',radicand,(char,side)=>{
+          const t=this.fresh(char,'USER',plan.owner);
+          t.choice='group.'+(side==='left'?(plan.implicit?'implicit-open':'open'):'close');
+          return t;
+        });
+      }else frame.unshift(...Array.from('root',c=>this.fresh(c,'USER',plan.owner)));
+    }
+    const combined=[...source.slice(0,from).filter(retain),...replacement,...source.slice(to).filter(retain)];
     const semantic=t=>!this.fractionShells||!t.autoGroup?.mandatory;
     const expected=combined.filter(semantic).map(t=>t.id);
     const validate=builder=>{
       const q=this.projection(builder),actual=q.entries.filter(semantic);
       if(actual.length!==expected.length||actual.some((t,i)=>t.id!==expected[i]))return false;
       const wrapped=[...walk(builder.top.root)].find(n=>n.parts.some(t=>t.id===first.id&&t.role==='open')&&n.parts.some(t=>t.id===last.id&&t.role==='close'));
-      return !!wrapped&&builder.complete(wrapped)&&
-        (kind==='root'?wrapped.kind==='argument_list':kind==='group'?wrapped.kind===(plan.level==='logic'?'collection':'expression')&&wrapped.meta.grouped:wrapped.kind==='unod'&&wrapped.meta.position==='circumfix');
+      if(!wrapped||!builder.complete(wrapped)||
+        !(kind==='root'?(plan.quantity?wrapped.kind==='expression'&&wrapped.meta.grouped:wrapped.kind==='argument_list'):kind==='group'?wrapped.kind===(plan.level==='logic'?'collection':'expression')&&wrapped.meta.grouped:wrapped.kind==='unod'&&wrapped.meta.position==='circumfix'))return false;
+      if(plan.quantity){
+        const old=[...walk(this.tree)].find(n=>n.id===plan.quantity);
+        const unit=children(old).find(n=>['unit_name','compound_unit'].includes(n.kind));
+        const ids=[...characters(unit)].map(t=>t.id).join('|');
+        // The new wrapper must actually belong to the scalar of the
+        // quantity with precisely the original dimension tokens.
+        return [...walk(builder.top.root)].some(n=>{
+          if(n.kind!=='quantity'||!builder.complete(n))return false;
+          const u=children(n).find(k=>['unit_name','compound_unit'].includes(k.kind)),scalar=children(n).find(k=>k!==u);
+          return u&&[...characters(u)].map(t=>t.id).join('|')===ids&&[...walk(scalar)].some(k=>k.id===wrapped.id);
+        });
+      }
+      return true;
     };
     // Preserve original selection in Undo; insert a single paired transaction.
     if(crossing.size)return this.replace(0,p.text.length,combined.map(t=>t.char).join(''),'USER',plan.owner,combined,{caretAnchor:last.id,leave:true,validate});
-    return this.replace(plan.start,plan.end,frame.map(t=>t.char).join(''),'USER',plan.owner,frame,{caretAnchor:last.id,leave:true,validate});
+    return this.replace(plan.start,plan.end,replacement.map(t=>t.char).join(''),'USER',plan.owner,replacement,{caretAnchor:replacement.at(-1).id,leave:true,validate});
   }
   // A main-line power acts on the completed fraction. Explicit numerator /
   // denominator editing continues to use the normal spatial executor.

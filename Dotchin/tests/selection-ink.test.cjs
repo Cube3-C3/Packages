@@ -2,7 +2,7 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const ui=fs.readFileSync(path.join(__dirname,'../interface.js'),'utf8');
 const ink=new Function(ui.slice(ui.indexOf('function selectionInk('),ui.indexOf('function enclosureMetrics('))+';return selectionInk')();
-const dom=localName=>({localName});
+const dom=localName=>({localName,hasAttribute:()=>false});
 const a=dom('mi'),b=dom('mn'),fraction=dom('mfrac'),join=dom('msup'),root=dom('msqrt'),bar=dom('mo'),fence=dom('mo'),body=dom('mrow');
 const unit=(kind,dom,start,end,extra={})=>({kind,dom,start,end,...extra});
 const units=[unit('glyph',a,0,1),unit('fraction',fraction,1,2),unit('glyph',b,2,3),unit('join',join,3,4),unit('prefix',root,4,5),unit('prefix',body,5,6,{inkDom:bar}),unit('glyph',fence,6,7,{zoneSlot:body}),unit('prefix',body,7,8),unit('hole',body,8,8)];

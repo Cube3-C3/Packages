@@ -25,7 +25,8 @@ for(const [edge,direction,char,role,expected] of [
 }
 const ui=fs.readFileSync(path.join(__dirname,'../interface.js'),'utf8');
 const ink=new Function(ui.slice(ui.indexOf('function selectionInk('),ui.indexOf('function enclosureMetrics('))+';return selectionInk')();
-const root={localName:'mroot'},degree={localName:'mn'},body={localName:'mi'};
+const dom=localName=>({localName,hasAttribute:()=>false});
+const root=dom('mroot'),degree=dom('mn'),body=dom('mi');
 const units=[{kind:'prefix',dom:root,start:0,end:5,implicitDegree:degree,rootRange:[0,7]},{kind:'glyph',dom:body,start:5,end:6}];
 assert.ok(ink(units,0,7).has(degree));assert.ok(!ink(units,0,6).has(degree));assert.ok(!ink(units,5,6).has(degree));assert.ok(!ink(units,0,7,new Set()).has(degree));count+=4;
 console.log('PASS: '+count+' fraction-local tracks and virtual radical degree selection checks');

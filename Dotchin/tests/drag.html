@@ -10,16 +10,19 @@ for(const [text,x,y,want,dx=0] of [
  ['√(a/b)+c','edge',7,'√(a/b+c)',12],['√(a/b+c)','edge',3,'√(a/b)+c',0],
  ['a^n/b^n',2,6,'(a/b)^n'],['a^n/b^n',6,2,'(a/b)^n'],['(a/b)^n',6,'bar','a^n/b^n'],
  ['√a/√b',0,3,'√(a/b)'],['√a/√b',3,0,'√(a/b)'],['√(a/b)',0,'bar','√(a)/√(b)'],
- ['a^m*a^n',0,4,'a^(m+n)'],['a^m/a^n',4,0,'a^(m-n)'],['a+b+c',0,4,'c+b+a'],['√a*√b',0,3,'√(a*b)'],['√(a*b)',0,1,'√(a)*√(b)'],['a+((b)+c)+d',3,9,'a+(b+c)+d',8],['(a+c)/b',6,2,'a/b+c/b'],['ab+ac',0,3,'a(b+c)'],['a(b+c)',0,1,'ab+ac'],['a^n*b^n',2,6,'(ab)^n'],['(ab)^n',5,0,'a^n*b^n'],['a+b*c',0,4,'c+b*a'],['12,34',2,4,'1234,',12],['0,12(34)',4,7,'0,1234',4],['(a+b)+c',4,6,'(a+b+c)',12],['a/b+c/d',2,6,'(ad+cb)/(bd)'],['sin(x)+a',5,7,'sin(x+a)',12],['√a+b',0,3,'√(a+b)',12],['(a)+b+c',0,4,'a+(b)+c',-4]]){
+ ['a^m*a^n',0,4,'a^(m+n)'],['a^m/a^n',4,0,'a^(m-n)'],['a+b+c',0,4,'c+b+a'],['√a*√b',0,3,'√(a*b)'],['√(a*b)',0,1,'√(a)*√(b)'],['a+((b)+c)+d',3,9,'a+(b+c)+d',8],['(a+c)/b',6,0,'a/b+c/b'],['ab+ac',0,3,'a(b+c)'],['a(b+c)',0,1,'ab+ac'],['a^n*b^n',2,6,'(ab)^n'],['(ab)^n',5,0,'a^n*b^n'],['a+b*c',0,4,'c+b*a'],['12,34',2,4,'1234,',12],['0,12(34)',4,7,'0,1234',4],['(a+b)+c',4,6,'(a+b+c)',12],['a/b+c/d',2,6,'(ad+cb)/(bd)'],['sin(x)+a',5,7,'sin(x+a)',12],['√a+b',0,3,'√(a+b)',12],['(a)+b+c',0,4,'a+(b)+c',-4]]){
 try{
 f.act({type:'REPLACE',start:0,end:f.editor.view().text.length,text,origin:'USER'});
 await new Promise(r=>setTimeout(r,310));
 const original=f.editor.view().text;
 const map=f.editor.view().map.filter(m=>!m.autoGroup?.mandatory);
+const contacts=new Map(),origin=f.content.getBoundingClientRect();
 function fire(type,i,d){
 const edge=i==='edge',bar=i==='bar';
 const u=edge||bar?{dom:f.formula.querySelector('[data-enclosure-part="'+(edge?'root-bar':'fraction-bar')+'"]')}:f.units.find(u=>u.start===map[i].start);
-const r=u.dom.getBoundingClientRect();
+const key=i+':'+d;
+const b=u.dom.getBoundingClientRect(),now=f.content.getBoundingClientRect(),dx=now.left-origin.left,dy=now.top-origin.top;
+const r=contacts.get(key)||{left:b.left-dx,right:b.right-dx,top:b.top-dy,width:b.width,height:b.height};if(!contacts.has(key))contacts.set(key,r);
 f.viewport.dispatchEvent(new w.PointerEvent(type,{bubbles:true,button:2,buttons:type==='pointerup'?0:2,pointerId:66,clientX:edge?r.right-1:r.left+(u.kind==='prefix'?2:r.width/2)+d,clientY:r.top+r.height/2}))
 }
 fire('pointerdown',x,0);fire('pointermove',y,dx);const ghost=f.content.querySelector('.object-ghost');

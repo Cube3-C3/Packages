@@ -11,7 +11,8 @@ const assets = new Map([
   ['/build/Dotchin.html', 'text/html; charset=utf-8'],
   ['/dotchin.css', 'text/css; charset=utf-8'],
   ['/editor-core.js', 'text/javascript; charset=utf-8'],
-  ['/interface.js', 'text/javascript; charset=utf-8']
+  ['/interface.js', 'text/javascript; charset=utf-8'],
+  ['/column-arithmetic.js', 'text/javascript; charset=utf-8']
 ]);
 
 async function startBrowser() {

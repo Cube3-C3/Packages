@@ -1,0 +1,31 @@
+name: Dotchin manipulations
+on:
+  push:
+    branches: [dev]
+    paths: ['Dotchin/**', '.github/workflows/dotchin-manipulations.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  interactions:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node Dotchin/build.cjs --check
+          for test in Dotchin/tests/{column-arithmetic,group-operand,object-drag,fraction-selection,symmetric-manipulations}.test.cjs; do
+            if test -f "$test"; then node "$test"; fi
+          done
+      - run: |
+          npm install --no-save --package-lock=false playwright@1.58.2
+          npx playwright install --with-deps --only-shell chromium
+      - run: |
+          failed=0
+          for test in Dotchin/tests/{column-arithmetic,group-operand,symmetric-manipulations}-browser.cjs; do
+            if test -f "$test"; then node "$test" || failed=1; fi
+          done
+          exit "$failed"

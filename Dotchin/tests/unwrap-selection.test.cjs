@@ -25,7 +25,7 @@ const nested=run('((x+1))');assert.equal(nested.dispatch({type:'UNWRAP_SELECTION
 const made=run('1/2');const wrapped=made.dispatch({type:'WRAP_SELECTION',start:0,end:made.view().text.length,kind:'group'});assert.equal(wrapped.text,'(((1)/(2)))');assert.equal(made.dispatch({type:'UNWRAP_SELECTION',start:0,end:wrapped.text.length}).text,'((1)/(2))');checks++;
 const ui=fs.readFileSync(path.join(__dirname,'../interface.js'),'utf8');
 const ink=new Function(ui.slice(ui.indexOf('function selectionInk('),ui.indexOf('function enclosureMetrics('))+';return selectionInk')();
-const unit=(key,start,end)=>({key,start,end,kind:'glyph',dom:{localName:'mo'}});
+const unit=(key,start,end)=>({key,start,end,kind:'glyph',dom:{localName:'mo',hasAttribute:()=>false}});
 const units=[unit('glyph:left',0,1),unit('glyph:body',1,2),unit('glyph:right',2,3)];
 assert.deepEqual([...ink(units,0,3,new Set(['glyph:left','glyph:right']))],[units[0].dom,units[2].dom]);checks++;
 console.log('PASS: '+checks+' authored boundary removal and preview scenarios');
