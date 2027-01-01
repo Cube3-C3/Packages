@@ -188,6 +188,7 @@ const dotchinColumn=(()=>{
         revision:view.revision,source:view.text,work:true};
     }
     const value=operands.slice(1).reduce((a,b)=>add(a,b.value,op==='+'?1n:-1n),operands[0].value);
+    if(value.n<0n)return {error:"Уменьшаемое должно быть не меньше вычитаемого"};
     const answer=decimal(value,limit);if(!answer)return {error:'Результат превышает предел длины периодической записи'};
     const replacement=answer.negative?'('+answer.raw+')':answer.raw;
     if(answer.integer.length>limit)return {error:'Результат превышает предел длины целой части'};
@@ -211,6 +212,102 @@ const dotchinColumn=(()=>{
     return {owner:owner.id,operatorId,first,last,start,end,op,operands,rows,width,fraction,periodStart:periods.length?prefix:null,
       columns,answer,replacement,expected,slots,revision:view.revision,source:view.text};
   }
+  // Manual work has no access to the expected digits during editing.
+  // Rows carry their own text and column offset. Only submit reads the answer.
+  class Manual{
+    constructor(plan){
+      this.plan=plan;this.manual=true;this.cells=new Map();this.log=[];
+      this.marks=new Map();this.note=null;this.rejected=null;this.complete=false;
+      this.shift=0;this.pair=1;this.a=plan.operands[0];this.b=plan.operands[1];
+      this.rows=[];this.q='';this.pos=0;
+      this.phase=plan.op==='/'?'quotient':plan.op==='*'?'partial':'sum';
+      if(this.phase!=='quotient')this.rows.push({phase:this.phase,text:'',offset:0});
+    }
+    get index(){return this.log.length;}
+    get line(){return this.rows.at(-1);}
+    get typed(){return this.phase==='quotient'?this.q:this.line.text;}
+    get cursor(){return this.pos;}
+    get forward(){return this.phase==='quotient'||this.phase==='down';}
+    save(){
+      const {phase,q,pos,shift,pair,a,b}=this;
+      this.log.push({phase,q,pos,shift,pair,a,b,rows:this.rows.map(r=>({...r})),marks:new Map(this.marks)});
+      if(this.log.length>512)this.log.shift();
+      this.rejected=null;this.note=null;
+    }
+    backspace(){
+      if(this.note!=null){this.marks.delete(this.note);this.note=null;return;}
+      if(this.index)Object.assign(this,this.log.pop());
+      this.rejected=null;this.complete=false;
+    }
+    mark(i){this.note=this.note===i?null:i;}
+    movePoint(delta){
+      if(this.plan.op!=='/'||this.q||this.rows.length||!Number.isInteger(delta)||Math.abs(this.shift+delta)>128)return;
+      this.save();this.shift+=delta;
+    }
+    move(dx){
+      this.note=null;
+      if(dx===1&&this.phase==='rest'&&this.typed){
+        this.save();this.phase='down';this.pos=this.typed.length;return;
+      }
+      if(this.phase==='down'){this.backspace();return;}
+      this.pos=Math.max(0,Math.min(this.typed.length,this.pos-dx));
+    }
+    submit(){
+      const mul=this.plan.op==='*',div=this.plan.op==='/';
+      if(mul&&this.phase!=='sum')return false;
+      const actual=parse(div?this.q:this.typed);
+      const target=mul?ratio(this.a.value.n*this.b.value.n,this.a.value.d*this.b.value.d):parse(this.plan.answer.raw).value;
+      if(!actual||actual.value.n!==target.n||actual.value.d!==target.d){
+        this.rejected='answer';return false;
+      }
+      if(mul&&this.pair+1<this.plan.operands.length){
+        this.save();this.a=parse(decimal(target,256).raw);this.b=this.plan.operands[++this.pair];
+        this.phase='partial';this.rows=[{phase:'partial',text:'',offset:0}];this.pos=0;this.marks.clear();
+      }else this.complete=true;
+      return true;
+    }
+    enter(key){
+      const c=key==='−'?'-':key==='.'?',':key;
+      if(this.complete)return false;
+      if(c==='Enter')return this.submit();
+      const digit=/^[0-9]$/.test(c),s=this.typed;
+      if(this.note!=null&&digit){
+        const note=this.note;this.save();this.marks.set(note,c);return true;
+      }
+      if(this.phase==='down'){
+        if(!digit)return false;
+        this.save();this.line.text+=c;this.line.down=true;
+        this.phase='quotient';this.pos=this.q.length;return true;
+      }
+      if(this.phase==='partial'&&(c==='+'||c==='=')&&/\d/.test(s)){
+        this.save();this.phase=c==='+'?'partial':'sum';
+        this.rows.push({phase:this.phase,text:'',offset:c==='+'?this.rows.length:0});
+        this.pos=0;return true;
+      }
+      if(this.phase==='quotient'&&c==='-'&&/\d/.test(s)){
+        const left=shifted(this.a,this.shift),right=shifted(this.b,this.shift);
+        const first=right.split(',')[0].length-1;
+        const skip=BigInt(left.replace(',','').slice(0,Math.max(1,first+1)))<BigInt(right.split(',')[0])?1:0;
+        const end=this.line?this.line.end+1:Math.max(0,Math.min(left.split(',')[0].length-1,right.split(',')[0].length-1+skip));
+        this.save();this.rows.push({phase:'product',text:'',end});
+        this.phase='product';this.pos=0;return true;
+      }
+      if(this.phase==='product'&&c==='='&&/\d/.test(s)){
+        this.save();this.rows.push({phase:'rest',text:'',end:this.line.end});
+        this.phase='rest';this.pos=0;return true;
+      }
+      if(!/^[0-9,()]$/.test(c)||s.length>=260)return false;
+      const next=s.slice(0,this.pos)+c+s.slice(this.pos);
+      if(!/^\d*,?\d*(?:\(\d*\)?|\))?$/.test(next))return false;
+      this.save();
+      if(this.phase==='quotient'){this.q=next;this.pos++;}
+      else{
+        if(digit&&!/\d/.test(s)&&this.rows.length>1)this.marks.clear();
+        this.line.text=next;
+      }
+      return true;
+    }
+  }
   class Session{
     constructor(plan){
       if(plan.work)return new Work(plan);
@@ -232,6 +329,6 @@ const dotchinColumn=(()=>{
       this.marks.set(i,this.plan.op==='+'?next:-next);
     }
   }
-  return {parse,decimal,plan,Session,shifted};
+  return {parse,decimal,plan,Manual,Session,shifted};
 })();
 if(typeof module!=='undefined')module.exports=dotchinColumn;

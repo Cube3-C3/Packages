@@ -119,9 +119,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .formula .column-arithmetic .column-separator{min-width:.12em;padding:0}
 .formula .column-arithmetic .column-marks mtd{font-size:.52em;height:1.55em;color:var(--draft);cursor:pointer}
 .formula .column-arithmetic .column-mark:hover{background:#a6b69b25}
-.formula .column-arithmetic .column-operator{color:var(--selected);cursor:pointer}
-.formula .column-arithmetic .column-result mtd{border-top:1.5px solid var(--ink);color:var(--selected);min-height:1em}
-.formula .column-arithmetic .column-result .column-current{background:#a6b69b18}
+.formula .column-arithmetic .column-operator{color:var(--ink);cursor:pointer}
+.formula .column-arithmetic .column-result mtd{border-top:1.5px solid var(--ink);color:var(--ink);min-height:1em}
 .formula .column-arithmetic .column-repeated mtext{text-decoration:overline;text-decoration-thickness:1px}
 .formula .column-arithmetic.column-rejected .column-current{background:#eb969038;color:var(--refusal)}
 .formula .column-arithmetic .column-digit,.formula .column-arithmetic .column-result-cell{width:.68em}
@@ -130,10 +129,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .column-mode .state{background:var(--selected)}
 .formula .column-arithmetic .column-empty>mtext{visibility:hidden}
 .formula .column-arithmetic .column-result mtd{padding-top:.10em;padding-bottom:.055em}
-.formula .column-work .column-current{background:#a6b69b38;outline:1px solid var(--selected)}
 .formula .column-work .corner{border-left:1.5px solid var(--ink)}
-.formula .column-work :is(.quotient,.difference){border-top:1.5px solid var(--ink);color:var(--selected)}
-.formula .column-work [data-point]{cursor:ew-resize;color:var(--selected);padding:0 .06em}
+.formula .column-work :is(.quotient,.difference){border-top:1.5px solid var(--ink);color:var(--ink)}
+.formula .column-work [data-point]{cursor:ew-resize;color:var(--ink);padding:0 .06em}
 
 .domain-note,.sym-panel{position:absolute;top:calc(100% + 6px);left:0;z-index:6;border:1px solid #49554c;border-radius:9px;background:#202824;color:var(--ink);font:14px/1.45 var(--ui);padding:7px 10px;box-shadow:0 6px 16px #0003}
 .domain-note{width:max-content;max-width:min(65vw,480px);overflow-wrap:anywhere;color:#edcf96;pointer-events:none}
@@ -146,3 +144,16 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .sym-panel button:disabled{opacity:.45;cursor:default}
 .sym-panel output{grid-column:1/-1;overflow-wrap:anywhere;color:var(--selected);max-height:6em;overflow:auto}
 .sym-panel output:empty{display:none}
+.column-control,.column-feedback{display:none}
+.column-mode .column-control,.column-mode .column-feedback{display:block;grid-column:2;justify-self:start;color:#c1c9c4;font:12px/1.5 var(--ui);margin-left:10px}
+.column-mode .column-control{grid-row:2;border:0;background:transparent;padding:2px 0;cursor:pointer}
+.column-mode .column-control:disabled{cursor:default}
+.column-mode .column-control:enabled:hover{color:white}
+.column-mode .column-feedback{grid-row:3}
+.column-mode .column-feedback.wrong{color:var(--refusal)}
+.formula .column-division mtd{padding:0 .025em;min-width:0;font-variant-numeric:tabular-nums}
+.formula .column-division .column-digit{width:.56em}
+.formula .column-division .column-marks .column-mark{min-width:.95em}
+.formula .column-division .corner{padding:0 .10em}
+.formula .column-manual .column-current{background:transparent;outline:none}
+.formula .column-manual .column-mark{color:var(--ink)}

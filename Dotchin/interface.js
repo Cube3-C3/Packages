@@ -334,6 +334,7 @@ function workTable(w,table,cell){
       return digit(k>=0?text.at(-1-k):j>=0?'0':'',i===w.done.length&&j===w.cursor);
     },!i||i===w.done.length&&w.phase==='sum'?'column-result':''));
   }else{
+    table.classList.add('column-division');
     const d=w.div,steps=d.steps,s=steps[w.step],a=p.answer;
     const left=w.index?d.left:dotchinColumn.shifted(w.a,w.shift);
     const right=w.index?d.right:dotchinColumn.shifted(w.b,w.shift);
@@ -379,6 +380,75 @@ function workTable(w,table,cell){
   }
   return table;
 }
+function manualTable(w,table,cell){
+  const p=w.plan,div=p.op==='/',mul=p.op==='*',blank=()=>cell('');
+  const op=cell(({'+':'+','-':'−','*':'×','/':'÷'})[p.op],'column-operator',{'data-column-close':p.operatorId});
+  table.classList.add('column-work','column-manual');table.dataset.phase=w.phase;
+  const row=(cells,cls='')=>{
+    const tr=math('mtr',...cells);tr.setAttribute('class',cls);table.append(tr);
+  };
+  // Coordinates count digits only. Punctuation occupies narrow shared gaps.
+  const digits=s=>s.replace(/\D/g,'').length;
+  function grid(lines){
+    const keys=new Set();
+    for(const l of lines){
+      let x=l.x*4;l.map=new Map();
+      for(const [i,c] of [...l.s].entries()){
+        const k=x+({',':-3,'(':-2,')':-1}[c]??0);
+        l.map.set(k,{c,i});keys.add(k);
+        if(/\d/.test(c))x+=4;
+      }
+      if(l.active){
+        const i=w.pos-(w.forward?0:1);
+        l.cursor=i<0?(l.x-1)*4:i>=l.s.length?x:[...l.map].find(([,v])=>v.i===i)?.[0];
+        keys.add(l.cursor);
+      }
+    }
+    const min=Math.min(...keys,0),max=Math.max(...keys,0);
+    for(let k=Math.ceil(min/4)*4;k<=max;k+=4)keys.add(k);
+    const cols=[...keys].sort((a,b)=>a-b);
+    return (l,marks=false)=>cols.map(k=>{
+      const v=l?.map.get(k),sep=k%4!==0;
+      const cls=sep?'column-separator':'column-digit';
+      if(marks&&!sep){
+        const i=(k-Math.ceil(min/4)*4)/4;
+        return cell(w.marks.get(i)||'','column-mark'+(w.note===i?' column-current':''),{'data-column-carry':i});
+      }
+      const td=cell(v?.c||'',cls+(l?.cursor===k&&w.note==null?' column-current':''));
+      if(sep&&!v)td.firstElementChild.textContent=',';
+      if(v?.c===','&&l.point&&!w.q)td.setAttribute('data-point',l.point);
+      if(l?.bar&&k>=l.bar[0]*4&&k<=l.bar[1]*4)td.classList.add('difference');
+      return td;
+    });
+  }
+  if(!div){
+    const nums=mul?[w.a,w.b]:p.operands;
+    const operands=nums.map(n=>({s:n.text.replace('.',','),x:1-n.integer.length}));
+    const scale=mul?w.a.prefix.length+w.b.prefix.length:Math.max(...nums.map(n=>n.prefix.length+n.period.length));
+    const lines=w.rows.map(r=>({s:r.text,x:r.text.includes(',')?1-digits(r.text.split(',')[0]):1+scale-r.offset-digits(r.text),active:r===w.line}));
+    const cells=grid([...operands,...lines]);
+    row([blank(),...cells(null,true)],'column-marks');
+    operands.forEach((l,i)=>row([i===nums.length-1?op:blank(),...cells(l)],'column-operand'));
+    lines.forEach((l,i)=>row([i&&w.rows[i].phase==='partial'?cell('+'):blank(),...cells(l)],!i||w.rows[i].phase==='sum'?'column-result':''));
+  }else{
+    table.classList.add('column-division');op.classList.add('corner');
+    const left={s:dotchinColumn.shifted(w.a,w.shift),x:0,point:'left'};
+    const right={s:dotchinColumn.shifted(w.b,w.shift),x:0,point:'right'};
+    const q={s:w.q,x:0,active:w.phase==='quotient'};
+    const lines=w.rows.map((r,i)=>{
+      const x=r.end+1+Number(!!r.down)-digits(r.text);
+      return {s:r.text,x,active:r===w.line&&w.phase!=='quotient',
+        bar:r.phase==='rest'?[Math.min(x,r.end+1-digits(w.rows[i-1].text)),r.end]:null};
+    });
+    const L=grid([left,...lines]),R=grid([right,q]);
+    row([blank(),...L(null),blank(),...R(null,true)],'column-marks');
+    row([blank(),...L(left),op,...R(right)],'column-operand');
+    const quotient=[blank(),...R(q)];quotient.forEach(n=>n.classList.add('quotient'));
+    if(!lines.length)row([blank(),...L(null),...quotient]);
+    lines.forEach((l,i)=>row([w.rows[i].phase==='product'?cell('−'):blank(),...L(l),...(!i?quotient:[])],w.rows[i].phase));
+  }
+  return table;
+}
 function columnTable(session){
   const p=session.plan,table=math('mtable');
   table.classList.add('column-arithmetic');
@@ -394,6 +464,7 @@ function columnTable(session){
     td.classList.toggle('column-empty',!value);
     for(const [k,v] of Object.entries(attrs))td.setAttribute(k,String(v));return td;
   };
+  if(session.manual)return manualTable(session,table,cell);
   if(p.work)return workTable(session,table,cell);
   const makeRow=(lead,items,cls)=>{
     const tr=math('mtr',lead);
@@ -414,7 +485,7 @@ function columnTable(session){
   updateColumnTable(table,session);return table;
 }
 function updateColumnTable(table,session){
-  if(session.plan.work){table.classList.toggle("column-rejected",session.rejected!=null);return;}
+  if(session.manual||session.plan.work){table.classList.toggle("column-rejected",session.rejected!=null);return;}
   const set=(n,value)=>{n.firstElementChild.textContent=value||'0';n.classList.toggle('column-empty',!value);};
   for(const n of table.querySelectorAll('[data-column-carry]')){
     const value=session.marks.get(Number(n.getAttribute('data-column-carry')));
@@ -2761,11 +2832,33 @@ function bindFieldInput(field,range,moveKey,wordStep){
 
 // Local calculation is a transaction. Only successful completion takes
 // the common Editor REPLACE route, which also supplies undo/redo.
+let guidedColumn=false;
+try{guidedColumn=sessionStorage.getItem('dotchin.guided')==='1';}catch{}
 function installColumnMode(field){
   const {root,editor,content,formula,viewport,input,caret,state}=field;
   const authored=v=>v.map.filter(t=>!t.autoGroup?.mandatory).map(t=>t.char).join('');
   let closeTap=0,press=null,refuseTimer;
   const message=text=>{state.title=text;state.setAttribute('aria-label',text);};
+  const control=el('button','column-control'),feedback=el('span','column-feedback');
+  control.type='button';control.tabIndex=-1;feedback.setAttribute('role','status');
+  root.append(control,feedback);
+  function showMode(){
+    const w=field.column;
+    control.textContent='Проверка по шагам '+(w.manual?'○':'●');
+    control.setAttribute('aria-pressed',String(!w.manual));
+    control.title='F2 · Сменить режим до начала ввода';
+    control.disabled=!!w.index;
+    feedback.textContent=w.manual?(w.rejected==='answer'?'Ответ неверен':'Enter · Проверить'):'';
+    feedback.classList.toggle('wrong',w.rejected==='answer');
+  }
+  function toggle(){
+    const w=field.column;if(!w||w.index)return;
+    guidedColumn=!!w.manual;
+    try{sessionStorage.setItem('dotchin.guided',guidedColumn?'1':'0');}catch{}
+    field.column=guidedColumn?new dotchinColumn.Session(w.plan):new dotchinColumn.Manual(w.plan);
+    field.renderColumn();
+  }
+  input.addEventListener('blur',()=>{if(field.column?.manual)field.closeColumn(false,false);});
   field.openColumn=id=>{
     if(field.column||field.composing||field.taskCompleted)return false;
     const v=editor.view(),p=dotchinColumn.plan(v,id,editor.registry.limits.digits);
@@ -2779,10 +2872,10 @@ function installColumnMode(field){
       p.replacement+v.map.filter(t=>visible(t)&&t.start>=p.end).map(t=>t.char).join('');
     if(next.rejection||!next.complete||authored(next)!==expected){message('Эта область не допускает безопасную замену результата');return false;}
     field.cancelObjectDrag?.();field.dismissSelectionDraft?.();
-    field.column=new dotchinColumn.Session(p);field.columnEvent=event;
+    field.column=guidedColumn?new dotchinColumn.Session(p):new dotchinColumn.Manual(p);field.columnEvent=event;
     root.classList.add('column-mode');field.renderColumn();input.focus({preventScroll:true});
     if(!matchMedia('(prefers-reduced-motion: reduce)').matches)arrive(formula.querySelector('[data-column-owner]'));
-    message(p.periodStart==null?'Вычисление справа налево. Двойной ПКМ по оператору — свернуть.':
+    message(field.column.manual?'Введите ответ и нажмите Enter. F2 переключает проверку до начала ввода.':p.periodStart==null?'Вычисление справа налево. Двойной ПКМ по оператору — свернуть.':
       'Периодическая запись: показан общий цикл. Вычисляйте справа налево с учётом периодического переноса.');
     return true;
   };
@@ -2803,11 +2896,11 @@ function installColumnMode(field){
   }
   field.paintColumn=(reveal=false)=>{
     const table=formula.querySelector('[data-column-owner]');if(!table||!field.column)return;
-    updateColumnTable(table,field.column);
+    showMode();updateColumnTable(table,field.column);
     const cell=table.querySelector('.column-current');
     caret.hidden=!cell||document.activeElement!==input;
     if(!cell)return;
-    const r=rect(cell),base=rect(content),pos={left:(field.column.phase==="quotient"&&field.column.note==null?r.left:r.right-2)-base.left,top:r.top-base.top,height:Math.max(14,r.height)};
+    const r=rect(cell),base=rect(content),pos={left:((field.column.forward||field.column.phase==="quotient")&&field.column.note==null?r.left:r.right-2)-base.left,top:r.top-base.top,height:Math.max(14,r.height)};
     drawCaret(field,pos,false);
     caret.dataset.role='column-result';caret.dataset.position=String(field.column.cursor);
     Object.assign(input.style,{left:pos.left+'px',top:pos.top+'px'});
@@ -2816,17 +2909,24 @@ function installColumnMode(field){
       if(r.bottom>vr.bottom-8)viewport.scrollTop+=r.bottom-vr.bottom+8;
       else if(r.top<vr.top+8)viewport.scrollTop-=vr.top+8-r.top;}
   };
-  field.closeColumn=(commit=false)=>{
+  field.closeColumn=(commit=false,focus=true)=>{
     const local=field.column;if(!local)return false;
     const p=local.plan,event=field.columnEvent;
     if(commit&&(!local.complete||editor.revision!==p.revision||editor.projection().text!==p.source))return false;
     clearTimeout(refuseTimer);field.column=null;field.columnEvent=null;press=null;closeTap=0;
     root.classList.remove('column-mode');field.renderRevision=null;
     if(commit)field.act(event);else field.render('COLUMN_CLOSE');
-    input.focus({preventScroll:true});return true;
+    if(focus)input.focus({preventScroll:true});return true;
   };
   const enter=text=>{
     const local=field.column;if(!local)return;
+    if(local.manual){
+      for(const c of text){
+        local.enter(c);
+        if(local.complete){field.closeColumn(true);return;}
+      }
+      refresh();return;
+    }
     // The local caret is a digit address; separators and cycle marks are
     // projected automatically. A rejected digit does not move that address.
     for(const char of text){
@@ -2838,22 +2938,23 @@ function installColumnMode(field){
     }
     refresh();
   };
-  const refresh=()=>field.column.plan.work?field.renderColumn():field.paintColumn(true);
+  const refresh=()=>field.column.manual||field.column.plan.work?field.renderColumn():field.paintColumn(true);
   const halt=e=>{if(e.cancelable)e.preventDefault();e.stopImmediatePropagation();};
   root.addEventListener('pointerdown',e=>{
     if(!field.column)return;
     halt(e);input.focus({preventScroll:true});
-    const target=e.target.closest('[data-column-close],[data-column-carry],[data-point]');
+    const target=e.target.closest('.column-control,[data-column-close],[data-column-carry],[data-point]');
     press={target,button:e.button,x:e.clientX,y:e.clientY};
   },true);
   root.addEventListener('pointerup',e=>{
     if(!field.column)return;halt(e);const p=press;press=null;
-    const target=e.target.closest('[data-column-close],[data-column-carry],[data-point]');
+    const target=e.target.closest('.column-control,[data-column-close],[data-column-carry],[data-point]');
     if(p?.target?.hasAttribute('data-point')&&e.button===0){
       const size=rect(p.target.closest('mtable').querySelector('.column-operand .column-digit')).width;
       field.column.movePoint(Math.round((e.clientX-p.x)/size));refresh();return;
     }
     if(!p||!target||p.target!==target||p.button!==e.button||Math.hypot(e.clientX-p.x,e.clientY-p.y)>=4){closeTap=0;return;}
+    if(e.button===0&&target===control){toggle();return;}
     if(e.button===0&&target.hasAttribute('data-column-carry')){
       field.column.mark(Number(target.getAttribute('data-column-carry')));refresh();closeTap=0;
     }else if(e.button===2&&target.hasAttribute('data-column-close')){
@@ -2865,7 +2966,12 @@ function installColumnMode(field){
   }
   input.addEventListener('keydown',e=>{
     if(!field.column)return;halt(e);
-    if(field.column.plan.work){
+    if(e.key==='F2'){toggle();return;}
+    if(field.column.manual){
+      if(e.key==='Enter'){enter(['Enter']);return;}
+      if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&/^[0-9.,()+−=-]$/.test(e.key)){enter(e.key);return;}
+    }
+    if(field.column.manual||field.column.plan.work){
       if(e.key==='ArrowLeft'||e.key==='ArrowRight'){field.column.move(e.key==='ArrowLeft'?1:-1);refresh();return;}
       if(e.key==='Enter'&&field.column.phase==='partial'){enter(['Enter']);return;}
     }
@@ -2876,7 +2982,8 @@ function installColumnMode(field){
   input.addEventListener('beforeinput',e=>{
     if(!field.column)return;halt(e);
     if(e.inputType==='deleteContentBackward'){field.column.backspace();refresh();}
-    else if(e.inputType==='insertText'&&e.data&&/^[0-9−-]$/.test(e.data))enter(e.data);
+    else if(field.column.manual&&e.inputType==='insertLineBreak')enter(['Enter']);
+    else if(e.inputType==='insertText'&&e.data&&(field.column.manual?/^[0-9.,()+−=-]+$/:/^[0-9−-]$/).test(e.data))enter(e.data);
   },true);
   for(const name of ['paste','cut','copy','compositionstart','compositionupdate','compositionend','input']){
     input.addEventListener(name,e=>{if(field.column)halt(e);},true);

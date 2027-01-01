@@ -27,6 +27,7 @@ function ops(v){return v.map.filter(m=>m.role==='operator'&&['+','-','−'].incl
 for(const [text,opIndex,sel,want,rtl] of cases){
   const e=make(text);if(sel)e.dispatch({type:'SELECT',start:sel[0],end:sel[1]});
   const v=e.view(),op=ops(v)[opIndex],p=C.plan(v,op.id);
+  if(want.startsWith('(-')){assert.match(p.error,/Уменьшаемое/);count++;continue;}
   assert.ok(p&&!p.error,text);assert.equal(p.replacement,want,text);
   if(rtl)assert.equal(p.expected.join(''),rtl,text);
   const local=new C.Session(p),initial=e.snapshot(),cursor=local.cursor;
@@ -77,3 +78,21 @@ for(const text of ['2:0','2*0,(3)','1,(3)/2']){
  const v=make(text).view();assert.ok(C.plan(v,v.map.find(t=>t.role==='operator').id)?.error);
 }
 console.log('PASS: products, alternate order, chains, divisions, shifts, remainders, notes, undo, exclusions');
+function manual(text,keys,all=false){
+ const e=make(text);if(all)e.dispatch({type:'SELECT',start:0,end:text.length});
+ const v=e.view(),p=C.plan(v,v.map.find(t=>t.role==='operator').id);
+ assert.ok(p&&!p.error,text);const m=new C.Manual(p);
+ for(const k of keys)assert.ok(m.enter(k),text+' '+k);
+ assert.ok(!m.complete);assert.equal(m.rejected,null);return m;
+}
+for(const [text,keys] of [['8-8','0'],['0,(9)-1','0'],['1:3','0,(3)'],['1:6','0,1(66)'],['0,(12)+0,(3)',')54(,0'],['1,2*0,3','99+7=63,0'],['12*34','84+63=804'],['1,25+0,75','00,2'],['9:3','3-8=1']]){
+ const m=manual(text,keys);assert.ok(m.enter('Enter'),text);assert.ok(m.complete);
+}
+const cyclic=manual('156:12','1-21=3');
+cyclic.move(1);assert.equal(cyclic.phase,'down');cyclic.enter('9');assert.equal(cyclic.line.text,'39');assert.equal(cyclic.phase,'quotient');
+cyclic.backspace();assert.equal(cyclic.phase,'down');cyclic.enter('6');cyclic.enter('3');assert.equal(cyclic.q,'13');assert.ok(cyclic.submit());
+const note=manual('12*34','84');note.mark(0);note.enter('7');note.enter('+');assert.equal(note.marks.get(0),'7');
+note.enter('9');assert.equal(note.marks.size,0);note.backspace();assert.equal(note.marks.get(0),'7');
+const wrong=manual('12:3','5');assert.ok(!wrong.submit());assert.ok(!wrong.complete);wrong.backspace();wrong.enter('4');assert.ok(wrong.submit());
+const chain=manual('2*3*4','6=6',true);assert.ok(chain.submit());assert.ok(!chain.complete);for(const k of '42=42')chain.enter(k);assert.ok(chain.submit()&&chain.complete);
+console.log('PASS: manual results, period, chained products, wrong intermediates, single bring-down, reversible notes');
