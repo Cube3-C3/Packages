@@ -2698,15 +2698,15 @@ class Editor {
     this.cacheEnabled = cache; this.prefixes = []; this.metrics = {passes:0,events:0,reused:0};
     this.boundaries = new BoundaryAddresses(); this.boundaries.R = registry;
     this.registry = registry; this.caret = this.selectionEnd = this.revision = 0;
-    this.history = []; this.future = []; this.journal = []; this.patches = [];
+    this.history = []; this.future = []; this.journal = []; this.patches = []; this.conditions = [];
     this.lastRejection = this.focusHint = this.spatial = null;
     this.simplifiedArguments = !!simplifiedArguments;
     this.install(new Assembler(registry));
   }
   fresh(char, origin, cause) { return {id: `s${++serial}`, char, origin, cause, createdAt: this.revision + 1}; }
-  snapshot() { return clone({confirmed:this.confirmed,tokens:this.tokens, caret:this.caret, selectionEnd:this.selectionEnd, patches:this.patches, spatial:this.spatial, fractionCursor:this.fractionCursor||null, selectionBackward:this.selectionBackward}); }
+  snapshot() { return clone({conditions:this.conditions,confirmed:this.confirmed,tokens:this.tokens, caret:this.caret, selectionEnd:this.selectionEnd, patches:this.patches, spatial:this.spatial, fractionCursor:this.fractionCursor||null, selectionBackward:this.selectionBackward}); }
   restore(s) {
-    Object.assign(this, clone(s)); this.lastRejection = this.focusHint = null;
+    Object.assign(this,{conditions:[]}, clone(s)); this.lastRejection = this.focusHint = null;
     this.install(this.assemble(this.tokens).builder);
   }
   #navigation() {
@@ -2717,11 +2717,11 @@ class Editor {
     // History retains the accepted assembly, including unfinished proposals
     // and lane ownership. Replaying text alone can settle a waiting name.
     const {top,stack,tokens,drafts,denied,revisions,blocked,replayRevisions,replayBudgetExhausted,fenceRoute} = this.builder;
-    return clone({navigation, confirmed:this.confirmed, patches:this.patches,
+    return clone({navigation, conditions:this.conditions, confirmed:this.confirmed, patches:this.patches,
       assembly:{top,stack,tokens,drafts,denied,revisions,blocked,replayRevisions,replayBudgetExhausted,fenceRoute}});
   }
-  #restoreHistory({navigation,confirmed,patches,assembly}) {
-    Object.assign(this,navigation,{confirmed,patches,lastRejection:null});
+  #restoreHistory({navigation,conditions=[],confirmed,patches,assembly}) {
+    Object.assign(this,navigation,{conditions,confirmed,patches,lastRejection:null});
     this.install(Object.assign(new Assembler(this.registry),assembly));
     this.lastAddress=this.addressAt(this.caret,this.focusHint);
   }
@@ -4100,6 +4100,13 @@ class Editor {
     this.#editNavigation=navigation;
     try {
       const result=this.#execute(event);
+      if(this.revision!==revision&&!this.lastRejection){
+        const full=event.type==='REPLACE'&&event.start===0&&event.end===this.history.at(-1)?.assembly.tokens.reduce((n,t)=>n+t.char.length,0);
+        if(!this.tokens.length||full&&!event.preserveConditions)this.conditions=[];
+        if(event.type==='REPLACE'&&event.conditions?.length)
+          this.conditions=[...new Set([...this.conditions,...event.conditions])];
+        result.conditions=[...this.conditions];
+      }
       if(this.lastRejection&&this.lastRejection!==rejection&&this.revision===revision){
         Object.assign(this,navigation);
         return this.view();
@@ -5196,7 +5203,7 @@ class Editor {
       blocks:[...walk(this.tree)].map(n=>({id:n.id,kind:n.kind,state:this.builder.complete(n)?'chill':'draft'})),zones};
     const powerRedistributions = Array.from(walk(this.tree), redistributeQuantityPower).filter(Boolean);
     const spatial=this.spatialAddress(p), fractionRoute=this.fractionRoute(p);
-    return {...p,logicalDraft:this.logicalDraft?.word??null,semanticTree:distributeSigns(this.tree),states,powerRedistributions,spatial,fractionShells:this.fractionShells,fractionRoute,fractionAddress:this.fractionAddress(p,fractionRoute),caretExit:this.spatialExit(spatial,this.caret,this.selectionEnd,p),simplifiedArguments:this.simplifiedArguments,addressOverflow:!!this.addressOverflow,metrics:{...this.metrics},potentialAddresses:zones.filter(z=>z.direction).flatMap(z=>{const id=z.causes[0], t=p.map.find(m=>m.id===id); return this.boundaries.draftPartners(t.char,this.boundaries.partnershipContext(this,t.start,{root:id})).filter(o=>o.side===t.role).map(o=>({id,scope:o.scope,level:o.level,law:o.law,requires:o.requires}));}),confirmed:this.confirmed,tree:this.tree,complete:this.complete&&!this.logicalDraft,drafts:this.builder.drafts,obligations:zones,
+    return {...p,conditions:[...this.conditions],logicalDraft:this.logicalDraft?.word??null,semanticTree:distributeSigns(this.tree),states,powerRedistributions,spatial,fractionShells:this.fractionShells,fractionRoute,fractionAddress:this.fractionAddress(p,fractionRoute),caretExit:this.spatialExit(spatial,this.caret,this.selectionEnd,p),simplifiedArguments:this.simplifiedArguments,addressOverflow:!!this.addressOverflow,metrics:{...this.metrics},potentialAddresses:zones.filter(z=>z.direction).flatMap(z=>{const id=z.causes[0], t=p.map.find(m=>m.id===id); return this.boundaries.draftPartners(t.char,this.boundaries.partnershipContext(this,t.start,{root:id})).filter(o=>o.side===t.role).map(o=>({id,scope:o.scope,level:o.level,law:o.law,requires:o.requires}));}),confirmed:this.confirmed,tree:this.tree,complete:this.complete&&!this.logicalDraft,drafts:this.builder.drafts,obligations:zones,
       rollback:this.patches.findLast(p=>p.removed.length||p.disrupted.length)||null,rejection:this.lastRejection,
       caret:this.caret,selectionEnd:this.selectionEnd,selectionBackward:this.selectionEnd>this.caret&&!!this.selectionBackward,address:this.lastAddress,revision:this.revision,
       replay:{revisions:this.builder.replayRevisions||[],cap:this.builder.replayBudgetExhausted||false}};

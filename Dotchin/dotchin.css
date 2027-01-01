@@ -134,3 +134,15 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .formula .column-work .corner{border-left:1.5px solid var(--ink)}
 .formula .column-work :is(.quotient,.difference){border-top:1.5px solid var(--ink);color:var(--selected)}
 .formula .column-work [data-point]{cursor:ew-resize;color:var(--selected);padding:0 .06em}
+
+.domain-note,.sym-panel{position:absolute;top:calc(100% + 6px);left:0;z-index:6;border:1px solid #49554c;border-radius:9px;background:#202824;color:var(--ink);font:14px/1.45 var(--ui);padding:7px 10px;box-shadow:0 6px 16px #0003}
+.domain-note{width:max-content;max-width:min(65vw,480px);overflow-wrap:anywhere;color:#edcf96;pointer-events:none}
+.sym-open :is(.domain-note,.selection-actions),.column-mode .domain-note{display:none}
+.sym-panel:not([hidden]){display:grid;grid-template-columns:auto minmax(65px,1fr) auto auto;gap:6px;width:min(410px,calc(100vw - 8px))}
+.sym-panel.above{top:auto;bottom:calc(100% + 6px)}
+.sym-panel :is(input,select,button){min-width:0;border:1px solid #57665c;border-radius:6px;background:#161c19;color:inherit;padding:5px;font:inherit}
+.sym-panel button{cursor:pointer}
+.sym-panel button[type=submit],.sym-panel button:not([type]){color:var(--selected)}
+.sym-panel button:disabled{opacity:.45;cursor:default}
+.sym-panel output{grid-column:1/-1;overflow-wrap:anywhere;color:var(--selected);max-height:6em;overflow:auto}
+.sym-panel output:empty{display:none}

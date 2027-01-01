@@ -1762,6 +1762,10 @@ function objectPlan(v,from,to,pos,overflow=0){
   if(!from||!to)return;
   const A=path(from),B=path(to),owner=A[0];
   if(!owner||from.role==='operator'&&from.char!=='√')return;
+  if((from.operandId||!['decimal','open','close'].includes(from.role))&&from.char!=='√'){
+    const cancel=symmetricModel(v).cancellation(from,to);
+    if(cancel!==undefined)return cancel||undefined;
+  }
   if(!from.operandId&&(from.role==='decimal'||owner.kind==='periodic')){
     const number=A.find(n=>n.kind==='number');if(!number)return;
     const start=lo(number),end=hi(number),s=raw(number),period=s.indexOf('(');
@@ -1946,8 +1950,212 @@ function objectDragPoint(e,origin,current){
   return {clientX:e.clientX+current.left-origin.left,clientY:e.clientY+current.top-origin.top};
 }
 
+// Plan from the editor's actual AST. Automatic fraction wrappers carry
+// ownership but are never copied into authored replacement strings.
+function symmetricModel(v){
+  const nodes=[...dotchinCore.walk(v.tree)],parents=new Map(),index=new Map();
+  const kids=n=>n.parts.filter(p=>p.kind),range=n=>v.ranges.get(n.id);
+  for(const n of nodes){index.set(n.id,n);for(const k of kids(n))parents.set(k,n)}
+  const raw=n=>dotchinCore.Editor.rangeText(v,range(n).start,range(n).end);
+  const op=n=>n.kind==='binod'?n.meta.operator:'';
+  const div=n=>['/',':','÷'].includes(op(n))&&kids(n).length===2;
+  const sum=n=>['+','-','−'].includes(op(n));
+  const mul=n=>['*','·','×'].includes(op(n))&&n.parts.every(p=>p.kind||['*','·','×'].includes(p.char));
+  const group=n=>n.kind==='expression'&&n.meta.grouped&&kids(n).length===1;
+  const peel=n=>group(n)?peel(kids(n)[0]):n;
+  const auto=n=>group(n)&&n.parts[0].autoGroup?.mandatory?kids(n)[0]:n;
+  const shell=n=>parents.get(n)?.parts[0]?.autoGroup?.kind==='fraction-shell'?parents.get(n):n;
+  const sign=(n,k)=>['-','−'].includes(n.parts[n.parts.indexOf(k)-1]?.char)?-1:1;
+  const binary=n=>div(n)||sum(n)&&kids(n).length===2&&sign(n,kids(n)[1])===-1;
+  const plain=n=>['number','variable'].includes(n.kind)||mul(n)&&kids(n).every(plain)||
+    op(n)==='^'&&kids(n).length===2&&plain(kids(n)[0])&&/^\d+$/.test(raw(kids(n)[1]));
+  const zero=t=>/^[+−-]?0+(?:[.,]0*(?:\(0+\))?)?$/.test(t);
+  const known=t=>/^[-+−]?\d+(?:[.,]\d*(?:\(\d+\))?)?$/.test(t);
+  const condition=t=>known(t)?[]:[t+' ≠ 0'];
+  const factorText=n=>sum(n)||div(n)?'('+raw(n)+')':raw(n);
+  const factors=n=>mul(n)?kids(n).flatMap(factors):[n];
+  const terms=(n,s=1)=>{
+    if(group(n))return terms(peel(n),s);
+    if(sum(n))return kids(n).flatMap(k=>terms(k,s*sign(n,k)));
+    if(n.kind==='unod'&&['-','−','+'].includes(n.parts[0].char))return terms(kids(n)[0],s*(n.parts[0].char==='+'?1:-1));
+    return [{n,s}];
+  };
+  const make=(node,text,conditions=[])=>{
+    const target=shell(node),{start,end}=range(target),parent=parents.get(target);
+    if(!text||text===raw(target))return;
+    if(div(node)&&parent&&((mul(parent)&&parent.meta.implicit)||parent.kind==='unod'||op(parent)==='^')&&text!=='1')text='('+text+')';
+    if(div(node)&&text==='1'&&parent&&mul(parent)&&parent.meta.implicit)text='(1)';
+    return {start,end,text,caret:start+text.length,conditions:[...new Set(conditions)],symmetric:true};
+  };
+  const contains=(node,t)=>t.ancestors.includes(node.id)&&(!t.operandId||range(index.get(t.operandId)).start>=range(node).start&&range(index.get(t.operandId)).end<=range(node).end);
+  function cancellation(from,to){
+    if(!v.complete||!from||!to||from.id===to.id||to.role==='operator'||to.fenceContact===false)return;
+    for(const n of nodes.slice().reverse()){
+      if(!contains(n,from)||!contains(n,to))continue;
+      if(div(n)){
+        const [a,b]=kids(n).map(auto);
+        const [u,w]=contains(a,from)&&contains(b,to)?[from,to]:contains(b,from)&&contains(a,to)?[to,from]:[];
+        if(!u)continue;
+        const left=peel(a),right=peel(b);
+        const whole=raw(left)===raw(right)&&
+          (['number','variable'].includes(left.kind)||u.operandId===a.id||u.operandId===left.id||u.ancestors.at(-1)===a.id)&&
+          (['number','variable'].includes(right.kind)||w.operandId===b.id||w.operandId===right.id||w.ancestors.at(-1)===b.id);
+        const l=factors(left),r=factors(right);
+        const x=l.find(k=>contains(k,u)),y=r.find(k=>contains(k,w));
+        const allowed=(k,t)=>k&&(plain(k)||group(k)&&(t.operandId===k.id||['open','close'].includes(t.role)));
+        if(!whole&&(!allowed(x,u)||!allowed(y,w)||raw(x)!==raw(y)))continue;
+        if(!whole&&(!mul(left)&&sum(left)||!mul(right)&&sum(right)))continue;
+        const cancelled=whole?left:x;
+        if(zero(raw(peel(cancelled)))||r.some(k=>zero(raw(peel(k)))))return null;
+        const rest=(list,cut)=>list.filter(k=>k!==cut).map(factorText).join('*')||'1';
+        const top=whole?'1':rest(l,x),bottom=whole?'1':rest(r,y);
+        const conditions=r.flatMap(k=>condition(factorText(k)));
+        for(const k of dotchinCore.walk(cancelled))if(div(k))conditions.push(...condition(factorText(auto(kids(k)[1]))));
+        return make(n,bottom==='1'?top:top+'/'+(r.length>2?'('+bottom+')':bottom),conditions);
+      }
+      if(sum(n)){
+        const rows=terms(n),a=rows.find(k=>contains(k.n,from)),b=rows.find(k=>contains(k.n,to));
+        if(!a||!b||a===b||!plain(a.n)||!plain(b.n)||a.s===b.s||raw(a.n)!==raw(b.n))continue;
+        const rest=rows.filter(k=>k!==a&&k!==b);
+        const text=rest.map(({n:k,s},i)=>(s<0?'-':i?'+':'')+raw(k)).join('')||'0';
+        return make(n,text);
+      }
+    }
+  }
+  function selected(start,end){
+    if(!v.complete||start>=end)return;
+    const visible=(a,b)=>v.map.filter(m=>!m.autoGroup?.mandatory&&m.start>=a&&m.end<=b).map(m=>m.id).join(',');
+    const ids=visible(start,end);
+    return nodes.find(n=>binary(n)&&ids&&visible(range(n).start,range(n).end)===ids);
+  }
+  function change(n,operation,value){
+    if(!n||!binary(n)||!v.complete||!(div(n)?['*','/']:['+','-']).includes(operation))return;
+    const t=value.trim().replaceAll('−','-');
+    if(!t||t.length>128)return;
+    const probe=new dotchinCore.Editor({fractionShells:true});
+    const p=probe.dispatch({type:'INSERT',text:t,origin:'USER'});
+    if(p.rejection||!p.complete||!p.text||[...dotchinCore.walk(p.tree)].some(k=>['relation','collection','quantity','domain','function'].includes(k.kind)))return;
+    const [arg]=kids(p.tree);
+    const badZero=k=>{
+      const a=peel(k),items=kids(a);
+      if(a.kind==='number')return zero(dotchinCore.Editor.rangeText(p,p.ranges.get(a.id).start,p.ranges.get(a.id).end));
+      if(mul(a))return items.some(badZero);
+      if(a.kind==='unod'&&['-','−','+'].includes(a.parts[0].char))return badZero(items[0]);
+      const spelling=x=>dotchinCore.Editor.rangeText(p,p.ranges.get(x.id).start,p.ranges.get(x.id).end);
+      return sum(a)&&items.length===2&&sign(a,items[1])===-1&&spelling(items[0])===spelling(items[1]);
+    };
+    if([...dotchinCore.walk(p.tree)].some(k=>div(k)&&badZero(kids(k)[1])))return;
+    if(!arg||!['number','variable','binod','unod','expression'].includes(arg.kind))return;
+    const [a,b]=kids(n).map(auto),frac=div(n);
+    const operand=known(t)||arg.kind==='variable'?t:'('+t+')';
+    if(frac&&(badZero(arg)||zero(raw(peel(b)))))return;
+    const numeric=s=>{
+      const q=dotchinColumn.parse(s.replace(/^[-+]/,''));
+      return q&&{n:s.startsWith('-')?-q.value.n:q.value.n,d:q.value.d};
+    };
+    function side(k){
+      const x=numeric(raw(k)),y=numeric(t);
+      if(x&&y){
+        let num,den;
+        if(frac){
+          num=x.n*(operation==='*'?y.n:y.d);den=x.d*(operation==='*'?y.d:y.n);
+        }else {num=x.n*y.d+(operation==='+'?1n:-1n)*x.d*y.n;den=x.d*y.d;}
+        if(!den)return null;
+        const d=dotchinColumn.decimal({n:den<0n?-num:num,d:den<0n?-den:den},128);
+        return d&&(d.negative?'('+d.raw+')':d.raw);
+      }
+      return '('+factorText(k)+operation+(operand.startsWith('-')?'('+operand+')':operand)+')';
+    }
+    const l=side(a),r=side(b);if(!l||!r)return;
+    const conditions=frac?[...condition(factorText(b)),...condition(operand)]:[];
+    for(const k of dotchinCore.walk(p.tree))if(div(k)){
+      const r=p.ranges.get(auto(kids(k)[1]).id);
+      conditions.push(...condition(dotchinCore.Editor.rangeText(p,r.start,r.end)));
+    }
+    return make(n,l+(frac?'/':'-')+r,conditions);
+  }
+  return {cancellation,selected,change,div};
+}
+
+function installSymmetricActions(field){
+  const {root,viewport,editor}=field;
+  const note=el('div','domain-note'),panel=el('form','sym-panel'),operation=el('select'),value=el('input'),
+    apply=el('button',null,'Применить'),cancel=el('button',null,'×'),result=el('output');
+  note.hidden=panel.hidden=true;note.setAttribute('role','status');
+  value.placeholder='Компонент';value.setAttribute('aria-label','Общий компонент');value.maxLength=128;
+  operation.setAttribute('aria-label','Действие над обоими операндами');
+  cancel.type='button';cancel.title='Отмена';cancel.setAttribute('aria-label','Отмена');
+  panel.append(operation,value,apply,cancel,result);root.append(panel,note);
+  field.showConditions=list=>{
+    note.hidden=!list?.length;
+    note.textContent=note.hidden?'':'При условии '+list.join(', ');
+  };
+  let first,session;
+  function close(focus=true){
+    if(!session)return;
+    session=null;panel.hidden=true;root.classList.remove('sym-open');
+    if(focus)field.focus();
+  }
+  function update(){
+    if(!session)return;
+    const {model,node,revision}=session;
+    apply.disabled=true;session.event=null;result.textContent='';
+    if(revision!==editor.revision)return close(false);
+    if(!value.value.trim())return;
+    const plan=model.change(node,operation.value,value.value);
+    const invalid=()=>{result.textContent=model.div(node)?'Нужен допустимый ненулевой множитель':'Проверьте компонент';};
+    if(!plan)return invalid();
+    const event={type:'REPLACE',origin:'USER',start:plan.start,end:plan.end,text:plan.text,conditions:plan.conditions,preserveConditions:true};
+    const trial=new editor.constructor({fractionShells:true,registry:editor.registry});trial.restore(editor.snapshot());
+    const next=trial.dispatch(event);
+    if(next.rejection||!next.complete||next.text===editor.view().text)return invalid();
+    result.textContent=trial.clipboardText(0,next.text.length)+(next.conditions.length?'  при '+next.conditions.join(', '):'');
+    session.event=event;apply.disabled=false;
+  }
+  function open(saved){
+    const {start,end,model,node}=saved;
+    field.select(start,end,null,false);field.dismissSelectionDraft();
+    session=saved;operation.replaceChildren();
+    for(const [op,title] of model.div(node)?[['*','× Домножить'],['/','÷ Разделить']]:[['+','+ Досложить'],['-','− Извычесть']]){
+      const option=el('option',null,title);option.value=op;operation.append(option);
+    }
+    panel.hidden=false;root.classList.add('sym-open');value.value='';update();
+    const r=rect(root);
+    panel.style.left=clamp(saved.x-r.left-panel.offsetWidth/2,4-r.left,innerWidth-r.left-panel.offsetWidth-4)+'px';
+    panel.classList.toggle('above',r.bottom+115>innerHeight&&r.top>115);
+    value.focus({preventScroll:true});
+  }
+  panel.addEventListener('pointerdown',e=>e.stopPropagation());
+  panel.addEventListener('mousedown',e=>e.stopPropagation());
+  panel.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();close()}});
+  panel.addEventListener('focusout',()=>queueMicrotask(()=>{if(!panel.contains(document.activeElement))close(false)}));
+  panel.addEventListener('submit',e=>{
+    e.preventDefault();if(!session)return;
+    update();if(!session?.event)return;
+    const event=session.event;close();field.act(event);
+  });
+  cancel.addEventListener('click',()=>close());
+  operation.addEventListener('change',update);value.addEventListener('input',update);
+  viewport.addEventListener('pointerdown',e=>{
+    if(session)close(false);
+    if(e.button!==0||field.column||field.composing||field.taskCompleted||field.objectDragActive){first=null;return;}
+    const now=Date.now(),x=e.clientX,y=e.clientY;
+    if(first&&first.revision===editor.revision&&now-first.time<450&&Math.hypot(first.x-x,first.y-y)<6){
+      e.preventDefault();e.stopImmediatePropagation();const saved=first;first=null;open(saved);return;
+    }
+    first=null;
+    const start=Math.min(field.anchor,field.head),end=Math.max(field.anchor,field.head);
+    if(start===end)return;
+    const hit=unitAt(field,x,y);
+    if(!hit||hit.start<start||hit.end>end)return;
+    const v=editor.view(),model=symmetricModel(v),node=model.selected(start,end);
+    if(node)first={model,node,start,end,revision:v.revision,time:now,x,y};
+  },true);
+  viewport.addEventListener('dblclick',e=>{if(session){e.preventDefault();e.stopImmediatePropagation();}},true);
+}
+
 function installObjectDrag(field,viewport){
-  let drag,operatorPress,lastOperatorTap;
+  let drag,operatorPress,lastOperatorTap,lastFenceTap;
   const pick=(e,v)=>{
     const x=e.clientX,y=e.clientY;
     // The end of the radical resizes its scope. The hook acts on the radical.
@@ -2040,7 +2248,7 @@ function installObjectDrag(field,viewport){
     flowProjection(field,mapped,after);
   }
   function discard(){
-    unmountTrial(field,drag.preview);drag.preview=null;
+    unmountTrial(field,drag.preview);drag.preview=null;field.showConditions(drag.v.conditions);
     field.root.style.translate=drag.translate;
     viewport.scrollLeft=drag.scrollLeft;viewport.scrollTop=drag.scrollTop;
   }
@@ -2051,7 +2259,9 @@ function installObjectDrag(field,viewport){
     discard();viewport.classList.remove('object-hold');field.root.classList.remove('object-drag-active');
     if(before&&commit!==true)projectBack(before);
     for(const n of lifted)n.classList.remove('lifted');
-    field.objectDragActive=false;drag=null;
+    field.objectDragActive=false;
+    const picked=drag.groupGesture;drag=null;
+    if(picked)field.paint();
     if(viewport.hasPointerCapture(id))viewport.releasePointerCapture(id);
     return before;
   }
@@ -2077,17 +2287,18 @@ function installObjectDrag(field,viewport){
     }
     const {v}=drag;
     const expected=v.text.slice(0,plan.start)+plan.text+v.text.slice(plan.end);
-    const event={type:'REPLACE',start:plan.start,end:plan.end,text:plan.text,origin:'USER'};
+    const event={type:'REPLACE',start:plan.start,end:plan.end,text:plan.text,origin:'USER',conditions:plan.conditions,preserveConditions:true};
     const trial=new field.editor.constructor({registry:field.editor.registry,fractionShells:true});trial.restore(drag.snapshot);
     const next=trial.dispatch(event);
     const requested=v.map.filter(m=>authored(m)&&m.end<=plan.start).map(m=>m.char).join('')+plan.text+
       v.map.filter(m=>authored(m)&&m.start>=plan.end).map(m=>m.char).join('');
-    if(next.rejection||next.text!==expected&&next.map.filter(authored).map(m=>m.char).join('')!==requested)return preview(null);
+    if(next.rejection||plan.symmetric&&!next.complete||next.text!==expected&&next.map.filter(authored).map(m=>m.char).join('')!==requested)return preview(null);
     const before=screenFrame(drag.preview||field);
     discard();
     const old=to&&rangeBox(field,plan.contact?.oldStart??to.start,plan.contact?.oldEnd??to.end);
     const range=anchoredRange(plan,to,next);
     const f=mountTrial(field,trial,next);
+    if(plan.symmetric){f.formula.dataset.symmetric='cancel';field.showConditions(next.conditions);}
     const target=range&&rangeBox(f,...range);
     if(old&&target){
       const edge=plan.contact?.edge;
@@ -2113,6 +2324,19 @@ function installObjectDrag(field,viewport){
     if(!drag||drag.id!==e.pointerId)return;
     const {x,y,v,from}=drag;
     if(field.editor.revision!==v.revision)return clear();
+    if(drag.groupGesture)return;
+    const dx=e.clientX-x,dy=e.clientY-y;
+    if(drag.group&&Math.hypot(dx,dy)>=4){
+      drag.moved=true;lastFenceTap=null;
+      if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy))drag.horizontal=true;
+      if(!drag.horizontal&&dy>=7&&e.clientY>drag.group.bottom+3&&Math.abs(dx)<=Math.max(10,dy*.6)){
+        preview(null);drag.groupGesture=true;
+        const {start,end}=drag.group;
+        for(const n of drag.lifted)n.classList.remove('lifted');
+        paintSymbolSelection(field,start,end,'group');
+        return;
+      }
+    }
     const r=drag.bounds;
     if(e.clientX<r.left-14||e.clientX>r.right+14||e.clientY<r.top-10||e.clientY>r.bottom+10){
       drag.key=null;return preview(null);
@@ -2137,10 +2361,11 @@ function installObjectDrag(field,viewport){
   }
   viewport.addEventListener('contextmenu',e=>e.preventDefault());
   viewport.addEventListener('pointerdown',e=>{
-    if(e.button!==2){operatorPress=null;lastOperatorTap=null;return;}
+    if(e.button!==2){operatorPress=null;lastOperatorTap=lastFenceTap=null;return;}
     if(field.taskCompleted||field.composing||field.removed||field.softDeleted||drag)return;
     e.preventDefault();field.focus();
     const v=field.editor.view();let from=pick(e,v);if(!from)return;
+    if(!['open','close'].includes(from.role))lastFenceTap=null;
     if(from.role==='operator'&&from.char!=='√'){
       const unit=field.units.find(u=>u.key==='glyph:'+from.id||u.kind==='fraction'&&u.start===from.start);
       const bar=field.enclosureInk?.find(o=>o.anchor===unit?.dom&&o.svg.dataset.enclosurePart==='fraction-bar');
@@ -2167,6 +2392,11 @@ function installObjectDrag(field,viewport){
     if(selection?.start===start&&selection.end===end)from={...from,operandId:selected.id};
     const other=field.units.find(u=>u.key==='glyph:'+from.pairedWith);
     const unit=field.units.find(u=>u.start===from.start);if(!unit)return;
+    const owner=path[0],pair=owner&&v.ranges.get(owner.id);
+    const group=from.fenceContact&&!from.autoGroup&&v.complete&&
+      (owner?.kind==='expression'&&owner.meta.grouped||owner?.kind==='unod'&&owner.meta.position==='circumfix')&&
+      owner.parts[0].role==='open'&&owner.parts.at(-1).pairedWith===owner.parts[0].id&&
+      !owner.parts[0].autoGroup&&pair&&{start:pair.start,end:pair.end,bottom:rect(field.enclosureInk?.find(o=>o.anchor===unit.dom)?.svg||unit.dom).bottom};
     const special=!from.operandId&&(from.role==='decimal'||['open','close'].includes(from.role)||from.char==='√'||from.rootEnd||
       path[0]?.kind==='function_name'||path[0]?.kind==='argument_list');
     const operand=!special&&objectOperand(path,from);
@@ -2177,7 +2407,7 @@ function installObjectDrag(field,viewport){
       lifted.add(svg);
       if(!range)lifted.delete(anchor); // a bare boundary keeps only its own ink
     }
-    drag={from,v,id:e.pointerId,x:e.clientX,y:e.clientY,lifted:[...lifted],bounds:rect(viewport),origin:rect(content),
+    drag={from,v,group,id:e.pointerId,x:e.clientX,y:e.clientY,lifted:[...lifted],bounds:rect(viewport),origin:rect(content),
       scrollLeft:viewport.scrollLeft,scrollTop:viewport.scrollTop,translate:field.root.style.translate,
       original:frame(field),snapshot:field.editor.snapshot(),otherEdge:other?rect(other.dom).left:NaN};
     field.objectDragActive=true;field.root.classList.add('object-drag-active');viewport.classList.add('object-hold');
@@ -2202,7 +2432,13 @@ function installObjectDrag(field,viewport){
     }
     if(!drag||e.pointerId!==drag.id)return;
     move(e);if(!drag)return;
-    const {plan,v}=drag;
+    const {plan,v,group,from}=drag;
+    if(drag.groupGesture){clear();field.select(group.start,group.end,null,false);return;}
+    if(group&&!drag.moved&&e.button===2){
+      const t=Date.now(),twice=lastFenceTap?.id===from.id&&lastFenceTap.revision===v.revision&&t-lastFenceTap.t<450;
+      lastFenceTap=twice?null:{id:from.id,revision:v.revision,t};
+      clear();if(twice)field.select(group.start,group.end,null,false);return;
+    }
     if(!plan||field.editor.revision!==v.revision)return clear();
     const before=clear(true);
     field.committingPreview=true;
@@ -2218,7 +2454,7 @@ function installObjectDrag(field,viewport){
   for(const name of ['pointercancel','lostpointercapture'])viewport.addEventListener(name,e=>{if(operatorPress?.id===e.pointerId){operatorPress=null;lastOperatorTap=null;}if(drag?.id===e.pointerId)clear()});
   field.cancelObjectDrag=()=>clear();
   field.input.addEventListener('blur',clear);
-  field.input.addEventListener('keydown',e=>{if(drag&&e.key==='Escape'){e.preventDefault();clear()}},true);
+  field.input.addEventListener('keydown',e=>{if(drag&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();lastFenceTap=null;clear()}},true);
 }
 function startDotchin(workspace){
 const hint=workspace.querySelector('#workspace-hint');
@@ -2703,6 +2939,7 @@ function createField(x,y,permanent=false){
     const message=v.rejection?`Правка отклонена: ${v.rejection.reason}`:v.rollback?'Незавершённая правка':v.complete?'Выражение подтверждено':'Ожидается завершение';state.className='state '+(v.rejection?'rejected':v.complete?'complete':'wait');state.title=message;state.setAttribute('aria-label',message);input.setAttribute('aria-invalid',String(!!v.rejection));
     const edit=!same&&action!=='RESIZE'&&field.caretTarget&&field.renderRevision!=null&&!field.composing;
     if(edit&&!wasWrapped&&!field.unwrap)field.animateCaret=true;
+    field.showConditions?.(v.conditions);
     updateWorkspaceHint();field.move(field.x,field.y);field.paint(false,v);
     if(tail&&beforeLength<v.map.length&&!matchMedia('(prefers-reduced-motion: reduce)').matches)arrive(field.units.at(-1)?.dom);
     if(!field.committingPreview&&!same&&!tail&&!wasWrapped&&!field.unwrap)transitionVisuals(field,before,action);field.schedule(true);
@@ -2802,6 +3039,7 @@ function createField(x,y,permanent=false){
   };
   const unbindInput=bindFieldInput(field,range,moveKey,wordStep);
   installColumnMode(field);
+  installSymmetricActions(field);
   installObjectDrag(field,viewport);
   viewport.addEventListener('pointerdown',e=>{
     if(e.button!==0||field.composing)return;
