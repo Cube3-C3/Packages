@@ -485,7 +485,8 @@ function columnTable(session){
   updateColumnTable(table,session);return table;
 }
 function updateColumnTable(table,session){
-  if(session.manual||session.plan.work){table.classList.toggle("column-rejected",session.rejected!=null);return;}
+  if(session.manual)return;
+  if(session.plan.work){table.classList.toggle("column-rejected",session.rejected!=null);return;}
   const set=(n,value)=>{n.firstElementChild.textContent=value||'0';n.classList.toggle('column-empty',!value);};
   for(const n of table.querySelectorAll('[data-column-carry]')){
     const value=session.marks.get(Number(n.getAttribute('data-column-carry')));
@@ -2848,7 +2849,11 @@ function installColumnMode(field){
     control.setAttribute('aria-pressed',String(!w.manual));
     control.title='F2 · Сменить режим до начала ввода';
     control.disabled=!!w.index;
-    feedback.textContent=w.manual?(w.rejected==='answer'?'Ответ неверен':'Enter · Проверить'):'';
+    feedback.textContent=w.manual?(w.rejected==='answer'?'Ответ неверен':
+      w.phase==='partial'?'+ · Слагаемое   = · Итог':
+      w.phase==='product'?'= · Черта':
+      w.phase==='down'?'Снесите цифру':
+      w.phase==='rest'?'← · Снос   Enter · Проверить':'Enter · Проверить'):'';
     feedback.classList.toggle('wrong',w.rejected==='answer');
   }
   function toggle(){

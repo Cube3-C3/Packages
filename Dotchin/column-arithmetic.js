@@ -190,7 +190,7 @@ const dotchinColumn=(()=>{
     const value=operands.slice(1).reduce((a,b)=>add(a,b.value,op==='+'?1n:-1n),operands[0].value);
     if(value.n<0n)return {error:"Уменьшаемое должно быть не меньше вычитаемого"};
     const answer=decimal(value,limit);if(!answer)return {error:'Результат превышает предел длины периодической записи'};
-    const replacement=answer.negative?'('+answer.raw+')':answer.raw;
+    const replacement=answer.raw;
     if(answer.integer.length>limit)return {error:'Результат превышает предел длины целой части'};
     const start=operands[0].range.start,end=operands.at(-1).range.end;
     const prefix=Math.max(answer.prefix.length,...operands.map(n=>n.prefix.length));
@@ -205,10 +205,7 @@ const dotchinColumn=(()=>{
     const rows=operands.map(n=>[...n.integer.padStart(width,' '),...Array.from({length:fraction},(_,i)=>digit(n,i))]);
     const target=[...answer.integer,...Array.from({length:fraction},(_,i)=>digit(answer,i))];
     const expected=target.slice().reverse();
-    if(answer.negative)expected.push('-');
     const slots=target.map((_,i)=>width-answer.integer.length+i).reverse();
-    if(answer.negative)slots.push(width-answer.integer.length-1);
-    // The sign always fits in the reserved, separate left margin.
     return {owner:owner.id,operatorId,first,last,start,end,op,operands,rows,width,fraction,periodStart:periods.length?prefix:null,
       columns,answer,replacement,expected,slots,revision:view.revision,source:view.text};
   }
@@ -287,8 +284,8 @@ const dotchinColumn=(()=>{
       if(this.phase==='quotient'&&c==='-'&&/\d/.test(s)){
         const left=shifted(this.a,this.shift),right=shifted(this.b,this.shift);
         const first=right.split(',')[0].length-1;
-        const skip=BigInt(left.replace(',','').slice(0,Math.max(1,first+1)))<BigInt(right.split(',')[0])?1:0;
-        const end=this.line?this.line.end+1:Math.max(0,Math.min(left.split(',')[0].length-1,right.split(',')[0].length-1+skip));
+        const skip=BigInt(left.replace(',','').slice(0,first+1))<BigInt(right.split(',')[0])?1:0;
+        const end=this.line?this.line.end+1:Math.max(0,Math.min(left.split(',')[0].length-1,first+skip));
         this.save();this.rows.push({phase:'product',text:'',end});
         this.phase='product';this.pos=0;return true;
       }
