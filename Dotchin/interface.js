@@ -2980,6 +2980,7 @@ function installColumnMode(field){
       delete w.edit;w.nav=null;w.pos=w.phase==='quotient'?w.q.length:0;
       field.renderColumn();return true;
     }
+    if(!e&&w.nav==='q'&&c==='Enter'){w.nav=null;w.pos=0;return false;}
     if(c==='Enter'){
       if(finishEdit()){field.column.nav=null;field.column.pos=field.column.phase==='quotient'?field.column.q.length:0;field.renderColumn();}
       return true;
@@ -3003,8 +3004,43 @@ function installColumnMode(field){
     }
     field.renderColumn();return true;
   }
+  // Guided rows are inspectable without moving the validation cursor.
+  // Data entry resumes at the next required digit.
+  function guidedArrow(w,key){
+    const current=w.inspect?.isConnected?w.inspect:formula.querySelector('.column-current');
+    if(!current)return false;
+    const div=w.plan.op==='/',q=current.matches('.quotient'),tr=current.closest('mtr');
+    const horizontal=key==='ArrowLeft'||key==='ArrowRight',dir=key==='ArrowUp'||key==='ArrowLeft'?-1:1;
+    const cells=row=>[...row?.children||[]].filter(td=>td.matches('.column-digit,.column-result-cell,.column-current,[data-track]')&&
+      (!td.classList.contains('column-empty')||td.matches('.column-current')));
+    const side=td=>td.matches('.quotient,[data-track="o1"]');
+    const table=tr.closest('mtable'),rows=[...table.children];
+    let next;
+    if(horizontal){
+      if(w.phase==='partial'&&!w.typed&&!w.inspect)return false;
+      const line=cells(tr).filter(td=>!div||side(td)===q);
+      next=line[line.indexOf(current)+dir];
+      if(!next&&div){
+        if(!q&&dir>0)next=cells(rows[2]).find(side);
+        if(q&&dir<0)next=rows.slice(2).reverse().flatMap(r=>cells(r).filter(td=>!side(td)).reverse())[0];
+      }
+    }else{
+      const x=rect(current).left;
+      for(let i=rows.indexOf(tr)+dir;i>0&&i<rows.length;i+=dir){
+        const line=cells(rows[i]).filter(td=>!div||side(td)===q);
+        next=line.sort((a,b)=>Math.abs(rect(a).left-x)-Math.abs(rect(b).left-x))[0];
+        if(next)break;
+      }
+    }
+    if(!next)return true;
+    if(next.dataset.track){
+      w.inspect=null;focusCell(next.dataset.track,Number(next.dataset.offset));return true;
+    }
+    w.inspect=next.matches('.column-current')?null:next;field.paintColumn(true);return true;
+  }
   function navigate(key){
     const w=field.column,e=w.edit,div=w.plan.op==='/',texts=e?.texts||dotchinColumn.operandTexts(w);
+    if(!w.manual&&!e)return guidedArrow(w,key);
     const active=e?'o'+e.i:w.nav||(w.phase==='quotient'?'q':'r'+(w.rows?.length-1));
     const pos=e?e.pos:w.pos;
     const right=key==='ArrowRight',up=key==='ArrowUp';
@@ -3012,7 +3048,6 @@ function installColumnMode(field){
     const last='r'+(rows.length-1);
     const len=k=>k==='q'?w.q.length:k.startsWith('o')?texts[+k.slice(1)].length:rows[+k.slice(1)].text.length;
     if(right||key==='ArrowLeft'){
-      if(!e&&!w.manual)return false;
       if(div){
         if(active==='o0'&&right&&pos===len(active))return focusCell('o1',0),true;
         if(active==='o1'&&!right&&!pos)return focusCell('o0',len('o0')),true;
@@ -3022,11 +3057,9 @@ function installColumnMode(field){
       if(!e&&!w.nav)return false;
       focusCell(active,pos+(right?1:-1));return true;
     }
-    if(!w.manual&&!e&&!up)return true;
     const seq=div?active==='q'||active==='o1'?['o1','q']:['o0',...rows.map((_,i)=>'r'+i)]:
       [...texts.map((_,i)=>'o'+i),...rows.map((_,i)=>'r'+i)];
     let dest=seq[seq.indexOf(active)+(up?-1:1)];
-    if(!w.manual&&!e)dest=div&&w.phase==='quotient'?'o1':'o'+(texts.length-1);
     if(!dest){
       if(e&&!up&&finishEdit())field.renderColumn();
       return true;
@@ -3106,7 +3139,7 @@ function installColumnMode(field){
         i++;
       }
     }
-    const cell=table.querySelector('.column-current');
+    const cell=field.column.inspect?.isConnected?field.column.inspect:table.querySelector('.column-current');
     caret.hidden=!cell||document.activeElement!==input;
     if(!cell)return;
     const r=rect(cell),base=rect(content),pos={left:((field.column.edit||field.column.nav||field.column.forward||field.column.phase==="quotient")&&field.column.note==null?r.left:r.right-2)-base.left,top:r.top-base.top,height:Math.max(14,r.height)};
@@ -3122,6 +3155,7 @@ function installColumnMode(field){
     const local=field.column;if(!local)return false;
     const p=local.plan,event=field.columnEvent;
     if(commit&&(!local.complete||editor.revision!==p.revision||editor.projection().text!==p.source))return false;
+    if(commit&&!local.manual&&motion())field.renderColumn();
     const before=commit?shots([...formula.querySelectorAll(p.op==='/'?'.quotient:not(.column-empty) mtext':'.column-result:last-child mtd:not(.column-empty) mtext')]):operandInk();
     clearMotion();clearTimeout(refuseTimer);field.column=null;field.columnEvent=null;press=null;closeTap=0;
     root.classList.remove('column-mode');field.renderRevision=null;
@@ -3129,7 +3163,7 @@ function installColumnMode(field){
     if(commit){
       const ids=new Set(editor.view().map.filter(m=>m.start>=p.start&&m.start<p.start+p.replacement.length).map(m=>m.id));
       const result=shots([...formula.querySelectorAll('[data-motion-id]')].filter(n=>n.localName!=='mfrac'&&n.dataset.motionId.split(',').some(id=>ids.has(id))));
-      fly(before.length?before:[],result,'result');
+      fly(before,result,'result');
     }else fly(before,sourceInk(field.columnSource),'return');
     field.columnSource=null;
     if(focus)input.focus({preventScroll:true});return true;
@@ -3199,7 +3233,9 @@ function installColumnMode(field){
   input.addEventListener('keydown',e=>{
     if(!field.column)return;halt(e);
     if(e.key==='F2'){toggle();return;}
+    if(e.ctrlKey||e.metaKey||e.altKey)return;
     if(e.key.startsWith('Arrow')&&navigate(e.key))return;
+    field.column.inspect=null;
     if(editKey(e.key))return;
     if(field.column.manual){
       if(e.key==='Enter'){enter(['Enter']);return;}
