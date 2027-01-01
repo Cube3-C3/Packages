@@ -107,3 +107,22 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   .formula .floating-ink{animation:hoverInk 1.6s ease-in-out infinite alternate;animation-delay:var(--phase,0s)}
   @keyframes hoverInk{from{translate:0 1.25px;rotate:-.45deg}to{translate:0 -1.25px;rotate:.45deg}}
 }
+
+/* A child calculation is one inline MathML object; its result line and
+   digit addresses belong only to that object, not to the parent caret. */
+.column-mode .selection-actions{display:none!important}
+.column-mode .grip{cursor:default}
+.formula .column-arithmetic{padding:.12em .22em;outline:1px solid #a6b69b50;border-radius:.2em;color:var(--ink)}
+.formula .column-arithmetic mtd{padding:0 .065em;text-align:center;min-width:.48em}
+.formula .column-arithmetic .column-separator{min-width:.12em;padding:0}
+.formula .column-arithmetic .column-marks mtd{font-size:.52em;height:1.55em;color:var(--draft);cursor:pointer}
+.formula .column-arithmetic .column-mark:hover{background:#a6b69b25}
+.formula .column-arithmetic .column-operator{color:var(--selected);cursor:pointer}
+.formula .column-arithmetic .column-result mtd{border-top:1.5px solid var(--ink);color:var(--selected);min-height:1em}
+.formula .column-arithmetic .column-result .column-current{background:#a6b69b18}
+.formula .column-arithmetic .column-repeated mtext{text-decoration:overline;text-decoration-thickness:1px}
+.formula .column-arithmetic.column-rejected .column-current{background:#eb969038;color:var(--refusal)}
+.formula .column-arithmetic .column-digit,.formula .column-arithmetic .column-result-cell{width:.68em}
+.formula .column-arithmetic .column-marks .column-mark{min-width:1.2em}
+.formula .column-arithmetic .column-result-sign{min-width:.48em}
+.column-mode .state{background:var(--selected)}

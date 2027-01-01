@@ -1,0 +1,41 @@
+name: Dotchin column experiment
+on:
+  push:
+    branches: [dotchin/column-arithmetic-experiment]
+    paths:
+      - 'Dotchin/**'
+      - '.github/workflows/dotchin-column-experiment.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  column:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node Dotchin/tests/column-arithmetic.test.cjs && node Dotchin/build.cjs --check
+      - run: |
+          npm install --no-save --package-lock=false playwright@1.58.2
+          npx playwright install --with-deps --only-shell chromium
+      - run: node Dotchin/tests/column-arithmetic-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: inline-column-screenshot
+          path: /tmp/dotchin-column.png
+          if-no-files-found: ignore
+      - name: Interaction regressions
+        if: always()
+        run: |
+          status=0
+          for test in Dotchin/tests/*-browser.cjs; do
+            [ "$test" = Dotchin/tests/column-arithmetic-browser.cjs ] && continue
+            echo "::group::$test"
+            node "$test" || status=1
+            echo "::endgroup::"
+          done
+          exit "$status"

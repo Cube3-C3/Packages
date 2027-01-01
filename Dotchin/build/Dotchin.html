@@ -115,6 +115,25 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   .formula .floating-ink{animation:hoverInk 1.6s ease-in-out infinite alternate;animation-delay:var(--phase,0s)}
   @keyframes hoverInk{from{translate:0 1.25px;rotate:-.45deg}to{translate:0 -1.25px;rotate:.45deg}}
 }
+
+/* A child calculation is one inline MathML object; its result line and
+   digit addresses belong only to that object, not to the parent caret. */
+.column-mode .selection-actions{display:none!important}
+.column-mode .grip{cursor:default}
+.formula .column-arithmetic{padding:.12em .22em;outline:1px solid #a6b69b50;border-radius:.2em;color:var(--ink)}
+.formula .column-arithmetic mtd{padding:0 .065em;text-align:center;min-width:.48em}
+.formula .column-arithmetic .column-separator{min-width:.12em;padding:0}
+.formula .column-arithmetic .column-marks mtd{font-size:.52em;height:1.55em;color:var(--draft);cursor:pointer}
+.formula .column-arithmetic .column-mark:hover{background:#a6b69b25}
+.formula .column-arithmetic .column-operator{color:var(--selected);cursor:pointer}
+.formula .column-arithmetic .column-result mtd{border-top:1.5px solid var(--ink);color:var(--selected);min-height:1em}
+.formula .column-arithmetic .column-result .column-current{background:#a6b69b18}
+.formula .column-arithmetic .column-repeated mtext{text-decoration:overline;text-decoration-thickness:1px}
+.formula .column-arithmetic.column-rejected .column-current{background:#eb969038;color:var(--refusal)}
+.formula .column-arithmetic .column-digit,.formula .column-arithmetic .column-result-cell{width:.68em}
+.formula .column-arithmetic .column-marks .column-mark{min-width:1.2em}
+.formula .column-arithmetic .column-result-sign{min-width:.48em}
+.column-mode .state{background:var(--selected)}
 </style>
 </head>
 <body>
@@ -5429,6 +5448,121 @@ return {authoredMixedJoin,distributeSigns,Editor,Assembler,registry,argumentSlot
 </script>
 <script>'use strict';
 
+// Local column arithmetic. The parent Editor remains the only owner of
+// the authored expression; a session owns its independent row/digit addresses.
+const dotchinColumn=(()=>{
+  const gcd=(a,b)=>{a=a<0n?-a:a;while(b)[a,b]=[b,a%b];return a||1n;};
+  const ratio=(n,d=1n)=>{const g=gcd(n,d);return {n:n/g,d:d/g};};
+  const add=(a,b,sign=1n)=>ratio(a.n*b.d+sign*b.n*a.d,a.d*b.d);
+  const ten=n=>10n**BigInt(n);
+  const parse=text=>{
+    const m=/^(\d+)(?:[.,](\d*)(?:\((\d+)\))?)?$/.exec(text);
+    if(!m||m[2]===''&&!m[3])return null;
+    const integer=m[1],prefix=m[2]||'',period=m[3]||'';
+    const scale=ten(prefix.length),whole=BigInt(integer)*scale+BigInt(prefix||'0');
+    const cycle=period?ten(period.length)-1n:1n;
+    return {text,integer,prefix,period,value:ratio(whole*cycle+BigInt(period||'0'),scale*cycle)};
+  };
+  function decimal(value,limit){
+    const negative=value.n<0n,n=negative?-value.n:value.n,d=value.d;
+    const integer=String(n/d);let rest=n%d,frac='',repeat=-1;
+    const seen=new Map();
+    while(rest){
+      if(seen.has(rest)){repeat=seen.get(rest);break;}
+      if(frac.length>=limit)return null;
+      seen.set(rest,frac.length);rest*=10n;frac+=String(rest/d);rest%=d;
+    }
+    const prefix=repeat<0?frac:frac.slice(0,repeat),period=repeat<0?'':frac.slice(repeat);
+    const raw=integer+(frac?','+prefix+(period?'('+period+')':''):'');
+    return {integer,prefix,period,negative,raw:(negative?'-':'')+raw};
+  }
+  const digit=(n,i)=>i<n.prefix.length?n.prefix[i]:n.period?n.period[(i-n.prefix.length)%n.period.length]:'0';
+  const lcm=(a,b)=>a/gcd(a,b)*b;
+  function plan(view,operatorId,limit=128){
+    if(!view.complete||view.drafts.length||view.logicalDraft)return null;
+    const operator=view.map.find(t=>t.id===operatorId);
+    if(!operator||operator.draft||operator.role!=='operator'||!['+','-','−'].includes(operator.char))return null;
+    const find=n=>n.kind==='binod'&&n.parts.some(p=>p.id===operatorId)?n:
+      n.parts.filter(p=>p.kind).map(find).find(Boolean);
+    const owner=find(view.tree);if(!owner)return null;
+    const parts=owner.parts,at=parts.findIndex(p=>p.id===operatorId);
+    let first=at-1,last=at+1;
+    if(first<0||last>=parts.length)return null;
+    const selected=view.caret!==view.selectionEnd;
+    if(selected){
+      const start=Math.min(view.caret,view.selectionEnd),end=Math.max(view.caret,view.selectionEnd);
+      // A partial, non-contiguous or unrelated selection is never silently expanded.
+      first=parts.findIndex(p=>p.kind&&view.ranges.get(p.id)?.start===start);
+      last=parts.findIndex(p=>p.kind&&view.ranges.get(p.id)?.end===end);
+      if(first<0||last<=first||at<=first||at>=last)return null;
+    }
+    const op=operator.char==='+'?'+':'-';
+    if(op==='-'&&last-first!==2)return null;
+    // a-b+c cannot be replaced with a-(b+c); the prior sign governs
+    // the left operand, so the chosen range is not an independent sum.
+    if(first>0&&['-','−','±'].includes(parts[first-1]?.char))return null;
+    const operands=[];
+    for(let i=first;i<=last;i++){
+      const p=parts[i];
+      if((i-first)%2){if(p.role!=='operator'||(op==='+'?p.char!=='+':!['-','−'].includes(p.char)))return null;continue;}
+      if(p.kind!=='number')return null; // no UNOD, quantity or other operand
+      const range=view.ranges.get(p.id);
+      if(!range?.ids.length)return null;
+      const n=parse(view.text.slice(range.start,range.end));
+      if(!n)return null;
+      operands.push({...n,id:p.id,range});
+    }
+    if(operands.length<2)return null;
+    const value=operands.slice(1).reduce((a,b)=>add(a,b.value,op==='+'?1n:-1n),operands[0].value);
+    const answer=decimal(value,limit);if(!answer)return {error:'Результат превышает предел длины периодической записи'};
+    const replacement=answer.negative?'('+answer.raw+')':answer.raw;
+    if(answer.integer.length>limit)return {error:'Результат превышает предел длины целой части'};
+    const start=operands[0].range.start,end=operands.at(-1).range.end;
+    const prefix=Math.max(answer.prefix.length,...operands.map(n=>n.prefix.length));
+    const periods=[answer,...operands].map(n=>n.period.length).filter(Boolean);
+    const cycle=periods.reduce((a,b)=>lcm(a,BigInt(b)),1n);
+    // A repeating decimal has no last digit: use one shared period after
+    // the finite prefix. The exact rational result is never rounded.
+    const fraction=periods.length?prefix+Number(cycle):prefix;
+    if(fraction>limit)return {error:'Общий период превышает предел разрядов поля'};
+    const width=Math.max(answer.integer.length,Math.max(...operands.map(n=>n.integer.length))+(op==='+'?1:0));
+    const columns=Array.from({length:width+fraction},(_,i)=>width-1-i);
+    const rows=operands.map(n=>[...n.integer.padStart(width,' '),...Array.from({length:fraction},(_,i)=>digit(n,i))]);
+    const target=[...answer.integer,...Array.from({length:fraction},(_,i)=>digit(answer,i))];
+    const expected=target.slice().reverse();
+    if(answer.negative)expected.push('-');
+    const slots=target.map((_,i)=>width-answer.integer.length+i).reverse();
+    if(answer.negative)slots.push(width-answer.integer.length-1);
+    // The sign always fits in the reserved, separate left margin.
+    return {owner:owner.id,operatorId,first,last,start,end,op,operands,rows,width,fraction,periodStart:periods.length?prefix:null,
+      columns,answer,replacement,expected,slots,revision:view.revision,source:view.text};
+  }
+  class Session{
+    constructor(plan){
+      this.plan=plan;this.cells=new Map();this.marks=new Map();this.index=0;this.rejected=null;
+    }
+    get cursor(){return this.plan.slots[this.index]??null;}
+    get complete(){return this.index===this.plan.expected.length;}
+    enter(char){
+      if(this.complete)return false;
+      char=char==='−'?'-':char;
+      if(char!==this.plan.expected[this.index]){this.rejected=char;return false;}
+      this.cells.set(this.cursor,char);this.index++;this.rejected=null;return true;
+    }
+    backspace(){if(!this.index)return;this.index--;this.cells.delete(this.cursor);this.rejected=null;}
+    mark(i){
+      if(!Number.isInteger(i)||i<0||i>=this.plan.columns.length)return;
+      const max=this.plan.op==='+'?this.plan.operands.length-1:1;
+      const current=Math.abs(this.marks.get(i)||0),next=current===max?0:current+1;
+      this.marks.set(i,this.plan.op==='+'?next:-next);
+    }
+  }
+  return {parse,decimal,plan,Session};
+})();
+if(typeof module!=='undefined')module.exports=dotchinColumn;
+</script>
+<script>'use strict';
+
 const dotchinUI=(() => {
 const {authoredMixedJoin,Editor,characters,argumentSlots,isSymbolOffset}=dotchinCore;
 const isNode=p=>!!p?.kind;
@@ -5734,6 +5868,51 @@ function plainTail(field,v){
         (i>=field.units.length||field.units[i].key==='glyph:'+m.id&&field.units[i].dom.textContent===m.char)))return null;
   return {parent,leaf,digits};
 }
+// A single projection of the child session. Decimal separators have their
+// own columns; a periodic tail is shown as one common cycle, never truncated.
+function columnTable(session){
+  const p=session.plan,table=math('mtable');
+  table.classList.add('column-arithmetic');
+  table.setAttribute('data-column-owner',p.owner);
+  table.setAttribute('align','baseline 2');
+  table.setAttribute('columnspacing','0em');
+  table.setAttribute('rowspacing','0em');
+  const cell=(value,cls='',attrs={})=>{
+    const token=math('mtext');token.textContent=value||'\u00a0';
+    const td=math('mtd',token);if(cls)td.setAttribute('class',cls);
+    for(const [k,v] of Object.entries(attrs))td.setAttribute(k,String(v));return td;
+  };
+  const makeRow=(lead,items,cls)=>{
+    const tr=math('mtr',lead);
+    items.forEach((item,i)=>{
+      if(i===p.width&&p.fraction)tr.append(cell(cls==='column-marks'?'':',','column-separator'));
+      tr.append(item);
+    });
+    tr.setAttribute('class',cls);table.append(tr);return tr;
+  };
+  makeRow(cell('','column-margin'),p.columns.map((_,i)=>cell('','column-mark',{'data-column-carry':i,'aria-label':'Перенос или заём, разряд '+p.columns[i]})),'column-marks');
+  p.rows.forEach((digits,j)=>{
+    const n=p.operands[j],last=j===p.rows.length-1;
+    makeRow(cell(last?(p.op==='+'?'+':'−'):'',last?'column-operator':'column-margin',last?{'data-column-close':p.operatorId,'aria-label':'Свернуть вычисление'}:{}),
+      digits.map((d,i)=>cell(d===' '?'':d,'column-digit'+(n.period&&i>=p.width+n.prefix.length?' column-repeated':''),{'data-column-address':j+':'+p.columns[i]})),'column-operand');
+  });
+  const result=makeRow(cell('','column-result-sign',{'data-column-result':-1}),p.columns.map((_,i)=>cell('','column-result-cell'+(p.periodStart!=null&&i>=p.width+p.periodStart?' column-repeated':''),{'data-column-result':i})),'column-result');
+  result.setAttribute('aria-label','Ответ справа налево');
+  updateColumnTable(table,session);return table;
+}
+function updateColumnTable(table,session){
+  const set=(n,value)=>{n.firstElementChild.textContent=value||'\u00a0';};
+  for(const n of table.querySelectorAll('[data-column-carry]')){
+    const value=session.marks.get(Number(n.getAttribute('data-column-carry')));
+    set(n,value?value<0?'−'+(-value):String(value):'');
+  }
+  for(const n of table.querySelectorAll('[data-column-result]')){
+    const i=Number(n.getAttribute('data-column-result'));
+    const value=session.cells.get(i);set(n,value==='-'?'−':value);
+    n.classList.toggle('column-current',i===session.cursor);
+  }
+  table.classList.toggle('column-rejected',session.rejected!=null);
+}
 // A closed authored (a + b/c) is an additive group, not a new
 // arithmetic operation. The sole plus may be folded in its projection.
 function presentDotchin(field,v,{tail=null}={}){
@@ -6011,6 +6190,7 @@ function presentDotchin(field,v,{tail=null}={}){
     }
     const children=parts.filter(p=>isNode(p)||p?.hole),tokens=role=>parts.filter(p=>isToken(p)&&p.role===role);
     switch(n.kind){
+      case 'column-local':return columnTable(field.column);
       case 'integer':return content(tokens('digits'),'mn');
       case 'dimension_unit':return content(tokens('unit_name'),'mi');
       case 'quantity':{
@@ -6048,6 +6228,11 @@ function presentDotchin(field,v,{tail=null}={}){
         return out;
       }
       case 'binod':{
+        const local=field.column;
+        if(local?.plan.owner===n.id){
+          const p=local.plan;
+          return row([...parts.slice(0,p.first),{kind:'column-local',id:'column:'+p.operatorId,parts:[],meta:{}},...parts.slice(p.last+1)],n.id);
+        }
         const op=n.meta.operator,operator=tokens('operator');
         if(op==='^' && children.length===3 && children[2].kind==='argument_list' &&
             children[2].meta.function==='log'){
@@ -7212,7 +7397,7 @@ function objectPlan(v,from,to,pos,overflow=0){
 }
 
 function installObjectDrag(field,viewport){
-  let drag;
+  let drag,operatorPress,lastOperatorTap;
   const pick=(e,v)=>{
     const x=e.clientX,y=e.clientY;
     // The end of the radical resizes its scope. The hook acts on the radical.
@@ -7333,10 +7518,18 @@ function installObjectDrag(field,viewport){
   }
   viewport.addEventListener('contextmenu',e=>e.preventDefault());
   viewport.addEventListener('pointerdown',e=>{
-    if(e.button!==2||field.taskCompleted||field.composing||field.removed||field.softDeleted||drag)return;
+    if(e.button!==2){operatorPress=null;lastOperatorTap=null;return;}
+    if(field.taskCompleted||field.composing||field.removed||field.softDeleted||drag)return;
     e.preventDefault();field.focus();
     const v=field.editor.view(),from=pick(e,v);if(!from)return;
-    if(from.role==='operator'&&from.char!=='√')return;
+    if(from.role==='operator'&&from.char!=='√'){
+      const unit=field.units.find(u=>u.key==='glyph:'+from.id),r=unit&&rect(unit.dom);
+      if(field.openColumn&&['+','-','−'].includes(from.char)&&r&&e.clientX>=r.left-2&&e.clientX<=r.right+2&&e.clientY>=r.top-2&&e.clientY<=r.bottom+2){
+        operatorPress={id:e.pointerId,operator:from.id,x:e.clientX,y:e.clientY,revision:v.revision};
+      }else lastOperatorTap=null;
+      return;
+    }
+    lastOperatorTap=null;
     const other=field.units.find(u=>u.key==='glyph:'+from.pairedWith);
     const unit=field.units.find(u=>u.start===from.start);
     const lifted=(field.enclosureInk||[]).filter(o=>o.anchor===unit.dom).map(o=>o.svg);
@@ -7347,8 +7540,22 @@ function installObjectDrag(field,viewport){
     for(const n of lifted)n.classList.add('lifted');
     if(e.isTrusted)viewport.setPointerCapture(e.pointerId);
   });
-  viewport.addEventListener('pointermove',move);
+  viewport.addEventListener('pointermove',e=>{
+    if(operatorPress?.id===e.pointerId&&Math.hypot(e.clientX-operatorPress.x,e.clientY-operatorPress.y)>=4){
+      operatorPress=null;lastOperatorTap=null;
+    }
+    move(e);
+  });
   viewport.addEventListener('pointerup',e=>{
+    if(operatorPress?.id===e.pointerId){
+      const p=operatorPress;operatorPress=null;
+      if(e.button!==2||Math.hypot(e.clientX-p.x,e.clientY-p.y)>=4||field.editor.revision!==p.revision){lastOperatorTap=null;return;}
+      const t=Date.now();
+      if(lastOperatorTap?.operator===p.operator&&lastOperatorTap.revision===p.revision&&t-lastOperatorTap.t<450){
+        lastOperatorTap=null;field.openColumn(p.operator);
+      }else lastOperatorTap={operator:p.operator,revision:p.revision,t};
+      return;
+    }
     if(!drag||e.pointerId!==drag.id)return;
     move(e);if(!drag)return;
     const {plan,v}=drag;
@@ -7364,7 +7571,7 @@ function installObjectDrag(field,viewport){
         p.node.animate([{color:'var(--draft)'},{color:'var(--ink)'}],{duration:145});
     }
   });
-  for(const name of ['pointercancel','lostpointercapture'])viewport.addEventListener(name,e=>{if(drag?.id===e.pointerId)clear()});
+  for(const name of ['pointercancel','lostpointercapture'])viewport.addEventListener(name,e=>{if(operatorPress?.id===e.pointerId){operatorPress=null;lastOperatorTap=null;}if(drag?.id===e.pointerId)clear()});
   field.cancelObjectDrag=()=>clear();
   field.input.addEventListener('blur',clear);
   field.input.addEventListener('keydown',e=>{if(drag&&e.key==='Escape'){e.preventDefault();clear()}},true);
@@ -7525,7 +7732,7 @@ function bindFieldInput(field,range,moveKey,wordStep){
     field.act({type:collapsed&&editor.fractionAddress()?'FRACTION_DELETE':'DELETE',start,end,direction:backward?'backward':'forward'});
   };
   const settleBlur=()=>queueMicrotask(()=>{
-    if(field.removed||field.softDeleted||root.contains(document.activeElement)||drag?.field===field||field.composing)return;
+    if(field.removed||field.softDeleted||field.column||root.contains(document.activeElement)||drag?.field===field||field.composing)return;
     field.act({type:'FOCUS',position:field.head,exit:true});
     deactivate(field);
     if(!editor.tokens.length)field.remove();
@@ -7630,6 +7837,121 @@ function bindFieldInput(field,range,moveKey,wordStep){
   return ()=>listeners.abort();
 }
 
+// Local calculation is a transaction. Only successful completion takes
+// the common Editor REPLACE route, which also supplies undo/redo.
+function installColumnMode(field){
+  const {root,editor,content,formula,viewport,input,caret,state}=field;
+  const authored=v=>v.map.filter(t=>!t.autoGroup?.mandatory).map(t=>t.char).join('');
+  let closeTap=0,press=null,refuseTimer;
+  const message=text=>{state.title=text;state.setAttribute('aria-label',text);};
+  field.openColumn=id=>{
+    if(field.column||field.composing||field.taskCompleted)return false;
+    const v=editor.view(),p=dotchinColumn.plan(v,id,editor.registry.limits.digits);
+    if(!p)return false;
+    if(p.error){message(p.error);return false;}
+    const event={type:'REPLACE',start:p.start,end:p.end,text:p.replacement,origin:'USER'};
+    const trial=new editor.constructor({registry:editor.registry,fractionShells:editor.fractionShells});
+    trial.restore(editor.snapshot());
+    const next=trial.dispatch(event),visible=t=>!t.autoGroup?.mandatory;
+    const expected=v.map.filter(t=>visible(t)&&t.end<=p.start).map(t=>t.char).join('')+
+      p.replacement+v.map.filter(t=>visible(t)&&t.start>=p.end).map(t=>t.char).join('');
+    if(next.rejection||!next.complete||authored(next)!==expected){message('Эта область не допускает безопасную замену результата');return false;}
+    field.cancelObjectDrag?.();field.dismissSelectionDraft?.();
+    field.column=new dotchinColumn.Session(p);field.columnEvent=event;
+    root.classList.add('column-mode');field.renderColumn();input.focus({preventScroll:true});
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)arrive(formula.querySelector('[data-column-owner]'));
+    message(p.periodStart==null?'Вычисление справа налево. Двойной ПКМ по оператору — свернуть.':
+      'Периодическая запись: показан общий цикл. Вычисляйте справа налево с учётом периодического переноса.');
+    return true;
+  };
+  field.renderColumn=()=>{
+    if(!field.column)return;
+    field.unwrap?.();field.rowFlight?.cancel();field.rowFlight=null;
+    selectionCleanup();
+    const view=presentDotchin(field,editor.view());
+    formula.replaceChildren(view.dom);field.units=view.units;field.zones=view.zones||[];
+    settleEnclosures(field);field.layout=null;field.renderRevision=null;
+    field.move(field.x,field.y);field.paintColumn(true);
+  };
+  function selectionCleanup(){
+    field.selection.replaceChildren();formula.classList.remove('selection-active');field.selectionStyled=new Set();
+    root.querySelectorAll('.selection-actions').forEach(n=>n.hidden=true);
+    field.composition.textContent='';
+    field.selectionPreview=null;field.selectionPlan=null;
+  }
+  field.paintColumn=(reveal=false)=>{
+    const table=formula.querySelector('[data-column-owner]');if(!table||!field.column)return;
+    updateColumnTable(table,field.column);
+    const cell=table.querySelector('.column-current');
+    caret.hidden=!cell||document.activeElement!==input;
+    if(!cell)return;
+    const r=rect(cell),base=rect(content),pos={left:r.right-base.left-2,top:r.top-base.top,height:Math.max(14,r.height)};
+    drawCaret(field,pos,false);
+    caret.dataset.role='column-result';caret.dataset.position=String(field.column.cursor);
+    Object.assign(input.style,{left:pos.left+'px',top:pos.top+'px'});
+    if(reveal){const vr=rect(viewport);if(r.left<vr.left+8)viewport.scrollLeft-=vr.left+8-r.left;
+      else if(r.right>vr.right-8)viewport.scrollLeft+=r.right-vr.right+8;
+      if(r.bottom>vr.bottom-8)viewport.scrollTop+=r.bottom-vr.bottom+8;
+      else if(r.top<vr.top+8)viewport.scrollTop-=vr.top+8-r.top;}
+  };
+  field.closeColumn=(commit=false)=>{
+    const local=field.column;if(!local)return false;
+    const p=local.plan,event=field.columnEvent;
+    if(commit&&(!local.complete||editor.revision!==p.revision||editor.projection().text!==p.source))return false;
+    clearTimeout(refuseTimer);field.column=null;field.columnEvent=null;press=null;closeTap=0;
+    root.classList.remove('column-mode');field.renderRevision=null;
+    if(commit)field.act(event);else field.render('COLUMN_CLOSE');
+    input.focus({preventScroll:true});return true;
+  };
+  const enter=text=>{
+    const local=field.column;if(!local)return;
+    // The local caret is a digit address; separators and cycle marks are
+    // projected automatically. A rejected digit does not move that address.
+    for(const char of text){
+      if(!local.enter(char)){
+        message('Неверный разряд');clearTimeout(refuseTimer);
+        field.paintColumn();refuseTimer=setTimeout(()=>{if(field.column===local){local.rejected=null;field.paintColumn();}},280);return;
+      }
+      if(local.complete){field.closeColumn(true);return;}
+    }
+    field.paintColumn(true);
+  };
+  const halt=e=>{if(e.cancelable)e.preventDefault();e.stopImmediatePropagation();};
+  root.addEventListener('pointerdown',e=>{
+    if(!field.column)return;
+    halt(e);input.focus({preventScroll:true});
+    const target=e.target.closest('[data-column-close],[data-column-carry]');
+    press={target,button:e.button,x:e.clientX,y:e.clientY};
+  },true);
+  root.addEventListener('pointerup',e=>{
+    if(!field.column)return;halt(e);const p=press;press=null;
+    const target=e.target.closest('[data-column-close],[data-column-carry]');
+    if(!p||!target||p.target!==target||p.button!==e.button||Math.hypot(e.clientX-p.x,e.clientY-p.y)>=4){closeTap=0;return;}
+    if(e.button===0&&target.hasAttribute('data-column-carry')){
+      field.column.mark(Number(target.getAttribute('data-column-carry')));field.paintColumn();closeTap=0;
+    }else if(e.button===2&&target.hasAttribute('data-column-close')){
+      const now=Date.now();if(now-closeTap<450)field.closeColumn();else closeTap=now;
+    }
+  },true);
+  for(const name of ['pointermove','pointercancel','dblclick','click','contextmenu','mousedown']){
+    root.addEventListener(name,e=>{if(field.column){if(name==='pointercancel')press=null;halt(e);}},true);
+  }
+  input.addEventListener('keydown',e=>{
+    if(!field.column)return;halt(e);
+    if(e.key==='Escape'){field.closeColumn();return;}
+    if(e.key==='Backspace'){field.column.backspace();field.paintColumn(true);return;}
+    if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&/^[0-9−-]$/.test(e.key))enter(e.key);
+  },true);
+  input.addEventListener('beforeinput',e=>{
+    if(!field.column)return;halt(e);
+    if(e.inputType==='deleteContentBackward'){field.column.backspace();field.paintColumn(true);}
+    else if(e.inputType==='insertText'&&e.data&&/^[0-9−-]$/.test(e.data))enter(e.data);
+  },true);
+  for(const name of ['paste','cut','copy','compositionstart','compositionupdate','compositionend','input']){
+    input.addEventListener(name,e=>{if(field.column)halt(e);},true);
+  }
+}
+
 // Plan against the immutable projection captured at pointerdown.
 function createField(x,y,permanent=false){
   const id=++serial,editor=new Editor({fractionShells:true}),root=el('section','field'),grip=el('button','grip'),viewport=el('div','math-viewport'),content=el('div','math-content'),formula=el('div','formula'),selection=el('div','selection-layer'),caret=el('div','math-caret'),composition=el('span','composition-preview'),input=el('textarea','input-proxy'),state=el('span','state'),description=el('span','sr-only');
@@ -7658,6 +7980,7 @@ function createField(x,y,permanent=false){
   };
   field.paint=(reveal=false,v=null)=>{
     if(field.removed||field.softDeleted)return;
+    if(field.column){field.paintColumn(reveal);return;}
     v??=editor.view();
     const [start,end]=range(),base=rect(content),p=caretPoint(field,field.head,v);
     if(p.place&&!p.structural)field.pin=pinOf(p.place);
@@ -7693,6 +8016,7 @@ function createField(x,y,permanent=false){
   field.render=(action,v=null)=>{
     field.cancelObjectDrag?.();field.dismissSelectionDraft?.();
     if(field.removed||field.softDeleted)return;
+    if(field.column){field.renderColumn();return;}
     v??=editor.view();
     if(field.renderRevision!==v.revision)taps.reset();
     // Complete expressions have no caret-dependent hole or draft projection.
@@ -7731,7 +8055,7 @@ function createField(x,y,permanent=false){
     if(!field.committingPreview&&!same&&!tail&&!wasWrapped&&!field.unwrap)transitionVisuals(field,before,action);field.schedule(true);
   };
   field.act=event=>{
-    if(field.removed||field.softDeleted)return;
+    if(field.removed||field.softDeleted||field.column)return;
     if(event.text!=null){const text=clean(event.text);if(event.text.length&&!text){field.paint();return;}event={...event,text};}
     if(field.refusalTimer){
       clearTimeout(field.refusalTimer);field.refusalTimer=null;
@@ -7755,7 +8079,7 @@ function createField(x,y,permanent=false){
     }catch(err){console.error(err);root.classList.add('fatal');root.dataset.error='Ошибка обработки правки. Отмените последнее действие.';field.paint();}
   };
   field.select=(anchor,head,place=null,structural=true)=>{
-    if(field.removed||field.softDeleted)return;
+    if(field.removed||field.softDeleted||field.column)return;
     const {text}=editor.projection();
     anchor=clamp(anchor,0,text.length);head=clamp(head,0,text.length);
     if(!isSymbolOffset(text,anchor)||!isSymbolOffset(text,head)){field.paint();return;}
@@ -7824,6 +8148,7 @@ function createField(x,y,permanent=false){
     e.preventDefault();if(!key.includes('Up')&&!key.includes('Down'))field.preferredX=null;field.select(e.shiftKey?field.anchor:target,target,place);return true;
   };
   const unbindInput=bindFieldInput(field,range,moveKey,wordStep);
+  installColumnMode(field);
   installObjectDrag(field,viewport);
   viewport.addEventListener('pointerdown',e=>{
     if(e.button!==0||field.composing)return;
