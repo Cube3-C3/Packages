@@ -2683,7 +2683,7 @@ function authoredMixedJoin(group,complete){
   if(group.parts.length!==3||open?.char!=='('||close?.char!==')'||open.autoGroup||close.autoGroup||close.pairedWith!==open.id)return null;
   if(sum?.kind!=='binod'||sum.meta.operator!=='+'||sum.parts.length!==3)return null;
   const [whole,join,right]=sum.parts;
-  if(!isNode(whole)||join?.char!=='+'||join.role!=='operator'||join.mixedJoin)return null;
+  if(!isNode(whole)||join?.char!=='+'||join.role!=='operator'||join.mixedJoin||join.explicitJoin)return null;
   // Only the executor's fraction shell is transparent here. An extra
   // authored group around the right operand is not silently discarded.
   const fraction=right?.kind==='expression'&&right.parts[0]?.autoGroup?.kind==='fraction-shell'
@@ -2934,7 +2934,13 @@ class Editor {
           // A changed fractional operand remains an explicit sum, with its
           // scope retained, rather than silently changing the operation.
           if(!integer(whole)){changes.set(op.id,revise('*',false));drop.add(op.id);}
-          else if(b.complete(right))changes.set(op.id,revise('+',false,false));
+          else if(b.complete(right)){
+            changes.set(op.id,revise('+',false,false));
+            // Once the last division is gone the top-level sum needs no
+            // mixed-number frame. Keep grouping under signs and products.
+            const top=b.top.root.parts[0];
+            if(top?.parts?.[0]?.autoGroup?.operator===op.id&&top.parts[1]===n)drop.add(op.id);
+          }
           continue;
         }
         if(op.char!=='*'||!eligible)continue;
@@ -3160,22 +3166,27 @@ class Editor {
   // Both authored and automatic mixed pairs follow the same visibility rule.
   // A displayed power base or a revealed sum keeps ordinary bracket stops.
   mixedGhosts(p=this.projection()){
-    const openings=[],closings=[],aliases={};
-    if(!this.fractionShells)return {openings,closings,aliases};
+    const openings=[],closings=[],aliases={},joins=[];
+    if(!this.fractionShells)return {openings,closings,aliases,joins};
     const visit=(n,parent=null)=>{
       if(!isNode(n))return;
       const body=n.parts.filter(isNode),first=n.parts[0],last=n.parts.at(-1);
       const powerBase=parent?.kind==='binod'&&parent.meta.operator==='^'&&parent.parts[0]===n;
       const auto=n.kind==='expression'&&n.meta.grouped&&first?.autoGroup?.kind==='mixed-number'&&
         last?.pairedWith===first.id&&body.length===1&&body[0].parts.some(t=>t.mixedJoin);
-      if(!powerBase&&(auto||authoredMixedJoin(n,b=>this.builder.complete(b)))){
+      const join=auto?body[0].parts.find(t=>t.mixedJoin):authoredMixedJoin(n,b=>this.builder.complete(b));
+      if(join){
+        const m=p.map.find(t=>t.id===join.id);
+        if(m){joins.push(m);aliases[m.end]=m.start;}
+      }
+      if(!powerBase&&join){
         const open=p.map.find(m=>m.id===first.id),close=p.map.find(m=>m.id===last.id);
         if(open&&close){openings.push(open);closings.push(close);aliases[open.start]=open.end;aliases[close.start]=close.end;}
       }
       for(const child of body)visit(child,n);
     };
     visit(this.tree);
-    return {openings,closings,aliases};
+    return {openings,closings,aliases,joins};
   }
   mixedCaretPosition(position,ghosts=this.mixedGhosts()){
     const seen=new Set();
@@ -3201,7 +3212,7 @@ class Editor {
     const ghosts=this.mixedGhosts(p);
     for(const key of Object.keys(ghosts.aliases))hidden.add(Number(key));
     // The fractional tail and the mixed shell close in the same step.
-    for(const q of points)if(q.edge==='after')q.position=this.mixedCaretPosition(q.position,ghosts);
+    for(const q of points)if(q.edge==='after'||q.edge==='before')q.position=this.mixedCaretPosition(q.position,ghosts);
     const ending=q=>['numerator-end','denominator-end','after'].includes(q.edge);
     const order=['before','numerator-start','numerator-end','denominator-start','denominator-end','after'];
     points.sort((a,b)=>{
@@ -3211,7 +3222,7 @@ class Editor {
       if(b.left<=a.left&&b.right>=a.right)return ending(b)?-1:1;
       return ending(a)!==ending(b)?(ending(a)?-1:1):a.left-b.left;
     });
-    return {points,hidden:[...hidden].filter(i=>!points.some(q=>q.position===i)),mixedAliases:ghosts.aliases,mixedOpenings:ghosts.openings.map(m=>m.end),mixedFenceIds:[...ghosts.openings,...ghosts.closings].map(m=>m.id)};
+    return {points,hidden:[...hidden].filter(i=>!points.some(q=>q.position===i)),mixedAliases:ghosts.aliases,mixedJoinIds:ghosts.joins.map(m=>m.id),mixedOpenings:ghosts.openings.map(m=>m.end),mixedFenceIds:[...ghosts.openings,...ghosts.closings].map(m=>m.id)};
   }
   fractionAddress(p=this.projection(),route=null){
     if(!this.fractionCursor||this.caret!==this.selectionEnd)return null;
@@ -3264,6 +3275,8 @@ class Editor {
   insertAtFraction(a,text,origin){
     const p=this.projection(),row=this.divisionProfile(p).rows.find(r=>r.id===a.operator);
     if(!row)return null;
+    // The left contact of a mixed fraction edits the whole part.
+    if(a.edge==='before'&&a.position<a.left)return null;
     const continuation=this.fractionCursor?.continuation;
     if(continuation && a.edge==='after' && [...text].every(this.registry.alphabets[continuation])){
       const target=this.fractionRoute(p).points.find(point=>
@@ -4232,6 +4245,20 @@ class Editor {
     if(this.fractionShells&&this.caret===this.selectionEnd){
       const ghosts=this.mixedGhosts(p);
       if(type==='DELETE'){
+        const join=ghosts.joins.find(m=>m.start===this.caret);
+        if(join&&start===join.start&&end===join.end&&event.direction==='forward'){
+          const next=this.fractionRoute(p).points.find(q=>q.left===join.end&&q.edge==='numerator-start');
+          if(next)return this.focusFraction({key:next.key});
+        }
+        if(join&&end===join.start&&p.entries.some(t=>t.id===join.id&&t.mixedJoin)){
+          const open=p.map.find(m=>m.autoGroup?.operator===join.id&&m.autoGroup.side==='left');
+          if(open?.end===start){
+            const shell=p.map.find(t=>t.start===join.end&&t.autoGroup?.kind==='fraction-shell');
+            const v=this.replace(start,join.end,'',origin,null,null,{leave:true});
+            const before=v.fractionRoute.points.find(q=>q.operator===shell?.autoGroup.operator&&q.edge==='before');
+            return before&&!v.rejection?this.focusFraction({key:before.key}):v;
+          }
+        }
         const open=ghosts.openings.find(m=>m.start===start&&m.end===end&&this.caret===end);
         if(open){
           const previous=p.map.findLast(m=>m.end===open.start);
@@ -4247,11 +4274,12 @@ class Editor {
     }
     // A provisional explicit product to the right of a newly typed prefix
     // can be replaced by an actual operator; normal authored stars cannot.
-    if(this.fractionShells&&type!=='DELETE'&&start===end&&/^[+\-−*×·:/÷^]$/u.test(event.text||'')){
+    if(this.fractionShells&&type!=='DELETE'&&start===end&&Object.hasOwn(this.registry.arithmetic,event.text||'')){
       const m=p.map.find(t=>t.start===start),token=p.entries.find(t=>t.id===m?.id);
-      if(token?.fractionJoin&&['*','+'].includes(token.char)){
+      if(token?.fractionJoin&&['*','+'].includes(token.char)||token?.char==='+'&&this.mixedGhosts(p).joins.some(j=>j.id===token.id)){
         this.fractionCursor=null;this.spatial=null;
         const op=this.fresh(event.text,origin,token.cause);
+        if(op.char==='+')op.explicitJoin=true;
         if(['/','÷'].includes(op.char))op.fractionPrepend=true;
         const result=this.replace(m.start,m.end,event.text,origin,null,[op],{caretAnchor:op.id,leave:true});
         const entry=result.fractionRoute.points.find(q=>q.operator===op.id&&q.edge==='denominator-start');
@@ -4353,7 +4381,8 @@ class Editor {
               if(next){this.caret=this.selectionEnd=next.start;this.lastAddress=this.addressAt(this.caret);}
             }
             const edge=back?'after':'numerator-start';
-            const q=v.fractionRoute.points.filter(a=>a.position===this.caret&&a.edge===edge).at(-1);
+            const position=this.mixedCaretPosition(this.caret);
+            const q=v.fractionRoute.points.filter(a=>a.position===position&&a.edge===edge).at(-1);
             if(q)return this.focusFraction({key:q.key});
             return this.view();
           }
@@ -4626,6 +4655,24 @@ class Editor {
     if(start>end||!isSymbolOffset(old.text,start)||!isSymbolOffset(old.text,end)){
       this.lastRejection={char:'',reason:'Правка должна начинаться и заканчиваться на границе символа'};
       return this.view();
+    }
+    // Different pointer/keyboard ranges can cover the exact same visible
+    // operand. Retire the implicit join only when that operand is gone.
+    if(this.fractionShells&&!text&&!template&&start<end&&src.some(t=>t.mixedJoin)){
+      for(const token of src.filter(t=>t.mixedJoin)){
+        const join=old.map.find(m=>m.id===token.id);
+        const frame=old.map.filter(m=>m.autoGroup?.operator===token.id&&m.autoGroup.kind==='mixed-number');
+        if(frame.length!==2)continue;
+        const [open,close]=frame;
+        if(start>=join.start&&end<=close.end){
+          const body=old.map.filter(m=>m.start>=join.end&&m.end<=close.start&&!m.autoGroup?.mandatory);
+          if(body.length&&start<=body[0].start&&end>=body.at(-1).end){
+            start=join.start;end=close.start;break;
+          }
+        }else if(start>=open.start&&start<=open.end&&end===join.start){
+          start=open.end;end=join.end;break;
+        }
+      }
     }
     const from = this.tokenIndex(start,src), to = this.tokenIndex(end,src);
     const cut = src.slice(from,to), retained = new Set(template?.map(t => t.id));
@@ -5209,7 +5256,17 @@ class Editor {
       replay:{revisions:this.builder.replayRevisions||[],cap:this.builder.replayBudgetExhausted||false}};
   }
   clipboardText(start, end) {
-    return Editor.rangeText({...this.projection(),tree:this.tree},start,end,this.registry);
+    const p=this.projection(),ghosts=this.mixedGhosts(p);
+    // A partial copy cannot carry an unmatched mixed fence or a leading
+    // implicit plus. The entire sum still serializes with its grouping.
+    const omit=new Set();
+    for(const m of [...ghosts.openings,...ghosts.closings]){
+      const mate=p.map.find(t=>t.id===m.pairedWith);
+      if(mate&&(mate.start<start||mate.end>end))omit.add(m.id);
+    }
+    for(const join of ghosts.joins)if(start===join.start||end===join.end)omit.add(join.id);
+    const entries=omit.size?p.entries.filter(t=>!omit.has(t.id)):p.entries;
+    return Editor.rangeText({...p,entries,tree:this.tree},start,end,this.registry);
   }
   static rangeText({entries,map,tree},start,end,rules=registry) {
     const selected = new Set(map.filter(token => token.start >= start && token.end <= end).map(token => token.id));

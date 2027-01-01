@@ -671,7 +671,7 @@ function presentDotchin(field,v,{tail=null}={}){
   const fractionNode=n=>n?.kind==='binod'&&divisionToken(n.parts.at(-2));
   function hideRoundGroup(group,slot,outer=slot){
     if(!group?.meta?.grouped||!group.meta.closed)return;
-    if(mobile&&group.parts[0]?.origin==='AUTO'&&!group.parts[0]?.autoGroup?.mandatory&&group.parts[0]?.autoGroup?.kind!=='fraction-shell')return;
+    if(mobile&&group.parts[0]?.autoGroup?.kind!=='mixed-number'&&group.parts[0]?.origin==='AUTO'&&!group.parts[0]?.autoGroup?.mandatory&&group.parts[0]?.autoGroup?.kind!=='fraction-shell')return;
     const open=group.parts.find(t=>t.role==='open'),close=group.parts.findLast(t=>t.role==='close');
     if(open?.char!=='('||close?.char!==')')return;
     for(const t of [open,close]){
@@ -987,9 +987,13 @@ function presentDotchin(field,v,{tail=null}={}){
   else result.append(pendingRows()||node(root));
   // An authored round group containing just a fraction needs no visual
   // parentheses unless it is the base of a power. Its source pair survives.
+  const powerFences=new Set();
   const scan=(n,parent=null)=>{
     if(!isNode(n))return;
     const operands=n.parts.filter(isNode);
+    if(parent?.meta.operator==='^'&&parent.parts[0]===n&&n.parts[0]?.autoGroup?.kind==='fraction-shell'&&n.meta.closed){
+      powerFences.add(n.parts[0].id);powerFences.add(n.parts.at(-1).id);
+    }
     const powerBase=parent?.kind==='binod'&&parent.meta.operator==='^'&&parent.parts[0]===n;
     const mixed=foldedGroups.has(n.id)||n.parts[0]?.autoGroup?.kind==='mixed-number'&&operands.length===1&&operands[0].parts.some(t=>t.mixedJoin);
     if(n.kind==='expression'&&n.meta.grouped&&operands.length===1&&!powerBase&&(mixed||fractionNode(operands[0])&&(!v.fractionShells||n.parts[0]?.autoGroup?.kind==='fraction-shell'))){
@@ -999,6 +1003,15 @@ function presentDotchin(field,v,{tail=null}={}){
     for(const p of operands)scan(p,n);
   };
   scan(root);
+  // A detached draft token can bypass productChain. Never paint it as a
+  // free-standing parenthesis, including during selection and animation.
+  for(const u of units){
+    if(u.zoneSlot||!u.dom.hasAttribute('data-fence'))continue;
+    const m=maps.get(u.key.slice(6));
+    if(m?.autoGroup?.mandatory&&!powerFences.has(m.id)){
+      u.dom.classList.add('zone-fence');u.zoneSlot=u.dom.parentElement||result;u.zoneEdge=m.role;
+    }
+  }
   return {dom:result,units,zones};
 }
 // Paint only visible source glyphs and native MathML operators. A native
@@ -1332,7 +1345,7 @@ function measure(field,view=null){
   const protectedPositions=new Set(route.points.map(a=>a.position));
   for(const u of field.units){
     if(u.zoneSlot&&u.zoneEdge==='open'&&!protectedPositions.has(u.start)&&!route.hidden.includes(u.start))aliases[u.start]=u.end;
-    if(u.dom.hasAttribute('data-mixed-join')&&!protectedPositions.has(u.start))aliases[u.start]=u.end;
+    if(u.dom.hasAttribute('data-mixed-join'))aliases[u.end]=u.start;
   }
   const canonical=position=>{const seen=new Set();while(Object.hasOwn(aliases,position)&&!seen.has(position)){seen.add(position);position=aliases[position];}return position;};
   for(const u of field.units){
@@ -2167,7 +2180,8 @@ function symmetricModel(v){
   }
   function selected(start,end){
     if(!v.complete||start>=end)return;
-    const visible=(a,b)=>v.map.filter(m=>!m.autoGroup?.mandatory&&m.start>=a&&m.end<=b).map(m=>m.id).join(',');
+    const hidden=new Set([...(v.fractionRoute?.mixedJoinIds||[]),...(v.fractionRoute?.mixedFenceIds||[])]);
+    const visible=(a,b)=>v.map.filter(m=>!m.autoGroup?.mandatory&&!hidden.has(m.id)&&m.start>=a&&m.end<=b).map(m=>m.id).join(',');
     const ids=visible(start,end);
     return nodes.find(n=>binary(n)&&ids&&visible(range(n).start,range(n).end)===ids);
   }
@@ -3483,6 +3497,12 @@ function createField(x,y,permanent=false){
     const {text}=editor.projection();
     anchor=clamp(anchor,0,text.length);head=clamp(head,0,text.length);
     if(!isSymbolOffset(text,anchor)||!isSymbolOffset(text,head)){field.paint();return;}
+    // End and selection collapse pass an offset without a pointer contact.
+    // Recover the same structural edge that horizontal motion would use.
+    if(anchor===head&&!place&&structural){
+      const contacts=measure(field).byPosition.get(head);
+      if(contacts?.length===1&&contacts[0].fraction)place=contacts[0];
+    }
     const hint=structural&&anchor===head?focusHintForPlace(field,head,place):null;
     const start=Math.min(anchor,head),end=Math.max(anchor,head),previous=field.head;
     let v;
