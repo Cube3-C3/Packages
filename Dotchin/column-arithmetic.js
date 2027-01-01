@@ -156,9 +156,12 @@ const dotchinColumn=(()=>{
     const selected=view.caret!==view.selectionEnd;
     if(selected){
       const start=Math.min(view.caret,view.selectionEnd),end=Math.max(view.caret,view.selectionEnd);
-      // A partial, non-contiguous or unrelated selection is never silently expanded.
+      // A range bounded by two operator glyphs denotes the adjoining chain.
+      const leftOp=parts.findIndex(p=>p.role==='operator'&&view.map.some(m=>m.id===p.id&&m.start===start));
+      const rightOp=parts.findIndex(p=>p.role==='operator'&&view.map.some(m=>m.id===p.id&&m.end===end));
       first=parts.findIndex(p=>p.kind&&view.ranges.get(p.id)?.start===start);
       last=parts.findIndex(p=>p.kind&&view.ranges.get(p.id)?.end===end);
+      if(leftOp>0&&rightOp>leftOp&&rightOp+1<parts.length){first=leftOp-1;last=rightOp+1;}
       if(first<0||last<=first||at<=first||at>=last)return null;
     }
     const op=operation(operator.char);

@@ -1684,6 +1684,7 @@ function createField(x,y,permanent=false,options={}){
   };
   field.paint=(reveal=false,v=null)=>{
     if(field.removed||field.softDeleted)return;
+    if(field.column)return field.paintColumn(reveal);
     v??=editor.view();
     const [start,end]=range(),base=rect(content),p=caretPoint(field,field.head,v);
     if(p.place&&!p.structural)field.pin=pinOf(p.place);
@@ -1716,6 +1717,8 @@ function createField(x,y,permanent=false,options={}){
   field.render=(action,v=null)=>{
     if(field.removed||field.softDeleted)return;
     v??=editor.view();
+    if(field.column)return field.renderColumn();
+    field.showConditions?.(v.conditions);
     if(field.renderRevision!==v.revision)taps.reset();
     const same=v.complete&&field.renderComplete&&v.revision===field.renderRevision&&v.text===field.renderText;
     if(!same){field.cancelObjectDrag?.();field.dismissSelectionDraft?.();field.unwrap?.();}
@@ -1734,7 +1737,7 @@ function createField(x,y,permanent=false,options={}){
     if(!owner)hint.hidden=fields.length>1||fields.some(f=>f.editor.tokens.length);field.refreshTransformationUI?.();field.move(field.x,field.y);field.paint(false,v);if(!same&&!field.committingPreview&&!field.unwrap)transitionVisuals(field,before,action);field.schedule(true);
   };
   field.act=(event,template=null)=>{
-    if(field.removed||field.softDeleted||field.taskCompleted&&event.type!=='FOCUS')return;
+    if(field.column||field.removed||field.softDeleted||field.taskCompleted&&event.type!=='FOCUS')return;
     if(event.text!=null){const text=clean(event.text);if(event.text.length&&!text){field.paint();return;}event={...event,text};}
     if(event.type==='REPLACE')event={...event,wholeLine:event.start===0&&event.end===editor.projection().text.length};
     const inserting=!!event.text,known=inserting?new Set(editor.tokens.map(t=>t.id)):null;
@@ -2002,6 +2005,12 @@ function createField(x,y,permanent=false,options={}){
     }
     else if(e.key==='Enter'){e.preventDefault();if(owner)options.onEnter?.();else input.blur();}
   });
+  field.installArithmetic=()=>{
+    if(!modern||field.openColumn)return;
+    dotchinUI.installColumnMode(field,rootEvents.signal);
+    dotchinUI.installSymmetricActions(field,text=>systemAutopilot.parse(text));
+  };
+  if(!field.staged)field.installArithmetic();
   if(modern)installObjectDrag(field,viewport);
   viewport.addEventListener('pointerdown',e=>{
     if(e.button!==0||field.composing||e.target.closest('[data-physics-node]'))return;e.preventDefault();const target=hit(field,e.clientX,e.clientY);field.focus();
@@ -2183,7 +2192,7 @@ const taskControls=(()=>{
         restrictionSections.insertBefore(next.restrictionsPanel,previous?.restrictionsPanel||null);
         if(previous)next.mountTask(previous);
         else workspace.append(next.root);
-        next.staged=false;fields.splice(index,0,next);
+        next.staged=false;next.installArithmetic();fields.splice(index,0,next);
         lesson=next;
         next.example=completedExamples+1;
         next.topic=catalog.classes.find(c=>c.subclasses.some(group=>group.ids.includes(row.id)))?.name||row.id;

@@ -65,10 +65,10 @@ const {startBrowser}=require('./browser-harness.cjs');
   }
   for(const [text,op,value,want] of [['98-48','+','2','100-50'],['73-23','-','3','70-20'],['12/18','/','6','2/3'],['a/b','*','x','(a*x)/(b*x)']]){
     await open(text);await select();const p=await point(0),before=await state();
-    await twice(p,'left');let s=await state();assert.ok(s.panel,JSON.stringify({text,s,errors}));
-    const input=page.locator('.sym-panel input');await page.locator('.sym-panel select').selectOption(op);
-    if(text.includes('/')){await input.fill('0');assert.ok(await page.locator('.sym-panel button').first().isDisabled());}
-    await input.fill(value);assert.equal((await state()).history,before.history);await input.press('Enter');
+    let s=await state();assert.ok(s.panel,JSON.stringify({text,s,errors}));
+    const input=page.locator('.sym-panel input');
+    if(text.includes('/')){await input.fill(op+'0');assert.ok(await page.locator('.sym-panel button').first().isDisabled());}
+    await input.fill(op+value);assert.equal((await state()).history,before.history);await input.press('Enter');
     s=await state();assert.equal(s.text,want,JSON.stringify(s));assert.equal(s.history,before.history+1);
     if(value==='x')assert.ok(s.note.includes('x ≠ 0'));
     await page.keyboard.press('Control+z');assert.equal((await state()).text,before.text);

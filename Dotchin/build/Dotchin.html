@@ -144,14 +144,13 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .domain-note,.sym-panel{position:absolute;top:calc(100% + 6px);left:0;z-index:6;border:1px solid #49554c;border-radius:9px;background:#202824;color:var(--ink);font:14px/1.45 var(--ui);padding:7px 10px;box-shadow:0 6px 16px #0003}
 .domain-note{width:max-content;max-width:min(65vw,480px);overflow-wrap:anywhere;color:#edcf96;pointer-events:none}
 .sym-open :is(.domain-note,.selection-actions),.column-mode .domain-note{display:none}
-.sym-panel:not([hidden]){display:grid;grid-template-columns:auto minmax(65px,1fr) auto auto;gap:6px;width:min(410px,calc(100vw - 8px))}
-.sym-panel.above{top:auto;bottom:calc(100% + 6px)}
-.sym-panel :is(input,select,button){min-width:0;border:1px solid #57665c;border-radius:6px;background:#161c19;color:inherit;padding:5px;font:inherit}
-.sym-panel button{cursor:pointer}
-.sym-panel button[type=submit],.sym-panel button:not([type]){color:var(--selected)}
-.sym-panel button:disabled{opacity:.45;cursor:default}
-.sym-panel output{grid-column:1/-1;overflow-wrap:anywhere;color:var(--selected);max-height:6em;overflow:auto}
-.sym-panel output:empty{display:none}
+.sym-panel:not([hidden]){display:flex;align-items:center;width:5.2em;gap:2px;padding:1px 3px;border-radius:6px;font:calc(var(--fs)*.68)/1.15 var(--math)}
+.sym-panel input,.sym-panel button{font:inherit;background:transparent;color:inherit;min-width:0;border:0;padding:1px}
+.sym-panel input{width:100%;outline:none;caret-color:var(--caret)}
+.sym-panel:focus-within{border-color:var(--selected)}
+.sym-panel button{color:var(--selected);cursor:pointer;font:16px var(--ui)}
+.sym-panel button:disabled{opacity:.35;cursor:default}
+.scope-dot{position:absolute;pointer-events:none;z-index:5;width:8px;height:8px;border-radius:50%;background:var(--selected);transform:translate(-50%,-50%);box-shadow:0 0 0 3px #a5e89424}
 .column-control,.column-feedback{display:none}
 .column-mode .column-control,.column-mode .column-feedback{display:block;grid-column:2;justify-self:start;color:#c1c9c4;font:12px/1.5 var(--ui);margin-left:10px}
 .column-mode .column-control{grid-row:2;border:0;background:transparent;padding:2px 0;cursor:pointer}
@@ -5687,9 +5686,12 @@ const dotchinColumn=(()=>{
     const selected=view.caret!==view.selectionEnd;
     if(selected){
       const start=Math.min(view.caret,view.selectionEnd),end=Math.max(view.caret,view.selectionEnd);
-      // A partial, non-contiguous or unrelated selection is never silently expanded.
+      // A range bounded by two operator glyphs denotes the adjoining chain.
+      const leftOp=parts.findIndex(p=>p.role==='operator'&&view.map.some(m=>m.id===p.id&&m.start===start));
+      const rightOp=parts.findIndex(p=>p.role==='operator'&&view.map.some(m=>m.id===p.id&&m.end===end));
       first=parts.findIndex(p=>p.kind&&view.ranges.get(p.id)?.start===start);
       last=parts.findIndex(p=>p.kind&&view.ranges.get(p.id)?.end===end);
+      if(leftOp>0&&rightOp>leftOp&&rightOp+1<parts.length){first=leftOp-1;last=rightOp+1;}
       if(first<0||last<=first||at<=first||at>=last)return null;
     }
     const op=operation(operator.char);
@@ -7668,6 +7670,7 @@ function installSelectionActions(field,{isActive,isBusy,bottomLimit=()=>window.i
   const paintActions=(v,start,end,base)=>{
     const show=isActive()&&document.activeElement===input&&start!==end&&!field.composing&&!isBusy();
     const bounds=show?selectionBounds(start,end):null;
+    field.syncSym?.(v,start,end,base,bounds);
     upper.hidden=lower.hidden=!bounds;
     if(!bounds){field.selectionPreview=null;field.selectionPlan=null;return;}
     const key=v.revision+':'+start+':'+end;
@@ -7687,6 +7690,7 @@ function installSelectionActions(field,{isActive,isBusy,bottomLimit=()=>window.i
     const half=Math.max(upper.offsetWidth,lower.offsetWidth)/2;
     const safeX=clamp(x,half+3,window.innerWidth-half-3);
     const y1=Math.max(vr.top,base.top+bounds.top)-6;
+    field.positionSym?.(Math.max(right,safeX+upper.offsetWidth/2)+5,y1,rr);
     const y2=Math.min(vr.bottom,base.top+bounds.bottom)+6;
     upper.style.left=lower.style.left=(safeX-rr.left-root.clientLeft)+'px';
     upper.style.top=(Math.max(upper.offsetHeight+2,y1)-rr.top-root.clientTop)+'px';
@@ -7755,6 +7759,30 @@ function objectPlan(v,from,to,pos,overflow=0){
   const onEdge=m=>onDivider(m)||['open','close'].includes(m.role);
   if(!from||!to)return;
   const A=path(from),B=path(to),owner=A[0];
+  if(from.fractionEdge&&div(owner)&&v.complete){
+    const left=from.fractionEdge==='left',shell=shellOf(owner);
+    let scope=shell;
+    while(sum(parent(scope))||mul(parent(scope)))scope=parent(scope);
+    const flat=n=>sum(n)||mul(n)?kids(n).flatMap(flat):[n];
+    const outside=flat(scope),idx=outside.indexOf(shell);
+    if(idx<0)return;
+    const [a,b]=kids(owner).map(strip),side=left?a:b;
+    const innerParts=flat(inner(side));
+    const list=left?[...outside.slice(0,idx),...innerParts]:[...innerParts,...outside.slice(idx+1)];
+    const old=left?idx:innerParts.length-1;
+    const dest=left?Math.min(list.length-1,list.filter(n=>pos>=(lo(n)+hi(n))/2).length):
+      Math.max(0,list.filter(n=>pos>=(lo(n)+hi(n))/2).length-1);
+    if(dest===old)return;
+    const join=(i,j)=>list.slice(i,j+1).map((n,k)=>{
+      if(!k)return raw(n);
+      const prev=list[i+k-1];
+      return slice(!left&&i+k===old+1?hi(shell):hi(prev),left&&i+k===old?lo(shell):lo(n))+raw(n);
+    }).join('');
+    const bound=(i,j)=>i===j?raw(list[i]):'('+join(i,j)+')';
+    const gap=i=>slice(!left&&i===old+1?hi(shell):hi(list[i-1]),left&&i===old?lo(shell):lo(list[i]));
+    if(left)return replace(lo(scope),hi(shell),(dest?join(0,dest-1)+gap(dest):'')+bound(dest,list.length-1)+op(owner)+raw(b));
+    return replace(lo(shell),hi(scope),raw(a)+op(owner)+bound(0,dest)+(dest+1<list.length?gap(dest+1)+join(dest+1,list.length-1):''));
+  }
   if(!owner||from.role==='operator'&&from.char!=='√')return;
   if((from.operandId||!['decimal','open','close'].includes(from.role))&&from.char!=='√'){
     const cancel=symmetricModel(v).cancellation(from,to);
@@ -8091,87 +8119,133 @@ function symmetricModel(v){
   return {cancellation,selected,change,div};
 }
 
-function installSymmetricActions(field){
-  const {root,viewport,editor}=field;
-  const note=el('div','domain-note'),panel=el('form','sym-panel'),operation=el('select'),value=el('input'),
-    apply=el('button',null,'Применить'),cancel=el('button',null,'×'),result=el('output');
+function installSymmetricActions(field,parsePair){
+  const {root,editor,input}=field;
+  const note=el('div','domain-note'),panel=el('form','sym-panel'),value=el('input'),apply=el('button',null,'✓');
   note.hidden=panel.hidden=true;note.setAttribute('role','status');
-  value.placeholder='Компонент';value.setAttribute('aria-label','Общий компонент');value.maxLength=128;
-  operation.setAttribute('aria-label','Действие над обоими операндами');
-  cancel.type='button';cancel.title='Отмена';cancel.setAttribute('aria-label','Отмена');
-  panel.append(operation,value,apply,cancel,result);root.append(panel,note);
+  value.autocomplete='off';value.spellcheck=false;value.maxLength=128;
+  value.setAttribute('aria-label','Операция и общий компонент');
+  apply.setAttribute('aria-label','Применить');apply.disabled=true;
+  panel.append(value,apply);root.append(panel,note);
   field.showConditions=list=>{
     note.hidden=!list?.length;
     note.textContent=note.hidden?'':'При условии '+list.join(', ');
   };
-  let first,session;
-  function close(focus=true){
-    if(!session)return;
-    session=null;panel.hidden=true;root.classList.remove('sym-open');
-    if(focus)field.focus();
+  let session,ignored,accepted='';
+  const normalize=s=>s.replace(/[×·]/gu,'*').replace(/[÷:]/gu,'/').replaceAll('−','-');
+  function close(){
+    session=null;panel.hidden=true;accepted=value.value='';apply.disabled=true;
   }
+  field.hideSym=close;
+  field.syncSym=(v,start,end,base,bounds)=>{
+    const key=[v.revision,start,end].join('/');
+    if(key!==ignored)ignored=null;
+    if(!bounds&&session?.key===key&&panel.contains(document.activeElement)&&!field.column&&!field.taskCompleted)return;
+    if(!bounds||field.column||ignored===key)return close();
+    if(session?.key===key)return;
+    close();
+    const model=symmetricModel(v),node=model.selected(start,end);
+    if(!node)return;
+    session={model,node,key,revision:v.revision,ops:model.div(node)?'*/':'+-'};
+    value.placeholder=model.div(node)?'×  ÷':'+  −';
+    panel.hidden=false;
+  };
+  field.positionSym=(x,y,r)=>{
+    if(!session)return;
+    const w=panel.offsetWidth,h=panel.offsetHeight;
+    if(x+w>innerWidth-4){x=innerWidth-w-4;y-=h+5;}
+    panel.style.left=Math.max(3,x)-r.left-root.clientLeft+'px';
+    panel.style.top=(y<h+4?Math.min(innerHeight-h-4,r.bottom+4):y-h)-r.top-root.clientTop+'px';
+  };
   function update(){
+    apply.disabled=true;
     if(!session)return;
-    const {model,node,revision}=session;
-    apply.disabled=true;session.event=null;result.textContent='';
-    if(revision!==editor.revision||field.column||field.removed||field.softDeleted||field.taskCompleted)return close(false);
-    if(!value.value.trim())return;
-    const plan=model.change(node,operation.value,value.value);
-    const invalid=()=>{result.textContent=model.div(node)?'Нужен допустимый ненулевой множитель':'Проверьте компонент';};
-    if(!plan)return invalid();
+    session.event=null;
+    const raw=normalize(value.value),op=raw[0],t=raw.slice(1);
+    if(!raw){accepted='';return;}
+    if(!session.ops.includes(op)){value.value=accepted;return update();}
+    if(t){
+      const probe=new dotchinCore.Editor({fractionShells:true});
+      const v=probe.dispatch({type:'INSERT',text:t,origin:'USER'});
+      const denied=v.rejection||v.rollback||[...dotchinCore.walk(v.tree)].some(n=>['relation','collection','quantity','domain','function','periodic','variable_index'].includes(n.kind)||n.kind==='binod'&&n.meta.operator!=='/'&&!n.meta.implicit);
+      if(denied||v.complete&&parsePair&&!parsePair(raw).ok){
+        if(value.value===accepted)return;
+        value.value=accepted;return update();
+      }
+    }
+    accepted=value.value;
+    if(!t||editor.revision!==session.revision||field.column||field.taskCompleted)return;
+    const plan=session.model.change(session.node,op,t);
+    if(!plan)return;
     const event={type:'REPLACE',origin:'USER',start:plan.start,end:plan.end,text:plan.text,conditions:plan.conditions,preserveConditions:true};
-    const trial=new editor.constructor({fractionShells:true,registry:editor.registry});trial.restore(editor.snapshot());
-    const next=trial.dispatch(event);
-    if(next.rejection||!next.complete||next.text===editor.view().text)return invalid();
-    result.textContent=trial.clipboardText(0,next.text.length)+(next.conditions.length?'  при '+next.conditions.join(', '):'');
-    session.event=event;apply.disabled=false;
+    const trial=new editor.constructor({fractionShells:true,registry:editor.registry});
+    try{
+      trial.restore(editor.snapshot());
+      const next=trial.dispatch(event);
+      if(next.rejection||!next.complete||next.text===editor.view().text)return;
+      session.event=event;apply.disabled=false;
+    }finally{trial.dispose?.();}
   }
-  function open(saved){
-    const {start,end,model,node}=saved;
-    field.select(start,end,null,false);field.dismissSelectionDraft();
-    session=saved;operation.replaceChildren();
-    for(const [op,title] of model.div(node)?[['*','× Домножить'],['/','÷ Разделить']]:[['+','+ Досложить'],['-','− Извычесть']]){
-      const option=el('option',null,title);option.value=op;operation.append(option);
-    }
-    panel.hidden=false;root.classList.add('sym-open');value.value='';update();
-    const r=rect(root);
-    panel.style.left=clamp(saved.x-r.left-panel.offsetWidth/2,4-r.left,innerWidth-r.left-panel.offsetWidth-4)+'px';
-    panel.classList.toggle('above',r.bottom+115>innerHeight&&r.top>115);
-    value.focus({preventScroll:true});
-  }
-  panel.addEventListener('pointerdown',e=>e.stopPropagation());
-  panel.addEventListener('mousedown',e=>e.stopPropagation());
-  panel.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();close()}});
-  panel.addEventListener('focusout',()=>queueMicrotask(()=>{if(!panel.contains(document.activeElement))close(false)}));
-  panel.addEventListener('submit',e=>{
-    e.preventDefault();if(!session)return;
-    update();if(!session?.event)return;
-    const event=session.event;close();field.act(event);
+  for(const name of ['pointerdown','mousedown'])panel.addEventListener(name,e=>e.stopPropagation());
+  value.addEventListener('input',update);
+  const redirect=e=>{
+    if(!session||e.isComposing||e.ctrlKey||e.metaKey||e.altKey)return;
+    const c=e.type==='keydown'?e.key:e.data;
+    if(!c||!session.ops.includes(normalize(c)[0]))return;
+    e.preventDefault();e.stopImmediatePropagation();value.focus({preventScroll:true});value.value=c;update();
+  };
+  input.addEventListener('keydown',redirect,true);
+  input.addEventListener('beforeinput',redirect,true);
+  panel.addEventListener('keydown',e=>{
+    e.stopPropagation();
+    if(e.key==='Escape'){e.preventDefault();ignored=session?.key;close();field.focus();}
   });
-  cancel.addEventListener('click',()=>close());
-  operation.addEventListener('change',update);value.addEventListener('input',update);
-  viewport.addEventListener('pointerdown',e=>{
-    if(session)close(false);
-    if(e.button!==0||field.column||field.composing||field.taskCompleted||field.objectDragActive){first=null;return;}
-    const now=Date.now(),x=e.clientX,y=e.clientY;
-    if(first&&first.revision===editor.revision&&now-first.time<450&&Math.hypot(first.x-x,first.y-y)<6){
-      e.preventDefault();e.stopImmediatePropagation();const saved=first;first=null;open(saved);return;
-    }
-    first=null;
-    const start=Math.min(field.anchor,field.head),end=Math.max(field.anchor,field.head);
-    if(start===end)return;
-    const hit=unitAt(field,x,y);
-    if(!hit||hit.start<start||hit.end>end)return;
-    const base=rect(field.content),r=hit.rect;
-    if(x<base.left+r.left-4||x>base.left+r.right+4||y<base.top+r.top-4||y>base.top+r.bottom+4)return;
-    const v=editor.view(),model=symmetricModel(v),node=model.selected(start,end);
-    if(node)first={model,node,start,end,revision:v.revision,time:now,x,y};
-  },true);
-  viewport.addEventListener('dblclick',e=>{if(session){e.preventDefault();e.stopImmediatePropagation();}},true);
+  panel.addEventListener('submit',e=>{
+    e.preventDefault();update();if(!session?.event)return;
+    const event=session.event;close();field.act(event);field.focus();
+  });
 }
 
 function installObjectDrag(field,viewport){
-  let drag,operatorPress,lastOperatorTap,lastFenceTap;
+  let drag,operatorPress,lastFenceTap,touch;
+  const dot=el('span','scope-dot');dot.hidden=true;field.content.append(dot);
+  function near(e){
+    for(const {svg,anchor} of field.enclosureInk||[]){
+      const part=svg.dataset.enclosurePart;
+      if(part!=='fraction-bar'&&part!=='root-bar')continue;
+      const r=rect(svg),y=r.top+r.height/2;
+      for(const side of part==='root-bar'?['right']:['left','right']){
+        const x=r[side];
+        if(Math.hypot(e.clientX-x,e.clientY-y)>Math.min(9,r.width*.37))continue;
+        const u=field.units.find(u=>u.dom===anchor&&(part==='root-bar'?u.rootRange:u.kind==='fraction'));
+        if(u)return {x,y,u,side,part};
+      }
+    }
+  }
+  viewport.addEventListener('pointermove',e=>{
+    const edge=!drag&&!field.column&&!e.buttons&&near(e);dot.hidden=!edge;
+    if(edge){const r=rect(field.content);dot.style.left=edge.x-r.left+'px';dot.style.top=edge.y-r.top+'px';}
+  });
+  viewport.addEventListener('pointerleave',()=>dot.hidden=true);
+  const stopTouch=()=>{clearTimeout(touch?.timer);touch=null;};
+  for(const name of ['pointerup','pointercancel','lostpointercapture'])viewport.addEventListener(name,stopTouch);
+  viewport.addEventListener('pointermove',e=>{if(touch&&Math.hypot(e.clientX-touch.x,e.clientY-touch.y)>7)stopTouch();});
+  viewport.addEventListener('pointerdown',e=>{
+    dot.hidden=true;stopTouch();
+    if(e.pointerType!=='touch'||!field.openColumn||field.column||field.composing)return;
+    const v=field.editor.view(),m=pick(e,v);
+    if(!m||m.role!=='operator'||!dotchinColumn.plan(v,m.id))return;
+    const u=field.units.find(u=>u.start===m.start);
+    const ink=field.enclosureInk?.find(o=>o.anchor===u?.dom&&o.svg.dataset.enclosurePart==='fraction-bar');
+    if(!u)return;
+    const r=rect(ink?.svg||u.dom);
+    if(e.clientX<r.left-3||e.clientX>r.right+3||e.clientY<r.top-4||e.clientY>r.bottom+4)return;
+    e.preventDefault();e.stopImmediatePropagation();
+    viewport.setPointerCapture(e.pointerId);
+    touch={x:e.clientX,y:e.clientY,timer:setTimeout(()=>{
+      stopTouch();if(field.editor.revision===v.revision){field.focus();field.openColumn(m.id);}
+    },460)};
+  },true);
   const pick=(e,v)=>{
     const x=e.clientX,y=e.clientY;
     // The end of the radical resizes its scope. The hook acts on the radical.
@@ -8327,7 +8401,7 @@ function installObjectDrag(field,viewport){
     const f=mountTrial(field,trial,next);
     if(plan.symmetric){f.formula.dataset.symmetric='cancel';field.showConditions(next.conditions);}
     const target=range&&rangeBox(f,...range);
-    if(old&&target){
+    if(old&&target&&!drag.from.fractionEdge){
       const edge=plan.contact?.edge;
       const delta=objectContactDelta(old,target,e,edge);
       field.root.style.translate=delta.x+'px '+delta.y+'px';
@@ -8371,7 +8445,16 @@ function installObjectDrag(field,viewport){
     if(Math.hypot(e.clientX-x,e.clientY-y)<4){drag.key=null;return preview(null)}
     const base=rect(content),original=drag.origin;
     const at=objectDragPoint(e,original,base);
-    const to=pick(at,v),pos=hit(field,at.clientX,at.clientY).position;
+    const to=pick(at,v)||((from.fractionEdge||from.rootEnd)?from:null);
+    let pos=hit(field,at.clientX,at.clientY).position;
+    if(from.fractionEdge){
+      const left=from.fractionEdge==='left';
+      const u=field.units.find(u=>u.start===from.start);
+      const side=u?.dom.children[left?0:1];
+      if(side&&(left?at.clientX>x:at.clientX<x)){
+        const r=rect(side);pos=hit(field,at.clientX,r.top+r.height/2).position;
+      }
+    }
     const distance=e.clientX-x;
     let overflow=0;
     if(!from.operandId&&(from.role==='open'||from.role==='close')){
@@ -8389,21 +8472,25 @@ function installObjectDrag(field,viewport){
   viewport.addEventListener('contextmenu',e=>e.preventDefault());
   viewport.addEventListener('pointerdown',e=>{
     field.groupRelease=null;
-    if(e.button!==2){operatorPress=null;lastOperatorTap=lastFenceTap=null;return;}
+    if(e.button!==2){operatorPress=null;lastFenceTap=null;return;}
     if(field.taskCompleted||field.composing||field.removed||field.softDeleted||drag)return;
     e.preventDefault();field.focus();
-    const v=field.editor.view();let from=pick(e,v);if(!from)return;
+    const v=field.editor.view(),edge=near(e);let from=pick(e,v);
+    if(edge){
+      const token=v.map.find(t=>t.start===edge.u.start);
+      if(token)from=edge.part==='root-bar'?{...token,rootEnd:true}:{...token,fractionEdge:edge.side};
+    }
+    if(!from)return;
     if(!['open','close'].includes(from.role))lastFenceTap=null;
-    if(from.role==='operator'&&from.char!=='√'){
+    if(!from.fractionEdge&&from.role==='operator'&&from.char!=='√'){
       const unit=field.units.find(u=>u.key==='glyph:'+from.id||u.kind==='fraction'&&u.start===from.start);
       const bar=field.enclosureInk?.find(o=>o.anchor===unit?.dom&&o.svg.dataset.enclosurePart==='fraction-bar');
       const r=unit&&rect(bar?.svg||unit.dom);
       if(field.openColumn&&['+','-','−','*','×','·',':','/','÷'].includes(from.char)&&r&&e.clientX>=r.left-2&&e.clientX<=r.right+2&&e.clientY>=r.top-2&&e.clientY<=r.bottom+2){
         operatorPress={id:e.pointerId,operator:from.id,x:e.clientX,y:e.clientY,revision:v.revision};
-      }else lastOperatorTap=null;
+      }
       return;
     }
-    lastOperatorTap=null;
     field.dismissSelectionDraft?.();
     const nodes=new Map([...dotchinCore.walk(v.tree)].map(n=>[n.id,n]));
     const path=from.ancestors.map(id=>nodes.get(id)).filter(Boolean).reverse();
@@ -8425,7 +8512,7 @@ function installObjectDrag(field,viewport){
       (owner?.kind==='expression'&&owner.meta.grouped||owner?.kind==='unod'&&owner.meta.position==='circumfix')&&
       owner.parts[0].role==='open'&&owner.parts.at(-1).pairedWith===owner.parts[0].id&&
       !owner.parts[0].autoGroup&&pair&&{start:pair.start,end:pair.end,bottom:from.slotBottom??rect(field.enclosureInk?.find(o=>o.anchor===unit.dom)?.svg||unit.dom).bottom};
-    const special=!from.operandId&&(from.role==='decimal'||['open','close'].includes(from.role)||from.char==='√'||from.rootEnd||
+    const special=!from.operandId&&(from.fractionEdge||from.role==='decimal'||['open','close'].includes(from.role)||from.char==='√'||from.rootEnd||
       path[0]?.kind==='function_name'||path[0]?.kind==='argument_list');
     const operand=!special&&objectOperand(path,from);
     const range=operand&&v.ranges.get(operand.id);
@@ -8444,18 +8531,15 @@ function installObjectDrag(field,viewport){
   });
   viewport.addEventListener('pointermove',e=>{
     if(operatorPress?.id===e.pointerId&&Math.hypot(e.clientX-operatorPress.x,e.clientY-operatorPress.y)>=4){
-      operatorPress=null;lastOperatorTap=null;
+      operatorPress=null;
     }
     move(e);
   });
   viewport.addEventListener('pointerup',e=>{
     if(operatorPress?.id===e.pointerId){
       const p=operatorPress;operatorPress=null;
-      if(e.button!==2||Math.hypot(e.clientX-p.x,e.clientY-p.y)>=4||field.editor.revision!==p.revision){lastOperatorTap=null;return;}
-      const t=Date.now();
-      if(lastOperatorTap?.operator===p.operator&&lastOperatorTap.revision===p.revision&&t-lastOperatorTap.t<450){
-        lastOperatorTap=null;field.openColumn(p.operator);
-      }else lastOperatorTap={operator:p.operator,revision:p.revision,t};
+      if(e.button!==2||Math.hypot(e.clientX-p.x,e.clientY-p.y)>=4||field.editor.revision!==p.revision){return;}
+      field.openColumn(p.operator);
       return;
     }
     if(!drag||e.pointerId!==drag.id)return;
@@ -8466,6 +8550,14 @@ function installObjectDrag(field,viewport){
       const t=Date.now(),twice=lastFenceTap?.id===from.id&&lastFenceTap.revision===v.revision&&t-lastFenceTap.t<450;
       lastFenceTap=twice?null:{id:from.id,revision:v.revision,t};
       clear();if(twice)field.select(group.start,group.end,null,false);return;
+    }
+    if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<4){
+      if(from.fractionEdge){clear();field.openColumn?.(from.id);return;}
+      const start=Math.min(v.caret,v.selectionEnd),end=Math.max(v.caret,v.selectionEnd);
+      if(start<end&&from.start>=start&&from.end<=end){
+        const op=v.map.find(t=>t.role==='operator'&&t.start>=start&&t.end<=end&&'+*×·'.includes(t.char));
+        if(op){clear();field.openColumn?.(op.id);return;}
+      }
     }
     if(!plan||field.editor.revision!==v.revision)return clear();
     const before=clear(true);
@@ -8479,277 +8571,16 @@ function installObjectDrag(field,viewport){
         p.node.animate([{color:'var(--draft)'},{color:'var(--ink)'}],{duration:145});
     }
   });
-  for(const name of ['pointercancel','lostpointercapture'])viewport.addEventListener(name,e=>{if(operatorPress?.id===e.pointerId){operatorPress=null;lastOperatorTap=null;}if(drag?.id===e.pointerId)clear()});
-  field.cancelObjectDrag=()=>clear();
+  for(const name of ['pointercancel','lostpointercapture'])viewport.addEventListener(name,e=>{if(operatorPress?.id===e.pointerId){operatorPress=null;}if(drag?.id===e.pointerId)clear()});
+  field.cancelObjectDrag=()=>{dot.hidden=true;stopTouch();clear();};
   field.input.addEventListener('blur',clear);
   field.input.addEventListener('keydown',e=>{if(drag&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();lastFenceTap=null;clear()}},true);
 }
-function startDotchin(workspace){
-const hint=workspace.querySelector('#workspace-hint');
-const fields=[];let active=null,serial=0,layer=0,gesture=null,drag=null,lastTap=null,touchCreatedUntil=0;
-
-// Chromium may synthesize a double click across fields after touch creation.
-// A word selection needs both pointer presses in this viewport.
-let previousViewport=null, doubleViewport=null;
-workspace.addEventListener('pointerdown',e=>{
-  const id=e.target.closest('.math-viewport')?.closest('[data-field]')?.dataset.field;
-  doubleViewport=id && id===previousViewport ? id : null;
-  previousViewport=id;
-},true);
-
-// Deletions keep the original live objects for five seconds. No expression
-// text is parsed to restore a field, its confirmed structure, or its history.
-const deletion=(()=>{
-  const tray=el('aside','deletion-tray'),target=el('button','deletion-target'),undo=el('button','deletion-undo'),undoLabel=el('span',null,'Undo'),countdown=el('span','deletion-countdown'),notice=el('span','sr-only');
-  const visual=el('span','deletion-target-visual'),label=el('span','deletion-target-label','Удалить');
-  visual.setAttribute('aria-hidden','true');
-  visual.innerHTML='<svg class="deletion-target-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7M14 10v7"/></svg>';
-  visual.append(label);target.append(visual);
-  const proximity=distance=>{
-    const linear=clamp((220-distance)/140,0,1),progress=linear*linear*(3-2*linear);
-    target.style.setProperty('--delete-size',(34+48*progress)+'px');
-    target.style.setProperty('--delete-icon-size',(19+9*progress)+'px');
-    target.style.setProperty('--delete-icon-lift',(-8*progress)+'px');
-    target.style.setProperty('--delete-label-opacity',String(clamp((progress-.45)/.55,0,1)));
-  };
-  tray.hidden=true;target.hidden=true;undo.hidden=true;target.type=undo.type='button';target.tabIndex=-1;target.setAttribute('aria-label','Область удаления');notice.setAttribute('role','status');notice.setAttribute('aria-live','polite');undo.append(undoLabel,countdown);tray.append(target,undo,notice);document.body.append(tray);
-  const pending=new Map();let ticker=0,sequence=0;
-  const latest=()=>[...pending.values()].sort((a,b)=>a.sequence-b.sequence).at(-1);
-  const render=()=>{
-    const ready=!!drag?.deletionReady&&!!drag?.moved;
-    target.hidden=!ready;const tx=latest();undo.hidden=!tx;tray.hidden=!ready&&!tx;
-    if(tx){const seconds=Math.max(1,Math.ceil((tx.deadline-Date.now())/1000));countdown.textContent=String(seconds);undo.setAttribute('aria-label','Отменить удаление. Осталось '+seconds+' секунд');}
-    if(ready)target.setAttribute('aria-label','Удалить каретку при отпускании');
-    if(!ready){target.classList.remove('hot');proximity(Infinity);}
-  };
-  const finishDrag=()=>{
-    const current=drag;if(!current){render();return;}
-    current.field.root.classList.remove('drop-delete-field');current.overTarget=false;
-    drag=null;clearTimeout(current.deleteDelay);current.field.root.classList.remove('dragging');
-    if(current.field.grip.hasPointerCapture(current.id))current.field.grip.releasePointerCapture(current.id);
-    if(!current.field.softDeleted&&!current.field.removed){current.field.paint();}render();
-  };
-  const finalize=tx=>tx.field.destroy();
-  const sweep=()=>{
-    const now=Date.now();for(const [field,tx] of [...pending])if(tx.deadline<=now){pending.delete(field);finalize(tx);}
-  };
-  const tick=()=>{
-    clearTimeout(ticker);ticker=0;sweep();render();
-    if(pending.size){const remaining=Math.min(...[...pending.values()].map(tx=>tx.deadline-Date.now()));ticker=setTimeout(tick,Math.max(1,Math.min(100,remaining)));}
-  };
-  const arm=tx=>{tx.deadline=Date.now()+5000;tx.sequence=++sequence;pending.set(tx.field,tx);tick();};
-  const transaction=field=>{
-    let tx=pending.get(field);
-    if(!tx){tx={field,origin:{x:drag?.field===field?drag.x:field.x,y:drag?.field===field?drag.y:field.y}};pending.set(field,tx);}
-    return tx;
-  };
-  const removeField=field=>{
-    const tx=transaction(field);
-    finishDrag();field.softDeleted=true;if(field.raf){cancelAnimationFrame(field.raf);field.raf=0;}
-    if(active===field)active=null;field.root.classList.remove('active');
-    field.root.remove();const at=fields.indexOf(field);if(at>=0)fields.splice(at,1);
-    updateWorkspaceHint();
-    notice.textContent='Каретка удалена. Undo доступно пять секунд.';arm(tx);return true;
-  };
-  const geometry=()=>{const r=rect(visual);return {x:(r.left+r.right)/2,y:(r.top+r.bottom)/2,radius:Math.min(r.width,r.height)/2};};
-  const track=pointer=>{
-    const current=drag;if(!current||!current.moved||!current.deletionReady)return;
-    sweep();render();
-    const field=current.field,center=rect(target);
-    proximity(Math.hypot(pointer.clientX-(center.left+center.right)/2,pointer.clientY-(center.top+center.bottom)/2));
-    const circle=geometry(),slop=pointer.pointerType==='touch'?8:0;
-    current.overTarget=Math.hypot(pointer.clientX-circle.x,pointer.clientY-circle.y)<=circle.radius+slop;
-    target.classList.toggle('hot',current.overTarget);
-    field.root.classList.toggle('drop-delete-field',current.overTarget);
-    label.textContent=current.overTarget?'Каретку':'Удалить';
-  };
-  const begin=event=>{
-    const current=drag;current.moved=false;current.deletionReady=false;current.overTarget=false;current.lastPointer={pointerId:event.pointerId,pointerType:event.pointerType,clientX:event.clientX,clientY:event.clientY};
-    current.deleteDelay=0;render();
-  };
-  const move=event=>{
-    const current=drag;if(!current||event.pointerId!==current.id)return;
-    current.lastPointer={pointerId:event.pointerId,pointerType:event.pointerType,clientX:event.clientX,clientY:event.clientY};
-    const dx=event.clientX-current.px,dy=event.clientY-current.py;
-    if(!current.moved&&Math.hypot(dx,dy)>=4){current.moved=true;current.deleteDelay=setTimeout(()=>{if(drag!==current)return;current.deletionReady=true;render();track(current.lastPointer);},200);}
-    current.field.move(current.x+dx,current.y+dy);current.field.paint();render();track(current.lastPointer);
-  };
-  const end=(event,cancelled=false)=>{
-    const current=drag;if(!current||event.pointerId!==current.id)return;
-    if(cancelled){finishDrag();return;}
-    move(event);
-    if(current.overTarget)removeField(current.field);
-    finishDrag();
-  };
-  const restoreField=tx=>{
-    const field=tx.field;field.softDeleted=false;
-    const at=fields.findIndex(f=>f.id>field.id),index=at<0?fields.length:at;fields.splice(index,0,field);
-    const next=fields[index+1];workspace.insertBefore(field.root,next?.root||null);
-    field.move(tx.origin.x,tx.origin.y);
-  };
-  const undoLatest=()=>{
-    sweep();const tx=latest();if(!tx){tick();return false;}pending.delete(tx.field);finishDrag();
-    const field=tx.field;restoreField(tx);field.focus();
-    updateWorkspaceHint();
-    notice.textContent='Удаление отменено.';tick();return true;
-  };
-  undo.addEventListener('pointerdown',e=>e.preventDefault());undo.addEventListener('click',undoLatest);
-  window.addEventListener('blur',finishDrag);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick();});
-  return {begin,move,end,undo:undoLatest,target,undoButton:undo,tray};
-})();
-
-function updateWorkspaceHint(){
-  hint.hidden=fields.length>1||fields.some(field=>field.editor.tokens.length);
-}
-function deactivate(field){
-  if(active===field)active=null;
-  field.root.classList.remove('active');
-  field.paint();
-}
-function activate(field){
-  const previous=active;active=field;
-  if(previous&&previous!==field)deactivate(previous);
-  if(previous===field)return;
-  field.root.classList.add('active');field.root.style.zIndex=String(++layer);
-}
-
-function bindFieldInput(field,range,moveKey,wordStep){
-  const {root,input,editor,composition}=field;
-  const listeners=new AbortController();
-  let composing=null,nativeBefore=null,compositionCommitted=false,blurAfterComposition=false;
-  const readSelection=()=>({text:editor.projection().text,start:input.selectionStart,end:input.selectionEnd});
-  const replace=(text,origin='USER',[start,end]=range())=>field.act({type:'REPLACE',start,end,text,origin});
-  const applyNative=(before,origin)=>{
-    const change=nativeReplacement(before,input.value,input.selectionStart);
-    if(change)field.act({type:'REPLACE',...change,origin});
-    else {syncNativeSelection();field.paint();}
-  };
-  const history=type=>field.act({type:type==='historyUndo'?'UNDO':'REDO'});
-  const deleteInput=(backward,unit)=>{
-    let [start,end]=range();
-    const collapsed=start===end;
-    if(collapsed){
-      const {map,text}=editor.projection();
-      if(unit==='word'){
-        if(backward)start=wordStep(start,-1);else end=wordStep(end,1);
-      }else if(unit==='line'){
-        if(backward)start=0;else end=text.length;
-      }else if(backward)start=map.findLast(m=>m.end<=start)?.start??start;
-      else end=map.find(m=>m.start>=end)?.end??end;
-    }
-    field.act({type:collapsed&&editor.fractionAddress()?'FRACTION_DELETE':'DELETE',start,end,direction:backward?'backward':'forward'});
-  };
-  const settleBlur=()=>queueMicrotask(()=>{
-    if(field.removed||field.softDeleted||field.column||root.contains(document.activeElement)||drag?.field===field||field.composing)return;
-    field.act({type:'FOCUS',position:field.head,exit:true});
-    deactivate(field);
-    if(!editor.tokens.length)field.remove();
-  });
-  input.addEventListener('focus',()=>{activate(field);field.paint();});
-  root.addEventListener('focusout',e=>{
-    if(root.contains(e.relatedTarget))return;
-    if(field.composing)blurAfterComposition=true;
-    else settleBlur();
-  });
-  input.addEventListener('beforeinput',e=>{
-    if(field.composing||e.isComposing)return;
-    const type=e.inputType||'';
-    const committed=type==='insertFromComposition'&&compositionCommitted;
-    if(!committed)compositionCommitted=false;
-    nativeBefore=null;
-    if(!e.cancelable){nativeBefore=readSelection();return;}
-    if(committed){e.preventDefault();return;}
-    if(type==='historyUndo'||type==='historyRedo'){e.preventDefault();history(type);return;}
-    if(type.startsWith('delete')){
-      e.preventDefault();
-      deleteInput(type.includes('Backward'),type.includes('Word')?'word':type.includes('Line')?'line':'symbol');return;
-    }
-    if(type==='insertLineBreak'||type==='insertParagraph'){
-      e.preventDefault();if(editor.view().logicalDraft)replace(' ');else input.blur();return;
-    }
-    const text=e.data??e.dataTransfer?.getData('text/plain');
-    if(text!=null){e.preventDefault();replace(text,type==='insertFromPaste'?'PASTE':'USER');}
-    else nativeBefore=readSelection();
-  });
-  input.addEventListener('input',e=>{
-    if(field.composing||e.isComposing)return;
-    const [start,end]=range(),before=nativeBefore??{text:editor.projection().text,start,end};
-    nativeBefore=null;
-    const type=e.inputType;
-    if(type==='insertFromComposition'&&compositionCommitted){compositionCommitted=false;field.paint();return;}
-    compositionCommitted=false;
-    if(type==='historyUndo'||type==='historyRedo'){history(type);return;}
-    applyNative(before,type==='insertFromPaste'?'PASTE':'USER');
-  });
-  input.addEventListener('paste',e=>{
-    if(field.composing||!e.clipboardData?.types.includes('text/plain'))return;
-    const text=e.clipboardData.getData('text/plain');
-    e.preventDefault();replace(text,'PASTE');
-  });
-  for(const name of ['copy','cut'])input.addEventListener(name,e=>{
-    const [start,end]=range();
-    if(field.composing||start===end||!e.clipboardData)return;
-    e.preventDefault();e.clipboardData.setData('text/plain',editor.clipboardText(start,end));
-    if(name==='cut')field.act({type:'DELETE_SELECTION',start,end});
-  });
-  input.addEventListener('compositionstart',()=>{
-    composing=readSelection();nativeBefore=null;compositionCommitted=false;blurAfterComposition=false;
-    field.composing=true;root.classList.add('composing');
-  });
-  input.addEventListener('compositionupdate',e=>{composition.textContent=e.data||'';field.paint();});
-  input.addEventListener('compositionend',e=>{
-    if(!composing)return;
-    const {text,start,end}=composing;
-    composing=null;field.composing=false;composition.textContent='';root.classList.remove('composing');
-    compositionCommitted=!!e.data;
-    if(!e.data)field.paint();
-    else if(e.data===text.slice(start,end))field.select(end,end,null,false);
-    else replace(e.data,'IME',[start,end]);
-    if(blurAfterComposition){blurAfterComposition=false;settleBlur();}
-  });
-  const syncNativeSelection=()=>{
-    if(field.removed||field.softDeleted||field.syncing||field.composing||document.activeElement!==input)return;
-    const {selectionStart,selectionEnd,selectionDirection}=input;
-    const [anchor,head]=selectionDirection==='backward'?[selectionEnd,selectionStart]:[selectionStart,selectionEnd];
-    if(anchor!==field.anchor||head!==field.head)field.select(anchor,head,null,false);
-  };
-  input.addEventListener('select',syncNativeSelection);
-  document.addEventListener('selectionchange',syncNativeSelection,{signal:listeners.signal});
-  input.addEventListener('keydown',e=>{
-    if(field.composing||e.isComposing)return;
-    const command=(e.ctrlKey||e.metaKey)&&!e.altKey,k=e.key.toLowerCase();
-    if(command&&(k==='z'||k==='y')){e.preventDefault();history(k==='y'||e.shiftKey?'historyRedo':'historyUndo');return;}
-    if(command&&k==='a'){e.preventDefault();field.select(0,editor.projection().text.length);return;}
-    if(!command&&!e.altKey&&!e.shiftKey&&['Backspace','Delete'].includes(e.key)&&field.anchor===field.head&&editor.fractionAddress()){
-      e.preventDefault();deleteInput(e.key==='Backspace','symbol');return;
-    }
-    if(!command&&!e.altKey&&!e.shiftKey&&['ArrowUp','ArrowDown'].includes(e.key)){
-      if(moveCollectionRow(field,e))return;
-      if(field.unwrap&&!editor.spatial&&!editor.fractionAddress()){
-        const here=resolvePlace(field),line=here.members[0]?.el?.closest('.input-line');
-        const next=e.key==='ArrowUp'?line?.previousElementSibling:line?.nextElementSibling;
-        if(next?.classList.contains('input-line')&&!here.members[0].el.closest('msup,msub,msubsup,mroot,mfrac'))return moveKey(e);
-      }
-      e.preventDefault();field.act({type:'SPATIAL',direction:e.key==='ArrowUp'?'up':'down',repeat:e.repeat});return;
-    }
-    if(moveKey(e))return;
-    if(e.key==='Enter'&&editor.view().logicalDraft){
-      e.preventDefault();replace(' ');return;
-    }
-    if(e.key==='Escape'){
-      e.preventDefault();
-      const v=editor.view();
-      if(v.logicalDraft!=null||v.rejection||v.drafts.length)field.act({type:'CLEAR_REJECTION'});else input.blur();
-    }else if(e.key==='Enter'){e.preventDefault();input.blur();}
-  });
-  return ()=>listeners.abort();
-}
-
 // Local calculation is a transaction. Only successful completion takes
 // the common Editor REPLACE route, which also supplies undo/redo.
 let guidedColumn=false;
 try{guidedColumn=sessionStorage.getItem('dotchin.guided')==='1';}catch{}
-function installColumnMode(field){
+function installColumnMode(field,signal){
   const {root,editor,content,formula,viewport,input,caret,state}=field;
   const authored=v=>v.map.filter(t=>!t.autoGroup?.mandatory).map(t=>t.char).join('');
   let closeTap=0,press=null,refuseTimer;
@@ -9017,7 +8848,7 @@ function installColumnMode(field){
   field.renderColumn=()=>{
     if(!field.column)return;
     clearMotion();field.unwrap?.();field.rowFlight?.cancel();field.rowFlight=null;
-    selectionCleanup();
+    field.hideSym?.();selectionCleanup();
     const view=presentDotchin(field,editor.view());
     formula.replaceChildren(view.dom);field.units=view.units;field.zones=view.zones||[];
     settleEnclosures(field);field.layout=null;field.renderRevision=null;
@@ -9105,13 +8936,13 @@ function installColumnMode(field){
       press.origin=field.column.shift;
       root.setPointerCapture?.(e.pointerId);
     }
-  },true);
+  },{capture:true,signal});
   root.addEventListener('pointermove',e=>{
     if(!press?.size||!field.column)return;
     const w=field.column,next=dotchinColumn.pointShift(w,press.origin+Math.round((e.clientX-press.x)/press.size)-w.shift);
     if(w.shift===next)return;
     const before=pointInk();w.shift=next;field.renderColumn();shiftInk(before);
-  },true);
+  },{capture:true,signal});
   root.addEventListener('pointerup',e=>{
     if(!field.column)return;halt(e);const p=press;press=null;
     const target=e.target.closest('.column-control,[data-column-close],[data-column-carry],[data-point],[data-track]');
@@ -9131,9 +8962,9 @@ function installColumnMode(field){
     }else if(e.button===2&&target.hasAttribute('data-column-close')){
       const now=Date.now();if(now-closeTap<450)field.closeColumn();else closeTap=now;
     }
-  },true);
+  },{capture:true,signal});
   for(const name of ['pointermove','pointercancel','dblclick','click','contextmenu','mousedown']){
-    root.addEventListener(name,e=>{if(field.column){if(name==='pointercancel'){if(press?.size){field.column.shift=press.origin;refresh();}press=null;}halt(e);}},true);
+    root.addEventListener(name,e=>{if(field.column){if(name==='pointercancel'){if(press?.size){field.column.shift=press.origin;refresh();}press=null;}halt(e);}},{capture:true,signal});
   }
   input.addEventListener('keydown',e=>{
     if(!field.column)return;halt(e);
@@ -9153,17 +8984,278 @@ function installColumnMode(field){
     if(e.key==='Escape'){field.closeColumn();return;}
     if(e.key==='Backspace'){field.column.backspace();refresh();return;}
     if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&/^[0-9−-]$/.test(e.key))enter(e.key);
-  },true);
+  },{capture:true,signal});
   input.addEventListener('beforeinput',e=>{
     if(!field.column)return;halt(e);
     if(editKey(e.inputType==='deleteContentBackward'?'Backspace':e.data||''))return;
     if(e.inputType==='deleteContentBackward'){field.column.backspace();refresh();}
     else if(field.column.manual&&e.inputType==='insertLineBreak')enter(['Enter']);
     else if(e.inputType==='insertText'&&e.data&&(field.column.manual?/^[0-9.,()+−=-]+$/:/^[0-9−-]$/).test(e.data))enter(e.data);
-  },true);
+  },{capture:true,signal});
   for(const name of ['paste','cut','copy','compositionstart','compositionupdate','compositionend','input']){
-    input.addEventListener(name,e=>{if(field.column)halt(e);},true);
+    input.addEventListener(name,e=>{if(field.column)halt(e);},{capture:true,signal});
   }
+}
+
+function startDotchin(workspace){
+const hint=workspace.querySelector('#workspace-hint');
+const fields=[];let active=null,serial=0,layer=0,gesture=null,drag=null,lastTap=null,touchCreatedUntil=0;
+
+// Chromium may synthesize a double click across fields after touch creation.
+// A word selection needs both pointer presses in this viewport.
+let previousViewport=null, doubleViewport=null;
+workspace.addEventListener('pointerdown',e=>{
+  const id=e.target.closest('.math-viewport')?.closest('[data-field]')?.dataset.field;
+  doubleViewport=id && id===previousViewport ? id : null;
+  previousViewport=id;
+},true);
+
+// Deletions keep the original live objects for five seconds. No expression
+// text is parsed to restore a field, its confirmed structure, or its history.
+const deletion=(()=>{
+  const tray=el('aside','deletion-tray'),target=el('button','deletion-target'),undo=el('button','deletion-undo'),undoLabel=el('span',null,'Undo'),countdown=el('span','deletion-countdown'),notice=el('span','sr-only');
+  const visual=el('span','deletion-target-visual'),label=el('span','deletion-target-label','Удалить');
+  visual.setAttribute('aria-hidden','true');
+  visual.innerHTML='<svg class="deletion-target-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7M14 10v7"/></svg>';
+  visual.append(label);target.append(visual);
+  const proximity=distance=>{
+    const linear=clamp((220-distance)/140,0,1),progress=linear*linear*(3-2*linear);
+    target.style.setProperty('--delete-size',(34+48*progress)+'px');
+    target.style.setProperty('--delete-icon-size',(19+9*progress)+'px');
+    target.style.setProperty('--delete-icon-lift',(-8*progress)+'px');
+    target.style.setProperty('--delete-label-opacity',String(clamp((progress-.45)/.55,0,1)));
+  };
+  tray.hidden=true;target.hidden=true;undo.hidden=true;target.type=undo.type='button';target.tabIndex=-1;target.setAttribute('aria-label','Область удаления');notice.setAttribute('role','status');notice.setAttribute('aria-live','polite');undo.append(undoLabel,countdown);tray.append(target,undo,notice);document.body.append(tray);
+  const pending=new Map();let ticker=0,sequence=0;
+  const latest=()=>[...pending.values()].sort((a,b)=>a.sequence-b.sequence).at(-1);
+  const render=()=>{
+    const ready=!!drag?.deletionReady&&!!drag?.moved;
+    target.hidden=!ready;const tx=latest();undo.hidden=!tx;tray.hidden=!ready&&!tx;
+    if(tx){const seconds=Math.max(1,Math.ceil((tx.deadline-Date.now())/1000));countdown.textContent=String(seconds);undo.setAttribute('aria-label','Отменить удаление. Осталось '+seconds+' секунд');}
+    if(ready)target.setAttribute('aria-label','Удалить каретку при отпускании');
+    if(!ready){target.classList.remove('hot');proximity(Infinity);}
+  };
+  const finishDrag=()=>{
+    const current=drag;if(!current){render();return;}
+    current.field.root.classList.remove('drop-delete-field');current.overTarget=false;
+    drag=null;clearTimeout(current.deleteDelay);current.field.root.classList.remove('dragging');
+    if(current.field.grip.hasPointerCapture(current.id))current.field.grip.releasePointerCapture(current.id);
+    if(!current.field.softDeleted&&!current.field.removed){current.field.paint();}render();
+  };
+  const finalize=tx=>tx.field.destroy();
+  const sweep=()=>{
+    const now=Date.now();for(const [field,tx] of [...pending])if(tx.deadline<=now){pending.delete(field);finalize(tx);}
+  };
+  const tick=()=>{
+    clearTimeout(ticker);ticker=0;sweep();render();
+    if(pending.size){const remaining=Math.min(...[...pending.values()].map(tx=>tx.deadline-Date.now()));ticker=setTimeout(tick,Math.max(1,Math.min(100,remaining)));}
+  };
+  const arm=tx=>{tx.deadline=Date.now()+5000;tx.sequence=++sequence;pending.set(tx.field,tx);tick();};
+  const transaction=field=>{
+    let tx=pending.get(field);
+    if(!tx){tx={field,origin:{x:drag?.field===field?drag.x:field.x,y:drag?.field===field?drag.y:field.y}};pending.set(field,tx);}
+    return tx;
+  };
+  const removeField=field=>{
+    const tx=transaction(field);
+    finishDrag();field.softDeleted=true;if(field.raf){cancelAnimationFrame(field.raf);field.raf=0;}
+    if(active===field)active=null;field.root.classList.remove('active');
+    field.root.remove();const at=fields.indexOf(field);if(at>=0)fields.splice(at,1);
+    updateWorkspaceHint();
+    notice.textContent='Каретка удалена. Undo доступно пять секунд.';arm(tx);return true;
+  };
+  const geometry=()=>{const r=rect(visual);return {x:(r.left+r.right)/2,y:(r.top+r.bottom)/2,radius:Math.min(r.width,r.height)/2};};
+  const track=pointer=>{
+    const current=drag;if(!current||!current.moved||!current.deletionReady)return;
+    sweep();render();
+    const field=current.field,center=rect(target);
+    proximity(Math.hypot(pointer.clientX-(center.left+center.right)/2,pointer.clientY-(center.top+center.bottom)/2));
+    const circle=geometry(),slop=pointer.pointerType==='touch'?8:0;
+    current.overTarget=Math.hypot(pointer.clientX-circle.x,pointer.clientY-circle.y)<=circle.radius+slop;
+    target.classList.toggle('hot',current.overTarget);
+    field.root.classList.toggle('drop-delete-field',current.overTarget);
+    label.textContent=current.overTarget?'Каретку':'Удалить';
+  };
+  const begin=event=>{
+    const current=drag;current.moved=false;current.deletionReady=false;current.overTarget=false;current.lastPointer={pointerId:event.pointerId,pointerType:event.pointerType,clientX:event.clientX,clientY:event.clientY};
+    current.deleteDelay=0;render();
+  };
+  const move=event=>{
+    const current=drag;if(!current||event.pointerId!==current.id)return;
+    current.lastPointer={pointerId:event.pointerId,pointerType:event.pointerType,clientX:event.clientX,clientY:event.clientY};
+    const dx=event.clientX-current.px,dy=event.clientY-current.py;
+    if(!current.moved&&Math.hypot(dx,dy)>=4){current.moved=true;current.deleteDelay=setTimeout(()=>{if(drag!==current)return;current.deletionReady=true;render();track(current.lastPointer);},200);}
+    current.field.move(current.x+dx,current.y+dy);current.field.paint();render();track(current.lastPointer);
+  };
+  const end=(event,cancelled=false)=>{
+    const current=drag;if(!current||event.pointerId!==current.id)return;
+    if(cancelled){finishDrag();return;}
+    move(event);
+    if(current.overTarget)removeField(current.field);
+    finishDrag();
+  };
+  const restoreField=tx=>{
+    const field=tx.field;field.softDeleted=false;
+    const at=fields.findIndex(f=>f.id>field.id),index=at<0?fields.length:at;fields.splice(index,0,field);
+    const next=fields[index+1];workspace.insertBefore(field.root,next?.root||null);
+    field.move(tx.origin.x,tx.origin.y);
+  };
+  const undoLatest=()=>{
+    sweep();const tx=latest();if(!tx){tick();return false;}pending.delete(tx.field);finishDrag();
+    const field=tx.field;restoreField(tx);field.focus();
+    updateWorkspaceHint();
+    notice.textContent='Удаление отменено.';tick();return true;
+  };
+  undo.addEventListener('pointerdown',e=>e.preventDefault());undo.addEventListener('click',undoLatest);
+  window.addEventListener('blur',finishDrag);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick();});
+  return {begin,move,end,undo:undoLatest,target,undoButton:undo,tray};
+})();
+
+function updateWorkspaceHint(){
+  hint.hidden=fields.length>1||fields.some(field=>field.editor.tokens.length);
+}
+function deactivate(field){
+  if(active===field)active=null;
+  field.root.classList.remove('active');
+  field.paint();
+}
+function activate(field){
+  const previous=active;active=field;
+  if(previous&&previous!==field)deactivate(previous);
+  if(previous===field)return;
+  field.root.classList.add('active');field.root.style.zIndex=String(++layer);
+}
+
+function bindFieldInput(field,range,moveKey,wordStep){
+  const {root,input,editor,composition}=field;
+  const listeners=new AbortController();
+  let composing=null,nativeBefore=null,compositionCommitted=false,blurAfterComposition=false;
+  const readSelection=()=>({text:editor.projection().text,start:input.selectionStart,end:input.selectionEnd});
+  const replace=(text,origin='USER',[start,end]=range())=>field.act({type:'REPLACE',start,end,text,origin});
+  const applyNative=(before,origin)=>{
+    const change=nativeReplacement(before,input.value,input.selectionStart);
+    if(change)field.act({type:'REPLACE',...change,origin});
+    else {syncNativeSelection();field.paint();}
+  };
+  const history=type=>field.act({type:type==='historyUndo'?'UNDO':'REDO'});
+  const deleteInput=(backward,unit)=>{
+    let [start,end]=range();
+    const collapsed=start===end;
+    if(collapsed){
+      const {map,text}=editor.projection();
+      if(unit==='word'){
+        if(backward)start=wordStep(start,-1);else end=wordStep(end,1);
+      }else if(unit==='line'){
+        if(backward)start=0;else end=text.length;
+      }else if(backward)start=map.findLast(m=>m.end<=start)?.start??start;
+      else end=map.find(m=>m.start>=end)?.end??end;
+    }
+    field.act({type:collapsed&&editor.fractionAddress()?'FRACTION_DELETE':'DELETE',start,end,direction:backward?'backward':'forward'});
+  };
+  const settleBlur=()=>queueMicrotask(()=>{
+    if(field.removed||field.softDeleted||field.column||root.contains(document.activeElement)||drag?.field===field||field.composing)return;
+    field.act({type:'FOCUS',position:field.head,exit:true});
+    deactivate(field);
+    if(!editor.tokens.length)field.remove();
+  });
+  input.addEventListener('focus',()=>{activate(field);field.paint();});
+  root.addEventListener('focusout',e=>{
+    if(root.contains(e.relatedTarget))return;
+    if(field.composing)blurAfterComposition=true;
+    else settleBlur();
+  });
+  input.addEventListener('beforeinput',e=>{
+    if(field.composing||e.isComposing)return;
+    const type=e.inputType||'';
+    const committed=type==='insertFromComposition'&&compositionCommitted;
+    if(!committed)compositionCommitted=false;
+    nativeBefore=null;
+    if(!e.cancelable){nativeBefore=readSelection();return;}
+    if(committed){e.preventDefault();return;}
+    if(type==='historyUndo'||type==='historyRedo'){e.preventDefault();history(type);return;}
+    if(type.startsWith('delete')){
+      e.preventDefault();
+      deleteInput(type.includes('Backward'),type.includes('Word')?'word':type.includes('Line')?'line':'symbol');return;
+    }
+    if(type==='insertLineBreak'||type==='insertParagraph'){
+      e.preventDefault();if(editor.view().logicalDraft)replace(' ');else input.blur();return;
+    }
+    const text=e.data??e.dataTransfer?.getData('text/plain');
+    if(text!=null){e.preventDefault();replace(text,type==='insertFromPaste'?'PASTE':'USER');}
+    else nativeBefore=readSelection();
+  });
+  input.addEventListener('input',e=>{
+    if(field.composing||e.isComposing)return;
+    const [start,end]=range(),before=nativeBefore??{text:editor.projection().text,start,end};
+    nativeBefore=null;
+    const type=e.inputType;
+    if(type==='insertFromComposition'&&compositionCommitted){compositionCommitted=false;field.paint();return;}
+    compositionCommitted=false;
+    if(type==='historyUndo'||type==='historyRedo'){history(type);return;}
+    applyNative(before,type==='insertFromPaste'?'PASTE':'USER');
+  });
+  input.addEventListener('paste',e=>{
+    if(field.composing||!e.clipboardData?.types.includes('text/plain'))return;
+    const text=e.clipboardData.getData('text/plain');
+    e.preventDefault();replace(text,'PASTE');
+  });
+  for(const name of ['copy','cut'])input.addEventListener(name,e=>{
+    const [start,end]=range();
+    if(field.composing||start===end||!e.clipboardData)return;
+    e.preventDefault();e.clipboardData.setData('text/plain',editor.clipboardText(start,end));
+    if(name==='cut')field.act({type:'DELETE_SELECTION',start,end});
+  });
+  input.addEventListener('compositionstart',()=>{
+    composing=readSelection();nativeBefore=null;compositionCommitted=false;blurAfterComposition=false;
+    field.composing=true;root.classList.add('composing');
+  });
+  input.addEventListener('compositionupdate',e=>{composition.textContent=e.data||'';field.paint();});
+  input.addEventListener('compositionend',e=>{
+    if(!composing)return;
+    const {text,start,end}=composing;
+    composing=null;field.composing=false;composition.textContent='';root.classList.remove('composing');
+    compositionCommitted=!!e.data;
+    if(!e.data)field.paint();
+    else if(e.data===text.slice(start,end))field.select(end,end,null,false);
+    else replace(e.data,'IME',[start,end]);
+    if(blurAfterComposition){blurAfterComposition=false;settleBlur();}
+  });
+  const syncNativeSelection=()=>{
+    if(field.removed||field.softDeleted||field.syncing||field.composing||document.activeElement!==input)return;
+    const {selectionStart,selectionEnd,selectionDirection}=input;
+    const [anchor,head]=selectionDirection==='backward'?[selectionEnd,selectionStart]:[selectionStart,selectionEnd];
+    if(anchor!==field.anchor||head!==field.head)field.select(anchor,head,null,false);
+  };
+  input.addEventListener('select',syncNativeSelection);
+  document.addEventListener('selectionchange',syncNativeSelection,{signal:listeners.signal});
+  input.addEventListener('keydown',e=>{
+    if(field.composing||e.isComposing)return;
+    const command=(e.ctrlKey||e.metaKey)&&!e.altKey,k=e.key.toLowerCase();
+    if(command&&(k==='z'||k==='y')){e.preventDefault();history(k==='y'||e.shiftKey?'historyRedo':'historyUndo');return;}
+    if(command&&k==='a'){e.preventDefault();field.select(0,editor.projection().text.length);return;}
+    if(!command&&!e.altKey&&!e.shiftKey&&['Backspace','Delete'].includes(e.key)&&field.anchor===field.head&&editor.fractionAddress()){
+      e.preventDefault();deleteInput(e.key==='Backspace','symbol');return;
+    }
+    if(!command&&!e.altKey&&!e.shiftKey&&['ArrowUp','ArrowDown'].includes(e.key)){
+      if(moveCollectionRow(field,e))return;
+      if(field.unwrap&&!editor.spatial&&!editor.fractionAddress()){
+        const here=resolvePlace(field),line=here.members[0]?.el?.closest('.input-line');
+        const next=e.key==='ArrowUp'?line?.previousElementSibling:line?.nextElementSibling;
+        if(next?.classList.contains('input-line')&&!here.members[0].el.closest('msup,msub,msubsup,mroot,mfrac'))return moveKey(e);
+      }
+      e.preventDefault();field.act({type:'SPATIAL',direction:e.key==='ArrowUp'?'up':'down',repeat:e.repeat});return;
+    }
+    if(moveKey(e))return;
+    if(e.key==='Enter'&&editor.view().logicalDraft){
+      e.preventDefault();replace(' ');return;
+    }
+    if(e.key==='Escape'){
+      e.preventDefault();
+      const v=editor.view();
+      if(v.logicalDraft!=null||v.rejection||v.drafts.length)field.act({type:'CLEAR_REJECTION'});else input.blur();
+    }else if(e.key==='Enter'){e.preventDefault();input.blur();}
+  });
+  return ()=>listeners.abort();
 }
 
 // Plan against the immutable projection captured at pointerdown.
@@ -9467,7 +9559,7 @@ function moveCollectionRow(field,e){
   }
   return false;
 }
-return {moveCollectionRow,installObjectDrag,wrapField,startDotchin,el,math,clamp,rect,box,point,clean,isWord,nativeReplacement,visualSnapshot,transitionVisuals,
+return {installColumnMode,installSymmetricActions,moveCollectionRow,installObjectDrag,wrapField,startDotchin,el,math,clamp,rect,box,point,clean,isWord,nativeReplacement,visualSnapshot,transitionVisuals,
   presentDotchin,settleEnclosures,paintSymbolSelection,installSelectionActions,gripTaps,
   measure,resolvePlace,centre,caretPoint,focusHintForPlace,drawCaret,hit,unitAt,verticalPeer,pinOf};
 })();

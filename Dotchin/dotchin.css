@@ -136,14 +136,13 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .domain-note,.sym-panel{position:absolute;top:calc(100% + 6px);left:0;z-index:6;border:1px solid #49554c;border-radius:9px;background:#202824;color:var(--ink);font:14px/1.45 var(--ui);padding:7px 10px;box-shadow:0 6px 16px #0003}
 .domain-note{width:max-content;max-width:min(65vw,480px);overflow-wrap:anywhere;color:#edcf96;pointer-events:none}
 .sym-open :is(.domain-note,.selection-actions),.column-mode .domain-note{display:none}
-.sym-panel:not([hidden]){display:grid;grid-template-columns:auto minmax(65px,1fr) auto auto;gap:6px;width:min(410px,calc(100vw - 8px))}
-.sym-panel.above{top:auto;bottom:calc(100% + 6px)}
-.sym-panel :is(input,select,button){min-width:0;border:1px solid #57665c;border-radius:6px;background:#161c19;color:inherit;padding:5px;font:inherit}
-.sym-panel button{cursor:pointer}
-.sym-panel button[type=submit],.sym-panel button:not([type]){color:var(--selected)}
-.sym-panel button:disabled{opacity:.45;cursor:default}
-.sym-panel output{grid-column:1/-1;overflow-wrap:anywhere;color:var(--selected);max-height:6em;overflow:auto}
-.sym-panel output:empty{display:none}
+.sym-panel:not([hidden]){display:flex;align-items:center;width:5.2em;gap:2px;padding:1px 3px;border-radius:6px;font:calc(var(--fs)*.68)/1.15 var(--math)}
+.sym-panel input,.sym-panel button{font:inherit;background:transparent;color:inherit;min-width:0;border:0;padding:1px}
+.sym-panel input{width:100%;outline:none;caret-color:var(--caret)}
+.sym-panel:focus-within{border-color:var(--selected)}
+.sym-panel button{color:var(--selected);cursor:pointer;font:16px var(--ui)}
+.sym-panel button:disabled{opacity:.35;cursor:default}
+.scope-dot{position:absolute;pointer-events:none;z-index:5;width:8px;height:8px;border-radius:50%;background:var(--selected);transform:translate(-50%,-50%);box-shadow:0 0 0 3px #a5e89424}
 .column-control,.column-feedback{display:none}
 .column-mode .column-control,.column-mode .column-feedback{display:block;grid-column:2;justify-self:start;color:#c1c9c4;font:12px/1.5 var(--ui);margin-left:10px}
 .column-mode .column-control{grid-row:2;border:0;background:transparent;padding:2px 0;cursor:pointer}
