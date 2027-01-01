@@ -1495,7 +1495,8 @@ function installTransformationHistory(field){
 function installBothSidesOperation(field,button){
   const panel=el('section','operation-panel');
   panel.hidden=true;panel.id='operation-panel-'+field.id;panel.setAttribute('aria-label','Операция к обеим частям');field.root.append(panel);field.operationPanel=panel;field.operationComposing=false;
-  const surface=createField(0,0,false,{owner:field,host:panel,registry:systemAutopilot.registryFor(field.editor instanceof FieldsEditor?measurementRegistry:field.editor.registry),onEnter:()=>field.applyBothSides(),onEscape:()=>{field.closeOperation();field.focus();},onEdit:()=>{panel.classList.remove('operation-error');panel.querySelector('.operation-message')?.replaceChildren();}});
+  let clearDraft,refreshDraft=()=>{};
+  const surface=createField(0,0,false,{owner:field,host:panel,registry:systemAutopilot.registryFor(field.editor instanceof FieldsEditor?measurementRegistry:field.editor.registry),onEnter:()=>field.applyBothSides(),onEscape:()=>{field.closeOperation();field.focus();},onEdit:()=>{panel.classList.remove('operation-error');panel.querySelector('.operation-message')?.replaceChildren();refreshDraft();}});
   field.operationSurface=surface;field.operationInput=surface.input;field.operationEditor=surface.editor;
   surface.input.id='operation-input-'+field.id;surface.input.setAttribute('aria-label','Оператор и операнд');surface.input.removeAttribute('aria-describedby');
   const mode=el('select','operation-mode'),parameter=el('input','operation-parameter'),caption=el('label','operation-caption');
@@ -1517,6 +1518,20 @@ function installBothSidesOperation(field,button){
     }
   };
   refreshModes();
+  const operation=()=>mode.value?{id:mode.value,parameter:parameter.value}:surface.editor;
+  refreshDraft=()=>{
+    clearDraft?.();clearDraft=null;
+    if(panel.hidden||!field.transformationHistory||field.operationComposing)return;
+    const trial=new field.editor.constructor({registry:field.editor.registry,fractionShells:field.editor.fractionShells,cache:false});
+    try{
+      trial.restore(field.editor.snapshot());
+      const previous=transformationRecords.latest(field.transformationHistory);
+      const raw=surface.editor.view().text;
+      const pending=!mode.value&&/^[+*/-]$/.test(raw);
+      const result=systemAutopilot.apply(trial,pending?raw+'1':operation(),{domain:previous?.proof.preservedSemanticDomain});
+      if(result.ok)clearDraft=dotchinUI.operationDraft(field,trial,result.view,pending?'1':null);
+    }finally{trial.dispose?.();}
+  };
   const configure=()=>{
     const id=mode.value,degree=id.startsWith('power-')||id.startsWith('root-'),base=['exponential','logarithm'].includes(id);
     surface.root.hidden=!!id;caption.hidden=!degree&&!base;apply.hidden=!id;
@@ -1525,7 +1540,7 @@ function installBothSidesOperation(field,button){
     parameter.inputMode=base?'text':'numeric';parameter.maxLength=base?64:24;
     message.textContent=id==='power-even'||id==='absolute'?'Без условий знака возможны лишние решения.':'';panel.classList.remove('operation-error');
     if(!panel.hidden){
-      field.move(field.x,field.y);
+      refreshDraft();field.move(field.x,field.y);
       if(!id)surface.focus();
       else if(!caption.hidden){parameter.focus();parameter.select();}
       else apply.focus();
@@ -1533,7 +1548,7 @@ function installBothSidesOperation(field,button){
   };
   configure();
   mode.addEventListener('change',configure);
-  parameter.addEventListener('input',()=>{message.textContent='';panel.classList.remove('operation-error');});
+  parameter.addEventListener('input',()=>{refreshDraft();message.textContent='';panel.classList.remove('operation-error');});
   apply.addEventListener('click',()=>field.applyBothSides());
   for(const control of [mode,parameter,apply])control.addEventListener('keydown',event=>{
     event.stopPropagation();
@@ -1542,6 +1557,7 @@ function installBothSidesOperation(field,button){
     if(event.key==='Enter'&&control===parameter){event.preventDefault();field.applyBothSides();}
   });
   field.closeOperation=(clear=false)=>{
+    clearDraft?.();clearDraft=null;
     const changed=!panel.hidden;panel.hidden=true;field.root.classList.remove('operation-open');button.setAttribute('aria-expanded','false');if(field.transformationHistory&&!field.transformationHistory.pendingDeletion){button.setAttribute('aria-label',button.title=systemAutopilot.label(field.editor));}
     if(clear){mode.value='';configure();}
     if(clear&&!surface.removed){surface.act({type:'REPLACE',start:0,end:surface.editor.view().text.length,text:''});surface.editor.history=[];surface.editor.future=[];panel.classList.remove('operation-error');surface.composing=false;field.operationComposing=false;}
@@ -1556,7 +1572,8 @@ function installBothSidesOperation(field,button){
     if(panel.hidden||field.taskCompleted||field.operationComposing||field.removed||field.softDeleted||!field.transformationHistory||field.transformationHistory.pendingDeletion)return false;
     if(!mode.value&&!surface.editor.view().text&&!surface.editor.view().rejection){field.closeOperation();field.focus();return true;}
     const beforeTree=field.editor.view().expressionTree;
-    const source=mode.value?{id:mode.value,parameter:parameter.value}:surface.editor;
+    clearDraft?.();clearDraft=null;
+    const source=operation();
     const previous=transformationRecords.latest(field.transformationHistory);
     const result=systemAutopilot.apply(field.editor,source,{domain:previous?.proof.preservedSemanticDomain});
     field.lastSystemOperation=result;
@@ -1573,7 +1590,7 @@ function installBothSidesOperation(field,button){
   field.toggleOperation=()=>{
     if(field.taskCompleted||field.operationComposing||field.removed||field.softDeleted||!field.transformationHistory||field.transformationHistory.pendingDeletion||!systemAutopilot.parts(field.editor))return false;
     if(!panel.hidden)return field.applyBothSides();
-    refreshModes();field.focus();panel.hidden=false;field.root.classList.add('operation-open');button.setAttribute('aria-expanded','true');button.setAttribute('aria-label',button.title=systemAutopilot.label(field.editor,true));field.move(field.x,field.y);if(mode.value)mode.focus();else surface.focus();return true;
+    refreshModes();field.focus();panel.hidden=false;field.root.classList.add('operation-open');button.setAttribute('aria-expanded','true');button.setAttribute('aria-label',button.title=systemAutopilot.label(field.editor,true));refreshDraft();field.move(field.x,field.y);if(mode.value)mode.focus();else surface.focus();return true;
   };
   panel.addEventListener('mousedown',e=>{if(!e.target.closest('select,input,button,label'))e.preventDefault();});
   panel.addEventListener('pointerdown',e=>{

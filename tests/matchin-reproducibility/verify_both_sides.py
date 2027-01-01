@@ -67,6 +67,31 @@ def check(page, url):
     print(url, result, flush=True)
     assert result == dict(rules=64, groups=8, errors=[]), result
 
+    for source, keys, expected in [('12*34', '804', '408'), ('156:12', '13', '13')]:
+        page.evaluate("Matchin.fields[0].destroy(); window.f=Matchin.createField(400,200,true); true")
+        enter(page, source)
+        assert page.evaluate("f.openColumn(f.editor.view().map.find(m=>m.role==='operator').id)")
+        page.keyboard.type(keys)
+        assert page.evaluate("[!!f.column,f.editor.view().text]") == [False, expected]
+        page.keyboard.press("Control+z")
+        assert page.evaluate("f.editor.view().text") == source
+
+    for source, keys, sign in [('x=1', '+2', '='), ('2<3', '*(-4)', '>')]:
+        page.evaluate("Matchin.fields[0].destroy(); window.f=Matchin.createField(400,200,true); true")
+        enter(page, source)
+        assert page.evaluate("f.startTransformationHistory()")
+        page.locator(".history-start").click()
+        draft = page.locator(".operation-draft")
+        page.keyboard.type(keys[0])
+        assert draft.text_content(timeout=1500).count('…') == 2
+        page.keyboard.type(keys[1:])
+        shown = draft.text_content(timeout=1500)
+        assert sign in shown and shown.count(keys[-1] if sign == '=' else '4') == 2, shown
+        assert page.evaluate("f.editor.view().text") == source
+        assert page.evaluate("f.transformationHistory.entries[0].operationCount") == 0
+        page.keyboard.press("Escape")
+        assert not draft.count() and page.evaluate("f.editor.view().text") == source
+
     def perform(source, mode, parameter, accepted):
         print(source, mode, flush=True)
         page.evaluate("Matchin.fields[0].destroy(); window.f=Matchin.createField(400,200,true); true")

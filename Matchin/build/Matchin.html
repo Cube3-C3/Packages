@@ -88,7 +88,6 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .grip.clear-armed{color:#ffb4aa;background:#542f2e;cursor:pointer}
 .grip.clear-armed svg{display:none}
 .grip.clear-armed::before{content:'×';font:24px/1 var(--ui)}
-.formula[data-selection-preview="delete"],.formula[data-selection-preview="unwrap"]{--selected:#ff827a}
 .selection-actions-top .selection-action:hover:enabled{color:#ffaaa3;border-color:#cf746c;background:#432c2b}
 .formula math.input-line{display:block;width:max-content;margin:.14em 0}
 .formula [data-continuation]{color:var(--muted);pointer-events:none;user-select:none}
@@ -107,14 +106,73 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  @keyframes logic-open{from{opacity:0;transform:scaleY(.4)}}
 }
 .object-hold{cursor:grabbing}
-.object-hold :is(.math-caret,.selection-layer),.object-hold .lifted,.object-preview>.formula:not(.object-ghost){opacity:0}
+.object-hold :is(.math-caret,.selection-layer),.object-preview>.formula:not(.object-ghost){opacity:0}
+.object-hold .lifted{color:var(--draft)!important}
+.object-drag-active .selection-actions{visibility:hidden}
 .object-ghost{position:absolute;pointer-events:none}
 .formula .floating-ink{color:var(--draft)!important}
 @media (prefers-reduced-motion:no-preference){
-  .object-hold .lifted{transition:opacity 95ms}
+  .object-hold .lifted{transition:color 95ms}
   .formula .floating-ink{animation:hoverInk 1.6s ease-in-out infinite alternate;animation-delay:var(--phase,0s)}
   @keyframes hoverInk{from{translate:0 1.25px;rotate:-.45deg}to{translate:0 -1.25px;rotate:.45deg}}
 }
+
+/* A child calculation is one inline MathML object; its result line and
+   digit addresses belong only to that object, not to the parent caret. */
+.column-mode .selection-actions{display:none!important}
+.column-mode .grip{cursor:default}
+.formula .column-arithmetic{padding:.12em .22em;outline:1px solid #a6b69b50;border-radius:.2em;color:var(--ink)}
+.formula .column-arithmetic mtd{padding:.055em .065em;text-align:center;min-width:.48em}
+.formula .column-arithmetic .column-separator{min-width:.12em;padding:0}
+.formula .column-arithmetic .column-marks mtd{font-size:.52em;height:1.55em;color:var(--draft);cursor:pointer}
+.formula .column-arithmetic .column-mark:hover{background:#a6b69b25}
+.formula .column-arithmetic .column-operator{color:var(--ink);cursor:pointer}
+.formula .column-arithmetic .column-result mtd{border-top:1.5px solid var(--ink);color:var(--ink);min-height:1em}
+.formula .column-arithmetic .column-repeated mtext{text-decoration:overline;text-decoration-thickness:1px}
+.formula .column-arithmetic.column-rejected .column-current{background:#eb969038;color:var(--refusal)}
+.formula .column-arithmetic .column-digit,.formula .column-arithmetic .column-result-cell{width:.68em}
+.formula .column-arithmetic .column-marks .column-mark{min-width:1.2em}
+.formula .column-arithmetic .column-result-sign{min-width:.48em}
+.column-mode .state{background:var(--selected)}
+.formula .column-arithmetic .column-empty>mtext{visibility:hidden}
+.formula .column-arithmetic .column-result mtd{padding-top:.10em;padding-bottom:.055em}
+.formula .column-work .corner{border-left:1.5px solid var(--ink)}
+.formula .column-work :is(.quotient,.difference){border-top:1.5px solid var(--ink);color:var(--ink)}
+.formula .column-work [data-point]{cursor:ew-resize;color:var(--ink);padding:0 .06em}
+
+.domain-note,.sym-panel{position:absolute;top:calc(100% + 6px);left:0;z-index:6;border:1px solid #49554c;border-radius:9px;background:#202824;color:var(--ink);font:14px/1.45 var(--ui);padding:7px 10px;box-shadow:0 6px 16px #0003}
+.domain-note{width:max-content;max-width:min(65vw,480px);overflow-wrap:anywhere;color:#edcf96;pointer-events:none}
+.sym-open :is(.domain-note,.selection-actions),.column-mode .domain-note{display:none}
+.sym-panel:not([hidden]){display:flex;align-items:center;width:5.2em;gap:2px;padding:1px 3px;border-radius:6px;font:calc(var(--fs)*.68)/1.15 var(--math)}
+.sym-panel input,.sym-panel button{font:inherit;background:transparent;color:inherit;min-width:0;border:0;padding:1px}
+.sym-panel input{width:100%;outline:none;caret-color:var(--caret)}
+.sym-panel:focus-within{border-color:var(--selected)}
+.sym-panel button{color:var(--selected);cursor:pointer;font:16px var(--ui)}
+.sym-panel button:disabled{opacity:.35;cursor:default}
+.scope-dot{position:absolute;pointer-events:none;z-index:5;width:8px;height:8px;border-radius:50%;background:var(--selected);transform:translate(-50%,-50%);box-shadow:0 0 0 3px #a5e89424}
+.column-control,.column-feedback{display:none}
+.column-mode .column-control,.column-mode .column-feedback{display:block;grid-column:2;justify-self:start;color:#c1c9c4;font:12px/1.5 var(--ui);margin-left:10px}
+.column-mode .column-control{grid-row:2;border:0;background:transparent;padding:2px 0;cursor:pointer}
+.column-mode .column-control:disabled{cursor:default}
+.column-mode .column-control:enabled:hover{color:white}
+.column-mode .column-feedback{grid-row:3}
+.column-mode .column-feedback.wrong{color:var(--refusal)}
+.formula .column-division mtd{padding:0 .025em;min-width:0;font-variant-numeric:tabular-nums}
+.formula .column-division .column-digit{width:.56em}
+.formula .column-division .column-marks .column-mark{min-width:.95em}
+.formula .column-division .corner{padding:0 .10em}
+.formula .column-manual .column-current{background:transparent;outline:none}
+.formula .column-manual .column-mark{color:var(--ink)}
+.column-flight,.column-stroke{position:absolute;z-index:4;pointer-events:none;user-select:none;transform-origin:0 0}
+.column-flight{color:var(--ink);font:var(--fs)/1 var(--math);text-align:center}
+.column-stroke{background:var(--ink)}
+.column-arithmetic [data-track]{cursor:text}
+
+.column-mode .column-feedback:empty{display:none}
+.object-preview>.formula.operation-draft{opacity:.63}
+.object-preview:has(>.operation-draft)>.selection-layer{visibility:hidden}
+.cancellation-stroke{position:absolute;height:2px;background:var(--selected);pointer-events:none;transform-origin:0 0;animation:cancel-pair 320ms ease-out forwards}
+@keyframes cancel-pair{from{transform:scaleX(0)}55%,67%{transform:scaleX(1);opacity:1}to{opacity:0}}
 </style>
 <style>.choices{grid-column:2 / 4;display:flex;flex-wrap:wrap;gap:6px;padding:4px 10px 6px;max-height:18svh;overflow:auto;scrollbar-width:thin}.choices[hidden]{display:none}.choice{border:1px solid #a58b5a55;background:#302b23;color:#dfc291;border-radius:6px;padding:6px 9px;font:11px/1.4 var(--ui);cursor:pointer}.choice:hover,.choice:focus-visible{border-color:#e2bd75;outline:0}
 .history-start{position:relative;grid-column:3;grid-row:1;z-index:2;align-self:stretch;justify-self:stretch;width:30px;min-height:50px;margin:0;padding:0;border:0;border-left:1px solid #a6b69b24;border-radius:0 9px 9px 0;background:transparent;color:#a9c693;cursor:pointer;touch-action:manipulation}.history-start svg{display:block;width:21px;height:21px;margin:auto}.history-start:hover,.history-start:focus-visible{background:#b7c3a60a;color:#d2e2be;outline:0}.history-start:focus-visible{box-shadow:inset 0 0 0 1px #d2e2be55}.history-start[data-mode="operation"]{color:#dfb865}.history-start:disabled{color:#999;opacity:.55;cursor:default}.history-start[hidden]{display:none}
@@ -7645,7 +7703,7 @@ function authoredMixedJoin(group,complete){
   if(group.parts.length!==3||open?.char!=='('||close?.char!==')'||open.autoGroup||close.autoGroup||close.pairedWith!==open.id)return null;
   if(sum?.kind!=='binod'||sum.meta.operator!=='+'||sum.parts.length!==3)return null;
   const [whole,join,right]=sum.parts;
-  if(!isNode(whole)||join?.char!=='+'||join.role!=='operator'||join.mixedJoin)return null;
+  if(!isNode(whole)||join?.char!=='+'||join.role!=='operator'||join.mixedJoin||join.explicitJoin)return null;
   // Only the executor's fraction shell is transparent here. An extra
   // authored group around the right operand is not silently discarded.
   const fraction=right?.kind==='expression'&&right.parts[0]?.autoGroup?.kind==='fraction-shell'
@@ -7660,15 +7718,15 @@ class Editor {
     this.cacheEnabled = cache; this.prefixes = []; this.metrics = {passes:0,events:0,reused:0};
     this.boundaries = new BoundaryAddresses(); this.boundaries.R = registry;
     this.registry = registry; this.caret = this.selectionEnd = this.revision = 0;
-    this.history = []; this.future = []; this.journal = []; this.patches = [];
+    this.history = []; this.future = []; this.journal = []; this.patches = []; this.conditions = [];
     this.lastRejection = this.focusHint = this.spatial = null;
     this.simplifiedArguments = !!simplifiedArguments;
     this.install(new Assembler(registry));
   }
   fresh(char, origin, cause) { return {id: `s${++serial}`, char, origin, cause, createdAt: this.revision + 1}; }
-  snapshot() { return clone({confirmed:this.confirmed,tokens:this.tokens, caret:this.caret, selectionEnd:this.selectionEnd, patches:this.patches, spatial:this.spatial, fractionCursor:this.fractionCursor||null, selectionBackward:this.selectionBackward}); }
+  snapshot() { return clone({conditions:this.conditions,confirmed:this.confirmed,tokens:this.tokens, caret:this.caret, selectionEnd:this.selectionEnd, patches:this.patches, spatial:this.spatial, fractionCursor:this.fractionCursor||null, selectionBackward:this.selectionBackward}); }
   restore(s) {
-    Object.assign(this, clone(s)); this.lastRejection = this.focusHint = null;
+    Object.assign(this,{conditions:[]}, clone(s)); this.lastRejection = this.focusHint = null;
     this.install(this.assemble(this.tokens).builder);
   }
   #navigation() {
@@ -7679,11 +7737,11 @@ class Editor {
     // History retains the accepted assembly, including unfinished proposals
     // and lane ownership. Replaying text alone can settle a waiting name.
     const {top,stack,tokens,drafts,denied,revisions,blocked,replayRevisions,replayBudgetExhausted,fenceRoute} = this.builder;
-    return clone({navigation, confirmed:this.confirmed, patches:this.patches,
+    return clone({navigation, conditions:this.conditions, confirmed:this.confirmed, patches:this.patches,
       assembly:{top,stack,tokens,drafts,denied,revisions,blocked,replayRevisions,replayBudgetExhausted,fenceRoute}});
   }
-  #restoreHistory({navigation,confirmed,patches,assembly}) {
-    Object.assign(this,navigation,{confirmed,patches,lastRejection:null});
+  #restoreHistory({navigation,conditions=[],confirmed,patches,assembly}) {
+    Object.assign(this,navigation,{conditions,confirmed,patches,lastRejection:null});
     this.install(Object.assign(new Assembler(this.registry),assembly));
     this.lastAddress=this.addressAt(this.caret,this.focusHint);
   }
@@ -7896,7 +7954,13 @@ class Editor {
           // A changed fractional operand remains an explicit sum, with its
           // scope retained, rather than silently changing the operation.
           if(!integer(whole)){changes.set(op.id,revise('*',false));drop.add(op.id);}
-          else if(b.complete(right))changes.set(op.id,revise('+',false,false));
+          else if(b.complete(right)){
+            changes.set(op.id,revise('+',false,false));
+            // Once the last division is gone the top-level sum needs no
+            // mixed-number frame. Keep grouping under signs and products.
+            const top=b.top.root.parts[0];
+            if(top?.parts?.[0]?.autoGroup?.operator===op.id&&top.parts[1]===n)drop.add(op.id);
+          }
           continue;
         }
         if(op.char!=='*'||!eligible)continue;
@@ -8122,22 +8186,27 @@ class Editor {
   // Both authored and automatic mixed pairs follow the same visibility rule.
   // A displayed power base or a revealed sum keeps ordinary bracket stops.
   mixedGhosts(p=this.projection()){
-    const openings=[],closings=[],aliases={};
-    if(!this.fractionShells)return {openings,closings,aliases};
+    const openings=[],closings=[],aliases={},joins=[];
+    if(!this.fractionShells)return {openings,closings,aliases,joins};
     const visit=(n,parent=null)=>{
       if(!isNode(n))return;
       const body=n.parts.filter(isNode),first=n.parts[0],last=n.parts.at(-1);
       const powerBase=parent?.kind==='binod'&&parent.meta.operator==='^'&&parent.parts[0]===n;
       const auto=n.kind==='expression'&&n.meta.grouped&&first?.autoGroup?.kind==='mixed-number'&&
         last?.pairedWith===first.id&&body.length===1&&body[0].parts.some(t=>t.mixedJoin);
-      if(!powerBase&&(auto||authoredMixedJoin(n,b=>this.builder.complete(b)))){
+      const join=auto?body[0].parts.find(t=>t.mixedJoin):authoredMixedJoin(n,b=>this.builder.complete(b));
+      if(join){
+        const m=p.map.find(t=>t.id===join.id);
+        if(m){joins.push(m);aliases[m.end]=m.start;}
+      }
+      if(!powerBase&&join){
         const open=p.map.find(m=>m.id===first.id),close=p.map.find(m=>m.id===last.id);
         if(open&&close){openings.push(open);closings.push(close);aliases[open.start]=open.end;aliases[close.start]=close.end;}
       }
       for(const child of body)visit(child,n);
     };
     visit(this.tree);
-    return {openings,closings,aliases};
+    return {openings,closings,aliases,joins};
   }
   mixedCaretPosition(position,ghosts=this.mixedGhosts()){
     const seen=new Set();
@@ -8163,7 +8232,7 @@ class Editor {
     const ghosts=this.mixedGhosts(p);
     for(const key of Object.keys(ghosts.aliases))hidden.add(Number(key));
     // The fractional tail and the mixed shell close in the same step.
-    for(const q of points)if(q.edge==='after')q.position=this.mixedCaretPosition(q.position,ghosts);
+    for(const q of points)if(q.edge==='after'||q.edge==='before')q.position=this.mixedCaretPosition(q.position,ghosts);
     const ending=q=>['numerator-end','denominator-end','after'].includes(q.edge);
     const order=['before','numerator-start','numerator-end','denominator-start','denominator-end','after'];
     points.sort((a,b)=>{
@@ -8173,7 +8242,7 @@ class Editor {
       if(b.left<=a.left&&b.right>=a.right)return ending(b)?-1:1;
       return ending(a)!==ending(b)?(ending(a)?-1:1):a.left-b.left;
     });
-    return {points,hidden:[...hidden].filter(i=>!points.some(q=>q.position===i)),mixedAliases:ghosts.aliases,mixedOpenings:ghosts.openings.map(m=>m.end),mixedFenceIds:[...ghosts.openings,...ghosts.closings].map(m=>m.id)};
+    return {points,hidden:[...hidden].filter(i=>!points.some(q=>q.position===i)),mixedAliases:ghosts.aliases,mixedJoinIds:ghosts.joins.map(m=>m.id),mixedOpenings:ghosts.openings.map(m=>m.end),mixedFenceIds:[...ghosts.openings,...ghosts.closings].map(m=>m.id)};
   }
   fractionAddress(p=this.projection(),route=null){
     if(!this.fractionCursor||this.caret!==this.selectionEnd)return null;
@@ -8226,6 +8295,8 @@ class Editor {
   insertAtFraction(a,text,origin){
     const p=this.projection(),row=this.divisionProfile(p).rows.find(r=>r.id===a.operator);
     if(!row)return null;
+    // The left contact of a mixed fraction edits the whole part.
+    if(a.edge==='before'&&a.position<a.left)return null;
     const continuation=this.fractionCursor?.continuation;
     if(continuation && a.edge==='after' && [...text].every(this.registry.alphabets[continuation])){
       const target=this.fractionRoute(p).points.find(point=>
@@ -8744,7 +8815,15 @@ class Editor {
         }
         flush();return;
       }
-      if(['number','variable','quantity','unit_name','compound_unit','function_name','index_list','domain'].includes(n.kind))return;
+      // A quantity is atomic across its unit boundary, but its scalar is
+      // itself an operand. Never descend into the dimension or across it.
+      if(n.kind==='quantity'){
+        const scalar=children(n).find(k=>!['unit_name','compound_unit'].includes(k.kind));
+        const value=p.ranges.get(scalar?.id);
+        if(value&&start>=value.start&&end<=value.end)visit(scalar);
+        return;
+      }
+      if(['number','variable','unit_name','compound_unit','function_name','index_list','domain'].includes(n.kind))return;
       for(const child of children(n))visit(child);
     };
     visit(this.tree);
@@ -8764,7 +8843,12 @@ class Editor {
       const prior=n.parts[i-1];
       return isNode(part)&&isNode(prior)&&p.ranges.get(part.id)?.start===plan.start&&p.ranges.get(prior.id)?.end===plan.start;
     }));
-    return {...plan,implicit,revision:this.revision};
+    const quantity=[...walk(this.tree)].find(n=>{
+      if(n.kind!=='quantity')return false;
+      const scalar=children(n).find(k=>!['unit_name','compound_unit'].includes(k.kind)),r=p.ranges.get(scalar?.id);
+      return r&&plan.start>=r.start&&plan.end<=r.end;
+    });
+    return {...plan,implicit,revision:this.revision,...(quantity?{quantity:quantity.id}:{})};
   }
   // A selected authored pair is removable, not its contents. A unique
   // outermost pair is required; disjoint selections are ambiguous.
@@ -8828,24 +8912,52 @@ class Editor {
     const open=kind==='module'?'|':'(',close=kind==='module'?'|':')';
     const frame=pairedFrame(open,close,body,(char,side)=>{
       const t=this.fresh(char,'USER',plan.owner);
-      if(kind!=='root')t.choice=kind+'.'+(side==='left'?(kind==='group'&&plan.implicit?'implicit-open':'open'):'close');
+      if(kind!=='root'||plan.quantity){
+        const type=kind==='root'?'group':kind;
+        t.choice=type+'.'+(side==='left'?(type==='group'&&plan.implicit?'implicit-open':'open'):'close');
+      }
       return t;
     });
     const first=frame[0],last=frame.at(-1);
-    if(kind==='root')frame.unshift(...Array.from('root',c=>this.fresh(c,'USER',plan.owner)));
-    const combined=[...source.slice(0,from).filter(retain),...frame,...source.slice(to).filter(retain)];
+    let replacement=frame;
+    if(kind==='root'){
+      if(plan.quantity){
+        // Registered quantity scalars exclude function nodes. A unary
+        // radical enclosed as a scalar stays inside the same quantity.
+        const radicand=[this.fresh('√','USER',plan.owner),...frame];
+        replacement=pairedFrame('(',')',radicand,(char,side)=>{
+          const t=this.fresh(char,'USER',plan.owner);
+          t.choice='group.'+(side==='left'?(plan.implicit?'implicit-open':'open'):'close');
+          return t;
+        });
+      }else frame.unshift(...Array.from('root',c=>this.fresh(c,'USER',plan.owner)));
+    }
+    const combined=[...source.slice(0,from).filter(retain),...replacement,...source.slice(to).filter(retain)];
     const semantic=t=>!this.fractionShells||!t.autoGroup?.mandatory;
     const expected=combined.filter(semantic).map(t=>t.id);
     const validate=builder=>{
       const q=this.projection(builder),actual=q.entries.filter(semantic);
       if(actual.length!==expected.length||actual.some((t,i)=>t.id!==expected[i]))return false;
       const wrapped=[...walk(builder.top.root)].find(n=>n.parts.some(t=>t.id===first.id&&t.role==='open')&&n.parts.some(t=>t.id===last.id&&t.role==='close'));
-      return !!wrapped&&builder.complete(wrapped)&&
-        (kind==='root'?wrapped.kind==='argument_list':kind==='group'?wrapped.kind===(plan.level==='logic'?'collection':'expression')&&wrapped.meta.grouped:wrapped.kind==='unod'&&wrapped.meta.position==='circumfix');
+      if(!wrapped||!builder.complete(wrapped)||
+        !(kind==='root'?(plan.quantity?wrapped.kind==='expression'&&wrapped.meta.grouped:wrapped.kind==='argument_list'):kind==='group'?wrapped.kind===(plan.level==='logic'?'collection':'expression')&&wrapped.meta.grouped:wrapped.kind==='unod'&&wrapped.meta.position==='circumfix'))return false;
+      if(plan.quantity){
+        const old=[...walk(this.tree)].find(n=>n.id===plan.quantity);
+        const unit=children(old).find(n=>['unit_name','compound_unit'].includes(n.kind));
+        const ids=[...characters(unit)].map(t=>t.id).join('|');
+        // The new wrapper must actually belong to the scalar of the
+        // quantity with precisely the original dimension tokens.
+        return [...walk(builder.top.root)].some(n=>{
+          if(n.kind!=='quantity'||!builder.complete(n))return false;
+          const u=children(n).find(k=>['unit_name','compound_unit'].includes(k.kind)),scalar=children(n).find(k=>k!==u);
+          return u&&[...characters(u)].map(t=>t.id).join('|')===ids&&[...walk(scalar)].some(k=>k.id===wrapped.id);
+        });
+      }
+      return true;
     };
     // Preserve original selection in Undo; insert a single paired transaction.
     if(crossing.size)return this.replace(0,p.text.length,combined.map(t=>t.char).join(''),'USER',plan.owner,combined,{caretAnchor:last.id,leave:true,validate});
-    return this.replace(plan.start,plan.end,frame.map(t=>t.char).join(''),'USER',plan.owner,frame,{caretAnchor:last.id,leave:true,validate});
+    return this.replace(plan.start,plan.end,replacement.map(t=>t.char).join(''),'USER',plan.owner,replacement,{caretAnchor:replacement.at(-1).id,leave:true,validate});
   }
   // A main-line power acts on the completed fraction. Explicit numerator /
   // denominator editing continues to use the normal spatial executor.
@@ -8910,7 +9022,7 @@ class Editor {
       if(direction==='right'&&(radical?pos===r.start:pos===nameEdge))return left===a.start?center(r,left):outside(r,left);
       if(direction==='left'&&pos===left&&(inside(r)||!this.spatial&&left!==r.start&&left!==end))return outside(r,radical?r.start:nameEdge);
       if(direction==='right'&&end!=null&&a.present&&pos===a.end&&(inside(r)||!this.spatial))return outside(r,end);
-      if(direction==='left'&&end!=null&&pos===end&&!inside(r)&&(!r.legacyRadical||active?.row.kind==='root-external'))return center(r,a.end);
+      if(direction==='left'&&end!=null&&pos===end&&!inside(r)&&(!r.legacyRadical||!this.spatial||active?.row.kind==='root-external'))return center(r,a.end);
     }
     return direction==='right'?this.rootDegreeExit(p,true):null;
   }
@@ -9021,6 +9133,13 @@ class Editor {
     this.#editNavigation=navigation;
     try {
       const result=this.#execute(event);
+      if(this.revision!==revision&&!this.lastRejection){
+        const full=event.type==='REPLACE'&&event.start===0&&event.end===this.history.at(-1)?.assembly.tokens.reduce((n,t)=>n+t.char.length,0);
+        if(!this.tokens.length||full&&!event.preserveConditions)this.conditions=[];
+        if(event.type==='REPLACE'&&event.conditions?.length)
+          this.conditions=[...new Set([...this.conditions,...event.conditions])];
+        result.conditions=[...this.conditions];
+      }
       if(this.lastRejection&&this.lastRejection!==rejection&&this.revision===revision){
         Object.assign(this,navigation);
         return this.view();
@@ -9146,6 +9265,20 @@ class Editor {
     if(this.fractionShells&&this.caret===this.selectionEnd){
       const ghosts=this.mixedGhosts(p);
       if(type==='DELETE'){
+        const join=ghosts.joins.find(m=>m.start===this.caret);
+        if(join&&start===join.start&&end===join.end&&event.direction==='forward'){
+          const next=this.fractionRoute(p).points.find(q=>q.left===join.end&&q.edge==='numerator-start');
+          if(next)return this.focusFraction({key:next.key});
+        }
+        if(join&&end===join.start&&p.entries.some(t=>t.id===join.id&&t.mixedJoin)){
+          const open=p.map.find(m=>m.autoGroup?.operator===join.id&&m.autoGroup.side==='left');
+          if(open?.end===start){
+            const shell=p.map.find(t=>t.start===join.end&&t.autoGroup?.kind==='fraction-shell');
+            const v=this.replace(start,join.end,'',origin,null,null,{leave:true});
+            const before=v.fractionRoute.points.find(q=>q.operator===shell?.autoGroup.operator&&q.edge==='before');
+            return before&&!v.rejection?this.focusFraction({key:before.key}):v;
+          }
+        }
         const open=ghosts.openings.find(m=>m.start===start&&m.end===end&&this.caret===end);
         if(open){
           const previous=p.map.findLast(m=>m.end===open.start);
@@ -9161,11 +9294,12 @@ class Editor {
     }
     // A provisional explicit product to the right of a newly typed prefix
     // can be replaced by an actual operator; normal authored stars cannot.
-    if(this.fractionShells&&type!=='DELETE'&&start===end&&/^[+\-−*×·:/÷^]$/u.test(event.text||'')){
+    if(this.fractionShells&&type!=='DELETE'&&start===end&&Object.hasOwn(this.registry.arithmetic,event.text||'')){
       const m=p.map.find(t=>t.start===start),token=p.entries.find(t=>t.id===m?.id);
-      if(token?.fractionJoin&&['*','+'].includes(token.char)){
+      if(token?.fractionJoin&&['*','+'].includes(token.char)||token?.char==='+'&&this.mixedGhosts(p).joins.some(j=>j.id===token.id)){
         this.fractionCursor=null;this.spatial=null;
         const op=this.fresh(event.text,origin,token.cause);
+        if(op.char==='+')op.explicitJoin=true;
         if(['/','÷'].includes(op.char))op.fractionPrepend=true;
         const result=this.replace(m.start,m.end,event.text,origin,null,[op],{caretAnchor:op.id,leave:true});
         const entry=result.fractionRoute.points.find(q=>q.operator===op.id&&q.edge==='denominator-start');
@@ -9267,7 +9401,8 @@ class Editor {
               if(next){this.caret=this.selectionEnd=next.start;this.lastAddress=this.addressAt(this.caret);}
             }
             const edge=back?'after':'numerator-start';
-            const q=v.fractionRoute.points.filter(a=>a.position===this.caret&&a.edge===edge).at(-1);
+            const position=this.mixedCaretPosition(this.caret);
+            const q=v.fractionRoute.points.filter(a=>a.position===position&&a.edge===edge).at(-1);
             if(q)return this.focusFraction({key:q.key});
             return this.view();
           }
@@ -9540,6 +9675,24 @@ class Editor {
     if(start>end||!isSymbolOffset(old.text,start)||!isSymbolOffset(old.text,end)){
       this.lastRejection={char:'',reason:'Правка должна начинаться и заканчиваться на границе символа'};
       return this.view();
+    }
+    // Different pointer/keyboard ranges can cover the exact same visible
+    // operand. Retire the implicit join only when that operand is gone.
+    if(this.fractionShells&&!text&&!template&&start<end&&src.some(t=>t.mixedJoin)){
+      for(const token of src.filter(t=>t.mixedJoin)){
+        const join=old.map.find(m=>m.id===token.id);
+        const frame=old.map.filter(m=>m.autoGroup?.operator===token.id&&m.autoGroup.kind==='mixed-number');
+        if(frame.length!==2)continue;
+        const [open,close]=frame;
+        if(start>=join.start&&end<=close.end){
+          const body=old.map.filter(m=>m.start>=join.end&&m.end<=close.start&&!m.autoGroup?.mandatory);
+          if(body.length&&start<=body[0].start&&end>=body.at(-1).end){
+            start=join.start;end=close.start;break;
+          }
+        }else if(start>=open.start&&start<=open.end&&end===join.start){
+          start=open.end;end=join.end;break;
+        }
+      }
     }
     const from = this.tokenIndex(start,src), to = this.tokenIndex(end,src);
     const cut = src.slice(from,to), retained = new Set(template?.map(t => t.id));
@@ -10117,13 +10270,23 @@ class Editor {
       blocks:[...walk(this.tree)].map(n=>({id:n.id,kind:n.kind,state:this.builder.complete(n)?'chill':'draft'})),zones};
     const powerRedistributions = Array.from(walk(this.tree), redistributeQuantityPower).filter(Boolean);
     const spatial=this.spatialAddress(p), fractionRoute=this.fractionRoute(p);
-    return {...p,logicalDraft:this.logicalDraft?.word??null,semanticTree:distributeSigns(this.tree),states,powerRedistributions,spatial,fractionShells:this.fractionShells,fractionRoute,fractionAddress:this.fractionAddress(p,fractionRoute),caretExit:this.spatialExit(spatial,this.caret,this.selectionEnd,p),simplifiedArguments:this.simplifiedArguments,addressOverflow:!!this.addressOverflow,metrics:{...this.metrics},potentialAddresses:zones.filter(z=>z.direction).flatMap(z=>{const id=z.causes[0], t=p.map.find(m=>m.id===id); return this.boundaries.draftPartners(t.char,this.boundaries.partnershipContext(this,t.start,{root:id})).filter(o=>o.side===t.role).map(o=>({id,scope:o.scope,level:o.level,law:o.law,requires:o.requires}));}),confirmed:this.confirmed,tree:this.tree,complete:this.complete&&!this.logicalDraft,drafts:this.builder.drafts,obligations:zones,
+    return {...p,conditions:[...this.conditions],logicalDraft:this.logicalDraft?.word??null,semanticTree:distributeSigns(this.tree),states,powerRedistributions,spatial,fractionShells:this.fractionShells,fractionRoute,fractionAddress:this.fractionAddress(p,fractionRoute),caretExit:this.spatialExit(spatial,this.caret,this.selectionEnd,p),simplifiedArguments:this.simplifiedArguments,addressOverflow:!!this.addressOverflow,metrics:{...this.metrics},potentialAddresses:zones.filter(z=>z.direction).flatMap(z=>{const id=z.causes[0], t=p.map.find(m=>m.id===id); return this.boundaries.draftPartners(t.char,this.boundaries.partnershipContext(this,t.start,{root:id})).filter(o=>o.side===t.role).map(o=>({id,scope:o.scope,level:o.level,law:o.law,requires:o.requires}));}),confirmed:this.confirmed,tree:this.tree,complete:this.complete&&!this.logicalDraft,drafts:this.builder.drafts,obligations:zones,
       rollback:this.patches.findLast(p=>p.removed.length||p.disrupted.length)||null,rejection:this.lastRejection,
       caret:this.caret,selectionEnd:this.selectionEnd,selectionBackward:this.selectionEnd>this.caret&&!!this.selectionBackward,address:this.lastAddress,revision:this.revision,
       replay:{revisions:this.builder.replayRevisions||[],cap:this.builder.replayBudgetExhausted||false}};
   }
   clipboardText(start, end) {
-    return Editor.rangeText({...this.projection(),tree:this.tree},start,end,this.registry);
+    const p=this.projection(),ghosts=this.mixedGhosts(p);
+    // A partial copy cannot carry an unmatched mixed fence or a leading
+    // implicit plus. The entire sum still serializes with its grouping.
+    const omit=new Set();
+    for(const m of [...ghosts.openings,...ghosts.closings]){
+      const mate=p.map.find(t=>t.id===m.pairedWith);
+      if(mate&&(mate.start<start||mate.end>end))omit.add(m.id);
+    }
+    for(const join of ghosts.joins)if(start===join.start||end===join.end)omit.add(join.id);
+    const entries=omit.size?p.entries.filter(t=>!omit.has(t.id)):p.entries;
+    return Editor.rangeText({...p,entries,tree:this.tree},start,end,this.registry);
   }
   static rangeText({entries,map,tree},start,end,rules=registry) {
     const selected = new Set(map.filter(token => token.start >= start && token.end <= end).map(token => token.id));
@@ -28989,6 +29152,397 @@ const createMatchinTasks = ({createAlgebra,toAST,Editor, functions, variableSymb
 </script>
 <script>'use strict';
 
+// Local column arithmetic. The parent Editor remains the only owner of
+// the authored expression; a session owns its independent row/digit addresses.
+const dotchinColumn=(()=>{
+  const gcd=(a,b)=>{a=a<0n?-a:a;while(b)[a,b]=[b,a%b];return a||1n;};
+  const ratio=(n,d=1n)=>{const g=gcd(n,d);return {n:n/g,d:d/g};};
+  const add=(a,b,sign=1n)=>ratio(a.n*b.d+sign*b.n*a.d,a.d*b.d);
+  const ten=n=>10n**BigInt(n);
+  const parse=text=>{
+    const m=/^(\d+)(?:[.,](\d*)(?:\((\d+)\))?)?$/.exec(text);
+    if(!m||m[2]===''&&!m[3])return null;
+    const integer=m[1],prefix=m[2]||'',period=m[3]||'';
+    const scale=ten(prefix.length),whole=BigInt(integer)*scale+BigInt(prefix||'0');
+    const cycle=period?ten(period.length)-1n:1n;
+    return {text,integer,prefix,period,value:ratio(whole*cycle+BigInt(period||'0'),scale*cycle)};
+  };
+  function decimal(value,limit){
+    const negative=value.n<0n,n=negative?-value.n:value.n,d=value.d;
+    const integer=String(n/d);let rest=n%d,frac='',repeat=-1;
+    const seen=new Map();
+    while(rest){
+      if(seen.has(rest)){repeat=seen.get(rest);break;}
+      if(frac.length>=limit)return null;
+      seen.set(rest,frac.length);rest*=10n;frac+=String(rest/d);rest%=d;
+    }
+    const prefix=repeat<0?frac:frac.slice(0,repeat),period=repeat<0?'':frac.slice(repeat);
+    const raw=integer+(frac?','+prefix+(period?'('+period+')':''):'');
+    return {integer,prefix,period,negative,raw:(negative?'-':'')+raw};
+  }
+  const digit=(n,i)=>i<n.prefix.length?n.prefix[i]:n.period?n.period[(i-n.prefix.length)%n.period.length]:'0';
+  const lcm=(a,b)=>a/gcd(a,b)*b;
+  const operation=c=>['*','×','·'].includes(c)?'*':[':','/','÷'].includes(c)?'/':c==='−'?'-':c;
+  const digits=n=>BigInt(n.integer+n.prefix);
+  function fixed(x,s){
+    const t=String(x).padStart(s+1,'0');
+    return s?t.slice(0,-s)+','+t.slice(-s):t;
+  }
+  function shifted(n,k){
+    const s=n.prefix.length-k;
+    return fixed(digits(n)*ten(Math.max(0,-s)),Math.max(0,s));
+  }
+  function products(a,b){
+    return [...(b.integer+b.prefix)].reverse().map((d,i)=>{
+      const scale=a.prefix.length+b.prefix.length-i;
+      const str=fixed(digits(a)*BigInt(d),Math.max(0,scale));
+      return {right:-scale,text:str.replace(',',''),i};
+    });
+  }
+  // With the full dividend consumed, a repeated remainder uniquely determines
+  // all subsequent steps. decimal() already bounds the quotient at that point.
+  function division(a,b,answer,k){
+    const left=shifted(a,k),right=shifted(b,k);
+    const divisor=BigInt(right),source=left.replace(',','');
+    const start=left.split(',')[0].length-answer.integer.length;
+    let rest=BigInt(source.slice(0,start)||0);
+    const steps=[];
+    for(const q of answer.integer+answer.prefix+answer.period){
+      const end=start+steps.length,down=source[end]||'0';
+      const product=BigInt(q)*divisor;
+      rest=rest*10n+BigInt(down)-product;
+      steps.push({q,end,down,product:String(product),rest:String(rest)});
+    }
+    return {left,right,steps};
+  }
+  class Work{
+    constructor(p){
+      this.plan=p;this.cells=new Map();this.marks=new Map();this.log=[];
+      this.index=0;this.note=null;this.rejected=null;this.complete=false;
+      this.pair=1;this.a=p.operands[0];this.b=p.operands[1];this.shift=0;
+      if(p.op==='*')this.multiply();else this.divide();
+    }
+    multiply(){
+      const {a,b}=this;
+      this.scale=a.prefix.length+b.prefix.length;
+      this.total=fixed(digits(a)*digits(b),this.scale);
+      this.options=[products(a,b),products(b,a)];this.done=[];
+      this.begin('partial',this.options[0][0].right);
+    }
+    divide(){
+      const {a,b,shift}=this;
+      this.div=division(a,b,this.plan.answer,Math.max(shift,b.prefix.length));
+      this.step=0;this.begin('quotient',0);
+    }
+    movePoint(delta){
+      if(this.index||pointShift(this,delta)===this.shift)return;
+      this.shift=pointShift(this,delta);this.note=null;this.divide();
+    }
+    begin(phase,right){
+      this.phase=phase;this.right=right;this.typed='';this.marks.clear();this.note=null;
+    }
+    get cursor(){return this.complete?null:this.right+this.typed.length;}
+    get candidates(){
+      return this.options.flat().filter(o=>o.right===this.right&&o.text.endsWith(this.typed));
+    }
+    move(dx){
+      if(this.phase!=='partial'||this.typed)return;
+      const positions=this.options.flat().map(o=>o.right).filter(x=>dx*(x-this.right)>0);
+      if(positions.length)this.right=dx>0?Math.min(...positions):Math.max(...positions);
+      this.note=null;this.rejected=null;
+    }
+    mark(i){this.note=this.note===i?null:i;}
+    backspace(){
+      if(this.note!=null){this.marks.delete(this.note);this.note=null;return;}
+      if(!this.index)return;
+      const log=this.log.slice(0,-1),shift=this.shift;
+      Object.assign(this,new Work(this.plan));this.movePoint(shift);
+      for(const [right,c] of log){this.right=right;this.enter(c);}
+    }
+    enter(c){
+      if(this.complete)return false;
+      if(this.note!=null&&/^\d$/.test(c)){
+        this.marks.set(this.note,c);this.note=null;this.rejected=null;return true;
+      }
+      const s=this.div?.steps[this.step],partial=this.phase==='partial';
+      const target=partial?null:this.phase==='sum'?this.total.replace(',',''):this.phase==='quotient'?s.q:s[this.phase];
+      const next=c==='Enter'?this.typed:c+this.typed;
+      const valid=partial?this.candidates.filter(o=>o.text.endsWith(next)):[];
+      if(c==='Enter'?(!partial||!valid.some(o=>o.text===next)):
+        !/^\d$/.test(c)||(partial?!valid.length:!target.endsWith(next))){this.rejected=c;return false;}
+      this.log.push([this.right,c]);this.index++;this.typed=next;this.rejected=null;
+      if(partial){
+        if(c!=='Enter'&&valid.some(o=>o.text!==next))return true;
+        this.done.push({right:this.right,text:next});
+        this.options=this.options.filter(list=>list.some(o=>valid.includes(o)&&o.text===next))
+          .map(list=>list.filter(o=>o.right!==this.right));
+        if(this.options[0].length)this.begin('partial',this.options[0][0].right);
+        else this.begin('sum',-this.scale);
+      }else if(target===next){
+        this.marks.clear();
+        if(this.phase==='sum'){
+          if(++this.pair===this.plan.operands.length)this.complete=true;
+          else{this.a=parse(this.total);this.b=this.plan.operands[this.pair];this.multiply();}
+        }else if(this.phase==='quotient')this.begin('product',0);
+        else if(this.phase==='product')this.begin('rest',0);
+        else if(++this.step===this.div.steps.length)this.complete=true;
+        else this.begin('quotient',0);
+      }
+      return true;
+    }
+  }
+  function pointShift(w,delta){
+    if(w.plan.op!=='/'||!Number.isInteger(delta))return w.shift;
+    return Math.max(0,Math.min(w.b.prefix.length,w.shift+delta));
+  }
+  function plan(view,operatorId,limit=128){
+    if(!view.complete||view.drafts.length||view.logicalDraft)return null;
+    const operator=view.map.find(t=>t.id===operatorId);
+    if(!operator||operator.draft||operator.role!=='operator'||!['+','-','*','/'].includes(operation(operator.char)))return null;
+    const find=n=>n.kind==='binod'&&n.parts.some(p=>p.id===operatorId)?n:
+      n.parts.filter(p=>p.kind).map(find).find(Boolean);
+    const owner=find(view.tree);if(!owner)return null;
+    const parts=owner.parts,at=parts.findIndex(p=>p.id===operatorId);
+    let first=at-1,last=at+1;
+    if(first<0||last>=parts.length)return null;
+    const selected=view.caret!==view.selectionEnd;
+    if(selected){
+      const start=Math.min(view.caret,view.selectionEnd),end=Math.max(view.caret,view.selectionEnd);
+      // A range bounded by two operator glyphs denotes the adjoining chain.
+      const leftOp=parts.findIndex(p=>p.role==='operator'&&view.map.some(m=>m.id===p.id&&m.start===start));
+      const rightOp=parts.findIndex(p=>p.role==='operator'&&view.map.some(m=>m.id===p.id&&m.end===end));
+      first=parts.findIndex(p=>p.kind&&view.ranges.get(p.id)?.start===start);
+      last=parts.findIndex(p=>p.kind&&view.ranges.get(p.id)?.end===end);
+      if(leftOp>0&&rightOp>leftOp&&rightOp+1<parts.length){first=leftOp-1;last=rightOp+1;}
+      if(first<0||last<=first||at<=first||at>=last)return null;
+    }
+    const op=operation(operator.char);
+    if((op==='-'||op==='/')&&last-first!==2)return null;
+    // a-b+c cannot be replaced with a-(b+c); the prior sign governs
+    // the left operand, so the chosen range is not an independent sum.
+    if(first>0&&['-','−','±',':','/','÷'].includes(parts[first-1]?.char))return null;
+    const operands=[];
+    for(let i=first;i<=last;i++){
+      let p=parts[i];
+      if(op==='/'&&p.kind==='expression'&&p.parts.length===3&&
+         view.map.find(t=>t.id===p.parts[0].id)?.autoGroup?.mandatory)p=p.parts[1];
+      if((i-first)%2){if(p.role!=='operator'||operation(p.char)!==op)return null;continue;}
+      if(p.kind!=='number')return null; // no UNOD, quantity or other operand
+      const range=view.ranges.get(p.id);
+      if(!range?.ids.length)return null;
+      const n=parse(view.text.slice(range.start,range.end));
+      if(!n)return null;
+      operands.push({...n,id:p.id,range});
+    }
+    if(operands.length<2)return null;
+    let start=view.ranges.get(parts[first].id).start,end=view.ranges.get(parts[last].id).end;
+    // Remove only complete grouping shells. Keep arguments, units, implicit
+    // products and mandatory fraction boundaries structurally intact.
+    if(first===0&&last===parts.length-1){
+      const parents=new Map();
+      function visit(n){for(const c of n.parts.filter(t=>t.kind)){parents.set(c,n);visit(c);}}
+      visit(view.tree);
+      for(let node=owner;parents.has(node);){
+        const g=parents.get(node),outer=parents.get(g);
+        if(g.kind!=='expression'||g.parts.length!==3||g.parts[0].char!=='('||g.parts[2].char!==')')break;
+        const auto=view.map.find(t=>t.id===g.parts[0].id)?.autoGroup;
+        if(auto?.mandatory&&auto.kind!=='fraction-shell')break;
+        const at=outer?.parts.indexOf(g);
+        if(outer?.parts[at-1]?.kind||outer?.parts[at+1]?.kind)break;
+        if(!auto?.mandatory)({start,end}=view.ranges.get(g.id));
+        node=g;
+      }
+    }
+    return calculate({owner:owner.id,operatorId,first,last,start,end,op,limit,
+      revision:view.revision,source:view.text},operands);
+  }
+  function calculate(base,operands){
+    const {op,limit}=base;
+    if(op==='*'||op==='/'){
+      if(operands.some(n=>n.period))return {error:'Нужны целые или конечные десятичные операнды'};
+      if(op==='/'&&!digits(operands[1]))return {error:'Деление на ноль невозможно'};
+      const value=operands.slice(1).reduce((a,{value:b})=>op==='*'?ratio(a.n*b.n,a.d*b.d):ratio(a.n*b.d,a.d*b.n),operands[0].value);
+      const answer=decimal(value,limit);
+      if(!answer||answer.integer.length>limit||op==='*'&&operands.reduce((k,n)=>k+n.prefix.length,0)>limit)
+        return {error:'Превышен предел разрядов столбика'};
+      return {...base,operands,answer,replacement:answer.raw,work:true};
+    }
+    const value=operands.slice(1).reduce((a,b)=>add(a,b.value,op==='+'?1n:-1n),operands[0].value);
+    if(value.n<0n)return {error:"Уменьшаемое должно быть не меньше вычитаемого"};
+    const answer=decimal(value,limit);if(!answer)return {error:'Результат превышает предел длины периодической записи'};
+    const replacement=answer.raw;
+    if(answer.integer.length>limit)return {error:'Результат превышает предел длины целой части'};
+    const prefix=Math.max(answer.prefix.length,...operands.map(n=>n.prefix.length));
+    const periods=[answer,...operands].map(n=>n.period.length).filter(Boolean);
+    const cycle=periods.reduce((a,b)=>lcm(a,BigInt(b)),1n);
+    // A repeating decimal has no last digit: use one shared period after
+    // the finite prefix. The exact rational result is never rounded.
+    const fraction=periods.length?prefix+Number(cycle):prefix;
+    if(fraction>limit)return {error:'Общий период превышает предел разрядов поля'};
+    const width=Math.max(answer.integer.length,Math.max(...operands.map(n=>n.integer.length))+(op==='+'?1:0));
+    const columns=Array.from({length:width+fraction},(_,i)=>width-1-i);
+    const rows=operands.map(n=>[...n.integer.padStart(width,' '),...Array.from({length:fraction},(_,i)=>digit(n,i))]);
+    const target=[...answer.integer,...Array.from({length:fraction},(_,i)=>digit(answer,i))];
+    const expected=target.slice().reverse();
+    const slots=target.map((_,i)=>width-answer.integer.length+i).reverse();
+    return {...base,operands,rows,width,fraction,periodStart:periods.length?prefix:null,
+      columns,answer,replacement,expected,slots};
+  }
+  function operandTexts(w){
+    if(w.plan.op==='/')return [w.a,w.b].map(n=>w.shift?shifted(n,w.shift):n.text.replace('.',','));
+    return (w.plan.op==='*'?[w.a,w.b]:w.plan.operands).map(n=>n.text.replace('.',','));
+  }
+  function revise(w,texts){
+    const p=w.plan,nums=texts.map(parse);
+    if(nums.some(n=>!n||n.integer.length>p.limit||n.prefix.length+n.period.length>p.limit))
+      return {error:'Проверьте запись числа'};
+    if(p.op==='*')nums.push(...p.operands.slice(w.pair+1));
+    const next=calculate(p,nums);
+    if(next.error)return next;
+    if(!w.manual)return new Session(next);
+    // Replay local undo only within the current pair, rebased on its new operands.
+    const result=new Manual(next);
+    Object.assign(result,{rows:w.rows.map(r=>({...r})),q:w.q,phase:w.phase,pos:w.pos,marks:new Map(w.marks)});
+    result.log=w.log.filter(item=>item.pair===w.pair).map(item=>({...item,pair:1,a:result.a,b:result.b,shift:0}));
+    return result;
+  }
+  // Free work compares complete numbers only. No intermediate digit is graded.
+  class Manual{
+    constructor(plan){
+      this.plan=plan;this.manual=true;this.cells=new Map();this.log=[];
+      this.marks=new Map();this.note=null;this.rejected=null;this.complete=false;
+      this.shift=0;this.pair=1;this.a=plan.operands[0];this.b=plan.operands[1];
+      this.rows=[];this.q='';this.pos=0;
+      this.phase=plan.op==='/'?'quotient':plan.op==='*'?'partial':'sum';
+      if(this.phase!=='quotient')this.rows.push({phase:this.phase,text:'',offset:0});
+    }
+    get index(){return this.log.length;}
+    get line(){return this.rows.at(-1);}
+    get typed(){return this.phase==='quotient'?this.q:this.line.text;}
+    get cursor(){return this.pos;}
+    get forward(){return this.phase==='quotient';}
+    save(){
+      const {phase,q,pos,shift,pair,a,b}=this;
+      this.log.push({phase,q,pos,shift,pair,a,b,rows:this.rows.map(r=>({...r})),marks:new Map(this.marks)});
+      if(this.log.length>512)this.log.shift();
+      this.rejected=null;this.note=null;
+    }
+    backspace(){
+      if(this.note!=null){this.marks.delete(this.note);this.note=null;return;}
+      if(this.index)Object.assign(this,this.log.pop());
+      this.rejected=null;this.complete=false;
+    }
+    mark(i){this.note=this.note===i?null:i;}
+    movePoint(delta){
+      if(this.q||this.rows.length||pointShift(this,delta)===this.shift)return;
+      this.save();this.shift=pointShift(this,delta);
+    }
+    move(dx){
+      this.note=null;
+      if(dx===1&&this.phase==='rest'&&this.pos===0&&this.typed&&!this.line.down){
+        this.save();this.phase='down';this.pos=this.typed.length;return;
+      }
+      if(this.phase==='down'){this.backspace();return;}
+      if(this.plan.op==='*'&&this.pos===0&&dx>0&&this.typed.length<260){
+        this.save();this.line.text=' '+this.line.text;return;
+      }
+      if(this.plan.op==='*'&&dx<0&&!this.pos&&this.typed.startsWith(' ')){
+        this.save();this.line.text=this.typed.slice(1);return;
+      }
+      this.pos=Math.max(0,Math.min(this.typed.length,this.pos-dx));
+    }
+    submit(silent=false){
+      if(this.complete)return true;
+      const mul=this.plan.op==='*',div=this.plan.op==='/';
+      const raw=div?this.q:this.nav?this.rows[Number(this.nav.slice(1))].text:this.typed;
+      const actual=/\d/.test(raw)&&parse(raw.replaceAll(' ','0'));
+      const matches=value=>actual&&actual.value.n===value.n&&actual.value.d===value.d;
+      if(matches(parse(this.plan.answer.raw).value)){this.complete=true;return true;}
+      if(mul&&!this.nav&&this.pair+1<this.plan.operands.length){
+        const target=ratio(this.a.value.n*this.b.value.n,this.a.value.d*this.b.value.d);
+        if(matches(target)){
+          this.save();this.a=parse(decimal(target,256).raw);this.b=this.plan.operands[++this.pair];
+          this.phase='partial';this.rows=[{phase:'partial',text:'',offset:0}];this.pos=0;this.marks.clear();
+          return true;
+        }
+      }
+      if(!silent)this.rejected='answer';
+      return false;
+    }
+    acceptAnswer(){
+      if(this.edit||this.note!=null)return false;
+      if(this.plan.op==='/'&&(this.nav?this.nav!=='q':this.phase!=='quotient'))return false;
+      return this.submit(true);
+    }
+    enter(key){
+      const c=key==='−'?'-':key==='.'?',':key;
+      if(this.complete)return false;
+      if(c==='Enter')return this.submit();
+      const digit=/^[0-9]$/.test(c),s=this.typed;
+      if(this.note!=null&&digit){
+        const note=this.note;this.save();this.marks.set(note,c);return true;
+      }
+      if(this.phase==='down'){
+        if(!digit)return false;
+        this.save();this.line.text+=c;this.line.down=true;
+        this.phase='quotient';this.pos=this.q.length;return true;
+      }
+      if(this.plan.op==='*'&&['+','-','='].includes(c)&&(c==='='||/\d/.test(s))&&this.rows.length<128){
+        this.save();this.phase=c==='='?'sum':'partial';
+        this.rows.push({phase:this.phase,text:'',offset:0,sign:c});
+        this.pos=0;return true;
+      }
+      if(this.phase==='quotient'&&c==='-'&&/\d/.test(s)){
+        const left=shifted(this.a,this.shift),right=shifted(this.b,this.shift);
+        const first=right.split(',')[0].length-1;
+        const skip=BigInt(left.replace(',','').slice(0,first+1))<BigInt(right.split(',')[0])?1:0;
+        const end=this.line?this.line.end+1:Math.max(0,Math.min(left.split(',')[0].length-1,first+skip));
+        this.save();this.rows.push({phase:'product',text:'',end});
+        this.phase='product';this.pos=0;return true;
+      }
+      if(this.phase==='product'&&c==='='&&/\d/.test(s)){
+        this.save();this.rows.push({phase:'rest',text:'',end:this.line.end});
+        this.phase='rest';this.pos=0;return true;
+      }
+      if(!/^[0-9,()]$/.test(c)||s.length>=260)return false;
+      const next=s.slice(0,this.pos)+c+s.slice(this.pos);
+      if(!/^\d*,?\d*(?:\(\d*\)?|\))?$/.test(next.replaceAll(' ','0')))return false;
+      this.save();
+      if(this.phase==='quotient'){this.q=next;this.pos++;}
+      else{
+        if(digit&&!/\d/.test(s)&&this.rows.length>1)this.marks.clear();
+        this.line.text=next;
+      }
+      return true;
+    }
+  }
+  class Session{
+    constructor(plan){
+      if(plan.work)return new Work(plan);
+      this.plan=plan;this.cells=new Map();this.marks=new Map();this.index=0;this.rejected=null;
+    }
+    get cursor(){return this.plan.slots[this.index]??null;}
+    get complete(){return this.index===this.plan.expected.length;}
+    enter(char){
+      if(this.complete)return false;
+      char=char==='−'?'-':char;
+      if(char!==this.plan.expected[this.index]){this.rejected=char;return false;}
+      this.cells.set(this.cursor,char);this.index++;this.rejected=null;return true;
+    }
+    backspace(){if(!this.index)return;this.index--;this.cells.delete(this.cursor);this.rejected=null;}
+    mark(i){
+      if(!Number.isInteger(i)||i<0||i>=this.plan.columns.length)return;
+      const max=this.plan.op==='+'?this.plan.operands.length-1:1;
+      const current=Math.abs(this.marks.get(i)||0),next=current===max?0:current+1;
+      this.marks.set(i,this.plan.op==='+'?next:-next);
+    }
+  }
+  return {parse,decimal,plan,Manual,Session,shifted,operandTexts,revise,pointShift};
+})();
+if(typeof module!=='undefined')module.exports=dotchinColumn;
+</script>
+<script>'use strict';
+
 const dotchinUI=(() => {
 const {authoredMixedJoin,Editor,characters,argumentSlots,isSymbolOffset}=dotchinCore;
 const isNode=p=>!!p?.kind;
@@ -29294,6 +29848,209 @@ function plainTail(field,v){
         (i>=field.units.length||field.units[i].key==='glyph:'+m.id&&field.units[i].dom.textContent===m.char)))return null;
   return {parent,leaf,digits};
 }
+// A single projection of the child session. Decimal separators have their
+// own columns; a periodic tail is shown as one common cycle, never truncated.
+function workTable(w,table,cell){
+  const p=w.plan,op=cell(p.op==='*'?'×':'÷','column-operator',{'data-column-close':p.operatorId});
+  const blank=()=>cell(''),row=(cells,cls='')=>{
+    const tr=math('mtr',...cells);tr.setAttribute('class',cls);table.append(tr);
+  };
+  const mark=i=>cell(w.marks.get(i)||'','column-mark'+(w.note===i?' column-current':''),{'data-column-carry':i});
+  const digit=(d,active=false)=>cell(d,'column-digit'+(active&&w.note==null?' column-current':''));
+  const span=(n,fn)=>Array.from({length:n},(_,i)=>fn(i));
+  table.classList.add('column-work');table.dataset.phase=w.phase;
+  if(p.op==='*'){
+    const left=Math.max(w.total.split(',')[0].length,w.a.integer.length,w.b.integer.length)+1;
+    const line=(lead,fn,cls)=>{
+      const cells=[lead];
+      for(let j=left-1;j>=-w.scale;j--){
+        if(j===-1)cells.push(cell(cls==='column-marks'?'':',','column-separator'));
+        cells.push(fn(j));
+      }
+      row(cells,cls);
+    };
+    line(blank(),j=>mark(left-1-j),'column-marks');
+    for(const n of [w.a,w.b])line(n===w.b?op:blank(),j=>digit(j>=0?n.integer.at(-1-j):n.prefix[-1-j]),'column-operand');
+    const parts=[...w.done,{right:w.right,text:w.typed}];
+    parts.forEach(({text,right},i)=>line(i===1&&w.phase==='sum'&&i<w.done.length?cell('+'):blank(),j=>{
+      const k=j-right;
+      return digit(k>=0?text.at(-1-k):j>=0?'0':'',i===w.done.length&&j===w.cursor);
+    },!i||i===w.done.length&&w.phase==='sum'?'column-result':''));
+  }else{
+    table.classList.add('column-division');
+    const d=w.div,steps=d.steps,s=steps[w.step],a=p.answer;
+    const left=w.index?d.left:dotchinColumn.shifted(w.a,w.shift);
+    const right=w.index?d.right:dotchinColumn.shifted(w.b,w.shift);
+    const L=Math.max(left.replace(',','').length,s.end+1),R=Math.max(right.replace(',','').length,w.step+1);
+    const point=(side)=>cell(',','column-separator',w.index?{}:{'data-point':side});
+    const number=(str,len,side)=>{
+      const chars=str.replace(',',''),pos=str.split(',')[0].length;
+      const cells=span(len,i=>digit(chars[i]));
+      if(str.includes(','))cells.splice(pos,0,point(side));
+      else cells.push(blank());
+      return cells;
+    };
+    const pad=n=>span(n,blank);
+    const marks=span(R,i=>i<right.replace(',','').length?mark(i):blank());
+    marks.splice(right.split(',')[0].length,0,blank());
+    row([...pad(L+2),blank(),...marks],'column-marks');
+    op.classList.add('corner');
+    row([blank(),...number(left,L,'left'),op,...number(right,R,'right')],'column-operand');
+    const quotient=span(R,i=>{
+      const active=i===w.step&&w.phase==='quotient';
+      const td=digit(i<w.step||i===w.step&&!active?steps[i].q:'',active);
+      if(a.period&&i>=a.integer.length+a.prefix.length)td.classList.add('column-repeated');
+      return td;
+    });
+    quotient.splice(a.integer.length,0,w.step>=a.integer.length?cell(',','column-separator'):blank());
+    quotient.unshift(blank());quotient.forEach(td=>td.classList.add('quotient'));
+    for(let i=0;i<=w.step;i++){
+      const t=steps[i],current=i===w.step;
+      const work=(phase,text)=>{
+        const active=current&&w.phase===phase;
+        const cells=span(L,j=>{
+          const k=t.end-j;
+          const td=digit(k>=0?text.at(-1-k):phase==='rest'&&!current&&k===-1?steps[i+1].down:'',active&&k===w.cursor);
+          if(phase==='rest'&&k>=0&&k<Math.max(t.product.length,t.rest.length))td.classList.add('difference');
+          return td;
+        });
+        cells.splice(left.split(',')[0].length,0,blank());
+        row([phase==='product'?cell('−'):blank(),...cells,...(!i&&phase==='product'?quotient:[])]);
+      };
+      work('product',!current||w.phase==='rest'?t.product:w.phase==='product'?w.typed:'');
+      if(!current||w.phase==='rest')work('rest',current?w.typed:t.rest);
+    }
+  }
+  return table;
+}
+function manualTable(w,table,cell){
+  const p=w.plan,div=p.op==='/',mul=p.op==='*',blank=()=>cell('');
+  const op=cell(({'+':'+','-':'−','*':'×','/':'÷'})[p.op],'column-operator',{'data-column-close':p.operatorId});
+  table.classList.add('column-work','column-manual');table.dataset.phase=w.phase;
+  const row=(cells,cls='')=>{
+    const tr=math('mtr',...cells);tr.setAttribute('class',cls);table.append(tr);
+  };
+  // Coordinates count digits only. Punctuation occupies narrow shared gaps.
+  const digits=s=>s.replace(/[^0-9 ]/g,'').length;
+  function grid(lines){
+    const keys=new Set();
+    for(const l of lines){
+      let x=l.x*4;l.map=new Map();
+      for(const [i,c] of [...l.s].entries()){
+        const k=x+({',':-3,'(':-2,')':-1}[c]??0);
+        l.map.set(k,{c:c===' '?'':c,i});keys.add(k);
+        if(/[0-9 ]/.test(c))x+=4;
+      }
+      if(w.edit||w.nav)l.active=l.track===(w.edit?'o'+w.edit.i:w.nav);
+      if(l.active){
+        const i=w.edit?w.edit.pos:w.pos-(l.track==='q'||w.phase==='down'&&!w.nav?0:1);
+        l.cursor=i<0?(l.x-1)*4:i>=l.s.length?x:[...l.map].find(([,v])=>v.i===i)?.[0];
+        keys.add(l.cursor);
+      }
+    }
+    const min=Math.min(...keys,0),max=Math.max(...keys,0);
+    for(let k=Math.ceil(min/4)*4;k<=max;k+=4)keys.add(k);
+    const cols=[...keys].sort((a,b)=>a-b);
+    return (l,marks=false)=>cols.map(k=>{
+      const v=l?.map.get(k),sep=k%4!==0;
+      const cls=sep?'column-separator':'column-digit';
+      if(marks&&!sep){
+        const i=(k-Math.ceil(min/4)*4)/4;
+        return cell(w.marks.get(i)||'','column-mark'+(w.note===i?' column-current':''),{'data-column-carry':i});
+      }
+      const td=cell(v?.c||'',cls+(l?.cursor===k&&w.note==null?' column-current':''));
+      if(l&&(v||l.cursor===k||!l.s&&k===l.x*4)){
+        td.dataset.track=l.track;td.dataset.offset=String(v?.i??(k<l.x*4?0:l.s.length));
+      }
+      if(sep&&!v)td.firstElementChild.textContent=',';
+      if(v?.c===','&&l.point&&!w.q&&!w.edit&&!w.rows.length)td.setAttribute('data-point',l.point);
+      if(l?.bar&&k>=l.bar[0]*4&&k<=l.bar[1]*4)td.classList.add('difference');
+      return td;
+    });
+  }
+  const texts=w.edit?.texts||dotchinColumn.operandTexts(w);
+  if(!div){
+    const nums=mul?[w.a,w.b]:p.operands;
+    const operands=texts.map((s,i)=>({s,x:1-digits(s.split(',')[0]),track:'o'+i}));
+    const scale=mul?w.a.prefix.length+w.b.prefix.length:Math.max(...nums.map(n=>n.prefix.length+n.period.length));
+    const lines=w.rows.map((r,i)=>({track:'r'+i,s:r.text,x:r.text.includes(',')?1-digits(r.text.split(',')[0]):1+scale-r.offset-digits(r.text),active:r===w.line}));
+    const cells=grid([...operands,...lines]);
+    row([blank(),...cells(null,true)],'column-marks');
+    operands.forEach((l,i)=>row([i===nums.length-1?op:blank(),...cells(l)],'column-operand'));
+    lines.forEach((l,i)=>row([i&&w.rows[i].phase==='partial'?cell(w.rows[i].sign==='-'?'−':'+'):blank(),...cells(l)],!i||w.rows[i].phase==='sum'?'column-result':''));
+  }else{
+    table.classList.add('column-division');op.classList.add('corner');
+    const left={track:'o0',s:texts[0],x:0,point:'left'};
+    const right={track:'o1',s:texts[1],x:0,point:'right'};
+    const q={track:'q',s:w.q,x:0,active:w.phase==='quotient'};
+    const lines=w.rows.map((r,i)=>{
+      const x=r.end+1+Number(!!r.down)-digits(r.text);
+      return {track:'r'+i,s:r.text,x,active:r===w.line&&w.phase!=='quotient',
+        bar:r.phase==='rest'?[Math.min(x,r.end+1-digits(w.rows[i-1].text)),r.end]:null};
+    });
+    const L=grid([left,...lines]),R=grid([right,q]);
+    row([blank(),...L(null),blank(),...R(null,true)],'column-marks');
+    row([blank(),...L(left),op,...R(right)],'column-operand');
+    const quotient=[blank(),...R(q)];quotient.forEach(n=>n.classList.add('quotient'));
+    if(!lines.length)row([blank(),...L(null),...quotient]);
+    lines.forEach((l,i)=>row([w.rows[i].phase==='product'?cell('−'):blank(),...L(l),...(!i?quotient:[])],w.rows[i].phase));
+  }
+  return table;
+}
+function columnTable(session){
+  const p=session.plan,table=math('mtable');
+  table.classList.add('column-arithmetic');
+  table.setAttribute('data-column-owner',p.owner);
+  table.setAttribute('align','baseline 2');
+  table.setAttribute('columnspacing','0em');
+  table.setAttribute('rowspacing','.10em');
+  const cell=(value,cls='',attrs={})=>{
+    // An invisible digit reserves the exact same glyph box before entry.
+    // NBSP collapses to a short or zero-height MathML result row.
+    const token=math('mtext');token.textContent=value||'0';
+    const td=math('mtd',token);if(cls)td.setAttribute('class',cls);
+    td.classList.toggle('column-empty',!value);
+    for(const [k,v] of Object.entries(attrs))td.setAttribute(k,String(v));return td;
+  };
+  if(session.edit&&!session.manual){
+    const draft=new dotchinColumn.Manual(p);draft.edit=session.edit;
+    return manualTable(draft,table,cell);
+  }
+  if(session.manual)return manualTable(session,table,cell);
+  if(p.work)return workTable(session,table,cell);
+  const makeRow=(lead,items,cls)=>{
+    const tr=math('mtr',lead);
+    items.forEach((item,i)=>{
+      if(i===p.width&&p.fraction)tr.append(cell(cls==='column-marks'?'':',','column-separator'));
+      tr.append(item);
+    });
+    tr.setAttribute('class',cls);table.append(tr);return tr;
+  };
+  makeRow(cell('','column-margin'),p.columns.map((_,i)=>cell('','column-mark',{'data-column-carry':i,'aria-label':'Перенос или заём, разряд '+p.columns[i]})),'column-marks');
+  p.rows.forEach((digits,j)=>{
+    const n=p.operands[j],last=j===p.rows.length-1;
+    makeRow(cell(last?(p.op==='+'?'+':'−'):'',last?'column-operator':'column-margin',last?{'data-column-close':p.operatorId,'aria-label':'Свернуть вычисление'}:{}),
+      digits.map((d,i)=>cell(d===' '?'':d,'column-digit'+(n.period&&i>=p.width+n.prefix.length?' column-repeated':''),{'data-column-address':j+':'+p.columns[i]})),'column-operand');
+  });
+  const result=makeRow(cell('','column-result-sign',{'data-column-result':-1}),p.columns.map((_,i)=>cell('','column-result-cell'+(p.periodStart!=null&&i>=p.width+p.periodStart?' column-repeated':''),{'data-column-result':i})),'column-result');
+  result.setAttribute('aria-label','Ответ справа налево');
+  updateColumnTable(table,session);return table;
+}
+function updateColumnTable(table,session){
+  if(session.manual||session.edit)return;
+  if(session.plan.work){table.classList.toggle("column-rejected",session.rejected!=null);return;}
+  const set=(n,value)=>{n.firstElementChild.textContent=value||'0';n.classList.toggle('column-empty',!value);};
+  for(const n of table.querySelectorAll('[data-column-carry]')){
+    const value=session.marks.get(Number(n.getAttribute('data-column-carry')));
+    set(n,value?value<0?'−'+(-value):String(value):'');
+  }
+  for(const n of table.querySelectorAll('[data-column-result]')){
+    const i=Number(n.getAttribute('data-column-result'));
+    const value=session.cells.get(i);set(n,value==='-'?'−':value);
+    n.classList.toggle('column-current',i===session.cursor);
+  }
+  table.classList.toggle('column-rejected',session.rejected!=null);
+}
 // A closed authored (a + b/c) is an additive group, not a new
 // arithmetic operation. The sole plus may be folded in its projection.
 function presentDotchin(field,v,{tail=null}={}){
@@ -29457,7 +30214,7 @@ function presentDotchin(field,v,{tail=null}={}){
   const fractionNode=n=>n?.kind==='binod'&&divisionToken(n.parts.at(-2));
   function hideRoundGroup(group,slot,outer=slot){
     if(!group?.meta?.grouped||!group.meta.closed)return;
-    if(mobile&&group.parts[0]?.origin==='AUTO'&&!group.parts[0]?.autoGroup?.mandatory&&group.parts[0]?.autoGroup?.kind!=='fraction-shell')return;
+    if(mobile&&group.parts[0]?.autoGroup?.kind!=='mixed-number'&&group.parts[0]?.origin==='AUTO'&&!group.parts[0]?.autoGroup?.mandatory&&group.parts[0]?.autoGroup?.kind!=='fraction-shell')return;
     const open=group.parts.find(t=>t.role==='open'),close=group.parts.findLast(t=>t.role==='close');
     if(open?.char!=='('||close?.char!==')')return;
     for(const t of [open,close]){
@@ -29571,6 +30328,7 @@ function presentDotchin(field,v,{tail=null}={}){
     }
     const children=parts.filter(p=>isNode(p)||p?.hole),tokens=role=>parts.filter(p=>isToken(p)&&p.role===role);
     switch(n.kind){
+      case 'column-local':return columnTable(field.column);
       case 'integer':return content(tokens('digits'),'mn');
       case 'dimension_unit':return content(tokens('unit_name'),'mi');
       case 'quantity':{
@@ -29608,6 +30366,11 @@ function presentDotchin(field,v,{tail=null}={}){
         return out;
       }
       case 'binod':{
+        const local=field.column;
+        if(local?.plan.owner===n.id){
+          const p=local.plan;
+          return row([...parts.slice(0,p.first),{kind:'column-local',id:'column:'+p.operatorId,parts:[],meta:{}},...parts.slice(p.last+1)],n.id);
+        }
         const op=n.meta.operator,operator=tokens('operator');
         if(op==='^' && children.length===3 && children[2].kind==='argument_list' &&
             children[2].meta.function==='log'){
@@ -29767,9 +30530,13 @@ function presentDotchin(field,v,{tail=null}={}){
   else result.append(pendingRows()||node(root));
   // An authored round group containing just a fraction needs no visual
   // parentheses unless it is the base of a power. Its source pair survives.
+  const powerFences=new Set();
   const scan=(n,parent=null)=>{
     if(!isNode(n))return;
     const operands=n.parts.filter(isNode);
+    if(parent?.meta.operator==='^'&&parent.parts[0]===n&&n.parts[0]?.autoGroup?.kind==='fraction-shell'&&n.meta.closed){
+      powerFences.add(n.parts[0].id);powerFences.add(n.parts.at(-1).id);
+    }
     const powerBase=parent?.kind==='binod'&&parent.meta.operator==='^'&&parent.parts[0]===n;
     const mixed=foldedGroups.has(n.id)||n.parts[0]?.autoGroup?.kind==='mixed-number'&&operands.length===1&&operands[0].parts.some(t=>t.mixedJoin);
     if(n.kind==='expression'&&n.meta.grouped&&operands.length===1&&!powerBase&&(mixed||fractionNode(operands[0])&&(!v.fractionShells||n.parts[0]?.autoGroup?.kind==='fraction-shell'))){
@@ -29779,6 +30546,15 @@ function presentDotchin(field,v,{tail=null}={}){
     for(const p of operands)scan(p,n);
   };
   scan(root);
+  // A detached draft token can bypass productChain. Never paint it as a
+  // free-standing parenthesis, including during selection and animation.
+  for(const u of units){
+    if(u.zoneSlot||!u.dom.hasAttribute('data-fence'))continue;
+    const m=maps.get(u.key.slice(6));
+    if(m?.autoGroup?.mandatory&&!powerFences.has(m.id)){
+      u.dom.classList.add('zone-fence');u.zoneSlot=u.dom.parentElement||result;u.zoneEdge=m.role;
+    }
+  }
   return {dom:result,units,zones};
 }
 // Paint only visible source glyphs and native MathML operators. A native
@@ -29819,7 +30595,7 @@ function enclosureMetrics(axis,top,bottom,em,stacked=false){
 // MathML rows include struts, hidden fences and script padding. Measure
 // the visible edge of the contents after settling each inner fraction.
 function fractionInk(row,outline){
-  const selector='mi,mn,mo,mtext,.math-hole,.enclosure-root,[data-fence],[data-logic-brace]';
+  const selector='mi,mn,mo,mtext,.math-hole,.enclosure-root,[data-fence],[data-logic-brace],[data-column-owner]';
   const leaves=row.matches(selector)?[row]:Array.from(row.querySelectorAll(selector));
   const boxes=leaves.filter(n=>!n.closest('.zone-fence,[data-default-degree]'))
     .map(n=>outline(n)||rect(n)).filter(r=>r.bottom>r.top);
@@ -29847,6 +30623,10 @@ function enclosureAxis(n){
   if(n.localName==='mfrac'&&n.firstElementChild&&n.lastElementChild){
     return {axis:fractionMid(n.firstElementChild,n.lastElementChild),stacked:true};
   }
+  if(n.hasAttribute?.('data-column-owner')){
+    const r=rect(n.querySelector('.column-operand')||n);
+    return {axis:(r.top+r.bottom)/2,stacked:true};
+  }
   if(['msub','msup','msubsup','mroot','msqrt','mover'].includes(n.localName))return enclosureAxis(n.firstElementChild);
   if(['mi','mn','mo','mtext'].includes(n.localName)){
     const r=rect(n);return r.height?{axis:(r.top+r.bottom)/2,stacked:false}:null;
@@ -29859,8 +30639,8 @@ function enclosureFor(nodes,em,axisHint=null){
   const axes=content.map(enclosureAxis).filter(Boolean),a=axes.find(x=>x.stacked)||axes[0];
   const axis=a?.stacked?a.axis:axisHint??a?.axis??0;
   // Only structures can expand the nominal register. Ordinary glyphs cannot.
-  const structural=content.filter(n=>n.matches?.('mfrac,msup,msub,msubsup,mroot,msqrt,mover,mpadded')||
-    n.querySelector?.('mfrac,msup,msub,msubsup,mroot,msqrt,mover,[data-fence]'));
+  const structural=content.filter(n=>n.matches?.('mfrac,msup,msub,msubsup,mroot,msqrt,mover,mpadded,[data-column-owner]')||
+    n.querySelector?.('mfrac,msup,msub,msubsup,mroot,msqrt,mover,[data-fence],[data-column-owner]'));
   const extent=structural.map(rect).filter(r=>r.height>0);
   const top=Math.min(axis-em*.45,...extent.map(r=>r.top));
   const bottom=Math.max(axis+em*.45,...extent.map(r=>r.bottom));
@@ -30108,7 +30888,7 @@ function measure(field,view=null){
   const protectedPositions=new Set(route.points.map(a=>a.position));
   for(const u of field.units){
     if(u.zoneSlot&&u.zoneEdge==='open'&&!protectedPositions.has(u.start)&&!route.hidden.includes(u.start))aliases[u.start]=u.end;
-    if(u.dom.hasAttribute('data-mixed-join')&&!protectedPositions.has(u.start))aliases[u.start]=u.end;
+    if(u.dom.hasAttribute('data-mixed-join'))aliases[u.end]=u.start;
   }
   const canonical=position=>{const seen=new Set();while(Object.hasOwn(aliases,position)&&!seen.has(position)){seen.add(position);position=aliases[position];}return position;};
   for(const u of field.units){
@@ -30490,6 +31270,17 @@ function unmountTrial(field,f){
   field.content.style.minHeight='';field.content.style.minWidth='';
 }
 
+function operationDraft(field,trial,next,placeholder){
+  const draft=mountTrial(field,trial,next);
+  draft.formula.classList.add('operation-draft');
+  if(placeholder){
+    const original=new Set(field.editor.view().map.map(m=>m.id));
+    const slots=new Set(next.map.filter(m=>m.char===placeholder&&!original.has(m.id)).map(m=>'glyph:'+m.id));
+    for(const u of draft.units)if(slots.has(u.key))u.dom.textContent='…';
+  }
+  return ()=>unmountTrial(field,draft);
+}
+
 function installSelectionActions(field,{isActive,isBusy,bottomLimit=()=>window.innerHeight}){
   const {root,viewport,input,editor}=field;
   const range=()=>[Math.min(field.anchor,field.head),Math.max(field.anchor,field.head)];
@@ -30539,6 +31330,7 @@ function installSelectionActions(field,{isActive,isBusy,bottomLimit=()=>window.i
   const paintActions=(v,start,end,base)=>{
     const show=isActive()&&document.activeElement===input&&start!==end&&!field.composing&&!isBusy();
     const bounds=show?selectionBounds(start,end):null;
+    field.syncSym?.(v,start,end,base,bounds);
     upper.hidden=lower.hidden=!bounds;
     if(!bounds){field.selectionPreview=null;field.selectionPlan=null;return;}
     const key=v.revision+':'+start+':'+end;
@@ -30558,6 +31350,7 @@ function installSelectionActions(field,{isActive,isBusy,bottomLimit=()=>window.i
     const half=Math.max(upper.offsetWidth,lower.offsetWidth)/2;
     const safeX=clamp(x,half+3,window.innerWidth-half-3);
     const y1=Math.max(vr.top,base.top+bounds.top)-6;
+    field.positionSym?.(Math.max(right,safeX+upper.offsetWidth/2)+5,y1,rr);
     const y2=Math.min(vr.bottom,base.top+bounds.bottom)+6;
     upper.style.left=lower.style.left=(safeX-rr.left-root.clientLeft)+'px';
     upper.style.top=(Math.max(upper.offsetHeight+2,y1)-rr.top-root.clientTop)+'px';
@@ -30565,7 +31358,15 @@ function installSelectionActions(field,{isActive,isBusy,bottomLimit=()=>window.i
   };
   for(const [kind,button] of Object.entries(buttons)){
     button.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();});
-    button.addEventListener('pointerenter',()=>{if(button.disabled)return;field.selectionPreview=kind;field.paint();});
+    const hover=e=>{
+      const at=field.groupRelease;
+      if(at&&Math.hypot(e.clientX-at.x,e.clientY-at.y)<4)return;
+      field.groupRelease=null;
+      if(button.disabled||field.selectionPreview===kind)return;
+      field.selectionPreview=kind;field.paint();
+    };
+    button.addEventListener('pointerenter',hover);
+    button.addEventListener('pointermove',e=>{if(field.groupRelease)hover(e)});
     button.addEventListener('pointerleave',()=>{field.selectionPreview=null;field.paint();});
     button.addEventListener('click',e=>{
       e.stopPropagation();
@@ -30602,7 +31403,7 @@ function objectPlan(v,from,to,pos,overflow=0){
   const kids=n=>n?.parts?.filter(c=>c.parts)||[], parent=n=>parents.get(n),
     range=n=>v.ranges.get(n?.id)||n, lo=n=>range(n).start, hi=n=>range(n).end,
     raw=n=>slice(lo(n),hi(n)), between=(a,b)=>slice(hi(a),lo(b)),
-    path=m=>m.ancestors.map(id=>nodes.get(id)).filter(Boolean).reverse(),
+    path=m=>{const p=m.ancestors.map(id=>nodes.get(id)).filter(Boolean).reverse();return m.operandId&&p.some(n=>n.id===m.operandId)?p.slice(p.findIndex(n=>n.id===m.operandId)):p;},
     op=n=>n?.kind==='binod'?n.parts.find(p=>p.role==='operator')?.char||'*':null,
     sum=n=>['+','-','−'].includes(op(n)), mul=n=>n?.kind==='binod'&&n.parts.every(p=>p.parts||['*','·','×'].includes(p.char)),
     div=n=>['/','÷',':'].includes(op(n))&&kids(n).length===2,
@@ -30618,8 +31419,36 @@ function objectPlan(v,from,to,pos,overflow=0){
   const onEdge=m=>onDivider(m)||['open','close'].includes(m.role);
   if(!from||!to)return;
   const A=path(from),B=path(to),owner=A[0];
+  if(from.fractionEdge&&div(owner)&&v.complete){
+    const left=from.fractionEdge==='left',shell=shellOf(owner);
+    let scope=shell;
+    while(sum(parent(scope))||mul(parent(scope)))scope=parent(scope);
+    const flat=n=>sum(n)||mul(n)?kids(n).flatMap(flat):[n];
+    const outside=flat(scope),idx=outside.indexOf(shell);
+    if(idx<0)return;
+    const [a,b]=kids(owner).map(strip),side=left?a:b;
+    const innerParts=flat(inner(side));
+    const list=left?[...outside.slice(0,idx),...innerParts]:[...innerParts,...outside.slice(idx+1)];
+    const old=left?idx:innerParts.length-1;
+    const dest=left?Math.min(list.length-1,list.filter(n=>pos>=(lo(n)+hi(n))/2).length):
+      Math.max(0,list.filter(n=>pos>=(lo(n)+hi(n))/2).length-1);
+    if(dest===old)return;
+    const join=(i,j)=>list.slice(i,j+1).map((n,k)=>{
+      if(!k)return raw(n);
+      const prev=list[i+k-1];
+      return slice(!left&&i+k===old+1?hi(shell):hi(prev),left&&i+k===old?lo(shell):lo(n))+raw(n);
+    }).join('');
+    const bound=(i,j)=>i===j?raw(list[i]):'('+join(i,j)+')';
+    const gap=i=>slice(!left&&i===old+1?hi(shell):hi(list[i-1]),left&&i===old?lo(shell):lo(list[i]));
+    if(left)return replace(lo(scope),hi(shell),(dest?join(0,dest-1)+gap(dest):'')+bound(dest,list.length-1)+op(owner)+raw(b));
+    return replace(lo(shell),hi(scope),raw(a)+op(owner)+bound(0,dest)+(dest+1<list.length?gap(dest+1)+join(dest+1,list.length-1):''));
+  }
   if(!owner||from.role==='operator'&&from.char!=='√')return;
-  if(from.role==='decimal'||owner.kind==='periodic'){
+  if((from.operandId||!['decimal','open','close'].includes(from.role))&&from.char!=='√'){
+    const cancel=symmetricModel(v).cancellation(from,to);
+    if(cancel!==undefined)return cancel||undefined;
+  }
+  if(!from.operandId&&(from.role==='decimal'||owner.kind==='periodic')){
     const number=A.find(n=>n.kind==='number');if(!number)return;
     const start=lo(number),end=hi(number),s=raw(number),period=s.indexOf('(');
     if(from.role==='decimal'){
@@ -30634,8 +31463,8 @@ function objectPlan(v,from,to,pos,overflow=0){
       return edit(number,i===digits.length?digits:digits.slice(0,i)+'('+digits.slice(i)+')');
     }
   }
-  const fence=['open','close'].includes(from.role);
-  const fn=owner.kind==='argument_list'?parent(owner):owner.kind==='function_name'?parent(owner):
+  const fence=!from.operandId&&['open','close'].includes(from.role);
+  const fn=from.operandId?null:owner.kind==='argument_list'?parent(owner):owner.kind==='function_name'?parent(owner):
     root(owner)?owner:group(owner)&&root(parent(owner))?parent(owner):null;
   if(root(fn)&&!fence&&!from.rootEnd&&body(fn)){
     const target=B.find(root),p=parent(fn);
@@ -30687,7 +31516,7 @@ function objectPlan(v,from,to,pos,overflow=0){
     const gaps=parts.map((n,i)=>i===0?'':slice(i===idx+inside.length?hi(block):hi(parts[i-1]),i===idx?lo(block):lo(n)));
     return edit(scope,parts.map((n,i)=>gaps[i]+(i===l&&!remove?prefix:'')+raw(n)+(i===r&&!remove?suffix:'')).join(''));
   }
-  const atom=P=>P.find(n=>['variable','number','function','quantity','dimension_unit'].includes(n.kind))||P.find(n=>n.kind==='binod'||group(n));
+  const atom=(P,m)=>objectOperand(P,m);
   const power=A.find(n=>op(n)==='^'&&A.includes(kids(n)[1])&&B.includes(kids(n)[0]));
   if(power&&onEdge(to)){
     const [base,exponent]=kids(power),q=strip(inner(base));
@@ -30695,28 +31524,34 @@ function objectPlan(v,from,to,pos,overflow=0){
       return edit(power,kids(q).map(n=>wrap(strip(n))+'^'+raw(exponent)).join(op(q)));
   }
   function wrap(n){return n.kind==='binod'?'('+raw(n)+')':raw(n)}
-  const a=atom(A),b=atom(B);if(!a||!b)return;
+  const a=atom(A,from),b=atom(B,to);if(!a||!b)return;
+  // A group is targeted only through its own visible author fence.
+  const targetFence=g=>B[0]===g&&['open','close'].includes(to.role)&&!to.autoGroup?.mandatory&&to.fenceContact!==false;
+  const contact=(plan,target,start=0,end=plan.text.length)=>({...plan,contact:{
+    oldStart:lo(target),oldEnd:hi(target),start,end,
+    edge:targetFence(target)?to.role==='open'?'left':'right':null
+  }});
   const product=(a,b)=>a+(/^[0-9]/.test(b)?'*':'')+b;
   // Drop on a fence expands the common object over that group.
   for(const g of B.filter(group)){
     const p=parent(g),x=inner(g);if(!x||!p)continue;
     const list=kids(p),i=list.indexOf(g),j=list.indexOf(a);
     const spread=f=>kids(x).map((n,k,L)=>(k?between(L[k-1],n):'')+f(n)).join('');
-    if(mul(p)&&sum(x)&&j>=0&&Math.abs(i-j)===1&&['open','close'].includes(to.role)){
+    if(mul(p)&&sum(x)&&j>=0&&Math.abs(i-j)===1&&targetFence(g)){
       let out=spread(n=>product(raw(a),raw(n)));
-      return replace(Math.min(lo(g),lo(a)),Math.max(hi(g),hi(a)),list.length>2?'('+out+')':out);
+      return contact(replace(Math.min(lo(g),lo(a)),Math.max(hi(g),hi(a)),list.length>2?'('+out+')':out),g);
     }
-    if(op(p)==='^'&&mul(x)&&list[1]===a&&['open','close'].includes(to.role))return edit(p,kids(x).map(n=>wrap(n)+'^'+raw(a)).join('*'));
-    if(div(p)&&list[1]===a&&sum(x))return edit(p,spread(n=>raw(n)+op(p)+raw(a)));
+    if(op(p)==='^'&&mul(x)&&list[1]===a&&targetFence(g))return contact(edit(p,kids(x).map(n=>wrap(n)+'^'+raw(a)).join('*')),g);
+    if(div(p)&&list[1]===a&&sum(x)&&targetFence(g))return contact(edit(p,spread(n=>raw(n)+op(p)+raw(a))),g);
   }
 
   const fraction=A.find(div);
-  if(fraction&&A.includes(kids(fraction)[1])&&B.includes(kids(fraction)[0])&&['open','close','operator'].includes(to.role)){
+  if(fraction&&A.includes(kids(fraction)[1])&&B.includes(kids(fraction)[0])&&['open','close'].includes(to.role)){
     const [num,den]=kids(fraction).map(strip),x=inner(num);
-    if(sum(x)){
+    if(sum(x)&&targetFence(num)){
       const shell=parent(fraction);
-      return edit(strip(shell)===fraction?shell:fraction,kids(x).map((n,i,L)=>
-        (i?between(L[i-1],n):'')+raw(n)+'/'+raw(den)).join(''));
+      return contact(edit(strip(shell)===fraction?shell:fraction,kids(x).map((n,i,L)=>
+        (i?between(L[i-1],n):'')+raw(n)+'/'+raw(den)).join('')),num);
     }
   }
   // The numerator always supplies the first exponent, regardless of drag direction.
@@ -30765,14 +31600,328 @@ function objectPlan(v,from,to,pos,overflow=0){
         return pair('('+product(raw(kids(u)[0]),raw(kids(w)[0]))+')^'+raw(kids(u)[1]));
     }
   }
+  if(to.role==='operator'||to.fenceContact===false)return;
   if(hi(a)<=lo(b)||hi(b)<=lo(a)){
-    const [x,y]=lo(a)<lo(b)?[a,b]:[b,a];
-    return replace(lo(x),hi(y),raw(y)+between(x,y)+raw(x));
+    if(raw(a)===raw(b))return;
+    const [x,y]=lo(a)<lo(b)?[a,b]:[b,a],left=raw(y),gap=between(x,y),right=raw(x);
+    const start=a===x?left.length+gap.length:0;
+    return contact(replace(lo(x),hi(y),left+gap+right),b,start,start+raw(a).length);
   }
 }
 
+// The same address resolves the dragged ink and the operand used by the
+// planner. Clicking a number selects the whole number, not a single digit;
+// a quantity's unit addresses the quantity, a value addresses its own node.
+function objectOperand(path,token){
+  if(token.operandId)return path.find(n=>n.id===token.operandId);
+  const own=path[0];
+  if(['open','close'].includes(token.role)&&own?.kind==='expression'&&own.meta.grouped&&!token.autoGroup?.mandatory)return own;
+  return path.find(n=>['variable','number','function','quantity','dimension_unit'].includes(n.kind))||
+    path.find(n=>n.kind==='binod'||n.kind==='expression'&&n.meta.grouped);
+}
+
+// Position the incoming preview contact at the cursor. The source layout
+// is untouched; the two coordinates can differ in both axes.
+function objectContactDelta(old,target,e,edge){
+  const limit=(v,min,max)=>Math.min(max,Math.max(min,v));
+  const rx=edge==='left'?0:edge==='right'?1:limit((e.clientX-old.left)/old.width,0,1);
+  const ry=limit((e.clientY-old.top)/old.height,0,1);
+  const wanted=edge?{x:e.clientX,y:e.clientY}:{x:limit(e.clientX,old.left,old.right),y:limit(e.clientY,old.top,old.bottom)};
+  return {x:wanted.x-(target.left+rx*target.width),y:wanted.y-(target.top+ry*target.height)};
+}
+function objectDragPoint(e,origin,current){
+  return {clientX:e.clientX+current.left-origin.left,clientY:e.clientY+current.top-origin.top};
+}
+
+// Plan from the editor's actual AST. Automatic fraction wrappers carry
+// ownership but are never copied into authored replacement strings.
+function symmetricModel(v){
+  const nodes=[...dotchinCore.walk(v.tree)],parents=new Map(),index=new Map();
+  const kids=n=>n.parts.filter(p=>p.kind),range=n=>v.ranges.get(n.id);
+  for(const n of nodes){index.set(n.id,n);for(const k of kids(n))parents.set(k,n)}
+  const raw=n=>dotchinCore.Editor.rangeText(v,range(n).start,range(n).end);
+  const op=n=>n.kind==='binod'?n.meta.operator:'';
+  const div=n=>['/',':','÷'].includes(op(n))&&kids(n).length===2;
+  const sum=n=>['+','-','−'].includes(op(n));
+  const mul=n=>['*','·','×'].includes(op(n))&&n.parts.every(p=>p.kind||['*','·','×'].includes(p.char));
+  const group=n=>n.kind==='expression'&&n.meta.grouped&&kids(n).length===1;
+  const peel=n=>group(n)?peel(kids(n)[0]):n;
+  const auto=n=>group(n)&&n.parts[0].autoGroup?.mandatory?kids(n)[0]:n;
+  const shell=n=>parents.get(n)?.parts[0]?.autoGroup?.kind==='fraction-shell'?parents.get(n):n;
+  const sign=(n,k)=>['-','−'].includes(n.parts[n.parts.indexOf(k)-1]?.char)?-1:1;
+  const binary=n=>div(n)||sum(n)&&kids(n).length===2&&sign(n,kids(n)[1])===-1;
+  const plain=n=>['number','variable'].includes(n.kind)||mul(n)&&kids(n).every(plain)||
+    op(n)==='^'&&kids(n).length===2&&plain(kids(n)[0])&&/^\d+$/.test(raw(kids(n)[1]));
+  const zero=t=>/^[+−-]?0+(?:[.,]0*(?:\(0+\))?)?$/.test(t);
+  const known=t=>/^[-+−]?\d+(?:[.,]\d*(?:\(\d+\))?)?$/.test(t);
+  const condition=t=>known(t)?[]:[t+' ≠ 0'];
+  const factorText=n=>sum(n)||div(n)?'('+raw(n)+')':raw(n);
+  const factors=n=>mul(n)?kids(n).flatMap(factors):[n];
+  const terms=(n,s=1)=>{
+    if(group(n))return terms(peel(n),s);
+    if(sum(n))return kids(n).flatMap(k=>terms(k,s*sign(n,k)));
+    if(n.kind==='unod'&&['-','−','+'].includes(n.parts[0].char))return terms(kids(n)[0],s*(n.parts[0].char==='+'?1:-1));
+    return [{n,s}];
+  };
+  const make=(node,text,conditions=[],strike=[])=>{
+    const target=shell(node),{start,end}=range(target),parent=parents.get(target);
+    if(!text||text===raw(target))return;
+    if(div(node)&&parent&&((mul(parent)&&parent.meta.implicit)||parent.kind==='unod'||op(parent)==='^')&&text!=='1')text='('+text+')';
+    if(div(node)&&text==='1'&&parent&&mul(parent)&&parent.meta.implicit)text='(1)';
+    return {start,end,text,caret:start+text.length,conditions:[...new Set(conditions)],symmetric:true,strike:strike.map(range)};
+  };
+  const contains=(node,t)=>t.ancestors.includes(node.id)&&(!t.operandId||range(index.get(t.operandId)).start>=range(node).start&&range(index.get(t.operandId)).end<=range(node).end);
+  // Zero guards are local to arithmetic trees. Unresolved expressions
+  // remain explicit nonzero hypotheses rather than proven identities.
+  function zeroNode(node,view=v){
+    const spelling=k=>{const r=view.ranges.get(k.id);return dotchinCore.Editor.rangeText(view,r.start,r.end)};
+    function rational(k){
+      const a=peel(k),items=kids(a);
+      if(a.kind==='number'){
+        const s=spelling(a);
+        if(zero(s))return [0n,1n];
+        if(typeof dotchinColumn==='undefined')return null;
+        const q=dotchinColumn.parse(s)?.value;
+        return q?[q.n,q.d]:null;
+      }
+      if(a.kind==='unod'&&['-','−','+'].includes(a.parts[0].char)){
+        const q=rational(items[0]);return q&&[a.parts[0].char==='+'?q[0]:-q[0],q[1]];
+      }
+      if(!sum(a)&&!div(a)&&!mul(a))return null;
+      if(sum(a)&&items.length===2&&sign(a,items[1])===-1&&spelling(items[0])===spelling(items[1]))return [0n,1n];
+      const values=items.map(rational);
+      if(mul(a)&&values.some(q=>q?.[0]===0n))return [0n,1n];
+      if(values.some(q=>!q))return null;
+      return values.reduce(([x,y],[z,w],i)=>sum(a)?[x*w+BigInt(sign(a,items[i]))*z*y,y*w]:
+        mul(a)?[x*z,y*w]:[x*w,y*z]);
+    }
+    const q=rational(node);
+    return !!q&&(q[0]===0n||q[1]===0n);
+  }
+  function cancellation(from,to){
+    if(!v.complete||!from||!to||from.id===to.id||to.role==='operator'||to.fenceContact===false)return;
+    for(const n of nodes.slice().reverse()){
+      if(!contains(n,from)||!contains(n,to))continue;
+      if(div(n)){
+        const [a,b]=kids(n).map(auto);
+        const [u,w]=contains(a,from)&&contains(b,to)?[from,to]:contains(b,from)&&contains(a,to)?[to,from]:[];
+        if(!u)continue;
+        const left=peel(a),right=peel(b);
+        const whole=raw(left)===raw(right)&&
+          (['number','variable'].includes(left.kind)||u.operandId===a.id||u.operandId===left.id||u.ancestors.at(-1)===a.id)&&
+          (['number','variable'].includes(right.kind)||w.operandId===b.id||w.operandId===right.id||w.ancestors.at(-1)===b.id);
+        const l=factors(left),r=factors(right);
+        const x=l.find(k=>contains(k,u)),y=r.find(k=>contains(k,w));
+        const allowed=(k,t)=>k&&(plain(k)||group(k)&&(t.operandId===k.id||['open','close'].includes(t.role)));
+        if(!whole&&(!allowed(x,u)||!allowed(y,w)||raw(x)!==raw(y)))continue;
+        if(!whole&&(!mul(left)&&sum(left)||!mul(right)&&sum(right)))continue;
+        const cancelled=whole?left:x;
+        if(zeroNode(cancelled)||zeroNode(right))return null;
+        const rest=(list,cut)=>list.filter(k=>k!==cut).map(factorText).join('*')||'1';
+        const top=whole?'1':rest(l,x),bottom=whole?'1':rest(r,y);
+        const conditions=r.flatMap(k=>condition(factorText(k)));
+        for(const k of dotchinCore.walk(cancelled))if(div(k))conditions.push(...condition(factorText(auto(kids(k)[1]))));
+        return make(n,bottom==='1'?top:top+'/'+(r.length>2?'('+bottom+')':bottom),conditions,whole?[a,b]:[x,y]);
+      }
+      if(sum(n)){
+        const rows=terms(n),a=rows.find(k=>contains(k.n,from)),b=rows.find(k=>contains(k.n,to));
+        if(!a||!b||a===b||!plain(a.n)||!plain(b.n)||a.s===b.s||raw(a.n)!==raw(b.n))continue;
+        const rest=rows.filter(k=>k!==a&&k!==b);
+        const text=rest.map(({n:k,s},i)=>(s<0?'-':i?'+':'')+raw(k)).join('')||'0';
+        return make(n,text,[],[a.n,b.n]);
+      }
+    }
+  }
+  function selected(start,end){
+    if(!v.complete||start>=end)return;
+    const hidden=new Set([...(v.fractionRoute?.mixedJoinIds||[]),...(v.fractionRoute?.mixedFenceIds||[])]);
+    const visible=(a,b)=>v.map.filter(m=>!m.autoGroup?.mandatory&&!hidden.has(m.id)&&m.start>=a&&m.end<=b).map(m=>m.id).join(',');
+    const ids=visible(start,end);
+    return nodes.find(n=>binary(n)&&ids&&visible(range(n).start,range(n).end)===ids);
+  }
+  function change(n,operation,value,draft=false){
+    if(!n||!binary(n)||!v.complete||!(div(n)?['*','/']:['+','-']).includes(operation))return;
+    const t=value.trim().replaceAll('−','-');
+    if(!t||t.length>128)return;
+    const probe=new dotchinCore.Editor({fractionShells:true});
+    const p=probe.dispatch({type:'INSERT',text:t,origin:'USER'});
+    if(p.rejection||!p.complete||!p.text||[...dotchinCore.walk(p.tree)].some(k=>['relation','collection','quantity','domain','function'].includes(k.kind)))return;
+    const [arg]=kids(p.tree);
+    if([...dotchinCore.walk(p.tree)].some(k=>div(k)&&zeroNode(kids(k)[1],p)))return;
+    if(!arg||!['number','variable','binod','unod','expression'].includes(arg.kind))return;
+    const [a,b]=kids(n).map(auto),frac=div(n);
+    const operand=known(t)||arg.kind==='variable'?t:'('+t+')';
+    if(frac&&(zeroNode(arg,p)||zeroNode(b)))return;
+    if(draft){
+      const side=k=>'('+factorText(k)+(operation==='/'?':':operation)+(operand.startsWith('-')?'('+operand+')':operand)+')';
+      return make(n,side(a)+(frac?'/':'-')+side(b));
+    }
+    const numeric=s=>{
+      const q=dotchinColumn.parse(s.replace(/^[-+]/,''));
+      return q&&{n:s.startsWith('-')?-q.value.n:q.value.n,d:q.value.d};
+    };
+    function side(k){
+      const x=numeric(raw(k)),y=numeric(t);
+      if(x&&y){
+        let num,den;
+        if(frac){
+          num=x.n*(operation==='*'?y.n:y.d);den=x.d*(operation==='*'?y.d:y.n);
+        }else {num=x.n*y.d+(operation==='+'?1n:-1n)*x.d*y.n;den=x.d*y.d;}
+        if(!den)return null;
+        const d=dotchinColumn.decimal({n:den<0n?-num:num,d:den<0n?-den:den},128);
+        return d&&(d.negative?'('+d.raw+')':d.raw);
+      }
+      return '('+factorText(k)+operation+(operand.startsWith('-')?'('+operand+')':operand)+')';
+    }
+    const l=side(a),r=side(b);if(!l||!r)return;
+    const conditions=frac?[...condition(factorText(b)),...condition(operand)]:[];
+    for(const k of dotchinCore.walk(p.tree))if(div(k)){
+      const r=p.ranges.get(auto(kids(k)[1]).id);
+      conditions.push(...condition(dotchinCore.Editor.rangeText(p,r.start,r.end)));
+    }
+    return make(n,l+(frac?'/':'-')+r,conditions);
+  }
+  return {cancellation,selected,change,div};
+}
+
+function installSymmetricActions(field,parsePair){
+  const {root,editor,input}=field;
+  const note=el('div','domain-note'),panel=el('form','sym-panel'),value=el('input'),apply=el('button',null,'✓');
+  note.hidden=panel.hidden=true;note.setAttribute('role','status');
+  value.autocomplete='off';value.spellcheck=false;value.maxLength=128;
+  value.setAttribute('aria-label','Операция и общий компонент');
+  apply.setAttribute('aria-label','Применить');apply.disabled=true;
+  panel.append(value,apply);root.append(panel,note);
+  field.showConditions=list=>{
+    note.hidden=!list?.length;
+    note.textContent=note.hidden?'':'При условии '+list.join(', ');
+  };
+  let session,ignored,accepted='';
+  const normalize=s=>s.replace(/[×·]/gu,'*').replace(/[÷:]/gu,'/').replaceAll('−','-');
+  function close(){
+    session?.clearDraft?.();
+    session=null;panel.hidden=true;accepted=value.value='';apply.disabled=true;
+  }
+  field.hideSym=close;
+  field.syncSym=(v,start,end,base,bounds)=>{
+    const key=[v.revision,start,end].join('/');
+    if(key!==ignored)ignored=null;
+    if(!bounds&&session?.key===key&&panel.contains(document.activeElement)&&!field.column&&!field.taskCompleted)return;
+    if(!bounds||field.column||ignored===key)return close();
+    if(session?.key===key)return;
+    close();
+    const model=symmetricModel(v),node=model.selected(start,end);
+    if(!node)return;
+    session={model,node,key,revision:v.revision,ops:model.div(node)?'*/':'+-'};
+    value.placeholder=model.div(node)?'×  ÷':'+  −';
+    panel.hidden=false;
+  };
+  field.positionSym=(x,y,r)=>{
+    if(!session)return;
+    const w=panel.offsetWidth,h=panel.offsetHeight;
+    if(x+w>innerWidth-4){x=innerWidth-w-4;y-=h+5;}
+    panel.style.left=Math.max(3,x)-r.left-root.clientLeft+'px';
+    panel.style.top=(y<h+4?Math.min(innerHeight-h-4,r.bottom+4):y-h)-r.top-root.clientTop+'px';
+  };
+  function update(){
+    apply.disabled=true;
+    if(!session)return;
+    session.clearDraft?.();session.clearDraft=null;session.event=null;
+    const raw=normalize(value.value),op=raw[0],t=raw.slice(1);
+    if(!raw){accepted='';return;}
+    if(!session.ops.includes(op)){value.value=accepted;return update();}
+    if(t){
+      const probe=new dotchinCore.Editor({fractionShells:true});
+      const v=probe.dispatch({type:'INSERT',text:t,origin:'USER'});
+      const denied=v.rejection||v.rollback||[...dotchinCore.walk(v.tree)].some(n=>['relation','collection','quantity','domain','function','periodic','variable_index'].includes(n.kind)||n.kind==='binod'&&n.meta.operator!=='/'&&!n.meta.implicit);
+      if(denied||v.complete&&parsePair&&!parsePair(raw).ok){
+        if(value.value===accepted)return;
+        value.value=accepted;return update();
+      }
+    }
+    accepted=value.value;
+    if(editor.revision!==session.revision||field.column||field.taskCompleted)return;
+    const slot=!t&&[...'zyxwvutsrqponmlkjihgfedcba'].find(c=>!editor.view().text.includes(c));
+    const preview=session.model.change(session.node,op,t||slot||'',true);
+    const plan=session.model.change(session.node,op,t);
+    if(!preview&&!plan)return;
+    const {start,end}=plan||preview;
+    const event={type:'REPLACE',origin:'USER',start,end,preserveConditions:true};
+    const trial=new editor.constructor({fractionShells:true,registry:editor.registry});
+    try{
+      trial.restore(editor.snapshot());
+      if(plan){
+        const commit={...event,text:plan.text,conditions:plan.conditions};
+        const next=trial.dispatch(commit);
+        if(next.rejection||!next.complete||next.text===editor.view().text)return;
+        session.event=commit;apply.disabled=false;
+        if(!preview)return;
+        trial.restore(editor.snapshot());
+      }else if(!slot)return;
+      const view=trial.dispatch({...event,text:preview.text});
+      if(view.complete&&!view.rejection)session.clearDraft=operationDraft(field,trial,view,slot);
+    }finally{trial.dispose?.();}
+  }
+  for(const name of ['pointerdown','mousedown'])panel.addEventListener(name,e=>e.stopPropagation());
+  value.addEventListener('input',update);
+  const redirect=e=>{
+    if(!session||e.isComposing||e.ctrlKey||e.metaKey||e.altKey)return;
+    const c=e.type==='keydown'?e.key:e.data;
+    if(!c||!session.ops.includes(normalize(c)[0]))return;
+    e.preventDefault();e.stopImmediatePropagation();value.focus({preventScroll:true});value.value=c;update();
+  };
+  input.addEventListener('keydown',redirect,true);
+  input.addEventListener('beforeinput',redirect,true);
+  panel.addEventListener('keydown',e=>{
+    e.stopPropagation();
+    if(e.key==='Escape'){e.preventDefault();ignored=session?.key;close();field.focus();}
+  });
+  panel.addEventListener('submit',e=>{
+    e.preventDefault();update();if(!session?.event)return;
+    const event=session.event;close();field.act(event);field.focus();
+  });
+}
+
 function installObjectDrag(field,viewport){
-  let drag;
+  let drag,operatorPress,lastFenceTap,touch;
+  const dot=el('span','scope-dot');dot.hidden=true;field.content.append(dot);
+  function near(e){
+    for(const {svg,anchor} of field.enclosureInk||[]){
+      const part=svg.dataset.enclosurePart;
+      if(part!=='fraction-bar'&&part!=='root-bar')continue;
+      const r=rect(svg),y=r.top+r.height/2;
+      for(const side of part==='root-bar'?['right']:['left','right']){
+        const x=r[side];
+        if(Math.hypot(e.clientX-x,e.clientY-y)>Math.min(9,r.width*.37))continue;
+        const u=field.units.find(u=>u.dom===anchor&&(part==='root-bar'?u.rootRange:u.kind==='fraction'));
+        if(u)return {x,y,u,side,part};
+      }
+    }
+  }
+  viewport.addEventListener('pointermove',e=>{
+    const edge=!drag&&!field.column&&!e.buttons&&near(e);dot.hidden=!edge;
+    if(edge){const r=rect(field.content);dot.style.left=edge.x-r.left+'px';dot.style.top=edge.y-r.top+'px';}
+  });
+  viewport.addEventListener('pointerleave',()=>dot.hidden=true);
+  const stopTouch=()=>{clearTimeout(touch?.timer);touch=null;};
+  for(const name of ['pointerup','pointercancel','lostpointercapture'])viewport.addEventListener(name,stopTouch);
+  viewport.addEventListener('pointermove',e=>{if(touch&&Math.hypot(e.clientX-touch.x,e.clientY-touch.y)>7)stopTouch();});
+  viewport.addEventListener('pointerdown',e=>{
+    dot.hidden=true;stopTouch();
+    if(e.pointerType!=='touch'||!field.openColumn||field.column||field.composing)return;
+    const v=field.editor.view(),m=pick(e,v);
+    if(!m||m.role!=='operator'||!dotchinColumn.plan(v,m.id))return;
+    const u=field.units.find(u=>u.start===m.start);
+    const ink=field.enclosureInk?.find(o=>o.anchor===u?.dom&&o.svg.dataset.enclosurePart==='fraction-bar');
+    if(!u)return;
+    const r=rect(ink?.svg||u.dom);
+    if(e.clientX<r.left-3||e.clientX>r.right+3||e.clientY<r.top-4||e.clientY>r.bottom+4)return;
+    e.preventDefault();e.stopImmediatePropagation();
+    viewport.setPointerCapture(e.pointerId);
+    touch={x:e.clientX,y:e.clientY,timer:setTimeout(()=>{
+      stopTouch();if(field.editor.revision===v.revision){field.focus();field.openColumn(m.id);}
+    },460)};
+  },true);
   const pick=(e,v)=>{
     const x=e.clientX,y=e.clientY;
     // The end of the radical resizes its scope. The hook acts on the radical.
@@ -30790,8 +31939,25 @@ function installObjectDrag(field,viewport){
       if(x>=r.left-3&&x<=r.right+4&&y>=r.top-5&&y<=r.bottom&&
          (y<=r.top+5||x<rect(u.body).left))return v.map.find(m=>m.start===u.start);
     }
-    const u=unitAt(field,x,y);
-    return u&&v.map.find(m=>m.start===u.start);
+    // Fractions and exponents fold one authored pair into the slot.
+    // Its two edge contacts remain addressable even though the MathML
+    // fence itself has zero height. Do not expose generated shells.
+    for(const slot of field.units){
+      if(!slot.zoneSlot||!slot.dom.hasAttribute('data-fence'))continue;
+      const t=v.map.find(t=>t.start===slot.start);
+      if(!t||t.autoGroup||!['(',')'].includes(t.char)||!t.owner?.startsWith('expression:group:'))continue;
+      const r=rect(slot.zoneSlot),edge=slot.zoneEdge==='open'?r.left:r.right;
+      if(Math.abs(x-edge)<=3&&y>=r.top-1&&y<=r.bottom+1)
+        return {...t,fenceContact:true,slotBottom:r.bottom};
+    }
+    const u=unitAt(field,x,y),m=u&&v.map.find(m=>m.start===u.start);
+    if(m&&['open','close'].includes(m.role)&&!m.autoGroup?.mandatory){
+      const unit=field.units.find(u=>u.start===m.start);
+      const ink=field.enclosureInk?.find(o=>o.anchor===unit?.dom&&o.svg.dataset.enclosurePart==='fence')?.svg||unit?.dom;
+      const r=ink&&rect(ink);
+      return {...m,fenceContact:!!r&&x>=r.left-3&&x<=r.right+3&&y>=r.top-3&&y<=r.bottom+3};
+    }
+    return m;
   };
   const {content,formula}=field;
   const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -30817,118 +31983,709 @@ function installObjectDrag(field,viewport){
     }
     return mapped;
   }
+  // The press records one immutable coordinate system. Translate the
+  // *field*, not the semantic target, during a trial. Hit testing still
+  // addresses the original expression even when the visible field moves.
+  const authored=m=>!m.autoGroup?.mandatory;
+  const authoredOffset=(v,pos)=>v.map.filter(m=>authored(m)&&m.end<=pos).reduce((n,m)=>n+m.char.length,0);
+  function rangeBox(f,start,end){
+    const units=f.units.filter(u=>u.start>=start&&u.end<=end&&!u.zoneSlot&&u.kind!=='hole');
+    const boxes=units.flatMap(u=>{
+      const ink=(f.enclosureInk||[]).filter(o=>o.anchor===u.dom).map(o=>rect(o.svg));
+      if(ink.length)return ink;
+      const r=unitGeometry(u)?.rect;return r?[r]:[];
+    }).filter(r=>r.width>0&&r.height>0);
+    if(!boxes.length)return null;
+    const left=Math.min(...boxes.map(r=>r.left)),top=Math.min(...boxes.map(r=>r.top));
+    return box(left,top,Math.max(...boxes.map(r=>r.right))-left,Math.max(...boxes.map(r=>r.bottom))-top);
+  }
+  function authoredRange(v,start,end){
+    let offset=0,first=null,last=null;
+    for(const m of v.map)if(authored(m)){
+      const next=offset+m.char.length;
+      if(next>start&&offset<end){first??=m.start;last=m.end;}
+      offset=next;
+    }
+    return first===null?null:[first,last];
+  }
+  function screenFrame(f){
+    const origin=rect(content);
+    return new Map([...frame(f)].map(([id,p])=>[id,{...p,x:p.x+origin.left,y:p.y+origin.top}]));
+  }
+  function localFrame(before){
+    const origin=rect(content);
+    return new Map([...before].map(([id,p])=>[id,{...p,x:p.x-origin.left,y:p.y-origin.top}]));
+  }
+  function projectBack(before){
+    if(!before||reduced())return;
+    const after=frame(field),mapped=correspond(localFrame(before),after);
+    // Returning to the original operand is not a second move: it has
+    // remained in its structural slot, in a held/draft state.
+    for(const [id,p] of after)if(drag?.lifted.includes(p.node))mapped.set(id,p);
+    flowProjection(field,mapped,after);
+  }
   function discard(){
-    unmountTrial(field,drag.preview);drag.preview=null;
+    drag.preview?.stopStrike?.();
+    unmountTrial(field,drag.preview);drag.preview=null;field.showConditions(drag.v.conditions);
+    field.root.style.translate=drag.translate;
+    viewport.scrollLeft=drag.scrollLeft;viewport.scrollTop=drag.scrollTop;
   }
   function clear(commit=false){
     if(!drag)return;
     const {id,lifted,preview}=drag;
-    const before=preview&&!reduced()?frame(preview):null;
-    discard();viewport.classList.remove('object-hold');
+    const before=preview&&!reduced()?screenFrame(preview):null;
+    discard();viewport.classList.remove('object-hold');field.root.classList.remove('object-drag-active');
+    if(before&&commit!==true)projectBack(before);
     for(const n of lifted)n.classList.remove('lifted');
-    drag=null;
+    field.objectDragActive=false;
+    const picked=drag.groupGesture;drag=null;
+    if(picked)field.paint();
     if(viewport.hasPointerCapture(id))viewport.releasePointerCapture(id);
-    if(before&&commit!==true){
-      const after=frame(field);
-      flowProjection(field,correspond(before,after),after);
-    }
     return before;
   }
-  function preview(plan){
+  function anchoredRange(plan,to,next){
+    const start=authoredOffset(drag.v,plan.start);
+    if(plan.contact)return authoredRange(next,start+plan.contact.start,start+plan.contact.end);
+    const same=next.map.find(m=>m.id===to?.id&&!m.autoGroup?.mandatory);
+    if(same)return [same.start,same.end];
+    if(!plan.text.length)return null;
+    // A non-swap transformation may consume its target. Keep the
+    // corresponding contact inside the reconstructed replacement span.
+    const length=authoredOffset(drag.v,plan.end)-start;
+    const ratio=length?clamp((authoredOffset(drag.v,to?.start??plan.start)-start)/length,0,1):0;
+    const at=Math.min(plan.text.length-1,Math.floor(ratio*plan.text.length));
+    return authoredRange(next,start+at,start+at+1);
+  }
+  function preview(plan,to,e){
     if(!plan){
       if(drag.preview){
-        const before=frame(drag.preview);discard();
-        const after=frame(field);
-        if(!reduced())flowProjection(field,correspond(before,after),after);
+        const before=screenFrame(drag.preview);discard();projectBack(before);
       }
       drag.plan=null;return;
     }
     const {v}=drag;
     const expected=v.text.slice(0,plan.start)+plan.text+v.text.slice(plan.end);
-    const event={type:'REPLACE',start:plan.start,end:plan.end,text:plan.text,origin:'USER'};
+    const event={type:'REPLACE',start:plan.start,end:plan.end,text:plan.text,origin:'USER',conditions:plan.conditions,preserveConditions:true};
     const trial=new field.editor.constructor({registry:field.editor.registry,fractionShells:true});trial.restore(drag.snapshot);
     const next=trial.dispatch(event);
-    const visible=m=>!m.autoGroup?.mandatory;
-    const requested=v.map.filter(m=>visible(m)&&m.end<=plan.start).map(m=>m.char).join('')+plan.text+
-      v.map.filter(m=>visible(m)&&m.start>=plan.end).map(m=>m.char).join('');
-    if(next.rejection||next.text!==expected&&next.map.filter(visible).map(m=>m.char).join('')!==requested)return preview(null);
-    const before=frame(drag.preview||field);
+    const requested=v.map.filter(m=>authored(m)&&m.end<=plan.start).map(m=>m.char).join('')+plan.text+
+      v.map.filter(m=>authored(m)&&m.start>=plan.end).map(m=>m.char).join('');
+    if(next.rejection||next.text===v.text||plan.symmetric&&!next.complete||next.text!==expected&&next.map.filter(authored).map(m=>m.char).join('')!==requested)return preview(null);
+    const before=screenFrame(drag.preview||field);
     discard();
+    const old=to&&rangeBox(field,plan.contact?.oldStart??to.start,plan.contact?.oldEnd??to.end);
+    const range=anchoredRange(plan,to,next);
     const f=mountTrial(field,trial,next);
-    const after=frame(f),original=correspond(drag.original,after);
+    if(plan.symmetric){f.formula.dataset.symmetric='cancel';field.showConditions(next.conditions);}
+    const target=range&&rangeBox(f,...range);
+    if(old&&target&&!plan.strike?.length&&!drag.from.fractionEdge){
+      const edge=plan.contact?.edge;
+      const delta=objectContactDelta(old,target,e,edge);
+      field.root.style.translate=delta.x+'px '+delta.y+'px';
+      f.formula.dataset.objectContact=edge||'operand';
+    }
+    const after=frame(f),original=correspond(drag.original,after),mapped=correspond(localFrame(before),after);
+    const stable=range?new Set(selectionInk(f.units,...range)):new Set();
+    for(const {svg,anchor} of f.enclosureInk||[])if(stable.has(anchor))stable.add(svg);
     let phase=0;
     for(const [id,p] of after){
       const old=original.get(id);
+      if(stable.has(p.node))mapped.set(id,p); // the cursor contact never flies away
       if(p.rule||old&&Math.abs(old.x-p.x)<.5&&Math.abs(old.y-p.y)<.5&&Math.abs(old.h-p.h)<.5&&!drag.lifted.includes(old.node))continue;
       p.node.classList.add('floating-ink');
       p.node.style.setProperty('--phase',phase++%2?'-1.6s':'0s');
     }
-    if(!reduced())flowProjection(f,correspond(before,after),after);
+    if(!reduced()&&plan.strike?.length){
+      const base=rect(field.content);
+      const lines=plan.strike.map(({start,end})=>rangeBox(field,start,end)).filter(Boolean).map(r=>{
+        const line=el('span','cancellation-stroke');
+        Object.assign(line.style,{left:r.left-base.left+'px',top:r.top-base.top+'px',
+          width:Math.hypot(r.width,r.height)+'px',rotate:Math.atan2(r.height,r.width)+'rad'});
+        field.content.append(line);
+        return line;
+      });
+      const fade=(node,a,b)=>node.animate([{opacity:a},{opacity:a,offset:.67},{opacity:b}],320);
+      const animations=[fade(field.formula,1,0),fade(f.formula,0,1)];
+      f.stopStrike=()=>{for(const line of lines)line.remove();for(const a of animations)a.cancel();};
+      animations[0].onfinish=f.stopStrike;
+    }else if(!reduced())flowProjection(f,mapped,after);
     drag.preview=f;drag.plan={event,caret:plan.caret,expected};
   }
   function move(e){
     if(!drag||drag.id!==e.pointerId)return;
     const {x,y,v,from}=drag;
     if(field.editor.revision!==v.revision)return clear();
+    if(drag.groupGesture)return;
+    const dx=e.clientX-x,dy=e.clientY-y;
+    if(drag.group&&Math.hypot(dx,dy)>=4){
+      drag.moved=true;lastFenceTap=null;
+      if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy))drag.horizontal=true;
+      if(!drag.horizontal&&dy>=7&&e.clientY>drag.group.bottom+3&&Math.abs(dx)<=Math.max(10,dy*.6)){
+        preview(null);drag.groupGesture=true;
+        const {start,end}=drag.group;
+        for(const n of drag.lifted)n.classList.remove('lifted');
+        paintSymbolSelection(field,start,end,'group');
+        return;
+      }
+    }
     const r=drag.bounds;
     if(e.clientX<r.left-14||e.clientX>r.right+14||e.clientY<r.top-10||e.clientY>r.bottom+10){
       drag.key=null;return preview(null);
     }
     if(Math.hypot(e.clientX-x,e.clientY-y)<4){drag.key=null;return preview(null)}
-    const to=pick(e,v),pos=hit(field,e.clientX,e.clientY).position;
+    const base=rect(content),original=drag.origin;
+    const at=objectDragPoint(e,original,base);
+    const to=pick(at,v)||((from.fractionEdge||from.rootEnd)?from:null);
+    let pos=hit(field,at.clientX,at.clientY).position;
+    if(from.fractionEdge){
+      const left=from.fractionEdge==='left';
+      const u=field.units.find(u=>u.start===from.start);
+      const side=u?.dom.children[left?0:1];
+      if(side&&(left?at.clientX>x:at.clientX<x)){
+        const r=rect(side);pos=hit(field,at.clientX,r.top+r.height/2).position;
+      }
+    }
     const distance=e.clientX-x;
     let overflow=0;
-    if(from.role==='open'||from.role==='close'){
+    if(!from.operandId&&(from.role==='open'||from.role==='close')){
       const right=from.role==='open',dir=right?1:-1;
-      const edge=measure(field).places.filter(p=>p.position===pos).sort((a,b)=>Math.abs(a.y+rect(field.content).top-e.clientY)-Math.abs(b.y+rect(field.content).top-e.clientY))[0];
-      if(edge&&dir*distance>12&&dir*(e.clientX-rect(field.content).left-edge.x)>8)overflow=dir;
+      const edge=measure(field).places.filter(p=>p.position===pos).sort((a,b)=>Math.abs(a.y+base.top-at.clientY)-Math.abs(b.y+base.top-at.clientY))[0];
+      if(edge&&dir*distance>12&&dir*(at.clientX-base.left-edge.x)>8)overflow=dir;
       if(dir*distance>12&&to?.id===from.pairedWith&&dir*distance>Math.abs(x-drag.otherEdge)+8)overflow=dir;
     }
     const key=[to?.id,pos,overflow].join(':');
     if(key===drag.key)return;
     drag.key=key;
     const plan=objectPlan(v,from,to,pos,overflow);
-    if(plan&&drag.plan&&['start','end','text'].every(k=>plan[k]===drag.plan.event[k]))return;
-    preview(plan&&v.text.slice(plan.start,plan.end)!==plan.text?plan:null);
+    preview(plan&&v.text.slice(plan.start,plan.end)!==plan.text?plan:null,to,e);
   }
   viewport.addEventListener('contextmenu',e=>e.preventDefault());
   viewport.addEventListener('pointerdown',e=>{
-    if(e.button!==2||field.taskCompleted||field.composing||field.removed||field.softDeleted||drag)return;
+    field.groupRelease=null;
+    if(e.button!==2){operatorPress=null;lastFenceTap=null;return;}
+    if(field.taskCompleted||field.composing||field.removed||field.softDeleted||drag)return;
     e.preventDefault();field.focus();
-    const v=field.editor.view(),from=pick(e,v);if(!from)return;
-    if(from.role==='operator'&&from.char!=='√')return;
+    const v=field.editor.view(),edge=near(e);let from=pick(e,v);
+    if(edge){
+      const token=v.map.find(t=>t.start===edge.u.start);
+      if(token)from=edge.part==='root-bar'?{...token,rootEnd:true}:{...token,fractionEdge:edge.side};
+    }
+    if(!from)return;
+    if(!['open','close'].includes(from.role))lastFenceTap=null;
+    if(!from.fractionEdge&&from.role==='operator'&&from.char!=='√'){
+      const unit=field.units.find(u=>u.key==='glyph:'+from.id||u.kind==='fraction'&&u.start===from.start);
+      const bar=field.enclosureInk?.find(o=>o.anchor===unit?.dom&&o.svg.dataset.enclosurePart==='fraction-bar');
+      const r=unit&&rect(bar?.svg||unit.dom);
+      if(field.openColumn&&['+','-','−','*','×','·',':','/','÷'].includes(from.char)&&r&&e.clientX>=r.left-2&&e.clientX<=r.right+2&&e.clientY>=r.top-2&&e.clientY<=r.bottom+2){
+        operatorPress={id:e.pointerId,operator:from.id,x:e.clientX,y:e.clientY,revision:v.revision};
+      }
+      return;
+    }
+    field.dismissSelectionDraft?.();
+    const nodes=new Map([...dotchinCore.walk(v.tree)].map(n=>[n.id,n]));
+    const path=from.ancestors.map(id=>nodes.get(id)).filter(Boolean).reverse();
+    const start=Math.min(field.anchor,field.head),end=Math.max(field.anchor,field.head);
+    // An already selected, exact structural operand can be picked as a
+    // whole, including an explicit group. A bare fence keeps its resize role.
+    const selected=start<end&&path.find(n=>{
+      const r=v.ranges.get(n.id);
+      return r?.start===start&&r.end===end&&
+        (['number','variable','quantity','function','unod'].includes(n.kind)||n.kind==='expression'&&n.meta.grouped)&&
+        !r.ids.some(id=>v.map.find(m=>m.id===id)?.draft);
+    });
+    const selection=selected&&field.editor.selectionOperands(start,end);
+    if(selection?.start===start&&selection.end===end)from={...from,operandId:selected.id};
     const other=field.units.find(u=>u.key==='glyph:'+from.pairedWith);
-    const unit=field.units.find(u=>u.start===from.start);
-    const lifted=(field.enclosureInk||[]).filter(o=>o.anchor===unit.dom).map(o=>o.svg);
-    if(!lifted.length)lifted.push(unit.dom);
-    drag={from,v,id:e.pointerId,x:e.clientX,y:e.clientY,lifted,bounds:rect(viewport),
+    const unit=field.units.find(u=>u.start===from.start);if(!unit)return;
+    const owner=path[0],pair=owner&&v.ranges.get(owner.id);
+    const group=from.fenceContact&&!from.autoGroup&&v.complete&&
+      (owner?.kind==='expression'&&owner.meta.grouped||owner?.kind==='unod'&&owner.meta.position==='circumfix')&&
+      owner.parts[0].role==='open'&&owner.parts.at(-1).pairedWith===owner.parts[0].id&&
+      !owner.parts[0].autoGroup&&pair&&{start:pair.start,end:pair.end,bottom:from.slotBottom??rect(field.enclosureInk?.find(o=>o.anchor===unit.dom)?.svg||unit.dom).bottom};
+    const special=!from.operandId&&(from.fractionEdge||from.role==='decimal'||['open','close'].includes(from.role)||from.char==='√'||from.rootEnd||
+      path[0]?.kind==='function_name'||path[0]?.kind==='argument_list');
+    const operand=!special&&objectOperand(path,from);
+    const range=operand&&v.ranges.get(operand.id);
+    const ink=range?selectionInk(field.units,range.start,range.end):new Set([unit.dom]);
+    const lifted=new Set(ink);
+    for(const {svg,anchor} of field.enclosureInk||[])if(ink.has(anchor)){
+      lifted.add(svg);
+      if(!range)lifted.delete(anchor); // a bare boundary keeps only its own ink
+    }
+    drag={from,v,group,id:e.pointerId,x:e.clientX,y:e.clientY,lifted:[...lifted],bounds:rect(viewport),origin:rect(content),
+      scrollLeft:viewport.scrollLeft,scrollTop:viewport.scrollTop,translate:field.root.style.translate,
       original:frame(field),snapshot:field.editor.snapshot(),otherEdge:other?rect(other.dom).left:NaN};
-    viewport.classList.add('object-hold');
+    field.objectDragActive=true;field.root.classList.add('object-drag-active');viewport.classList.add('object-hold');
     for(const n of lifted)n.classList.add('lifted');
     if(e.isTrusted)viewport.setPointerCapture(e.pointerId);
   });
-  viewport.addEventListener('pointermove',move);
+  viewport.addEventListener('pointermove',e=>{
+    if(operatorPress?.id===e.pointerId&&Math.hypot(e.clientX-operatorPress.x,e.clientY-operatorPress.y)>=4){
+      operatorPress=null;
+    }
+    move(e);
+  });
   viewport.addEventListener('pointerup',e=>{
+    if(operatorPress?.id===e.pointerId){
+      const p=operatorPress;operatorPress=null;
+      if(e.button!==2||Math.hypot(e.clientX-p.x,e.clientY-p.y)>=4||field.editor.revision!==p.revision){return;}
+      field.openColumn(p.operator);
+      return;
+    }
     if(!drag||e.pointerId!==drag.id)return;
     move(e);if(!drag)return;
-    const {plan,v}=drag;
+    const {plan,v,group,from}=drag;
+    if(drag.groupGesture){field.groupRelease={x:e.clientX,y:e.clientY};clear();field.select(group.start,group.end,null,false);return;}
+    if(group&&!drag.moved&&e.button===2){
+      const t=Date.now(),twice=lastFenceTap?.id===from.id&&lastFenceTap.revision===v.revision&&t-lastFenceTap.t<450;
+      lastFenceTap=twice?null:{id:from.id,revision:v.revision,t};
+      clear();if(twice)field.select(group.start,group.end,null,false);return;
+    }
+    if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<4){
+      if(from.fractionEdge){clear();field.openColumn?.(from.id);return;}
+      const start=Math.min(v.caret,v.selectionEnd),end=Math.max(v.caret,v.selectionEnd);
+      if(start<end&&from.start>=start&&from.end<=end){
+        const op=v.map.find(t=>t.role==='operator'&&t.start>=start&&t.end<=end&&'+*×·'.includes(t.char));
+        if(op){clear();field.openColumn?.(op.id);return;}
+      }
+    }
     if(!plan||field.editor.revision!==v.revision)return clear();
     const before=clear(true);
     field.committingPreview=true;
     try{field.act(plan.event)}finally{field.committingPreview=false}
     if(field.editor.projection().text===plan.expected)field.select(plan.caret,plan.caret,null,false);
     if(before){
-      const after=frame(field),mapped=correspond(before,after);
+      const after=frame(field),mapped=correspond(localFrame(before),after);
       flowProjection(field,mapped,after);
       for(const [id,p] of after)if(mapped.get(id)?.node.classList.contains('floating-ink'))
         p.node.animate([{color:'var(--draft)'},{color:'var(--ink)'}],{duration:145});
     }
   });
-  for(const name of ['pointercancel','lostpointercapture'])viewport.addEventListener(name,e=>{if(drag?.id===e.pointerId)clear()});
-  field.cancelObjectDrag=()=>clear();
+  for(const name of ['pointercancel','lostpointercapture'])viewport.addEventListener(name,e=>{if(operatorPress?.id===e.pointerId){operatorPress=null;}if(drag?.id===e.pointerId)clear()});
+  field.cancelObjectDrag=()=>{dot.hidden=true;stopTouch();clear();};
   field.input.addEventListener('blur',clear);
-  field.input.addEventListener('keydown',e=>{if(drag&&e.key==='Escape'){e.preventDefault();clear()}},true);
+  field.input.addEventListener('keydown',e=>{if(drag&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();lastFenceTap=null;clear()}},true);
 }
+// Local calculation is a transaction. Only successful completion takes
+// the common Editor REPLACE route, which also supplies undo/redo.
+let guidedColumn=false;
+try{guidedColumn=sessionStorage.getItem('dotchin.guided')==='1';}catch{}
+function installColumnMode(field,signal){
+  const {root,editor,content,formula,viewport,input,caret,state}=field;
+  const authored=v=>v.map.filter(t=>!t.autoGroup?.mandatory).map(t=>t.char).join('');
+  let closeTap=0,press=null,refuseTimer;
+  const message=text=>{state.title=text;state.setAttribute('aria-label',text);};
+  const control=el('button','column-control'),feedback=el('span','column-feedback');
+  control.type='button';control.tabIndex=-1;feedback.setAttribute('role','status');
+  root.append(control,feedback);
+  // Capture viewport coordinates before layout. Only the ink travels, so
+  // measurement, pointer targets and input always use the new geometry.
+  const motion=()=>!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const shots=nodes=>nodes.map(node=>({node,r:rect(node),text:node.textContent}));
+  const operandInk=()=>shots([...formula.querySelectorAll('.column-operand [data-track]:not(.column-empty) mtext')]);
+  function sourceInk(p){
+    const ids=new Set(p.operands.flatMap(n=>n.range?.ids||[]));
+    return shots([...formula.querySelectorAll('[data-motion-id]')].filter(n=>
+      n.localName!=='mfrac'&&n.dataset.motionId.split(',').some(id=>ids.has(id))));
+  }
+  function fly(old,next,kind){
+    if(!motion()||!old?.length||!next.length)return;
+    const base=rect(content);
+    next.forEach(({node,r,text},i)=>{
+      const prev=old[Math.min(old.length-1,Math.floor(i*old.length/next.length))].r;
+      const dx=prev.left-r.left,dy=prev.top-r.top;
+      if(Math.abs(dx)+Math.abs(dy)<.4||!r.width)return;
+      const ghost=el('span','column-flight',text);
+      ghost.dataset.flight=kind;ghost.setAttribute('aria-hidden','true');
+      Object.assign(ghost.style,{left:r.left-base.left+'px',top:r.top-base.top+'px',width:r.width+'px',
+        lineHeight:r.height+'px',fontSize:getComputedStyle(node).fontSize});
+      content.append(ghost);
+      const duration=kind==='point'?120:235;
+      const a=ghost.animate([{transform:'translate('+dx+'px,'+dy+'px)'},{transform:'none'}],
+        {duration,easing:'cubic-bezier(.22,.68,.26,1)'});
+      const mask=node.animate([{opacity:0},{opacity:0}],{duration});
+      a.oncancel=a.onfinish=()=>{ghost.remove();mask.cancel();};
+    });
+  }
+  function rules(open=false){
+    const groups=[];
+    for(const row of formula.querySelectorAll('.column-arithmetic mtr')){
+      for(const selector of ['.quotient','.difference','.column-result > mtd']){
+        const cells=[...row.querySelectorAll(selector)];
+        if(cells.length)groups.push(cells);
+      }
+    }
+    const seen=open?0:field.drawnRules||0;field.drawnRules=groups.length;
+    if(!motion())return;
+    const base=rect(content);
+    const draw=(cells,vertical)=>{
+      const a=rect(cells[0]),b=rect(cells.at(-1)),ink=el('span','column-stroke');
+      const side=vertical?'borderLeftColor':'borderTopColor';
+      Object.assign(ink.style,{left:a.left-base.left+'px',top:a.top-base.top+'px',
+        width:vertical?'1.5px':b.right-a.left+'px',height:vertical?a.height+'px':'1.5px'});
+      content.append(ink);
+      const time={duration:165,delay:open?85:0,fill:'backwards',easing:'ease-out'};
+      const masks=cells.map(c=>c.animate([{[side]:'transparent'},{[side]:'transparent'}],time));
+      const flight=ink.animate([{transform:vertical?'scaleY(0)':'scaleX(0)'},{transform:'none'}],time);
+      flight.oncancel=flight.onfinish=()=>{ink.remove();masks.forEach(a=>a.cancel());};
+    };
+    groups.slice(seen).forEach(cells=>draw(cells,false));
+    const corner=formula.querySelector('.column-division .corner');
+    if(open&&corner)draw([corner],true);
+  }
+  function clearMotion(){
+    for(const n of content.querySelectorAll('.column-flight,.column-stroke')){
+      n.getAnimations().forEach(a=>a.cancel());n.remove();
+    }
+  }
+  function pointInk(){
+    return ['o0','o1'].map(key=>shots([...formula.querySelectorAll('[data-track="'+key+'"] mtext')]));
+  }
+  function shiftInk(before){
+    pointInk().forEach((list,i)=>{
+      const was=before[i],comma=n=>n.text===',',number=n=>!comma(n);
+      const from=was.find(comma),to=list.find(comma);
+      fly(was.filter(number),list.filter(number),'point');
+      if(from&&to)fly([from],[to],'point');
+      else if(from&&list.length&&motion()){
+        const end=list.at(-1).r;
+        const echo=el('span','column-flight',','),base=rect(content);
+        Object.assign(echo.style,{left:from.r.left-base.left+'px',top:from.r.top-base.top+'px',lineHeight:from.r.height+'px'});
+        content.append(echo);
+        const a=echo.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateX('+(end.right-from.r.left)+'px)'}],{duration:140});
+        a.onfinish=a.oncancel=()=>echo.remove();
+      }
+    });
+  }
+  // Operand edits are local drafts until the caret leaves the operand.
+  // Validate both the arithmetic plan and the surrounding expression.
+  function replacement(p,v=editor.view()){
+    const event={type:'REPLACE',start:p.start,end:p.end,text:p.replacement,origin:'USER',preserveConditions:true};
+    const trial=new editor.constructor({registry:editor.registry,fractionShells:editor.fractionShells});
+    trial.restore(editor.snapshot());
+    const next=trial.dispatch(event),visible=t=>!t.autoGroup?.mandatory;
+    const expected=v.map.filter(t=>visible(t)&&t.end<=p.start).map(t=>t.char).join('')+
+      p.replacement+v.map.filter(t=>visible(t)&&t.start>=p.end).map(t=>t.char).join('');
+    return !next.rejection&&next.complete&&authored(next)===expected?event:null;
+  }
+  function finishEdit(){
+    const w=field.column,e=w.edit;
+    if(!e)return true;
+    if(e.texts.some((t,i)=>t!==dotchinColumn.operandTexts(w)[i])){
+      const next=dotchinColumn.revise(w,e.texts);
+      const event=!next.error&&replacement(next.plan);
+      if(!event){
+        e.error=next.error||'Результат не помещается в выражение';showMode();return false;
+      }
+      field.column=next;field.columnEvent=event;
+    }
+    delete w.edit;return true;
+  }
+  function focusCell(key,pos){
+    const w=field.column;
+    w.note=null;
+    if(key.startsWith('o')){
+      w.edit??={texts:dotchinColumn.operandTexts(w)};
+      w.edit.i=Number(key.slice(1));w.edit.pos=clamp(pos,0,w.edit.texts[w.edit.i].length);
+    }else{
+      if(!finishEdit())return;
+      const m=field.column;
+      if(m.manual){
+        const i=key==='q'?-1:Number(key.slice(1));
+        if(i>=m.rows.length)return field.renderColumn();
+        m.nav=i===-1?m.phase==='quotient'?null:key:i===m.rows.length-1&&m.phase!=='quotient'?null:key;
+        m.pos=clamp(pos,0,i===-1?m.q.length:m.rows[i].text.length);
+      }
+    }
+    field.renderColumn();
+  }
+  function editKey(c){
+    const w=field.column,e=w.edit;
+    if(!e&&!w.nav)return false;
+    if(c==='Escape'){
+      delete w.edit;w.nav=null;w.pos=w.phase==='quotient'?w.q.length:0;
+      field.renderColumn();return true;
+    }
+    if(!e&&w.nav==='q'&&c==='Enter'){w.nav=null;w.pos=0;return false;}
+    if(c==='Enter'){
+      if(finishEdit()){field.column.nav=null;field.column.pos=field.column.phase==='quotient'?field.column.q.length:0;field.renderColumn();}
+      return true;
+    }
+    if(!e&&w.nav==='q'&&(c==='-'||c==='−')&&w.line.phase==='rest'){
+      w.nav=null;w.phase='quotient';w.pos=w.q.length;return false;
+    }
+    const row=e?null:w.nav==='q'?null:w.rows[Number(w.nav.slice(1))];
+    const s=e?e.texts[e.i]:row?row.text:w.q;
+    let pos=e?e.pos:w.pos,at=pos,next;
+    if(c==='Backspace'||c==='Delete'){
+      at=pos-(c==='Backspace'?1:0);
+      if(at<0||at>=s.length)return true;
+      next=s.slice(0,at)+s.slice(at+1);pos=at;
+    }else if(/^[0-9.,()]$/.test(c)&&s.length<260){
+      next=s.slice(0,pos)+(c==='.'?',':c)+s.slice(pos);if(!row)pos++;
+    }else return true;
+    if(e){e.texts[e.i]=next;e.pos=pos;e.error=null;}
+    else{
+      w.save();if(row)row.text=next;else w.q=next;w.pos=pos;
+      if(w.acceptAnswer()&&w.complete){field.closeColumn(true);return true;}
+    }
+    field.renderColumn();return true;
+  }
+  // Guided rows are inspectable without moving the validation cursor.
+  // Data entry resumes at the next required digit.
+  function guidedArrow(w,key){
+    const current=w.inspect?.isConnected?w.inspect:formula.querySelector('.column-current');
+    if(!current)return false;
+    const div=w.plan.op==='/',q=current.matches('.quotient'),tr=current.closest('mtr');
+    const horizontal=key==='ArrowLeft'||key==='ArrowRight',dir=key==='ArrowUp'||key==='ArrowLeft'?-1:1;
+    const cells=row=>[...row?.children||[]].filter(td=>td.matches('.column-digit,.column-result-cell,.column-current,[data-track]')&&
+      (!td.classList.contains('column-empty')||td.matches('.column-current')));
+    const side=td=>td.matches('.quotient,[data-track="o1"]');
+    const table=tr.closest('mtable'),rows=[...table.children];
+    let next;
+    if(horizontal){
+      if(w.phase==='partial'&&!w.typed&&!w.inspect)return false;
+      const line=cells(tr).filter(td=>!div||side(td)===q);
+      next=line[line.indexOf(current)+dir];
+      if(!next&&div){
+        if(!q&&dir>0)next=cells(rows[2]).find(side);
+        if(q&&dir<0)next=rows.slice(2).reverse().flatMap(r=>cells(r).filter(td=>!side(td)).reverse())[0];
+      }
+    }else{
+      const x=rect(current).left;
+      for(let i=rows.indexOf(tr)+dir;i>0&&i<rows.length;i+=dir){
+        const line=cells(rows[i]).filter(td=>!div||side(td)===q);
+        next=line.sort((a,b)=>Math.abs(rect(a).left-x)-Math.abs(rect(b).left-x))[0];
+        if(next)break;
+      }
+    }
+    if(!next)return true;
+    if(next.dataset.track){
+      w.inspect=null;focusCell(next.dataset.track,Number(next.dataset.offset));return true;
+    }
+    w.inspect=next.matches('.column-current')?null:next;field.paintColumn(true);return true;
+  }
+  function navigate(key){
+    const w=field.column,e=w.edit,div=w.plan.op==='/',texts=e?.texts||dotchinColumn.operandTexts(w);
+    if(!w.manual&&!e)return guidedArrow(w,key);
+    const active=e?'o'+e.i:w.nav||(w.phase==='quotient'?'q':'r'+(w.rows?.length-1));
+    const pos=e?e.pos:w.pos;
+    const right=key==='ArrowRight',up=key==='ArrowUp';
+    const rows=w.manual?w.rows:[];
+    const last='r'+(rows.length-1);
+    const len=k=>k==='q'?w.q.length:k.startsWith('o')?texts[+k.slice(1)].length:rows[+k.slice(1)].text.length;
+    if(right||key==='ArrowLeft'){
+      if(div){
+        if(active==='o0'&&right&&pos===len(active))return focusCell('o1',0),true;
+        if(active==='o1'&&!right&&!pos)return focusCell('o0',len('o0')),true;
+        if(active==='q'&&!right&&!pos&&rows.length)return focusCell(last,len(last)),true;
+        if(active.startsWith('r')&&right&&pos===len(active))return focusCell('q',0),true;
+      }
+      if(!e&&!w.nav)return false;
+      focusCell(active,pos+(right?1:-1));return true;
+    }
+    const seq=div?active==='q'||active==='o1'?['o1','q']:['o0',...rows.map((_,i)=>'r'+i)]:
+      [...texts.map((_,i)=>'o'+i),...rows.map((_,i)=>'r'+i)];
+    let dest=seq[seq.indexOf(active)+(up?-1:1)];
+    if(!dest){
+      if(e&&!up&&finishEdit())field.renderColumn();
+      return true;
+    }
+    if(!w.manual&&!dest.startsWith('o')){if(finishEdit())field.renderColumn();return true;}
+    const current=formula.querySelector('.column-current');
+    const cells=[...formula.querySelectorAll('[data-track="'+dest+'"]')];
+    const x=current?rect(current).left:0;
+    const nearest=cells.sort((a,b)=>Math.abs(rect(a).left-x)-Math.abs(rect(b).left-x))[0];
+    focusCell(dest,nearest?Number(nearest.dataset.offset):len(dest));return true;
+  }
+  function showMode(){
+    const w=field.column;
+    control.textContent=w.manual?'○':'●';
+    control.setAttribute('aria-label','Проверка по шагам');
+    control.setAttribute('aria-pressed',String(!w.manual));
+    control.title='F2 · Сменить режим до начала ввода';
+    control.disabled=!!(w.index||w.edit);
+    feedback.textContent=w.edit?.error||(w.rejected==='answer'?'Ответ неверен':'');
+    feedback.classList.toggle('wrong',!!w.edit?.error||w.rejected==='answer');
+  }
+  function toggle(){
+    const w=field.column;if(!w||w.index||w.edit)return;
+    guidedColumn=!!w.manual;
+    try{sessionStorage.setItem('dotchin.guided',guidedColumn?'1':'0');}catch{}
+    field.column=guidedColumn?new dotchinColumn.Session(w.plan):new dotchinColumn.Manual(w.plan);
+    field.renderColumn();
+  }
+  input.addEventListener('blur',()=>{if(field.column?.manual)field.closeColumn(false,false);});
+  field.openColumn=id=>{
+    if(field.column||field.composing||field.taskCompleted)return false;
+    const v=editor.view(),p=dotchinColumn.plan(v,id,editor.registry.limits.digits);
+    if(!p)return false;
+    if(p.error){message(p.error);return false;}
+    const event=replacement(p,v);
+    if(!event){message('Эта область не допускает безопасную замену результата');return false;}
+    field.cancelObjectDrag?.();field.dismissSelectionDraft?.();
+    const before=sourceInk(p);
+    field.columnSource=p;field.drawnRules=0;
+    field.column=guidedColumn?new dotchinColumn.Session(p):new dotchinColumn.Manual(p);field.columnEvent=event;
+    root.classList.add('column-mode');field.renderColumn();input.focus({preventScroll:true});
+    fly(before,operandInk(),v.map.find(t=>t.id===id)?.char==='/'?'fraction':p.op==='/'?'division':'stack');
+    message(field.column.manual?'Самостоятельное вычисление':'Проверка по шагам');
+    return true;
+  };
+  field.renderColumn=()=>{
+    if(!field.column)return;
+    clearMotion();field.unwrap?.();field.rowFlight?.cancel();field.rowFlight=null;
+    field.hideSym?.();selectionCleanup();
+    const view=presentDotchin(field,editor.view());
+    formula.replaceChildren(view.dom);field.units=view.units;field.zones=view.zones||[];
+    settleEnclosures(field);field.layout=null;field.renderRevision=null;
+    field.move(field.x,field.y);field.paintColumn(true);rules(!field.drawnRules);
+  };
+  function selectionCleanup(){
+    field.selection.replaceChildren();formula.classList.remove('selection-active');field.selectionStyled=new Set();
+    root.querySelectorAll('.selection-actions').forEach(n=>n.hidden=true);
+    field.composition.textContent='';
+    field.selectionPreview=null;field.selectionPlan=null;
+  }
+  field.paintColumn=(reveal=false)=>{
+    const table=formula.querySelector('[data-column-owner]');if(!table||!field.column)return;
+    showMode();updateColumnTable(table,field.column);
+    if(!field.column.manual&&!field.column.edit){
+      let i=0;
+      for(const row of table.querySelectorAll('.column-operand')){
+        let j=0;
+        for(const td of row.children){
+          if(td.classList.contains('corner')){i++;j=0;continue;}
+          if(td.matches('.column-empty,.column-operator,.column-margin'))continue;
+          td.dataset.track='o'+i;td.dataset.offset=String(j++);
+        }
+        i++;
+      }
+    }
+    const cell=field.column.inspect?.isConnected?field.column.inspect:table.querySelector('.column-current');
+    caret.hidden=!cell||document.activeElement!==input;
+    if(!cell)return;
+    const r=rect(cell),base=rect(content),pos={left:((field.column.edit||field.column.nav==='q'||!field.column.nav&&field.column.phase==="quotient")&&field.column.note==null?r.left:r.right-2)-base.left,top:r.top-base.top,height:Math.max(14,r.height)};
+    drawCaret(field,pos,false);
+    caret.dataset.role='column-result';caret.dataset.position=String(field.column.cursor);
+    Object.assign(input.style,{left:pos.left+'px',top:pos.top+'px'});
+    if(reveal){const vr=rect(viewport);if(r.left<vr.left+8)viewport.scrollLeft-=vr.left+8-r.left;
+      else if(r.right>vr.right-8)viewport.scrollLeft+=r.right-vr.right+8;
+      if(r.bottom>vr.bottom-8)viewport.scrollTop+=r.bottom-vr.bottom+8;
+      else if(r.top<vr.top+8)viewport.scrollTop-=vr.top+8-r.top;}
+  };
+  field.closeColumn=(commit=false,focus=true)=>{
+    const local=field.column;if(!local)return false;
+    const p=local.plan,event=field.columnEvent;
+    if(commit&&(!local.complete||editor.revision!==p.revision||editor.projection().text!==p.source))return false;
+    if(commit&&!local.manual&&motion())field.renderColumn();
+    const before=commit?shots([...formula.querySelectorAll(p.op==='/'?'.quotient:not(.column-empty) mtext':'.column-result:last-child mtd:not(.column-empty) mtext')]):operandInk();
+    clearMotion();clearTimeout(refuseTimer);field.column=null;field.columnEvent=null;press=null;closeTap=0;
+    root.classList.remove('column-mode');field.renderRevision=null;
+    if(commit)field.act(event);else field.render('COLUMN_CLOSE');
+    if(commit){
+      const ids=new Set(editor.view().map.filter(m=>m.start>=p.start&&m.start<p.start+p.replacement.length).map(m=>m.id));
+      const result=shots([...formula.querySelectorAll('[data-motion-id]')].filter(n=>n.localName!=='mfrac'&&n.dataset.motionId.split(',').some(id=>ids.has(id))));
+      fly(before,result,'result');
+    }else fly(before,sourceInk(field.columnSource),'return');
+    field.columnSource=null;
+    if(focus)input.focus({preventScroll:true});return true;
+  };
+  const enter=text=>{
+    const local=field.column;if(!local)return;
+    if(local.manual){
+      for(const c of text){
+        const answering=local.note==null&&/^[0-9.,()]$/.test(c)&&
+          (local.plan.op!=='/'||local.phase==='quotient');
+        if(local.enter(c)&&answering)local.acceptAnswer();
+        if(local.complete){field.closeColumn(true);return;}
+      }
+      refresh();return;
+    }
+    // The local caret is a digit address; separators and cycle marks are
+    // projected automatically. A rejected digit does not move that address.
+    for(const char of text){
+      if(!local.enter(char)){
+        message('Неверный разряд');clearTimeout(refuseTimer);
+        field.paintColumn();refuseTimer=setTimeout(()=>{if(field.column===local){local.rejected=null;field.paintColumn();}},280);return;
+      }
+      if(local.complete){field.closeColumn(true);return;}
+    }
+    refresh();
+  };
+  const refresh=()=>field.column.manual||field.column.plan.work?field.renderColumn():field.paintColumn(true);
+  const halt=e=>{if(e.cancelable)e.preventDefault();e.stopImmediatePropagation();};
+  root.addEventListener('pointerdown',e=>{
+    if(!field.column)return;
+    halt(e);input.focus({preventScroll:true});
+    const target=e.target.closest('.column-control,[data-column-close],[data-column-carry],[data-point],[data-track]');
+    press={target,button:e.button,x:e.clientX,y:e.clientY};
+    if(target?.hasAttribute('data-point')&&e.button===0){
+      press.size=rect(target.closest('mtable').querySelector('.column-operand .column-digit')).width;
+      press.origin=field.column.shift;
+      root.setPointerCapture?.(e.pointerId);
+    }
+  },{capture:true,signal});
+  root.addEventListener('pointermove',e=>{
+    if(!press?.size||!field.column)return;
+    const w=field.column,next=dotchinColumn.pointShift(w,press.origin+Math.round((e.clientX-press.x)/press.size)-w.shift);
+    if(w.shift===next)return;
+    const before=pointInk();w.shift=next;field.renderColumn();shiftInk(before);
+  },{capture:true,signal});
+  root.addEventListener('pointerup',e=>{
+    if(!field.column)return;halt(e);const p=press;press=null;
+    const target=e.target.closest('.column-control,[data-column-close],[data-column-carry],[data-point],[data-track]');
+    if(p?.target?.hasAttribute('data-point')&&e.button===0){
+      const w=field.column,shown=w.shift,old=pointInk();
+      w.shift=p.origin;w.movePoint(Math.round((e.clientX-p.x)/p.size));
+      if(shown!==w.shift){refresh();shiftInk(old);}
+      return;
+    }
+    if(!p||!target||p.target!==target||p.button!==e.button||Math.hypot(e.clientX-p.x,e.clientY-p.y)>=4){closeTap=0;return;}
+    if(e.button===0&&target.dataset.track){
+      const r=rect(target);focusCell(target.dataset.track,Number(target.dataset.offset)+(e.clientX>r.left+r.width/2?1:0));return;
+    }
+    if(e.button===0&&target===control){toggle();return;}
+    if(e.button===0&&target.hasAttribute('data-column-carry')){
+      if(!finishEdit())return;field.column.nav=null;field.column.mark(Number(target.getAttribute('data-column-carry')));refresh();closeTap=0;
+    }else if(e.button===2&&target.hasAttribute('data-column-close')){
+      const now=Date.now();if(now-closeTap<450)field.closeColumn();else closeTap=now;
+    }
+  },{capture:true,signal});
+  for(const name of ['pointermove','pointercancel','dblclick','click','contextmenu','mousedown']){
+    root.addEventListener(name,e=>{if(field.column){if(name==='pointercancel'){if(press?.size){field.column.shift=press.origin;refresh();}press=null;}halt(e);}},{capture:true,signal});
+  }
+  input.addEventListener('keydown',e=>{
+    if(!field.column)return;halt(e);
+    if(e.key==='F2'){toggle();return;}
+    if(e.ctrlKey||e.metaKey||e.altKey)return;
+    if(e.key.startsWith('Arrow')&&navigate(e.key))return;
+    field.column.inspect=null;
+    if(editKey(e.key))return;
+    if(field.column.manual){
+      if(e.key==='Enter'){enter(['Enter']);return;}
+      if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&/^[0-9.,()+−=-]$/.test(e.key)){enter(e.key);return;}
+    }
+    if(field.column.manual||field.column.plan.work){
+      if(e.key==='ArrowLeft'||e.key==='ArrowRight'){field.column.move(e.key==='ArrowLeft'?1:-1);refresh();return;}
+      if(e.key==='Enter'&&field.column.phase==='partial'){enter(['Enter']);return;}
+    }
+    if(e.key==='Escape'){field.closeColumn();return;}
+    if(e.key==='Backspace'){field.column.backspace();refresh();return;}
+    if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&/^[0-9−-]$/.test(e.key))enter(e.key);
+  },{capture:true,signal});
+  input.addEventListener('beforeinput',e=>{
+    if(!field.column)return;halt(e);
+    if(editKey(e.inputType==='deleteContentBackward'?'Backspace':e.data||''))return;
+    if(e.inputType==='deleteContentBackward'){field.column.backspace();refresh();}
+    else if(field.column.manual&&e.inputType==='insertLineBreak')enter(['Enter']);
+    else if(e.inputType==='insertText'&&e.data&&(field.column.manual?/^[0-9.,()+−=-]+$/:/^[0-9−-]$/).test(e.data))enter(e.data);
+  },{capture:true,signal});
+  for(const name of ['paste','cut','copy','compositionstart','compositionupdate','compositionend','input']){
+    input.addEventListener(name,e=>{if(field.column)halt(e);},{capture:true,signal});
+  }
+}
+
 function startDotchin(workspace){
 const hint=workspace.querySelector('#workspace-hint');
 const fields=[];let active=null,serial=0,layer=0,gesture=null,drag=null,lastTap=null,touchCreatedUntil=0;
@@ -31085,7 +32842,7 @@ function bindFieldInput(field,range,moveKey,wordStep){
     field.act({type:collapsed&&editor.fractionAddress()?'FRACTION_DELETE':'DELETE',start,end,direction:backward?'backward':'forward'});
   };
   const settleBlur=()=>queueMicrotask(()=>{
-    if(field.removed||field.softDeleted||root.contains(document.activeElement)||drag?.field===field||field.composing)return;
+    if(field.removed||field.softDeleted||field.column||root.contains(document.activeElement)||drag?.field===field||field.composing)return;
     field.act({type:'FOCUS',position:field.head,exit:true});
     deactivate(field);
     if(!editor.tokens.length)field.remove();
@@ -31217,7 +32974,8 @@ function createField(x,y,permanent=false){
     root.style.left=field.x+'px';root.style.top=field.y+'px';
   };
   field.paint=(reveal=false,v=null)=>{
-    if(field.removed||field.softDeleted)return;
+    if(field.removed||field.softDeleted||field.objectDragActive)return;
+    if(field.column){field.paintColumn(reveal);return;}
     v??=editor.view();
     const [start,end]=range(),base=rect(content),p=caretPoint(field,field.head,v);
     if(p.place&&!p.structural)field.pin=pinOf(p.place);
@@ -31253,6 +33011,7 @@ function createField(x,y,permanent=false){
   field.render=(action,v=null)=>{
     field.cancelObjectDrag?.();field.dismissSelectionDraft?.();
     if(field.removed||field.softDeleted)return;
+    if(field.column){field.renderColumn();return;}
     v??=editor.view();
     if(field.renderRevision!==v.revision)taps.reset();
     // Complete expressions have no caret-dependent hole or draft projection.
@@ -31286,12 +33045,13 @@ function createField(x,y,permanent=false){
     const message=v.rejection?`Правка отклонена: ${v.rejection.reason}`:v.rollback?'Незавершённая правка':v.complete?'Выражение подтверждено':'Ожидается завершение';state.className='state '+(v.rejection?'rejected':v.complete?'complete':'wait');state.title=message;state.setAttribute('aria-label',message);input.setAttribute('aria-invalid',String(!!v.rejection));
     const edit=!same&&action!=='RESIZE'&&field.caretTarget&&field.renderRevision!=null&&!field.composing;
     if(edit&&!wasWrapped&&!field.unwrap)field.animateCaret=true;
+    field.showConditions?.(v.conditions);
     updateWorkspaceHint();field.move(field.x,field.y);field.paint(false,v);
     if(tail&&beforeLength<v.map.length&&!matchMedia('(prefers-reduced-motion: reduce)').matches)arrive(field.units.at(-1)?.dom);
     if(!field.committingPreview&&!same&&!tail&&!wasWrapped&&!field.unwrap)transitionVisuals(field,before,action);field.schedule(true);
   };
   field.act=event=>{
-    if(field.removed||field.softDeleted)return;
+    if(field.removed||field.softDeleted||field.column)return;
     if(event.text!=null){const text=clean(event.text);if(event.text.length&&!text){field.paint();return;}event={...event,text};}
     if(field.refusalTimer){
       clearTimeout(field.refusalTimer);field.refusalTimer=null;
@@ -31315,10 +33075,16 @@ function createField(x,y,permanent=false){
     }catch(err){console.error(err);root.classList.add('fatal');root.dataset.error='Ошибка обработки правки. Отмените последнее действие.';field.paint();}
   };
   field.select=(anchor,head,place=null,structural=true)=>{
-    if(field.removed||field.softDeleted)return;
+    if(field.removed||field.softDeleted||field.column)return;
     const {text}=editor.projection();
     anchor=clamp(anchor,0,text.length);head=clamp(head,0,text.length);
     if(!isSymbolOffset(text,anchor)||!isSymbolOffset(text,head)){field.paint();return;}
+    // End and selection collapse pass an offset without a pointer contact.
+    // Recover the same structural edge that horizontal motion would use.
+    if(anchor===head&&!place&&structural){
+      const contacts=measure(field).byPosition.get(head);
+      if(contacts?.length===1&&contacts[0].fraction)place=contacts[0];
+    }
     const hint=structural&&anchor===head?focusHintForPlace(field,head,place):null;
     const start=Math.min(anchor,head),end=Math.max(anchor,head),previous=field.head;
     let v;
@@ -31384,6 +33150,8 @@ function createField(x,y,permanent=false){
     e.preventDefault();if(!key.includes('Up')&&!key.includes('Down'))field.preferredX=null;field.select(e.shiftKey?field.anchor:target,target,place);return true;
   };
   const unbindInput=bindFieldInput(field,range,moveKey,wordStep);
+  installColumnMode(field);
+  installSymmetricActions(field);
   installObjectDrag(field,viewport);
   viewport.addEventListener('pointerdown',e=>{
     if(e.button!==0||field.composing)return;
@@ -31486,7 +33254,7 @@ function moveCollectionRow(field,e){
   }
   return false;
 }
-return {moveCollectionRow,installObjectDrag,wrapField,startDotchin,el,math,clamp,rect,box,point,clean,isWord,nativeReplacement,visualSnapshot,transitionVisuals,
+return {operationDraft,installColumnMode,installSymmetricActions,moveCollectionRow,installObjectDrag,wrapField,startDotchin,el,math,clamp,rect,box,point,clean,isWord,nativeReplacement,visualSnapshot,transitionVisuals,
   presentDotchin,settleEnclosures,paintSymbolSelection,installSelectionActions,gripTaps,
   measure,resolvePlace,centre,caretPoint,focusHintForPlace,drawCaret,hit,unitAt,verticalPeer,pinOf};
 })();
@@ -33198,7 +34966,8 @@ function installTransformationHistory(field){
 function installBothSidesOperation(field,button){
   const panel=el('section','operation-panel');
   panel.hidden=true;panel.id='operation-panel-'+field.id;panel.setAttribute('aria-label','Операция к обеим частям');field.root.append(panel);field.operationPanel=panel;field.operationComposing=false;
-  const surface=createField(0,0,false,{owner:field,host:panel,registry:systemAutopilot.registryFor(field.editor instanceof FieldsEditor?measurementRegistry:field.editor.registry),onEnter:()=>field.applyBothSides(),onEscape:()=>{field.closeOperation();field.focus();},onEdit:()=>{panel.classList.remove('operation-error');panel.querySelector('.operation-message')?.replaceChildren();}});
+  let clearDraft,refreshDraft=()=>{};
+  const surface=createField(0,0,false,{owner:field,host:panel,registry:systemAutopilot.registryFor(field.editor instanceof FieldsEditor?measurementRegistry:field.editor.registry),onEnter:()=>field.applyBothSides(),onEscape:()=>{field.closeOperation();field.focus();},onEdit:()=>{panel.classList.remove('operation-error');panel.querySelector('.operation-message')?.replaceChildren();refreshDraft();}});
   field.operationSurface=surface;field.operationInput=surface.input;field.operationEditor=surface.editor;
   surface.input.id='operation-input-'+field.id;surface.input.setAttribute('aria-label','Оператор и операнд');surface.input.removeAttribute('aria-describedby');
   const mode=el('select','operation-mode'),parameter=el('input','operation-parameter'),caption=el('label','operation-caption');
@@ -33220,6 +34989,20 @@ function installBothSidesOperation(field,button){
     }
   };
   refreshModes();
+  const operation=()=>mode.value?{id:mode.value,parameter:parameter.value}:surface.editor;
+  refreshDraft=()=>{
+    clearDraft?.();clearDraft=null;
+    if(panel.hidden||!field.transformationHistory||field.operationComposing)return;
+    const trial=new field.editor.constructor({registry:field.editor.registry,fractionShells:field.editor.fractionShells,cache:false});
+    try{
+      trial.restore(field.editor.snapshot());
+      const previous=transformationRecords.latest(field.transformationHistory);
+      const raw=surface.editor.view().text;
+      const pending=!mode.value&&/^[+*/-]$/.test(raw);
+      const result=systemAutopilot.apply(trial,pending?raw+'1':operation(),{domain:previous?.proof.preservedSemanticDomain});
+      if(result.ok)clearDraft=dotchinUI.operationDraft(field,trial,result.view,pending?'1':null);
+    }finally{trial.dispose?.();}
+  };
   const configure=()=>{
     const id=mode.value,degree=id.startsWith('power-')||id.startsWith('root-'),base=['exponential','logarithm'].includes(id);
     surface.root.hidden=!!id;caption.hidden=!degree&&!base;apply.hidden=!id;
@@ -33228,7 +35011,7 @@ function installBothSidesOperation(field,button){
     parameter.inputMode=base?'text':'numeric';parameter.maxLength=base?64:24;
     message.textContent=id==='power-even'||id==='absolute'?'Без условий знака возможны лишние решения.':'';panel.classList.remove('operation-error');
     if(!panel.hidden){
-      field.move(field.x,field.y);
+      refreshDraft();field.move(field.x,field.y);
       if(!id)surface.focus();
       else if(!caption.hidden){parameter.focus();parameter.select();}
       else apply.focus();
@@ -33236,7 +35019,7 @@ function installBothSidesOperation(field,button){
   };
   configure();
   mode.addEventListener('change',configure);
-  parameter.addEventListener('input',()=>{message.textContent='';panel.classList.remove('operation-error');});
+  parameter.addEventListener('input',()=>{refreshDraft();message.textContent='';panel.classList.remove('operation-error');});
   apply.addEventListener('click',()=>field.applyBothSides());
   for(const control of [mode,parameter,apply])control.addEventListener('keydown',event=>{
     event.stopPropagation();
@@ -33245,6 +35028,7 @@ function installBothSidesOperation(field,button){
     if(event.key==='Enter'&&control===parameter){event.preventDefault();field.applyBothSides();}
   });
   field.closeOperation=(clear=false)=>{
+    clearDraft?.();clearDraft=null;
     const changed=!panel.hidden;panel.hidden=true;field.root.classList.remove('operation-open');button.setAttribute('aria-expanded','false');if(field.transformationHistory&&!field.transformationHistory.pendingDeletion){button.setAttribute('aria-label',button.title=systemAutopilot.label(field.editor));}
     if(clear){mode.value='';configure();}
     if(clear&&!surface.removed){surface.act({type:'REPLACE',start:0,end:surface.editor.view().text.length,text:''});surface.editor.history=[];surface.editor.future=[];panel.classList.remove('operation-error');surface.composing=false;field.operationComposing=false;}
@@ -33259,7 +35043,8 @@ function installBothSidesOperation(field,button){
     if(panel.hidden||field.taskCompleted||field.operationComposing||field.removed||field.softDeleted||!field.transformationHistory||field.transformationHistory.pendingDeletion)return false;
     if(!mode.value&&!surface.editor.view().text&&!surface.editor.view().rejection){field.closeOperation();field.focus();return true;}
     const beforeTree=field.editor.view().expressionTree;
-    const source=mode.value?{id:mode.value,parameter:parameter.value}:surface.editor;
+    clearDraft?.();clearDraft=null;
+    const source=operation();
     const previous=transformationRecords.latest(field.transformationHistory);
     const result=systemAutopilot.apply(field.editor,source,{domain:previous?.proof.preservedSemanticDomain});
     field.lastSystemOperation=result;
@@ -33276,7 +35061,7 @@ function installBothSidesOperation(field,button){
   field.toggleOperation=()=>{
     if(field.taskCompleted||field.operationComposing||field.removed||field.softDeleted||!field.transformationHistory||field.transformationHistory.pendingDeletion||!systemAutopilot.parts(field.editor))return false;
     if(!panel.hidden)return field.applyBothSides();
-    refreshModes();field.focus();panel.hidden=false;field.root.classList.add('operation-open');button.setAttribute('aria-expanded','true');button.setAttribute('aria-label',button.title=systemAutopilot.label(field.editor,true));field.move(field.x,field.y);if(mode.value)mode.focus();else surface.focus();return true;
+    refreshModes();field.focus();panel.hidden=false;field.root.classList.add('operation-open');button.setAttribute('aria-expanded','true');button.setAttribute('aria-label',button.title=systemAutopilot.label(field.editor,true));refreshDraft();field.move(field.x,field.y);if(mode.value)mode.focus();else surface.focus();return true;
   };
   panel.addEventListener('mousedown',e=>{if(!e.target.closest('select,input,button,label'))e.preventDefault();});
   panel.addEventListener('pointerdown',e=>{
@@ -33387,6 +35172,7 @@ function createField(x,y,permanent=false,options={}){
   };
   field.paint=(reveal=false,v=null)=>{
     if(field.removed||field.softDeleted)return;
+    if(field.column)return field.paintColumn(reveal);
     v??=editor.view();
     const [start,end]=range(),base=rect(content),p=caretPoint(field,field.head,v);
     if(p.place&&!p.structural)field.pin=pinOf(p.place);
@@ -33419,6 +35205,8 @@ function createField(x,y,permanent=false,options={}){
   field.render=(action,v=null)=>{
     if(field.removed||field.softDeleted)return;
     v??=editor.view();
+    if(field.column)return field.renderColumn();
+    field.showConditions?.(v.conditions);
     if(field.renderRevision!==v.revision)taps.reset();
     const same=v.complete&&field.renderComplete&&v.revision===field.renderRevision&&v.text===field.renderText;
     if(!same){field.cancelObjectDrag?.();field.dismissSelectionDraft?.();field.unwrap?.();}
@@ -33437,7 +35225,7 @@ function createField(x,y,permanent=false,options={}){
     if(!owner)hint.hidden=fields.length>1||fields.some(f=>f.editor.tokens.length);field.refreshTransformationUI?.();field.move(field.x,field.y);field.paint(false,v);if(!same&&!field.committingPreview&&!field.unwrap)transitionVisuals(field,before,action);field.schedule(true);
   };
   field.act=(event,template=null)=>{
-    if(field.removed||field.softDeleted||field.taskCompleted&&event.type!=='FOCUS')return;
+    if(field.column||field.removed||field.softDeleted||field.taskCompleted&&event.type!=='FOCUS')return;
     if(event.text!=null){const text=clean(event.text);if(event.text.length&&!text){field.paint();return;}event={...event,text};}
     if(event.type==='REPLACE')event={...event,wholeLine:event.start===0&&event.end===editor.projection().text.length};
     const inserting=!!event.text,known=inserting?new Set(editor.tokens.map(t=>t.id)):null;
@@ -33705,6 +35493,12 @@ function createField(x,y,permanent=false,options={}){
     }
     else if(e.key==='Enter'){e.preventDefault();if(owner)options.onEnter?.();else input.blur();}
   });
+  field.installArithmetic=()=>{
+    if(!modern||field.openColumn)return;
+    dotchinUI.installColumnMode(field,rootEvents.signal);
+    dotchinUI.installSymmetricActions(field,text=>systemAutopilot.parse(text));
+  };
+  if(!field.staged)field.installArithmetic();
   if(modern)installObjectDrag(field,viewport);
   viewport.addEventListener('pointerdown',e=>{
     if(e.button!==0||field.composing||e.target.closest('[data-physics-node]'))return;e.preventDefault();const target=hit(field,e.clientX,e.clientY);field.focus();
@@ -33886,7 +35680,7 @@ const taskControls=(()=>{
         restrictionSections.insertBefore(next.restrictionsPanel,previous?.restrictionsPanel||null);
         if(previous)next.mountTask(previous);
         else workspace.append(next.root);
-        next.staged=false;fields.splice(index,0,next);
+        next.staged=false;next.installArithmetic();fields.splice(index,0,next);
         lesson=next;
         next.example=completedExamples+1;
         next.topic=catalog.classes.find(c=>c.subclasses.some(group=>group.ids.includes(row.id)))?.name||row.id;

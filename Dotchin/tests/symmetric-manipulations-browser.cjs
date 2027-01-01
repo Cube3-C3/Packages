@@ -63,13 +63,32 @@ const {startBrowser}=require('./browser-harness.cjs');
    if(text==='x+x')assert.equal(after.text,'x(1+1)','existing factorization remains independent');
    else assert.equal(after.history,before.history,JSON.stringify({text,after}));
   }
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  for(const expr of ['x-x','x/x']){
+    await open(expr);await page.waitForTimeout(300);
+    const a=await point(0),b=await point(2);
+    await press(a);await move(b);
+    const strokes=page.locator('.cancellation-stroke');
+    assert.equal(await strokes.count(),2);
+    assert.ok(await strokes.evaluateAll(ns=>ns.every(n=>parseFloat(n.style.rotate)>0)));
+    await page.waitForTimeout(400);assert.equal(await strokes.count(),0);
+    assert.equal((await state()).text,expr);
+    await page.keyboard.press('Escape');await up();assert.ok(!(await state()).ghost);
+  }
+  await page.emulateMedia({reducedMotion:'reduce'});
   for(const [text,op,value,want] of [['98-48','+','2','100-50'],['73-23','-','3','70-20'],['12/18','/','6','2/3'],['a/b','*','x','(a*x)/(b*x)']]){
     await open(text);await select();const p=await point(0),before=await state();
     let s=await state();assert.ok(s.panel,JSON.stringify({text,s,errors}));
     const input=page.locator('.sym-panel input');
     if(text.includes('/')){await input.fill(op+'0');assert.ok(await page.locator('.sym-panel button').first().isDisabled());}
-    await input.fill(op+value);assert.equal((await state()).history,before.history);await input.press('Enter');
-    s=await state();assert.equal(s.text,want,JSON.stringify(s));assert.equal(s.history,before.history+1);
+    const draft=page.locator('.operation-draft');
+    await input.fill(op);assert.equal((await draft.textContent({timeout:1000})).split('…').length,3);
+    await input.fill('');assert.equal(await draft.count(),0);
+    await input.fill(op+value);
+    const shown=await draft.textContent({timeout:1000});
+    assert.ok(shown.split(value).length>=3,shown);assert.equal((await state()).text,text);
+    assert.equal((await state()).history,before.history);await input.press('Enter');
+    assert.equal(await draft.count(),0);s=await state();assert.equal(s.text,want,JSON.stringify(s));assert.equal(s.history,before.history+1);
     if(value==='x')assert.ok(s.note.includes('x ≠ 0'));
     await page.keyboard.press('Control+z');assert.equal((await state()).text,before.text);
   }

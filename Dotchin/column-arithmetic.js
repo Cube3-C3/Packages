@@ -254,8 +254,7 @@ const dotchinColumn=(()=>{
     result.log=w.log.filter(item=>item.pair===w.pair).map(item=>({...item,pair:1,a:result.a,b:result.b,shift:0}));
     return result;
   }
-  // Manual work has no access to the expected digits during editing.
-  // Rows carry their own text and column offset. Only submit reads the answer.
+  // Free work compares complete numbers only. No intermediate digit is graded.
   class Manual{
     constructor(plan){
       this.plan=plan;this.manual=true;this.cells=new Map();this.log=[];
@@ -269,7 +268,7 @@ const dotchinColumn=(()=>{
     get line(){return this.rows.at(-1);}
     get typed(){return this.phase==='quotient'?this.q:this.line.text;}
     get cursor(){return this.pos;}
-    get forward(){return this.phase==='quotient'||this.phase==='down';}
+    get forward(){return this.phase==='quotient';}
     save(){
       const {phase,q,pos,shift,pair,a,b}=this;
       this.log.push({phase,q,pos,shift,pair,a,b,rows:this.rows.map(r=>({...r})),marks:new Map(this.marks)});
@@ -292,21 +291,36 @@ const dotchinColumn=(()=>{
         this.save();this.phase='down';this.pos=this.typed.length;return;
       }
       if(this.phase==='down'){this.backspace();return;}
+      if(this.plan.op==='*'&&this.pos===0&&dx>0&&this.typed.length<260){
+        this.save();this.line.text=' '+this.line.text;return;
+      }
+      if(this.plan.op==='*'&&dx<0&&!this.pos&&this.typed.startsWith(' ')){
+        this.save();this.line.text=this.typed.slice(1);return;
+      }
       this.pos=Math.max(0,Math.min(this.typed.length,this.pos-dx));
     }
-    submit(){
+    submit(silent=false){
+      if(this.complete)return true;
       const mul=this.plan.op==='*',div=this.plan.op==='/';
-      if(mul&&this.phase!=='sum')return false;
-      const actual=parse(div?this.q:this.typed);
-      const target=mul?ratio(this.a.value.n*this.b.value.n,this.a.value.d*this.b.value.d):parse(this.plan.answer.raw).value;
-      if(!actual||actual.value.n!==target.n||actual.value.d!==target.d){
-        this.rejected='answer';return false;
+      const raw=div?this.q:this.nav?this.rows[Number(this.nav.slice(1))].text:this.typed;
+      const actual=/\d/.test(raw)&&parse(raw.replaceAll(' ','0'));
+      const matches=value=>actual&&actual.value.n===value.n&&actual.value.d===value.d;
+      if(matches(parse(this.plan.answer.raw).value)){this.complete=true;return true;}
+      if(mul&&!this.nav&&this.pair+1<this.plan.operands.length){
+        const target=ratio(this.a.value.n*this.b.value.n,this.a.value.d*this.b.value.d);
+        if(matches(target)){
+          this.save();this.a=parse(decimal(target,256).raw);this.b=this.plan.operands[++this.pair];
+          this.phase='partial';this.rows=[{phase:'partial',text:'',offset:0}];this.pos=0;this.marks.clear();
+          return true;
+        }
       }
-      if(mul&&this.pair+1<this.plan.operands.length){
-        this.save();this.a=parse(decimal(target,256).raw);this.b=this.plan.operands[++this.pair];
-        this.phase='partial';this.rows=[{phase:'partial',text:'',offset:0}];this.pos=0;this.marks.clear();
-      }else this.complete=true;
-      return true;
+      if(!silent)this.rejected='answer';
+      return false;
+    }
+    acceptAnswer(){
+      if(this.edit||this.note!=null)return false;
+      if(this.plan.op==='/'&&(this.nav?this.nav!=='q':this.phase!=='quotient'))return false;
+      return this.submit(true);
     }
     enter(key){
       const c=key==='−'?'-':key==='.'?',':key;
@@ -321,9 +335,9 @@ const dotchinColumn=(()=>{
         this.save();this.line.text+=c;this.line.down=true;
         this.phase='quotient';this.pos=this.q.length;return true;
       }
-      if(this.phase==='partial'&&(c==='+'||c==='=')&&/\d/.test(s)){
-        this.save();this.phase=c==='+'?'partial':'sum';
-        this.rows.push({phase:this.phase,text:'',offset:c==='+'?this.rows.length:0});
+      if(this.plan.op==='*'&&['+','-','='].includes(c)&&(c==='='||/\d/.test(s))&&this.rows.length<128){
+        this.save();this.phase=c==='='?'sum':'partial';
+        this.rows.push({phase:this.phase,text:'',offset:0,sign:c});
         this.pos=0;return true;
       }
       if(this.phase==='quotient'&&c==='-'&&/\d/.test(s)){
@@ -340,7 +354,7 @@ const dotchinColumn=(()=>{
       }
       if(!/^[0-9,()]$/.test(c)||s.length>=260)return false;
       const next=s.slice(0,this.pos)+c+s.slice(this.pos);
-      if(!/^\d*,?\d*(?:\(\d*\)?|\))?$/.test(next))return false;
+      if(!/^\d*,?\d*(?:\(\d*\)?|\))?$/.test(next.replaceAll(' ','0')))return false;
       this.save();
       if(this.phase==='quotient'){this.q=next;this.pos++;}
       else{
