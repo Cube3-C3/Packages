@@ -2202,6 +2202,17 @@ function installObjectDrag(field,viewport){
       if(x>=r.left-3&&x<=r.right+4&&y>=r.top-5&&y<=r.bottom&&
          (y<=r.top+5||x<rect(u.body).left))return v.map.find(m=>m.start===u.start);
     }
+    // Fractions and exponents fold one authored pair into the slot.
+    // Its two edge contacts remain addressable even though the MathML
+    // fence itself has zero height. Do not expose generated shells.
+    for(const slot of field.units){
+      if(!slot.zoneSlot||!slot.dom.hasAttribute('data-fence'))continue;
+      const t=v.map.find(t=>t.start===slot.start);
+      if(!t||t.autoGroup||!['(',')'].includes(t.char)||!t.owner?.startsWith('expression:group:'))continue;
+      const r=rect(slot.zoneSlot),edge=slot.zoneEdge==='open'?r.left:r.right;
+      if(Math.abs(x-edge)<=3&&y>=r.top-1&&y<=r.bottom+1)
+        return {...t,fenceContact:true,slotBottom:r.bottom};
+    }
     const u=unitAt(field,x,y),m=u&&v.map.find(m=>m.start===u.start);
     if(m&&['open','close'].includes(m.role)&&!m.autoGroup?.mandatory){
       const unit=field.units.find(u=>u.start===m.start);
@@ -2426,7 +2437,7 @@ function installObjectDrag(field,viewport){
     const group=from.fenceContact&&!from.autoGroup&&v.complete&&
       (owner?.kind==='expression'&&owner.meta.grouped||owner?.kind==='unod'&&owner.meta.position==='circumfix')&&
       owner.parts[0].role==='open'&&owner.parts.at(-1).pairedWith===owner.parts[0].id&&
-      !owner.parts[0].autoGroup&&pair&&{start:pair.start,end:pair.end,bottom:rect(field.enclosureInk?.find(o=>o.anchor===unit.dom)?.svg||unit.dom).bottom};
+      !owner.parts[0].autoGroup&&pair&&{start:pair.start,end:pair.end,bottom:from.slotBottom??rect(field.enclosureInk?.find(o=>o.anchor===unit.dom)?.svg||unit.dom).bottom};
     const special=!from.operandId&&(from.role==='decimal'||['open','close'].includes(from.role)||from.char==='√'||from.rootEnd||
       path[0]?.kind==='function_name'||path[0]?.kind==='argument_list');
     const operand=!special&&objectOperand(path,from);

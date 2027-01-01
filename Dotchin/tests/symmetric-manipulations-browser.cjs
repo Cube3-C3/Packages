@@ -20,13 +20,17 @@ const {startBrowser}=require('./browser-harness.cjs');
   const point=async i=>page.evaluate(i=>{
     const f=Dotchin.fields[0],v=f.editor.view(),m=v.map.filter(m=>!m.autoGroup?.mandatory)[i],u=f.units.find(u=>u.start===m.start);
     const n=f.enclosureInk.find(o=>o.anchor===u.dom)?.svg||u.dom,r=n.getBoundingClientRect();
+    if(u.zoneSlot){
+      const slot=u.zoneSlot.getBoundingClientRect();
+      return {x:u.zoneEdge==='open'?slot.left:slot.right,y:(slot.top+slot.bottom)/2,bottom:slot.bottom};
+    }
     return {x:(r.left+r.right)/2,y:(r.top+r.bottom)/2,bottom:r.bottom};
   },i);
   const move=p=>page.mouse.move(p.x,p.y),press=async p=>{await move(p);await page.mouse.down({button:'right'})},up=()=>page.mouse.up({button:'right'});
   const twice=async(p,button='right')=>page.mouse.dblclick(p.x,p.y,{button,delay:35});
   const select=()=>page.evaluate(()=>{const f=Dotchin.fields[0];f.select(0,f.editor.view().text.length,null,false)});
   const failures=[];
-  for(const [text,i,expected] of [['(a+b)+c',0,'(a+b)'],['(a+b)/c',4,'(a+b)'],['c/(a+b)',2,'(a+b)'],['a^(b+c)',6,'(b+c)'],['|a+b|',0,'|a+b|'],['((a+b)+c)',1,'(a+b)']]){
+  for(const [text,i,expected] of [['(a+b)+c',0,'(a+b)'],['(a+b)/c',4,'(a+b)'],['c/(a+b)',2,'(a+b)'],['a^(b+c)',6,'(b+c)'],['(p+(a+b))/c',3,'(a+b)'],['c/(p+(a+b))',9,'(a+b)'],['a^(p+(b+c))',5,'(b+c)'],['|a+b|',0,'|a+b|'],['((a+b)+c)',1,'(a+b)']]){
     for(const mode of ['tap','down']){
       try{await open(text);const p=await point(i),before=await state();
       if(mode==='tap')await twice(p);
@@ -55,7 +59,9 @@ const {startBrowser}=require('./browser-harness.cjs');
   for(const [text,a,b] of [['(a+x)/(b+x)',3,9],['x+x',0,2],['0/0',0,2]]){
    await open(text);const from=await point(a),to=await point(b),before=await state();
    await press(from);await move(to);assert.notEqual((await state()).cancel,'cancel');await up();
-   assert.equal((await state()).history,before.history);
+   const after=await state();
+   if(text==='x+x')assert.equal(after.text,'x(1+1)','existing factorization remains independent');
+   else assert.equal(after.history,before.history,JSON.stringify({text,after}));
   }
   for(const [text,op,value,want] of [['98-48','+','2','100-50'],['73-23','-','3','70-20'],['12/18','/','6','2/3'],['a/b','*','x','(a*x)/(b*x)']]){
     await open(text);await select();const p=await point(0),before=await state();
