@@ -96,3 +96,17 @@ note.enter('9');assert.equal(note.marks.size,0);note.backspace();assert.equal(no
 const wrong=manual('12:3','5');assert.ok(!wrong.submit());assert.ok(!wrong.complete);wrong.backspace();wrong.enter('4');assert.ok(wrong.submit());
 const chain=manual('2*3*4','6=6',true);assert.ok(chain.submit());assert.ok(!chain.complete);for(const k of '42=42')chain.enter(k);assert.ok(chain.submit()&&chain.complete);
 console.log('PASS: manual results, period, chained products, wrong intermediates, single bring-down, reversible notes');
+for(const [text,expected] of [['(2+3)','5'],['-(2+3)','-5'],['sin(2+3)','sin(5)'],['2(2+3)','2(5)'],['((2+3))','5'],['(2+3)^2','5^2']]){
+ const e=make(text),v=e.view(),p=C.plan(v,v.map.find(t=>t.char==='+').id);
+ const r=e.dispatch({type:'REPLACE',start:p.start,end:p.end,text:p.replacement,origin:'USER'});
+ assert.equal(r.text,expected);if(text[0]==='-')assert.equal(r.tree.parts[0].kind,'unod');
+}
+for(const w of [manual('1,2:0,04',''),work('1,2:0,04')]){
+ w.movePoint(-5);assert.equal(w.shift,0);w.movePoint(999);assert.equal(w.shift,2);
+ assert.deepEqual(C.operandTexts(w),['120','4']);w.movePoint(-10);assert.equal(w.shift,0);
+ assert.ok(C.revise(w,['1','0']).error);
+}
+const revised=C.revise(work('2*3*4',true),['5','3']);assert.equal(revised.plan.replacement,'60');
+input(revised,'5151');assert.equal(revised.total,'60');input(revised,'0606');assert.ok(revised.complete);
+assert.ok(C.revise(manual('5-3',''),['1','2']).error);
+console.log('PASS: group removal, unary node, decimal limits and recomputed chain');

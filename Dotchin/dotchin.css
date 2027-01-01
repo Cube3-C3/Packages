@@ -157,3 +157,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .formula .column-division .corner{padding:0 .10em}
 .formula .column-manual .column-current{background:transparent;outline:none}
 .formula .column-manual .column-mark{color:var(--ink)}
+.column-flight,.column-stroke{position:absolute;z-index:4;pointer-events:none;user-select:none;transform-origin:0 0}
+.column-flight{color:var(--ink);font:var(--fs)/1 var(--math);text-align:center}
+.column-stroke{background:var(--ink)}
+.column-arithmetic [data-track]{cursor:text}

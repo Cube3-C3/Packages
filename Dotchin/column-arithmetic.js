@@ -83,8 +83,8 @@ const dotchinColumn=(()=>{
       this.step=0;this.begin('quotient',0);
     }
     movePoint(delta){
-      if(this.plan.op!=='/'||this.index||!Number.isInteger(delta)||Math.abs(this.shift+delta)>128)return;
-      this.shift+=delta;this.note=null;this.divide();
+      if(this.index||pointShift(this,delta)===this.shift)return;
+      this.shift=pointShift(this,delta);this.note=null;this.divide();
     }
     begin(phase,right){
       this.phase=phase;this.right=right;this.typed='';this.marks.clear();this.note=null;
@@ -139,6 +139,10 @@ const dotchinColumn=(()=>{
       return true;
     }
   }
+  function pointShift(w,delta){
+    if(w.plan.op!=='/'||!Number.isInteger(delta))return w.shift;
+    return Math.max(0,Math.min(w.b.prefix.length,w.shift+delta));
+  }
   function plan(view,operatorId,limit=128){
     if(!view.complete||view.drafts.length||view.logicalDraft)return null;
     const operator=view.map.find(t=>t.id===operatorId);
@@ -176,6 +180,29 @@ const dotchinColumn=(()=>{
       operands.push({...n,id:p.id,range});
     }
     if(operands.length<2)return null;
+    let start=view.ranges.get(parts[first].id).start,end=view.ranges.get(parts[last].id).end;
+    // Remove only complete grouping shells. Keep arguments, units, implicit
+    // products and mandatory fraction boundaries structurally intact.
+    if(first===0&&last===parts.length-1){
+      const parents=new Map();
+      function visit(n){for(const c of n.parts.filter(t=>t.kind)){parents.set(c,n);visit(c);}}
+      visit(view.tree);
+      for(let node=owner;parents.has(node);){
+        const g=parents.get(node),outer=parents.get(g);
+        if(g.kind!=='expression'||g.parts.length!==3||g.parts[0].char!=='('||g.parts[2].char!==')')break;
+        const auto=view.map.find(t=>t.id===g.parts[0].id)?.autoGroup;
+        if(auto?.mandatory&&auto.kind!=='fraction-shell')break;
+        const at=outer?.parts.indexOf(g);
+        if(outer?.parts[at-1]?.kind||outer?.parts[at+1]?.kind)break;
+        if(!auto?.mandatory)({start,end}=view.ranges.get(g.id));
+        node=g;
+      }
+    }
+    return calculate({owner:owner.id,operatorId,first,last,start,end,op,limit,
+      revision:view.revision,source:view.text},operands);
+  }
+  function calculate(base,operands){
+    const {op,limit}=base;
     if(op==='*'||op==='/'){
       if(operands.some(n=>n.period))return {error:'Нужны целые или конечные десятичные операнды'};
       if(op==='/'&&!digits(operands[1]))return {error:'Деление на ноль невозможно'};
@@ -183,16 +210,13 @@ const dotchinColumn=(()=>{
       const answer=decimal(value,limit);
       if(!answer||answer.integer.length>limit||op==='*'&&operands.reduce((k,n)=>k+n.prefix.length,0)>limit)
         return {error:'Превышен предел разрядов столбика'};
-      return {owner:owner.id,operatorId,first,last,start:view.ranges.get(parts[first].id).start,
-        end:view.ranges.get(parts[last].id).end,op,operands,answer,replacement:answer.raw,
-        revision:view.revision,source:view.text,work:true};
+      return {...base,operands,answer,replacement:answer.raw,work:true};
     }
     const value=operands.slice(1).reduce((a,b)=>add(a,b.value,op==='+'?1n:-1n),operands[0].value);
     if(value.n<0n)return {error:"Уменьшаемое должно быть не меньше вычитаемого"};
     const answer=decimal(value,limit);if(!answer)return {error:'Результат превышает предел длины периодической записи'};
     const replacement=answer.raw;
     if(answer.integer.length>limit)return {error:'Результат превышает предел длины целой части'};
-    const start=operands[0].range.start,end=operands.at(-1).range.end;
     const prefix=Math.max(answer.prefix.length,...operands.map(n=>n.prefix.length));
     const periods=[answer,...operands].map(n=>n.period.length).filter(Boolean);
     const cycle=periods.reduce((a,b)=>lcm(a,BigInt(b)),1n);
@@ -206,8 +230,26 @@ const dotchinColumn=(()=>{
     const target=[...answer.integer,...Array.from({length:fraction},(_,i)=>digit(answer,i))];
     const expected=target.slice().reverse();
     const slots=target.map((_,i)=>width-answer.integer.length+i).reverse();
-    return {owner:owner.id,operatorId,first,last,start,end,op,operands,rows,width,fraction,periodStart:periods.length?prefix:null,
-      columns,answer,replacement,expected,slots,revision:view.revision,source:view.text};
+    return {...base,operands,rows,width,fraction,periodStart:periods.length?prefix:null,
+      columns,answer,replacement,expected,slots};
+  }
+  function operandTexts(w){
+    if(w.plan.op==='/')return [w.a,w.b].map(n=>w.shift?shifted(n,w.shift):n.text.replace('.',','));
+    return (w.plan.op==='*'?[w.a,w.b]:w.plan.operands).map(n=>n.text.replace('.',','));
+  }
+  function revise(w,texts){
+    const p=w.plan,nums=texts.map(parse);
+    if(nums.some(n=>!n||n.integer.length>p.limit||n.prefix.length+n.period.length>p.limit))
+      return {error:'Проверьте запись числа'};
+    if(p.op==='*')nums.push(...p.operands.slice(w.pair+1));
+    const next=calculate(p,nums);
+    if(next.error)return next;
+    if(!w.manual)return new Session(next);
+    // Replay local undo only within the current pair, rebased on its new operands.
+    const result=new Manual(next);
+    Object.assign(result,{rows:w.rows.map(r=>({...r})),q:w.q,phase:w.phase,pos:w.pos,marks:new Map(w.marks)});
+    result.log=w.log.filter(item=>item.pair===w.pair).map(item=>({...item,pair:1,a:result.a,b:result.b,shift:0}));
+    return result;
   }
   // Manual work has no access to the expected digits during editing.
   // Rows carry their own text and column offset. Only submit reads the answer.
@@ -238,12 +280,12 @@ const dotchinColumn=(()=>{
     }
     mark(i){this.note=this.note===i?null:i;}
     movePoint(delta){
-      if(this.plan.op!=='/'||this.q||this.rows.length||!Number.isInteger(delta)||Math.abs(this.shift+delta)>128)return;
-      this.save();this.shift+=delta;
+      if(this.q||this.rows.length||pointShift(this,delta)===this.shift)return;
+      this.save();this.shift=pointShift(this,delta);
     }
     move(dx){
       this.note=null;
-      if(dx===1&&this.phase==='rest'&&this.typed){
+      if(dx===1&&this.phase==='rest'&&this.pos===0&&this.typed&&!this.line.down){
         this.save();this.phase='down';this.pos=this.typed.length;return;
       }
       if(this.phase==='down'){this.backspace();return;}
@@ -326,6 +368,6 @@ const dotchinColumn=(()=>{
       this.marks.set(i,this.plan.op==='+'?next:-next);
     }
   }
-  return {parse,decimal,plan,Manual,Session,shifted};
+  return {parse,decimal,plan,Manual,Session,shifted,operandTexts,revise,pointShift};
 })();
 if(typeof module!=='undefined')module.exports=dotchinColumn;
